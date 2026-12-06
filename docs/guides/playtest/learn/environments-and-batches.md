@@ -20,20 +20,16 @@ Declare it once in `define()`, then name it in any test:
     environment("night_rain", time(13000).rain());
 
     test("the street lamp lights at night", game().environment("night_rain").run(ctx -> {
-        // Arrange
         BlockAt lamp = ctx.place(block("examplemod:street_lamp")).at(8, 65, 8);
 
-        // Act
         ctx.tick(20);
 
-        // Assert
         expect(lamp).toBe(block("examplemod:street_lamp").meta(1));
     }));
 }
 ```
 
-`ctx` is the [test context](../authoring/test-context.md), your handle to the running game. The environment applies
-before the first tick, as if the world had been saved that way.
+The environment applies before the first tick, as if the world had been saved that way.
 
 | Method | Sets |
 | --- | --- |
@@ -75,10 +71,8 @@ Tests in a batch run on one world, one after another, in the order you declared 
 ```java
 batch("rail line", game().fixture("rail_line").setupTicks(600), () -> {
     test("the cart leaves the station", ctx -> {
-        // Act
         ctx.pushButton(ctx.rel(0, 1, 0));
 
-        // Assert
         expect(ctx.entity(Entities.MINECART)).isAt(ctx.rel(4, 1, 0)).within(40);
     });
 
@@ -119,7 +113,7 @@ its tests.
 | Tests that never affect each other | The default: a fresh world per test |
 | The same weather or time in many tests | An environment |
 | One expensive world for several checks in a row | A batch |
-| The same check under several conditions | [`each`](../writing-tests/writing-tests.md#parameterized-tests) over environment names |
+| The same check under several conditions | [`each`](../writing-tests/writing-tests.md#repeat-a-test-with-different-inputs) over environment names |
 
 ## Next
 

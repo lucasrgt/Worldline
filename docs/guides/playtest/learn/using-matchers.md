@@ -13,19 +13,62 @@ you mean, and the failure tells you what went wrong without a debugger.
 
 ## Find a matcher
 
-| You check | Matcher |
+| Matcher | Passes when the value |
 | --- | --- |
-| Two values are the same | `toEqual(expected)`, `toBe(expected)`, `notToEqual(expected)` |
-| A boolean or a null | `toBeTrue()`, `toBeFalse()`, `toBeNull()`, `notToBeNull()` |
-| A number against a bound | `toBeGreaterThan(n)`, `toBeGreaterThanOrEqual(n)`, `toBeLessThan(n)`, `toBeLessThanOrEqual(n)` |
-| A float that may round | `toBeCloseTo(expected, delta)` |
-| Text | `toContain(part)`, `notToContain(part)`, `toStartWith(prefix)`, `toEndWith(suffix)` |
-| Size | `toHaveSize(n)`, `toBeEmpty()` |
-| A list or a set | `toContain(element)`, `toContainExactly(elements...)`, `toAllMatch(predicate)`, `extracting(function)` |
-| A type | `toBeInstanceOf(type)` |
-| A large value that rarely changes | `toMatchSnapshot(name)` |
+| `toBe(expected)` | is the expected block, item or value |
+| `toEqual(expected)` | equals the expected value |
+| `toBeTrue()` | is `true` |
+| `toBeFalse()` | is `false` |
+| `toBeNull()` | is `null` |
+| `toBeGreaterThan(n)` | is more than `n` |
+| `toBeLessThan(n)` | is less than `n` |
+| `toBeCloseTo(expected, delta)` | is within `delta` of a decimal number |
+| `toContain(part)` | holds that text or element |
+| `toStartWith(prefix)` | is text that starts with `prefix` |
+| `toEndWith(suffix)` | is text that ends with `suffix` |
+| `toHaveSize(n)` | has `n` elements or characters |
+| `toBeEmpty()` | has nothing in it |
+| `toContainExactly(a, b, …)` | holds those elements, in that order, and nothing else |
+| `toAllMatch(predicate)` | has only elements that pass `predicate` |
+| `toBeInstanceOf(type)` | is of that Java type |
+| `toChange()` | becomes something else when an action runs |
+| `toMatchSnapshot(name)` | is the same as the last stored run |
 
-Blocks, items, players and regions have their own assertions; see [game assertions](game-assertions.md).
+Negative checks start with `notTo`: `notToEqual`, `notToBeNull`, `notToContain`. The number bounds also come in
+`OrEqual` forms, such as `toBeGreaterThanOrEqual(n)`.
+
+## Find a game matcher
+
+| Matcher | Passes when the value |
+| --- | --- |
+| `toContainItem(item)` | is a list of items or a container that holds that item |
+| `toPassThrough(a, b, …)` | is a block that shows those states in order; see [waiting for the game](ticking-the-game.md#check-a-sequence-of-states) |
+| `toMatchVanilla()` | is a `ctx.replay(behaviour)` that behaves like the official game; see [snapshots and vanilla](snapshots-and-vanilla.md#check-that-vanilla-is-untouched) |
+| `hasHealth(n)` | is a player with `n` health |
+| `holds(item)` | is a player holding that item |
+| `contains(item, count)` | is an inventory that holds at least `count` of that item |
+| `isAll(block)` | is a region made only of that block |
+| `isAt(block)` | is a player or entity standing at that block |
+| `toHaveItem(item, count)` | is a UI slot holding that stack; see [driving a UI](../scripts-and-inputs/driving-a-ui.md) |
+
+```java
+test("mining a ruby block keeps the player safe", game().run(ctx -> {
+    BlockAt ruby = ctx.place(block("examplemod:ruby_block")).at(8, 65, 8);
+    BlockAt furnace = ctx.place(Blocks.FURNACE).at(10, 65, 8);
+    furnace.container().put(Furnace.FUEL, Items.COAL).put(Furnace.INPUT, Items.IRON_ORE);
+
+    ruby.breakWith(Items.IRON_PICKAXE);
+
+    expect(ctx.droppedItems()).toContainItem(item("examplemod:ruby"));
+    expect(ctx.player()).hasHealth(20);
+    expect(furnace).toBe(Blocks.LIT_FURNACE).within(20);
+    expect(ctx.replay(Behaviors.CREEPER_FUSE)).toMatchVanilla();
+}));
+```
+
+`.within(n)` and `.throughout(n)` follow most matchers, to wait for a value or check it on every tick. See also:
+[waiting for the game](ticking-the-game.md#wait-for-a-condition), [game assertions](game-assertions.md#find-an-assertion)
+and the [vanilla behaviours](../../../reference/playtest/vanilla-behaviours/index.md) `toMatchVanilla` compares with.
 
 ## Compare values with toEqual and toBe
 
@@ -42,9 +85,6 @@ test("glass can be placed", game().run(ctx -> {
     expect(glass).toBe(Blocks.GLASS);
 }));
 ```
-
-`ctx` is the [test context](../authoring/test-context.md), your handle to the running game. `ctx.place(…).at(8, 65, 8)`
-places a block and returns a handle to it, and `expect` reads the block there now. A test that doesn't use the game takes no `ctx`.
 
 A block compares by id and metadata, so `Blocks.WOOL` and `Blocks.WOOL.meta(14)` are different values:
 
@@ -64,8 +104,8 @@ Java has no truthy values, so these matchers pass only on the exact value: `toBe
 `toBeNull()` on `null`.
 
 ```java
-test("glass drops nothing", () -> {
-    expect(Blocks.GLASS.drops().isEmpty()).toBeTrue();
+test("glass is see-through", () -> {
+    expect(Blocks.GLASS.isTransparent()).toBeTrue();
 });
 ```
 
@@ -75,13 +115,8 @@ Bounds compare whole numbers. Use them when the exact value is not the point:
 
 ```java
 test("the player survives the fall", game().run(ctx -> {
-    // Arrange
     ctx.player().teleport(pos(8, 75, 8));
-
-    // Act
     ctx.tick(40);
-
-    // Assert
     expect(ctx.player().health()).toBeGreaterThan(0);
 }));
 ```
@@ -120,13 +155,8 @@ want to compare:
 
 ```java
 test("breaking a ruby block drops rubies only", game().run(ctx -> {
-    // Arrange
     BlockAt ruby = ctx.place(block("examplemod:ruby_block")).at(8, 65, 8);
-
-    // Act
-    ctx.breakBlock(ruby, Items.IRON_PICKAXE);
-
-    // Assert
+    ruby.breakWith(Items.IRON_PICKAXE);
     expect(ctx.droppedItems())
         .extracting(stack -> stack.item())
         .toAllMatch(drop -> drop.equals(item("examplemod:ruby")));
@@ -143,6 +173,24 @@ A failure names the first element that broke the rule:
 
  ❯ RubySpec.java:22
 ```
+
+## Check that an action changes a value
+
+`toChange()` is the one assertion that runs an action, and the action is right there in the call, in `when`:
+
+```java
+test("using a wooden door opens it", game().run(ctx -> {
+    BlockAt door = ctx.place(Blocks.WOODEN_DOOR).at(8, 65, 8);
+    expect(door).toChange()
+        .from(Blocks.WOODEN_DOOR)
+        .to(Blocks.WOODEN_DOOR.meta(4))
+        .when(() -> ctx.useBlock(door));
+}));
+```
+
+`from` and `to` are optional: `toChange().when(…)` alone passes when the value becomes anything else. A door's open
+state is bit 4 of its metadata, so `meta(4)` is the closed-to-open change. For a value that isn't a handle, pass a
+lambda: `expect(() -> ctx.player().position().y()).toChange().when(…)`.
 
 ## Match a snapshot
 
@@ -168,7 +216,7 @@ test("a fresh player", game().run(ctx -> {
     softly(s -> {
         s.expect(ctx.player().health()).toBe(20);
         s.expect(ctx.player().selectedHotbarSlot()).toBe(0);
-        s.expect(ctx.player().inventory().isEmpty()).toBeTrue();
+        s.expect(ctx.player().inventory()).toBeEmpty();
     });
 }));
 ```
@@ -184,9 +232,9 @@ Every assertion runs, and the test fails once, at the end, with the whole list:
     + Received  10
     ❯ PlayerSpec.java:8
 
- 2) expected true
-    - Expected  true
-    + Received  false
+ 2) expected an empty inventory
+    - Expected  no items
+    + Received  1 b1.7.3:torch
     ❯ PlayerSpec.java:10
 ```
 
@@ -211,7 +259,22 @@ expect(pump.below())
  ❯ PumpSpec.java:15
 ```
 
+## Write your own matcher
+
+When your mod has its own kind of value, such as stored energy, write the check once as a matcher and call it with
+`to`:
+
+```java
+expect(cell).to(EnergyMatchers::storesEnergy, 500);
+```
+
+The failure reads in your mod's words, with your expected and received values. See
+[custom matchers](../authoring/custom-matchers.md).
+
+To check simple world state without Java, such as "after 200 ticks this block is a full tank", write a few lines of
+TOML instead; see [declarative checks](../authoring/declarative-checks.md).
+
 ## Next
 
 - [Game assertions](game-assertions.md)
-- [Ticking the game](ticking-the-game.md)
+- [Waiting for the game](ticking-the-game.md)

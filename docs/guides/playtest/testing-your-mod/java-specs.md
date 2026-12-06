@@ -1,93 +1,74 @@
 ---
 title: Mods in Java specs
-description: Test your mod's logic in Java specs on each runtime, pick what to assert, and keep tests stable across runs.
-status: stable
+description: Load your mod with its loader, know what a test can do on each loader today, and keep mod tests stable.
+status: draft
 since: 2.0
 order: 1
 ---
 
 # Mods in Java specs
 
-A Java spec drives the game tick by tick and asserts on what it reads. Use it for the logic of
-your mod: what a block does when placed, what a tick changes, what a screen shows. To run your
-real loader archive on the official server, see [mods on their real loader](loader-variants.md).
+Run your specs against your mod as its loader loads it. How to write the tests themselves is in
+[writing tests](../writing-tests/writing-tests.md); this page covers what changes with the loader.
 
-## Pick the runtime
+## Load your mod
 
-### b1.7.3
+`./gradlew playtest` builds your mod and loads it before every test. Playtest picks the loader from your mod, and
+`loader` in `playtest.toml` overrides it; see [loader](../getting-started/install.md#loader):
 
-Your mod implements `worldline.b173.B173Mod` and ships a `META-INF/worldline-mod.properties`
-descriptor (see [run a spec on the game](../getting-started/first-game-run.md)).
-runtime loads it into the controlled client and calls `onLoad` once, `onTick` every tick and
-`onDispose` at the end.
-
-```java title="tests/src/test/java/example/MyModSpec.java"
-test("places glass on the first tick", game()
-        .runtime("b1.7.3")
-        .mod("../my-mod-1.0.0.jar")
-        .run(ctx -> {
-            BlockAt cell = ctx.block(8, 65, 8);
-            expect(cell).toBe(block("b1.7.3:air"));
-            ctx.tick();
-            expect(cell).toBe(block("b1.7.3:glass"));
-        }));
+```toml title="playtest.toml"
+loader = "modloader"
 ```
 
-Inside the mod, `B173ModContext` gives `clientTick()`, `blockAt`, `setBlock`, `world()`,
-`player()` and `at(tick, action)`, which schedules work for a later tick. A mod that registers its
-own blocks or items in `onLoad` names them with `nameBlock("modid:name", id)` and
-`nameItem("modid:name", id)`, so specs can select them with `block("modid:name")` and
-`item("modid:name")` inside a `game().run` body. `loaders/probes/examplemod` is the reference.
+Every test still gets a fresh game with your mod loaded, so nothing a test does reaches the next one.
 
-### ModLoader and Forge 1.0.6
+## Know what each loader can do today
 
-`modloader-b1.7.3` and `forge-b1.7.3` start a prepared client with the loader and the
-first-party probe. Specs read lifecycle, world time, player identity, health, selected slot and
-position; they cannot write or click. Use them to check that the loader boots and ticks, and to
-draw the progress HUD with `--overlay`. The prepared client does not load `--mod`.
-`oracles/protocol/runners/M767ModloaderForgePlaytestProviderCycle.java` runs both providers with the
-HUD on and is the reference setup.
+| Loader | Loads your mod | A test can read | A test can write |
+| --- | --- | --- | --- |
+| `vanilla` | yes | the world, the player, entities, screens | blocks, items, input, screens |
+| `modloader` | the first-party probe only | time, the player, its position | nothing yet |
+| `forge` (Forge 1.0.6) | the first-party probe only | time, the player, its position | nothing yet |
+| `stationapi` | the first-party probe only | time, the player, its position | nothing yet |
+| `lazuli` | planned | planned | planned |
 
-### StationAPI
+On ModLoader, Forge and StationAPI, specs are read-only today and run the first-party probe mod in place of yours.
+Loading your archive and write access come with the first-party loader extensions; they are planned, not available.
+A test that writes on a read-only loader fails at that call:
 
-`stationapi-b1.7.3` starts a fresh official server and a StationAPI client with the first-party
-probe for every test, and exposes the same read-only state. The client does not load `--mod`.
-`oracles/protocol/runners/M620StationapiPlaytestDriverCycle.java` builds its settings and runs two isolated
-cases; use it as the reference setup.
+```playtest-output
+ FAIL BootSpec > places a ruby block
+ place is not available on loader stationapi yet: specs are read-only there
 
-## What to assert
+ ❯ BootSpec.java:6
+```
 
-Assert on what a player or another mod can observe, not on your mod's private fields.
+## Check that your loader boots and ticks
 
-| You changed | Assert |
-| --- | --- |
-| A block's behavior | `context.block(pos)` before and after `context.tick(n)` |
-| Something time-based | `expect(() -> value).toChangeFromTo(before, after, () -> context.tick(n))` |
-| The player | `context.health()`, `context.position()`, `context.selectedHotbarSlot()`, `context.player().items()` |
-| Entities | `context.runtime().world().entities()` |
-| A screen | the UI tree; see [driving a UI](../scripts-and-inputs/driving-a-ui.md) |
-| A large value that rarely changes | `expect(value).toMatchSnapshot("name")` |
-| That vanilla behavior is untouched | `expect(evidence).toMatchVanilla(behavior, signal, signature)` |
-
-Read the game through `context` rather than `context.runtime()` where both work: `context.block`,
-`context.health` and the others record the tick and field that a failing assertion reports as its
-[first divergence](../reports/reading-results.md#the-first-divergence).
-
-## Writing blocks
-
-`context.setBlock` accepts only states built by `block(String)` from a promoted selector (today
-`b1.7.3:air` and `b1.7.3:glass`). For any other block, including your mod's, write through the
-world:
+What a read-only loader can already prove is that the game starts with it, ticks, and keeps the player alive:
 
 ```java
-context.runtime().world().setBlock(pos(8, 65, 8), new worldline.api.BlockState(1, 0));
+test("the game ticks with the loader", game().run(ctx -> {
+    ctx.tick(20);
+
+    expect(ctx.ticks()).toBe(20);
+    expect(ctx.player()).hasHealth(20);
+}));
 ```
 
-## Keep tests stable
+To check that vanilla behaviour survives your mod, replay a recorded scene with
+[`toMatchVanilla`](../learn/snapshots-and-vanilla.md#check-that-vanilla-is-untouched).
 
-- Give every test the seed it needs with `game().seed(n)`, or pass `--seed`.
-- Do the work in named steps (`context.step("place", step -> ...)`) so `worldline test
-  minimize` can shrink a failure.
-- Do not use `retry` to hide a flaky test: a pass after a retry is `FLAKY`, which fails the run.
-- Do not mark runtime tests `concurrent`: each needs the runtime lock, and the runner fails them.
-- Raise `timeout` for long tests; the default is 5 seconds per attempt.
+## Keep mod tests stable
+
+- **Set the seed** of tests that read generated terrain with `game().seed(n)`, so a changed project default can't move
+  them.
+- **Don't hide a flaky test with `retry`.** A pass after a retry is reported as flaky, and flaky fails the run.
+- **Don't mark game tests `concurrent`.** One game runs at a time on a machine, and the runner fails them.
+- **Raise the timeout of long tests** with `game().timeout(ms)`; the default is 5,000 ms per attempt. See
+  [long waits and timeouts](../learn/ticking-the-game.md#long-waits-and-timeouts).
+
+## Next
+
+- [Writing tests](../writing-tests/writing-tests.md)
+- [Machines: slots, tanks and energy](../learn/machines.md)

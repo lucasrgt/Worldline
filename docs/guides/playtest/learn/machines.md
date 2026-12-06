@@ -1,6 +1,6 @@
 ---
 title: "Machines: slots, tanks and energy"
-description: Fill and read a machine's item slots by number or by role, name a mod machine's slots in a machine map, fill tanks, charge energy, and know which adapter reads a mod's ports.
+description: Put items, fluids and energy into a machine by port name and check what comes out.
 status: draft
 since: 2.0
 order: 2
@@ -20,7 +20,7 @@ BlockAt furnace = ctx.place(Blocks.FURNACE).at(8, 65, 8);
 furnace.container().put(0, Items.IRON_ORE);
 ```
 
-`ctx` is the [test context](../authoring/test-context.md), your handle to the running game. Prefer the slot's role:
+Prefer the slot's role:
 it reads as the rule you check, and it survives a mod moving its slots around. Vanilla machines have typed
 constants:
 
@@ -32,13 +32,10 @@ constants:
 
 ```java
 test("a stick smelts iron ore", game().run(ctx -> {
-    // Arrange
     BlockAt furnace = ctx.place(Blocks.FURNACE).at(8, 65, 8);
 
-    // Act
     furnace.container().put(Furnace.FUEL, Items.STICK).put(Furnace.INPUT, Items.IRON_ORE);
 
-    // Assert
     expect(furnace.container().get(Furnace.OUTPUT)).toBe(Items.IRON_INGOT).within(400);
 }));
 ```
@@ -148,14 +145,11 @@ import static org.lazuria.playtest.Playtest.*;
 public final class BoilerSpec extends PlaytestSpec {
     @Override protected void define() {
         test("the boiler turns water into steam", game().run(ctx -> {
-            // Arrange
             BlockAt boiler = ctx.place(block("examplemod:boiler")).at(8, 65, 8);
             boiler.tank("water").fill(Fluids.WATER, 1000);
 
-            // Act
             boiler.energy().charge(500);
 
-            // Assert
             expect(boiler.tank("steam")).contains(fluid("examplemod:steam"), 500).within(200);
             expect(boiler.tank("water")).contains(Fluids.WATER, 500);
         }));
@@ -179,5 +173,5 @@ When the steam never comes, the failure shows the tank and the tick it stopped a
 
 ## Next
 
-- [Ticking the game](ticking-the-game.md)
+- [Waiting for the game](ticking-the-game.md)
 - [Machine map reference](../../../reference/playtest/machine-map.md)

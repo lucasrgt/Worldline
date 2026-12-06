@@ -45,6 +45,14 @@ Every page under `docs/` outside `docs/history/` is listed here; the gate fails 
 - [Playtest error codes](reference/playtest/api-reference/error-codes.md)
 - [Playtest rename map](reference/playtest/RENAME-MAP.md): what the 2.0 rename changed, aliased or kept
 - [Playtest capability matrix](reference/playtest/capability-parity.md): every engine capability, the Playtest surface that reaches it and its proof
+- [Vanilla behaviours](reference/playtest/vanilla-behaviours/index.md): what a behaviour and a family are, replaying one and what must match
+- [Vanilla behaviours: Mobs](reference/playtest/vanilla-behaviours/mobs.md)
+- [Vanilla behaviours: Player](reference/playtest/vanilla-behaviours/player.md)
+- [Vanilla behaviours: Items and tools](reference/playtest/vanilla-behaviours/items.md)
+- [Vanilla behaviours: Blocks](reference/playtest/vanilla-behaviours/blocks.md)
+- [Vanilla behaviours: Redstone](reference/playtest/vanilla-behaviours/redstone.md)
+- [Vanilla behaviours: Nature](reference/playtest/vanilla-behaviours/nature.md)
+- [Vanilla behaviours: World](reference/playtest/vanilla-behaviours/world.md)
 - [External-server conformance](reference/external-conformance.md)
 - [Subsystem census](reference/subsystem-census.md)
 - [Unreachable code ledger](reference/unreachable-code.md): provably dead bytecode across b1.7.3 and 1.2.5 and raw vs reachable coverage
@@ -88,6 +96,7 @@ Every page under `docs/` outside `docs/history/` is listed here; the gate fails 
 - [Using Worldline for your mod](guides/use-it-for-your-mod.md): the Doctor and scenario scripts across ModLoader, Forge, StationAPI, and Ornithe
 - [How Lazuli consumes the evidence](guides/lazuli.md)
 - [Testing a mod with Playtest](guides/testing-a-mod.md)
+- [Mods on their real loader](guides/loader-variants.md): run a real loader archive as a variant of the server recorder, freeze and verify it
 - [What Playtest is](guides/playtest/overview/what-is-playtest.md)
 - [Playtest runtimes](guides/playtest/overview/runtimes.md)
 - [Install Playtest](guides/playtest/getting-started/install.md)
@@ -98,10 +107,15 @@ Every page under `docs/` outside `docs/history/` is listed here; the gate fails 
 - [Using matchers](guides/playtest/learn/using-matchers.md): the matcher catalogue, `softly` and `because`
 - [Game assertions](guides/playtest/learn/game-assertions.md): the player, inventories, regions, entities and `given`
 - [Machines: slots, tanks and energy](guides/playtest/learn/machines.md): slot roles, machine maps, tanks, energy and adapters
-- [Ticking the game](guides/playtest/learn/ticking-the-game.md): ticks, time-aware assertions and sequences
+- [Waiting for the game](guides/playtest/learn/ticking-the-game.md): ticks, time-aware assertions and sequences
 - [State machines and model testing](guides/playtest/learn/state-machines.md): models, generated action sequences and shrinking
+- [Snapshots and vanilla](guides/playtest/learn/snapshots-and-vanilla.md): saved values, updating them and `toMatchVanilla`
+- [Testing in practice](guides/playtest/learn/testing-in-practice.md): what to test, test shape, bug fixes test-first and a worked example
+- [Debugging failing tests](guides/playtest/learn/debugging-tests.md): reading a failure, running one test, usual causes and tools
+- [Writing tests with AI](guides/playtest/learn/writing-tests-with-ai.md): context, prompts, reviewing and common mistakes
 - [Setup and teardown](guides/playtest/learn/setup-and-teardown.md): hooks by scope, their order and saving evidence on failure
-- [Worlds and fixtures](guides/playtest/learn/worlds-and-fixtures.md): seeds, structure and code fixtures, rotations, sealed areas
+- [Worlds and fixtures](guides/playtest/learn/worlds-and-fixtures.md): seeds, structure and code fixtures, named and group fixtures
+- [Rotations and sealed areas](guides/playtest/learn/rotations-and-sealed-areas.md): four rotations, `--verify` across seeds and sealed fixtures
 - [Environments and batches](guides/playtest/learn/environments-and-batches.md): named world conditions and tests that share a world
 - [World actions](guides/playtest/learn/world-actions.md): use blocks, redstone, breaking with tools, forced ticks and spawning
 - [Client input](guides/playtest/learn/client-input.md): keys, typing, cursor, scroll, screens and buttons
@@ -115,7 +129,6 @@ Every page under `docs/` outside `docs/history/` is listed here; the gate fails 
 - [Playtest user config](guides/playtest/configuration/user-config.md): machine settings and which setting wins
 - [Move to playtest.toml](guides/playtest/configuration/migrate.md): from `worldline-test.properties` and `worldline.toml`
 - [Mods in Java specs](guides/playtest/testing-your-mod/java-specs.md)
-- [Mods on their real loader](guides/playtest/testing-your-mod/loader-variants.md)
 - [Test a modpack](guides/playtest/testing-a-modpack/modpacks.md)
 - [Checks before the game starts](guides/playtest/modpacks/loader-preflight.md): the lazuli loader's preflight conflicts and their fixes
 - [Case anatomy](guides/playtest/cases-and-fixtures/case-anatomy.md)

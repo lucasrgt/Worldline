@@ -14,13 +14,13 @@ in the [config file reference](../config-reference.md). Scenario and trace forma
 
 ## Snapshots
 
-`toMatchSnapshot(name)` stores one file per test and name: `<snapshots>/<test path>--<name>.wlsnap`,
-with characters outside `[A-Za-z0-9._-]` replaced by `-` and the file name cut to 96 characters.
-A test `snapshot` with `toMatchSnapshot("greeting")` writes `snapshot--greeting.wlsnap`. The
-file holds the rendered value, for example `"hello"` with its quotes. Without
+`toMatchSnapshot(name)` stores the snapshots of a spec in one file, `__snapshots__/<SpecName>.snap` next to the
+spec, with one entry per test and name. A test `snapshot` in `GreetingSpec` with `toMatchSnapshot("greeting")`
+writes the entry `snapshot > greeting` in `GreetingSpec.snap`. The entry holds the rendered value, for example
+`"hello"` with its quotes. Without
 `--update-snapshots`, a missing file fails with `snapshot is missing; rerun with
 --update-snapshots` and a different value with `snapshot does not match`. Renaming a test or a
-`describe` block orphans its snapshot.
+`describe` block orphans its entry.
 
 ## Artifacts
 
@@ -31,14 +31,14 @@ SHA-256(spec, path, index). Files written there:
 | --- | --- |
 | any `attach(...)` name | the test attached it |
 | `failure.txt` | the test failed: exception class and message |
-| `failure.wltrace` | the test failed with a runtime: canonical per-tick trace |
-| `failure.wlsnapshot` | the test failed and the runtime supports snapshots |
+| `failure.trace` | the test failed with a runtime: canonical per-tick trace |
+| `failure.state` | the test failed and the runtime supports snapshots |
 | `failure.wlscenario` | the test failed and used named steps |
 | `failure.gui.txt`, `failure.gui.ppm` | the test failed and the runtime has a UI tree, or a screenshot |
 | `failure.gui-capture.txt` | the UI capture itself failed |
 | `failure.wlmtest` | the test failed with `--mod` |
 | `minimized.wlscenario`, `minimization.txt` | `--minimize` result or its error |
-| `timeout.wltrace`, `timeout.wlsnapshot`, `timeout-inventory.txt` | the attempt timed out |
+| `timeout.trace`, `timeout.state`, `timeout-inventory.txt` | the attempt timed out |
 
 The canonical trace records `tick`, `time`, `health`, `slot`, `x_bits`, `y_bits`, `z_bits` and
 `entities` at start and after every tick.

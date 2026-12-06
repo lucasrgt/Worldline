@@ -149,7 +149,7 @@ The key exists, but as another kind. Use `entity("b1.7.3:pig")`.
 
 ```text
    org.lazuria.playtest.WorldlineAssertionError: snapshot is missing; rerun with --update-snapshots
-   Expected  snapshot--greeting.wlsnap
+   Expected  GreetingSpec.snap > snapshot > greeting
    Received  "hello"
 ```
 
@@ -201,8 +201,8 @@ recorder for 1.2.5.
 ### only first-party probe mods are supported in probe-spec 1
 
 A scenario variant other than `vanilla` may name only the loaders `modloadermp` and `stationapi`
-and the mods `worldline-probe` or `worldline`. Test your own mod archive with a
-[loader variant](../testing-your-mod/loader-variants.md).
+and the mods `worldline-probe` or `worldline`. To test your own mod on its loader, see
+[mods in Java specs](../testing-your-mod/java-specs.md#know-what-each-loader-can-do-today).
 
 ### unsupported step op: tp
 

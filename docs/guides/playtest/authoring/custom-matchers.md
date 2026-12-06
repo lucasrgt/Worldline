@@ -46,19 +46,16 @@ Pass the matcher to `to`, followed by its arguments:
 
 ```java
 test("a solar panel fills the cell", game().run(ctx -> {
-    // Arrange
     BlockAt cell = ctx.place(block("examplemod:energy_cell")).at(8, 65, 8);
     ctx.place(block("examplemod:solar_panel")).at(8, 66, 8);
 
-    // Act
     ctx.tick(100);
 
-    // Assert
     expect(ctx.ext(Energy.class).at(cell)).to(EnergyMatchers::storesEnergy, 500);
 }));
 ```
 
-`ctx` is the [test context](test-context.md), your handle to the running game. `to` works everywhere a built-in
+`to` works everywhere a built-in
 matcher does: with `given`, inside `softly`, after `because`, and with `within` and `throughout`:
 
 ```java

@@ -70,7 +70,7 @@ build/playtest/
   report.html                          # every test, with its output
   junit.xml                            # for tools that read JUnit
   artifacts/<test id>/failure.txt      # the failure as printed
-  artifacts/<test id>/failure.wltrace  # what the game did, tick by tick
+  artifacts/<test id>/failure.trace  # what the game did, tick by tick
   artifacts/<test id>/failure.png      # from ctx.screenshot("failure")
 ```
 
@@ -113,8 +113,8 @@ Playtest turns on CI mode when the `CI` environment variable is `true`, which Gi
 | Snapshots are never written | A missing snapshot fails instead of being created |
 | Output has no colours | Logs stay readable as plain text |
 
-To try CI mode on your machine, run `CI=true ./gradlew playtest`. For a setup without Gradle, or one built from a
-Worldline checkout, see [running in CI](../ci/running-in-ci.md).
+To try CI mode on your machine, run `CI=true ./gradlew playtest`. For a setup without Gradle, see
+[running in CI](../ci/running-in-ci.md).
 
 ## Next
 

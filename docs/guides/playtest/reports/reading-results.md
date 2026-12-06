@@ -40,8 +40,8 @@ each artifact:
    at BrokenSpec.java:9 | attempts 1 | seed 173
    artifact /path/to/tests/.worldline/test-results/t26aba204f0c90b96/failure.txt
    artifact /path/to/tests/.worldline/test-results/t26aba204f0c90b96/failure.gui.txt
-   artifact /path/to/tests/.worldline/test-results/t26aba204f0c90b96/failure.wltrace
-   artifact /path/to/tests/.worldline/test-results/t26aba204f0c90b96/failure.wlsnapshot
+   artifact /path/to/tests/.worldline/test-results/t26aba204f0c90b96/failure.trace
+   artifact /path/to/tests/.worldline/test-results/t26aba204f0c90b96/failure.state
    artifact /path/to/tests/.worldline/test-results/t26aba204f0c90b96/failure.wlscenario
    artifact /path/to/tests/.worldline/test-results/t26aba204f0c90b96/failure.wlmtest
 ```
@@ -124,8 +124,8 @@ A failed test leaves files in `<artifacts>/<test-id>/`:
 ```text
 .worldline/test-results/t26aba204f0c90b96/
   failure.txt          # exception class and message
-  failure.wltrace      # tick, time, health, slot, position bits and entity count per tick
-  failure.wlsnapshot   # runtime snapshot at the failure
+  failure.trace        # tick, time, health, slot, position bits and entity count per tick
+  failure.state        # runtime snapshot at the failure
   failure.wlscenario   # the named steps the test ran
   failure.gui.txt      # the UI tree at the failure
   failure.wlmtest      # mod id, version, archive hash and trace, when --mod was set
@@ -134,7 +134,7 @@ A failed test leaves files in `<artifacts>/<test-id>/`:
 Read them with the `worldline` commands:
 
 ```bash
-worldline trace show .worldline/test-results/t26aba204f0c90b96/failure.wltrace
+worldline trace show .worldline/test-results/t26aba204f0c90b96/failure.trace
 worldline scenario inspect .worldline/test-results/t26aba204f0c90b96/failure.wlscenario
 ```
 

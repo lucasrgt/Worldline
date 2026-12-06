@@ -1,6 +1,6 @@
 ---
 title: Servers and players
-description: Run a test in singleplayer, on the official dedicated server, or on a server with several connected clients, and save and reopen the world in the middle of a test.
+description: Run a test in singleplayer, on the dedicated server or with several players, and reopen the world mid-test.
 status: draft
 since: 2.0
 order: 10
@@ -21,8 +21,8 @@ a save.
 | `game().server()` | The official dedicated server, with no client | None; fails with `game().server() has no players` |
 | `game().server().players(n)` | The dedicated server and `n` connected clients | Player 0 |
 
-`ctx` is the [test context](../authoring/test-context.md), your handle to the running game. With a server, `ctx.at`,
-`ctx.place`, block handles and the [world actions](world-actions.md) work on the server's world, which decides what is true.
+With a server, `ctx.at`, `ctx.place`, block handles and the [world actions](world-actions.md) work on the server's
+world, which decides what is true.
 
 ## Test on the dedicated server
 
@@ -30,13 +30,10 @@ Server-only logic, such as a machine that runs while nobody is near, needs no cl
 
 ```java
 test("the quarry runs with no player online", game().server().run(ctx -> {
-    // Arrange
     BlockAt quarry = ctx.place(block("examplemod:quarry")).at(8, 65, 8);
 
-    // Act
     ctx.tick(200);
 
-    // Assert
     expect(quarry.below()).toBe(Blocks.AIR);
 }));
 ```
@@ -51,14 +48,11 @@ the world as that client sees it:
 
 ```java
 test("both players see the door open", game().server().players(2).run(ctx -> {
-    // Arrange
     BlockAt door = ctx.place(Blocks.WOODEN_DOOR).at(8, 65, 8);
 
-    // Act
     ctx.player(0).useBlock(door);
     ctx.tick(2);
 
-    // Assert
     expect(ctx.server().at(door.pos())).toBe(Blocks.WOODEN_DOOR.meta(4));
     expect(ctx.player(1).client().at(door.pos())).toBe(Blocks.WOODEN_DOOR.meta(4));
 }));
@@ -91,8 +85,11 @@ Each player has its own actions and its own input. `ctx.player(i).input()` drive
 in [client input](client-input.md):
 
 ```java
+ctx.player(0).moveTo(8, 65, 8);
+
 ctx.player(1).input().holdKey(Key.W, 20);
-expect(ctx.player(1)).isOnGround();
+
+expect(ctx.player(0)).isAt(ctx.block(8, 65, 8));   // only player 1 walked
 ```
 
 `ctx.player()`, `ctx.player().inventory()` and `ctx.input()` without a number are player 0.
@@ -104,14 +101,11 @@ that save. Use it to check that your mod writes and reads its data:
 
 ```java
 test("the tank keeps its water after a restart", game().run(ctx -> {
-    // Arrange
     BlockAt tank = ctx.place(block("examplemod:tank")).at(8, 65, 8);
     ctx.useBlock(tank, Items.WATER_BUCKET);
 
-    // Act
     ctx.save().reopen();
 
-    // Assert
     expect(tank.tileEntity().nbt("fluid")).toBe(1000);
 }));
 ```

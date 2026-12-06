@@ -22,14 +22,15 @@ run ──▶ review ──▶ freeze ──▶ commit or keep in local/ ──�
 ### 1. Write the snapshot
 
 ```bash
-worldline test run classes --no-runtime --snapshots=snapshots -u
+./gradlew playtest -u
 ```
 
 ```text
  Tests  0 failed | 1 passed | 0 flaky | 0 skipped | 0 todo
 ```
 
-`-u` writes `snapshots/<test path>--<name>.wlsnap`. Review it and commit it with the spec.
+`-u` (short for `--update-snapshots`) writes `__snapshots__/<SpecName>.snap` next to the spec. Review it and commit
+it with the spec.
 
 ### 2. Verify
 
@@ -108,7 +109,7 @@ checks every PIN hash.
 | You want | Use |
 | --- | --- |
 | A value from your own logic stays the same | snapshot |
-| Your mod keeps a vanilla behavior | `expect(evidence).toMatchVanilla(behavior, signal, signature)` |
+| Your mod keeps a vanilla behavior | `expect(ctx.replay(Behaviors.X)).toMatchVanilla()` |
 | An implementation reproduces the official server | saved trace and `--baseline` |
 | A case never changes, cheaply | `observe sha256` |
 | Your real mod archive keeps its behavior | variant `freeze` and `verify --fast` |

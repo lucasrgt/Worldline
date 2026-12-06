@@ -1,6 +1,6 @@
 ---
 title: Client input
-description: Drive the client like a player at a keyboard and mouse: hold keys for a number of ticks, type text, move the cursor, scroll, wait for a screen and click a button by its label.
+description: Press keys, type, move the mouse and click buttons the way a player would.
 status: draft
 since: 2.0
 order: 9
@@ -25,8 +25,7 @@ run as in play.
 | `awaitScreen(screen, maxTicks)` | Ticks until `screen` is open | until it opens |
 | `clickButton(label)` | Clicks the button with that label on the open screen | no |
 
-Every input is a method of `ctx.input()`. `ctx` is the [test context](../authoring/test-context.md), your handle to
-the running game. Inputs that don't tick are read by the game on your next tick.
+Every input is a method of `ctx.input()`. Inputs that don't tick are read by the game on your next tick.
 
 ## Hold a key
 
@@ -34,31 +33,26 @@ the running game. Inputs that don't tick are read by the game on your next tick.
 
 ```java
 test("walking forward for a second moves about four blocks", game().run(ctx -> {
-    // Arrange
     double start = ctx.player().position().z();
 
-    // Act
     ctx.input().holdKey(Key.W, 20);
 
-    // Assert
     expect(ctx.player().position().z() - start).toBeCloseTo(4.3, 0.2);
 }));
 ```
 
 A test that holds `W` checks walking and the key binding together. To test movement alone, move the player directly
-with `ctx.player().teleport(pos)`.
+with `ctx.player().moveTo(x, y, z)`.
 
 ## Type into a screen
 
 ```java
 test("the chat sends what you type", game().run(ctx -> {
-    // Act
     ctx.input().pressKey(Key.T);
     ctx.input().awaitScreen(Screens.CHAT, 5);
     ctx.input().typeChars("hello");
     ctx.input().pressKey(Key.RETURN);
 
-    // Assert
     expect(ctx.chat().lastLine()).toEndWith("hello");
 }));
 ```
@@ -91,16 +85,13 @@ ctx.input().awaitScreen(screen("examplemod:pump"), 5);
 
 ```java
 test("the pump screen starts the pump", game().run(ctx -> {
-    // Arrange
     BlockAt pump = ctx.place(block("examplemod:pump")).at(8, 65, 8);
     ctx.useBlock(pump);
     ctx.input().awaitScreen(screen("examplemod:pump"), 5);
 
-    // Act
     ctx.input().clickButton("Start");
     ctx.tick();
 
-    // Assert
     expect(pump).toBe(block("examplemod:pump").meta(1));
 }));
 ```

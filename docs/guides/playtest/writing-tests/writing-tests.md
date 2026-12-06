@@ -1,6 +1,6 @@
 ---
 title: Writing tests
-description: How to write, group, name, focus and parameterize Playtest specs, and how to read their output.
+description: Structure a Playtest spec, group its tests, place the files, read the output, focus or skip tests and repeat them with different inputs.
 status: draft
 since: 2.0
 order: 0
@@ -39,6 +39,13 @@ public final class GlassSpec extends PlaytestSpec {
 Every spec is a class that extends `PlaytestSpec`. Tests are declared inside `define()`, which runs once to
 collect them; nothing runs while it is being read.
 
+The two static imports bring in everything a spec uses: `Playtest.*` gives `test`, `describe`, `game`, `block` and
+`item`, and `Expect.expect` gives `expect`. If you prefer the BDD style, `it` is the same as `test`:
+
+```java
+it("can be placed", game().run(ctx -> { /* ... */ }));
+```
+
 `ctx` is the [test context](../authoring/test-context.md), your handle to the running game. A test that doesn't
 use the game takes no `ctx`: `test("…", () -> { … })`.
 
@@ -48,47 +55,23 @@ Most game tests have three parts: set up the world, make one thing happen, then 
 that order, separated by a blank line:
 
 ```java
-test("sapling grows into a tree", game().seed(173).run(ctx -> {
+test("drops a ruby when broken", game().run(ctx -> {
     // Arrange
-    BlockAt sapling = ctx.place(Blocks.SAPLING).at(8, 65, 8);
+    BlockAt ruby = ctx.place(block("examplemod:ruby_block")).at(8, 65, 8);
 
     // Act
-    ctx.tick(2400);
+    ruby.breakWith(Items.IRON_PICKAXE);
 
     // Assert
-    expect(sapling).toBe(Blocks.LOG);
+    expect(ctx.droppedItems()).toContainItem(item("examplemod:ruby"));
 }));
 ```
 
-When a test fails, this shape tells you at a glance whether the setup, the action or the expectation is wrong.
+When a test fails, this shape tells you at a glance whether the setup, the action or the expectation is wrong. To
+check that the setup is what you think before the Act step, use
+[`given`](../learn/game-assertions.md#check-the-setup-with-given).
 
-## Check your setup with given
-
-Use `given` for what must already be true before the action. If it isn't, Playtest reports a setup failure
-instead of a test failure, so you know the scenario is wrong, not your mod:
-
-```java
-test("places glass on its first tick", game().run(ctx -> {
-    // Arrange
-    BlockAt glass = ctx.block(8, 65, 8);
-    given(glass).is(Blocks.AIR);
-
-    // Act
-    ctx.tick();
-
-    // Assert
-    expect(glass).toBe(Blocks.GLASS);
-}));
-```
-
-```playtest-output
- FAIL GlassProbeSpec > places glass on its first tick
- Setup failed: block (8, 65, 8) is b1.7.3:stone [1:0], expected b1.7.3:air [0:0]
-
- ❯ GlassProbeSpec.java:4
-```
-
-## Grouping tests with describe
+## Group tests with describe
 
 As a spec grows, group related tests with `describe`:
 
@@ -99,17 +82,81 @@ describe("ruby block", () -> {
         expect(ruby).toBe(block("examplemod:ruby_block"));
     }));
 
-    test("drops itself when broken", game().run(ctx -> {
+    test("drops a ruby when broken", game().run(ctx -> {
         BlockAt ruby = ctx.place(block("examplemod:ruby_block")).at(8, 65, 8);
-        ctx.breakBlock(ruby);
-        expect(ctx.droppedItems()).toContainItem(item("examplemod:ruby_block"));
+        ruby.breakWith(Items.IRON_PICKAXE);
+        expect(ctx.droppedItems()).toContainItem(item("examplemod:ruby"));
     }));
 });
 ```
 
-You can nest `describe`, but keep it shallow. One level per feature of your mod is usually enough.
+A whole spec usually has one `describe` per feature of the block or item, side by side, with a few tests in
+each. A `describe` can hold another one, for cases of the same feature:
 
-## Test files
+```java title="src/playtest/java/example/RubyBlockSpec.java"
+public final class RubyBlockSpec extends PlaytestSpec {
+    @Override protected void define() {
+        describe("placing", () -> {
+            test("stays where it is placed", game().run(ctx -> {
+                BlockAt ruby = ctx.place(block("examplemod:ruby_block")).at(8, 65, 8);
+                ctx.tick(20);
+                expect(ruby).toBe(block("examplemod:ruby_block"));
+            }));
+
+            test("can be placed at the top of the world", game().run(ctx -> {
+                BlockAt ruby = ctx.place(block("examplemod:ruby_block")).at(8, 127, 8);
+                expect(ruby).toBe(block("examplemod:ruby_block"));
+            }));
+        });
+
+        describe("breaking", () -> {
+            describe("with an iron pickaxe", () -> {
+                test("drops one ruby", game().run(ctx -> {
+                    BlockAt ruby = ctx.place(block("examplemod:ruby_block")).at(8, 65, 8);
+                    ruby.breakWith(Items.IRON_PICKAXE);
+                    expect(ctx.droppedItems()).toContainItem(item("examplemod:ruby"));
+                }));
+
+                test("leaves air behind", game().run(ctx -> {
+                    BlockAt ruby = ctx.place(block("examplemod:ruby_block")).at(8, 65, 8);
+                    ruby.breakWith(Items.IRON_PICKAXE);
+                    expect(ruby).toBe(Blocks.AIR);
+                }));
+            });
+
+            describe("with a stone pickaxe", () -> {
+                test("drops nothing", game().run(ctx -> {
+                    BlockAt ruby = ctx.place(block("examplemod:ruby_block")).at(8, 65, 8);
+                    ruby.breakWith(Items.STONE_PICKAXE);
+                    expect(ctx.droppedItems()).toBeEmpty();
+                }));
+            });
+        });
+    }
+}
+```
+
+The groups show up in the output as a tree, and in the name of a failing test:
+
+```text
+ ✓ RubyBlockSpec (5 tests) 1.9s
+   ✓ placing
+     ✓ stays where it is placed 410ms
+     ✓ can be placed at the top of the world 300ms
+   ✓ breaking
+     ✓ with an iron pickaxe
+       ✓ drops one ruby 320ms
+       ✓ leaves air behind 290ms
+     ✓ with a stone pickaxe
+       ✓ drops nothing 310ms
+
+ Tests  5 passed
+```
+
+Keep it to two levels at most. A third level usually means the spec is testing two features and wants to be two
+specs.
+
+## Spec files
 
 Playtest runs every class in `src/playtest/java` that extends `PlaytestSpec`. Name them after what they test,
 ending in `Spec`:
@@ -122,68 +169,22 @@ src/
     example/FurnaceSpec.java
 ```
 
-To change where Playtest looks, set `specs` in `playtest.toml`.
+`example` is the spec's Java package, the `package example;` line at the top of the file. Playtest doesn't
+require any package: use your mod's own, such as `com/yourname/rubymod/`.
 
-## Ticking the game
+To keep your specs somewhere else, set `specs` in `playtest.toml` to that folder:
 
-The game never moves on its own. Each tick happens only when your test calls `ctx.tick()`:
-
-```java
-test("sapling grows", game().seed(173).run(ctx -> {
-    BlockAt sapling = ctx.place(Blocks.SAPLING).at(8, 65, 8);
-    ctx.tick(2400);
-    expect(sapling).notToEqual(Blocks.SAPLING);
-}));
+```toml title="playtest.toml"
+specs = "src/gametest/java"
 ```
 
-With the same seed and the same calls, every run gives the same result, on any machine. A test that passes once
-always passes. To wait for a value instead of counting ticks, see [ticking the game](../learn/ticking-the-game.md).
+Playtest then compiles and runs the specs in `src/gametest/java` instead. See
+[`specs`](../../../reference/playtest/config-reference.md#specs) in the configuration reference.
 
-## Check that something changes
+## Read the output
 
-`toChange()` is the one assertion that runs an action, and the action is right there in the call, in `when`:
-
-```java
-test("using a wooden door opens it", game().run(ctx -> {
-    // Arrange
-    BlockAt door = ctx.place(Blocks.WOODEN_DOOR).at(8, 65, 8);
-
-    // Assert
-    expect(door).toChange()
-        .from(Blocks.WOODEN_DOOR)
-        .to(Blocks.WOODEN_DOOR.meta(4))
-        .when(() -> ctx.useBlock(door));
-}));
-```
-
-`from` and `to` are optional: `toChange().when(…)` alone passes when the value becomes anything else. A door's open
-state is bit 4 of its metadata, so `meta(4)` is the closed-to-open change. For a value that isn't a handle, pass a
-lambda: `expect(() -> ctx.player().position().y()).toChange().when(…)`.
-
-## Matching vanilla
-
-`toMatchVanilla` checks that a behaviour is still exactly what Beta 1.7.3 does, against Worldline's frozen
-evidence. Use it to prove your mod didn't change vanilla by accident:
-
-```java
-test("mob spawning is untouched", game().run(ctx ->
-    expect(ctx).toMatchVanilla("mob-spawning", "spawn-trace", "sha256")));
-```
-
-## Reading test output
-
-When one spec runs, the output is a tree of groups and tests with their duration:
-
-```text
- ✓ RubyBlockSpec (2 tests) 1.2s
-   ✓ ruby block
-     ✓ can be placed 640ms
-     ✓ drops itself when broken 580ms
-
- Tests  2 passed
-```
-
-When several specs run, each one collapses to a single line:
+When one spec runs, the output is the tree of groups and tests shown above. When several specs run, each one
+collapses to a single line:
 
 ```text
  ✓ RubyBlockSpec (2 tests) 1.2s
@@ -195,23 +196,24 @@ When several specs run, each one collapses to a single line:
 When a test fails, Playtest shows the expected value, the received value and the line that failed:
 
 ```text
- FAIL RubyBlockSpec > ruby block > drops itself when broken
- values are not equal
+ FAIL RubyBlockSpec > ruby block > drops a ruby when broken
+ dropped items do not contain examplemod:ruby
 
- - Expected  examplemod:ruby_block
- + Received  b1.7.3:cobblestone
+ - Expected  at least 1 examplemod:ruby
+ + Received  1 examplemod:ruby_block
 
  ❯ RubyBlockSpec.java:21
-   20|         ctx.breakBlock(ruby);
-   21|         expect(ctx.droppedItems()).toContainItem(item("examplemod:ruby_block"));
+   20|         ruby.breakWith(Items.IRON_PICKAXE);
+   21|         expect(ctx.droppedItems()).toContainItem(item("examplemod:ruby"));
    22|     }));
 
  Seed  173    Tick  1
 ```
 
-The seed and tick tell you exactly how to replay the failure.
+The seed and tick tell you how to replay the failure: the same seed gives the same game. See
+[debugging failing tests](../learn/debugging-tests.md).
 
-## Skipping and focusing tests
+## Skip and focus tests
 
 While you work, mark tests to run only some of them:
 
@@ -225,7 +227,7 @@ test("bed sets spawn").todo();
 - `skip()` keeps the test but doesn't run it.
 - `todo()` lists a test you haven't written yet.
 
-## Parameterized tests
+## Repeat a test with different inputs
 
 When tests differ only in their inputs, declare them as data with `each`:
 
@@ -240,12 +242,17 @@ each(Arrays.asList(1, 20, 200)).test("survives %s ticks", (ctx, ticks) -> {
 `%s` becomes the value and `%#` the row number, so the tests are named `survives 1 ticks`, `survives 20 ticks`
 and `survives 200 ticks`.
 
-## Running tests
+## How tests run
 
-Each test gets a fresh world, so tests never share state. Tests in a spec run one after another. Tests that don't
-use the game can run in parallel with `concurrent()`; tests that start the game always run alone.
+- **A fresh world for every test.** Tests never share state, so their order doesn't matter.
+- **The game moves only when the test ticks it.** Nothing happens between two lines of a test unless it calls
+  `ctx.tick()` or waits; see [waiting for the game](../learn/ticking-the-game.md).
+- **The same result on every run.** With the same seed and the same calls, every run gives the same result, on any
+  machine. A test that passes once always passes.
+- **One game at a time.** Tests in a spec run one after another. Tests that don't use the game can run in parallel
+  with `concurrent()`.
 
 ## Next
 
-- [Test in the game](../getting-started/first-game-run.md)
-- [Java spec API](../../../reference/playtest/api-reference/java-api.md)
+- [Using matchers](../learn/using-matchers.md)
+- [Waiting for the game](../learn/ticking-the-game.md)

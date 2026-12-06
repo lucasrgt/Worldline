@@ -43,12 +43,29 @@ A wait that runs out throws `IllegalStateException("<description> after <n> poll
 
 `GameUiQuery` reads with `all()`, `count()`, `exists()`, `first()`, `at(i)`, `single()` and
 `bounds()`; acts with `click()`, `rightClick()`, `focus()`, `type(text)`, `fill(text)`,
-`setValue(n)`, `press(key)`, `hover()` and `dragTo(query)`; and asserts with `shouldExist()`,
-`shouldNotExist()`, `shouldHaveCount(n)`, `shouldBeVisible()`, `shouldBeEnabled()`,
-`shouldBeDisabled()`, `shouldBeFocused()`, `shouldHaveTabIndex(n)`, `shouldHaveLabel(s)`,
-`shouldHaveText(s)`, `shouldHaveValue(s)`, `shouldBeChecked()`, `shouldBeSelected()`,
-`shouldBeExpanded()`, `shouldBeReadOnly()`, `shouldBeEmpty()`, `shouldHaveItem(id, count)`,
-`shouldContainItem(id)`, `shouldBeWithinViewport()` and `shouldNotOverlap(query)`.
+`setValue(n)`, `press(key)`, `hover()` and `dragTo(query)`.
+
+Check a locator with `expect(query)`, like any other value:
+
+| Matcher | Passes when the node |
+| --- | --- |
+| `toExist()` | is on the screen |
+| `toHaveCount(n)` | matches `n` nodes |
+| `toBeVisible()` | is drawn |
+| `toBeEnabled()`, `toBeDisabled()` | accepts input, or does not |
+| `toBeFocused()` | has the focus |
+| `toHaveTabIndex(n)` | is `n`th in tab order |
+| `toHaveLabel(s)`, `toHaveText(s)`, `toHaveValue(s)` | shows that label, text or value |
+| `toBeChecked()`, `toBeSelected()`, `toBeExpanded()`, `toBeReadOnly()` | is in that state |
+| `toBeEmpty()` | is a slot with no item |
+| `toHaveItem(id, count)` | is a slot holding that stack |
+| `toContainItem(id)` | holds that item somewhere |
+| `toBeWithinViewport()` | fits inside the screen |
+| `toOverlap(query)` | overlaps another node |
+
+Negative checks start with `notTo`, as everywhere: `expect(ui.getByText("Done")).notToExist()`, `notToOverlap(query)`. These `expect` forms are planned for
+2.0; today the same checks are `GameUiQuery` methods named `should…`, such as `shouldHaveItem(id, count)` and
+`shouldNotOverlap(query)`.
 
 Node roles are constants on `GameUiNode`: `screen`, `slot`, `inventory`, `workbench`,
 `progress`, `energy`, `tank`, `search`, `scroll`, `button`, `textbox`, `label`, `panel`, `text`,

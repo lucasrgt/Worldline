@@ -1,6 +1,6 @@
 ---
 title: Game assertions
-description: Assert on the player, an inventory, a region of blocks, a furnace and an entity with assertions that read like the game, and check the setup with given.
+description: Check the player, inventories, regions, containers and entities in the words of the game.
 status: draft
 since: 2.0
 order: 1
@@ -20,23 +20,20 @@ assertion knows its object, so the failure names the field that was wrong.
 | A box of blocks | `ctx.region(from, to)` | `isAll(block)`, `contains(block)`, `doesNotContain(block)` |
 | A furnace, chest or dispenser | `furnace.container()` | `get(slot)`, then any matcher |
 | An entity | `ctx.entity(type)`, `ctx.entities(type)` | `isAt(block)`, `isBurning()`, `isAlive()` |
+| Items on the ground | `ctx.droppedItems()` | `toContainItem(item)`, `toBeEmpty()` |
 | A block | `ctx.block(x, y, z)` | `toBe(block)` and the other [matchers](using-matchers.md) |
 
-`ctx` is the [test context](../authoring/test-context.md), your handle to the running game. Every assertion returns
-the same subject, so you can chain them; the chain stops at the first one that fails.
+Every assertion returns the same subject, so you can chain them; the chain stops at the first one that fails.
 
 ## Check the player
 
 ```java
 test("mining stone keeps the pickaxe in hand", game().run(ctx -> {
-    // Arrange
     ctx.player().give(Items.DIAMOND_PICKAXE);
     BlockAt stone = ctx.place(Blocks.STONE).at(8, 65, 9);
 
-    // Act
-    ctx.breakBlock(stone, Items.DIAMOND_PICKAXE);
+    stone.breakWith(Items.DIAMOND_PICKAXE);
 
-    // Assert
     expect(ctx.player()).hasHealth(20).isOnGround().holds(Items.DIAMOND_PICKAXE);
 }));
 ```
@@ -61,13 +58,10 @@ The failure names the property, so you don't have to work out which call in the 
 
 ```java
 test("coal stacks in one slot", game().run(ctx -> {
-    // Arrange
     ctx.player().give(Items.COAL, 3);
 
-    // Act
     ctx.player().give(Items.COAL, 2);
 
-    // Assert
     expect(ctx.player().inventory()).contains(Items.COAL, 5);
 }));
 ```
@@ -92,14 +86,11 @@ counts every dye.
 
 ```java
 test("the explosion clears the room", game().run(ctx -> {
-    // Arrange
     BlockAt tnt = ctx.block(8, 65, 8);
     ctx.spawn(Entities.PRIMED_TNT, tnt);
 
-    // Act
     ctx.tick(80);
 
-    // Assert
     expect(ctx.region(tnt.offset(-1, 0, -1), tnt.offset(1, 1, 1))).isAll(Blocks.AIR);
 }));
 ```
@@ -125,36 +116,27 @@ fills a slot and returns the container, so puts chain; `get(slot)` reads a slot.
 `Furnace.INPUT`, `Furnace.FUEL` and `Furnace.OUTPUT`.
 
 ```java
-test("a stick burns for 100 ticks", game().run(ctx -> {
-    // Arrange
+test("coal smelts one iron ore", game().run(ctx -> {
     BlockAt furnace = ctx.place(Blocks.FURNACE).at(8, 65, 8);
-    furnace.container().put(Furnace.FUEL, Items.STICK).put(Furnace.INPUT, Items.IRON_ORE);
+    furnace.container().put(Furnace.FUEL, Items.COAL).put(Furnace.INPUT, Items.IRON_ORE);
 
-    // Act
-    ctx.tickTo(100);
-
-    // Assert
-    expect(furnace).toBe(Blocks.LIT_FURNACE);
-
-    // Act
-    ctx.tick();
-
-    // Assert
-    expect(furnace).toBe(Blocks.FURNACE);
+    expect(furnace.container().get(Furnace.OUTPUT)).toBe(Items.IRON_INGOT).within(220);
 }));
 ```
 
-`ctx.tickTo(100)` runs the game to tick 100; see [ticking the game](ticking-the-game.md). If there is no container
-in that block, the test fails with `no container at (8, 65, 8): found b1.7.3:stone`.
+If there is no container in that block, the test fails with `no container at (8, 65, 8): found b1.7.3:stone`.
+Mod machines with their own slots, tanks and energy are on [machines](machines.md).
 
 `ctx.entity(type)` returns the only entity of that type, and fails if there are none or more than one.
 `ctx.entities(type)` returns them all as a list. `isAt(block)` passes when the entity stands in that block:
 
 ```java
-test("the pig stays in its pen", game().run(ctx -> {
-    BlockAt pen = ctx.block(8, 65, 8);
+test("the pig stays in its pen", game().fixture(empty(3, 3, 3).floor(Blocks.GRASS).walls(Blocks.FENCE)).run(ctx -> {
+    BlockAt pen = ctx.rel(1, 1, 1);
     ctx.spawn(Entities.PIG, pen);
+
     ctx.tick(200);
+
     expect(ctx.entity(Entities.PIG)).isAlive().isAt(pen);
 }));
 ```
@@ -166,15 +148,12 @@ what the test needed, so Playtest reports a setup failure instead of a test fail
 
 ```java
 test("the pump drains the pool", game().run(ctx -> {
-    // Arrange
     Region pool = ctx.region(pos(6, 64, 6), pos(10, 64, 10));
     given(pool).isAll(Blocks.WATER);
     ctx.place(block("examplemod:pump")).at(8, 65, 8);
 
-    // Act
     ctx.tick(400);
 
-    // Assert
     expect(pool).isAll(Blocks.AIR);
 }));
 ```
