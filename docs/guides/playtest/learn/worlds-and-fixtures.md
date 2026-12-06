@@ -1,6 +1,6 @@
 ---
 title: Worlds and fixtures
-description: Choose the seed, build the test world from a captured structure or from code, address blocks relative to it, run it in four rotations, seal it off and let it settle before the test.
+description: Choose the seed and build the structure each test starts from.
 status: draft
 since: 2.0
 order: 6
@@ -13,12 +13,12 @@ starts. Fixtures turn a long list of `ctx.place` calls into one name you can rev
 
 ## Choose the seed
 
-Every test gets a fresh world generated from its seed. Set it per test with `game().seed(n)`, or for the whole
-project in `playtest.toml`:
+Every test gets a fresh world generated from its seed, a real generated world, not a flat one. Set the seed per test
+with `game().seed(n)`, or for the whole project in `playtest.toml`:
 
 ```java
-test("the village well is water", game().seed(42).run(ctx -> {
-    expect(ctx.block(-120, 63, 88)).toBe(Blocks.WATER);
+test("the world has a bedrock floor", game().seed(42).run(ctx -> {
+    expect(ctx.block(8, 0, 8)).toBe(Blocks.BEDROCK);
 }));
 ```
 
@@ -27,8 +27,8 @@ test("the village well is water", game().seed(42).run(ctx -> {
 seed = 42
 ```
 
-The default is 173. `ctx` is the [test context](../authoring/test-context.md), your handle to the running game. Write
-the seed into tests that read generated terrain: the project default can change, the test should not.
+The default is 173. Write the seed into tests that read generated terrain: the project default can change, the test
+should not.
 
 ## Capture a structure with playtest export
 
@@ -53,15 +53,12 @@ blocks from the fixture's lowest corner, so the test never depends on where Play
 
 ```java
 test("the pump line fills the tank", game().fixture("pump_line").run(ctx -> {
-    // Arrange
     BlockAt pump = ctx.rel(0, 1, 2);
     BlockAt tank = ctx.rel(8, 1, 2);
     given(pump).is(block("examplemod:pump"));
 
-    // Act
     ctx.toggleLever(ctx.rel(0, 2, 1));
 
-    // Assert
     expect(tank).toBe(block("examplemod:tank").meta(15)).within(200);
 }));
 ```
@@ -72,17 +69,14 @@ Playtest places the fixture on flat ground at the same spot in every run. A miss
 ## Build a fixture in code
 
 For a few blocks, write the fixture in Java instead of a file. `empty(x, y, z)` is an air box of that size, and
-`place(…).at(handle)` places a block at a handle such as `ctx.rel(…)`:
+`ctx.place(block).at(handle)` places a block at a handle such as one from `ctx.rel`:
 
 ```java
 test("sand falls onto the floor", game().fixture(empty(3, 4, 3).floor(Blocks.STONE)).run(ctx -> {
-    // Arrange
     BlockAt sand = ctx.place(Blocks.SAND).at(ctx.rel(1, 3, 1));
 
-    // Act
     ctx.tick(10);
 
-    // Assert
     expect(sand.offset(0, -2, 0)).toBe(Blocks.SAND);
 }));
 ```
