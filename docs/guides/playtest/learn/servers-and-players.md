@@ -85,12 +85,11 @@ Each player has its own actions and its own input. `ctx.player(i).input()` drive
 in [client input](client-input.md):
 
 ```java
-BlockAt start = ctx.block(8, 65, 8);
-ctx.player(1).moveTo(8, 65, 8);
+ctx.player(0).moveTo(8, 65, 8);
 
 ctx.player(1).input().holdKey(Key.W, 20);
 
-expect(ctx.player(1)).isAt(start.offset(0, 0, 4));
+expect(ctx.player(0)).isAt(ctx.block(8, 65, 8));   // only player 1 walked
 ```
 
 `ctx.player()`, `ctx.player().inventory()` and `ctx.input()` without a number are player 0.
