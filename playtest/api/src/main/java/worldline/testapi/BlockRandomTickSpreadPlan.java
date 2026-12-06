@@ -7,8 +7,8 @@ import java.util.List;
 import java.util.Set;
 import worldline.api.BlockRandomTickSpreadDriver;
 import worldline.api.RemoteItemStack;
-import worldline.test.TestCaseBuilder;
-import worldline.test.Worldline;
+import org.lazuria.playtest.TestCaseBuilder;
+import org.lazuria.playtest.Playtest;
 
 /** Registers bounded random-tick spread rows on one public runtime. */
 public final class BlockRandomTickSpreadPlan {
@@ -35,15 +35,15 @@ public final class BlockRandomTickSpreadPlan {
 
     public List<BlockRandomTickSpreadScenario> scenarios() { return scenarios; }
 
-    /** Must be called while a {@link worldline.test.WorldlineSpec} is being defined. */
+    /** Must be called while a {@link org.lazuria.playtest.PlaytestSpec} is being defined. */
     public void register(String suite) {
-        Worldline.describe(suite, () -> scenarios.forEach(this::register));
+        Playtest.describe(suite, () -> scenarios.forEach(this::register));
     }
     private void register(BlockRandomTickSpreadScenario scenario) {
-        TestCaseBuilder runtime = Worldline.worldline().runtime(runtimeId)
+        TestCaseBuilder runtime = new TestCaseBuilder().runtime(runtimeId)
                 .runtimeOption(PLACEMENT_SLOT_OPTION, slot(scenario.placementSlot()))
                 .runtimeOption(BREAK_SLOT_OPTION, slot(scenario.breakSlot()));
-        Worldline.test(scenario.id(), runtime.run(context -> {
+        Playtest.test(scenario.id(), runtime.run(context -> {
             BlockRandomTickSpreadDriver driver = context.capability(
                     BlockRandomTickSpreadDriver.class);
             BlockRandomTickSpreadEvidence evidence = BlockRandomTickSpreadFixture.execute(

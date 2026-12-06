@@ -1,4 +1,4 @@
-package worldline.test;
+package org.lazuria.playtest;
 
 /** Lifecycle hook executed around one isolated test attempt. */
 @FunctionalInterface

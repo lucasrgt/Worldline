@@ -86,7 +86,7 @@ public final class ScenarioRunReport {
 
     public String render() {
         StringBuilder out = new StringBuilder();
-        out.append("WORLDLINE_TESTKIT_RUN=").append(passed ? "PASS" : "FAIL").append('\n');
+        out.append("WORLDLINE_PLAYTEST_RUN=").append(passed ? "PASS" : "FAIL").append('\n');
         out.append("scenario=").append(scenario.name()).append('\n');
         out.append("game=").append(scenario.gameVersion()).append('\n');
         out.append("variant=").append(scenario.variant().id()).append('\n');

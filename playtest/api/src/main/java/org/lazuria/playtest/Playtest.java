@@ -1,15 +1,15 @@
-package worldline.test;
+package org.lazuria.playtest;
 
 import java.util.ArrayDeque;
 import java.util.Deque;
 import worldline.api.BlockState;
-import worldline.test.SemanticSelector.Kind;
+import org.lazuria.playtest.SemanticSelector.Kind;
 
 /** Static Vitest-style collection DSL for Java 8 specs. */
-public final class Worldline {
+public final class Playtest {
     private static final ThreadLocal<Collector> ACTIVE = new ThreadLocal<>();
 
-    private Worldline() {}
+    private Playtest() {}
 
     static void begin(String spec) {
         if (ACTIVE.get() != null) throw new IllegalStateException("nested spec collection");
@@ -46,8 +46,7 @@ public final class Worldline {
     public static void onTestFailed(TestHook hook) { require(hook, "onTestFailed"); active().current().onFailed(hook); }
     public static void onTestFinished(TestHook hook) { require(hook, "onTestFinished"); active().current().onFinished(hook); }
     public static <T> Each<T> each(Iterable<T> values) { return new Each<>(values); }
-    public static TestCaseBuilder worldline() { return new TestCaseBuilder(); }
-    /** Playtest name for {@link #worldline()}: the body gets a {@link GameContext}. */
+    /** The test-case builder: per-test runtime settings, and the body gets a {@link GameContext}. */
     public static GameCaseBuilder game() { return new GameCaseBuilder(new TestCaseBuilder()); }
     public static Pos pos(int x, int y, int z) { return new Pos(x, y, z); }
     /**
@@ -83,13 +82,18 @@ public final class Worldline {
     private static void require(Object value, String role) { if (value == null) throw new NullPointerException(role); }
     private static Collector active() {
         Collector value = ACTIVE.get();
-        if (value == null) throw new IllegalStateException("Worldline DSL used outside WorldlineSpec.define");
+        if (value == null) throw new IllegalStateException("Playtest DSL used outside PlaytestSpec.define");
         return value;
+    }
+
+    /** Playtest's own frames, including the frozen-evidence shims in worldline.test. */
+    static boolean library(String className) {
+        return className.startsWith("org.lazuria.playtest.") || className.startsWith("worldline.test.");
     }
 
     private static TestLocation location() {
         for (StackTraceElement frame : new Throwable().getStackTrace())
-            if (!frame.getClassName().startsWith("worldline.test."))
+            if (!library(frame.getClassName()))
                 return new TestLocation(frame.getFileName() == null ? frame.getClassName() : frame.getFileName(),
                         Math.max(frame.getLineNumber(), 0));
         return new TestLocation("unknown", 0);

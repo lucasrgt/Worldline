@@ -1,4 +1,4 @@
-package worldline.test;
+package org.lazuria.playtest;
 
 /** Evidence-backed versioned selector that never exposes obfuscated names. */
 public final class SemanticSelector implements ItemType {

@@ -4,10 +4,10 @@ import java.net.URLClassLoader;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import worldline.test.TestRuntimeProvider;
-import worldline.test.TestRuntimeProviders;
-import worldline.test.TestRuntimeRequest;
-import worldline.test.TestRuntimeSession;
+import org.lazuria.playtest.TestRuntimeProvider;
+import org.lazuria.playtest.TestRuntimeProviders;
+import org.lazuria.playtest.TestRuntimeRequest;
+import org.lazuria.playtest.TestRuntimeSession;
 
 /** Runtime-provider SPI discovery, compatibility, and ambiguity contract. */
 public final class TestRuntimeProvidersTest {

@@ -1,4 +1,4 @@
-package worldline.test;
+package org.lazuria.playtest;
 
 /** One mapped mutation boundary and its promoted evidence. */
 public final class MutationBoundary {

@@ -3,7 +3,7 @@ package worldline.testkit;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.regex.Pattern;
-import worldline.test.TestRuntimeProvider;
+import org.lazuria.playtest.TestRuntimeProvider;
 
 /** Validated options for one deterministic runner invocation. */
 public final class RunnerOptions {

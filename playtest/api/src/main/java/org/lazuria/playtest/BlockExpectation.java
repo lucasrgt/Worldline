@@ -1,4 +1,4 @@
-package worldline.test;
+package org.lazuria.playtest;
 
 /** Assertions on the block at one position. */
 public final class BlockExpectation {

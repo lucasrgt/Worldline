@@ -1,4 +1,4 @@
-package worldline.test;
+package org.lazuria.playtest;
 
 /** Assertion failure with structured expected and received values. */
 public final class WorldlineAssertionError extends AssertionError {

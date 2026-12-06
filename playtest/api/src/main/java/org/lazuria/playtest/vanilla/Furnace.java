@@ -1,7 +1,7 @@
 package org.lazuria.playtest.vanilla;
 
 import worldline.api.BlockState;
-import worldline.test.ContainerSlot;
+import org.lazuria.playtest.ContainerSlot;
 
 /** The slots of a furnace, lit or idle. */
 public enum Furnace implements ContainerSlot {

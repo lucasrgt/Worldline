@@ -1,4 +1,4 @@
-package worldline.test;
+package org.lazuria.playtest;
 
 /** Thread-confined bridge between runtime observations and structured assertions. */
 public final class TestObservation {

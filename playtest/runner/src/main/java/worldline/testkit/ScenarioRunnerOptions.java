@@ -77,7 +77,7 @@ public final class ScenarioRunnerOptions {
 
     public Path workDirectory() {
         return workDirectory != null
-                ? workDirectory : repositoryRoot.resolve(".worldline/testkit2");
+                ? workDirectory : repositoryRoot.resolve(".worldline/playtest");
     }
 
     public Path baselineTrace() {

@@ -3,7 +3,7 @@ package worldline.testkit;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.TimeUnit;
-import worldline.test.TestRuntimeSession;
+import org.lazuria.playtest.TestRuntimeSession;
 
 /** Diagnostic projection of actual runner events, scoped to one batch and attempt. */
 final class RunnerProgress {

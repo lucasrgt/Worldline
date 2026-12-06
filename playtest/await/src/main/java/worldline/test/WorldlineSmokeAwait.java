@@ -9,6 +9,8 @@ import java.nio.file.Paths;
 import java.nio.file.StandardOpenOption;
 import java.util.function.Predicate;
 import java.util.function.Supplier;
+import org.lazuria.playtest.AwaitTelemetry;
+import org.lazuria.playtest.WorldlineAwait;
 import worldline.api.BlockPosition;
 import worldline.api.BlockState;
 import worldline.api.RemoteInventoryView;

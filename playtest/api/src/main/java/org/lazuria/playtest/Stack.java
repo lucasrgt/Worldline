@@ -1,4 +1,4 @@
-package worldline.test;
+package org.lazuria.playtest;
 
 import org.lazuria.playtest.vanilla.Items;
 import worldline.api.RemoteItemStack;

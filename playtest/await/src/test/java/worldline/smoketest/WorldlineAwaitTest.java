@@ -11,8 +11,8 @@ import worldline.api.RemoteInventorySlot;
 import worldline.api.RemoteInventoryView;
 import worldline.api.RemoteItemStack;
 import worldline.api.RemoteWorldView;
-import worldline.test.AwaitTelemetry;
-import worldline.test.WorldlineAwait;
+import org.lazuria.playtest.AwaitTelemetry;
+import org.lazuria.playtest.WorldlineAwait;
 import worldline.test.WorldlineSmokeAwait;
 
 /** Contract tests for deterministic smoke condition polling. */

@@ -7,8 +7,8 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.Random;
-import worldline.test.SuiteDefinition;
-import worldline.test.TestPlan;
+import org.lazuria.playtest.SuiteDefinition;
+import org.lazuria.playtest.TestPlan;
 
 /** Executes one already-collected plan without owning reporter lifecycle. */
 final class TestPlanExecutor {
@@ -127,8 +127,9 @@ final class TestPlanExecutor {
         if (failure != null) {
             builder.errorType = failure.getClass().getName(); builder.errorMessage = failure.getMessage();
             builder.failureLine = line(failure, test.definition.location().file());
-            if (failure instanceof worldline.test.WorldlineAssertionError) {
-                worldline.test.WorldlineAssertionError assertion = (worldline.test.WorldlineAssertionError) failure;
+            if (failure instanceof org.lazuria.playtest.WorldlineAssertionError) {
+                org.lazuria.playtest.WorldlineAssertionError assertion =
+                        (org.lazuria.playtest.WorldlineAssertionError) failure;
                 builder.expected = assertion.expected(); builder.received = assertion.received();
                 if (assertion.divergence() != null) {
                     builder.divergenceTick = assertion.divergence().tick();

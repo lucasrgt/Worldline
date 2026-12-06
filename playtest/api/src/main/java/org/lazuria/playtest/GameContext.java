@@ -1,4 +1,4 @@
-package worldline.test;
+package org.lazuria.playtest;
 
 import java.nio.file.Path;
 import worldline.api.AutomatedMinecraftRuntime;
@@ -120,7 +120,7 @@ public final class GameContext {
     static StackTraceElement[] origin() {
         StackTraceElement[] frames = new Throwable().getStackTrace();
         int start = 0;
-        while (start < frames.length - 1 && frames[start].getClassName().startsWith("worldline.test.")) start++;
+        while (start < frames.length - 1 && Playtest.library(frames[start].getClassName())) start++;
         return java.util.Arrays.copyOfRange(frames, start, frames.length);
     }
 }

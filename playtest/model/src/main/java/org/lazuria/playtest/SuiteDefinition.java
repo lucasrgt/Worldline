@@ -1,4 +1,4 @@
-package worldline.test;
+package org.lazuria.playtest;
 
 import java.util.ArrayList;
 import java.util.Collections;

@@ -1,4 +1,4 @@
-package worldline.test;
+package org.lazuria.playtest;
 
 /** Collector callback used by describe and suite. */
 @FunctionalInterface

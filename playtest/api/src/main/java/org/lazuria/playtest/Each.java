@@ -1,4 +1,4 @@
-package worldline.test;
+package org.lazuria.playtest;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -17,7 +17,7 @@ public final class Each<T> {
         if (body == null) throw new NullPointerException("body");
         List<TestDefinition> result = new ArrayList<>(); int index = 0;
         for (T value : values) { final T item = value; final int row = index++;
-            result.add(Worldline.test(name.replace("%#", Integer.toString(row))
+            result.add(Playtest.test(name.replace("%#", Integer.toString(row))
                     .replace("%s", String.valueOf(item)), context -> body.run(context, item))); }
         return Collections.unmodifiableList(result);
     }

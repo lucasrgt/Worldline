@@ -1,4 +1,4 @@
-package worldline.test;
+package org.lazuria.playtest;
 
 /** Assertions on the items lying in the world. */
 public final class DroppedItemsExpectation {

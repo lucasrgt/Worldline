@@ -6,8 +6,8 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 import worldline.api.BlockLifecycleDriver;
-import worldline.test.Worldline;
-import worldline.test.TestCaseBuilder;
+import org.lazuria.playtest.Playtest;
+import org.lazuria.playtest.TestCaseBuilder;
 
 /** Registers validated lifecycle data rows as executable Worldline tests. */
 public final class BlockLifecyclePlan {
@@ -62,15 +62,15 @@ public final class BlockLifecyclePlan {
     public List<BlockLifecycleScenario> scenarios() { return scenarios; }
     public long timeoutMillis() { return timeoutMillis; }
 
-    /** Must be called while a {@link worldline.test.WorldlineSpec} is being defined. */
+    /** Must be called while a {@link org.lazuria.playtest.PlaytestSpec} is being defined. */
     public void register(String suite) {
-        Worldline.describe(suite, () -> {
+        Playtest.describe(suite, () -> {
             for (BlockLifecycleScenario scenario : scenarios) register(scenario);
         });
     }
 
     private void register(BlockLifecycleScenario scenario) {
-        TestCaseBuilder runtime = Worldline.worldline().runtime(runtimeId)
+        TestCaseBuilder runtime = new TestCaseBuilder().runtime(runtimeId)
                 .runtimeOption(PLACEMENT_SLOT_OPTION, slot(scenario.placementSlot()))
                 .runtimeOption(BREAK_SLOT_OPTION, slot(scenario.breakSlot()))
                 .runtimeOption(SUPPORT_STATE_OPTION, state(scenario.supportState()))
@@ -81,7 +81,7 @@ public final class BlockLifecyclePlan {
                         : scenario.neighbor().face().name())
                 .runtimeOption(NEIGHBOR_SLOT_OPTION, scenario.neighbor() == null ? "none"
                         : slot(scenario.neighbor().placementSlot()));
-        Worldline.test(scenario.id(), runtime.run(context -> {
+        Playtest.test(scenario.id(), runtime.run(context -> {
             BlockLifecycleDriver driver = context.capability(BlockLifecycleDriver.class);
             BlockLifecycleEvidence evidence = BlockLifecycleFixture.execute(scenario, driver);
             context.attach(EVIDENCE_ARTIFACT, evidence.canonical());

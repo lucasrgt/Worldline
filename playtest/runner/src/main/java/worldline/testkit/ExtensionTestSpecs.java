@@ -11,11 +11,14 @@ import worldline.extension.ExtensionContract;
 import worldline.extension.ExtensionEvidence;
 import worldline.extension.ExtensionMode;
 import worldline.extension.WorldlineExtensionPlan;
-import worldline.test.TestContext;
-import worldline.test.Worldline;
+import org.lazuria.playtest.TestContext;
+import org.lazuria.playtest.Playtest;
 import worldline.test.WorldlineSpec;
 
-/** Adapts public extension contracts into ordinary TestKit specs. */
+/**
+ * Adapts public extension contracts into ordinary Playtest specs. The specs keep the pre-2.0
+ * {@link WorldlineSpec} type because frozen evidence (m785) assigns the result to that type.
+ */
 public final class ExtensionTestSpecs {
     private ExtensionTestSpecs() {}
 
@@ -37,7 +40,7 @@ public final class ExtensionTestSpecs {
             this.plan = plan; this.contract = contract; this.mode = mode;
         }
         @Override protected void define() {
-            Worldline.test(plan.manifest().id() + " / " + contract.id() + " / " + mode.token(),
+            Playtest.test(plan.manifest().id() + " / " + contract.id() + " / " + mode.token(),
                     context -> execute(plan, contract, mode, context)).tag("extension")
                     .tag(plan.manifest().id()).tag(mode.token());
         }

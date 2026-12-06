@@ -1,7 +1,7 @@
 package org.lazuria.playtest.vanilla;
 
 import java.util.Locale;
-import worldline.test.ItemType;
+import org.lazuria.playtest.ItemType;
 
 /**
  * Vanilla Beta 1.7.3 items. Hand-listed for now: only the items the furnace acceptance spec

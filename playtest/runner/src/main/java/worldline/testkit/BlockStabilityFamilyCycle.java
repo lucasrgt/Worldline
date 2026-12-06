@@ -10,8 +10,8 @@ import java.security.MessageDigest;
 import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
-import worldline.test.TestRuntimeProvider;
-import worldline.test.WorldlineSpec;
+import org.lazuria.playtest.TestRuntimeProvider;
+import org.lazuria.playtest.PlaytestSpec;
 
 /** Executes and signs caller-owned bounded stability rows through one runtime provider. */
 public final class BlockStabilityFamilyCycle {
@@ -144,7 +144,7 @@ public final class BlockStabilityFamilyCycle {
         if (!value) throw new IllegalStateException(message);
     }
 
-    private static final class FamilySpec extends WorldlineSpec {
+    private static final class FamilySpec extends PlaytestSpec {
         private final String family, runtime; private final List<BlockStabilityScenario> rows;
         FamilySpec(String family, String runtime, List<BlockStabilityScenario> rows) {
             this.family = family; this.runtime = runtime; this.rows = rows;

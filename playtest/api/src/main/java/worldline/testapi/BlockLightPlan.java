@@ -8,8 +8,8 @@ import java.util.Set;
 import worldline.api.BlockLightDriver;
 import worldline.api.BlockState;
 import worldline.api.RemoteItemStack;
-import worldline.test.TestCaseBuilder;
-import worldline.test.Worldline;
+import org.lazuria.playtest.TestCaseBuilder;
+import org.lazuria.playtest.Playtest;
 
 /** Registers validated light-transport rows as executable Worldline tests. */
 public final class BlockLightPlan {
@@ -49,18 +49,18 @@ public final class BlockLightPlan {
     public List<BlockLightScenario> scenarios() { return scenarios; }
     public long timeoutMillis() { return timeoutMillis; }
 
-    /** Must be called while a {@link worldline.test.WorldlineSpec} is being defined. */
+    /** Must be called while a {@link org.lazuria.playtest.PlaytestSpec} is being defined. */
     public void register(String suite) {
-        Worldline.describe(suite, () -> {
+        Playtest.describe(suite, () -> {
             for (BlockLightScenario scenario : scenarios) register(scenario);
         });
     }
 
     private void register(BlockLightScenario scenario) {
-        TestCaseBuilder runtime = Worldline.worldline().runtime(runtimeId)
+        TestCaseBuilder runtime = new TestCaseBuilder().runtime(runtimeId)
                 .runtimeOption(PLACEMENT_SLOT_OPTION, slot(scenario.placementSlot()))
                 .runtimeOption(SUPPORT_STATE_OPTION, state(scenario.supportState()));
-        Worldline.test(scenario.id(), runtime.run(context -> {
+        Playtest.test(scenario.id(), runtime.run(context -> {
             BlockLightDriver driver = context.capability(BlockLightDriver.class);
             BlockLightEvidence evidence = BlockLightFixture.execute(scenario, driver);
             context.attach(EVIDENCE_ARTIFACT, evidence.canonical());

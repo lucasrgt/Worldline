@@ -2,7 +2,7 @@ package worldline.testkit;
 
 import java.util.Arrays;
 import java.util.List;
-import worldline.test.TestPlan;
+import org.lazuria.playtest.TestPlan;
 
 /** Fan-out reporter for simultaneous console and machine outputs. */
 public final class CompositeReporter implements TestReporter {

@@ -5,7 +5,7 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardOpenOption;
-import worldline.test.WorldlineAssertionError;
+import org.lazuria.playtest.WorldlineAssertionError;
 
 /** Explicit-update external snapshot store; never writes inline source or evidence. */
 final class SnapshotStore {

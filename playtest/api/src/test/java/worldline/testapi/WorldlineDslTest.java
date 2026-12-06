@@ -7,24 +7,23 @@ import java.util.List;
 import java.util.Map;
 import worldline.api.WorldlineBehavior;
 import worldline.api.WorldlineEvidence;
-import worldline.test.TestCase;
-import worldline.test.TestCaseBuilder;
-import worldline.test.TestDefinition;
-import worldline.test.TestNode;
-import worldline.test.TestPlan;
-import worldline.test.TestRuntimeRequest;
-import worldline.test.CheckedValue;
-import worldline.test.Expect;
-import worldline.test.WorldlineAssertionError;
-import worldline.test.WorldlineSpec;
-import static worldline.test.Expect.expect;
-import static worldline.test.Worldline.describe;
-import static worldline.test.Worldline.block;
-import static worldline.test.Worldline.entity;
-import static worldline.test.Worldline.each;
-import static worldline.test.Worldline.it;
-import static worldline.test.Worldline.test;
-import static worldline.test.Worldline.worldline;
+import org.lazuria.playtest.TestCase;
+import org.lazuria.playtest.TestCaseBuilder;
+import org.lazuria.playtest.TestDefinition;
+import org.lazuria.playtest.TestNode;
+import org.lazuria.playtest.TestPlan;
+import org.lazuria.playtest.TestRuntimeRequest;
+import org.lazuria.playtest.CheckedValue;
+import org.lazuria.playtest.Expect;
+import org.lazuria.playtest.WorldlineAssertionError;
+import org.lazuria.playtest.PlaytestSpec;
+import static org.lazuria.playtest.Expect.expect;
+import static org.lazuria.playtest.Playtest.describe;
+import static org.lazuria.playtest.Playtest.block;
+import static org.lazuria.playtest.Playtest.entity;
+import static org.lazuria.playtest.Playtest.each;
+import static org.lazuria.playtest.Playtest.it;
+import static org.lazuria.playtest.Playtest.test;
 
 /** Collection, aliases, immutability, and assertion contract tests. */
 public final class WorldlineDslTest {
@@ -45,7 +44,7 @@ public final class WorldlineDslTest {
         expect("worldline").toEndWith("line"); expect("worldline").notToContain("xyz");
         expect("ab").toHaveSize(2); expect(java.util.Collections.emptyList()).toBeEmpty();
         expect("worldline").toBeInstanceOf(String.class);
-        worldline.test.WorldlineAwait waits = worldline.test.Worldline.awaitPolls(2);
+        org.lazuria.playtest.WorldlineAwait waits = org.lazuria.playtest.Playtest.awaitPolls(2);
         String ready = waits.awaitEntity(() -> "ready", "ready"::equals, "ready");
         require("ready".equals(ready) && waits.telemetry().polls() == 1,
                 "WorldlineAwait is not usable from TestKit authoring");
@@ -63,18 +62,18 @@ public final class WorldlineDslTest {
     }
 
     private static void runtimeOptions() {
-        TestCase configured = worldline().runtime("fake")
+        TestCase configured = new TestCaseBuilder().runtime("fake")
                 .runtimeOption("fixture.block", "57:1:0")
                 .run(context -> {});
         require(configured.runtimeOptions().get("fixture.block").equals("57:1:0"),
                 "runtime option was not retained");
         failure(() -> configured.runtimeOptions().put("fixture.block", "1:1:0"),
                 "runtime options remained mutable");
-        failure(() -> worldline().runtimeOption("Invalid", "value"),
+        failure(() -> new TestCaseBuilder().runtimeOption("Invalid", "value"),
                 "invalid runtime option key was accepted");
-        failure(() -> worldline().runtimeOption("fixture", "line\nbreak"),
+        failure(() -> new TestCaseBuilder().runtimeOption("fixture", "line\nbreak"),
                 "non-visible runtime option value was accepted");
-        TestCaseBuilder duplicate = worldline().runtimeOption("fixture", "stone");
+        TestCaseBuilder duplicate = new TestCaseBuilder().runtimeOption("fixture", "stone");
         failure(() -> duplicate.runtimeOption("fixture", "dirt"),
                 "duplicate runtime option was accepted");
 
@@ -104,7 +103,7 @@ public final class WorldlineDslTest {
                 "divergent behavior evidence was accepted");
     }
 
-    private static final class Sample extends WorldlineSpec {
+    private static final class Sample extends PlaytestSpec {
         @Override protected void define() {
             test("first", context -> {}).tag("fast").retry(1);
             describe("group", () -> it("alias", context -> {}).todo());

@@ -1,6 +1,6 @@
 package worldline.testkit;
 
-import worldline.test.WorldlineAssertionError;
+import org.lazuria.playtest.WorldlineAssertionError;
 
 /** Internal result of one fresh-runtime attempt. */
 final class AttemptOutcome {

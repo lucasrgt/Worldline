@@ -7,8 +7,8 @@ import java.util.List;
 import java.util.Set;
 import worldline.api.BlockLifecycleDriver;
 import worldline.api.RemoteItemStack;
-import worldline.test.Worldline;
-import worldline.test.TestCaseBuilder;
+import org.lazuria.playtest.Playtest;
+import org.lazuria.playtest.TestCaseBuilder;
 
 /** Registers validated source-fluid dynamics rows as executable Worldline tests. */
 public final class FluidDynamicsPlan {
@@ -44,15 +44,15 @@ public final class FluidDynamicsPlan {
 
     public List<FluidDynamicsScenario> scenarios() { return scenarios; }
 
-    /** Must be called while a {@link worldline.test.WorldlineSpec} is being defined. */
+    /** Must be called while a {@link org.lazuria.playtest.PlaytestSpec} is being defined. */
     public void register(String suite) {
-        Worldline.describe(suite, () -> {
+        Playtest.describe(suite, () -> {
             for (FluidDynamicsScenario scenario : scenarios) register(scenario);
         });
     }
 
     private void register(FluidDynamicsScenario scenario) {
-        TestCaseBuilder runtime = Worldline.worldline().runtime(runtimeId)
+        TestCaseBuilder runtime = new TestCaseBuilder().runtime(runtimeId)
                 .runtimeOption(BlockLifecyclePlan.PLACEMENT_SLOT_OPTION,
                         slot(scenario.sourceSlot()))
                 .runtimeOption(BlockLifecyclePlan.BREAK_SLOT_OPTION,
@@ -63,7 +63,7 @@ public final class FluidDynamicsPlan {
                 .runtimeOption(BlockLifecyclePlan.NEIGHBOR_STATE_OPTION, "none")
                 .runtimeOption(BlockLifecyclePlan.NEIGHBOR_FACE_OPTION, "none")
                 .runtimeOption(BlockLifecyclePlan.NEIGHBOR_SLOT_OPTION, "none");
-        Worldline.test(scenario.id(), runtime.run(context -> {
+        Playtest.test(scenario.id(), runtime.run(context -> {
             BlockLifecycleDriver driver = context.capability(BlockLifecycleDriver.class);
             FluidDynamicsEvidence evidence = FluidDynamicsFixture.execute(scenario, driver);
             context.attach(EVIDENCE_ARTIFACT, evidence.canonical());

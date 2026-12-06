@@ -1,4 +1,4 @@
-package worldline.test;
+package org.lazuria.playtest;
 
 import java.lang.reflect.InvocationTargetException;
 import java.util.ArrayList;

@@ -1,6 +1,6 @@
 package org.lazuria.playtest.vanilla;
 
-import worldline.test.BlockType;
+import org.lazuria.playtest.BlockType;
 
 /** The direction a block faces, mapped to each block's Beta metadata. */
 public enum Facing {

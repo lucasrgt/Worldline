@@ -1,4 +1,4 @@
-package worldline.test;
+package org.lazuria.playtest;
 
 /** Original source location captured while a test is collected. */
 public final class TestLocation {

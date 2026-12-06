@@ -1,4 +1,4 @@
-package worldline.test;
+package org.lazuria.playtest;
 
 import java.nio.file.Path;
 import java.nio.file.Paths;
@@ -13,7 +13,8 @@ public final class TestCaseBuilder {
     private final Map<String, String> runtimeOptions = new LinkedHashMap<String, String>();
     private boolean built;
 
-    TestCaseBuilder() {}
+    /** A builder whose body gets the raw {@link TestContext}; specs use {@link Playtest#game()}. */
+    public TestCaseBuilder() {}
 
     public TestCaseBuilder runtime(String value) {
         mutable(); require(runtimeId == null, "runtime is already configured");

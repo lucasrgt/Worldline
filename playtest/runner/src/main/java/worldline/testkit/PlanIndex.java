@@ -2,11 +2,11 @@ package worldline.testkit;
 
 import java.util.ArrayList;
 import java.util.List;
-import worldline.test.SuiteDefinition;
-import worldline.test.TestDefinition;
-import worldline.test.TestHook;
-import worldline.test.TestNode;
-import worldline.test.TestPlan;
+import org.lazuria.playtest.SuiteDefinition;
+import org.lazuria.playtest.TestDefinition;
+import org.lazuria.playtest.TestHook;
+import org.lazuria.playtest.TestNode;
+import org.lazuria.playtest.TestPlan;
 
 /** Deterministically flattens a collected plan while preserving declaration order. */
 final class PlanIndex {

@@ -10,8 +10,8 @@ import java.security.MessageDigest;
 import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
-import worldline.test.TestRuntimeProvider;
-import worldline.test.WorldlineSpec;
+import org.lazuria.playtest.TestRuntimeProvider;
+import org.lazuria.playtest.PlaytestSpec;
 
 /** Executes and signs caller-owned support-loss rows through one runtime provider. */
 public final class BlockSupportLossFamilyCycle {
@@ -146,7 +146,7 @@ public final class BlockSupportLossFamilyCycle {
         if (!value) throw new IllegalStateException(message);
     }
 
-    private static final class FamilySpec extends WorldlineSpec {
+    private static final class FamilySpec extends PlaytestSpec {
         private final String family, runtime; private final List<BlockSupportLossScenario> rows;
         FamilySpec(String family, String runtime, List<BlockSupportLossScenario> rows) {
             this.family = family; this.runtime = runtime; this.rows = rows;

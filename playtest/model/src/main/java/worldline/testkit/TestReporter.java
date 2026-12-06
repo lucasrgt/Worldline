@@ -1,7 +1,7 @@
 package worldline.testkit;
 
 import java.util.List;
-import worldline.test.TestPlan;
+import org.lazuria.playtest.TestPlan;
 
 /** Event-driven output boundary; executors never print directly. */
 public interface TestReporter extends AutoCloseable {

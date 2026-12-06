@@ -1,4 +1,4 @@
-package worldline.test;
+package org.lazuria.playtest;
 
 /** Runner-installed boundary used by snapshot matchers without a runner dependency. */
 public final class SnapshotExpectation {

@@ -1,11 +1,11 @@
-package worldline.test;
+package org.lazuria.playtest;
 
 import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.Map;
-import worldline.test.SemanticSelector.Access;
-import worldline.test.SemanticSelector.Kind;
-import worldline.test.SemanticSelector.Stability;
+import org.lazuria.playtest.SemanticSelector.Access;
+import org.lazuria.playtest.SemanticSelector.Kind;
+import org.lazuria.playtest.SemanticSelector.Stability;
 
 /** Small 0.x catalog containing only identifiers backed by promoted evidence. */
 final class SemanticSelectors {

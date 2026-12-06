@@ -1,12 +1,12 @@
-package worldline.test;
+package org.lazuria.playtest;
 
-/** Base class for a collectable Java 8 Worldline spec. */
-public abstract class WorldlineSpec {
+/** Base class for a collectable Java 8 Playtest spec. */
+public abstract class PlaytestSpec {
     protected abstract void define();
 
     public final TestPlan collect() {
-        Worldline.begin(getClass().getName());
-        try { define(); return Worldline.end(); }
-        catch (RuntimeException | Error failure) { Worldline.abort(); throw failure; }
+        Playtest.begin(getClass().getName());
+        try { define(); return Playtest.end(); }
+        catch (RuntimeException | Error failure) { Playtest.abort(); throw failure; }
     }
 }

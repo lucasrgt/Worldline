@@ -1,14 +1,14 @@
 package furnace;
 
+import org.lazuria.playtest.BlockAt;
+import org.lazuria.playtest.PlaytestSpec;
 import org.lazuria.playtest.vanilla.Blocks;
 import org.lazuria.playtest.vanilla.Furnace;
 import org.lazuria.playtest.vanilla.Items;
-import worldline.test.BlockAt;
-import worldline.test.WorldlineSpec;
-import static worldline.test.Expect.expect;
-import static worldline.test.Worldline.*;
+import static org.lazuria.playtest.Expect.expect;
+import static org.lazuria.playtest.Playtest.*;
 
-public final class FurnaceSpec extends WorldlineSpec {
+public final class FurnaceSpec extends PlaytestSpec {
     @Override protected void define() {
         test("a stick burns for 100 ticks", game().run(ctx -> {
             // Arrange

@@ -1,4 +1,4 @@
-package worldline.test;
+package org.lazuria.playtest;
 
 import worldline.api.WorldlineBehavior;
 import worldline.api.WorldlineEvidence;

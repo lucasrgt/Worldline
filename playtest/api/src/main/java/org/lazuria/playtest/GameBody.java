@@ -1,4 +1,4 @@
-package worldline.test;
+package org.lazuria.playtest;
 
 /** The body of a test that runs in the game. */
 @FunctionalInterface

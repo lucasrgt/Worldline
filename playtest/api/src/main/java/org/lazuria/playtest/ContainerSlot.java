@@ -1,4 +1,4 @@
-package worldline.test;
+package org.lazuria.playtest;
 
 /** A named slot of one container type, such as the fuel slot of a furnace. */
 public interface ContainerSlot {

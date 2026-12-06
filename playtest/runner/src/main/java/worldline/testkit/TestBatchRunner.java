@@ -3,18 +3,18 @@ package worldline.testkit;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.TimeUnit;
-import worldline.test.TestPlan;
-import worldline.test.WorldlineSpec;
+import org.lazuria.playtest.TestPlan;
+import org.lazuria.playtest.PlaytestSpec;
 
 /** Collects all files before executing one project-wide reporter lifecycle. */
 final class TestBatchRunner {
-    TestRunResult run(List<? extends WorldlineSpec> specs, RunnerOptions options,
+    TestRunResult run(List<? extends PlaytestSpec> specs, RunnerOptions options,
             TestReporter reporter) {
         if (specs == null || options == null) throw new NullPointerException("runner input");
         TestReporter sink = reporter == null ? new TestReporter() {} : reporter;
         long started = System.nanoTime(); List<TestPlan> plans = new ArrayList<>();
         try {
-            for (WorldlineSpec spec : specs) {
+            for (PlaytestSpec spec : specs) {
                 if (spec == null) throw new NullPointerException("spec");
                 TestPlan plan = spec.collect(); plans.add(plan);
             }

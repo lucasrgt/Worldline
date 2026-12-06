@@ -12,10 +12,10 @@ import worldline.api.GamePlayer;
 import worldline.api.GameUi;
 import worldline.api.SnapshotMinecraftRuntime;
 import worldline.minimization.Scenario;
-import worldline.test.TestContext;
-import worldline.test.TestHook;
-import worldline.test.TestObservation;
-import worldline.test.TestRuntimeSession;
+import org.lazuria.playtest.TestContext;
+import org.lazuria.playtest.TestHook;
+import org.lazuria.playtest.TestObservation;
+import org.lazuria.playtest.TestRuntimeSession;
 import worldline.trace.CanonicalStateTrace;
 
 /** Mutable state owned by exactly one isolated attempt. */

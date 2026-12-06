@@ -16,12 +16,12 @@ import worldline.minimization.ScenarioMinimizer;
 import worldline.mods.ModArtifact;
 import worldline.mods.ModLoader;
 import worldline.modtest.ModTestResult;
-import worldline.test.SnapshotExpectation;
-import worldline.test.TestHook;
-import worldline.test.TestObservation;
-import worldline.test.TestMappingAccess;
-import worldline.test.TestRuntimeRequest;
-import worldline.test.TestRuntimeSession;
+import org.lazuria.playtest.SnapshotExpectation;
+import org.lazuria.playtest.TestHook;
+import org.lazuria.playtest.TestObservation;
+import org.lazuria.playtest.TestMappingAccess;
+import org.lazuria.playtest.TestRuntimeRequest;
+import org.lazuria.playtest.TestRuntimeSession;
 import worldline.trace.CanonicalStateDocument;
 
 /** Fresh-runtime attempt execution and optional deterministic minimization. */

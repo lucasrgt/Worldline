@@ -3,8 +3,8 @@ package worldline.testkit;
 import java.nio.file.Path;
 import java.util.Collections;
 import java.util.Map;
-import worldline.test.TestBody;
-import worldline.test.TestCase;
+import org.lazuria.playtest.TestBody;
+import org.lazuria.playtest.TestCase;
 
 /** Effective immutable runtime settings for one collected test. */
 final class TestSettings {

@@ -1,4 +1,4 @@
-package worldline.test;
+package org.lazuria.playtest;
 
 /** Executable body for one collected test. */
 @FunctionalInterface

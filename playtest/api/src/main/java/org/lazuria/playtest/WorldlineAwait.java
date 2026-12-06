@@ -1,4 +1,4 @@
-package worldline.test;
+package org.lazuria.playtest;
 
 import java.util.function.Predicate;
 import java.util.function.Supplier;

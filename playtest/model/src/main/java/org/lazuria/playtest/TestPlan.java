@@ -1,4 +1,4 @@
-package worldline.test;
+package org.lazuria.playtest;
 
 /** Immutable root returned after a spec is collected. */
 public final class TestPlan {

@@ -1,4 +1,4 @@
-package worldline.test;
+package org.lazuria.playtest;
 
 /** Immutable deterministic counters for condition-based smoke waits. */
 public final class AwaitTelemetry {

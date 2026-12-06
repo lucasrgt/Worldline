@@ -4,7 +4,7 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
-import worldline.test.TestLocation;
+import org.lazuria.playtest.TestLocation;
 
 /** Immutable result of one collected test. */
 public final class TestResult {

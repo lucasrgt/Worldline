@@ -19,20 +19,20 @@ import worldline.api.ItemCensus;
 import worldline.api.RemoteItemStack;
 import worldline.api.RuntimeState;
 import worldline.api.WorldSource;
-import worldline.test.BlockAt;
-import worldline.test.BlockCheck;
-import worldline.test.GameBody;
-import worldline.test.Pos;
-import worldline.test.Stack;
-import worldline.test.TestCase;
-import worldline.test.TestContext;
-import worldline.test.TestHook;
-import worldline.test.TestObservation;
-import worldline.test.WorldlineAssertionError;
-import static worldline.test.Expect.expect;
-import static worldline.test.Expect.given;
-import static worldline.test.Worldline.game;
-import static worldline.test.Worldline.pos;
+import org.lazuria.playtest.BlockAt;
+import org.lazuria.playtest.BlockCheck;
+import org.lazuria.playtest.GameBody;
+import org.lazuria.playtest.Pos;
+import org.lazuria.playtest.Stack;
+import org.lazuria.playtest.TestCase;
+import org.lazuria.playtest.TestContext;
+import org.lazuria.playtest.TestHook;
+import org.lazuria.playtest.TestObservation;
+import org.lazuria.playtest.WorldlineAssertionError;
+import static org.lazuria.playtest.Expect.expect;
+import static org.lazuria.playtest.Expect.given;
+import static org.lazuria.playtest.Playtest.game;
+import static org.lazuria.playtest.Playtest.pos;
 
 /** Pos, vanilla types, block handles, containers, tickTo and atTick against a scripted furnace world. */
 public final class GameContextTest {

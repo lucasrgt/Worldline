@@ -10,8 +10,8 @@ import java.security.MessageDigest;
 import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
-import worldline.test.TestRuntimeProvider;
-import worldline.test.WorldlineSpec;
+import org.lazuria.playtest.TestRuntimeProvider;
+import org.lazuria.playtest.PlaytestSpec;
 
 /** Executes and signs caller-owned collision rows through a selected runtime provider. */
 public final class BlockCollisionFamilyCycle {
@@ -124,7 +124,7 @@ public final class BlockCollisionFamilyCycle {
         if (!condition) throw new IllegalStateException(message);
     }
 
-    private static final class FamilySpec extends WorldlineSpec {
+    private static final class FamilySpec extends PlaytestSpec {
         private final String family, runtime; private final List<BlockCollisionScenario> rows;
         FamilySpec(String family, String runtime, List<BlockCollisionScenario> rows) {
             this.family = family; this.runtime = runtime; this.rows = rows;

@@ -1,4 +1,4 @@
-package worldline.test;
+package org.lazuria.playtest;
 
 /** Last semantic observation available when an assertion diverged. */
 public final class TestDivergence implements java.io.Serializable {

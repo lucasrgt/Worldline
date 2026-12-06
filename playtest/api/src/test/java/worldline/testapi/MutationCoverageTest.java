@@ -5,9 +5,9 @@ import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 import java.util.Random;
-import worldline.test.MutationBoundary;
-import worldline.test.MutationCoverage;
-import worldline.test.MutationQuality;
+import org.lazuria.playtest.MutationBoundary;
+import org.lazuria.playtest.MutationCoverage;
+import org.lazuria.playtest.MutationQuality;
 
 public final class MutationCoverageTest {
     private MutationCoverageTest() {}

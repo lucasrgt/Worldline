@@ -1,4 +1,4 @@
-package worldline.test;
+package org.lazuria.playtest;
 
 /** One metadata variant of a block type. */
 final class BlockVariant implements BlockType {

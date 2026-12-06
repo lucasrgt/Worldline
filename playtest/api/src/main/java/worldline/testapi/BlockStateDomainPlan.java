@@ -8,8 +8,8 @@ import java.util.Set;
 import worldline.api.BlockState;
 import worldline.api.BlockStateDomainDriver;
 import worldline.api.RemoteItemStack;
-import worldline.test.TestCaseBuilder;
-import worldline.test.Worldline;
+import org.lazuria.playtest.TestCaseBuilder;
+import org.lazuria.playtest.Playtest;
 
 /** Registers validated reachable-state data rows as executable Worldline tests. */
 public final class BlockStateDomainPlan {
@@ -53,18 +53,18 @@ public final class BlockStateDomainPlan {
     public List<BlockStateDomainScenario> scenarios() { return scenarios; }
     public long timeoutMillis() { return timeoutMillis; }
 
-    /** Must be called while a {@link worldline.test.WorldlineSpec} is being defined. */
+    /** Must be called while a {@link org.lazuria.playtest.PlaytestSpec} is being defined. */
     public void register(String suite) {
-        Worldline.describe(suite, () -> {
+        Playtest.describe(suite, () -> {
             for (BlockStateDomainScenario scenario : scenarios) register(scenario);
         });
     }
 
     private void register(BlockStateDomainScenario scenario) {
-        TestCaseBuilder runtime = Worldline.worldline().runtime(runtimeId)
+        TestCaseBuilder runtime = new TestCaseBuilder().runtime(runtimeId)
                 .runtimeOption(PLACEMENT_SLOT_OPTION, slot(scenario.placementSlot()))
                 .runtimeOption(SUPPORT_STATE_OPTION, state(scenario.supportState()));
-        Worldline.test(scenario.id(), runtime.run(context -> {
+        Playtest.test(scenario.id(), runtime.run(context -> {
             BlockStateDomainDriver driver = context.capability(BlockStateDomainDriver.class);
             BlockStateDomainEvidence evidence = BlockStateDomainFixture.execute(scenario, driver);
             context.attach(EVIDENCE_ARTIFACT, evidence.canonical());

@@ -2,7 +2,7 @@ package worldline.testkit;
 
 import java.io.PrintStream;
 import java.util.List;
-import worldline.test.TestPlan;
+import org.lazuria.playtest.TestPlan;
 
 /** Compact Vitest-inspired console tree. */
 public class DefaultReporter implements TestReporter {

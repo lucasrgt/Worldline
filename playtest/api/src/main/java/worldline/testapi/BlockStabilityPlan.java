@@ -8,8 +8,8 @@ import java.util.Set;
 import worldline.api.BlockLifecycleDriver;
 import worldline.api.BlockState;
 import worldline.api.RemoteItemStack;
-import worldline.test.TestCaseBuilder;
-import worldline.test.Worldline;
+import org.lazuria.playtest.TestCaseBuilder;
+import org.lazuria.playtest.Playtest;
 
 /** Registers bounded block-stability rows on the public lifecycle capability. */
 public final class BlockStabilityPlan {
@@ -48,15 +48,15 @@ public final class BlockStabilityPlan {
 
     public List<BlockStabilityScenario> scenarios() { return scenarios; }
 
-    /** Must be called while a {@link worldline.test.WorldlineSpec} is being defined. */
+    /** Must be called while a {@link org.lazuria.playtest.PlaytestSpec} is being defined. */
     public void register(String suite) {
-        Worldline.describe(suite, () -> {
+        Playtest.describe(suite, () -> {
             for (BlockStabilityScenario scenario : scenarios) register(scenario);
         });
     }
 
     private void register(BlockStabilityScenario scenario) {
-        TestCaseBuilder runtime = Worldline.worldline().runtime(runtimeId)
+        TestCaseBuilder runtime = new TestCaseBuilder().runtime(runtimeId)
                 .runtimeOption(BlockLifecyclePlan.PLACEMENT_SLOT_OPTION,
                         slot(scenario.placementSlot()))
                 .runtimeOption(BlockLifecyclePlan.BREAK_SLOT_OPTION,
@@ -68,7 +68,7 @@ public final class BlockStabilityPlan {
                 .runtimeOption(BlockLifecyclePlan.NEIGHBOR_STATE_OPTION, "none")
                 .runtimeOption(BlockLifecyclePlan.NEIGHBOR_FACE_OPTION, "none")
                 .runtimeOption(BlockLifecyclePlan.NEIGHBOR_SLOT_OPTION, "none");
-        Worldline.test(scenario.id(), runtime.run(context -> {
+        Playtest.test(scenario.id(), runtime.run(context -> {
             BlockLifecycleDriver driver = context.capability(BlockLifecycleDriver.class);
             BlockStabilityEvidence evidence = BlockStabilityFixture.execute(scenario, driver);
             context.attach(EVIDENCE_ARTIFACT, evidence.canonical());

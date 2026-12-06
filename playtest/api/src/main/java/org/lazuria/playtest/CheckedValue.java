@@ -1,4 +1,4 @@
-package worldline.test;
+package org.lazuria.playtest;
 
 /** Checked value supplier used by change assertions. */
 @FunctionalInterface

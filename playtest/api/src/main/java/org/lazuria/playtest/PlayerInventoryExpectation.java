@@ -1,4 +1,4 @@
-package worldline.test;
+package org.lazuria.playtest;
 
 /** Assertions on the player's inventory. */
 public final class PlayerInventoryExpectation {

@@ -1,4 +1,4 @@
-package worldline.test;
+package org.lazuria.playtest;
 
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Path;

@@ -17,16 +17,16 @@ import worldline.api.ItemCensus;
 import worldline.api.RemoteItemStack;
 import worldline.api.RuntimeState;
 import worldline.api.WorldSource;
-import worldline.test.BlockAt;
-import worldline.test.GameBody;
-import worldline.test.TestCase;
-import worldline.test.TestContext;
-import worldline.test.TestHook;
-import worldline.test.WorldlineAssertionError;
-import static worldline.test.Expect.expect;
-import static worldline.test.Worldline.block;
-import static worldline.test.Worldline.game;
-import static worldline.test.Worldline.item;
+import org.lazuria.playtest.BlockAt;
+import org.lazuria.playtest.GameBody;
+import org.lazuria.playtest.TestCase;
+import org.lazuria.playtest.TestContext;
+import org.lazuria.playtest.TestHook;
+import org.lazuria.playtest.WorldlineAssertionError;
+import static org.lazuria.playtest.Expect.expect;
+import static org.lazuria.playtest.Playtest.block;
+import static org.lazuria.playtest.Playtest.game;
+import static org.lazuria.playtest.Playtest.item;
 
 /** Mod keys, breaking, drops, item spawns and the player against a scripted world. */
 public final class GameWorldActionsTest {
