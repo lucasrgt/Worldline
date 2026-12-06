@@ -97,11 +97,11 @@ final class RepositoryVerify {
                 () -> new PortableAdapterCheck(root, build, config.required("java.release")).execute());
         report.step("foreign-ui-contract", () -> harness("ForeignUiContractCheck"));
         report.step("release-artifacts", () -> {
-            Path distribution = root.resolve(".worldline/dist/testkit");
+            Path distribution = root.resolve(".worldline/dist/playtest");
             if (Files.exists(distribution, java.nio.file.LinkOption.NOFOLLOW_LINKS))
                 SafeTreeDelete.delete(distribution);
-            run(Arrays.asList("java", "playtest/packaging/TestKitPackage.java"));
-            TestKitRelease.validateDirectory(root, distribution);
+            run(Arrays.asList("java", "playtest/packaging/PlaytestPackage.java"));
+            PlaytestRelease.validateDirectory(root, distribution);
         });
         if (runtime) report.step("mapping-batches", () -> verifyMappingBatches(outputs, modules));
         report.step("atlas-synchronization", () -> MilestoneContract.validateAllCompiledAtlas(root, build));
