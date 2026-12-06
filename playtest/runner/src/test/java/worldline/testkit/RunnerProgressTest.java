@@ -5,11 +5,11 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
-import worldline.test.TestRuntimeProvider;
-import worldline.test.TestRuntimeRequest;
-import worldline.test.TestRuntimeSession;
-import worldline.test.WorldlineSpec;
-import static worldline.test.Worldline.test;
+import org.lazuria.playtest.TestRuntimeProvider;
+import org.lazuria.playtest.TestRuntimeRequest;
+import org.lazuria.playtest.TestRuntimeSession;
+import org.lazuria.playtest.PlaytestSpec;
+import static org.lazuria.playtest.Playtest.test;
 
 final class RunnerProgressTest {
     private RunnerProgressTest() {}
@@ -54,7 +54,7 @@ final class RunnerProgressTest {
                 .overlay(overlay).timeout(10000), null);
     }
 
-    private static final class Sample extends WorldlineSpec {
+    private static final class Sample extends PlaytestSpec {
         private int attempts;
         @Override protected void define() {
             test("nested machine steps", context -> context.step("outer", outer -> {

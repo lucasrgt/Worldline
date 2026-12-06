@@ -1,12 +1,12 @@
 package example;
 
 import java.util.Arrays;
-import worldline.test.WorldlineSpec;
-import static worldline.test.Expect.expect;
-import static worldline.test.Worldline.*;
+import org.lazuria.playtest.PlaytestSpec;
+import static org.lazuria.playtest.Expect.expect;
+import static org.lazuria.playtest.Playtest.*;
 
 /** Ten ordinary Java examples covering the experimental TestKit 0.x surface. */
-public final class WorldlineExamplesSpec extends WorldlineSpec {
+public final class WorldlineExamplesSpec extends PlaytestSpec {
     @Override protected void define() {
         describe("blocks", () -> {
             test("places glass", context -> {

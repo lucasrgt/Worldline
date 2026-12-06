@@ -22,17 +22,17 @@ import worldline.api.GameWorld;
 import worldline.api.ItemCensus;
 import worldline.api.RuntimeState;
 import worldline.api.UiMinecraftRuntime;
-import worldline.test.TestRuntimeProvider;
-import worldline.test.TestRuntimeRequest;
-import worldline.test.TestRuntimeSession;
-import worldline.test.WorldlineSpec;
-import static worldline.test.Expect.expect;
-import static worldline.test.Worldline.test;
-import static worldline.test.Worldline.worldline;
+import org.lazuria.playtest.TestRuntimeProvider;
+import org.lazuria.playtest.TestRuntimeRequest;
+import org.lazuria.playtest.TestRuntimeSession;
+import org.lazuria.playtest.PlaytestSpec;
+import org.lazuria.playtest.TestCaseBuilder;
+import static org.lazuria.playtest.Expect.expect;
+import static org.lazuria.playtest.Playtest.test;
 
 /** Public TestKit contract for first-class, capability-gated semantic UI access. */
-public final class TestKitGuiContractTest {
-    private TestKitGuiContractTest() {}
+public final class PlaytestGuiContractTest {
+    private PlaytestGuiContractTest() {}
 
     public static void main(String[] arguments) throws Exception {
         Path root = Files.createTempDirectory("worldline-test-gui-");
@@ -50,7 +50,7 @@ public final class TestKitGuiContractTest {
         require(failed.count(TestStatus.FAILED) == 1
                 && hasArtifact(failed, "failure.gui.txt") && hasArtifact(failed, "failure.gui.ppm"),
                 "automatic GUI failure evidence missing");
-        System.out.println("TestKitGuiContractTest passed");
+        System.out.println("PlaytestGuiContractTest passed");
     }
 
     private static TestRunResult run(Path root, Provider provider, boolean update) {
@@ -66,9 +66,9 @@ public final class TestKitGuiContractTest {
         return new TestRunner().run(new FailingGuiSpec(), options, null);
     }
 
-    private static final class GuiSpec extends WorldlineSpec {
+    private static final class GuiSpec extends PlaytestSpec {
         @Override protected void define() {
-            test("semantic gui", worldline().runtime("fake").seed(173L).run(context -> {
+            test("semantic gui", new TestCaseBuilder().runtime("fake").seed(173L).run(context -> {
                 GameUi ui = context.ui();
                 ui.getByRole(GameUiNode.SLOT).shouldHaveCount(2);
                 ui.getByLabel("Input").click();
@@ -79,9 +79,9 @@ public final class TestKitGuiContractTest {
         }
     }
 
-    private static final class FailingGuiSpec extends WorldlineSpec {
+    private static final class FailingGuiSpec extends PlaytestSpec {
         @Override protected void define() {
-            test("failed semantic gui", worldline().runtime("fake").run(context ->
+            test("failed semantic gui", new TestCaseBuilder().runtime("fake").run(context ->
                     context.ui().getByName("missing").shouldExist()));
         }
     }

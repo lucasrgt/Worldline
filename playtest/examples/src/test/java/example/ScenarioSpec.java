@@ -1,10 +1,10 @@
 package example;
 
-import worldline.test.WorldlineSpec;
-import static worldline.test.Expect.expect;
-import static worldline.test.Worldline.test;
+import org.lazuria.playtest.PlaytestSpec;
+import static org.lazuria.playtest.Expect.expect;
+import static org.lazuria.playtest.Playtest.test;
 
-public final class ScenarioSpec extends WorldlineSpec {
+public final class ScenarioSpec extends PlaytestSpec {
     @Override protected void define() {
         test("records one step", context -> {
             context.step("tick once", step -> step.tick()); expect(context.attempt()).toEqual(1);

@@ -3,11 +3,11 @@ package worldline.testkit;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.concurrent.atomic.AtomicInteger;
-import worldline.test.TestRuntimeProvider;
-import worldline.test.TestRuntimeRequest;
-import worldline.test.TestRuntimeSession;
-import worldline.test.WorldlineSpec;
-import static worldline.test.Worldline.test;
+import org.lazuria.playtest.TestRuntimeProvider;
+import org.lazuria.playtest.TestRuntimeRequest;
+import org.lazuria.playtest.TestRuntimeSession;
+import org.lazuria.playtest.PlaytestSpec;
+import static org.lazuria.playtest.Playtest.test;
 
 /** Capability-only sessions remain isolated and fail closed for absent surfaces. */
 public final class RuntimeCapabilitySessionTest {
@@ -26,7 +26,7 @@ public final class RuntimeCapabilitySessionTest {
         System.out.println("RuntimeCapabilitySessionTest passed");
     }
 
-    private static final class CapabilitySpec extends WorldlineSpec {
+    private static final class CapabilitySpec extends PlaytestSpec {
         @Override protected void define() {
             test("capability is available without a generic runtime", context -> {
                 require("ready".equals(context.capability(Marker.class).value), "capability mismatch");

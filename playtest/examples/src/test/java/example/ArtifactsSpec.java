@@ -1,10 +1,10 @@
 package example;
 
-import worldline.test.WorldlineSpec;
-import static worldline.test.Expect.expect;
-import static worldline.test.Worldline.test;
+import org.lazuria.playtest.PlaytestSpec;
+import static org.lazuria.playtest.Expect.expect;
+import static org.lazuria.playtest.Playtest.test;
 
-public final class ArtifactsSpec extends WorldlineSpec {
+public final class ArtifactsSpec extends PlaytestSpec {
     @Override protected void define() {
         test("attaches text", context -> {
             context.attach("note.txt", "author-owned diagnostic"); expect(true).toBeTrue();

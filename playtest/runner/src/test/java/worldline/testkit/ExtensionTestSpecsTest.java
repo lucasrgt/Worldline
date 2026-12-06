@@ -13,7 +13,7 @@ import worldline.extension.WorldlineExtension;
 import worldline.extension.WorldlineExtensionDiscovery;
 import worldline.extension.WorldlineExtensionPlan;
 import worldline.extension.WorldlineExtensionRegistry;
-import worldline.test.WorldlineSpec;
+import org.lazuria.playtest.PlaytestSpec;
 
 public final class ExtensionTestSpecsTest {
     private ExtensionTestSpecsTest() {}
@@ -29,7 +29,7 @@ public final class ExtensionTestSpecsTest {
         WorldlineExtensionPlan plan = WorldlineExtensionDiscovery.discover(root,
                 ExtensionTestSpecsTest.class.getClassLoader(),
                 ExtensionCapabilities.of(ExtensionCapabilities.TESTKIT_V1)).get(0);
-        List<WorldlineSpec> specs = ExtensionTestSpecs.create(plan, ExtensionMode.CUSTOM_CONTRACT);
+        List<? extends PlaytestSpec> specs = ExtensionTestSpecs.create(plan, ExtensionMode.CUSTOM_CONTRACT);
         Path artifacts = root.resolve("results");
         TestRunResult result = new TestRunner().run(specs, new RunnerOptions().artifacts(artifacts),
                 new TestReporter() {});

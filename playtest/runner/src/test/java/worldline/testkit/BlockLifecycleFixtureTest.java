@@ -29,13 +29,13 @@ import worldline.api.RemoteInventorySlot;
 import worldline.api.RemoteInventoryView;
 import worldline.api.RemoteItemStack;
 import worldline.api.RemoteWorldView;
-import worldline.test.SuiteDefinition;
-import worldline.test.TestCase;
-import worldline.test.TestContext;
-import worldline.test.TestDefinition;
-import worldline.test.TestHook;
-import worldline.test.TestPlan;
-import worldline.test.WorldlineSpec;
+import org.lazuria.playtest.SuiteDefinition;
+import org.lazuria.playtest.TestCase;
+import org.lazuria.playtest.TestContext;
+import org.lazuria.playtest.TestDefinition;
+import org.lazuria.playtest.TestHook;
+import org.lazuria.playtest.TestPlan;
+import org.lazuria.playtest.PlaytestSpec;
 
 /** Proves exact lifecycle action order, drop normalization, and three-layer routing. */
 public final class BlockLifecycleFixtureTest {
@@ -313,7 +313,7 @@ public final class BlockLifecycleFixtureTest {
         @Override public void close() { }
     }
 
-    private static final class PlanSpec extends WorldlineSpec {
+    private static final class PlanSpec extends PlaytestSpec {
         private final BlockLifecyclePlan plan;
         PlanSpec(BlockLifecyclePlan plan) { this.plan = plan; }
         @Override protected void define() { plan.register("block lifecycle"); }

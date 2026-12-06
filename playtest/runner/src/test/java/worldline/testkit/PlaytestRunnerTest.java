@@ -13,8 +13,8 @@ import worldline.testmodel.ScenarioRunReport;
 import worldline.testmodel.TraceDiffReport;
 
 /** Unit and integration tests for TestKit 2.0 diff reporting and external candidate runs. */
-public final class TestKit2RunnerTest {
-    private TestKit2RunnerTest() {
+public final class PlaytestRunnerTest {
+    private PlaytestRunnerTest() {
     }
 
     public static void main(String[] arguments) throws Exception {
@@ -25,7 +25,7 @@ public final class TestKit2RunnerTest {
         evaluateObservations();
         probeTraceNormalization();
         externalCandidateMatchAndDivergence();
-        System.out.println("TestKit2RunnerTest passed");
+        System.out.println("PlaytestRunnerTest passed");
     }
 
     private static void diffLockstepTraces() {
@@ -184,7 +184,7 @@ public final class TestKit2RunnerTest {
     }
 
     private static void externalCandidateMatchAndDivergence() throws Exception {
-        Path temp = Files.createTempDirectory("worldline-testkit2-ext-");
+        Path temp = Files.createTempDirectory("worldline-playtest-ext-");
         try {
             Path baseline = temp.resolve("baseline.trace");
             String baselineText = "lockstep-trace 1\n"

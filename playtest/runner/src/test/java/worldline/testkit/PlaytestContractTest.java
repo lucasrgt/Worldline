@@ -15,19 +15,19 @@ import worldline.api.GamePosition;
 import worldline.api.GameWorld;
 import worldline.api.ItemCensus;
 import worldline.api.RuntimeState;
-import worldline.test.TestPlan;
-import worldline.test.TestRuntimeProvider;
-import worldline.test.TestRuntimeRequest;
-import worldline.test.TestRuntimeSession;
-import worldline.test.WorldlineSpec;
-import static worldline.test.Expect.expect;
-import static worldline.test.Worldline.pos;
-import static worldline.test.Worldline.test;
-import static worldline.test.Worldline.worldline;
+import org.lazuria.playtest.TestPlan;
+import org.lazuria.playtest.TestRuntimeProvider;
+import org.lazuria.playtest.TestRuntimeRequest;
+import org.lazuria.playtest.TestRuntimeSession;
+import org.lazuria.playtest.PlaytestSpec;
+import org.lazuria.playtest.TestCaseBuilder;
+import static org.lazuria.playtest.Expect.expect;
+import static org.lazuria.playtest.Playtest.pos;
+import static org.lazuria.playtest.Playtest.test;
 
 /** Contract checks for fluent configuration, diagnostics, timeout, and batch events. */
-public final class TestKitContractTest {
-    private TestKitContractTest() {
+public final class PlaytestContractTest {
+    private PlaytestContractTest() {
     }
     public static void main(String[] arguments) throws Exception {
         RandomOutcomeFixtureTest.execute();
@@ -148,35 +148,35 @@ public final class TestKitContractTest {
                         .artifacts(root.resolve("bail")).bail(1), null);
         require(bail.count(TestStatus.FAILED) == 1 && bail.count(TestStatus.INTERRUPTED) == 1,
                 "project-wide bail was not preserved");
-        System.out.println("TestKitContractTest passed");
+        System.out.println("PlaytestContractTest passed");
     }
-    private static final class Fluent extends WorldlineSpec {
+    private static final class Fluent extends PlaytestSpec {
         @Override protected void define() {
-            test("fluent", worldline().runtime("fake").seed(991L).run(context -> {
+            test("fluent", new TestCaseBuilder().runtime("fake").seed(991L).run(context -> {
                 expect(context.seed()).toEqual(991L);
                 expect(context.health()).toEqual(20);
             }));
         }
     }
-    private static final class Passing extends WorldlineSpec {
+    private static final class Passing extends PlaytestSpec {
         @Override protected void define() {
             test("second file", context -> expect(true).toBeTrue());
         }
     }
-    private static final class Divergence extends WorldlineSpec {
+    private static final class Divergence extends PlaytestSpec {
         @Override protected void define() {
             test("block divergence", context -> expect(context.block(pos(1, 64, 2)))
                     .toEqual(new BlockState(20, 0)));
         }
     }
-    private static final class Interrupted extends WorldlineSpec {
+    private static final class Interrupted extends PlaytestSpec {
         @Override protected void define() {
             test("interrupt", context -> {
                 throw new InterruptedException("stop");
             });
         }
     }
-    private static final class Slow extends WorldlineSpec {
+    private static final class Slow extends PlaytestSpec {
         @Override protected void define() {
             test("timeout", context -> {
                 context.tick();
@@ -184,13 +184,13 @@ public final class TestKitContractTest {
             });
         }
     }
-    private static final class RuntimeRequired extends WorldlineSpec {
+    private static final class RuntimeRequired extends PlaytestSpec {
         @Override protected void define() {
-            test("requires runtime", worldline().runtime("fake").run(context -> {
+            test("requires runtime", new TestCaseBuilder().runtime("fake").run(context -> {
             }));
         }
     }
-    private static final class UnmappedWrite extends WorldlineSpec {
+    private static final class UnmappedWrite extends PlaytestSpec {
         @Override protected void define() {
             test("raw block write", context -> context.setBlock(pos(1, 64, 2), new BlockState(20, 0)));
         }

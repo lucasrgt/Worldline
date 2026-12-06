@@ -2,12 +2,12 @@ package example;
 
 import worldline.api.WorldlineBehavior;
 import worldline.api.WorldlineEvidence;
-import worldline.test.WorldlineSpec;
-import static worldline.test.Expect.expect;
-import static worldline.test.Worldline.test;
+import org.lazuria.playtest.PlaytestSpec;
+import static org.lazuria.playtest.Expect.expect;
+import static org.lazuria.playtest.Playtest.test;
 
 /** End-to-end Java 8 example comparing mod evidence with a frozen vanilla pin. */
-public final class VanillaBehaviorSpec extends WorldlineSpec {
+public final class VanillaBehaviorSpec extends PlaytestSpec {
     private static final String SIGNAL =
             "walk-off=cap9,steps=7,pose-y<0,health=20->0->20,packet8=0,packet9=09:00,"
             + "dimension=0,spawn-y>=0,persisted=20,clients=1,disconnect=clean";

@@ -1,13 +1,13 @@
 package example;
 
-import worldline.test.WorldlineSpec;
-import static worldline.test.Expect.expect;
-import static worldline.test.Worldline.test;
-import static worldline.test.Worldline.worldline;
+import org.lazuria.playtest.PlaytestSpec;
+import static org.lazuria.playtest.Expect.expect;
+import static org.lazuria.playtest.Playtest.test;
+import static org.lazuria.playtest.Playtest.game;
 
-public final class DeterminismSpec extends WorldlineSpec {
+public final class DeterminismSpec extends PlaytestSpec {
     @Override protected void define() {
-        test("uses an explicit seed", worldline().runtime("b1.7.3").seed(173L)
+        test("uses an explicit seed", game().runtime("b1.7.3").seed(173L)
                 .run(context -> expect(context.seed()).toEqual(173L)));
         test("advances deterministic time", context -> expect(() -> context.runtime().world().time())
                 .toChange(() -> context.tick()));

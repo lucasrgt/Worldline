@@ -1,11 +1,11 @@
 package example;
 
 import java.util.concurrent.atomic.AtomicInteger;
-import worldline.test.WorldlineSpec;
-import static worldline.test.Expect.expect;
-import static worldline.test.Worldline.*;
+import org.lazuria.playtest.PlaytestSpec;
+import static org.lazuria.playtest.Expect.expect;
+import static org.lazuria.playtest.Playtest.*;
 
-public final class LifecycleSpec extends WorldlineSpec {
+public final class LifecycleSpec extends PlaytestSpec {
     private final AtomicInteger attempts = new AtomicInteger();
     @Override protected void define() {
         beforeEach(context -> attempts.incrementAndGet());

@@ -16,16 +16,16 @@ import worldline.api.GamePosition;
 import worldline.api.GameWorld;
 import worldline.api.ItemCensus;
 import worldline.api.RuntimeState;
-import worldline.test.TestRuntimeProvider;
-import worldline.test.TestRuntimeRequest;
-import worldline.test.TestRuntimeSession;
-import worldline.test.WorldlineSpec;
-import static worldline.test.Expect.expect;
-import static worldline.test.Worldline.it;
-import static worldline.test.Worldline.afterAll;
-import static worldline.test.Worldline.beforeAll;
-import static worldline.test.Worldline.test;
-import static worldline.test.Worldline.worldline;
+import org.lazuria.playtest.TestRuntimeProvider;
+import org.lazuria.playtest.TestRuntimeRequest;
+import org.lazuria.playtest.TestRuntimeSession;
+import org.lazuria.playtest.PlaytestSpec;
+import org.lazuria.playtest.TestCaseBuilder;
+import static org.lazuria.playtest.Expect.expect;
+import static org.lazuria.playtest.Playtest.it;
+import static org.lazuria.playtest.Playtest.afterAll;
+import static org.lazuria.playtest.Playtest.beforeAll;
+import static org.lazuria.playtest.Playtest.test;
 
 /** Isolation, retry visibility, states, artifacts, and fail-closed selection tests. */
 public final class TestRunnerTest {
@@ -60,12 +60,12 @@ public final class TestRunnerTest {
         System.out.println("TestRunnerTest passed");
     }
 
-    private static final class Sample extends WorldlineSpec {
+    private static final class Sample extends PlaytestSpec {
         private final AtomicInteger flaky = new AtomicInteger();
         private final AtomicInteger allHooks = new AtomicInteger();
         @Override protected void define() {
             beforeAll(() -> allHooks.incrementAndGet()); afterAll(() -> allHooks.addAndGet(10));
-            test("passes", worldline().runtime("fake").runtimeOption("fixture", "stone")
+            test("passes", new TestCaseBuilder().runtime("fake").runtimeOption("fixture", "stone")
                     .run(context -> { context.tick(); expect(context.seed()).toEqual(173L); }));
             it("flaky is visible", context -> {
                 if (flaky.getAndIncrement() == 0) throw new AssertionError("first attempt");
@@ -76,17 +76,17 @@ public final class TestRunnerTest {
             test("skipped", context -> {}).skip(); test("todo", context -> {}).todo();
         }
     }
-    private static final class Empty extends WorldlineSpec { @Override protected void define() {} }
-    private static final class Only extends WorldlineSpec {
+    private static final class Empty extends PlaytestSpec { @Override protected void define() {} }
+    private static final class Only extends PlaytestSpec {
         @Override protected void define() { test("focused", context -> {}).only(); }
     }
-    private static final class SnapshotSpec extends WorldlineSpec {
+    private static final class SnapshotSpec extends PlaytestSpec {
         private final int value; SnapshotSpec(int value) { this.value = value; }
         @Override protected void define() {
             test("snapshot", context -> expect(Arrays.asList("value", value)).toMatchSnapshot("state"));
         }
     }
-    private static final class Passing extends WorldlineSpec {
+    private static final class Passing extends PlaytestSpec {
         @Override protected void define() { test("passes", context -> expect(true).toBeTrue()); }
     }
     private static void snapshots(Path root) {
