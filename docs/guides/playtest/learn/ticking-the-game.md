@@ -27,6 +27,12 @@ test("water flows one block in 5 ticks", game().run(ctx -> {
 }));
 ```
 
+<!-- figure -->
+![Tick 0: a water source on a stone floor](/media/playtest/ticking-water-tick-0.png "Tick 0")
+![Tick 5: water on the blocks around the source, east included](/media/playtest/ticking-water-tick-5.png "Tick 5")
+
+_Tick 0 and tick 5: the water reached the next block._
+
 `source.east()` is the block next to `source` on the east side. `ctx.ticks()` returns how many ticks the test has
 run, starting at 0. The game's clock is always simulated: it moves 50 milliseconds per tick, never with the wall
 clock.
@@ -161,6 +167,13 @@ test("peat burns out", game().run(ctx -> {
     expect(furnace).toPassThrough(Blocks.FURNACE, Blocks.LIT_FURNACE, Blocks.FURNACE).within(400);
 }));
 ```
+
+<!-- figure -->
+![Tick 0: a cold furnace](/media/playtest/ticking-furnace-tick-0.png "Tick 0")
+![Tick 1: the furnace lit](/media/playtest/ticking-furnace-tick-1.png "Tick 1")
+![Tick 120: the furnace cold again](/media/playtest/ticking-furnace-tick-120.png "Tick 120")
+
+_Tick 0, tick 1 and tick 120: with a stick as fuel, the furnace goes cold, lit, and cold again._
 
 A state may last any number of ticks, and the check passes on the tick the last state appears. A block that is none
 of the listed states in between fails at once. When the block gets stuck, the failure lists the tick each state was
