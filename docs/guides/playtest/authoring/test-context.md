@@ -18,14 +18,14 @@ _One `ctx` per test. With several players there are several bodies, all reached 
 
 | Part | On ctx | Think of it as | Example call |
 | --- | --- | --- | --- |
-| World | `place`, `block`, `rel`, `spawn` | The stage | `ctx.place(Blocks.STONE).at(8, 64, 8)` |
+| World | `place`, `block`, `rel`, `spawn` | The stage | `ctx.rel(3, 1, 0)` |
 | Time | `tick`, `tickTo` | A clock that moves only when the test says | `ctx.tick(20)` |
-| Players | `player()`, `player(i)` | Bodies: position, health, inventory, held item | `ctx.player().moveTo(8, 65, 8)` |
+| Players | `player()`, `player(i)` | Bodies: position, health, inventory, held item | `ctx.player().moveTo(x, y, z)` |
 | Input | `input()` | Hands on the keyboard and mouse | `ctx.input().pressKey(Key.E)` |
 | Screens | `ui()` | What is open in the window | `ctx.ui().getSlot(36)` |
-| Server | `server()` | The administration | `ctx.server().runCommand("time set 13000")` |
+| Server | `server()` | The administration | `ctx.server().runCommand(cmd)` |
 | Saves | `save()` | The world on disk | `ctx.save().reopen()` |
-| Extensions | `ext(type)` | A mod's own tools | `ctx.ext(Energy.class).at(cell)` |
+| Extensions | `ext(type)` | A mod's own tools | `ctx.ext(Energy.class)` |
 
 > [!TIP]
 > Change state directly with the player, or act like a person with input. Direct is faster; input tests the real
