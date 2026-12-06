@@ -209,6 +209,7 @@ provider = "stationapi-b1.7.3"
 The world seed of tests that do not set their own (`--seed`). A number has no quotes; text needs quotes and works
 like the Create World screen in Beta 1.7.3: quoted text that is a whole number is read as that number, so
 `seed = "42"` equals `seed = 42`, and any other text becomes the seed through Java's `String.hashCode()`.
+Text seeds are planned for 2.0; today the value must be a number.
 
 ```toml title="playtest.toml"
 [runtime]
