@@ -232,11 +232,21 @@ test("a stick burns for 100 ticks", game().run(ctx -> {
 | `block(int x, int y, int z)`, `block(BlockPosition)` | `BlockAt` | A handle on the block at a position; places nothing |
 | `at(BlockPosition)` | `BlockAt` | Same as `block`, for computed positions |
 | `container(BlockPosition)` | `Container` | Same as `block(position).container()` |
+| `player()` | `Player` | The local player: `moveTo(x, y, z)` puts its feet in that block; `inventory()`, `health()`, `position()` |
+| `spawnItem(ItemType item)` | `ItemSpawn` | An item entity to spawn; `count(n)`, then `at(x, y, z)` or `at(Pos)` spawns it at the block's centre |
+| `droppedItems()` | `DroppedItems` | The item entities lying in the world now |
+| `breakBlock(BlockPosition)`, `breakBlock(BlockPosition, ItemType tool)` | `void` | Same as `block(position).breakByHand()` or `breakWith(tool)` |
 | `tick()`, `tick(int)` | `void` | Advances the game |
 | `tickTo(int t)` | `void` | Ticks until `ticks()` is `t`; a tick already passed fails with `tick 5 is in the past; the test is at tick 10` |
 | `ticks()` | `int` | Ticks this test has run; 0 when the body starts |
 
+`game()` runs the game with the local player ticked (runtime option `player=ticked`): it falls,
+walks and picks up items as in a playing client. A test that sets `runtimeOption("player", ...)`
+itself keeps its own value.
+
 `BlockAt` reads the current block on every call: `state()`, `set(BlockType)`, `container()`,
+`breakByHand()` and `breakWith(ItemType tool)` (the block's own removal and harvest code runs, so
+drops spawn as in the game),
 `tileEntity()` (its saved id, such as `Furnace`, or none), `pos()`, `offset(dx, dy, dz)`,
 `above()`, `below()`, `north()`, `south()`, `east()` and `west()`.
 
@@ -255,6 +265,13 @@ still ticks to `t` first, but is deprecated in favour of `tickTo`. A block type 
 matches every metadata value. A failure reads
 `block at (8, 65, 8) is not b1.7.3:furnace at tick 101`, and the reporter prints the spec line.
 `given(BlockAt).is(BlockType)` fails with `Setup failed: ...` instead.
+
+`expect(ctx.droppedItems()).toContainItem(item)` and `expect(ctx.player().inventory()).contains(item)`
+pass when at least one of the item is there; both take an optional count.
+
+Inside a `game().run` body, `block(key)` and `item(key)` also accept a key that a loaded mod named,
+such as `examplemod:ruby_block` and `examplemod:ruby`. `place`, `set` and `toBe` take the
+`BlockState` that `block(key)` returns.
 
 `org.lazuria.playtest.vanilla` holds `Blocks`, `Items`, `Furnace` (`INPUT`, `FUEL`, `OUTPUT`) and
 `Facing`. `Blocks` and `Items` list only the entries the first specs use; the full lists are
