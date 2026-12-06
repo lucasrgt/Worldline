@@ -34,8 +34,10 @@ test("water flows one block in 5 ticks", game().run(ctx -> {
 _Tick 0 and tick 5: the water reached the next block._
 
 `source.east()` is the block next to `source` on the east side. `ctx.ticks()` returns how many ticks the test has
-run, starting at 0. The game's clock is always simulated: it moves 50 milliseconds per tick, never with the wall
-clock.
+run, starting at 0.
+
+> [!NOTE]
+> The game's clock is always simulated: it moves 50 milliseconds per tick, never with the wall clock.
 
 ### Tick before you check
 
@@ -126,7 +128,8 @@ expect(ctx.entities(Entities.ITEM)).toBeEmpty().within(100);
 expect(() -> ctx.entities(Entities.ITEM)).toBeEmpty().within(100);
 ```
 
-`notTo…` matchers can't take `within`. For "this never happens", use `throughout`.
+> [!TIP]
+> `notTo…` matchers can't take `within`. For "this never happens", use `throughout`.
 
 ### Check every tick with throughout
 

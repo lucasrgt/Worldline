@@ -25,15 +25,19 @@ Playtest has six hooks, and each runs for the tests of the `describe` it is decl
 | `onTestFailed` | After a failed attempt | yes | Save a screenshot, dump state |
 | `onTestFinished` | After every attempt that was not skipped | yes | Record a measurement |
 
-An attempt is one run of a test; a test with `retry(2)` can have three. To check a rule inside one test instead,
-use `expectAtEnd` or `ctx.onEachTick` from [Waiting for the game](ticking-the-game.md#check-across-the-whole-test).
+An attempt is one run of a test; a test with `retry(2)` can have three.
+
+> [!TIP]
+> To check a rule inside one test instead, use `expectAtEnd` or `ctx.onEachTick` from
+> [Waiting for the game](ticking-the-game.md#check-across-the-whole-test).
 
 ## Every test starts in a fresh world
 
 Each attempt gets its own new world, built from the seed, and nothing a test changes reaches the next one. This is
 why `beforeAll` and `afterAll` get no game: there is no world that outlives one test.
 
-To share one world between tests on purpose, use a [batch](environments-and-batches.md#share-a-world-with-a-batch).
+> [!NOTE]
+> To share one world between tests on purpose, use a [batch](environments-and-batches.md#share-a-world-with-a-batch).
 
 ## Set up the world with beforeEach
 

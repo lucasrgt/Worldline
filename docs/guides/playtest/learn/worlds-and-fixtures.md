@@ -38,8 +38,10 @@ test("the gargamel world has a bedrock floor", game().seed("gargamel").run(ctx -
 }));
 ```
 
-The default is 173. Write the seed into tests that read generated terrain: the project default can change, the test
-should not.
+The default is 173.
+
+> [!TIP]
+> Write the seed into tests that read generated terrain: the project default can change, the test should not.
 
 ## Capture a structure with playtest export
 
@@ -103,9 +105,12 @@ test("the pump line fills the tank", game().fixture("pump_line").run(ctx -> {
 }));
 ```
 
-Playtest places the fixture on flat ground at the same spot in every run, but address it only through `ctx.rel`: a
-rotated or sealed fixture lands elsewhere. A missing file fails with
+Playtest places the fixture on flat ground at the same spot in every run. A missing file fails with
 `fixture pump_line not found in src/playtest/fixtures`.
+
+> [!WARNING]
+> Address a fixture only through `ctx.rel`, never with world coordinates: a rotated or sealed fixture lands
+> elsewhere.
 
 Nothing needs tearing down after a fixture: the next test gets a fresh world.
 
@@ -178,7 +183,8 @@ describe("pump", game().fixture("pump_on_water"), () -> {
 });
 ```
 
-To share one world between tests instead, use a [batch](environments-and-batches.md#share-a-world-with-a-batch).
+> [!NOTE]
+> To share one world between tests instead, use a [batch](environments-and-batches.md#share-a-world-with-a-batch).
 
 ## Let the fixture settle with setupTicks
 

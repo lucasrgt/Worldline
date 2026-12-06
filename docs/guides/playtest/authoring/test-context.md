@@ -27,9 +27,10 @@ test("glass can be placed", game().run(ctx -> {
 }));
 ```
 
-`beforeEach`, `afterEach`, `onTestFailed` and `onTestFinished` receive the same `ctx` as the test; see
-[setup and teardown](../learn/setup-and-teardown.md). To give tests named positions in a shared structure, use a
-[fixture](../learn/worlds-and-fixtures.md) and `ctx.rel`.
+> [!NOTE]
+> `beforeEach`, `afterEach`, `onTestFailed` and `onTestFinished` receive the same `ctx` as the test; see
+> [setup and teardown](../learn/setup-and-teardown.md). To give tests named positions in a shared structure, use a
+> [fixture](../learn/worlds-and-fixtures.md) and `ctx.rel`.
 
 ## Blocks: handles and positions
 
