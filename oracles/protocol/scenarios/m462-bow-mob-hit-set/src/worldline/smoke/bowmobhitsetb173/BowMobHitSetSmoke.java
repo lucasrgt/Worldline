@@ -10,6 +10,7 @@ import worldline.b173server.*;
 
 /** Air-uses bow 261 so Packet23 type 60 hits Packet24 pig 90 and zombie 54 with Packet38 status 2. */
 public final class BowMobHitSetSmoke {
+  private static final int ARROWS = 48, TARGETS = 3;
   private BowMobHitSetSmoke() {
   }
   public static void main(String[] a) throws Exception {
@@ -34,7 +35,7 @@ public final class BowMobHitSetSmoke {
       server.boot();
       B173PlayerSeed.writeInventory(workspace, user, 4.5D, 60D, 4.5D,
           new int[] {0, 1, 2, 3, 4, 5, 6, 7}, new int[] {1, 2, 85, 52, 261, 262, 320, 322},
-          new int[] {32, 48, 32, 1, 1, 16, 8, 4}, new int[] {0, 0, 0, 0, 0, 0, 0, 0});
+          new int[] {32, 48, 32, 1, 1, ARROWS, 8, 4}, new int[] {0, 0, 0, 0, 0, 0, 0, 0});
       actor.connect();
       actor.synchronizePose();
       require(actor.awaitInventory().occupiedSlots() == 8, "bow-mob-hit-set inventory drift");
@@ -75,12 +76,7 @@ public final class BowMobHitSetSmoke {
             place(actor, new BlockPosition(top.x() + dx, top.y(), top.z() + dz), BlockFace.UP, 85);
       actor.selectHeldSlot(3);
       spawner = place(actor, top, BlockFace.UP, 52);
-      RemoteMobSpawn pig =
-          B173BowMobHit.near(actor, 90, spawner.x() + 0.5D, spawner.y(), spawner.z() + 0.5D);
-      require(pig.legacyType() == 90 && pig.entityId() != actor.state().entityId()
-              && pig.legacyType() != 51,
-          "pig Packet24 identity drift");
-      pigArrow = B173BowMobHit.shoot(actor, pig);
+      pigArrow = hit(actor, 90, spawner);
       require(pigArrow.type() == 60
               && (pigArrow.throwerId() == 0 || pigArrow.throwerId() == actor.state().entityId()),
           "pig arrow Packet23 type 60 drift");
@@ -94,7 +90,7 @@ public final class BowMobHitSetSmoke {
     Thread.sleep(1000L);
     B173SpawnerSeed.entity(workspace, spawner, "Zombie");
     B173PlayerSeed.writeInventory(workspace, user, top.x() + 0.5D, top.y() + 1.0D, top.z() + 0.5D,
-        new int[] {0, 1, 2, 3}, new int[] {261, 262, 320, 322}, new int[] {1, 16, 8, 4},
+        new int[] {0, 1, 2, 3}, new int[] {261, 262, 320, 322}, new int[] {1, ARROWS, 8, 4},
         new int[] {0, 0, 0, 0});
     server = B173DedicatedServer.monsters(jar, workspace, port, seed, timeout, 3, true);
     actor = new B173WireClient("127.0.0.1", port, user, timeout);
@@ -105,12 +101,7 @@ public final class BowMobHitSetSmoke {
       require(
           actor.awaitInventory().occupiedSlots() == 4, "bow-mob-hit-set reload inventory drift");
       server.setTime(14000L);
-      RemoteMobSpawn zombie =
-          B173BowMobHit.near(actor, 54, spawner.x() + 0.5D, spawner.y(), spawner.z() + 0.5D);
-      require(zombie.legacyType() == 54 && zombie.entityId() != actor.state().entityId()
-              && zombie.legacyType() != 51 && zombie.legacyType() != 90,
-          "zombie Packet24 identity drift");
-      zombieArrow = B173BowMobHit.shoot(actor, zombie);
+      zombieArrow = hit(actor, 54, spawner);
       require(zombieArrow.type() == 60
               && (zombieArrow.throwerId() == 0
                   || zombieArrow.throwerId() == actor.state().entityId()),
@@ -131,6 +122,32 @@ public final class BowMobHitSetSmoke {
       actor.close();
       server.close();
     }
+  }
+  /**
+   * Shoots one spawner mob until an arrow hurts it. The spawner keeps adding mobs to the 5x5 pen
+   * and the official server wanders them and spreads arrows with unseeded randomness, so an
+   * arrow can hit a neighbour or miss the moving target on every one of the eight shots
+   * {@link B173BowMobHit#shoot} allows. Then the next mob of the same type is the target.
+   */
+  private static RemoteObjectSpawn hit(B173WireClient actor, int type, BlockPosition spawner) {
+    IllegalStateException missed = null;
+    for (int target = 0; target < TARGETS; target++) {
+      RemoteMobSpawn mob =
+          B173BowMobHit.near(actor, type, spawner.x() + 0.5D, spawner.y(), spawner.z() + 0.5D);
+      require(mob.legacyType() == type && mob.entityId() != actor.state().entityId()
+              && mob.legacyType() != 51,
+          "Packet24 type " + type + " identity drift");
+      try {
+        return B173BowMobHit.shoot(actor, mob);
+      } catch (IllegalStateException miss) {
+        if (!String.valueOf(miss.getMessage()).startsWith("Packet38 status 2 absent"))
+          throw miss;
+        System.err.println("M462 target " + target + " missed: entity=" + mob.entityId()
+            + ",type=" + type);
+        missed = miss;
+      }
+    }
+    throw missed;
   }
   private static void grass(B173WireClient a, BlockPosition support, BlockFace face)
       throws Exception {
