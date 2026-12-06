@@ -113,8 +113,11 @@ it never passes, the failure shows the last value:
 value is read once, so wrap it in a lambda:
 
 ```java
-expect(ctx.entities(Entities.ITEM)).toBeEmpty().within(100);         // never changes: read once
-expect(() -> ctx.entities(Entities.ITEM)).toBeEmpty().within(100);   // reads the list after every tick
+// Read once, never changes
+expect(ctx.entities(Entities.ITEM)).toBeEmpty().within(100);
+
+// Read after every tick
+expect(() -> ctx.entities(Entities.ITEM)).toBeEmpty().within(100);
 ```
 
 `.not` with `within` is not supported. For "this never happens", use `throughout`.
