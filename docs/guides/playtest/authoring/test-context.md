@@ -135,7 +135,7 @@ expect(ctx.player()).hasHealth(20).isOnGround();
 ```java
 ctx.input().pressKey(Key.E);
 ctx.input().awaitScreen(Screens.INVENTORY, 5);
-ctx.ui().getSlot(36).shouldHaveItem(Items.COAL, 3);
+expect(ctx.ui().getSlot(36)).toHaveItem(Items.COAL, 3);
 ```
 
 ## The server and saves

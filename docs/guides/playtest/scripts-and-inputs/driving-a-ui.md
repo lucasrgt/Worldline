@@ -33,12 +33,12 @@ public final class InventorySpec extends WorldlineSpec {
             ui.openInventory();
             context.awaitUi(ui.getByRole(GameUiNode.SLOT), 5);
             expect(ui.screen()).toEqual(GameUiNode.INVENTORY);
-            ui.getSlot(36).shouldHaveItem(4, 16);          // first hotbar slot
+            expect(ui.getSlot(36)).toHaveItem(4, 16);      // first hotbar slot
             ui.getSlot(36).click();
             ui.getSlot(9).click();                         // first main slot
             context.tick();
-            ui.getSlot(9).shouldHaveItem(4, 16);
-            ui.getSlot(36).shouldBeEmpty();
+            expect(ui.getSlot(9)).toHaveItem(4, 16);
+            expect(ui.getSlot(36)).toBeEmpty();
             context.onFinished(done -> ui.close());
         });
         test("has no screenshot capability", context ->
@@ -84,7 +84,9 @@ the main inventory and 36 to 44 the hotbar.
 
 ## 4. Act and assert
 
-Actions return the locator, so they chain: `ui.getSlot(9).click().shouldHaveItem(4, 16)`.
+Actions return the locator, so an action and its check fit on one line:
+`expect(ui.getSlot(9).click()).toHaveItem(4, 16)`. UI checks use `expect` like every other check; the
+[UI API reference](../../../reference/playtest/api-reference/ui-and-runtime-api.md) lists them.
 
 Each action needs a capability. Check with `ui.supports(capability)` or fail early with
 `ui.require(capability)`, which throws `E2302 UI capability unavailable: <capability>`.
@@ -96,8 +98,8 @@ Each action needs a capability. Check with `ui.supports(capability)` or fail ear
 | `SECONDARY_CLICK` | `rightClick()` |
 | `POINTER` | `hover()`, clicks at coordinates |
 | `DRAG_DROP` | `dragTo(query)` |
-| `GEOMETRY` | `bounds()`, `viewport()`, `shouldBeWithinViewport()`, `shouldNotOverlap(...)` |
-| `FOCUS` | `focus()`, `shouldBeFocused()` |
+| `GEOMETRY` | `bounds()`, `viewport()`, `toBeWithinViewport()`, `not().toOverlap(...)` |
+| `FOCUS` | `focus()`, `toBeFocused()` |
 | `TEXT_INPUT`, `TEXT_REPLACE` | `type(text)`, `fill(text)` |
 | `VALUE_INPUT` | `setValue(n)` |
 | `KEYBOARD` | `press(key)` |
