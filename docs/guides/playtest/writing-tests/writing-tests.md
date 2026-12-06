@@ -139,24 +139,26 @@ test("sapling grows", game().seed(173).run(ctx -> {
 With the same seed and the same calls, every run gives the same result, on any machine. A test that passes once
 always passes. To wait for a value instead of counting ticks, see [ticking the game](../learn/ticking-the-game.md).
 
-## Checking that a value changes
+## Check that something changes
 
-Check the value before the step with `given`, run the step, then check it again:
+`toChange()` is the one assertion that runs an action, and the action is right there in the call, in `when`:
 
 ```java
-test("fuel and ore light the furnace", game().run(ctx -> {
+test("using a wooden door opens it", game().run(ctx -> {
     // Arrange
-    BlockAt furnace = ctx.place(Blocks.FURNACE).at(8, 65, 8);
-    given(furnace).is(Blocks.FURNACE);
-
-    // Act
-    furnace.container().put(Furnace.FUEL, Items.STICK).put(Furnace.INPUT, Items.IRON_ORE);
-    ctx.tick();
+    BlockAt door = ctx.place(Blocks.WOODEN_DOOR).at(8, 65, 8);
 
     // Assert
-    expect(furnace).toBe(Blocks.LIT_FURNACE);
+    expect(door).toChange()
+        .from(Blocks.WOODEN_DOOR)
+        .to(Blocks.WOODEN_DOOR.meta(4))
+        .when(() -> ctx.useBlock(door));
 }));
 ```
+
+`from` and `to` are optional: `toChange().when(…)` alone passes when the value becomes anything else. A door's open
+state is bit 4 of its metadata, so `meta(4)` is the closed-to-open change. For a value that isn't a handle, pass a
+lambda: `expect(() -> ctx.player().position().y()).toChange().when(…)`.
 
 ## Matching vanilla
 

@@ -168,6 +168,9 @@ A failure throws `WorldlineAssertionError` with `expected()`, `received()` and `
 | `toChange(CheckedStep action)` | the sampled value differs after `action` |
 | `toChangeFromTo(T before, T after, CheckedStep action)` | the value is `before`, then `after` |
 
+In Playtest 1.0, `toChangeFromTo(before, after, action)` becomes a deprecated alias of
+`toChange().from(before).to(after).when(action)`.
+
 ### BehaviorExpectation
 
 | Method | Passes when |
