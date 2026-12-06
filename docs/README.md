@@ -43,6 +43,7 @@ Every page under `docs/` outside `docs/history/` is listed here; the gate fails 
 - [Playtest Gradle plugin](reference/playtest/api-reference/gradle-plugin.md): tasks, extension and discovery
 - [Playtest error codes](reference/playtest/api-reference/error-codes.md)
 - [Playtest rename map](reference/playtest/RENAME-MAP.md): identifiers that still say TestKit
+- [Playtest capability matrix](reference/playtest/capability-parity.md): every engine capability, the Playtest surface that reaches it and its proof
 - [External-server conformance](reference/external-conformance.md)
 - [Subsystem census](reference/subsystem-census.md)
 - [Unreachable code ledger](reference/unreachable-code.md): provably dead bytecode across b1.7.3 and 1.2.5 and raw vs reachable coverage
