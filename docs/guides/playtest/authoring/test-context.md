@@ -22,7 +22,7 @@ _One `ctx` per test. With several players there are several bodies, all reached 
 | Time | `tick`, `tickTo` | A clock that moves only when the test says | `ctx.tick(20)` |
 | Players | `player()`, `player(i)` | Bodies: position, health, inventory, held item | `ctx.player().moveTo(x, y, z)` |
 | Input | `input()` | Hands on the keyboard and mouse | `ctx.input().pressKey(Key.E)` |
-| Screens | `ui()` | What is open in the window | `ctx.ui().getSlot(36)` |
+| Screen and camera | `ui()`, `camera()` | What the player sees: the open screen and the view | `ctx.camera().look(yaw, pitch)` |
 | Server | `server()` | The administration | `ctx.server().runCommand(cmd)` |
 | Saves | `save()` | The world on disk | `ctx.save().reopen()` |
 | Extensions | `ext(type)` | A mod's own tools | `ctx.ext(Energy.class)` |
@@ -147,7 +147,7 @@ expect(ctx.player().inventory()).contains(Items.COAL, 3);
 expect(ctx.player()).hasHealth(20).isOnGround();
 ```
 
-## Input and screens
+## Input, screen and camera
 
 | Method | Returns |
 | --- | --- |
@@ -155,12 +155,21 @@ expect(ctx.player()).hasHealth(20).isOnGround();
 | `input().awaitScreen(screen, maxTicks)` | Ticks until the screen opens |
 | `ui()` | The open screen as a tree of nodes; see [driving a UI](../scripts-and-inputs/driving-a-ui.md) |
 | `screenshot(name)` | Captures the window and attaches it to the report |
+| `camera()` | The player's view: position, look direction, field of view and F5 perspective |
 
 ```java
 ctx.input().pressKey(Key.E);
 ctx.input().awaitScreen(Screens.INVENTORY, 5);
 expect(ctx.ui().getSlot(36)).toHaveItem(Items.COAL, 3);
 ```
+
+```java
+ctx.camera().at(8, 70, 8).look(90, 30);
+ctx.camera().perspective(Perspective.THIRD_PERSON);
+```
+
+Camera journeys move the view the same way on every run, for frame-time and rendering checks. They and
+`toMatchScreenshot` are in [screenshots](../screenshots-and-renders/renders.md#point-the-camera).
 
 ## The server and saves
 
