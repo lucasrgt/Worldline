@@ -253,4 +253,20 @@ final class ClientstepConnectRun {
     List<String> lines = Files.readAllLines(log);
     return log + "\n" + String.join("\n", lines.subList(Math.max(0, lines.size() - 20), lines.size()));
   }
+
+  /**
+   * "# clientstep: publish-net": the packet sequence of a connect-mode trace, one {@code TICK DIR ID
+   * SIZE} line per {@code net} line (DIR {@code <} server to client, {@code >} client to server).
+   */
+  static String packets(Path trace) throws java.io.IOException {
+    StringBuilder text = new StringBuilder("client-net 1\n");
+    String tick = "0";
+    for (String line : Files.readAllLines(trace, java.nio.charset.StandardCharsets.UTF_8)) {
+      if (line.startsWith("t "))
+        tick = line.substring(2, line.indexOf(' ', 2));
+      else if (line.startsWith("net "))
+        text.append(tick).append(' ').append(line.substring(4)).append('\n');
+    }
+    return text.toString();
+  }
 }

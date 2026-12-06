@@ -98,32 +98,12 @@ public final class ServerLockstep {
       return;
     }
     if (selector.equals("verify") || selector.equals("freeze")) {
-      List<Path> scripts = evidenceScripts();
-      if (System.getenv("WORLDLINE_CASE_ONLY") != null && !ServerLockstepLedger.applies()) { // a fast subset
-        require(selector.equals("verify"), "a freeze refuses WORLDLINE_CASE_ONLY");
-        List<String> keep = CaseSuiteRun.selected(scripts.stream().map(ServerLockstep::stem).toList());
-        scripts = scripts.stream().filter(script -> keep.contains(stem(script))).toList();
-      }
+      List<Path> scripts = ServerLockstepLedger.only(evidenceScripts(), selector);
       String entry = (game.id.equals("b1.7.3") ? "" : game.id + "/") + "vanilla/server-simulation";
       if (selector.equals("freeze")) loadProof(entry);
-      int parallel = Integer.parseInt(System.getenv().getOrDefault("WORLDLINE_LOCKSTEP_PARALLEL", "1"));
-      require(parallel >= 1 && parallel <= 4, "WORLDLINE_LOCKSTEP_PARALLEL must be 1..4");
-      require(parallel == 1 || !ServerLockstepCoverage.enabled(), "coverage runs one script at a time");
-      if (selector.equals("verify") && ServerLockstepLedger.applies()) {
-        Map<String, Path> byName = new java.util.LinkedHashMap<>();
-        scripts.forEach(script -> byName.put(stem(script), script));
-        ServerLockstepLedger.Outcome outcome = ServerLockstepLedger.verify(root, entry, byName, Map.of(), false,
-            twin, parallel, (name, script) -> {
-              System.out.print(evidence(classes, script, false));
-              return null;
-            });
-        outcome.matched().forEach(differ::remove); // a retry that matched clears the first attempt's difference
-        ObservedHashes.write(root, entry, selector, twin.version(), checked, differ);
-        require(outcome.failure() == null, outcome.failure());
-        if (twin.recordsEvidence() && outcome.sealed())
-          VerifyReceipt.write(root, entry, selector, "4/4 MATCH", outcome.withFrozen(checked));
-        return;
-      }
+      int parallel = ServerLockstepLedger.parallel();
+      if (ServerLockstepLedger.vanilla(this, root, entry, selector, scripts, parallel,
+          script -> evidence(classes, script, false))) return;
       var pool = java.util.concurrent.Executors.newFixedThreadPool(parallel);
       Map<Path, java.util.concurrent.Future<String>> results = new java.util.HashMap<>();
       CaseDurations durations = new CaseDurations(root, "server-lockstep-" + game.id

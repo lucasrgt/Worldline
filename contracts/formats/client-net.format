@@ -1,6 +1,6 @@
 # The packet sequence a connect-mode client trace published: one line per `net` line of the
 # trace, prefixed with the client tick it was written in (0 before tick 1). Written by
-# ClientstepRunner for scripts that carry the `# clientstep: publish-net` comment.
+# ClientstepConnectRun.packets for scripts that carry the `# clientstep: publish-net` comment.
 format client-net
 status stable
 versions 1
@@ -12,7 +12,7 @@ evidence evidence/b1.7.3/vanilla/client-simulation/connect/*.net
 type packet-id /0x[0-9A-F]{2}/
 enum direction < >
 
-writer oracles/client-simulation/runner/ClientstepRunner.java StringBuilder\("(client-net) 1
+writer oracles/client-simulation/runner/ClientstepConnectRun.java StringBuilder\("(client-net) 1
 # The only other reader, CrossCheckClientWire, handles just the tagless lines (it splits each on
 # spaces and skips the header), so it has no tag to scan.
 

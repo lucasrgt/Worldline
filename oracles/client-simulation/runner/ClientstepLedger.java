@@ -104,6 +104,37 @@ final class ClientstepLedger {
     return frozen;
   }
 
+  /** Checks one evidence script; a divergence adds its name to the runner's differing list. */
+  interface Evidence {
+    void run(Path script) throws Exception;
+  }
+
+  /**
+   * The ledger verify of a headless or connect evidence directory: each script runs through {@code check},
+   * which reports a divergence by growing {@code diffs}. Afterwards {@code diffs} lists the cases that did
+   * not end PASS, a case that ended PASS leaves {@code differ}, and a sealed list adds every frozen hash to
+   * {@code checked}. Returns whether the list is sealed.
+   */
+  static boolean evidence(ClientstepWorkspace w, String entry, String prefix, List<Path> scripts, Evidence check,
+      List<String> diffs, Map<String, String> differ, Map<String, String> checked) throws Exception {
+    Map<String, String> frozen = frozen(scripts);
+    CaseSuiteRun.Outcome outcome = verify(w, entry, prefix, byName(scripts), frozen, false, (name, script) -> {
+      int before = diffs.size();
+      check.run(script);
+      return diffs.size() == before ? null : "diverged from its frozen sha256";
+    });
+    diffs.clear();
+    outcome.results().forEach((id, result) -> {
+      if (!result.equals(CaseLedger.PASS))
+        diffs.add(id + " " + result);
+      else
+        differ.remove(id.substring(id.indexOf('/') + 1));
+    });
+    if (outcome.seal().sealed()) // every case passed under its key, so its trace hash is its frozen hash
+      frozen.forEach(checked::putIfAbsent);
+    return outcome.seal().sealed();
+  }
+
   /** The failure message of an outcome's FLAKY and FAIL cases, or null when every selected case passed. */
   static String failures(String label, CaseSuiteRun.Outcome outcome) {
     List<String> bad = new ArrayList<>();
