@@ -53,12 +53,12 @@ tick `t` and checks there. The game never moves on its own, so every run is the 
 
 ## What happens, tick by tick
 
-| Tick | In the game |
-| --- | --- |
-| 0 | The furnace is placed, with a stick as fuel and iron ore to smelt. |
-| 1 | The stick catches, and the furnace becomes a lit furnace. |
-| 100 | Still burning. |
-| 101 | The stick is spent and the furnace goes out. The ore isn't done: smelting takes 200 ticks. |
+| Tick | In the game | |
+| --- | --- | --- |
+| 0 | The furnace is placed, with a stick as fuel and iron ore to smelt. | ![Idle furnace at tick 0](/media/playtest/furnace-step-placed.webp) ![Furnace screen with a stick and iron ore](/media/playtest/furnace-step-filled.webp) |
+| 1 | The stick catches, and the furnace becomes a lit furnace. | ![Lit furnace at tick 1](/media/playtest/furnace-step-lit.webp) |
+| 100 | Still burning. | ![Lit furnace at tick 100](/media/playtest/furnace-step-burning.webp) |
+| 101 | The stick is spent and the furnace goes out. The ore isn't done: smelting takes 200 ticks. | ![Idle furnace at tick 101](/media/playtest/furnace-step-out.webp) |
 
 In Beta 1.7.3 a lit furnace is a different block from an idle one, so the test checks which block is there.
 
