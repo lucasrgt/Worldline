@@ -25,8 +25,7 @@ run as in play.
 | `awaitScreen(screen, maxTicks)` | Ticks until `screen` is open | until it opens |
 | `clickButton(label)` | Clicks the button with that label on the open screen | no |
 
-Every input is a method of `ctx.input()`. `ctx` is the [test context](../authoring/test-context.md), your handle to
-the running game. Inputs that don't tick are read by the game on your next tick.
+Every input is a method of `ctx.input()`. Inputs that don't tick are read by the game on your next tick.
 
 ## Hold a key
 

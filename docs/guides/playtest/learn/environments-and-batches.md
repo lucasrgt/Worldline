@@ -29,8 +29,7 @@ Declare it once in `define()`, then name it in any test:
 }
 ```
 
-`ctx` is the [test context](../authoring/test-context.md), your handle to the running game. The environment applies
-before the first tick, as if the world had been saved that way.
+The environment applies before the first tick, as if the world had been saved that way.
 
 | Method | Sets |
 | --- | --- |

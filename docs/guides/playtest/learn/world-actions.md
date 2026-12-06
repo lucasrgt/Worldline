@@ -27,7 +27,7 @@ pickaxe, spawn a pig. Each action runs the same game code as the real event, so 
 | `ctx.spawn(type, at)` | Spawns a mob or other entity and returns it |
 | `ctx.spawnItem(item, count, at)` | Drops an item stack |
 
-`ctx` is the [test context](../authoring/test-context.md), your handle to the running game. Each action takes a
+Each action takes a
 block handle, such as `ctx.place(…).at(x, y, z)` returns, or a plain `Pos`. Actions run as
 `ctx.player()`, without moving it, and no action ticks the game: what the action schedules happens on your next
 `ctx.tick`.

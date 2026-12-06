@@ -27,7 +27,7 @@ test("the pump pushes into pipes", game().run(ctx -> {
 })).optional();
 ```
 
-`ctx` is the [test context](test-context.md), your handle to the running game. An optional failure keeps its full
+An optional failure keeps its full
 output, with its own symbol and count:
 
 ```playtest-output

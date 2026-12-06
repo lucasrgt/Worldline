@@ -21,7 +21,7 @@ a save.
 | `game().server()` | The official dedicated server, with no client | None; fails with `game().server() has no players` |
 | `game().server().players(n)` | The dedicated server and `n` connected clients | Player 0 |
 
-`ctx` is the [test context](../authoring/test-context.md), your handle to the running game. With a server, `ctx.at`,
+With a server, `ctx.at`,
 `ctx.place`, block handles and the [world actions](world-actions.md) work on the server's world, which decides what is true.
 
 ## Test on the dedicated server

@@ -20,7 +20,7 @@ BlockAt furnace = ctx.place(Blocks.FURNACE).at(8, 65, 8);
 furnace.container().put(0, Items.IRON_ORE);
 ```
 
-`ctx` is the [test context](../authoring/test-context.md), your handle to the running game. Prefer the slot's role:
+Prefer the slot's role:
 it reads as the rule you check, and it survives a mod moving its slots around. Vanilla machines have typed
 constants:
 

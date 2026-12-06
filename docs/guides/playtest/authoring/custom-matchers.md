@@ -55,7 +55,7 @@ test("a solar panel fills the cell", game().run(ctx -> {
 }));
 ```
 
-`ctx` is the [test context](test-context.md), your handle to the running game. `to` works everywhere a built-in
+`to` works everywhere a built-in
 matcher does: with `given`, inside `softly`, after `because`, and with `within` and `throughout`:
 
 ```java

@@ -97,7 +97,7 @@ public final class IronFurnaceModel implements Model {
 }
 ```
 
-`ctx` is the [test context](../authoring/test-context.md), your handle to the running game. `slot("input")` names a
+`slot("input")` names a
 slot from the furnace's [machine map](machines.md#name-a-mods-slots). `countEverywhere(item)` adds up the item in
 every inventory, container and item entity of the world, so an item that drops on the ground still counts.
 

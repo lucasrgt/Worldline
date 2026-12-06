@@ -22,7 +22,7 @@ assertion knows its object, so the failure names the field that was wrong.
 | An entity | `ctx.entity(type)`, `ctx.entities(type)` | `isAt(block)`, `isBurning()`, `isAlive()` |
 | A block | `ctx.block(x, y, z)` | `toBe(block)` and the other [matchers](using-matchers.md) |
 
-`ctx` is the [test context](../authoring/test-context.md), your handle to the running game. Every assertion returns
+Every assertion returns
 the same subject, so you can chain them; the chain stops at the first one that fails.
 
 ## Check the player
