@@ -25,7 +25,7 @@ The engine column names an [evidence domain](../domains.md), a loader variant fr
 ## Matrix
 
 <!-- worldline:parity-table -->
-41 capabilities: 15 `exists`, 8 `partial`, 18 `planned`.
+41 capabilities: 15 `exists`, 9 `partial`, 17 `planned`.
 
 | Capability | Engine | SDK surface | Status | Proof | Docs |
 | --- | --- | --- | --- | --- | --- |
@@ -58,10 +58,10 @@ The engine column names an [evidence domain](../domains.md), a loader variant fr
 | `loader-ornithe` | `ornithe` | `loader = "ornithe"` | planned |  |  |
 | `game-1.2.5-forge` | `forge-1.2.5` | `game = "1.2.5"`, `loader = "forge"` | planned |  | [`docs/reference/playtest/config-reference.md`](config-reference.md) |
 | `loader-detection` | `mod-variants` | `loader = "auto"`, `mods = [archives]` | exists | [`platform/projectconfig/src/test/java/worldline/projectconfig/LoaderHostsTest.java`](../../../platform/projectconfig/src/test/java/worldline/projectconfig/LoaderHostsTest.java) | [`docs/reference/playtest/config-reference.md`](config-reference.md) |
-| `loader-matrix` | `mod-variants` | `[matrix] loader = [hosts]` | planned |  | [`docs/reference/playtest/config-reference.md`](config-reference.md) |
+| `loader-matrix` | `mod-variants` | `[matrix] loader = [hosts]` | partial | [`platform/cli/src/test/java/worldline/cli/ModpackCliTest.java`](../../../platform/cli/src/test/java/worldline/cli/ModpackCliTest.java) | [`docs/reference/playtest/config-reference.md`](config-reference.md) |
 | `loader-lazuli` | `lazuli-loader` | `loader = "lazuli"` | planned |  | [`docs/reference/playtest/config-reference.md`](config-reference.md) |
-| `doctor-pack-checks` | `doctor` | `worldline doctor check`, `worldline doctor diff`, `worldline doctor triage`, `[doctor] base`, `[doctor] suppressions`, `gradle worldlineDoctor` | exists | [`platform/cli/src/test/java/worldline/cli/TestProjectConfigTest.java`](../../../platform/cli/src/test/java/worldline/cli/TestProjectConfigTest.java) | [`docs/reference/playtest/config-reference.md`](config-reference.md) |
-| `doctor-integrity-heal` | `doctor` | `worldline doctor integrity`, `worldline doctor heal` | exists | [`loaders/packdoctor/test_heal.py`](../../../loaders/packdoctor/test_heal.py)<br>[`loaders/packdoctor/test_runtime.py`](../../../loaders/packdoctor/test_runtime.py) | [`docs/reference/pack-doctor.md`](../pack-doctor.md) |
+| `doctor-pack-checks` | `doctor` | `worldline doctor check`, `worldline doctor diff`, `worldline doctor triage`, `[doctor] base`, `[doctor] suppressions`, `[doctor.allow]`, `[doctor.budget]`, `gradle playtestDoctor` | exists | [`platform/cli/src/test/java/worldline/cli/TestProjectConfigTest.java`](../../../platform/cli/src/test/java/worldline/cli/TestProjectConfigTest.java) | [`docs/reference/playtest/config-reference.md`](config-reference.md) |
+| `doctor-integrity-heal` | `doctor` | `worldline doctor integrity`, `worldline doctor heal`, `playtest heal`, `gradle playtestHeal` | exists | [`loaders/packdoctor/test_heal.py`](../../../loaders/packdoctor/test_heal.py)<br>[`loaders/packdoctor/test_runtime.py`](../../../loaders/packdoctor/test_runtime.py) | [`docs/reference/pack-doctor.md`](../pack-doctor.md) |
 | `optimization-lab-ab` | `optimization-lab` | `worldline doctor profile A B --base V`, `worldline doctor profile --lab FILE` | partial | [`loaders/packdoctor/test_lab_profiling.py`](../../../loaders/packdoctor/test_lab_profiling.py) | [`docs/reference/pack-doctor.md`](../pack-doctor.md) |
 | `optimization-bench-spec` | `optimization-lab` | `playtest bench` | planned |  |  |
 | `sensitivity-mutation` | `sensitivity-atlas` | `playtest mutate` | planned |  | [`docs/reference/sensitivity-atlas.md`](../sensitivity-atlas.md) |

@@ -52,8 +52,8 @@ playtest {
 }
 ```
 
-Settings win in this order, high to low: a command-line option or the Gradle block, then `playtest.toml`, then the
-[user config](user-config.md), then the default. Today the Gradle block is named `worldline {}`.
+Settings win in this order, high to low: a command-line option or the `playtest {}` Gradle block,
+then `playtest.toml`, then the [user config](user-config.md), then the default.
 
 ## Pick the loader
 
@@ -81,14 +81,14 @@ planned for 2.0; today a run fails with `loader lazuli is not available yet`.
 
 ## Test on several loaders
 
-Run the same tests once per loader and compare the results side by side:
+Run the same tests sequentially across runnable loaders (`vanilla`, `modloader`, `stationapi`):
 
 ```toml title="playtest.toml"
 [matrix]
-loader = ["modloader", "lazuli"]
+loader = ["vanilla", "modloader"]
 ```
 
-Planned for 2.0; today the table validates, and a run fails with `[matrix] loader is not available yet`.
+Including an unavailable host such as `lazuli` fails with `loader lazuli is not available yet`.
 
 ## Use your own game copy
 

@@ -28,15 +28,14 @@ A reporter decides what the run prints and which report files it writes. Pick on
 | `json` | `build/playtest/report.json` | Your own tools |
 | `junit` | `build/playtest/junit.xml` | CI servers that read JUnit |
 
-Every run also writes `build/playtest/report.html`, an offline page with every test and its output. To set the
-reporters once for the project, use [`[report]` in playtest.toml](../configuration/configure-playtest.md#choose-reporters).
-The `build/playtest/` paths are the 2.0 defaults; today the json and junit files default to the paths in the
-[config reference](../../../reference/playtest/config-reference.md).
+Every run also writes `build/playtest/report.html`, an offline page with every test, its output and
+artifact links. To set reporters or paths once for the project, use
+[`[report]` in playtest.toml](../configuration/configure-playtest.md#choose-reporters).
 
 ### default
 
 ```playtest-output
- PLAYTEST  v2.0.0 · b1.7.3 · modloader
+ PLAYTEST  v0.3.1 · b1.7.3 · modloader
 
  ✓ RubyBlockSpec (3 tests) 412ms
    ✓ breaking

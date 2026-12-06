@@ -97,7 +97,7 @@ Seed 173. Download playtest-report for the trace and screenshots.
 For each failure, Playtest also prints a workflow command that GitHub turns into an annotation:
 
 ```text
-::error file=src/playtest/java/example/PumpSpec.java,line=14,title=PumpSpec > the pump line fills the tank::values are not equal%0A- Expected  examplemod:tank [meta 15]%0A+ Received  examplemod:tank [meta 9]
+::error file=src/playtest/java/example/PumpSpec.java,line=14,title=PumpSpec > the pump line fills the tank::PumpSpec > the pump line fills the tank: values are not equal
 ```
 
 On a pull request, the **Files changed** tab shows the expected and received values under line 14 of `PumpSpec.java`.

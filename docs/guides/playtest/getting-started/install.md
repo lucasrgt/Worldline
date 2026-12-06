@@ -20,7 +20,7 @@ Add Playtest to your mod and run your first test on the real game.
 
 ```kotlin title="build.gradle.kts"
 plugins {
-    id("org.lazuria.playtest") version "2.0.0"
+    id("org.lazuria.playtest") version "0.3.1"
 }
 ```
 
@@ -32,7 +32,7 @@ plugins {
 
 ```groovy title="build.gradle"
 plugins {
-    id 'org.lazuria.playtest' version '2.0.0'
+    id 'org.lazuria.playtest' version '0.3.1'
 }
 ```
 
@@ -59,8 +59,9 @@ The game itself runs on Java 8. Playtest downloads that JDK for you.
 
 ## Game files
 
-On the first run, Playtest downloads the official Beta 1.7.3 client and server from Mojang and checks them by
-hash. Nothing from Mojang is shipped with Playtest.
+On the first run with runtime enabled, Playtest fetches the official Beta 1.7.3 client JAR from Mojang
+and Temurin Java 8 into your user cache (`~/.cache/playtest`), verifying each by SHA-256 hash. Nothing
+from Mojang is shipped with Playtest.
 
 To use your own copy instead, point Playtest at it:
 

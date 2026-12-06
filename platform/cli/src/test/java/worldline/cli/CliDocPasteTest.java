@@ -134,7 +134,8 @@ public final class CliDocPasteTest {
         Path art = root.resolve("cli-art"), json = root.resolve("r.json"), junit = root.resolve("j.xml");
         var fail2 = specRun("test", "run", testClasses, TwoFailSpec.class.getName(), "--no-runtime",
                 "--reporter=default,json,junit", "--artifacts=" + art, "--json=" + json, "--junit=" + junit);
-        require(fail2.status == 2 && cliDoc.contains("| `1` to `100` |"), "2 required failures exit=2: " + fail2.status);
+        require(fail2.status == 2 && cliDoc.contains("| `1` to `100` |"),
+                "2 required failures exit=2: " + fail2.status);
         var allowOnly = specRun("test", "run", testClasses, OnlySpec.class.getName(),
                 "--no-runtime", "--ci", "--allow-only", "--artifacts=" + art);
         require(allowOnly.status == 0, "--allow-only failed: " + allowOnly.out);

@@ -21,16 +21,20 @@ run the same commands with the `playtest` command line from the
 ./gradlew playtestDoctor [--run] [--against REF]   # check a modpack's mods
 ./gradlew playtestLock                      # rewrite playtest.lock from the modpack's current mod files
 ./gradlew playtestHeal                      # write a copy of your world with moved ids fixed
-playtest test [mod.jar] [options]           # ./gradlew playtest, without Gradle
-playtest minimize [mod.jar] --name="..."    # ./gradlew playtestMinimize, without Gradle
+playtest test [Spec] [options]              # ./gradlew playtest, without Gradle
+playtest minimize [Spec] --name="..."       # ./gradlew playtestMinimize, without Gradle
 playtest init                               # ./gradlew playtestInit, without Gradle
-playtest export --world DIR --from X Y Z --to X Y Z --name NAME   # capture a fixture from a save
+playtest doctor [--run] [--against REF]     # check a modpack without Gradle
+playtest lock                               # rewrite playtest.lock without Gradle
+playtest heal                               # heal a world copy without Gradle
 playtest migrate [--root=DIR]               # write playtest.toml from the old config files
 ```
 
 `playtestDoctor` reads the mods without starting the game. `--run` also starts the game with the pack, and
-`--against REF` compares the pack with its version at a Git ref, such as `origin/main`. The modpack tasks are
-covered in [test a modpack](../../../guides/playtest/testing-a-modpack/modpacks.md) and [maintain a modpack](../../../guides/playtest/modpacks/maintain-a-modpack.md).
+`--against REF` compares the pack with its version at a Git ref, such as `origin/main`. `playtest export` is
+planned for fixture capture once fixture runtime support lands. The modpack tasks are covered in
+[test a modpack](../../../guides/playtest/testing-a-modpack/modpacks.md) and
+[maintain a modpack](../../../guides/playtest/modpacks/maintain-a-modpack.md).
 
 ## Options
 
@@ -89,16 +93,17 @@ setting in [playtest.toml](../config-reference.md).
 | `--artifacts=DIR` | `build/playtest/artifacts` | Folder of each failed test's files |
 | `--no-unicode` | off | Status words (`PASS`, `FAIL`) instead of symbols |
 
-The `build/playtest/` defaults are planned for 2.0; today the defaults are the `report.*` keys of the
-[config reference](../config-reference.md).
+These `build/playtest/` paths are the current defaults; legacy `worldline-test.properties` projects keep
+their existing paths when migrated.
 
 ### Debugging
 
 | Option | Default | Effect |
 | --- | --- | --- |
-| `--debug-jvm` | off | Waits for a debugger on port 5005 before the first test |
+| `--debug-jvm` | off | Waits for a debugger on port 5005 before the first test (Gradle task) |
 
-An unknown option fails before any test with `unknown test option: --bogus`.
+With `worldline test`, an unknown option fails with `worldline command failed: unknown test option: --bogus`
+(exit `1`). With `playtest test`, it fails with `playtest failed: unknown test option: --bogus` (exit `101`).
 
 ## Exit codes
 
@@ -110,34 +115,23 @@ An unknown option fails before any test with `unknown test option: --bogus`.
 | `1` to `100` | That many required tests failed; `100` means 100 or more |
 | `101` | The run stopped before any test, such as on a bad `playtest.toml` or an unknown option |
 
-Optional failures, skipped tests and todos don't count; a flaky test does. `./gradlew playtest` fails the build
-whenever the count is not 0. See [required and optional tests](../../../guides/playtest/authoring/required-and-optional.md).
+Optional failures (`optional` tag), skipped tests and todos don't count; a flaky test does. `./gradlew playtest`
+fails the build whenever the count is not 0. See
+[required and optional tests](../../../guides/playtest/authoring/required-and-optional.md).
 
 ## playtestMinimize
 
 Reruns one failing test, leaving out one named step at a time, and keeps every removal that still fails. It writes the
-smallest set of steps to `minimized.scenario` in the test's artifact folder. `--name` must select exactly one test.
-Name steps with `ctx.step(name, action)`.
+smallest set of steps to `minimized.scenario` (and `minimized.wlscenario`) in the test's artifact folder.
+`--name` must select exactly one test. Name steps with `ctx.step(name, action)`.
 
 ## playtestInit
 
-Writes a short, commented `playtest.toml` at the root of your project, with the loader it detected from your mod. It
+Writes a short, commented `playtest.toml` at the root of your project and creates `src/playtest/java`. It
 never overwrites an existing file.
-
-## playtest export
-
-Captures the blocks between two corners of a Beta 1.7.3 save as a fixture file in `src/playtest/fixtures/`:
-
-| Option | Meaning |
-| --- | --- |
-| `--world DIR` | The save folder |
-| `--from X Y Z`, `--to X Y Z` | Two opposite corners, in world coordinates |
-| `--name NAME` | The fixture name; the file is `NAME.fixture` |
-
-See [capture a structure](../../../guides/playtest/learn/worlds-and-fixtures.md#capture-a-structure-with-playtest-export).
 
 ## playtest migrate
 
 Writes `playtest.toml` from `worldline-test.properties` and `worldline.toml`, and keeps the old files. It refuses
-when `playtest.toml` exists. `--root=DIR` migrates another folder. See
-[move to playtest.toml](../../../guides/playtest/configuration/migrate.md); today the command is `worldline migrate`.
+when `playtest.toml` exists. `--root=DIR` migrates another folder. Both `playtest migrate` and `worldline playtest migrate`
+are supported.
