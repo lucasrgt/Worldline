@@ -49,7 +49,7 @@ final class RepositoryVerify {
         report.step("ratchets", () -> RatchetCheck.execute(root));
         report.step("harness-self-tests", () -> {
             for (String test : List.of("AdapterKindCheckTest", "CollectionSwapCheckTest",
-                    "ConflictMarkerCheckTest", "CrossCheckTest",
+                    "CommitPolicyTest", "ConflictMarkerCheckTest", "CrossCheckTest",
                     "DocValueTest", "EvidencePinTest", "EvidencePinLegacyTest", "GameSlotsTest",
                     "HarnessRelease8CheckTest", "MiniJsonTest", "OracleConsumerCheckTest",
                     "PlaytestParityCheckTest", "ProtocolLedgerTest", "ProtocolPreflightTest",

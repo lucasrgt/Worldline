@@ -58,12 +58,14 @@ final class CommitPolicy {
     }
 
     private static List<String> history(Path root) throws Exception {
+        return checkHistory(root);
+    }
+
+    static List<String> checkHistory(Path root) throws Exception {
         Properties policy = StrictProperties.load(root.resolve(POLICY));
-        String baseline = policy.getProperty("baseline", "");
         List<String> problems = new ArrayList<>();
-        if (!git(root, "cat-file", "-t", baseline).trim().equals("commit")) {
-            problems.add("baseline " + baseline + " is not in this clone; fetch full history"); return problems;
-        }
+        String baseline = resolveBaseline(root, policy, problems);
+        if (baseline == null) return problems;
         for (String sha : git(root, "rev-list", "--no-merges", "--first-parent", baseline + "..HEAD").split("\n")) {
             if (sha.isBlank()) continue;
             String message = git(root, "log", "-1", "--format=%B", sha);
@@ -73,6 +75,50 @@ final class CommitPolicy {
                 problems.add(sha.substring(0, 9) + " " + problem);
         }
         return problems;
+    }
+
+    static String resolveBaseline(Path root, Properties policy, List<String> problems) throws Exception {
+        String schema = policy.getProperty("schema", "1").trim();
+        if ("1".equals(schema)) {
+            String baseline = policy.getProperty("baseline", "").trim();
+            if (baseline.isEmpty() || !git(root, "cat-file", "-t", baseline).trim().equals("commit")) {
+                problems.add("baseline " + baseline + " is not in this clone; fetch full history");
+                return null;
+            }
+            return baseline;
+        }
+        if (!"2".equals(schema)) {
+            problems.add("unsupported commit-policy schema: " + schema);
+            return null;
+        }
+        String authorDate = policy.getProperty("baseline.author_date", "").trim();
+        String subject = policy.getProperty("baseline.subject", "").trim();
+        if (authorDate.isEmpty() || subject.isEmpty()) {
+            problems.add("baseline.author_date and baseline.subject are required");
+            return null;
+        }
+        List<String> matches = new ArrayList<>();
+        for (String line : git(root, "log", "--first-parent", "--format=%H%x09%aI%x09%s", "HEAD").split("\n")) {
+            if (line.isBlank()) continue;
+            String[] parts = line.split("\t", 3);
+            if (parts.length == 3 && parts[1].equals(authorDate) && parts[2].equals(subject))
+                matches.add(parts[0]);
+        }
+        if (matches.isEmpty()) {
+            problems.add("baseline (" + authorDate + " / " + subject
+                    + ") is not in this clone; fetch full history");
+            return null;
+        }
+        if (matches.size() > 1) {
+            problems.add("ambiguous baseline (" + matches.size() + " commits matched " + authorDate + ")");
+            return null;
+        }
+        String resolved = matches.get(0);
+        if (!git(root, "cat-file", "-t", resolved).trim().equals("commit")) {
+            problems.add("resolved baseline " + resolved + " is not a commit");
+            return null;
+        }
+        return resolved;
     }
 
     /** {@code touched} lists every path without rename detection; {@code sized} detects renames. */
