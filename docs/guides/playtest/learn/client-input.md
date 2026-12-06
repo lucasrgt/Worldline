@@ -1,6 +1,6 @@
 ---
 title: Client input
-description: Drive the client like a player at a keyboard and mouse: hold keys for a number of ticks, type text, move the cursor, scroll, wait for a screen and click a button by its label.
+description: Press keys, type, move the mouse and click buttons the way a player would.
 status: draft
 since: 2.0
 order: 9
@@ -42,7 +42,7 @@ test("walking forward for a second moves about four blocks", game().run(ctx -> {
 ```
 
 A test that holds `W` checks walking and the key binding together. To test movement alone, move the player directly
-with `ctx.player().teleport(pos)`.
+with `ctx.player().moveTo(x, y, z)`.
 
 ## Type into a screen
 
