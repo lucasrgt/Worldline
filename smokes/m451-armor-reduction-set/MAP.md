@@ -33,3 +33,10 @@ Frozen semantic SHA-256:
 `b04b51a3cb23c8254f44a5a8fddd04c0066bb3be81e60bd7b8ffde3ae89b0897`.
 
 Determinism: `B173ArmorReductionAccess.go` climbs above the `7x7` stone rim to `p.y() + 3.0D` even when `observe(65)` drops the actor below platform height during retreat, horizontally clears the wall within `reach = 0.25D` of `p.z() - 1.4D`, and descends straight onto the grass pad.
+
+The spawner releases up to four zombies per cycle onto the walled pad, and every zombie that
+reaches the actor keeps hitting while `heal` eats and while the next phase waits for its own
+hit. One qualify (1 of 577 rows) ran out of all 16 food items (8 golden apples `322`, 8 pork
+`320`) before the leather phase and stopped with `heal food 322/320 absent`. Each session now
+holds 32 of each; the measured hits, the strict reduction check and the frozen signal are
+unchanged.

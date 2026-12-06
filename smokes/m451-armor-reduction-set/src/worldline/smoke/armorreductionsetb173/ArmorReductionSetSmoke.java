@@ -95,7 +95,7 @@ public final class ArmorReductionSetSmoke {
           new int[] {0, 1, 2, 3, 4, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20},
           new int[] {
               1, 2, 52, 322, 320, 298, 299, 300, 301, 306, 307, 308, 309, 310, 311, 312, 313},
-          new int[] {64, 48, 1, 8, 8, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1},
+          new int[] {64, 48, 1, 32, 32, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1},
           new int[] {0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0});
       actor.connect();
       actor.synchronizePose();
@@ -139,7 +139,7 @@ public final class ArmorReductionSetSmoke {
     B173PlayerSeed.writeInventory(workspace, user, pad.top.x() + 0.5D, pad.top.y() + 1.0D,
         pad.top.z() - 1.5D, new int[] {0, 1, 2, 4, 5, 6, 7},
         new int[] {1, 322, 320, armor[0], armor[1], armor[2], armor[3]},
-        new int[] {16, 8, 8, 1, 1, 1, 1}, new int[] {0, 0, 0, 0, 0, 0, 0});
+        new int[] {16, 32, 32, 1, 1, 1, 1}, new int[] {0, 0, 0, 0, 0, 0, 0});
     B173WireClient next = new B173WireClient("127.0.0.1", port, user, timeout);
     next.connect();
     next.synchronizePose();
