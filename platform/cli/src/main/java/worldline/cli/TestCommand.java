@@ -8,13 +8,13 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.regex.Pattern;
-import worldline.test.SuiteDefinition;
-import worldline.test.TestDefinition;
-import worldline.test.TestNode;
-import worldline.test.TestPlan;
-import worldline.test.TestRuntimeProvider;
-import worldline.test.TestRuntimeProviders;
-import worldline.test.WorldlineSpec;
+import org.lazuria.playtest.SuiteDefinition;
+import org.lazuria.playtest.TestDefinition;
+import org.lazuria.playtest.TestNode;
+import org.lazuria.playtest.TestPlan;
+import org.lazuria.playtest.TestRuntimeProvider;
+import org.lazuria.playtest.TestRuntimeProviders;
+import org.lazuria.playtest.PlaytestSpec;
 import worldline.testkit.AgentReporter;
 import worldline.testkit.CompositeReporter;
 import worldline.testkit.DefaultReporter;
@@ -46,9 +46,9 @@ final class TestCommand {
         Parsed parsed = parse(arguments);
         if ("list".equals(arguments[1]) || "inspect".equals(arguments[1])) {
             try (TestSpecLoader loader = new TestSpecLoader(parsed.source, parsed.classpath)) {
-                List<WorldlineSpec> specs = loader.loadAll(parsed.spec);
+                List<PlaytestSpec> specs = loader.loadAll(parsed.spec);
                 output.println("WORLDLINE_TEST_COLLECTION=PASS"); output.println("files=" + specs.size());
-                for (WorldlineSpec spec : specs) {
+                for (PlaytestSpec spec : specs) {
                     TestPlan plan = spec.collect(); output.println("spec=" + plan.specName());
                     if ("inspect".equals(arguments[1])) inspect(plan.root(), "", output);
                     else list(plan.root(), "", output);
@@ -65,7 +65,7 @@ final class TestCommand {
             throws IOException, ReflectiveOperationException {
         try (TestSpecLoader loader = new TestSpecLoader(parsed.source, parsed.classpath)) {
             parsed.provider = provider(parsed.providerName, loader.classLoader());
-            List<WorldlineSpec> specs = loader.loadAll(parsed.spec); RunnerOptions options = parsed.options();
+            List<PlaytestSpec> specs = loader.loadAll(parsed.spec); RunnerOptions options = parsed.options();
             List<TestReporter> reporters = parsed.reporters(output);
             TestReporter reporter = reporters.size() == 1 ? reporters.get(0)
                     : new CompositeReporter(reporters.toArray(new TestReporter[0]));

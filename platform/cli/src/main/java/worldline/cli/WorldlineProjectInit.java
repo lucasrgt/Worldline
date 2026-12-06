@@ -66,8 +66,8 @@ final class WorldlineProjectInit {
                 + "rootProject.name = \"" + safe(name) + "-worldline-tests\"\n";
     }
     private static String build() {
-        return "plugins { id(\"io.github.lucasrgt.worldline-playtest\") version \"0.3.1\" }\n\n"
-                + "// Settings live in playtest.toml. A worldline { } block here overrides them.\n";
+        return "plugins { id(\"org.lazuria.playtest\") version \"0.3.1\" }\n\n"
+                + "// Settings live in playtest.toml. A playtest { } block here overrides them.\n";
     }
     private static String readme(Options options) {
         return "# Worldline tests\n\nGenerated for runtime `b1.7.3`, loader `" + options.loader
@@ -80,12 +80,13 @@ final class WorldlineProjectInit {
     private static String sample(String template) {
         if (template.equals("gui")) return guiSample();
         String planned = template.equals("basic") ? "" : "\n            test(\"" + template
-                + " contract\", worldline().runtime(\"b1.7.3\").seed(173L)"
+                + " contract\", game().runtime(\"b1.7.3\").seed(173L)"
                 + ".run(context -> {\n                // Replace with the project-owned " + template
                 + " fixture and observable assertions.\n            })).todo();";
-        return "package example;\n\nimport worldline.test.WorldlineSpec;\n"
-                + "import static worldline.test.Expect.expect;\nimport static worldline.test.Worldline.*;\n\n"
-                + "public final class ExampleWorldlineTest extends WorldlineSpec {\n"
+        return "package example;\n\nimport org.lazuria.playtest.PlaytestSpec;\n"
+                + "import static org.lazuria.playtest.Expect.expect;\n"
+                + "import static org.lazuria.playtest.Playtest.*;\n\n"
+                + "public final class ExampleWorldlineTest extends PlaytestSpec {\n"
                 + "    @Override protected void define() {\n        describe(\"Worldline setup\", () -> {\n"
                 + "            test(\"loads the test project\", context -> expect(173).toEqual(173));"
                 + planned + "\n        });\n    }\n}\n";
@@ -93,18 +94,18 @@ final class WorldlineProjectInit {
     private static String guiSample() {
         return "package example;\n\nimport worldline.api.GameUi;\n"
                 + "import worldline.api.GameUiCapability;\nimport worldline.api.GameUiNode;\n"
-                + "import worldline.test.WorldlineSpec;\n\nimport static worldline.test.Expect.expect;\n"
-                + "import static worldline.test.Worldline.*;\n\n"
-                + "public final class ExampleWorldlineTest extends WorldlineSpec {\n"
+                + "import org.lazuria.playtest.PlaytestSpec;\n\nimport static org.lazuria.playtest.Expect.expect;\n"
+                + "import static org.lazuria.playtest.Playtest.*;\n\n"
+                + "public final class ExampleWorldlineTest extends PlaytestSpec {\n"
                 + "    @Override protected void define() {\n        describe(\"Vanilla inventory GUI\", () -> {\n"
-                + "            test(\"exposes the semantic inventory tree\", worldline().runtime(\"b1.7.3\")"
+                + "            test(\"exposes the semantic inventory tree\", game().runtime(\"b1.7.3\")"
                 + ".seed(173L).run(context -> {\n                GameUi ui = context.ui();\n"
                 + "                ui.require(GameUiCapability.INVENTORY_LIFECYCLE);\n"
                 + "                ui.openInventory();\n                context.tick();\n"
                 + "                expect(ui.screen()).toEqual(GameUiNode.INVENTORY);\n"
                 + "                ui.getByRole(GameUiNode.SLOT).shouldHaveCount(45);\n"
                 + "                ui.getSlot(0).shouldBeVisible();\n"
-                + "                context.onFinished(done -> ui.close());\n            }));\n"
+                + "                context.testContext().onFinished(done -> ui.close());\n            }));\n"
                 + "        });\n    }\n}\n";
     }
     private static void write(Path path, String text) throws IOException {

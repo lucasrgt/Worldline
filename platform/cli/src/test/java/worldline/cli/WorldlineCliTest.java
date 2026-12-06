@@ -391,10 +391,10 @@ public final class WorldlineCliTest {
         }
     }
 
-    public static final class CliSpec extends worldline.test.WorldlineSpec {
+    public static final class CliSpec extends org.lazuria.playtest.PlaytestSpec {
         @Override protected void define() {
-            worldline.test.Worldline.test("CLI spec", context ->
-                    worldline.test.Expect.expect(context.seed()).toEqual(173L));
+            org.lazuria.playtest.Playtest.test("CLI spec", context ->
+                    org.lazuria.playtest.Expect.expect(context.seed()).toEqual(173L));
         }
     }
 

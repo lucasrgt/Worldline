@@ -84,7 +84,7 @@ public final class TestProjectConfigTest {
                 "--no-wrapper"}, System.out, System.err) == 0, "init");
         require(!Files.exists(target.resolve("worldline.toml")), "init wrote the old file");
         String build = Files.readString(target.resolve("build.gradle.kts"));
-        require(!build.contains("\nworldline {"), "build file overrides playtest.toml: " + build);
+        require(!build.contains("\nplaytest {"), "build file overrides playtest.toml: " + build);
         String text = Files.readString(target.resolve("playtest.toml"));
         require(text.startsWith("# Playtest settings") && text.contains("loader = \"stationapi\""), text);
         ProjectConfig config = ConfigLoader.load(target, NO_USER);

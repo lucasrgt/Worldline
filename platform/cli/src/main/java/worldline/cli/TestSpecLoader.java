@@ -14,7 +14,7 @@ import java.util.List;
 import java.util.jar.JarEntry;
 import java.util.jar.JarFile;
 import java.util.stream.Stream;
-import worldline.test.WorldlineSpec;
+import org.lazuria.playtest.PlaytestSpec;
 
 /** Loads one explicitly named spec from one bounded JAR or class directory. */
 final class TestSpecLoader implements Closeable {
@@ -41,36 +41,36 @@ final class TestSpecLoader implements Closeable {
                     && Files.size(dependency) <= MAX_JAR_BYTES, "invalid spec classpath entry: " + entry);
             urls.add(dependency.toUri().toURL());
         }
-        loader = new URLClassLoader(urls.toArray(new URL[0]), WorldlineSpec.class.getClassLoader());
+        loader = new URLClassLoader(urls.toArray(new URL[0]), PlaytestSpec.class.getClassLoader());
     }
 
     ClassLoader classLoader() { return loader; }
 
-    WorldlineSpec load(String name) throws ReflectiveOperationException {
+    PlaytestSpec load(String name) throws ReflectiveOperationException {
         require(name != null && name.matches(
                 "[A-Za-z_$][A-Za-z0-9_$]*(?:\\.[A-Za-z_$][A-Za-z0-9_$]*)*"),
                 "invalid spec class name");
-        Class<? extends WorldlineSpec> type = Class.forName(name, true, loader).asSubclass(WorldlineSpec.class);
+        Class<? extends PlaytestSpec> type = Class.forName(name, true, loader).asSubclass(PlaytestSpec.class);
         require(type.getProtectionDomain().getCodeSource() != null
                 && source.equals(type.getProtectionDomain().getCodeSource().getLocation()),
                 "spec class was not loaded from the selected source");
         return type.getDeclaredConstructor().newInstance();
     }
-    List<WorldlineSpec> loadAll(String name) throws ReflectiveOperationException, IOException {
+    List<PlaytestSpec> loadAll(String name) throws ReflectiveOperationException, IOException {
         if (name != null && !"*".equals(name)) return Collections.singletonList(load(name));
-        List<WorldlineSpec> specs = new ArrayList<>();
+        List<PlaytestSpec> specs = new ArrayList<>();
         for (String candidate : classNames()) {
             Class<?> type = Class.forName(candidate, false, loader);
-            if (!WorldlineSpec.class.isAssignableFrom(type) || type == WorldlineSpec.class
+            if (!PlaytestSpec.class.isAssignableFrom(type) || type == PlaytestSpec.class
                     || type.isInterface() || Modifier.isAbstract(type.getModifiers())) continue;
             @SuppressWarnings("unchecked")
-            Class<? extends WorldlineSpec> spec = (Class<? extends WorldlineSpec>) type;
+            Class<? extends PlaytestSpec> spec = (Class<? extends PlaytestSpec>) type;
             require(spec.getProtectionDomain().getCodeSource() != null
                     && source.equals(spec.getProtectionDomain().getCodeSource().getLocation()),
                     "discovered spec was not loaded from the selected source");
             specs.add(spec.getDeclaredConstructor().newInstance());
         }
-        require(!specs.isEmpty(), "no WorldlineSpec classes discovered"); return specs;
+        require(!specs.isEmpty(), "no PlaytestSpec classes discovered"); return specs;
     }
     private List<String> classNames() throws IOException {
         List<String> values = new ArrayList<>();

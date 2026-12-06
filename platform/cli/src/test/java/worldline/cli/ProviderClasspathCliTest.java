@@ -8,11 +8,11 @@ import java.nio.file.Path;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.jar.JarEntry;
 import java.util.jar.JarOutputStream;
-import worldline.test.TestRuntimeProvider;
-import worldline.test.TestRuntimeRequest;
-import worldline.test.TestRuntimeSession;
-import worldline.test.WorldlineSpec;
-import static worldline.test.Worldline.test;
+import org.lazuria.playtest.TestRuntimeProvider;
+import org.lazuria.playtest.TestRuntimeRequest;
+import org.lazuria.playtest.TestRuntimeSession;
+import org.lazuria.playtest.PlaytestSpec;
+import static org.lazuria.playtest.Playtest.test;
 
 /** Providers registered only on --classpath are visible to the CLI test run. */
 public final class ProviderClasspathCliTest {
@@ -35,7 +35,7 @@ public final class ProviderClasspathCliTest {
         System.out.println("ProviderClasspathCliTest passed");
     }
 
-    public static final class CapabilitySpec extends WorldlineSpec {
+    public static final class CapabilitySpec extends PlaytestSpec {
         @Override protected void define() {
             test("uses extension capability", context -> require(
                     "classpath-ready".equals(context.capability(Marker.class).value),
