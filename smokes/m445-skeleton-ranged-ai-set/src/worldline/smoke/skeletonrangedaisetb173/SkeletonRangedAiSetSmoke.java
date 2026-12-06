@@ -79,7 +79,7 @@ public final class SkeletonRangedAiSetSmoke {
     }
     Thread.sleep(1000L);
     B173SpawnerSeed.entity(workspace, spawner, "Skeleton");
-    B173PlayerSeed.writeInventory(workspace, user, top.x() + 0.5D, top.y() + 1.0D, top.z() - 2.5D,
+    B173PlayerSeed.writeInventory(workspace, user, top.x() + 0.5D, top.y() + 1.0D, top.z() - 1.5D,
         new int[] {0, 1, 100, 101, 102, 103}, new int[] {322, 320, 313, 312, 311, 310},
         new int[] {4, 8, 1, 1, 1, 1}, new int[] {0, 0, 0, 0, 0, 0});
     server = B173DedicatedServer.monsters(jar, workspace, port, seed, timeout, 3, true);
@@ -95,7 +95,7 @@ public final class SkeletonRangedAiSetSmoke {
       require(skeleton.legacyType() == 51 && skeleton.entityId() != actor.state().entityId()
               && skeleton.legacyType() != 90,
           "skeleton Packet24 identity drift");
-      go(actor, skeleton, top);
+      go(actor, top);
       RemoteObjectSpawn first = B173HostileAccess.arrow(actor, skeleton.entityId()),
                         second = B173HostileAccess.arrow(actor, skeleton.entityId());
       require(first.type() == 60 && second.type() == 60 && first.throwerId() == skeleton.entityId()
@@ -129,22 +129,31 @@ public final class SkeletonRangedAiSetSmoke {
     }
     throw new IllegalStateException("arena-contained skeleton type 51 absent");
   }
-  private static void go(B173WireClient a, RemoteMobSpawn s, BlockPosition t) {
-    double x = clamp(s.x(), t.x() - 2.5D, t.x() + 3.5D),
-           z = clamp(s.z() - 1.5D, t.z() - 2.5D, t.z() + 3.5D);
-    step(a, x, t.y() + 1.0D, z);
+  /**
+   * Walks to a fixed floor cell north of the spawner. A target that followed the skeleton could end
+   * inside the fence ring (x and z = top +-3) or the spawner block, the server corrected every
+   * attempt and the walk gave up. From this cell every arena-contained skeleton stays within 5.2
+   * blocks and in view over the spawner top.
+   */
+  private static void go(B173WireClient a, BlockPosition t) {
+    step(a, t.x() + 0.5D, t.y() + 1.0D, t.z() - 1.5D);
   }
   private static void step(B173WireClient a, double x, double y, double z) {
+    PlayerPose here = null;
+    int corrections = 0;
     for (int n = 0; n < 32; n++) {
-      PlayerPose here = a.moveAndObserve(0D, 0D, 0D, 1).resulting();
+      here = a.moveAndObserve(0D, 0D, 0D, 1).resulting();
       double dx = x - here.x(), dy = y - here.y(), dz = z - here.z(),
              dist = Math.sqrt(dx * dx + dy * dy + dz * dz);
       if (dist <= 2.5D)
         return;
       double cap = Math.min(1D, 9.0D / dist);
-      a.moveAndObserve(dx * cap, dy * cap, dz * cap, 2);
+      if (a.moveAndObserve(dx * cap, dy * cap, dz * cap, 2).corrected())
+        corrections++;
     }
-    throw new IllegalStateException("actor could not reach skeleton-ranged observation point");
+    throw new IllegalStateException("actor could not reach skeleton-ranged observation point: pose="
+        + here.x() + "," + here.y() + "," + here.z() + " target=" + x + "," + y + "," + z
+        + " corrections=" + corrections);
   }
   private static void arena(B173WireClient a, BlockPosition top, int slot) throws Exception {
     a.selectHeldSlot(slot);
@@ -171,9 +180,6 @@ public final class SkeletonRangedAiSetSmoke {
   }
   private static String cell(BlockPosition p) {
     return p.x() + ":" + p.y() + ":" + p.z() + ":52:0";
-  }
-  private static double clamp(double v, double lo, double hi) {
-    return Math.max(lo, Math.min(hi, v));
   }
   private static void require(boolean v, String m) {
     if (!v)
