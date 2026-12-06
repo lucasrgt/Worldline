@@ -6,13 +6,13 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 
-/** CLI integration tests for {@code worldline testkit validate|compile|diff|run}. */
-public final class TestKit2CliTest {
-    private TestKit2CliTest() {
+/** CLI integration tests for {@code worldline playtest validate|compile|diff|run}. */
+public final class PlaytestCliTest {
+    private PlaytestCliTest() {
     }
 
     public static void main(String[] arguments) throws Exception {
-        Path temp = Files.createTempDirectory("worldline-testkit2-cli-");
+        Path temp = Files.createTempDirectory("worldline-playtest-cli-");
         try {
             Path scenario = temp.resolve("sample.wlscenario");
             Files.writeString(scenario, "worldline-scenario 2\n"
@@ -30,20 +30,23 @@ public final class TestKit2CliTest {
                     + "observe twins-match\n"
                     + "observe min-ticks 2\n", StandardCharsets.UTF_8);
 
-            RunResult help = invoke("testkit", "--help");
-            require(help.status == 0 && help.out.contains("worldline testkit run"), "help");
+            RunResult help = invoke("playtest", "--help");
+            require(help.status == 0 && help.out.contains("worldline playtest run"), "help");
+            RunResult alias = invoke("testkit", "--help");
+            require(alias.status == 0 && alias.out.contains("worldline playtest run")
+                    && alias.err.contains("`worldline testkit` is now `worldline playtest`"), "testkit alias");
 
-            RunResult validate = invoke("testkit", "validate", scenario.toString());
+            RunResult validate = invoke("playtest", "validate", scenario.toString());
             require(validate.status == 0
-                    && validate.out.contains("WORLDLINE_TESTKIT_VALIDATE=PASS")
+                    && validate.out.contains("WORLDLINE_PLAYTEST_VALIDATE=PASS")
                     && validate.out.contains("compiled.format=lockstep-script 1"),
                     "validate: " + validate.out + validate.err);
 
             Path compiled = temp.resolve("compiled.script");
-            RunResult compile = invoke("testkit", "compile", scenario.toString(),
+            RunResult compile = invoke("playtest", "compile", scenario.toString(),
                     "--out=" + compiled);
             require(compile.status == 0
-                    && compile.out.contains("WORLDLINE_TESTKIT_COMPILE=PASS")
+                    && compile.out.contains("WORLDLINE_PLAYTEST_COMPILE=PASS")
                     && Files.readString(compiled, StandardCharsets.UTF_8)
                             .startsWith("lockstep-script 1\n"), "compile");
 
@@ -55,14 +58,14 @@ public final class TestKit2CliTest {
             Files.writeString(left, traceA, StandardCharsets.UTF_8);
             Files.writeString(right, traceB, StandardCharsets.UTF_8);
 
-            RunResult same = invoke("testkit", "diff", "server-simulation",
+            RunResult same = invoke("playtest", "diff", "server-simulation",
                     left.toString(), left.toString());
-            require(same.status == 0 && same.out.contains("WORLDLINE_TESTKIT_DIFF=MATCH"),
+            require(same.status == 0 && same.out.contains("WORLDLINE_PLAYTEST_DIFF=MATCH"),
                     "diff match");
 
-            RunResult diff = invoke("testkit", "diff", "server-simulation",
+            RunResult diff = invoke("playtest", "diff", "server-simulation",
                     left.toString(), right.toString());
-            require(diff.status == 3 && diff.out.contains("WORLDLINE_TESTKIT_DIFF=DIVERGED")
+            require(diff.status == 3 && diff.out.contains("WORLDLINE_PLAYTEST_DIFF=DIVERGED")
                     && diff.out.contains("first.unit=tick 2")
                     && diff.out.contains("first.field=block(0,101,0)"),
                     "diff diverged: " + diff.out);
@@ -77,21 +80,21 @@ public final class TestKit2CliTest {
                     + "}\n", StandardCharsets.UTF_8);
             String javaBin = Path.of(System.getProperty("java.home"), "bin", "java").toString();
             String matchCmd = javaBin + " -Xmx256m " + cand + " " + left + " {output}";
-            RunResult runOk = invoke("testkit", "run", scenario.toString(),
+            RunResult runOk = invoke("playtest", "run", scenario.toString(),
                     "--work=" + temp.resolve("work-ok"),
                     "--baseline=" + left,
                     "--candidate=" + matchCmd);
-            require(runOk.status == 0 && runOk.out.contains("WORLDLINE_TESTKIT_RUN=PASS"),
+            require(runOk.status == 0 && runOk.out.contains("WORLDLINE_PLAYTEST_RUN=PASS"),
                     "run match: " + runOk.out + runOk.err);
 
             Path diffOut = temp.resolve("diff.txt");
             String badCmd = javaBin + " -Xmx256m " + cand + " " + right + " {output}";
-            RunResult runBad = invoke("testkit", "run", scenario.toString(),
+            RunResult runBad = invoke("playtest", "run", scenario.toString(),
                     "--work=" + temp.resolve("work-bad"),
                     "--baseline=" + left,
                     "--candidate=" + badCmd,
                     "--diff-out=" + diffOut);
-            require(runBad.status == 3 && runBad.out.contains("WORLDLINE_TESTKIT_RUN=FAIL")
+            require(runBad.status == 3 && runBad.out.contains("WORLDLINE_PLAYTEST_RUN=FAIL")
                     && runBad.out.contains("first.unit=tick 2")
                     && Files.readString(diffOut, StandardCharsets.UTF_8)
                             .contains("first.field=block(0,101,0)"),
@@ -103,7 +106,7 @@ public final class TestKit2CliTest {
                 }
             }
         }
-        System.out.println("TestKit2CliTest passed");
+        System.out.println("PlaytestCliTest passed");
     }
 
     private static RunResult invoke(String... args) {

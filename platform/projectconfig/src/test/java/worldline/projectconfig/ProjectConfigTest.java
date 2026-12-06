@@ -103,7 +103,8 @@ public final class ProjectConfigTest {
         require(config.string("specs").equals("build/specs") && !config.flag("runtime.enabled")
                 && config.string("loader").equals("auto"), "old values are read; the old loader was descriptive");
         require(config.string("snapshots").equals("__snapshots__"), "old CLI default kept");
-        require(config.warnings().size() == 1 && config.warnings().get(0).contains("worldline migrate --root="),
+        require(config.warnings().size() == 1
+                && config.warnings().get(0).contains("worldline playtest migrate --root="),
                 "one warning pointing at migrate: " + config.warnings());
     }
 

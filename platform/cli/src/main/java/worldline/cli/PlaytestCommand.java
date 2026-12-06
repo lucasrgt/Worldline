@@ -20,12 +20,22 @@ import worldline.testmodel.EvidenceScenario;
 import worldline.testmodel.ScenarioRunReport;
 import worldline.testmodel.TraceDiffReport;
 
-/** CLI entry point for TestKit 2.0 scenario validation, compilation, execution, and diffing. */
-final class TestKitCommand {
-    private TestKitCommand() {
+/**
+ * CLI entry point for Playtest scenario validation, compilation, execution, and diffing:
+ * {@code worldline playtest ...}. The pre-2.0 name {@code worldline playtest ...} works for one more
+ * release and warns.
+ */
+final class PlaytestCommand {
+    private PlaytestCommand() {
     }
 
+    /** The pre-2.0 command name, kept as an alias for one release. */
+    static final String LEGACY = "testkit";
+
     static int run(String[] arguments, PrintStream output, PrintStream error) throws Exception {
+        if (LEGACY.equals(arguments[0]))
+            error.println("warning: `worldline testkit` is now `worldline playtest`; the old name goes away"
+                    + " in the next release");
         if (arguments.length < 2 || "--help".equals(arguments[1])) {
             return usage(arguments.length >= 2 && "--help".equals(arguments[1]) ? output : error,
                     arguments.length >= 2 && "--help".equals(arguments[1]) ? 0 : 2);
@@ -49,7 +59,7 @@ final class TestKitCommand {
     private static int validate(Path file, PrintStream output) throws IOException {
         EvidenceScenario scenario = ScenarioFormat.read(file);
         CompiledScenario compiled = ScenarioCompiler.compile(scenario);
-        output.println("WORLDLINE_TESTKIT_VALIDATE=PASS");
+        output.println("WORLDLINE_PLAYTEST_VALIDATE=PASS");
         output.println("scenario=" + scenario.name());
         output.println("game=" + scenario.gameVersion());
         output.println("variant=" + scenario.variant().id());
@@ -81,7 +91,7 @@ final class TestKitCommand {
                 Files.createDirectories(outFile.getParent());
             }
             Files.writeString(outFile, compiled.content(), StandardCharsets.UTF_8);
-            output.println("WORLDLINE_TESTKIT_COMPILE=PASS");
+            output.println("WORLDLINE_PLAYTEST_COMPILE=PASS");
             output.println("scenario=" + scenario.name());
             output.println("compiled.format=" + compiled.targetFormat());
             output.println("compiled.sha256=" + compiled.sha256());
@@ -154,7 +164,7 @@ final class TestKitCommand {
         String actual = Files.readString(actualPath, StandardCharsets.UTF_8);
         TraceDiffReport report = DomainTraceDiff.compare(domain, expectedPath.toString(),
                 expected, actualPath.toString(), actual);
-        output.println("WORLDLINE_TESTKIT_DIFF=" + (report.matched() ? "MATCH" : "DIVERGED"));
+        output.println("WORLDLINE_PLAYTEST_DIFF=" + (report.matched() ? "MATCH" : "DIVERGED"));
         output.print(report.render());
         return report.matched() ? 0 : 3;
     }
@@ -205,11 +215,11 @@ final class TestKitCommand {
 
     private static int usage(PrintStream stream, int code) {
         for (String line : Arrays.asList(
-                "usage: worldline testkit validate <scenario.wlscenario>",
-                "   or: worldline testkit compile <scenario.wlscenario> [--out=FILE]",
-                "   or: worldline testkit run <scenario.wlscenario> [--root=DIR] [--work=DIR]"
+                "usage: worldline playtest validate <scenario.wlscenario>",
+                "   or: worldline playtest compile <scenario.wlscenario> [--out=FILE]",
+                "   or: worldline playtest run <scenario.wlscenario> [--root=DIR] [--work=DIR]"
                         + " [--baseline=FILE] [--candidate=CMD] [--out=FILE] [--diff-out=FILE]",
-                "   or: worldline testkit diff <domain> <expected.trace> <actual.trace>")) {
+                "   or: worldline playtest diff <domain> <expected.trace> <actual.trace>")) {
             stream.println(line);
         }
         return code;

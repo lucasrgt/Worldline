@@ -59,7 +59,7 @@ public final class ConfigMigration {
 
     /** The playtest.toml text holding every value of {@code values} that differs from its default. */
     public static String render(Map<String, Object> values, List<Path> from) {
-        StringBuilder text = new StringBuilder("# Playtest settings, written by `worldline migrate`");
+        StringBuilder text = new StringBuilder("# Playtest settings, written by `worldline playtest migrate`");
         if (!from.isEmpty()) {
             text.append(" from");
             for (int index = 0; index < from.size(); index++)

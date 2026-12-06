@@ -38,7 +38,7 @@ public final class ConfigLoader {
             LegacyConfigFiles.Project legacy = LegacyConfigFiles.read(project);
             config = config.with(legacy.values, names(old)); profile = legacy.profile;
             warnings.add(names(old) + " in " + project + " " + (old.size() == 1 ? "is" : "are")
-                    + " read for one more release; run `worldline migrate --root=" + project
+                    + " read for one more release; run `worldline playtest migrate --root=" + project
                     + "` to write " + ConfigSchema.PROJECT_FILE);
         }
         if (!Files.isRegularFile(user) && Files.isRegularFile(legacyUser)) {
