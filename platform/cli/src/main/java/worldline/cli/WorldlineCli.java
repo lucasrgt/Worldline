@@ -28,7 +28,11 @@ public final class WorldlineCli {
             if (DoctorCommand.handles(arguments))
                 return DoctorCommand.run(arguments);
             if ("doctor".equals(arguments[0]))
-                return WorldlineProjectDoctor.run(Arrays.copyOfRange(arguments, 1, arguments.length), output);
+                return ModpackDoctor.runDoctor(arguments, output, error);
+            if ("lock".equals(arguments[0]))
+                return ModpackDoctor.runLock(Arrays.copyOfRange(arguments, 1, arguments.length), output);
+            if ("heal".equals(arguments[0]))
+                return ModpackDoctor.runHeal(Arrays.copyOfRange(arguments, 1, arguments.length), output, error);
             if ("migrate".equals(arguments[0]))
                 return WorldlineProjectMigrate.run(Arrays.copyOfRange(arguments, 1, arguments.length), output);
             if ("verify-install".equals(arguments[0]))

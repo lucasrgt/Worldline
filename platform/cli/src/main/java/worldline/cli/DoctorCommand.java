@@ -32,8 +32,7 @@ final class DoctorCommand {
     }
 
     static int run(String[] arguments) throws IOException, InterruptedException {
-        Path checkout = checkout();
-        List<String> command = new ArrayList<>(List.of("python3", checkout.resolve(ENTRY).toString()));
+        List<String> command = new ArrayList<>(List.of("python3", scriptPath().toString()));
         command.addAll(Arrays.asList(arguments).subList(1, arguments.length));
         command.addAll(projectDefaults(Paths.get("").toAbsolutePath(), arguments));
         ProcessBuilder builder = new ProcessBuilder(command).inheritIO();
@@ -56,14 +55,42 @@ final class DoctorCommand {
     }
 
     static Path checkout() {
+        Path entry = findScript();
+        if (entry != null) return entry;
+        throw new IllegalArgumentException("playtest doctor requires WORLDLINE_HOME or a distribution packdoctor/");
+    }
+
+    static Path scriptPath() {
+        Path root = checkout();
+        return Files.isRegularFile(root.resolve(ENTRY)) ? root.resolve(ENTRY)
+                : root.resolve("packdoctor/pack_doctor.py");
+    }
+
+    private static Path findScript() {
         String home = System.getenv("WORLDLINE_HOME");
         if (home != null && !home.isBlank()) {
             Path root = Paths.get(home).toAbsolutePath().normalize();
             if (Files.isRegularFile(root.resolve(ENTRY))) return root;
+            if (Files.isRegularFile(root.resolve("packdoctor/pack_doctor.py"))) return root;
             throw new IllegalArgumentException("WORLDLINE_HOME has no " + ENTRY + ": " + root);
         }
-        for (Path at = Paths.get("").toAbsolutePath(); at != null; at = at.getParent())
+        String dist = System.getProperty("worldline.distributionDir");
+        if (dist != null && !dist.isBlank()) {
+            Path root = Paths.get(dist).toAbsolutePath().normalize();
+            if (Files.isRegularFile(root.resolve("packdoctor/pack_doctor.py"))) return root;
+        }
+        try {
+            Path code = Paths.get(DoctorCommand.class.getProtectionDomain().getCodeSource().getLocation().toURI());
+            Path parent = Files.isRegularFile(code) ? code.getParent() : code;
+            for (Path at = parent; at != null; at = at.getParent()) {
+                if (Files.isRegularFile(at.resolve("packdoctor/pack_doctor.py"))) return at;
+                if (Files.isRegularFile(at.resolve(ENTRY))) return at;
+            }
+        } catch (Exception ignored) { }
+        for (Path at = Paths.get("").toAbsolutePath(); at != null; at = at.getParent()) {
             if (Files.isRegularFile(at.resolve(ENTRY))) return at;
-        throw new IllegalArgumentException("worldline doctor runs from a Worldline checkout; set WORLDLINE_HOME");
+            if (Files.isRegularFile(at.resolve("packdoctor/pack_doctor.py"))) return at;
+        }
+        return null;
     }
 }
