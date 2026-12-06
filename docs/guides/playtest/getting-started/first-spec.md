@@ -20,7 +20,7 @@ Write a test in your mod project, run it, and read a failure.
 
 Playtest looks for specs in `src/playtest/java`, next to your mod's own sources:
 
-```java title="src/playtest/java/example/FirstSpec.java"
+```java title="src/playtest/java/example/GlassSpec.java"
 package example;
 
 import org.lazuria.playtest.PlaytestSpec;
@@ -28,7 +28,7 @@ import org.lazuria.playtest.vanilla.Blocks;
 import static org.lazuria.playtest.Expect.expect;
 import static org.lazuria.playtest.Playtest.*;
 
-public final class FirstSpec extends PlaytestSpec {
+public final class GlassSpec extends PlaytestSpec {
     @Override protected void define() {
         describe("glass", () -> {
             test("is block 20", () -> {
@@ -58,7 +58,7 @@ public final class FirstSpec extends PlaytestSpec {
 ```text
  PLAYTEST  1 file | 3 tests
 
- ✓ FirstSpec (3 tests) 12ms
+ ✓ GlassSpec (3 tests) 12ms
    ✓ glass
      ✓ is block 20 4ms
      ✓ breaks in one hit 3ms
@@ -74,13 +74,13 @@ These tests only read game data, so Playtest doesn't start the game. Tests that 
 Change `toEqual(20)` to `toEqual(21)` and run again:
 
 ```text
- FAIL FirstSpec > glass > is block 20
+ FAIL GlassSpec > glass > is block 20
  values are not equal
 
  - Expected  21
  + Received  20
 
- ❯ FirstSpec.java:13
+ ❯ GlassSpec.java:13
    12|             test("is block 20", () -> {
    13|                 expect(Blocks.GLASS.legacyId()).toEqual(21);
    14|             });
