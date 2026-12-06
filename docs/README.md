@@ -95,6 +95,7 @@ Every page under `docs/` outside `docs/history/` is listed here; the gate fails 
 - [Game assertions](guides/playtest/learn/game-assertions.md): the player, inventories, regions, entities and `given`
 - [Machines: slots, tanks and energy](guides/playtest/learn/machines.md): slot roles, machine maps, tanks, energy and adapters
 - [Ticking the game](guides/playtest/learn/ticking-the-game.md): ticks, time-aware assertions and sequences
+- [State machines and model testing](guides/playtest/learn/state-machines.md): models, generated action sequences and shrinking
 - [Setup and teardown](guides/playtest/learn/setup-and-teardown.md): hooks by scope, their order and saving evidence on failure
 - [Worlds and fixtures](guides/playtest/learn/worlds-and-fixtures.md): seeds, structure and code fixtures, rotations, sealed areas
 - [Environments and batches](guides/playtest/learn/environments-and-batches.md): named world conditions and tests that share a world
