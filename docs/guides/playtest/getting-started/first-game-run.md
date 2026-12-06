@@ -39,17 +39,26 @@ public final class FurnaceSpec extends PlaytestSpec {
                 .put(Furnace.FUEL, Items.STICK)
                 .put(Furnace.INPUT, Items.IRON_ORE);
 
-            // Act + Assert
-            expect(furnace).toBe(Blocks.LIT_FURNACE).atTick(100);
-            expect(furnace).toBe(Blocks.FURNACE).atTick(101);
+            // Act
+            ctx.tickTo(100);
+
+            // Assert
+            expect(furnace).toBe(Blocks.LIT_FURNACE);
+
+            // Act
+            ctx.tick();
+
+            // Assert
+            expect(furnace).toBe(Blocks.FURNACE);
         }));
     }
 }
 ```
 
 `game()` starts the game, and `ctx` is the [test context](../authoring/test-context.md): your handle to that running
-game. `ctx.place(...).at(...)` puts a block in the world and gives you a handle to it. `atTick(t)` moves the game to
-tick `t` and checks there. The game never moves on its own, so every run is the same.
+game. `ctx.place(...).at(...)` puts a block in the world and gives you a handle to it. `ctx.tickTo(100)` moves the game
+to tick 100 and `ctx.tick()` moves it one more; `expect` only checks. The game never moves on its own, so every run
+is the same.
 
 ## What happens, tick by tick
 
@@ -90,7 +99,7 @@ If something makes the furnace burn one tick too long, the test names the tick, 
  - Expected  b1.7.3:furnace
  + Received  b1.7.3:lit_furnace
 
- ❯ FurnaceSpec.java:22
+ ❯ FurnaceSpec.java:29
 ```
 
 ## How it runs
