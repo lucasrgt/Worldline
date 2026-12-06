@@ -45,7 +45,19 @@ the fixture. A mod block is turned only when its mod ships a rotation table; see
 ```
 
 A sealed test ignores the seed, so it runs once per rotation. A failure names the seed and the rotation that broke
-it, so you can rerun that case.
+it:
+
+```playtest-output
+ × PumpLineSpec > the pump line fills the tank [seed 9031] [rot 180] 1.3s
+```
+
+Rerun only that case with its seed and its name:
+
+```bash
+./gradlew playtest --seed=9031 --name="fills the tank \[seed 9031\] \[rot 180\]" --verify=1
+```
+
+`--name` is a regular expression, so the brackets need a backslash.
 
 ## Seal the area
 
