@@ -8,12 +8,33 @@ order: 0
 
 # Test context
 
-`ctx` is the test context, your handle to the running game. Every game test and every hook that touches the game
-receives one, and it belongs to that one attempt of that one test.
+`ctx`, the test context, directs the test from outside the game: it holds the world, the clock, the players and the
+server, and it is not a player itself. A player is a body you can move and fill, and `ctx.input()` is the pair of
+hands on its keyboard and mouse.
+
+<!-- diagram: test-context -->
+
+_One `ctx` per test. With several players there are several bodies, all reached through it._
+
+| Part | On ctx | Think of it as | Example call |
+| --- | --- | --- | --- |
+| World | `place`, `block`, `rel`, `spawn` | The stage | `ctx.place(Blocks.STONE).at(8, 64, 8)` |
+| Time | `tick`, `tickTo` | A clock that moves only when the test says | `ctx.tick(20)` |
+| Players | `player()`, `player(i)` | Bodies: position, health, inventory, held item | `ctx.player().moveTo(8, 65, 8)` |
+| Input | `input()` | Hands on the keyboard and mouse | `ctx.input().pressKey(Key.E)` |
+| Screens | `ui()` | What is open in the window | `ctx.ui().getSlot(36)` |
+| Server | `server()` | The administration | `ctx.server().runCommand("time set 13000")` |
+| Saves | `save()` | The world on disk | `ctx.save().reopen()` |
+| Extensions | `ext(type)` | A mod's own tools | `ctx.ext(Energy.class).at(cell)` |
+
+> [!TIP]
+> Change state directly with the player, or act like a person with input. Direct is faster; input tests the real
+> path: `ctx.input().pressKey(Key.E)` opens the inventory screen the way a player does.
 
 ## Where ctx comes from
 
-`game().run(ctx -> { … })` starts the game and hands the body a `ctx`. A test that doesn't use the game takes no
+Every game test and every hook that touches the game receives a `ctx`, and it belongs to that one attempt of that one
+test. `game().run(ctx -> { … })` starts the game and hands the body a `ctx`. A test that doesn't use the game takes no
 `ctx` and never starts the game:
 
 ```java
@@ -30,7 +51,8 @@ test("glass can be placed", game().run(ctx -> {
 > [!NOTE]
 > `beforeEach`, `afterEach`, `onTestFailed` and `onTestFinished` receive the same `ctx` as the test; see
 > [setup and teardown](../learn/setup-and-teardown.md). To give tests named positions in a shared structure, use a
-> [fixture](../learn/worlds-and-fixtures.md) and `ctx.rel`.
+> [fixture](../learn/worlds-and-fixtures.md) and `ctx.rel`; the
+> [fixture coordinates diagram](../learn/worlds-and-fixtures.md#use-a-fixture) shows how `rel` counts.
 
 ## Blocks: handles and positions
 
@@ -125,7 +147,7 @@ expect(ctx.player().inventory()).contains(Items.COAL, 3);
 expect(ctx.player()).hasHealth(20).isOnGround();
 ```
 
-## Input and UI
+## Input and screens
 
 | Method | Returns |
 | --- | --- |
