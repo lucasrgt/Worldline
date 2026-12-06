@@ -102,6 +102,6 @@ uses them for its block conformance specs. They require the fixture's seed and r
 
 - To test your mod's own logic with world writes and UI, write a Worldline mod entrypoint and use
   `b1.7.3`.
-- To test a real ModLoader, ModLoaderMP, StationAPI, Ornithe or Forge mod archive, use a loader
-  variant of the server recorder; see [testing your mod](../testing-your-mod/loader-variants.md).
+- To test your mod on ModLoader, Forge or StationAPI, set `loader` in `playtest.toml`; see
+  [mods in Java specs](../testing-your-mod/java-specs.md#know-what-each-loader-can-do-today).
 - To compare a whole run with another implementation, use a [scenario](../getting-started/first-scenario.md).

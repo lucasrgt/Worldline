@@ -3,7 +3,7 @@ title: Mods on their real loader
 description: Run a ModLoaderMP, StationAPI, Ornithe or Forge 1.2.5 mod archive on the official server, script what players do, and freeze the result.
 status: stable
 since: 2.0
-order: 2
+order: 20
 ---
 
 # Mods on their real loader
@@ -46,7 +46,7 @@ java -Xmx1g tools/harness/modscan/ModScan.java scan --out local/reports/my-mod-s
 ```
 
 Each `BLOCKING` finding stops a run unless the PIN lists it with a reason; see
-[determinism](../cases-and-fixtures/determinism.md#what-breaks-them).
+[determinism](playtest/cases-and-fixtures/determinism.md#what-breaks-them).
 
 ## 3. Write the variant PIN
 
@@ -99,7 +99,7 @@ The 1.2.5 dedicated server runs Forge 3.3.8.152. This PIN is the loader-neutral 
 `variant=forge-1.2.5+my-mod` and `claim=native-era`, add `mod.1=my-mod@<sha256>`, drop the
 `neutral.*`, `divergence`, `evidence.sha256` and `inputs` lines, and pass `--game 1.2.5` to every
 command. Keep `jvm.options`: Forge's tick set needs it to stay deterministic. Scripts are `lockstep-script 4`.
-See [Minecraft 1.2.5 mod variants](../../../reference/mods-1.2.5.md) for the configuration pins.
+See [Minecraft 1.2.5 mod variants](../reference/mods-1.2.5.md) for the configuration pins.
 
 ## 4. Script what players do
 
@@ -136,7 +136,7 @@ mod-seed 17320111300
 
 Copy the `loader` lines from the probe script of the same loader. `modgen-VARIANT-SEED-TICKS`
 writes a script that exercises every block, item and entity your mod registers. The ops are in
-[scripts and inputs](../scripts-and-inputs/scenario-inputs.md).
+[scripts and inputs](playtest/scripts-and-inputs/scenario-inputs.md).
 
 ## 5. Run it
 
@@ -180,4 +180,4 @@ java -Xmx1g tools/harness/clientstep/ClientLockstep.java verify-ornithe+probe
 
 Unlike the server recorder, it reads PINs only from `evidence/<game>/<variant>/client-simulation/`
 in the tree, so a private client variant needs a local branch. See
-[client simulation](../../../reference/client-simulation.md).
+[client simulation](../reference/client-simulation.md).

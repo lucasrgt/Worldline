@@ -14,7 +14,7 @@ packet or frame that differs from what you expect. The guides are in their own s
 - [Your first spec](playtest/getting-started/first-spec.md), [running it on the game](playtest/getting-started/first-game-run.md) and
   [your first scenario](playtest/getting-started/first-scenario.md).
 - [Mods in Java specs](playtest/testing-your-mod/java-specs.md) and
-  [mods on their real loader](playtest/testing-your-mod/loader-variants.md).
+  [mods on their real loader](loader-variants.md).
 - [Testing a modpack](playtest/testing-a-modpack/modpacks.md).
 - [Reading results](playtest/reports/reading-results.md) and
   [running in CI](playtest/ci/running-in-ci.md).

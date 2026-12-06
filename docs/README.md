@@ -92,6 +92,7 @@ Every page under `docs/` outside `docs/history/` is listed here; the gate fails 
 - [Using Worldline for your mod](guides/use-it-for-your-mod.md): the Doctor and scenario scripts across ModLoader, Forge, StationAPI, and Ornithe
 - [How Lazuli consumes the evidence](guides/lazuli.md)
 - [Testing a mod with Playtest](guides/testing-a-mod.md)
+- [Mods on their real loader](guides/loader-variants.md): run a real loader archive as a variant of the server recorder, freeze and verify it
 - [What Playtest is](guides/playtest/overview/what-is-playtest.md)
 - [Playtest runtimes](guides/playtest/overview/runtimes.md)
 - [Install Playtest](guides/playtest/getting-started/install.md)
@@ -124,7 +125,6 @@ Every page under `docs/` outside `docs/history/` is listed here; the gate fails 
 - [Playtest user config](guides/playtest/configuration/user-config.md): machine settings and which setting wins
 - [Move to playtest.toml](guides/playtest/configuration/migrate.md): from `worldline-test.properties` and `worldline.toml`
 - [Mods in Java specs](guides/playtest/testing-your-mod/java-specs.md)
-- [Mods on their real loader](guides/playtest/testing-your-mod/loader-variants.md)
 - [Test a modpack](guides/playtest/testing-a-modpack/modpacks.md)
 - [Checks before the game starts](guides/playtest/modpacks/loader-preflight.md): the lazuli loader's preflight conflicts and their fixes
 - [Case anatomy](guides/playtest/cases-and-fixtures/case-anatomy.md)
