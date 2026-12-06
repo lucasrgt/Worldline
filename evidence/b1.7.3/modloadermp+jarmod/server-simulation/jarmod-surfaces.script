@@ -1,0 +1,25 @@
+lockstep-script 3
+# A first-party jar-mod pair, installed A then B: A holds mod_WorldlineJarMod and helper copy "a", B
+# holds helper copy "b", so copy "b" loads. The mod places gold blocks (b) instead of glass (a) in each
+# populated chunk (h lines), its mod id hashes a version string ending in the copy's name, and its
+# login packet carries that name (k line).
+# Reference: the official server with the ModLoaderMP jar-mod and the pair merged by hand.
+seed 17320110707
+rand-seed 17320115001
+dist-seed 17320115002
+math-seed 17320115003
+entity-seed 17320115004
+container-seed 17320115005
+nether-rand-seed 17320115006
+nether-dist-seed 17320115007
+mobs 0
+preload 196
+anchor none
+ticks 40
+digest-every 20
+loader modloadermp-server-b1.7.3 238f220f994819d8ea6a6a9bc2f5dae2edf43169c9038aa59b728dade8b966e8
+mod worldline-probe-jarmod-merged a1b3f5d600f4cf1420cbb00ce212150072f921d1da94d37560cfeb04a0ddce07
+mod-config e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+mod-seed 17320115008
+@ 1 login 0 jarmod 1
+@ 30 logout 0

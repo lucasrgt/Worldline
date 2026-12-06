@@ -140,24 +140,39 @@ final class ServerLockstepVariant {
 
   /**
    * Knot: Fabric mods are copied into mods/, the loader and its libraries stay in local/mods and go
-   * on the classpath. The policy also names the game JAR Fabric remaps into .fabric/remappedJars
-   * (by its pinned content hash), the directory where it extracts nested archives, and the twin main.
+   * on the classpath. Under the lazuli-loader an overlay mod (a jar-mod) goes into jarmods/ instead,
+   * listed in jarmods.list in PIN order, the order the loader's jar-mod adapter installs it in. The
+   * policy also names the game JAR Fabric remaps into .fabric/remappedJars (by its pinned content
+   * hash), the directory where it extracts nested archives, and the twin main.
    */
   private List<String> prepareKnot(Path world) throws IOException {
     List<String> lines = new ArrayList<>(List.of("hooks " + hooks));
     Files.createDirectories(world.resolve("mods"));
     writeConfigs(world);
+    List<String> jarMods = new ArrayList<>();
     for (Archive archive : archives) {
       Path target = archive.file();
       if (archive.fabricMod()) {
-        target = world.resolve("mods").resolve(archive.file().getFileName());
+        boolean jarMod = archive.overlay() && hooks.equals("lazuli-loader");
+        target = world.resolve(jarMod ? "jarmods" : "mods").resolve(archive.file().getFileName());
+        Files.createDirectories(target.getParent());
         Files.copy(archive.file(), target, StandardCopyOption.REPLACE_EXISTING);
+        if (jarMod)
+          jarMods.add("jarmods/" + archive.file().getFileName());
       }
       lines.add((archive.kind().equals("mod") ? "mod " : "loader ") + archive.id() + " " + archive.sha256() + " "
           + target);
     }
+    if (!jarMods.isEmpty())
+      Files.write(world.resolve("jarmods.list"), jarMods, StandardCharsets.UTF_8);
     lines.add("remapped " + value("loader.remapped.sha256") + " " + world.resolve(value("loader.remapped")));
     lines.add("nested " + world.resolve(".fabric/processedMods"));
+    for (int index = 1; properties.containsKey("loader.derived." + index); index++) {
+      String[] part = value("loader.derived." + index).split(" ");
+      require(part.length == 3 && part[1].matches("[0-9a-f]{64}") && !part[2].startsWith("/"),
+          "loader.derived." + index + " is not ID CONTENT-SHA256 RELATIVE-PATH");
+      lines.add("derived " + part[0] + " " + part[1] + " " + world.resolve(part[2]));
+    }
     lines.add("main " + value("loader.main"));
     addModSeed(lines);
     hazards.forEach(hazard -> lines.add(hazard.startsWith("archive ") ? "allow-" + hazard : "allow " + hazard));

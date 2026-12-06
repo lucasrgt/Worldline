@@ -23,6 +23,11 @@ import java.util.Map;
  * real call rate depends on the wall clock (one pass per millisecond of sleep), so the oracle fixes
  * it at one per tick, the rate a server that is never behind settles to for clocked hooks.
  *
+ * <p>{@code lazuli-loader}: the lazuli-loader patches its init site into startServer and its tick site
+ * into the run loop, the same points as ModLoaderMP's; the driver fires each one through the
+ * loader's {@code lazuli.loader.core.Hooks} where the patched body would, when the loader injected
+ * it (it injects a site only when an adapter listens).
+ *
  * <p>{@code stationapi}: Fabric's own hook runs the mod entrypoints inside the MinecraftServer
  * constructor, so it needs no call. StationAPI's mixins into the startServer, initWorld and doTick
  * bodies the driver replaces are private handler methods of MinecraftServer; the twin calls each
@@ -51,7 +56,8 @@ final class LockstepLoaderHooks {
           else if (part[0].equals("loader") || part[0].equals("mod")) {
             OWNERS.put(real(Paths.get(part[3])), part[1]);
             PINNED.add(part[0] + " " + part[1] + " " + part[2]);
-          }
+          } else if (part[0].equals("derived")) // a loader's remapped copy of a pinned mod: the mod owns it
+            OWNERS.put(real(Paths.get(part[3])), part[1]);
         }
     } catch (IOException error) {
       throw new ExceptionInInitializerError(error);
@@ -77,11 +83,28 @@ final class LockstepLoaderHooks {
   static void init(Object server) {
     if (hooks.equals("modloadermp"))
       call(server, "Init");
+    else if (hooks.equals("lazuli-loader"))
+      lazuli(server, "server.started");
   }
 
   static void tick(Object server) {
     if (hooks.equals("modloadermp"))
       call(server, "OnTick");
+    else if (hooks.equals("lazuli-loader"))
+      lazuli(server, "server.tick");
+  }
+
+  /** Fires a lazuli-loader site with the server as its one argument, when the loader injected it. */
+  private static void lazuli(Object server, String site) {
+    try {
+      Class<?> core = Class.forName("lazuli.loader.core.Hooks", true, server.getClass().getClassLoader());
+      if ((Boolean) core.getMethod("injected", String.class).invoke(null, site))
+        core.getMethod("fire", String.class, Object[].class).invoke(null, site, new Object[] {server});
+    } catch (InvocationTargetException error) {
+      throw new IllegalStateException("lazuli-loader site " + site + " failed", error.getCause());
+    } catch (ReflectiveOperationException error) {
+      throw new IllegalStateException("lazuli-loader site " + site + " is unreachable", error);
+    }
   }
 
   static void trackers(Object server) {

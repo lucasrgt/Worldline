@@ -85,6 +85,8 @@ final class ClientstepVariants {
         System.out.println("  " + failures.get(failures.size() - 1));
         continue;
       }
+      if (ClientstepEquivalence.applies(variant) && only == null)
+        ClientstepEquivalence.check(w, classes, variantTwins, agentJar, variant, name, script, sha, freeze);
       produced.put(name, sha);
       System.out.println("  " + id + " " + name + ": "
           + VerifyMode.agreement("2 " + variant.twin() + " processes, MATCH")
@@ -241,7 +243,7 @@ final class ClientstepVariants {
     return cases;
   }
 
-  private static Map<String, String> readHashes(Path traces) throws IOException {
+  static Map<String, String> readHashes(Path traces) throws IOException {
     require(Files.isRegularFile(traces), "frozen hashes are missing: " + traces);
     Map<String, String> hashes = new TreeMap<String, String>();
     List<String> lines = Files.readAllLines(traces, StandardCharsets.UTF_8);

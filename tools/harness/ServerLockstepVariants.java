@@ -25,7 +25,9 @@ final class ServerLockstepVariants {
   static void run(ServerLockstep lockstep, Path root, Path classes, ServerLockstepGame game,
       String id, boolean freeze) throws Exception {
     ServerLockstepVariant variant = ServerLockstepVariant.load(root, game, id);
-    int minJdk = variant.hooks.equals("stationapi") || id.equals("ornithe+probe") ? 17 : 8;
+    boolean java17 = variant.hooks.equals("stationapi") || id.equals("ornithe+probe")
+        || id.equals("lazuli-loader+probe");
+    int minJdk = java17 ? 17 : 8;
     if (lockstep.twin().declareIfBelow("server-simulation/" + id, minJdk, freeze,
         id + "_ships_java17_bytecode"))
       return;
@@ -75,6 +77,8 @@ final class ServerLockstepVariants {
         failures.add(msg);
         continue;
       }
+      if (ServerLockstepEquivalence.applies(variant) && only == null)
+        ServerLockstepEquivalence.check(lockstep, root, classes, game, variant, name, entry.getValue(), sha, freeze);
       produced.put(name, sha);
       Path published = entry.getValue().resolveSibling(stem(entry.getValue()) + ".trace");
       boolean publish = Files.readAllLines(entry.getValue()).contains("# lockstep: publish-trace");

@@ -10,7 +10,7 @@ reproducible outputs as evidence.
 
 - **Manifest and layout:** Evidence is grouped under `evidence/<game>/<variant>/<domain>/` with
   one SHA-256 `PIN` per entry ([evidence format](docs/reference/evidence.md)).
-  [evidence/manifest.properties](evidence/manifest.properties) seals <!-- worldline:value manifest.entries -->37<!-- /worldline:value --> entries: <!-- worldline:value manifest.b173.entries -->24<!-- /worldline:value --> for
+  [evidence/manifest.properties](evidence/manifest.properties) seals <!-- worldline:value manifest.entries -->46<!-- /worldline:value --> entries: <!-- worldline:value manifest.b173.entries -->33<!-- /worldline:value --> for
   Beta 1.7.3 and <!-- worldline:value manifest.125.entries -->13<!-- /worldline:value --> for Minecraft 1.2.5.
 - **Nine domains** ([domains](docs/reference/domains.md)):
   - `server-simulation`: <!-- worldline:value manifest.b173.vanilla.server-simulation.cases -->66<!-- /worldline:value --> Beta 1.7.3 cases (`evidence/manifest.properties`,
@@ -53,7 +53,7 @@ reproducible outputs as evidence.
 
 ### Toolchains and Tooling
 
-- **Default gate and CI:** `java tools/harness/Gate.java` validates consumer contracts, <!-- worldline:value manifest.entries -->37<!-- /worldline:value --> PIN
+- **Default gate and CI:** `java tools/harness/Gate.java` validates consumer contracts, <!-- worldline:value manifest.entries -->46<!-- /worldline:value --> PIN
   hashes, front-mattered doc indexing (`DocsCheck`), synchronized doc values (`DocValues`), package owners (`responsibilities`),
   commit history (`CommitPolicy`), ratchets (`617` frozen smokes, `7` suppressions, `45` duplicated
   bodies), collection-swap checks, contract formats, `CrossCheck`, `UnreachableLedgerCheck`,

@@ -46,7 +46,7 @@ public final class CompositeCyclePlan {
     }
 
     public String fingerprint() throws Exception {
-        MessageDigest digest = MessageDigest.getInstance("SHA-256");
+        MessageDigest digest = HexDigest.sha256();
         update(digest, "worldline-composite-cycle-plan-v1");
         for (String key : values.stringPropertyNames().stream().filter(name -> name.startsWith("cycle."))
                 .filter(name -> !name.equals("cycle.migration")).sorted().toList())
