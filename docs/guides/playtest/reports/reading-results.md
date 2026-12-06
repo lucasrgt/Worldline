@@ -1,207 +1,159 @@
 ---
 title: Reading results
-description: Pick a reporter, find the artifacts of a failed test, read a first divergence, and turn a run into a report you can attach to a bug.
-status: stable
+description: Pick a reporter, read each test's status, follow a failure to its last read, and find the files a failed test leaves behind.
+status: draft
 since: 2.0
 order: 1
 ---
 
 # Reading results
 
-Read a run's verdict, find the first tick where it went wrong, and open the files a failed test
-leaves behind.
+Read what a run printed, tell a failure from a flaky or optional test, and open the files a failed test leaves in
+`build/playtest/`.
 
-## Spec reporters
+## Pick a reporter
 
-Pick one or more with `--reporter`, comma-separated.
+A reporter decides what the run prints and which report files it writes. Pick one or more, comma-separated:
+
+```bash
+./gradlew playtest --reporter=default,junit
+```
+
+| Reporter | Prints or writes | Use it for |
+| --- | --- | --- |
+| `default` | The test tree, every failure, a summary | Working on your machine |
+| `verbose` | `default`, plus durations, steps and file paths | Finding out what a failing test did |
+| `agent` | Only failures, as `key=value` lines | CI logs, scripts and AI assistants |
+| `dot` | One symbol per test | Runs with hundreds of tests |
+| `json` | `build/playtest/report.json` | Your own tools |
+| `junit` | `build/playtest/junit.xml` | CI servers that read JUnit |
+
+Every run also writes `build/playtest/report.html`, an offline page with every test and its output. To set the
+reporters once for the project, use [`[report]` in playtest.toml](../configuration/configure-playtest.md#choose-reporters).
+The `build/playtest/` paths are the 2.0 defaults; today the json and junit files default to the paths in the
+[config reference](../../../reference/playtest/config-reference.md).
 
 ### default
 
-```text
- × expects the mod to leave the block alone 343ms
-   worldline.test.WorldlineAssertionError: values are not equal
-   Expected  b1.7.3:air [0:0]
-   Received  b1.7.3:glass [20:0]
-   First divergence
-     tick  2
-     role  BLOCK_STATE
-     at    block[8,65,8]
-   Seed  173
+```playtest-output
+ PLAYTEST  v2.0.0 · b1.7.3 · modloader
+
+ ✓ RubyBlockSpec (3 tests) 412ms
+   ✓ breaking
+     ✓ places a ruby block 302ms
+     × drops a ruby with an iron pickaxe 14ms
+     ✓ the player picks up a ruby 96ms
+
+ FAIL RubyBlockSpec > breaking > drops a ruby with an iron pickaxe
+ dropped items do not contain examplemod:ruby
+
+ - Expected  at least 1 examplemod:ruby
+ + Received  1 examplemod:ruby_block
+
+ ❯ RubyBlockSpec.java:33
+   32|         ruby.breakWith(Items.IRON_PICKAXE);
+   33|         expect(ctx.droppedItems()).toContainItem(item("examplemod:ruby"));
+   34|     }));
+
+ Last read  block (8, 65, 8) at tick 1
+ Seed  173    Tick  1
+
+ Tests  1 failed | 2 passed
 ```
 
-One line per test, then the failure: exception, expected and received values, and the seed.
+The tree comes first, then one `FAIL` block per failure, then the totals.
 
 ### verbose
 
-The default output plus, for every test, its source location, attempts and seed, and the path of
-each artifact:
+The default output, plus the steps a failing test ran and the files it left:
 
-```text
-   at BrokenSpec.java:9 | attempts 1 | seed 173
-   artifact /path/to/tests/.worldline/test-results/t26aba204f0c90b96/failure.txt
-   artifact /path/to/tests/.worldline/test-results/t26aba204f0c90b96/failure.gui.txt
-   artifact /path/to/tests/.worldline/test-results/t26aba204f0c90b96/failure.trace
-   artifact /path/to/tests/.worldline/test-results/t26aba204f0c90b96/failure.state
-   artifact /path/to/tests/.worldline/test-results/t26aba204f0c90b96/failure.scenario
-   artifact /path/to/tests/.worldline/test-results/t26aba204f0c90b96/failure.modrun
+```playtest-output
+ × drops a ruby with an iron pickaxe 14ms
+   step  place the ruby block   tick 0
+   step  break it               tick 1
+   files build/playtest/artifacts/RubyBlockSpec-drops-a-ruby/
 ```
+
+Steps are the ones you name with `ctx.step(name, action)`.
 
 ### agent
 
-Only failed and flaky tests, as `key=value` lines, then the verdict. Use it in CI logs and when a
-program reads the output:
+Only failed and flaky tests, one `key=value` per line, then one result line:
 
 ```text
-FAILED expects the mod to leave the block alone @ BrokenSpec.java:9
-error=worldline.test.WorldlineAssertionError:values are not equal
-expected=b1.7.3:air [0:0]
-received=b1.7.3:glass [20:0]
+FAIL RubyBlockSpec > breaking > drops a ruby with an iron pickaxe
+at=RubyBlockSpec.java:33
+message=dropped items do not contain examplemod:ruby
+expected=at least 1 examplemod:ruby
+received=1 examplemod:ruby_block
+last.read=block (8, 65, 8)
+last.read.tick=1
 seed=173
-divergence.tick=2
-divergence.role=BLOCK_STATE
-divergence.field=block[8,65,8]
-artifact=/path/to/tests/.worldline/test-results/t26aba204f0c90b96/failure.txt
-WORLDLINE_TEST=FAIL
-tests=1
-duration.ms=640
+tick=1
+files=build/playtest/artifacts/RubyBlockSpec-drops-a-ruby/
+result=FAIL tests=3 failed=1 duration.ms=640
 ```
+
+A program reads the last line for the verdict and the blocks above it for the details.
 
 ### dot
 
-One symbol per test, then `PASS` or `FAIL`. For large tables.
+```playtest-output
+ ··×·····!···↓·
 
-### json and junit
-
-Files, not console output: `--json=FILE` (default `.worldline/reports/worldline-test.json`) and
-`--junit=FILE` (default `.worldline/reports/worldline-test.xml`). Their fields are in
-[project files](../../../reference/playtest/api-reference/project-files.md#json-report).
-
-```bash
-worldline test run build/spec-classes --no-runtime --reporter=agent,json,junit \
-  --json=build/report.json --junit=build/report.xml
+ Tests  1 failed | 1 flaky | 11 passed | 1 skipped
 ```
 
-```xml title="build/report.xml"
-<?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="Worldline Test" tests="5" failures="1" skipped="0" time="0.059">
-  <testcase classname="example.FirstSpec" name="selectors &gt; glass is block 20" time="0.006"><properties><property name="seed" value="173"/></properties><failure type="worldline.test.WorldlineAssertionError">values are not equal</failure></testcase>
-  <testcase classname="example.FirstSpec" name="selectors &gt; the diamond sword is read only" time="0.0"><properties><property name="seed" value="173"/></properties></testcase>
-  ...
-</testsuite>
-```
+Each `FAIL` block follows the dots, as in `default`.
 
 ## Statuses
 
 | Status | Symbol | Meaning | Fails the run |
 | --- | --- | --- | --- |
-| `PASSED` | `✓` | Passed on the first attempt | no |
-| `FAILED` | `×` | Failed on every attempt | yes |
-| `FLAKY` | `!` | Passed only after a retry | yes |
-| `SKIPPED` | `↓` | `.skip()` or `context.skip(reason)` | no |
-| `TODO` | `□` | `.todo()` | no |
-| `INTERRUPTED` | `■` | Stopped by `--bail` or an interrupt | yes |
+| passed | `✓` | Passed on the first attempt | no |
+| failed | `×` | Failed on every attempt | yes |
+| flaky | `!` | Passed only after a retry | yes |
+| optional failed | `○` | An [`optional()`](../authoring/required-and-optional.md) test failed | no |
+| skipped | `↓` | `skip()` | no |
+| todo | `□` | `todo()` | no |
+| interrupted | `■` | Stopped by `--bail` or Ctrl+C | yes |
 
-`--no-unicode` prints `PASS`, `FAIL`, `FLAKY`, `SKIP`, `TODO` and `STOP` instead of symbols.
+`--no-unicode` prints `PASS`, `FAIL`, `FLAKY`, `OPTIONAL`, `SKIP`, `TODO` and `STOP` instead of the symbols.
 
-## The first divergence
+## Follow a failure to its last read
 
-When an assertion fails after the test read the game, the report names the last read before the
-failure:
+`Last read` is the last value the test read from the game before the assertion failed, and the tick it read it at.
+It tells you where to look:
 
-| Field | Meaning |
+| Last read | Look at |
 | --- | --- |
-| `tick` | Ticks the test had run when it read the value |
-| `role` | What it read: `BLOCK_STATE`, `PLAYER`, `PLAYER_HEALTH`, `HOTBAR_SLOT`, `PLAYER_POSITION`, `GUI_TREE` |
-| `at` | The field: `block[x,y,z]`, `player.health`, `player.position`, `ui.tree` |
+| `block (x, y, z)` | What placed, changed or broke that block |
+| `player health`, `player position` | What hurt or moved the player |
+| `slot n` | What put the item there, or took it |
+| `screen` | The screen that was open; `failure.gui.txt` holds it |
 
-In the example above, the mod placed glass at tick 1, and the test read the block at tick 2. The
-fix is either in the mod or in the expectation; the report tells you where to look.
+In the example, the test read the block at tick 1, right after breaking it, and got the block back as a drop. The
+test is right, so the bug is in the mod's drop. [Debugging failing tests](../learn/debugging-tests.md) walks
+through the usual causes.
 
 ## Artifacts
 
-A failed test leaves files in `<artifacts>/<test-id>/`:
+A failed test leaves its files in `build/playtest/artifacts/<test id>/`:
 
-```text
-.worldline/test-results/t26aba204f0c90b96/
-  failure.txt          # exception class and message
-  failure.trace        # tick, time, health, slot, position bits and entity count per tick
-  failure.state        # runtime snapshot at the failure
-  failure.scenario     # the named steps the test ran
-  failure.gui.txt      # the UI tree at the failure
-  failure.modrun       # mod id, version, archive hash and trace, when --mod was set
-```
+| File | Holds | Open it with |
+| --- | --- | --- |
+| `failure.txt` | The failure as printed | Any editor |
+| `failure.scenario` | The named steps the test ran, as a [scenario](../scripts-and-inputs/scenario-inputs.md) | Any editor |
+| `failure.gui.txt` | The screen that was open, as a tree | Any editor |
+| `failure.trace` | What the game did, tick by tick | `report.html` |
+| `failure.state` | The game at the failure: world, player, inventories | `report.html` |
+| `failure.modrun` | Your mod's id, version and the archive it ran | Attach it to a bug |
+| `timeout.trace`, `timeout.state` | The same, for a test that ran out of time | `report.html` |
+| `timeout-inventory.txt` | The player's inventory when time ran out | Any editor |
 
-Read them with the `worldline` commands:
-
-```bash
-worldline trace show .worldline/test-results/t26aba204f0c90b96/failure.trace
-worldline scenario inspect .worldline/test-results/t26aba204f0c90b96/failure.scenario
-```
-
-```text
-WORLDLINE_TRACE_SHOW=PASS
-format=v2
-seed=173
-records=3
-signature=a19080b1d764d2b5cdc81d68b4ef47e1746e27cb90ad2cf147d9775103bcfb29
-index	label	tick	time	health	slot	x_bits	y_bits	z_bits	entities
-0	start	0	0	20	0	4620974692658839552	4634458751418499072	4620974692658839552	1
-1	tick1	1	1	20	0	4620974692658839552	4634458751418499072	4620974692658839552	1
-2	tick2	2	2	20	0	4620974692658839552	4634458751418499072	4620974692658839552	1
-WORLDLINE_SCENARIO_INSPECT=PASS
-steps=1
-scenario.sha256=b4d68f26ce369d4f7a1f20876c7721d91ba1a16a5d9d4312b5ba0d2dc3b58142
-0=0001:wait two ticks
-```
-
-`worldline test minimize` reruns a failing test with fewer named steps until the failure stops
-reproducing, and writes the smallest set that still fails to `minimized.wlscenario`.
-
-## Scenario results
-
-`worldline testkit run` prints the verdict, the hashes of both sides, and a `worldline-diff 2`
-report:
-
-```text
-WORLDLINE_TESTKIT_RUN=FAIL
-scenario=world-idle
-game=b1.7.3
-variant=vanilla
-domain=server-simulation
-mode=external
-compiled.format=lockstep-script 1
-compiled.sha256=1054832441e593a620e879515dedd0e9bdca9794d0cc9036bf76f1548ea8da28
-baseline.sha256=5849ca85b468b81894396c57cc6d514a83c63fd7cac7b7cb50f18b81e2eef0d1
-actual.sha256=bf5a592939d0d5292c072216241495a906f937a60d0e0b539146e6c8f3aac06c
-duration.ms=209
-summary=external candidate diverged from baseline:expected.trace
-worldline-diff 2
-domain=server-simulation
-status=DIVERGED
-expected.label=baseline:expected.trace
-actual.label=external-candidate
-first.unit.kind=tick
-first.unit=tick 1
-first.field=block(-95,3,53)
-first.line=1261
-first.expected=11:0
-first.actual=10:0
-total.diffs=1
-detail=line 1261 [tick 1] block(-95,3,53): expected=11:0 actual=10:0
-```
-
-Read it top down: the candidate's trace first differs at tick 1, in the block at
-`(-95, 3, 53)`, on line 1261 of the trace. The official server has block 11 (still lava) there;
-the candidate has 10 (flowing lava). `total.diffs` counts every differing line in the whole
-trace, and each `detail=` line names one of the first few. The comparison is line by line, so a
-missing or extra line makes every later line differ: trust the first divergence, not the count.
-
-Two traces you already have compare without running anything:
-
-```bash
-worldline testkit diff server-simulation expected.trace actual.trace
-```
+`./gradlew playtestMinimize --name="..."` shrinks a failing test to the fewest named steps that still fail, and
+writes them to `minimized.scenario` in the same folder.
 
 ## Next
 
-- [Sharing a report](sharing-a-report.md): an offline HTML report for a bug or a mod author.
+- [Sharing a report](sharing-a-report.md): send a failure to someone, and attach the right files to a bug.
