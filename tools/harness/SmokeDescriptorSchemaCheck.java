@@ -16,7 +16,8 @@ final class SmokeDescriptorSchemaCheck {
         tokenSelfTest();
         int legacy = 0, qualification = 0, narratives = 0;
         for (SmokeDiscovery.Entry smoke : SmokeDiscovery.discover(root)) {
-            Properties values = load(root.resolve("smokes").resolve(smoke.id).resolve("smoke.properties"));
+            Properties values = load(root.resolve("evidence/b1.7.3/vanilla/protocol/smokes").resolve(smoke.id)
+                    .resolve("smoke.properties"));
             require("1".equals(values.getProperty("smoke.schema")), "invalid smoke schema: " + smoke.id);
             require(smoke.id.equals(values.getProperty("id")), "smoke identity drift: " + smoke.id);
             require(smoke.runner.equals(values.getProperty("runner.source")),

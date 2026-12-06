@@ -44,7 +44,7 @@ Run `java tools/harness/Gate.java install-hooks` once per clone.
 - At most 30 files with five or more new lines and 1,200 new lines; moves and deletions are free.
 - Changes under `docs/architecture/`, `tools/harness/`, `.githooks/`, `.github/` or to this file
   need an `Architecture-Change: <why>` trailer.
-- Changes under `evidence/` or `smokes/` need an `Evidence-Change: <why>` trailer.
+- Changes under `evidence/` or `evidence/b1.7.3/vanilla/protocol/smokes/` need an `Evidence-Change: <why>` trailer.
 - The gate audits every commit after the baseline in `docs/architecture/commit-policy.properties`.
 
 ## Docs

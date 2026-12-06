@@ -432,7 +432,7 @@ frames). The 1.2.5 bare-arrow explosion now matches as well (see
   all 90 ticks, including tick 3 knockback (`motionX = 0x3fe8bc5631d6cd01`,
   `motionY = 0xbfda2935c765d002`). Bare `Arrow` spawns are re-enabled in
   `tools/harness/lockstep/generator/GeneratedWorldInputs.java`, and the reproduction is frozen as
-  `tools/harness/lockstep/evidence/arrow-explosion.script` (SHA-256
+  `evidence/b1.7.3/vanilla/server-simulation/arrow-explosion.script` (SHA-256
   `2151344762d9ac0d50b2aea7f2d751c3bfe696b338325a70994f9bce31ef63c0`).
 - **Domain oracle regression check**: all existing frozen official hashes remain unchanged with 4/4
   twin agreement across `server-simulation` (9/9 scripts), `worldgen` (12/12 traces), `saves` (7/7

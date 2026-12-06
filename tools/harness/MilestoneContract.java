@@ -21,7 +21,7 @@ final class MilestoneContract {
 
     MilestoneContract(Path root, String id, Path build) throws IOException {
         this.root = root; this.id = id; this.build = build;
-        this.directory = root.resolve("smokes").resolve(id).normalize();
+        this.directory = root.resolve("evidence/b1.7.3/vanilla/protocol/smokes").resolve(id).normalize();
         load(directory.resolve("smoke.properties"), descriptor);
     }
 
@@ -181,7 +181,7 @@ final class MilestoneContract {
         String base = System.getenv("WORLDLINE_CANDIDATE_BASE");
         if (base == null || base.isBlank()) return false;
         return status(List.of("git", "cat-file", "-e",
-                base + ":smokes/" + id + "/smoke.properties")) != 0;
+                base + ":evidence/b1.7.3/vanilla/protocol/smokes/" + id + "/smoke.properties")) != 0;
     }
 
     private int ordinal() {

@@ -106,7 +106,7 @@ public final class BehaviorCompletenessCheck {
     }
 
     private List<Path> manifests() throws IOException {
-        try (Stream<Path> paths = Files.walk(root.resolve("smokes"), 2)) {
+        try (Stream<Path> paths = Files.walk(root.resolve("evidence/b1.7.3/vanilla/protocol/smokes"), 2)) {
             return paths.filter(path -> path.getFileName().toString().equals("smoke.properties"))
                     .sorted().collect(Collectors.toList());
         }

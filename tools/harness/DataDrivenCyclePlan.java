@@ -32,7 +32,8 @@ public final class DataDrivenCyclePlan {
     }
 
     public static DataDrivenCyclePlan load(Path root, String id) throws Exception {
-        Properties values = new Properties(); Path descriptor = root.resolve("smokes").resolve(id)
+        Properties values = new Properties(); Path descriptor = root
+                .resolve("evidence/b1.7.3/vanilla/protocol/smokes").resolve(id)
                 .resolve("smoke.properties");
         try (Reader reader = Files.newBufferedReader(descriptor, StandardCharsets.UTF_8)) {
             values.load(reader);

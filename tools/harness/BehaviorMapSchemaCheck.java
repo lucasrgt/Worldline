@@ -10,7 +10,7 @@ final class BehaviorMapSchemaCheck {
     private BehaviorMapSchemaCheck() { }
     static void execute(Path root) throws Exception {
         int maps = 0;
-        try (var paths = Files.walk(root.resolve("smokes"))) {
+        try (var paths = Files.walk(root.resolve("evidence/b1.7.3/vanilla/protocol/smokes"))) {
             for (Path map : paths.filter(path -> path.getFileName().toString().equals("MAP.md"))
                     .sorted().toList()) {
                 maps++; String text = Files.readString(map, StandardCharsets.UTF_8);

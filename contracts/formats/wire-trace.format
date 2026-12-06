@@ -22,8 +22,8 @@ versions 2
 kind lines
 header wire-trace {version}
 doc docs/reference/wire.md#normalization-wire-trace-2
-evidence tools/harness/wire/evidence/session.trace
-evidence tools/harness/wire/evidence/**/session.trace
+evidence evidence/b1.7.3/vanilla/wire/session.trace
+evidence evidence/b1.7.3/vanilla/wire/**/session.trace
 
 type qstr /"(?:[^"\\]|\\.)*"/
 type jnum /-?(?:[0-9]+\.[0-9]+(?:E-?[0-9]+)?|NaN|Infinity)/

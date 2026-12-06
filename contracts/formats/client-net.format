@@ -7,7 +7,7 @@ versions 1
 kind lines
 header client-net {version}
 doc docs/reference/client-simulation.md#trace
-evidence tools/harness/clientstep/evidence/connect/*.net
+evidence evidence/b1.7.3/vanilla/client-simulation/connect/*.net
 
 type packet-id /0x[0-9A-F]{2}/
 enum direction < >

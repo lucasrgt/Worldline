@@ -36,7 +36,8 @@ public final class CompositeCyclePlan {
     }
 
     public static CompositeCyclePlan load(Path root, String id) throws Exception {
-        Properties values = new Properties(); Path descriptor = root.resolve("smokes").resolve(id)
+        Properties values = new Properties(); Path descriptor = root
+                .resolve("evidence/b1.7.3/vanilla/protocol/smokes").resolve(id)
                 .resolve("smoke.properties");
         try (Reader reader = Files.newBufferedReader(descriptor, StandardCharsets.UTF_8)) {
             values.load(reader);
@@ -65,7 +66,7 @@ public final class CompositeCyclePlan {
                 value.matches("(?:adapters|modules)/[a-z0-9-]+/src/main/java")),
                 "invalid cycle inputs: " + id);
         require(nestedSources.stream().allMatch(value -> value.matches(
-                        "smokes/m[0-9]+-[a-z0-9-]+/src/[A-Za-z0-9_./-]+[.]java")),
+                        "evidence/b1.7.3/vanilla/protocol/smokes/m[0-9]+-[a-z0-9-]+/src/[A-Za-z0-9_./-]+[.]java")),
                 "invalid nested cycle source: " + id);
         require(!signalPrefixes.isEmpty(), "missing signal prefixes: " + id);
         List<String> prefixes = new ArrayList<>(signalPrefixes);

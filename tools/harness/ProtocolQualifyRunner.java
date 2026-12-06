@@ -42,7 +42,8 @@ final class ProtocolQualifyRunner {
       rows++;
       if (supports(cells[1]) && cells[0].matches(only)) ids.add(cells[0]);
       Properties smoke = new Properties();
-      DataDrivenSupport.load(host.root.resolve("smokes").resolve(cells[0]).resolve("smoke.properties"), smoke);
+      DataDrivenSupport.load(host.root.resolve("evidence/b1.7.3/vanilla/protocol/smokes").resolve(cells[0])
+              .resolve("smoke.properties"), smoke);
       if (!cells[2].equals(DataDrivenSupport.value(smoke, "expected.signature"))
           || !cells[3].equals(DataDrivenSupport.value(smoke, "expected.signal")))
         throw new IllegalStateException("suite row drifted from its smoke: " + cells[0]);
@@ -63,7 +64,8 @@ final class ProtocolQualifyRunner {
     Properties firstRun = null;
     for (String id : ids) {
       Properties p = new Properties();
-      DataDrivenSupport.load(host.root.resolve("smokes").resolve(id).resolve("smoke.properties"), p);
+      DataDrivenSupport.load(host.root.resolve("evidence/b1.7.3/vanilla/protocol/smokes").resolve(id)
+              .resolve("smoke.properties"), p);
       if ("tools/smoke/Run.java".equals(p.getProperty("runner.source"))) {
         firstRun = p;
         break;
@@ -94,7 +96,8 @@ final class ProtocolQualifyRunner {
     List<String> compileProds = ExternalConformance.products(plan.inputs, plan.compileProducts);
     host.javac(host.classpath(compileProds, null, null), inputs, inputFiles);
     Path classes = Files.createDirectories(build.resolve("classes"));
-    List<String> smokeFiles = DataDrivenSupport.javaFiles(host.root.resolve("smokes").resolve(id).resolve("src"));
+    List<String> smokeFiles = DataDrivenSupport.javaFiles(host.root.resolve("evidence/b1.7.3/vanilla/protocol/smokes")
+            .resolve(id).resolve("src"));
     host.javac(host.classpath(compileProds, null, inputs), classes, smokeFiles);
     List<String> runtimeProds = ExternalConformance.products(plan.inputs, plan.runtimeProducts);
     if (compileOnly)
@@ -147,7 +150,8 @@ final class ProtocolQualifyRunner {
     inputFiles.addAll(DataDrivenSupport.javaFiles(host.root.resolve("adapters/b173-server/src/main/java")));
     host.javac(host.classpath(prods, null, null), inputs, inputFiles);
     Path classes = Files.createDirectories(build.resolve("classes"));
-    List<String> smokeFiles = DataDrivenSupport.javaFiles(host.root.resolve("smokes").resolve(id).resolve("src"));
+    List<String> smokeFiles = DataDrivenSupport.javaFiles(host.root.resolve("evidence/b1.7.3/vanilla/protocol/smokes")
+            .resolve(id).resolve("src"));
     host.javac(host.classpath(prods, null, inputs), classes, smokeFiles);
     if (compileOnly) return host.linkSources(host.classpath(prods, null, inputs), build, smokeFiles);
     Path jar = officialJar("artifacts/minecraft-b1.7.3-server.properties", config);

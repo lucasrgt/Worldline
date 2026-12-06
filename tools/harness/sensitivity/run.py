@@ -120,7 +120,7 @@ def difference(left, right):
 
 def _pin_and_command(game, domain, case):
     if domain == "lockstep":
-        ev = ROOT / ("evidence/1.2.5/vanilla/server-simulation" if game == "1.2.5" else "tools/harness/lockstep/evidence")
+        ev = ROOT / ("evidence/1.2.5/vanilla/server-simulation" if game == "1.2.5" else "evidence/b1.7.3/vanilla/server-simulation")
         if game == "b1.7.3" and (ROOT / "evidence/b1.7.3/vanilla/lighting" / f"{case}.sha256").is_file():
             ev = ROOT / "evidence/b1.7.3/vanilla/lighting"
         pinned = ev / f"{case}.sha256"
@@ -134,7 +134,7 @@ def _pin_and_command(game, domain, case):
         pinned = ev / f"{case}.sha256"
         return pinned, pinned.read_text().strip(), ["java", "-Xmx1g", *ENTRY["lighting"], "sensitivity-" + case]
     if domain == "clientstep":
-        ev = ROOT / ("evidence/1.2.5/vanilla/client-simulation" if game == "1.2.5" else "tools/harness/clientstep/evidence")
+        ev = ROOT / ("evidence/1.2.5/vanilla/client-simulation" if game == "1.2.5" else "evidence/b1.7.3/vanilla/client-simulation")
         pinned = ev / f"{case}.sha256"
         cmd = ["java", "-Xmx1g", *ENTRY["clientstep"], "sensitivity-" + case]
         if game == "1.2.5":
@@ -149,7 +149,7 @@ def _pin_and_command(game, domain, case):
     if domain == "wire":
         if case not in ("single", "multi"):
             raise ValueError("wire cases are single and multi")
-        ev = ROOT / "tools/harness/wire/evidence"
+        ev = ROOT / "evidence/b1.7.3/vanilla/wire"
         if game == "1.2.5":
             ev = ev / ("1.2.5-multi" if case == "multi" else "1.2.5")
         elif case == "multi":
@@ -165,14 +165,14 @@ def _pin_and_command(game, domain, case):
             cmd.append("--multi")
         return pinned, digest(trace + state), cmd
     if domain == "saves":
-        ev = ROOT / ("evidence/1.2.5/vanilla/saves" if game == "1.2.5" else "tools/harness/saves/evidence")
+        ev = ROOT / ("evidence/1.2.5/vanilla/saves" if game == "1.2.5" else "evidence/b1.7.3/vanilla/saves")
         pinned = ev / f"{case}.digest"
         cmd = ["java", "-Xmx1g", *ENTRY["saves"], "sensitivity-" + case]
         if game == "1.2.5":
             cmd.extend(["--game", "1.2.5"])
         return pinned, digest(pinned.read_bytes()), cmd
     if domain == "terrain":
-        ev = ROOT / ("evidence/1.2.5/vanilla/worldgen" if game == "1.2.5" else "tools/harness/terrain/evidence")
+        ev = ROOT / ("evidence/1.2.5/vanilla/worldgen" if game == "1.2.5" else "evidence/b1.7.3/vanilla/worldgen")
         entries = atlas_catalog.terrain_manifest_for(ev, game)
         if case not in entries:
             raise ValueError("unknown frozen terrain case: " + case)
@@ -182,7 +182,7 @@ def _pin_and_command(game, domain, case):
             cmd.extend(["--game", "1.2.5"])
         return pinned, expected, cmd
     if domain == "render":
-        ev = ROOT / "tools/harness/render/evidence"
+        ev = ROOT / "evidence/b1.7.3/vanilla/rendering"
         pinned = ev / ("client-options.txt" if case == "options" else f"{case}.evidence")
         return pinned, digest(pinned.read_bytes()), ["java", "-Xmx1g", *ENTRY["render"], "sensitivity-" + case]
     if domain == "census":

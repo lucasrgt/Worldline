@@ -179,7 +179,7 @@ java -Xmx1g tools/harness/render/RenderOracle.java freeze gui-main-menu
 ```
 
 `freeze` renders the scene on all four JVMs again and rewrites its evidence under
-`tools/harness/render/evidence/`. Commit it with an `Evidence-Change: <why>` trailer; the gate
+`evidence/b1.7.3/vanilla/rendering/`. Commit it with an `Evidence-Change: <why>` trailer; the gate
 checks the evidence hash.
 
 ## Screenshots in Java specs

@@ -30,7 +30,7 @@ final class CrossCheckBlocks {
                 "blocks.b173.protocol-vs-lockstep-trace-gap", AXIS,
                 "protocol smokes vs server-simulation (b1.7.3)",
                 "evidence/b1.7.3/vanilla/protocol/suite.tsv; "
-                        + "tools/harness/lockstep/evidence/{block-physics,mp-redstone-pistons}.sha256",
+                        + "evidence/b1.7.3/vanilla/server-simulation/{block-physics,mp-redstone-pistons}.sha256",
                 CrossCheckModel.Status.HASH_ONLY_GAP,
                 "block-physics and mp-redstone-pistons commit only full-trace SHA-256 digests "
                         + "(not b-line trace bodies); pass --traces-dir to check local lockstep block domains "
@@ -39,13 +39,13 @@ final class CrossCheckBlocks {
     }
 
     static CrossCheckModel.CheckResult checkWireVsProtocolAndCensusEdits(Path root) throws IOException {
-        Path wireTrace = root.resolve("tools/harness/wire/evidence/session.trace");
-        Path wireState = root.resolve("tools/harness/wire/evidence/client-state.txt");
-        Path wireMulti = root.resolve("tools/harness/wire/evidence/b1.7.3-multi/session.trace");
+        Path wireTrace = root.resolve("evidence/b1.7.3/vanilla/wire/session.trace");
+        Path wireState = root.resolve("evidence/b1.7.3/vanilla/wire/client-state.txt");
+        Path wireMulti = root.resolve("evidence/b1.7.3/vanilla/wire/multi/session.trace");
         Path suite = root.resolve("evidence/b1.7.3/vanilla/protocol/suite.tsv");
         Path crafting = root.resolve("behavior/functional-census/items/crafting.tsv");
         Path mining = root.resolve("behavior/functional-census/items/tool_mining.tsv");
-        Path basics = root.resolve("tools/harness/clientstep/evidence/basics.trace");
+        Path basics = root.resolve("evidence/b1.7.3/vanilla/client-simulation/basics.trace");
         List<String> issues = new ArrayList<>();
         List<String> wireLines = CrossCheckModel.readLines(wireTrace);
         String wireJoined = String.join("\n", wireLines);
@@ -134,7 +134,8 @@ final class CrossCheckBlocks {
     static CrossCheckModel.CheckResult checkProtocolDifficultyVsCensusCombat(Path root) throws IOException {
         Path suite = root.resolve("evidence/b1.7.3/vanilla/protocol/suite.tsv");
         Path combatTsv = root.resolve("behavior/functional-census/entities/combat.tsv");
-        Path m585Props = root.resolve("smokes/m585-armor-durability-hit-set/smoke.properties");
+        Path m585Props = root
+                .resolve("evidence/b1.7.3/vanilla/protocol/smokes/m585-armor-durability-hit-set/smoke.properties");
         Map<String, String> signals = CrossCheckModel.loadSuiteSignals(suite);
         Map<String, Integer> zombieMelee = loadZombieUnarmoredMelee(combatTsv);
         List<String> issues = new ArrayList<>();
@@ -174,7 +175,7 @@ final class CrossCheckBlocks {
         }
         return new CrossCheckModel.CheckResult("pr03-difficulty-labels", AXIS,
                 "protocol smokes (m451/m467/m585) vs census combat (b1.7.3)",
-                "protocol/suite.tsv; smokes/m585*/smoke.properties; census/entities/combat.tsv",
+                "protocol/suite.tsv; evidence/b1.7.3/vanilla/protocol/smokes/m585*/smoke.properties; census/entities/combat.tsv",
                 issues.isEmpty() ? CrossCheckModel.Status.AGREE : CrossCheckModel.Status.FINDING,
                 issues.isEmpty() ? "protocol difficulty melee deltas match census combat.tsv"
                         : String.join("; ", issues));

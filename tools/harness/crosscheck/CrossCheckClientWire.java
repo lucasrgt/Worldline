@@ -21,8 +21,8 @@ import java.util.regex.Pattern;
  * side is normalized the same way before the comparison.
  */
 final class CrossCheckClientWire {
-    static final String NET = "tools/harness/clientstep/evidence/connect/mp-wire-login.net";
-    static final String WIRE = "tools/harness/wire/evidence/session.trace";
+    static final String NET = "evidence/b1.7.3/vanilla/client-simulation/connect/mp-wire-login.net";
+    static final String WIRE = "evidence/b1.7.3/vanilla/wire/session.trace";
     private static final Pattern WIRE_LINE =
             Pattern.compile("^(C2S|S2C) \\d+ (0x[0-9A-F]{2}) .* t=(\\d+) raw_sha256=");
 

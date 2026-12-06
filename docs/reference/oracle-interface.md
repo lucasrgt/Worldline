@@ -14,19 +14,19 @@ today, and the gate fails when any of them disappears.
 
 ## Repository root
 
-A Worldline root is any directory that contains `smokes/`.
+A Worldline root is any directory that contains `evidence/b1.7.3/vanilla/protocol/smokes/`.
 
 ## Smoke descriptors
 
-`smokes/<id>/smoke.properties` is a Java `.properties` file. These keys are frozen for every
+`evidence/b1.7.3/vanilla/protocol/smokes/<id>/smoke.properties` is a Java `.properties` file. These keys are frozen for every
 listed smoke: `id`, `seed`, `expected.signal`, `expected.signature`, and for
 `m111-fixed-seed-terrain` also `expected.solid`, `expected.nonair`, `expected.terrain.sha256` and
 `expected.surface.sha256`. `expected.signal` is a comma-separated list of `field=value` pairs.
 
 Published files, read by name next to the descriptor:
 
-- `smokes/m176-sign/MAP.md`
-- `smokes/controlled-client-tick/movement-trace.txt`
+- `evidence/b1.7.3/vanilla/protocol/smokes/m176-sign/MAP.md`
+- `evidence/b1.7.3/vanilla/protocol/smokes/controlled-client-tick/movement-trace.txt`
 
 ## Functional census
 
@@ -36,7 +36,7 @@ Published files, read by name next to the descriptor:
 
 ## Lockstep
 
-`tools/harness/lockstep/evidence/<name>.script` and `<name>.sha256` stay at these paths, with
+`evidence/b1.7.3/vanilla/server-simulation/<name>.script` and `<name>.sha256` stay at these paths, with
 `<name>.trace` published beside them when committed. Scripts start with `lockstep-script 1` and
 traces with `lockstep-trace 1`; the first line names the format version. Published names are
 `m1-world` and `m2-inputs`.

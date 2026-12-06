@@ -74,7 +74,7 @@ from the official JAR for the mapped twin, and delegates to `SavesRunner`.
 | `tools/harness/saves/mapped/` | RetroMCP-mapped `MappedSavesGame`, `MappedSavesWorldOps`, `MappedSavesGapOps`, `MappedSavesInspectOps`, `MappedSavesPersistOps`, `MappedSavesNbtProbeOps`, `MappedSavesNet`, `MappedSavesMain` |
 | `tools/harness/saves/official/` | Untouched-JAR `OfficialSavesGame`, `OfficialSavesWorldOps`, `OfficialSavesGapOps`, `OfficialSavesInspectOps`, `OfficialSavesPersistOps`, `OfficialSavesNbtProbeOps`, `OfficialSavesNet`, `OfficialSavesMain` |
 | `tools/harness/saves/inspector/` | Standalone `NbtModel`, `NbtCodec`, `RegionInspector`, `SchemaCollector`, `WorldDigest`, `RoundTripDiff`, `RoundTripDiffSummary`, `SavesEvidence`, `SavesCoverage`, `SavesOfficialCoverage`, `SavesGameVersion`, `SavesRunner` |
-| `tools/harness/saves/evidence/` | Committed frozen `.digest` files, `roundtrip-diff*.txt`, `index.txt`, and `schemas/*.schema` |
+| `evidence/b1.7.3/vanilla/saves/` | Committed frozen `.digest` files, `roundtrip-diff*.txt`, `index.txt`, and `schemas/*.schema` |
 
 No official JARs, class files, decompiled sources, or game-produced save binaries (`level.dat`,
 `*.mcr`, `players/*.dat`, `session.lock`) are ever committed; all scratch runs live under the
@@ -385,7 +385,7 @@ guard <key>=<value>   # optional case-specific recovery/lock/reload verification
 end <total-line-count>
 ```
 
-`tools/harness/saves/evidence/index.txt` (`saves-index 1`) indexes every case and round-trip diff
+`evidence/b1.7.3/vanilla/saves/index.txt` (`saves-index 1`) indexes every case and round-trip diff
 with its `save-path=` tag and frozen SHA-256, and is verified alongside every `.digest` file.
 
 ### File categories and raw-byte modes
@@ -415,7 +415,7 @@ with its `save-path=` tag and frozen SHA-256, and is verified alongside every `.
 
 ## Schema listings (`saves-schema 1`)
 
-Readable, **value-free** NBT specifications committed under `tools/harness/saves/evidence/schemas/`:
+Readable, **value-free** NBT specifications committed under `evidence/b1.7.3/vanilla/saves/schemas/`:
 
 ```text
 # saves-schema 1
@@ -601,7 +601,7 @@ does not alter the saved format or bytes under test:
 
 ## Frozen evidence
 
-All frozen evidence files live under `tools/harness/saves/evidence/` (bound in
+All frozen evidence files live under `evidence/b1.7.3/vanilla/saves/` (bound in
 `evidence/b1.7.3/vanilla/saves/PIN`,
 `evidence.sha256=`<!-- worldline:value pin.b173.vanilla.saves.evidence_sha256 -->8e7400e9771bd05f59a3eb6f5a573910fa43398b3ecd9198b911c0353ee23641<!-- /worldline:value -->,
 `qualified.commit=`<!-- worldline:value pin.b173.vanilla.saves.qualified_commit -->92f5f4dec<!-- /worldline:value -->, <!-- worldline:value manifest.b173.vanilla.saves.evidence_files -->66<!-- /worldline:value --> files in `evidence/manifest.properties`, clean-tree 4/4 receipt
@@ -717,7 +717,7 @@ It runs 4 separate fresh windowless JVMs (`official-save`, `official-reload`, `m
 `mapped-reload`), mutates all 15 persisted options and all 10 key bindings through the real
 `GameSettings` setters, saves `options.txt`, reloads it in a cold JVM, re-saves to confirm
 round-trip byte idempotency, and checks against the frozen evidence under
-`tools/harness/render/evidence/`:
+`evidence/b1.7.3/vanilla/rendering/`:
 
 - `client-options.txt`: exact 25-line `options.txt` (`sha256=18dd0e4b6f279e8edc458512c4a4cd00a2a4932b41964c869c69ebf22ed8063f`).
 - `client-options.schema`: `client-options-schema 1` documenting exact key order, types, defaults,

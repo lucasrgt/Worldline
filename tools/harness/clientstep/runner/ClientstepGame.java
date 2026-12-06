@@ -31,7 +31,7 @@ final class ClientstepGame {
   static ClientstepGame of(String id) {
     if ("b1.7.3".equals(id)) {
       return new ClientstepGame("b1.7.3", "local/workspaces/b1.7.3",
-          "tools/harness/clientstep/evidence", "tools/harness/clientstep/driver", "",
+          "evidence/b1.7.3/vanilla/client-simulation", "tools/harness/clientstep/driver", "",
           null, "/jars/minecraft.jar!/net/minecraft/client/Minecraft.class");
     }
     if ("1.2.5".equals(id)) {

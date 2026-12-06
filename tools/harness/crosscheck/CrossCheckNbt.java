@@ -45,7 +45,7 @@ final class CrossCheckNbt {
         results.add(new CrossCheckModel.CheckResult(
                 "nbt.saves-vs-lockstep-nbt-gap", AXIS,
                 "saves vs server-simulation (b1.7.3 & 1.2.5)",
-                "tools/harness/saves/evidence/schemas/*; tools/harness/lockstep/common/LockstepNbt.java; "
+                "evidence/b1.7.3/vanilla/saves/schemas/*; tools/harness/lockstep/common/LockstepNbt.java; "
                         + "tools/harness/saves/inspector/NbtModel.java",
                 CrossCheckModel.Status.HASH_ONLY_GAP,
                 "lockstep v3/v4 te/nbt= traces commit only SHA-256 digests, and LockstepNbt writes "
@@ -56,7 +56,7 @@ final class CrossCheckNbt {
     }
 
     static CrossCheckModel.CheckResult checkSavesIndexAndContinuity(Path root) throws IOException {
-        Path b173Dir = root.resolve("tools/harness/saves/evidence");
+        Path b173Dir = root.resolve("evidence/b1.7.3/vanilla/saves");
         Path v125Dir = root.resolve("evidence/1.2.5/vanilla/saves");
         List<String> issues = new ArrayList<>();
         int b173Entries = verifyIndex(b173Dir, issues);
@@ -100,9 +100,10 @@ final class CrossCheckNbt {
     }
 
     static CrossCheckModel.CheckResult checkB173EntitySchemasVsCensusAndProtocol(Path root) throws IOException {
-        Path schemasDir = root.resolve("tools/harness/saves/evidence/schemas");
+        Path schemasDir = root.resolve("evidence/b1.7.3/vanilla/saves/schemas");
         Path attrsTsv = root.resolve("behavior/functional-census/entities/attributes.tsv");
-        Path persistSmoke = root.resolve("smokes/b173-entity-persistence-envelope-cycle/smoke.properties");
+        Path persistSmoke = root
+                .resolve("evidence/b1.7.3/vanilla/protocol/smokes/b173-entity-persistence-envelope-cycle/smoke.properties");
         Map<String, String[]> censusEntities = loadCensusEntities(attrsTsv);
         Properties persistProps = StrictProperties.load(persistSmoke);
         List<String> issues = new ArrayList<>();
@@ -145,7 +146,7 @@ final class CrossCheckNbt {
         return new CrossCheckModel.CheckResult("nbt.b173.saves-entities-vs-census-and-protocol", AXIS,
                 "saves vs census vs protocol entity-persistence (b1.7.3)",
                 "saves/evidence/schemas/entity-*.schema; census/entities/attributes.tsv; "
-                        + "smokes/b173-entity-persistence-envelope-cycle/smoke.properties",
+                        + "evidence/b1.7.3/vanilla/protocol/smokes/b173-entity-persistence-envelope-cycle/smoke.properties",
                 issues.isEmpty() ? CrossCheckModel.Status.AGREE : CrossCheckModel.Status.FINDING,
                 issues.isEmpty() ? checked + "/" + checked + " entity schemas match census categories and "
                         + "Entity/EntityLiving NBT contracts (23 concrete entities in persistence smoke)"
@@ -153,9 +154,9 @@ final class CrossCheckNbt {
     }
 
     static CrossCheckModel.CheckResult checkB173TileSchemasVsProtocol(Path root) throws IOException {
-        Path schemasDir = root.resolve("tools/harness/saves/evidence/schemas");
+        Path schemasDir = root.resolve("evidence/b1.7.3/vanilla/saves/schemas");
         Path suite = root.resolve("evidence/b1.7.3/vanilla/protocol/suite.tsv");
-        Path roundtrip = root.resolve("tools/harness/saves/evidence/roundtrip-diff.txt");
+        Path roundtrip = root.resolve("evidence/b1.7.3/vanilla/saves/roundtrip-diff.txt");
         Map<String, String> signals = CrossCheckModel.loadSuiteSignals(suite);
         List<String> issues = new ArrayList<>();
         Map<String, Map<String, String>> expected = new LinkedHashMap<>();

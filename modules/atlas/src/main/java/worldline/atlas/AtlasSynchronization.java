@@ -17,7 +17,7 @@ public final class AtlasSynchronization {
         if (root == null || milestone == null || milestone.isEmpty()) {
             throw new IllegalArgumentException("milestone");
         }
-        Path directory = root.resolve("smokes").resolve(milestone);
+        Path directory = root.resolve("evidence/b1.7.3/vanilla/protocol/smokes").resolve(milestone);
         Properties fields = properties(directory.resolve("smoke.properties"));
         AtlasStore store = AtlasStore.standard(root);
         validate(root, store, milestone, directory, fields);
@@ -33,7 +33,8 @@ public final class AtlasSynchronization {
     public static void validateAll(Path root) throws IOException {
         AtlasStore store = AtlasStore.standard(root);
         AtlasTaxonomy.validate(store);
-        try (DirectoryStream<Path> dirs = Files.newDirectoryStream(root.resolve("smokes"))) {
+        try (DirectoryStream<Path> dirs = Files.newDirectoryStream(root
+                .resolve("evidence/b1.7.3/vanilla/protocol/smokes"))) {
             for (Path directory : dirs) {
                 if (Files.isRegularFile(directory.resolve("smoke.properties"))) {
                     String milestone = directory.getFileName().toString();

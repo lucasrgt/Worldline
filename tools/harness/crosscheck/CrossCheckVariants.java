@@ -31,8 +31,8 @@ final class CrossCheckVariants {
 
     static CrossCheckModel.CheckResult checkWireMapChunkConsistency(Path root) throws IOException {
         List<String> issues = new ArrayList<>();
-        Path bSinglePath = root.resolve("tools/harness/wire/evidence/session.trace");
-        Path bMultiPath = root.resolve("tools/harness/wire/evidence/b1.7.3-multi/session.trace");
+        Path bSinglePath = root.resolve("evidence/b1.7.3/vanilla/wire/session.trace");
+        Path bMultiPath = root.resolve("evidence/b1.7.3/vanilla/wire/multi/session.trace");
         Map<String, String> bSingle = parseWireChunks(bSinglePath, "", true);
         Map<String, String> bC1 = parseWireChunks(bMultiPath, "C1:S2C", true);
         Map<String, String> bC2 = parseWireChunks(bMultiPath, "C2:S2C", true);
@@ -40,8 +40,8 @@ final class CrossCheckVariants {
             issues.add("b1.7.3-multi C1 vs C2 MapChunk mismatch (" + bC1.size() + " vs " + bC2.size() + ")");
         }
         int bOuter = compareOuterChunks(bSingle, bC1, "b1.7.3", issues);
-        Path vSinglePath = root.resolve("tools/harness/wire/evidence/1.2.5/session.trace");
-        Path vMultiPath = root.resolve("tools/harness/wire/evidence/1.2.5-multi/session.trace");
+        Path vSinglePath = root.resolve("evidence/1.2.5/vanilla/wire/session.trace");
+        Path vMultiPath = root.resolve("evidence/1.2.5/vanilla/wire/multi/session.trace");
         Map<String, String> vSingle = parseWireChunks(vSinglePath, "", false);
         Map<String, String> vC1 = parseWireChunks(vMultiPath, "C1:S2C", false);
         Map<String, String> vC2 = parseWireChunks(vMultiPath, "C2:S2C", false);
@@ -66,7 +66,7 @@ final class CrossCheckVariants {
 
     static List<CrossCheckModel.CheckResult> checkLoaderNeutralVariants(Path root) throws IOException {
         Map<String, String> vanilla = new LinkedHashMap<>();
-        Path lockDir = root.resolve("tools/harness/lockstep/evidence");
+        Path lockDir = root.resolve("evidence/b1.7.3/vanilla/server-simulation");
         for (String name : CrossCheckModel.listSortedNames(lockDir, ".sha256")) {
             String stem = name.substring(0, name.length() - ".sha256".length());
             String key = "m1-world".equals(stem) ? "world-only"
@@ -77,7 +77,7 @@ final class CrossCheckVariants {
         out.add(checkVariantExact(root, "spawn.b173.ornithe-vs-vanilla", "ornithe",
                 "evidence/b1.7.3/ornithe/server-simulation/traces.sha256", vanilla, null));
         Map<String, String> vanillaClient = new LinkedHashMap<>();
-        Path clientDir = root.resolve("tools/harness/clientstep/evidence");
+        Path clientDir = root.resolve("evidence/b1.7.3/vanilla/client-simulation");
         for (String name : CrossCheckModel.listSortedNames(clientDir, ".sha256")) {
             String stem = name.substring(0, name.length() - ".sha256".length());
             vanillaClient.put(stem, CrossCheckModel.readLines(clientDir.resolve(name)).get(0).trim());

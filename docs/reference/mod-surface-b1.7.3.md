@@ -137,15 +137,15 @@ Counting rules:
    two per-method JaCoCo 0.8.12 XML reports captured on the untouched official
    `minecraft-b1.7.3-client.jar`:
    - `covered-server`: server-present surfaces whose declaring class has positive method coverage
-     in `tools/harness/lockstep/evidence/coverage.tsv` (or a server-covered vanilla interface),
+     in `evidence/b1.7.3/vanilla/server-simulation/coverage.tsv` (or a server-covered vanilla interface),
      excluding methods proven `dead-method:rta-zero-callers` on the server JAR in
      `tools/harness/subsystems/unreachable.tsv` and pure client render hooks.
-   - `covered-wire`: Protocol 14 packet classes observed in `tools/harness/wire/evidence/`
+   - `covered-wire`: Protocol 14 packet classes observed in `evidence/b1.7.3/vanilla/wire/`
      transcripts plus multiplayer client/network classes exercised by frozen wire and connect-mode
      clientstep scripts (`NetClientHandler`, `WorldClient`, `EntityClientPlayerMP`,
      `EntityOtherPlayerMP`, `PlayerControllerMP`, `NetworkManager`, `NetHandler`, `DataWatcher`,
      `Packet`, `GuiChat`, `GuiSleepMP`, `GuiConnecting`).
-   - `covered-saves`: saves/NBT/MCRegion classes backed by `tools/harness/saves/evidence/` not
+   - `covered-saves`: saves/NBT/MCRegion classes backed by `evidence/b1.7.3/vanilla/saves/` not
      already `covered-server` (primarily client `SaveHandler`).
    - `covered-render` and `covered-client` (per-method official-client JaCoCo 0.8.12 XML):
      - **Render oracle XML** (`RenderOracle.java coverage-official`, <!-- worldline:value render.b173.scenes -->244<!-- /worldline:value -->/<!-- worldline:value render.b173.scenes -->244<!-- /worldline:value --> frozen scenes +

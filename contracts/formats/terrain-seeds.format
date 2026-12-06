@@ -11,9 +11,9 @@ hand-edited
 fixed-version 1
 comments
 doc docs/reference/worldgen.md#frozen-evidence-suites-and-digests-61-traces
-evidence tools/harness/terrain/evidence/seeds.txt
-evidence tools/harness/terrain/evidence/origin-halo-seeds.txt
-evidence tools/harness/terrain/evidence/real-start-seeds.txt
+evidence evidence/b1.7.3/vanilla/worldgen/seeds.txt
+evidence evidence/b1.7.3/vanilla/worldgen/origin-halo-seeds.txt
+evidence evidence/b1.7.3/vanilla/worldgen/real-start-seeds.txt
 evidence evidence/*/vanilla/worldgen/seeds.txt
 evidence evidence/*/vanilla/worldgen/real-start-seeds.txt
 # TerrainSeeds.readSeeds trims every line, skips blank and # lines, takes "region" as the only tag

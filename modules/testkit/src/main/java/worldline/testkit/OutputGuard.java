@@ -11,7 +11,7 @@ public final class OutputGuard {
         Path value = path.toAbsolutePath().normalize();
         Path root = Paths.get("").toAbsolutePath().normalize();
         if (protectedRoot(value, root.resolve("testkit/release"))
-                || protectedRoot(value, root.resolve("smokes"))
+                || protectedRoot(value, root.resolve("evidence/b1.7.3/vanilla/protocol/smokes"))
                 || protectedRoot(value, root.resolve("artifacts")))
             throw new IllegalArgumentException(role + " cannot target protected evidence path: " + value);
         return value;

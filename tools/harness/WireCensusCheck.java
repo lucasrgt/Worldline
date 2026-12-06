@@ -25,19 +25,19 @@ public final class WireCensusCheck {
             "b1.7.3", "evidence/b1.7.3/vanilla/wire/PIN", "vanilla/wire",
             "artifacts/minecraft-b1.7.3-server.properties", "artifacts/minecraft-b1.7.3-client.properties",
             "gt", "ki", 71,
-            List.of("tools/harness/wire/evidence/session.trace",
-                    "tools/harness/wire/evidence/b1.7.3-multi/session.trace",
-                    "tools/harness/wire/evidence/b1.7.3-rare/session.trace",
-                    "tools/harness/wire/evidence/b1.7.3-rare-multi/session.trace"),
+            List.of("evidence/b1.7.3/vanilla/wire/session.trace",
+                    "evidence/b1.7.3/vanilla/wire/multi/session.trace",
+                    "evidence/b1.7.3/vanilla/wire/rare/session.trace",
+                    "evidence/b1.7.3/vanilla/wire/rare-multi/session.trace"),
             Set.of("C2S:00", "S2C:00", "S2C:0A", "S2C:0B", "S2C:0C", "C2S:1B", "S2C:1E"));
     private static final GameSpec MC125 = new GameSpec(
             "1.2.5", "evidence/1.2.5/vanilla/wire/PIN", "1.2.5/vanilla/wire",
             "artifacts/minecraft-1.2.5-server.properties", "artifacts/minecraft-1.2.5-client.properties",
             "lx", "abs", 85,
-            List.of("tools/harness/wire/evidence/1.2.5/session.trace",
-                    "tools/harness/wire/evidence/1.2.5-multi/session.trace",
-                    "tools/harness/wire/evidence/1.2.5-rare/session.trace",
-                    "tools/harness/wire/evidence/1.2.5-rare-multi/session.trace"),
+            List.of("evidence/1.2.5/vanilla/wire/session.trace",
+                    "evidence/1.2.5/vanilla/wire/multi/session.trace",
+                    "evidence/1.2.5/vanilla/wire/rare/session.trace",
+                    "evidence/1.2.5/vanilla/wire/rare-multi/session.trace"),
             Set.of("S2C:0A", "S2C:0B", "S2C:0C", "S2C:1E", "S2C:6B", "C2S:FA", "S2C:FA"));
 
     private WireCensusCheck() { }

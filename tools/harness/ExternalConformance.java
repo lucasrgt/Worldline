@@ -20,7 +20,8 @@ import java.util.concurrent.TimeUnit;
  * <p>{@code WORLDLINE_EXTERNAL_SERVER} names the server executable; B173ServerProcess launches it
  * in each smoke workspace. Every scenario runs once and its signal and signature are compared with
  * the frozen official values. This is a consumer-side conformance report: it never verifies or
- * records qualification proofs, never touches the smoke cache, and never writes into smokes/.
+ * records qualification proofs, never touches the smoke cache, and never writes into
+ * evidence/b1.7.3/vanilla/protocol/smokes/.
  */
 public final class ExternalConformance {
   final Path root = Path.of("").toAbsolutePath().normalize();
@@ -133,7 +134,8 @@ public final class ExternalConformance {
 
   private Properties descriptor(String id) throws Exception {
     Properties config = new Properties();
-    DataDrivenSupport.load(root.resolve("smokes").resolve(id).resolve("smoke.properties"), config);
+    DataDrivenSupport.load(root.resolve("evidence/b1.7.3/vanilla/protocol/smokes").resolve(id)
+            .resolve("smoke.properties"), config);
     return config;
   }
 
@@ -239,7 +241,8 @@ public final class ExternalConformance {
     Path output = build.resolve("classes");
     Files.createDirectories(output);
     javac(classpath(products(plan, plan.compileProducts), null, inputs(plan)), output,
-        DataDrivenSupport.javaFiles(root.resolve("smokes").resolve(id).resolve("src")));
+        DataDrivenSupport.javaFiles(root.resolve("evidence/b1.7.3/vanilla/protocol/smokes").resolve(id)
+                .resolve("src")));
     return output;
   }
 
@@ -279,7 +282,8 @@ public final class ExternalConformance {
   /** Recompiles the smoke sources against the runtime classpath alone: a missing product fails here. */
   private String linkRuntime(DataDrivenCyclePlan plan, String id, Path build, Path classes) throws Exception {
     return linkSources(classpath(products(plan, plan.runtimeProducts), classes, inputs(plan)), build,
-        DataDrivenSupport.javaFiles(root.resolve("smokes").resolve(id).resolve("src")));
+        DataDrivenSupport.javaFiles(root.resolve("evidence/b1.7.3/vanilla/protocol/smokes").resolve(id)
+                .resolve("src")));
   }
 
   String linkSources(String runtimeClasspath, Path build, List<String> files) throws Exception {

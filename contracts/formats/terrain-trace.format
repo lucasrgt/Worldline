@@ -4,7 +4,7 @@
 # chunk layout.
 #
 # No trace body is committed: the frozen evidence is the whole-trace SHA-256 in
-# tools/harness/terrain/evidence/*.sha256 and evidence/1.2.5/vanilla/worldgen/*.sha256, so this
+# evidence/b1.7.3/vanilla/worldgen/*.sha256 and evidence/1.2.5/vanilla/worldgen/*.sha256, so this
 # schema has no evidence glob and the drift check validates the writer and readers only.
 format terrain-trace
 status stable

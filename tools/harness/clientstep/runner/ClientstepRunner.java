@@ -186,7 +186,8 @@ public final class ClientstepRunner {
       return;
     }
     Properties pins = new Properties();
-    try (InputStream in = Files.newInputStream(w.root.resolve("smokes/controlled-client-tick/smoke.properties"))) {
+    try (InputStream in = Files.newInputStream(w.root
+            .resolve("evidence/b1.7.3/vanilla/protocol/smokes/controlled-client-tick/smoke.properties"))) {
       pins.load(in);
     }
     pin(w.workspace.resolve("jars/minecraft.jar"), pins.getProperty("client.jar.sha256"));
@@ -209,7 +210,9 @@ public final class ClientstepRunner {
     if (proof == null) {
       proof = w.coverage || !w.twin.recordsEvidence() ? FreezeProof.NONE
           : FreezeProof.load(w.root, VerifyReceipt.receipts(w.root, entry()),
-              List.of("artifacts", "smokes/controlled-client-tick/smoke.properties"), prefix, "4/4 MATCH",
+              List.of("artifacts",
+                      "evidence/b1.7.3/vanilla/protocol/smokes/controlled-client-tick/smoke.properties"), prefix,
+                              "4/4 MATCH",
               w.twin.version());
       proofs.put(prefix, proof);
     }

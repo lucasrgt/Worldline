@@ -100,7 +100,7 @@ JAR once per case and only compares with the frozen hash; it never freezes or re
 ### 3. Accept a change
 
 Freeze again. For committed evidence (first-party probes, vanilla cases), the commit that changes
-anything under `evidence/` or `smokes/` needs an `Evidence-Change: <why>` trailer, and the gate
+anything under `evidence/` or `evidence/b1.7.3/vanilla/protocol/smokes/` needs an `Evidence-Change: <why>` trailer, and the gate
 checks every PIN hash.
 
 ## Which store to use

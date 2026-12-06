@@ -47,7 +47,7 @@ def strip_terrain_entities(data):
 
 
 def probe_observe_tiles(output):
-    script = run.ROOT / "tools/harness/lockstep/evidence/mp-blocks-containers-world.script"
+    script = run.ROOT / "evidence/b1.7.3/vanilla/server-simulation/mp-blocks-containers-world.script"
     original = script.read_bytes()
     magic, rest = original.split(b"\n", 1)
     observed = magic + b"\nobserve-tiles 1\n" + rest
@@ -76,7 +76,7 @@ def probe_observe_tiles(output):
 
 
 def probe_observe_light(output):
-    script = run.ROOT / "tools/harness/lockstep/evidence/block-physics.script"
+    script = run.ROOT / "evidence/b1.7.3/vanilla/server-simulation/block-physics.script"
     folder = output / "observe-light--light-order"
     folder.mkdir()
     for jar in ("hooks.jar", "lockstep-agent.jar"):

@@ -113,9 +113,9 @@ Worldline tracks <!-- worldline:value repo.contracts.formats -->39<!-- /worldlin
 
 | Schema | Versions | Status | Writers and evidence |
 | --- | --- | --- | --- |
-| `lockstep-script` | 1–4 | stable | lockstep script generators; `tools/harness/lockstep/evidence/*.script`, variant and mod scripts |
+| `lockstep-script` | 1–4 | stable | lockstep script generators; `evidence/b1.7.3/vanilla/server-simulation/*.script`, variant and mod scripts |
 | `lockstep-trace` | 1–4 | stable | `tools/harness/lockstep/common`; `m1-world.trace` (version 1 only is frozen) |
-| `client-script` | 1–5 | stable | client script generators; `tools/harness/clientstep/evidence`, 1.2.5 client cases |
+| `client-script` | 1–5 | stable | client script generators; `evidence/b1.7.3/vanilla/client-simulation`, 1.2.5 client cases |
 | `client-trace` | 1–5 | stable | `tools/harness/clientstep`; `basics.trace` |
 | `client-net` | 1 | stable | the connect-mode transcript; `clientstep/evidence/connect/*.net` |
 | `wire-trace` | 2 | stable | `tools/harness/wire`; every `session.trace` file |

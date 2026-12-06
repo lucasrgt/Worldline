@@ -156,7 +156,7 @@ gen2), and `ClientstepKnot` isolates each mapping archive into a content-keyed
 ### 8.2 Client hazard surface and neutrality across all 35 vanilla scripts
 
 Every loader-neutral client variant runs all 35 vanilla Beta 1.7.3 headless client scripts
-(`tools/harness/clientstep/evidence/*.script`, spanning `client-trace` levels 1 through 5) in two
+(`evidence/b1.7.3/vanilla/client-simulation/*.script`, spanning `client-trace` levels 1 through 5) in two
 isolated intermediary `KnotClient` processes and compares each agreed trace against frozen vanilla.
 
 | Metric | `stationapi` (Babric `KnotClient`) | `ornithe` (Ornithe Calamus gen2 `KnotClient`) | Root cause |

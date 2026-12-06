@@ -19,7 +19,7 @@ public final class RenderRunner {
   private RenderRunner(Path root) {
     this.root = root;
     this.scenesDir = root.resolve("tools/harness/render/scenes");
-    this.evidenceDir = root.resolve("tools/harness/render/evidence");
+    this.evidenceDir = root.resolve("evidence/b1.7.3/vanilla/rendering");
     this.workDir = root.resolve(".worldline/render");
   }
 

@@ -16,7 +16,7 @@ final class ClientstepWorkspace {
   static final String HOME = "tools/harness/clientstep";
   static final String ASM = "java.base/jdk.internal.org.objectweb.asm";
   /** The b1.7.3 evidence directory, which window mode (b1.7.3 only) reads. */
-  static final String EVIDENCE = "tools/harness/clientstep/evidence";
+  static final String EVIDENCE = "evidence/b1.7.3/vanilla/client-simulation";
   final ClientstepGame game;
   final Path root = Paths.get("").toAbsolutePath().normalize();
   final Path out;

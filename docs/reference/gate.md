@@ -35,7 +35,7 @@ The default gate never starts Minecraft. It writes `reports/verify.json`.
 
 `--qualify-changed` reads `<entry>.producers`, `<entry>.qualify` and the optional `<entry>.scoped`
 from `evidence/manifest.properties` for every entry of every game: the default game's `entries` and
-each other game's `<game>.entries`, keyed `<game>/<variant>/<domain>`. A change under a scoped prefix such as `smokes/<id>/` replays
+each other game's `<game>.entries`, keyed `<game>/<variant>/<domain>`. A change under a scoped prefix such as `evidence/b1.7.3/vanilla/protocol/smokes/<id>/` replays
 only scenario `<id>`; a change to any other producer replays the whole domain. A PIN commit git cannot
 resolve replays the whole domain. `WORLDLINE_QUALIFY_CHANGED_PLAN=1` prints the plan without running it.
 

@@ -15,11 +15,11 @@ import java.util.regex.Pattern;
  * health, and position, and is backed by a committed 4/4 official+mapped replay receipt.
  */
 final class CrossCheckWireReplay {
-    static final String TRACE = "tools/harness/wire/evidence/session.trace";
-    static final String TRACE_SHA = "tools/harness/wire/evidence/session.sha256";
-    static final String CLIENT_STATE = "tools/harness/wire/evidence/client-state.txt";
-    static final String WORLD_STATE = "tools/harness/wire/evidence/replay-world-state.txt";
-    static final String WORLD_SHA = "tools/harness/wire/evidence/replay-world-state.sha256";
+    static final String TRACE = "evidence/b1.7.3/vanilla/wire/session.trace";
+    static final String TRACE_SHA = "evidence/b1.7.3/vanilla/wire/session.sha256";
+    static final String CLIENT_STATE = "evidence/b1.7.3/vanilla/wire/client-state.txt";
+    static final String WORLD_STATE = "evidence/b1.7.3/vanilla/wire/replay-world-state.txt";
+    static final String WORLD_SHA = "evidence/b1.7.3/vanilla/wire/replay-world-state.sha256";
     static final String RECEIPTS_DIR = "evidence/b1.7.3/vanilla/wire/receipts";
     private static final Pattern LEVEL = Pattern.compile(
             "^level seed=(-?\\d+) time=(\\d+) spawn=([^ ]+) .* nbt_sha256=[0-9a-f]{64}$");

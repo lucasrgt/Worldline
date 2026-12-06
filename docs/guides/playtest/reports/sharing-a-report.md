@@ -34,7 +34,7 @@ python3 -B tools/replay/playtest_report.py --out build/playtest \
   --trace b1.7.3 vanilla server-simulation world-idle 'Official twins' 'My server' \
     expected.trace actual.trace \
   --baseline-pin b1.7.3 vanilla server-simulation world-idle \
-    tools/harness/lockstep/evidence/m1-world.sha256
+    evidence/b1.7.3/vanilla/server-simulation/m1-world.sha256
 ```
 
 It needs Python 3.11 or newer, and a JDK on `PATH` when you pass `--frame`. It exits `0` when

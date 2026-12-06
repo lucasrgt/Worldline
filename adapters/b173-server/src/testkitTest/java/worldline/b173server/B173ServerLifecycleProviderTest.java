@@ -117,7 +117,7 @@ public final class B173ServerLifecycleProviderTest {
     }
 
     private static void descriptorMatchesRows(int rows) throws Exception {
-        List<String> lines = Files.readAllLines(Paths.get("smokes",
+        List<String> lines = Files.readAllLines(Paths.get("evidence/b1.7.3/vanilla/protocol/smokes",
                 "b173-lifecycle-provider-cycle", "smoke.properties"));
         String prefix = "expected.signal=";
         String signal = lines.stream().filter(line -> line.startsWith(prefix)).findFirst()
@@ -131,7 +131,7 @@ public final class B173ServerLifecycleProviderTest {
     }
 
     private static void familyDescriptorMatchesRows(int rows) throws Exception {
-        List<String> lines = Files.readAllLines(Paths.get("smokes",
+        List<String> lines = Files.readAllLines(Paths.get("evidence/b1.7.3/vanilla/protocol/smokes",
                 "b173-static-self-drop-lifecycle-cycle", "smoke.properties"));
         String prefix = "expected.signal=";
         String signal = lines.stream().filter(line -> line.startsWith(prefix)).findFirst()

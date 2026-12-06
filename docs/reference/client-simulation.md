@@ -1381,7 +1381,7 @@ for the whole session, and those `Packet53`/`Packet52` changes reach the client 
 
 ### Frozen connect evidence
 
-`tools/harness/clientstep/evidence/connect/`. Every script shares the seeds, the spawn `0,100,0`,
+`evidence/b1.7.3/vanilla/client-simulation/connect/`. Every script shares the seeds, the spawn `0,100,0`,
 time 1000 (14000 for the bed) and a stone platform at y 99 from x -12 to 44 and z -12 to 12; the
 player spawns at (-3.5, 100, 8.5) and works east of x 16, outside the spawn protection, unless a
 step is about the protection.
@@ -1703,7 +1703,7 @@ and for 111 ticks the wire client's inputs through the LWJGL queue: the walk eas
 the dig (pitch 62, the attack button held), the walk over the drop, hotbar slot 2, the Cobblestone
 placed on top of (12, 69, 8) (pitch 36, one use click) and, in the inventory screen, the five clicks
 of the 2x2 craft. `CrossCheckClientWire` (default gate, cross-oracle step) compares its published
-packet sequence with the frozen wire transcript `tools/harness/wire/evidence/session.trace`: a
+packet sequence with the frozen wire transcript `evidence/b1.7.3/vanilla/wire/session.trace`: a
 server-to-client packet of wire tick T is handled in client tick T + 1, a client-to-server packet
 taken in client tick K is covered by wire tick K + 1, and the wire's N5 and N6 normalizations
 (consecutive Flying packets, non-player tracker motion) are applied to the client side. All 138

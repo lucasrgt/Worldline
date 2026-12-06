@@ -14,8 +14,8 @@ versions 1
 kind lines
 fixed-version 1
 doc docs/reference/wire.md#scripted-sessions-fixtures
-evidence tools/harness/wire/evidence/client-state.txt
-evidence tools/harness/wire/evidence/**/client-state.txt
+evidence evidence/b1.7.3/vanilla/wire/client-state.txt
+evidence evidence/b1.7.3/vanilla/wire/**/client-state.txt
 
 # the player's feet, 3 decimals; a peer's tracked server position, 2 decimals
 type pos /\(-?[0-9]+\.[0-9]{3},-?[0-9]+\.[0-9]{3},-?[0-9]+\.[0-9]{3}\)/

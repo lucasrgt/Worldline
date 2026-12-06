@@ -36,12 +36,12 @@ vanilla/protocol.evidence=evidence/b1.7.3/vanilla/protocol/suite.tsv
 | `<entry>.evidence.legacy-prefix` | Optional `NEW\|OLD` pairs for files moved since the seal (see [Moving evidence without a reseal](#moving-evidence-without-a-reseal)) |
 | `<entry>.producers` | Comma-separated path prefixes whose content decides the evidence; a change under one selects the entry in `--qualify-changed` and `--changed` |
 | `<entry>.qualify` | The command that replays the entry (`--qualify-changed` runs it; `--changed` runs it with `--fast`) |
-| `<entry>.scoped` | Optional prefix, such as `smokes/`, whose next path segment names one scenario; a change only under it replays those scenarios (`WORLDLINE_QUALIFY_ONLY`) |
+| `<entry>.scoped` | Optional prefix, such as `evidence/b1.7.3/vanilla/protocol/smokes/`, whose next path segment names one scenario; a change only under it replays those scenarios (`WORLDLINE_QUALIFY_ONLY`) |
 | `<entry>.cases`, `<entry>.case.<name>` | Named cases and the path stem of their files |
 
 Case names are semantic. Until Lazuli reads the manifest, `server-simulation` maps its cases to
-the published lockstep files: `world-only` to `tools/harness/lockstep/evidence/m1-world.*` and
-`generated-inputs` to `tools/harness/lockstep/evidence/m2-inputs.*`.
+the published lockstep files: `world-only` to `evidence/b1.7.3/vanilla/server-simulation/m1-world.*` and
+`generated-inputs` to `evidence/b1.7.3/vanilla/server-simulation/m2-inputs.*`.
 
 ## PIN
 

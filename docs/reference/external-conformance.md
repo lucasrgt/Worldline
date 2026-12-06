@@ -42,7 +42,7 @@ conformance failure, not an adapter problem.
 ## Guarantees
 
 - External runs never verify, record, or reuse qualification proofs and never write under
-  `smokes/`. Every other Gate profile refuses to start while `WORLDLINE_EXTERNAL_SERVER` is set,
+  `evidence/b1.7.3/vanilla/protocol/smokes/`. Every other Gate profile refuses to start while `WORLDLINE_EXTERNAL_SERVER` is set,
   so an external pass cannot be mistaken for an official one.
 - Each scenario runs once. A PASS means the external server produced the exact frozen official
   signal and signature for that scenario; it says nothing about scenarios no smoke covers.

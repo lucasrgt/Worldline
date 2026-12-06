@@ -66,7 +66,8 @@ final class ClientstepWindowRunner {
       // a freeze reuses a case's 4/4 proof while the toolchain and the sound resource manifest are unchanged
       proof = !selector.endsWith("freeze") || !w.twin.recordsEvidence() ? FreezeProof.NONE
           : FreezeProof.load(w.root, VerifyReceipt.receipts(w.root, "vanilla/client-simulation"),
-              List.of("artifacts", "smokes/controlled-client-tick/smoke.properties", EVIDENCE + "/resources.sha256"),
+              List.of("artifacts", "evidence/b1.7.3/vanilla/protocol/smokes/controlled-client-tick/smoke.properties",
+                      EVIDENCE + "/resources.sha256"),
               "window-", "4/4 MATCH", w.twin.version());
       for (String name : names(evidence))
         checked.put(name, evidence(twins, evidence, name, selector.endsWith("freeze")));
@@ -90,7 +91,7 @@ final class ClientstepWindowRunner {
           + "math-seed 0\nentity-seed 0\ncontainer-seed 0\ndisplay-seed 0\ndifficulty 1\nticks 2\n"
           + "digest-every 1\nentity-radius 1\n", StandardCharsets.UTF_8);
       String sha = twins.agree(script, true);
-      Path frozen = w.root.resolve("tools/harness/render/evidence/" + name + ".evidence");
+      Path frozen = w.root.resolve("evidence/b1.7.3/vanilla/rendering/" + name + ".evidence");
       List<String> lines = ClientstepWindowPixels.compare(Files.readAllBytes(twins.out.resolve(name + ".trace")),
           Files.readAllLines(frozen));
       lines.add(0, "scene " + name + " window-raw-sha256 " + sha);

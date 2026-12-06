@@ -56,7 +56,7 @@ host pool (`WORLDLINE_LOCKSTEP_PROCESSES=2`, `WORLDLINE_LOCKSTEP_PARALLEL=1..4`)
 | `tools/harness/lockstep/agent/` | `-javaagent` that seeds every game `new Random()`, applies policy `noop`/`comparable` bridges and the `tickset` tree-bin probe (1.2.5), scans loader and mod classes for hazards and refuses unpinned classes (JDK-internal ASM) |
 | `tools/harness/lockstep/mapped/`, `official/` | Beta 1.7.3 name-dependent bindings: `LockstepGame` routes to `*LockstepWorlds`, `*LockstepPlayers`, `*LockstepInputs`, `*LockstepSinks`, `*LockstepRegistry` and the socketless `NetworkManager` |
 | `tools/harness/lockstep/mapped125/`, `official125/` | Minecraft 1.2.5 name-dependent bindings: Anvil 256-height chunks, three dimensions, Protocol 29 framing, foodStats, XP, active potions, enchantments and stack NBT |
-| `tools/harness/lockstep/evidence/` | Frozen Beta 1.7.3 scripts, SHA-256 files, coverage TSV and published `m1-world` trace |
+| `evidence/b1.7.3/vanilla/server-simulation/` | Frozen Beta 1.7.3 scripts, SHA-256 files, coverage TSV and published `m1-world` trace |
 | `evidence/1.2.5/vanilla/server-simulation/` | Frozen Minecraft 1.2.5 scripts, SHA-256 files, official-JAR JaCoCo `coverage.tsv` and schema-2 `PIN` |
 | `tools/harness/ServerLockstepVariant.java`, `ServerLockstepVariants.java` | Mod variants: the PIN's loader and mod set, run directories, `verify-`/`freeze-VARIANT` |
 | `tools/harness/lockstep/common/LockstepLoaderHooks.java` | Loader entry points the driver calls, and which archive owns a class |
@@ -1139,7 +1139,7 @@ so totals cover all of it. The agent does not change the trace. Output goes to
 `<name>-methods.tsv` (every official method that ran, under its mapped name). With `verify` or
 `freeze` the runs are also merged after deleting any prior `aggregate.exec` (JaCoCo's `merge`
 CLI otherwise appends to an existing destination file): `aggregate.exec`, an aggregate report, and
-`tools/harness/lockstep/evidence/coverage.tsv` (per class: mapped name, official name, subsystem,
+`evidence/b1.7.3/vanilla/server-simulation/coverage.tsv` (per class: mapped name, official name, subsystem,
 methods, branches and instructions as covered/total).
 
 Subsystems (`ServerLockstepCoverage.subsystem`): `world` (World*, NextTickListEntry, Explosion,
@@ -1426,7 +1426,7 @@ Not reachable through these inputs, with the reason:
 
 ### Current <!-- worldline:value manifest.b173.vanilla.server-simulation.cases -->66<!-- /worldline:value -->-case aggregate (official server JAR)
 
-Clean aggregate merge (`tools/harness/lockstep/evidence/coverage.tsv`,
+Clean aggregate merge (`evidence/b1.7.3/vanilla/server-simulation/coverage.tsv`,
 `evidence/b1.7.3/vanilla/server-simulation/PIN`) across all <!-- worldline:value manifest.b173.vanilla.server-simulation.cases -->66<!-- /worldline:value --> frozen Beta 1.7.3 lockstep
 scripts against `tools/harness/subsystems/unreachable.tsv`:
 

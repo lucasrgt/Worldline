@@ -26,7 +26,7 @@ final class AtlasMilestoneImport {
     static List<AtlasRecord> load(Path root) throws IOException {
         if (root == null) throw new NullPointerException("root");
         List<AtlasRecord> records = new ArrayList<AtlasRecord>();
-        Path smokes = root.resolve("smokes");
+        Path smokes = root.resolve("evidence/b1.7.3/vanilla/protocol/smokes");
         if (!Files.isDirectory(smokes)) throw new IllegalArgumentException("missing smokes");
         Set<String> reviewed = reviews(root);
         try (DirectoryStream<Path> dirs = Files.newDirectoryStream(smokes)) {
@@ -88,7 +88,7 @@ final class AtlasMilestoneImport {
         refs.add("atlas.subsystem.tick-lifecycle");
         return AtlasRecord.of("atlas.experiment.symbols-map." + folder, AtlasKind.EXPERIMENT,
                 AtlasStatus.OBSERVATIONAL, AtlasSchema.CLIENT, AtlasSchema.SCOPE,
-                "smokes/" + folder + "/symbols.map", "", 0, evidence, refs);
+                "evidence/b1.7.3/vanilla/protocol/smokes/" + folder + "/symbols.map", "", 0, evidence, refs);
     }
 
     private static String required(Properties fields, String key, String id) {

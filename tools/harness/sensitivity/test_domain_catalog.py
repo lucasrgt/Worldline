@@ -10,7 +10,7 @@ import run
 
 class DomainCatalogTest(unittest.TestCase):
     def test_published_terrain_selectors_do_not_collide(self):
-        pins = domain_catalog.terrain_manifest(run.ROOT / "tools/harness/terrain/evidence")
+        pins = domain_catalog.terrain_manifest(run.ROOT / "evidence/b1.7.3/vanilla/worldgen")
         for key in ("gen-1-o", "gen-1-n", "real-start-m111-o", "nether-real-start-m111-n", "taiga2-ceiling-o"):
             path, digest = pins[key]
             self.assertIn(digest, path.read_text())

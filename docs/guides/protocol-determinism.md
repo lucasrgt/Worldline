@@ -37,8 +37,8 @@ Options:
 
 For each of the 587 scenarios in `evidence/b1.7.3/vanilla/protocol/suite.tsv`, the scanner resolves:
 
-1. Numeric bounds and runner parameters from `smokes/<id>/smoke.properties`.
-2. Scenario Java sources under `smokes/<id>/src/**`.
+1. Numeric bounds and runner parameters from `evidence/b1.7.3/vanilla/protocol/smokes/<id>/smoke.properties`.
+2. Scenario Java sources under `evidence/b1.7.3/vanilla/protocol/smokes/<id>/src/**`.
 3. Delegated testkit, fixture, and protocol helpers referenced from those sources (including
    `WorldlineSmokeAwait`, `B173*` adapters under `adapters/b173-server/`, `BoundedAttempts`,
    `BlockRandomTickSpreadFixture`, `NaturalSlimeSpawnFixture`, and `tools/smoke/`).
@@ -226,7 +226,7 @@ and blocks on a packet-bounded `awaitBlock`).
 
 Four top suspects were tested against `local/artifacts/minecraft-b1.7.3-server.jar` with 3 sequential
 single-JVM runs each (`WORLDLINE_EXTERNAL_JOBS=1`, `-Xmx1g`, headless, isolated workspaces under
-`.worldline/flaky-confirm/` without touching `smokes/`, `evidence/`, or `adapters/`):
+`.worldline/flaky-confirm/` without touching `evidence/b1.7.3/vanilla/protocol/smokes/`, `evidence/`, or `adapters/`):
 
 | Scenario | Run 1 | Run 2 | Run 3 | Diagnosis |
 | --- | --- | --- | --- | --- |

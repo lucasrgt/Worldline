@@ -7,7 +7,7 @@ versions 1 2 3 4
 kind lines
 header lockstep-trace {version}
 doc docs/reference/server-simulation.md#trace-format-lockstep-trace-1
-evidence tools/harness/lockstep/evidence/*.trace
+evidence evidence/b1.7.3/vanilla/server-simulation/*.trace
 evidence evidence/b1.7.3/vanilla/lighting/*.trace
 
 writer tools/harness/lockstep/common/LockstepTrace.java (?<![a-zA-Z.])line\("([a-z][a-z0-9+-]*)\x20"

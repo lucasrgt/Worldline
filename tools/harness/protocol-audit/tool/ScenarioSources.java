@@ -37,7 +37,7 @@ final class ScenarioSources {
             String[] cols = line.split("\t");
             String id = cols[0].trim();
             String runner = cols[1].trim();
-            Path smokeDir = root.resolve("smokes").resolve(id);
+            Path smokeDir = root.resolve("evidence/b1.7.3/vanilla/protocol/smokes").resolve(id);
             Properties props = loadProperties(smokeDir.resolve("smoke.properties"));
             List<Path> own = new ArrayList<>();
             collectJava(smokeDir.resolve("src"), own);

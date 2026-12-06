@@ -15,7 +15,8 @@ import java.util.concurrent.TimeUnit;
  *
  * <p>Each manifest entry declares {@code <entry>.producers} (path prefixes whose content decides the
  * evidence) and {@code <entry>.qualify} (the command that replays it). An entry may also declare
- * {@code <entry>.scoped}: a prefix such as {@code smokes/} whose next path segment names one scenario.
+ * {@code <entry>.scoped}: a prefix such as {@code evidence/b1.7.3/vanilla/protocol/smokes/} whose next path segment
+ * names one scenario.
  * A change that touches only scoped paths replays only those scenarios, passed to the command as
  * {@code WORLDLINE_QUALIFY_ONLY}. Entries are walked for every game of {@code games}: the default
  * game's {@code entries} and each other game's {@code <game>.entries}, keyed {@code <game>/<entry>}.

@@ -7,7 +7,7 @@ versions 1
 kind lines
 header saves-digest {version}
 doc docs/reference/saves.md#digest-and-index-formats-saves-digest-1-saves-index-1
-evidence tools/harness/saves/evidence/*.digest
+evidence evidence/b1.7.3/vanilla/saves/*.digest
 evidence evidence/*/vanilla/saves/*.digest
 writer tools/harness/saves/inspector/WorldDigest.java (?:lines\.add\(|return )"([a-z-]+) " \+
 writer tools/harness/saves/inspector/RegionInspector.java return "([a-z-]+) " \+

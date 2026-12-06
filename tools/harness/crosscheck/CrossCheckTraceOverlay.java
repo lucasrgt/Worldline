@@ -115,7 +115,7 @@ final class CrossCheckTraceOverlay {
             return;
         }
         Set<String> knownTiles = new LinkedHashSet<>();
-        for (Path dir : List.of(root.resolve("tools/harness/saves/evidence/schemas"),
+        for (Path dir : List.of(root.resolve("evidence/b1.7.3/vanilla/saves/schemas"),
                 root.resolve("evidence/1.2.5/vanilla/saves/schemas"))) {
             for (String f : CrossCheckModel.listSortedNames(dir, ".schema")) {
                 if (f.startsWith("tile-")) {

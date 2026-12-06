@@ -45,8 +45,10 @@ final class OracleConsumerCheck {
         List<String> smokes = new ArrayList<>(list(contract, "lazuli.smokes"));
         smokes.addAll(list(contract, "census.smokes"));
         for (String id : smokes) {
-            Path descriptor = root.resolve("smokes").resolve(id).resolve("smoke.properties");
-            if (!Files.isRegularFile(descriptor)) { missing.add("smokes/" + id + "/smoke.properties"); continue; }
+            Path descriptor = root.resolve("evidence/b1.7.3/vanilla/protocol/smokes").resolve(id)
+                    .resolve("smoke.properties");
+            if (!Files.isRegularFile(descriptor)) { missing.add("evidence/b1.7.3/vanilla/protocol/smokes/" + id
+                    + "/smoke.properties"); continue; }
             Properties smoke = load(descriptor);
             for (String key : list(contract, "smoke." + id + ".keys"))
                 if (smoke.getProperty(key) == null) missing.add(id + ":" + key);

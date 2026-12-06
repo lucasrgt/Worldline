@@ -35,7 +35,8 @@ final class ProtocolTwinQualify {
     boolean hasNative = false;
     for (String id : ids) {
       Properties p = new Properties();
-      DataDrivenSupport.load(root.resolve("smokes").resolve(id).resolve("smoke.properties"), p);
+      DataDrivenSupport.load(root.resolve("evidence/b1.7.3/vanilla/protocol/smokes").resolve(id)
+              .resolve("smoke.properties"), p);
       if ("tools/smoke/NativeInventoryRenderCycle.java".equals(p.getProperty("runner.source")))
         hasNative = true;
     }
@@ -75,11 +76,13 @@ final class ProtocolTwinQualify {
     Path kernel = DataDrivenSupport.product(root, "kernel");
     Path classes = Files.createDirectories(build.resolve("classes"));
     host.javac(joinCp(serverClasses, api, trace, kernel, contractClasses), classes,
-        DataDrivenSupport.javaFiles(root.resolve("smokes").resolve(id).resolve("src")));
+        DataDrivenSupport.javaFiles(root.resolve("evidence/b1.7.3/vanilla/protocol/smokes").resolve(id)
+                .resolve("src")));
     verifyControlPath(config, joinCp(classes, api, trace, kernel, contractClasses, serverClasses));
     Path oracle = Files.createDirectories(build.resolve("oracle-classes"));
     host.javac(joinCp(api, trace, contractClasses, serverJar), oracle,
-        DataDrivenSupport.javaFiles(root.resolve("smokes").resolve(id).resolve("oracle-src")));
+        DataDrivenSupport.javaFiles(root.resolve("evidence/b1.7.3/vanilla/protocol/smokes").resolve(id)
+                .resolve("oracle-src")));
     if (compileOnly) return "";
     int timeout = host.timeout(config);
     String wlMain = DataDrivenSupport.value(config, "worldline.main");
@@ -144,7 +147,7 @@ final class ProtocolTwinQualify {
       return DataDrivenSupport.product(root, module);
     Path testkitDir = root.resolve("modules/testkit/src/main/java/worldline/testkit");
     Set<String> names = new LinkedHashSet<>();
-    Path smokeDir = root.resolve("smokes").resolve(id);
+    Path smokeDir = root.resolve("evidence/b1.7.3/vanilla/protocol/smokes").resolve(id);
     for (String folder : List.of("src", "oracle-src")) {
       for (String file : DataDrivenSupport.javaFiles(smokeDir.resolve(folder))) {
         Matcher m = TESTKIT_IMPORT.matcher(Files.readString(Path.of(file), StandardCharsets.UTF_8));
@@ -176,7 +179,7 @@ final class ProtocolTwinQualify {
   private void validateRunDescriptor(String id, Properties config) throws IOException {
     for (String k : List.of("worldline.main", "oracle.main", "control.driver", "control.backend"))
       DataDrivenSupport.value(config, k);
-    Path smokeDir = root.resolve("smokes").resolve(id);
+    Path smokeDir = root.resolve("evidence/b1.7.3/vanilla/protocol/smokes").resolve(id);
     if (!Files.isRegularFile(smokeDir.resolve("symbols.map"))
         || DataDrivenSupport.javaFiles(smokeDir.resolve("src")).isEmpty()
         || DataDrivenSupport.javaFiles(smokeDir.resolve("oracle-src")).isEmpty())
@@ -225,7 +228,8 @@ final class ProtocolTwinQualify {
   private void verifySymbolMap(String id, Path mappingsPath) throws IOException {
     List<String> mappings = Files.readAllLines(mappingsPath, StandardCharsets.UTF_8);
     List<String> symbols = Files.readAllLines(
-        root.resolve("smokes").resolve(id).resolve("symbols.map"), StandardCharsets.UTF_8);
+        root.resolve("evidence/b1.7.3/vanilla/protocol/smokes").resolve(id).resolve("symbols.map"),
+                StandardCharsets.UTF_8);
     for (String row : symbols) {
       if (row.isEmpty() || row.startsWith("#")) continue;
       String[] cols = row.split("\\t", -1);

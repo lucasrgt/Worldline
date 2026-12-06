@@ -43,7 +43,7 @@ SHA-256(spec, path, index). Files written there:
 The canonical trace records `tick`, `time`, `health`, `slot`, `x_bits`, `y_bits`, `z_bits` and
 `entities` at start and after every tick.
 
-Output paths under `testkit/release/`, `smokes/` or `artifacts/` are refused with `cannot target
+Output paths under `testkit/release/`, `evidence/b1.7.3/vanilla/protocol/smokes/` or `artifacts/` are refused with `cannot target
 protected evidence path`.
 
 ## JSON report

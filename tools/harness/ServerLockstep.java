@@ -26,7 +26,7 @@ import java.util.stream.Stream;
  * </pre>
  */
 public final class ServerLockstep {
-  static final String EVIDENCE = "tools/harness/lockstep/evidence";
+  static final String EVIDENCE = "evidence/b1.7.3/vanilla/server-simulation";
   private static final String[] TWINS = {"mapped", "official"};
   private static final String ASM = "java.base/jdk.internal.org.objectweb.asm";
   private final Path root = Path.of("").toAbsolutePath().normalize();

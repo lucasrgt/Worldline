@@ -61,7 +61,8 @@ public final class DuplicatePatternCheck {
         clean.put("tools/harness/Ok.java", "final class Ok {}\n");
         require(scan(clean).total() == 0, "clean fixture reported copies");
         Map<String, String> planted = new LinkedHashMap<>();
-        planted.put("smokes/new/Bad.java", "class Bad { void x() throws Exception {\n"
+        planted.put("evidence/b1.7.3/vanilla/protocol/smokes/new/Bad.java",
+                "class Bad { void x() throws Exception {\n"
                 + "MessageDigest.getInstance(\"SHA-" + "256\");\n"
                 + "for (int lift = 0; lift < " + "8; lift++) {}\n"
                 + "Thread." + "sleep(1L);\n"
@@ -70,7 +71,7 @@ public final class DuplicatePatternCheck {
         Census bad = scan(planted);
         require(bad.sha256 == 1 && bad.lift == 1 && bad.sleep == 1 && bad.server == 1,
                 "planted duplication was not fail-closed: " + bad);
-        worktreeSelfTest(planted.get("smokes/new/Bad.java"));
+        worktreeSelfTest(planted.get("evidence/b1.7.3/vanilla/protocol/smokes/new/Bad.java"));
         execute(Path.of("").toAbsolutePath().normalize());
         System.out.println("  duplication ratchet self-test: passed");
     }
@@ -155,7 +156,7 @@ public final class DuplicatePatternCheck {
     }
 
     private static int sleepCount(String relative, String source) {
-        if (!relative.startsWith("tools/") && !relative.startsWith("smokes/")) return 0;
+        if (!relative.startsWith("tools/") && !relative.startsWith("evidence/b1.7.3/vanilla/protocol/smokes/")) return 0;
         return count(SLEEP, source);
     }
 

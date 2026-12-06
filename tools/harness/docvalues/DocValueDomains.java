@@ -24,7 +24,7 @@ final class DocValueDomains {
 
     static void collect(Path root, Map<String, String> out) throws IOException {
         collectWire(root, out);
-        emitSaves(root, "b173", "tools/harness/saves/evidence", out);
+        emitSaves(root, "b173", "evidence/b1.7.3/vanilla/saves", out);
         emitSaves(root, "125", "evidence/1.2.5/vanilla/saves", out);
         collectWorldgen(root, out);
         collectRender(root, out);
@@ -32,14 +32,14 @@ final class DocValueDomains {
 
     private static void collectWire(Path root, Map<String, String> out) throws IOException {
         Map<String, String> modes = new LinkedHashMap<>();
-        modes.put("b173_single", "tools/harness/wire/evidence/session.trace");
-        modes.put("b173_multi", "tools/harness/wire/evidence/b1.7.3-multi/session.trace");
-        modes.put("b173_rare", "tools/harness/wire/evidence/b1.7.3-rare/session.trace");
-        modes.put("b173_rare_multi", "tools/harness/wire/evidence/b1.7.3-rare-multi/session.trace");
-        modes.put("125_single", "tools/harness/wire/evidence/1.2.5/session.trace");
-        modes.put("125_multi", "tools/harness/wire/evidence/1.2.5-multi/session.trace");
-        modes.put("125_rare", "tools/harness/wire/evidence/1.2.5-rare/session.trace");
-        modes.put("125_rare_multi", "tools/harness/wire/evidence/1.2.5-rare-multi/session.trace");
+        modes.put("b173_single", "evidence/b1.7.3/vanilla/wire/session.trace");
+        modes.put("b173_multi", "evidence/b1.7.3/vanilla/wire/multi/session.trace");
+        modes.put("b173_rare", "evidence/b1.7.3/vanilla/wire/rare/session.trace");
+        modes.put("b173_rare_multi", "evidence/b1.7.3/vanilla/wire/rare-multi/session.trace");
+        modes.put("125_single", "evidence/1.2.5/vanilla/wire/session.trace");
+        modes.put("125_multi", "evidence/1.2.5/vanilla/wire/multi/session.trace");
+        modes.put("125_rare", "evidence/1.2.5/vanilla/wire/rare/session.trace");
+        modes.put("125_rare_multi", "evidence/1.2.5/vanilla/wire/rare-multi/session.trace");
 
         Map<String, Set<String>> seenByGame = new HashMap<>();
         Map<String, Set<String>> baseByGame = new HashMap<>();
@@ -110,13 +110,13 @@ final class DocValueDomains {
 
     private static void collectWorldgen(Path root, Map<String, String> out) throws IOException {
         int bSeeds = DocValueFormat.readNonCommentLines(
-                root.resolve("tools/harness/terrain/evidence/digests.sha256")).size();
+                root.resolve("evidence/b1.7.3/vanilla/worldgen/digests.sha256")).size();
         int bHalo = DocValueFormat.readNonCommentLines(
-                root.resolve("tools/harness/terrain/evidence/origin-halo-digests.sha256")).size();
+                root.resolve("evidence/b1.7.3/vanilla/worldgen/origin-halo-digests.sha256")).size();
         int bReal = DocValueFormat.readNonCommentLines(
-                root.resolve("tools/harness/terrain/evidence/real-start-digests.sha256")).size();
+                root.resolve("evidence/b1.7.3/vanilla/worldgen/real-start-digests.sha256")).size();
         int bTargeted = DocValueFormat.readNonCommentLines(
-                root.resolve("tools/harness/terrain/evidence/targeted-digests.sha256")).size();
+                root.resolve("evidence/b1.7.3/vanilla/worldgen/targeted-digests.sha256")).size();
         DocValueFormat.put(out, "worldgen.b173.base_seeds", DocValueFormat.plain(bSeeds));
         DocValueFormat.put(out, "worldgen.b173.origin_halo", DocValueFormat.plain(bHalo));
         DocValueFormat.put(out, "worldgen.b173.real_start", DocValueFormat.plain(bReal));
@@ -143,7 +143,7 @@ final class DocValueDomains {
 
     private static void collectRender(Path root, Map<String, String> out) throws IOException {
         long still = 0, seq = 0, seqFrames = 0;
-        Path renderDir = root.resolve("tools/harness/render/evidence");
+        Path renderDir = root.resolve("evidence/b1.7.3/vanilla/rendering");
         try (Stream<Path> files = Files.list(renderDir)) {
             for (Path p : files.filter(Files::isRegularFile).toList()) {
                 if (!p.getFileName().toString().endsWith(".evidence")) {

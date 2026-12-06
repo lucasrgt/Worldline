@@ -50,7 +50,8 @@ final class AtlasBehaviorImport {
 
     private static Map<String, List<Proof>> proofs(Path root) throws IOException {
         Map<String, List<Proof>> result = new LinkedHashMap<String, List<Proof>>();
-        try (DirectoryStream<Path> dirs = Files.newDirectoryStream(root.resolve("smokes"))) {
+        try (DirectoryStream<Path> dirs = Files.newDirectoryStream(root
+                .resolve("evidence/b1.7.3/vanilla/protocol/smokes"))) {
             for (Path dir : dirs) {
                 Path file = dir.resolve("smoke.properties");
                 if (!Files.isRegularFile(file)) continue;

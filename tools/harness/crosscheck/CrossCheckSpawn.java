@@ -38,10 +38,10 @@ final class CrossCheckSpawn {
     }
 
     static CrossCheckModel.CheckResult checkB173LockstepVsSavesFresh(Path root) throws IOException {
-        Path trace = root.resolve("tools/harness/lockstep/evidence/m1-world.trace");
-        Path traceSha = root.resolve("tools/harness/lockstep/evidence/m1-world.sha256");
-        Path fresh = root.resolve("tools/harness/saves/evidence/fresh-world.digest");
-        Path freshStop = root.resolve("tools/harness/saves/evidence/fresh-world-stop.digest");
+        Path trace = root.resolve("evidence/b1.7.3/vanilla/server-simulation/m1-world.trace");
+        Path traceSha = root.resolve("evidence/b1.7.3/vanilla/server-simulation/m1-world.sha256");
+        Path fresh = root.resolve("evidence/b1.7.3/vanilla/saves/fresh-world.digest");
+        Path freshStop = root.resolve("evidence/b1.7.3/vanilla/saves/fresh-world-stop.digest");
         String inputs = "m1-world.trace; fresh-world.digest; fresh-world-stop.digest";
         List<String> issues = new ArrayList<>();
         String shaErr = CrossCheckModel.verifySidecarSha256(trace, traceSha);
@@ -109,11 +109,13 @@ final class CrossCheckSpawn {
 
     static CrossCheckModel.CheckResult checkB173ProtocolWorldgen(Path root) throws IOException {
         Path suite = root.resolve("evidence/b1.7.3/vanilla/protocol/suite.tsv");
-        Path m111Props = root.resolve("smokes/m111-fixed-seed-terrain/smoke.properties");
-        Path m121Props = root.resolve("smokes/m121-fixed-seed-region/smoke.properties");
-        Path realSeeds = root.resolve("tools/harness/terrain/evidence/real-start-seeds.txt");
-        Path realDigests = root.resolve("tools/harness/terrain/evidence/real-start-digests.sha256");
-        Path m1Trace = root.resolve("tools/harness/lockstep/evidence/m1-world.trace");
+        Path m111Props = root
+                .resolve("evidence/b1.7.3/vanilla/protocol/smokes/m111-fixed-seed-terrain/smoke.properties");
+        Path m121Props = root
+                .resolve("evidence/b1.7.3/vanilla/protocol/smokes/m121-fixed-seed-region/smoke.properties");
+        Path realSeeds = root.resolve("evidence/b1.7.3/vanilla/worldgen/real-start-seeds.txt");
+        Path realDigests = root.resolve("evidence/b1.7.3/vanilla/worldgen/real-start-digests.sha256");
+        Path m1Trace = root.resolve("evidence/b1.7.3/vanilla/server-simulation/m1-world.trace");
         List<String> issues = new ArrayList<>();
         Map<String, String> signals = CrossCheckModel.loadSuiteSignals(suite);
         Map<String, String> sigs = CrossCheckModel.loadSuiteSignatures(suite);

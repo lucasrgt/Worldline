@@ -41,7 +41,8 @@ final class SourceQualityCheck {
     private void inspectFlakinessDebt() throws IOException {
         Pattern fixedWait = Pattern.compile(
                 "sustainTicks\\([^\\)]*\\)[\\s\\S]{0,160}?require\\(");
-        int fixedWaitFiles = countFiles(root.resolve("smokes"), source -> fixedWait.matcher(source).find());
+        int fixedWaitFiles = countFiles(root.resolve("evidence/b1.7.3/vanilla/protocol/smokes"),
+                source -> fixedWait.matcher(source).find());
         int eofRetryFiles = countFiles(root.resolve("tools/smoke"), source ->
                 source.contains("Thread.sleep(5000") && source.matches("(?s).*eof\\(.*"));
         int eofHelperFiles = countFiles(root.resolve("tools/smoke"), source ->

@@ -9,14 +9,14 @@ public final class WireCensusCheckTest {
             RatchetCheck.POLICY,
             "evidence/b1.7.3/vanilla/wire/PIN",
             "evidence/1.2.5/vanilla/wire/PIN",
-            "tools/harness/wire/evidence/session.trace",
-            "tools/harness/wire/evidence/b1.7.3-multi/session.trace",
-            "tools/harness/wire/evidence/b1.7.3-rare/session.trace",
-            "tools/harness/wire/evidence/b1.7.3-rare-multi/session.trace",
-            "tools/harness/wire/evidence/1.2.5/session.trace",
-            "tools/harness/wire/evidence/1.2.5-multi/session.trace",
-            "tools/harness/wire/evidence/1.2.5-rare/session.trace",
-            "tools/harness/wire/evidence/1.2.5-rare-multi/session.trace");
+            "evidence/b1.7.3/vanilla/wire/session.trace",
+            "evidence/b1.7.3/vanilla/wire/multi/session.trace",
+            "evidence/b1.7.3/vanilla/wire/rare/session.trace",
+            "evidence/b1.7.3/vanilla/wire/rare-multi/session.trace",
+            "evidence/1.2.5/vanilla/wire/session.trace",
+            "evidence/1.2.5/vanilla/wire/multi/session.trace",
+            "evidence/1.2.5/vanilla/wire/rare/session.trace",
+            "evidence/1.2.5/vanilla/wire/rare-multi/session.trace");
 
     private WireCensusCheckTest() { }
 
@@ -33,7 +33,7 @@ public final class WireCensusCheckTest {
             copyFixture(root, tmp);
             WireCensusCheck.execute(tmp);
 
-            Path rare = tmp.resolve("tools/harness/wire/evidence/b1.7.3-rare/session.trace");
+            Path rare = tmp.resolve("evidence/b1.7.3/vanilla/wire/rare/session.trace");
             String origTrace = Files.readString(rare, StandardCharsets.UTF_8);
             String dropped = origTrace.replaceAll("(?m)^.*\\b0x3C\\b.*\\R?", "");
             Files.writeString(rare, dropped, StandardCharsets.UTF_8);

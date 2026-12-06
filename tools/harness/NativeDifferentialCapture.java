@@ -23,7 +23,7 @@ public final class NativeDifferentialCapture {
     static void qualify(Path root, String id, Properties config, Path build, TwinJava twin,
             Path mappedBin, boolean compileOnly, Runner runner) throws Exception {
         require("1".equals(value(config, "native.capture.schema")), "unsupported native capture schema");
-        Path smoke = root.resolve("smokes").resolve(id);
+        Path smoke = root.resolve("evidence/b1.7.3/vanilla/protocol/smokes").resolve(id);
         Path workspace = root.resolve(value(config, "workspace")).normalize();
         require(workspace.startsWith(root.resolve("local")), "native workspace escaped local inputs");
         String side = value(config, "side");

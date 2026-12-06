@@ -36,7 +36,7 @@ final class ServerLockstepGame {
 
   static ServerLockstepGame of(String id) {
     return switch (id) {
-      case "b1.7.3" -> new ServerLockstepGame("b1.7.3", "tools/harness/lockstep/evidence",
+      case "b1.7.3" -> new ServerLockstepGame("b1.7.3", "evidence/b1.7.3/vanilla/server-simulation",
           "local/workspaces/b1.7.3/minecraft_server/bin",
           "artifacts/minecraft-b1.7.3-server.properties",
           "local/workspaces/b1.7.3/conf/mappings.tiny", "mapped", "official", "");

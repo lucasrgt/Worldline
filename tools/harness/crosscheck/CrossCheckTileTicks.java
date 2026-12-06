@@ -32,7 +32,7 @@ final class CrossCheckTileTicks {
         results.add(new CrossCheckModel.CheckResult(
                 "tileticks.125.wire-vs-lockstep-vs-saves-gap", AXIS,
                 "wire vs server-simulation vs saves (1.2.5)",
-                "tools/harness/wire/evidence/1.2.5/session.trace; "
+                "evidence/1.2.5/vanilla/wire/session.trace; "
                         + "evidence/1.2.5/vanilla/server-simulation/*.sha256; "
                         + "evidence/1.2.5/vanilla/saves/*.digest",
                 CrossCheckModel.Status.HASH_ONLY_GAP,
@@ -44,7 +44,7 @@ final class CrossCheckTileTicks {
 
     static CrossCheckModel.CheckResult checkChunkSchemaTileTicksPresence(Path root) throws IOException {
         Map<String, String> b173 = CrossCheckNbt.parseSchema(
-                root.resolve("tools/harness/saves/evidence/schemas/chunk.schema"));
+                root.resolve("evidence/b1.7.3/vanilla/saves/schemas/chunk.schema"));
         Map<String, String> v125 = CrossCheckNbt.parseSchema(
                 root.resolve("evidence/1.2.5/vanilla/saves/schemas/chunk.schema"));
         List<String> issues = new ArrayList<>();

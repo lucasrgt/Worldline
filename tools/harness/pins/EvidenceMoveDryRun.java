@@ -43,15 +43,15 @@ final class EvidenceMoveDryRun {
 
     private static Map<String, String> moves() {
         Map<String, String> moves = new LinkedHashMap<>();
-        moves.put("tools/harness/lockstep/evidence/", "evidence/b1.7.3/vanilla/server-simulation/");
-        moves.put("tools/harness/clientstep/evidence/", "evidence/b1.7.3/vanilla/client-simulation/");
-        moves.put("tools/harness/saves/evidence/", "evidence/b1.7.3/vanilla/saves/");
-        moves.put("tools/harness/terrain/evidence/", "evidence/b1.7.3/vanilla/worldgen/");
-        moves.put("tools/harness/wire/evidence/b1.7.3-multi/", "evidence/b1.7.3/vanilla/wire/multi/");
-        moves.put("tools/harness/wire/evidence/1.2.5-multi/", "evidence/1.2.5/vanilla/wire/multi/");
-        moves.put("tools/harness/wire/evidence/1.2.5/", "evidence/1.2.5/vanilla/wire/");
-        moves.put("tools/harness/wire/evidence/", "evidence/b1.7.3/vanilla/wire/");
-        moves.put("smokes/", "evidence/b1.7.3/vanilla/protocol/smokes/");
+        moves.put("evidence/b1.7.3/vanilla/server-simulation/", "evidence/b1.7.3/vanilla/server-simulation/");
+        moves.put("evidence/b1.7.3/vanilla/client-simulation/", "evidence/b1.7.3/vanilla/client-simulation/");
+        moves.put("evidence/b1.7.3/vanilla/saves/", "evidence/b1.7.3/vanilla/saves/");
+        moves.put("evidence/b1.7.3/vanilla/worldgen/", "evidence/b1.7.3/vanilla/worldgen/");
+        moves.put("evidence/b1.7.3/vanilla/wire/multi/", "evidence/b1.7.3/vanilla/wire/multi/");
+        moves.put("evidence/1.2.5/vanilla/wire/multi/", "evidence/1.2.5/vanilla/wire/multi/");
+        moves.put("evidence/1.2.5/vanilla/wire/", "evidence/1.2.5/vanilla/wire/");
+        moves.put("evidence/b1.7.3/vanilla/wire/", "evidence/b1.7.3/vanilla/wire/");
+        moves.put("evidence/b1.7.3/vanilla/protocol/smokes/", "evidence/b1.7.3/vanilla/protocol/smokes/");
         moves.put("evidence/" + FORGE_OLD, "evidence/" + FORGE_NEW);
         return moves;
     }
@@ -261,7 +261,7 @@ final class EvidenceMoveDryRun {
                 if (line.startsWith("smoke\t") && hashed.getKey().endsWith("suite.tsv")) {
                     long ids = java.util.Arrays.stream(fileLines).skip(index + 1L)
                             .filter(row -> !row.isBlank() && !row.startsWith("#")).count();
-                    lines.add(row(hashed, index, "smokes/<id> x" + ids, "yes",
+                    lines.add(row(hashed, index, "evidence/b1.7.3/vanilla/protocol/smokes/<id> x" + ids, "yes",
                             "ids frozen: smoke directories may move, never be renamed", "column smoke"));
                     count++;
                     break;

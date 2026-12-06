@@ -67,7 +67,7 @@ def main():
     args = parser.parse_args()
     base = run.ROOT / ".worldline/sensitivity"
     base.mkdir(parents=True, exist_ok=True)
-    src = run.ROOT / "tools/harness/lockstep/evidence"
+    src = run.ROOT / "evidence/b1.7.3/vanilla/server-simulation"
     scripts = {p.stem: p for p in src.glob("*.script")}
     for script in args.extra_script:
         if script.stem in scripts:

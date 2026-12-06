@@ -20,7 +20,7 @@ final class MilestoneIdUniquenessCheck {
         Properties reviewed = load(root.resolve("quality/milestone-id-collisions.properties"));
         require("1".equals(reviewed.getProperty("schema")), "invalid milestone collision policy");
         Map<String, List<String>> smokes = new TreeMap<>();
-        try (var paths = Files.list(root.resolve("smokes"))) {
+        try (var paths = Files.list(root.resolve("evidence/b1.7.3/vanilla/protocol/smokes"))) {
             for (Path path : paths.filter(Files::isDirectory).toList()) {
                 Matcher match = SMOKE.matcher(path.getFileName().toString());
                 if (!match.matches() || empty(path)) continue;
@@ -72,13 +72,15 @@ final class MilestoneIdUniquenessCheck {
             Files.createDirectories(root.resolve("quality"));
             Files.writeString(root.resolve("quality/milestone-id-collisions.properties"),
                     "schema=1\n", StandardCharsets.UTF_8);
-            Path claimed = root.resolve("smokes/m1-alpha");
+            Path claimed = root.resolve("evidence/b1.7.3/vanilla/protocol/smokes/m1-alpha");
             Files.createDirectories(claimed);
             Files.writeString(claimed.resolve("smoke.properties"), "id=m1-alpha\n",
                     StandardCharsets.UTF_8);
-            Files.createDirectories(root.resolve("smokes/m1-orphan-probe/nested/empty"));
+            Files.createDirectories(root
+                    .resolve("evidence/b1.7.3/vanilla/protocol/smokes/m1-orphan-probe/nested/empty"));
             execute(root);
-            Files.writeString(root.resolve("smokes/m1-orphan-probe/smoke.properties"),
+            Files.writeString(root
+                    .resolve("evidence/b1.7.3/vanilla/protocol/smokes/m1-orphan-probe/smoke.properties"),
                     "id=m1-orphan-probe\n", StandardCharsets.UTF_8);
             try {
                 execute(root);

@@ -18,7 +18,7 @@ import tempfile
 import atlas_catalog
 import run
 
-TERRAIN = {"1.2.5": "evidence/1.2.5/vanilla/worldgen", "b1.7.3": "tools/harness/terrain/evidence"}
+TERRAIN = {"1.2.5": "evidence/1.2.5/vanilla/worldgen", "b1.7.3": "evidence/b1.7.3/vanilla/worldgen"}
 NOISE = (("1.2.5", "terrain125-lz-fma"), ("b1.7.3", "terrain-b173-lz-fma"))
 
 

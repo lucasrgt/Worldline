@@ -63,13 +63,13 @@ public final class CrossCheckTest {
     private static void testSpawnDisagreement(Path root) throws Exception {
         Path tmp = Files.createTempDirectory("worldline-xc-spawn-");
         try {
-            copyFile(root, tmp, "tools/harness/lockstep/evidence/m1-world.trace");
-            copyFile(root, tmp, "tools/harness/lockstep/evidence/m1-world.sha256");
-            copyFile(root, tmp, "tools/harness/saves/evidence/fresh-world.digest");
-            copyFile(root, tmp, "tools/harness/saves/evidence/fresh-world-stop.digest");
+            copyFile(root, tmp, "evidence/b1.7.3/vanilla/server-simulation/m1-world.trace");
+            copyFile(root, tmp, "evidence/b1.7.3/vanilla/server-simulation/m1-world.sha256");
+            copyFile(root, tmp, "evidence/b1.7.3/vanilla/saves/fresh-world.digest");
+            copyFile(root, tmp, "evidence/b1.7.3/vanilla/saves/fresh-world-stop.digest");
             require(CrossCheckSpawn.checkB173LockstepVsSavesFresh(tmp).status()
                     == CrossCheckModel.Status.AGREE, "baseline spawn fresh check failed");
-            Path digest = tmp.resolve("tools/harness/saves/evidence/fresh-world.digest");
+            Path digest = tmp.resolve("evidence/b1.7.3/vanilla/saves/fresh-world.digest");
             String broken = Files.readString(digest, StandardCharsets.UTF_8)
                     .replace("chunk 2 0 sector=3", "chunk 99 99 sector=3");
             Files.writeString(digest, broken, StandardCharsets.UTF_8);
@@ -86,7 +86,8 @@ public final class CrossCheckTest {
             copyFile(root, tmp, "evidence/b1.7.3/vanilla/protocol/suite.tsv");
             copyFile(root, tmp, "behavior/functional-census/entities/drops.tsv");
             copyFile(root, tmp, "behavior/functional-census/entities/combat.tsv");
-            copyFile(root, tmp, "smokes/m585-armor-durability-hit-set/smoke.properties");
+            copyFile(root, tmp,
+                    "evidence/b1.7.3/vanilla/protocol/smokes/m585-armor-durability-hit-set/smoke.properties");
             require(CrossCheckBlocks.checkProtocolVsCensusMobDrops(tmp).status()
                     == CrossCheckModel.Status.AGREE, "baseline mob drops failed");
             Path drops = tmp.resolve("behavior/functional-census/entities/drops.tsv");
@@ -106,32 +107,32 @@ public final class CrossCheckTest {
         Path tmp = Files.createTempDirectory("worldline-xc-packets-");
         try {
             for (String rel : List.of(
-                    "tools/harness/wire/evidence/session.trace",
-                    "tools/harness/wire/evidence/session.sha256",
-                    "tools/harness/wire/evidence/client-state.txt",
-                    "tools/harness/wire/evidence/client-state.sha256",
-                    "tools/harness/wire/evidence/b1.7.3-multi/session.trace",
-                    "tools/harness/wire/evidence/b1.7.3-multi/session.sha256",
-                    "tools/harness/wire/evidence/b1.7.3-multi/client-state.txt",
-                    "tools/harness/wire/evidence/b1.7.3-multi/client-state.sha256",
-                    "tools/harness/wire/evidence/1.2.5/session.trace",
-                    "tools/harness/wire/evidence/1.2.5/session.sha256",
-                    "tools/harness/wire/evidence/1.2.5/client-state.txt",
-                    "tools/harness/wire/evidence/1.2.5/client-state.sha256",
-                    "tools/harness/wire/evidence/1.2.5-multi/session.trace",
-                    "tools/harness/wire/evidence/1.2.5-multi/session.sha256",
-                    "tools/harness/wire/evidence/1.2.5-multi/client-state.txt",
-                    "tools/harness/wire/evidence/1.2.5-multi/client-state.sha256",
+                    "evidence/b1.7.3/vanilla/wire/session.trace",
+                    "evidence/b1.7.3/vanilla/wire/session.sha256",
+                    "evidence/b1.7.3/vanilla/wire/client-state.txt",
+                    "evidence/b1.7.3/vanilla/wire/client-state.sha256",
+                    "evidence/b1.7.3/vanilla/wire/multi/session.trace",
+                    "evidence/b1.7.3/vanilla/wire/multi/session.sha256",
+                    "evidence/b1.7.3/vanilla/wire/multi/client-state.txt",
+                    "evidence/b1.7.3/vanilla/wire/multi/client-state.sha256",
+                    "evidence/1.2.5/vanilla/wire/session.trace",
+                    "evidence/1.2.5/vanilla/wire/session.sha256",
+                    "evidence/1.2.5/vanilla/wire/client-state.txt",
+                    "evidence/1.2.5/vanilla/wire/client-state.sha256",
+                    "evidence/1.2.5/vanilla/wire/multi/session.trace",
+                    "evidence/1.2.5/vanilla/wire/multi/session.sha256",
+                    "evidence/1.2.5/vanilla/wire/multi/client-state.txt",
+                    "evidence/1.2.5/vanilla/wire/multi/client-state.sha256",
                     "evidence/b1.7.3/vanilla/protocol/suite.tsv")) {
                 copyFile(root, tmp, rel);
             }
             require(CrossCheckPackets.checkWireProtocolIdsAndInflatedSizes(tmp).status()
                     == CrossCheckModel.Status.AGREE, "baseline packets check failed");
-            Path trace = tmp.resolve("tools/harness/wire/evidence/session.trace");
+            Path trace = tmp.resolve("evidence/b1.7.3/vanilla/wire/session.trace");
             String mutated = Files.readString(trace, StandardCharsets.UTF_8)
                     .replaceFirst("decomp_len=81920", "decomp_len=81921");
             Files.writeString(trace, mutated, StandardCharsets.UTF_8);
-            Files.writeString(tmp.resolve("tools/harness/wire/evidence/session.sha256"),
+            Files.writeString(tmp.resolve("evidence/b1.7.3/vanilla/wire/session.sha256"),
                     CrossCheckModel.sha256File(trace) + "\n", StandardCharsets.UTF_8);
             require(CrossCheckPackets.checkWireProtocolIdsAndInflatedSizes(tmp).status()
                     == CrossCheckModel.Status.FINDING, "injected MapChunk size drift was not caught");
@@ -154,7 +155,7 @@ public final class CrossCheckTest {
                     + "S2C 2 0x04 UpdateTime time=100 t=20 raw_sha256=x\n"
                     + "S2C 3 0x00 KeepAlive id=2 t=31 raw_sha256=x\n"
                     + "S2C 4 0x04 UpdateTime time=120 t=40 raw_sha256=x\n";
-            Path dir = tmp.resolve("tools/harness/wire/evidence");
+            Path dir = tmp.resolve("evidence/b1.7.3/vanilla/wire");
             writeWire(dir, "session.trace", single + heart);
             writeWire(dir, "b1.7.3-multi/session.trace", multi.replace("C2S", "C1:C2S"));
             writeWire(dir, "1.2.5/session.trace", single + heart);
@@ -193,12 +194,13 @@ public final class CrossCheckTest {
     private static void testNbtSchemaDisagreement(Path root) throws Exception {
         Path tmp = Files.createTempDirectory("worldline-xc-nbt-");
         try {
-            copyDirFiles(root, tmp, "tools/harness/saves/evidence/schemas", ".schema");
+            copyDirFiles(root, tmp, "evidence/b1.7.3/vanilla/saves/schemas", ".schema");
             copyFile(root, tmp, "behavior/functional-census/entities/attributes.tsv");
-            copyFile(root, tmp, "smokes/b173-entity-persistence-envelope-cycle/smoke.properties");
+            copyFile(root, tmp,
+                    "evidence/b1.7.3/vanilla/protocol/smokes/b173-entity-persistence-envelope-cycle/smoke.properties");
             require(CrossCheckNbt.checkB173EntitySchemasVsCensusAndProtocol(tmp).status()
                     == CrossCheckModel.Status.AGREE, "baseline entity schema check failed");
-            Path pig = tmp.resolve("tools/harness/saves/evidence/schemas/entity-Pig.schema");
+            Path pig = tmp.resolve("evidence/b1.7.3/vanilla/saves/schemas/entity-Pig.schema");
             String broken = Files.readString(pig, StandardCharsets.UTF_8)
                     .replace("Health TAG_Short", "Health TAG_Int");
             Files.writeString(pig, broken, StandardCharsets.UTF_8);
@@ -225,10 +227,10 @@ public final class CrossCheckTest {
             String fixedTrace = "client-trace 1\nc+ 0 0 " + freshHash + "\n" + CrossCheckFixtures.clientTick(96)
                     + "b 0 63 4 50 1\n" + CrossCheckFixtures.clientTick(100) + "d 100 blocks=" + bfs[0]
                     + " meta=" + bfs[1] + " light=" + bfs[2] + "\nend 7\n";
-            Path tr = tmp.resolve("tools/harness/clientstep/evidence/basics.trace");
+            Path tr = tmp.resolve("evidence/b1.7.3/vanilla/client-simulation/basics.trace");
             Files.createDirectories(tr.getParent());
             Files.writeString(tr, fixedTrace, StandardCharsets.UTF_8);
-            Files.writeString(tmp.resolve("tools/harness/clientstep/evidence/basics.sha256"),
+            Files.writeString(tmp.resolve("evidence/b1.7.3/vanilla/client-simulation/basics.sha256"),
                     CrossCheckModel.sha256File(tr) + "\n", StandardCharsets.UTF_8);
             require(CrossCheckLight.checkClientstepBasicsTorchLight(tmp).status()
                     == CrossCheckModel.Status.AGREE, "BFS-propagated torch trace should AGREE");

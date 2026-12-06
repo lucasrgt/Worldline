@@ -38,8 +38,8 @@ final class CrossCheckPackets {
         results.add(new CrossCheckModel.CheckResult(
                 "packets.wire-vs-lockstep-pk-gap", AXIS,
                 "wire vs server-simulation (b1.7.3 & 1.2.5)",
-                "tools/harness/wire/evidence/*/session.trace; "
-                        + "tools/harness/lockstep/evidence/{m1-world.trace,players-actions.sha256}",
+                "evidence/b1.7.3/vanilla/wire/*/session.trace; "
+                        + "evidence/b1.7.3/vanilla/server-simulation/{m1-world.trace,players-actions.sha256}",
                 CrossCheckModel.Status.HASH_ONLY_GAP,
                 "both oracles send on NetworkWriterSchedule and packets.wire-replay-b173 verifies 4/4 "
                         + "lockstep replay of the b1.7.3 single-client Protocol 14 session, but server-"
@@ -51,22 +51,22 @@ final class CrossCheckPackets {
     static CrossCheckModel.CheckResult checkWireProtocolIdsAndInflatedSizes(Path root) throws IOException {
         List<String> issues = new ArrayList<>();
         List<String[]> sidecars = List.of(
-                new String[] {"tools/harness/wire/evidence/session.trace",
-                        "tools/harness/wire/evidence/session.sha256"},
-                new String[] {"tools/harness/wire/evidence/client-state.txt",
-                        "tools/harness/wire/evidence/client-state.sha256"},
-                new String[] {"tools/harness/wire/evidence/b1.7.3-multi/session.trace",
-                        "tools/harness/wire/evidence/b1.7.3-multi/session.sha256"},
-                new String[] {"tools/harness/wire/evidence/b1.7.3-multi/client-state.txt",
-                        "tools/harness/wire/evidence/b1.7.3-multi/client-state.sha256"},
-                new String[] {"tools/harness/wire/evidence/1.2.5/session.trace",
-                        "tools/harness/wire/evidence/1.2.5/session.sha256"},
-                new String[] {"tools/harness/wire/evidence/1.2.5/client-state.txt",
-                        "tools/harness/wire/evidence/1.2.5/client-state.sha256"},
-                new String[] {"tools/harness/wire/evidence/1.2.5-multi/session.trace",
-                        "tools/harness/wire/evidence/1.2.5-multi/session.sha256"},
-                new String[] {"tools/harness/wire/evidence/1.2.5-multi/client-state.txt",
-                        "tools/harness/wire/evidence/1.2.5-multi/client-state.sha256"});
+                new String[] {"evidence/b1.7.3/vanilla/wire/session.trace",
+                        "evidence/b1.7.3/vanilla/wire/session.sha256"},
+                new String[] {"evidence/b1.7.3/vanilla/wire/client-state.txt",
+                        "evidence/b1.7.3/vanilla/wire/client-state.sha256"},
+                new String[] {"evidence/b1.7.3/vanilla/wire/multi/session.trace",
+                        "evidence/b1.7.3/vanilla/wire/multi/session.sha256"},
+                new String[] {"evidence/b1.7.3/vanilla/wire/multi/client-state.txt",
+                        "evidence/b1.7.3/vanilla/wire/multi/client-state.sha256"},
+                new String[] {"evidence/1.2.5/vanilla/wire/session.trace",
+                        "evidence/1.2.5/vanilla/wire/session.sha256"},
+                new String[] {"evidence/1.2.5/vanilla/wire/client-state.txt",
+                        "evidence/1.2.5/vanilla/wire/client-state.sha256"},
+                new String[] {"evidence/1.2.5/vanilla/wire/multi/session.trace",
+                        "evidence/1.2.5/vanilla/wire/multi/session.sha256"},
+                new String[] {"evidence/1.2.5/vanilla/wire/multi/client-state.txt",
+                        "evidence/1.2.5/vanilla/wire/multi/client-state.sha256"});
         for (String[] pair : sidecars) {
             String err = CrossCheckModel.verifySidecarSha256(root.resolve(pair[0]), root.resolve(pair[1]));
             if (err != null) {
@@ -74,15 +74,15 @@ final class CrossCheckPackets {
             }
         }
         int totalChunks = 0;
-        totalChunks += checkInflatedSizes(root.resolve("tools/harness/wire/evidence/session.trace"), true, issues);
+        totalChunks += checkInflatedSizes(root.resolve("evidence/b1.7.3/vanilla/wire/session.trace"), true, issues);
         totalChunks += checkInflatedSizes(
-                root.resolve("tools/harness/wire/evidence/b1.7.3-multi/session.trace"), true, issues);
-        totalChunks += checkInflatedSizes(root.resolve("tools/harness/wire/evidence/1.2.5/session.trace"),
+                root.resolve("evidence/b1.7.3/vanilla/wire/multi/session.trace"), true, issues);
+        totalChunks += checkInflatedSizes(root.resolve("evidence/1.2.5/vanilla/wire/session.trace"),
                 false, issues);
         totalChunks += checkInflatedSizes(
-                root.resolve("tools/harness/wire/evidence/1.2.5-multi/session.trace"), false, issues);
+                root.resolve("evidence/1.2.5/vanilla/wire/multi/session.trace"), false, issues);
         String bWire = String.join("\n",
-                CrossCheckModel.readLines(root.resolve("tools/harness/wire/evidence/session.trace")));
+                CrossCheckModel.readLines(root.resolve("evidence/b1.7.3/vanilla/wire/session.trace")));
         Map<String, String> signals = CrossCheckModel.loadSuiteSignals(
                 root.resolve("evidence/b1.7.3/vanilla/protocol/suite.tsv"));
         String m149 = signals.getOrDefault("m149-pig-death", "");
@@ -107,10 +107,10 @@ final class CrossCheckPackets {
     }
 
     static CrossCheckModel.CheckResult checkWirePlaceStackCopy(Path root) throws IOException {
-        Path b173 = root.resolve("tools/harness/wire/evidence/session.trace");
-        Path v125 = root.resolve("tools/harness/wire/evidence/1.2.5/session.trace");
-        Path bMulti = root.resolve("tools/harness/wire/evidence/b1.7.3-multi/session.trace");
-        Path vMulti = root.resolve("tools/harness/wire/evidence/1.2.5-multi/session.trace");
+        Path b173 = root.resolve("evidence/b1.7.3/vanilla/wire/session.trace");
+        Path v125 = root.resolve("evidence/1.2.5/vanilla/wire/session.trace");
+        Path bMulti = root.resolve("evidence/b1.7.3/vanilla/wire/multi/session.trace");
+        Path vMulti = root.resolve("evidence/1.2.5/vanilla/wire/multi/session.trace");
         List<String> issues = new ArrayList<>();
         comparePlaceItem(b173, v125, "12,69,8", "single cobble", issues);
         comparePlaceItem(b173, v125, "4,69,8", "single flint-and-steel", issues);
@@ -130,10 +130,10 @@ final class CrossCheckPackets {
 
     static CrossCheckModel.CheckResult checkWireSwingBeforePlace(Path root) throws IOException {
         List<String> traces = List.of(
-                "tools/harness/wire/evidence/session.trace",
-                "tools/harness/wire/evidence/b1.7.3-multi/session.trace",
-                "tools/harness/wire/evidence/1.2.5/session.trace",
-                "tools/harness/wire/evidence/1.2.5-multi/session.trace");
+                "evidence/b1.7.3/vanilla/wire/session.trace",
+                "evidence/b1.7.3/vanilla/wire/multi/session.trace",
+                "evidence/1.2.5/vanilla/wire/session.trace",
+                "evidence/1.2.5/vanilla/wire/multi/session.trace");
         List<String> hits = new ArrayList<>();
         for (String rel : traces) {
             List<String> lines = CrossCheckModel.readLines(root.resolve(rel));
@@ -162,10 +162,10 @@ final class CrossCheckPackets {
      */
     static CrossCheckModel.CheckResult checkWireNormalizationArtifacts(Path root) throws IOException {
         List<String> traces = List.of(
-                "tools/harness/wire/evidence/session.trace",
-                "tools/harness/wire/evidence/b1.7.3-multi/session.trace",
-                "tools/harness/wire/evidence/1.2.5/session.trace",
-                "tools/harness/wire/evidence/1.2.5-multi/session.trace");
+                "evidence/b1.7.3/vanilla/wire/session.trace",
+                "evidence/b1.7.3/vanilla/wire/multi/session.trace",
+                "evidence/1.2.5/vanilla/wire/session.trace",
+                "evidence/1.2.5/vanilla/wire/multi/session.trace");
         List<String> issues = new ArrayList<>();
         for (String rel : traces) {
             boolean is125 = rel.contains("1.2.5");

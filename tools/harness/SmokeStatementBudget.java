@@ -99,9 +99,9 @@ final class SmokeStatementBudget {
     }
 
     private void inspectSharedHelpers() throws IOException {
-        Path shared = root.resolve("smokes/shared");
+        Path shared = root.resolve("evidence/b1.7.3/vanilla/protocol/smokes/shared");
         Set<String> declared = new HashSet<>(); int consumers = 0;
-        try (Stream<Path> descriptors = Files.walk(root.resolve("smokes"))) {
+        try (Stream<Path> descriptors = Files.walk(root.resolve("evidence/b1.7.3/vanilla/protocol/smokes"))) {
             for (Path descriptor : descriptors.filter(path -> path.getFileName().toString()
                     .equals("smoke.properties")).toList()) {
                 Properties values = new Properties(); load(descriptor, values);
@@ -110,16 +110,17 @@ final class SmokeStatementBudget {
                 consumers++;
                 for (String value : raw.split(",")) {
                     String path = value.trim();
-                    require(path.matches("smokes/shared/[a-z0-9/-]+"),
+                    require(path.matches("evidence/b1.7.3/vanilla/protocol/smokes/shared/[a-z0-9/-]+"),
                             "unsafe shared helper path: " + path);
                     require(Files.isDirectory(root.resolve(path)), "missing shared helper: " + path);
-                    declared.add(path.substring("smokes/shared/".length()).split("/")[0]);
+                    declared.add(path.substring("evidence/b1.7.3/vanilla/protocol/smokes/shared/".length()).split("/")[0]);
                 }
             }
         }
         int helpers = 0;
         if (!Files.isDirectory(shared)) {
-            require(declared.isEmpty(), "shared helpers are declared but smokes/shared is missing");
+            require(declared.isEmpty(),
+                    "shared helpers are declared but evidence/b1.7.3/vanilla/protocol/smokes/shared is missing");
             return;
         }
         try (Stream<Path> families = Files.list(shared)) {

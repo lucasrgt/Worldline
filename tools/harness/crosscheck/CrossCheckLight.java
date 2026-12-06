@@ -28,7 +28,7 @@ final class CrossCheckLight {
         results.add(new CrossCheckModel.CheckResult(
                 "light.b173.clientstep-vs-lockstep-shared-edit-gap", AXIS,
                 "client-simulation vs server-simulation (b1.7.3)",
-                "tools/harness/clientstep/evidence/*.sha256; tools/harness/lockstep/evidence/*.sha256",
+                "evidence/b1.7.3/vanilla/client-simulation/*.sha256; evidence/b1.7.3/vanilla/server-simulation/*.sha256",
                 CrossCheckModel.Status.HASH_ONLY_GAP,
                 "34 of 35 clientstep cases and 19 of 20 lockstep cases commit only SHA-256 digests, and "
                         + "server lockstep has no world-flat fixture matching clientstep's basics.script; "
@@ -37,8 +37,8 @@ final class CrossCheckLight {
     }
 
     static CrossCheckModel.CheckResult checkClientstepBasicsTorchLight(Path root) throws IOException {
-        Path trace = root.resolve("tools/harness/clientstep/evidence/basics.trace");
-        Path sha = root.resolve("tools/harness/clientstep/evidence/basics.sha256");
+        Path trace = root.resolve("evidence/b1.7.3/vanilla/client-simulation/basics.trace");
+        Path sha = root.resolve("evidence/b1.7.3/vanilla/client-simulation/basics.sha256");
         List<String> issues = new ArrayList<>();
         String shaErr = CrossCheckModel.verifySidecarSha256(trace, sha);
         if (shaErr != null) {
@@ -122,7 +122,7 @@ final class CrossCheckLight {
         }
         return new CrossCheckModel.CheckResult("cl01-clientstep-zero-blocklight", AXIS,
                 "client-simulation basics.trace vs vanilla torch lighting (b1.7.3)",
-                "tools/harness/clientstep/evidence/{basics.trace,basics.sha256}",
+                "evidence/b1.7.3/vanilla/client-simulation/{basics.trace,basics.sha256}",
                 issues.isEmpty() ? CrossCheckModel.Status.AGREE : CrossCheckModel.Status.FINDING,
                 issues.isEmpty() ? digestsChecked + "/" + digestsChecked
                         + " basics.trace digests match flat blocks/meta and BFS-propagated torch light"

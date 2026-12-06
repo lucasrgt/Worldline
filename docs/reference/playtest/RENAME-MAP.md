@@ -50,8 +50,8 @@ as they are so every example runs. Each row gives the proposed name for the rena
 | `.worldline/dist/testkit/` | `.worldline/dist/playtest/` |
 | `.worldline/testkit2/` (default `--work`) | `.worldline/playtest/` |
 | `.worldline/smokes/testkit-cycle/` | `.worldline/smokes/playtest-cycle/` |
-| `smokes/testkit-cycle/`, `tools/smoke/TestKitCycle.java` | `smokes/playtest-cycle/`, `tools/smoke/PlaytestCycle.java` |
-| `smokes/m620-stationapi-testkit-driver/`, `tools/smoke/M620StationapiTestkitDriverCycle.java` | `...-playtest-driver`, `...PlaytestDriverCycle.java` |
+| `evidence/b1.7.3/vanilla/protocol/smokes/testkit-cycle/`, `tools/smoke/TestKitCycle.java` | `evidence/b1.7.3/vanilla/protocol/smokes/playtest-cycle/`, `tools/smoke/PlaytestCycle.java` |
+| `evidence/b1.7.3/vanilla/protocol/smokes/m620-stationapi-testkit-driver/`, `tools/smoke/M620StationapiTestkitDriverCycle.java` | `...-playtest-driver`, `...PlaytestDriverCycle.java` |
 | `tools/smoke/M767ModloaderForgeTestkitProviderCycle.java` | `...PlaytestProviderCycle.java` |
 | `~/.gradle/caches/worldline-testkit/<version>/` | `~/.gradle/caches/worldline-playtest/<version>/` |
 | `docs/reference/testkit.md` | keep as the index page; links point here |

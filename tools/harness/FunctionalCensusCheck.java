@@ -231,7 +231,7 @@ public final class FunctionalCensusCheck {
         if (!row.get("status").equals("VERIFIED")) return;
         require(row.get("applicability").equals("APPLICABLE"), "verified claim must be applicable");
         require(SHA.matcher(row.get("signature")).matches(), "verified claim lacks signature");
-        Path descriptor = root.resolve("smokes").resolve(row.get("evidence_id"))
+        Path descriptor = root.resolve("evidence/b1.7.3/vanilla/protocol/smokes").resolve(row.get("evidence_id"))
                 .resolve("smoke.properties");
         require(Files.isRegularFile(descriptor), "verified claim evidence is absent");
         require(row.get("signature").equals(properties(descriptor).getProperty("expected.signature")),

@@ -14,7 +14,7 @@ public final class SubsystemCensusCheckTest {
     public static void main(String[] arguments) throws Exception {
         Path fixture = Files.createTempDirectory("worldline-subsystems-test-");
         try {
-            Files.createDirectories(fixture.resolve("smokes/fake-smoke"));
+            Files.createDirectories(fixture.resolve("evidence/b1.7.3/vanilla/protocol/smokes/fake-smoke"));
             testSyntheticBytecodeExtraction();
             testVerifierContracts(fixture);
             System.out.println("  subsystem census self-test: passed");
@@ -45,7 +45,7 @@ public final class SubsystemCensusCheckTest {
         List<SubsystemExtractor.Item> extracted = List.of(guiItem, sndItem);
         SubsystemCensus.Row guiRow = new SubsystemCensus.Row(
                 guiItem.subsystem(), guiItem.kind(), guiItem.classOrMember(),
-                guiItem.domain(), "COVERED", "smokes/fake-smoke");
+                guiItem.domain(), "COVERED", "evidence/b1.7.3/vanilla/protocol/smokes/fake-smoke");
         SubsystemCensus.Row sndRow = new SubsystemCensus.Row(
                 sndItem.subsystem(), sndItem.kind(), sndItem.classOrMember(),
                 sndItem.domain(), "UNCOVERED", "none");
@@ -73,13 +73,13 @@ public final class SubsystemCensusCheckTest {
 
         SubsystemCensus.Row badEv = new SubsystemCensus.Row(
                 guiRow.subsystem(), guiRow.kind(), guiRow.classOrMember(),
-                guiRow.domain(), "COVERED", "smokes/nonexistent-smoke");
+                guiRow.domain(), "COVERED", "evidence/b1.7.3/vanilla/protocol/smokes/nonexistent-smoke");
         List<String> badEvRes = SubsystemCensusCheck.verifyData(root, List.of(badEv, sndRow), extracted, okBase);
         require(has(badEvRes, "missing evidence path"), "missing evidence not caught: " + badEvRes);
 
         SubsystemCensus.Row badUnc = new SubsystemCensus.Row(
                 sndRow.subsystem(), sndRow.kind(), sndRow.classOrMember(),
-                sndRow.domain(), "UNCOVERED", "smokes/fake-smoke");
+                sndRow.domain(), "UNCOVERED", "evidence/b1.7.3/vanilla/protocol/smokes/fake-smoke");
         List<String> badUncRes = SubsystemCensusCheck.verifyData(root, List.of(guiRow, badUnc), extracted, okBase);
         require(has(badUncRes, "evidence=none"), "non-none UNCOVERED evidence not caught: " + badUncRes);
 

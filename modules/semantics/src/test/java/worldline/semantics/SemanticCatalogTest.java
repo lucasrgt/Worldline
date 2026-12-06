@@ -163,14 +163,14 @@ public final class SemanticCatalogTest {
 
     private static void symbolMapsAreCovered() {
         SemanticCatalog catalog = SemanticCatalog.standard();
-        cover("smokes/controlled-client-tick/symbols.map", catalog);
-        cover("smokes/deterministic-world-tick/symbols.map", catalog);
-        cover("smokes/redstone-semantics/symbols.map", catalog);
-        cover("smokes/redstone-wire-power/symbols.map", catalog);
-        cover("smokes/redstone-repeater-delay/symbols.map", catalog);
-        cover("smokes/redstone-repeater-delays/symbols.map", catalog);
-        cover("smokes/redstone-lever-button/symbols.map", catalog);
-        cover("smokes/redstone-piston-extend/symbols.map", catalog);
+        cover("evidence/b1.7.3/vanilla/protocol/smokes/controlled-client-tick/symbols.map", catalog);
+        cover("evidence/b1.7.3/vanilla/protocol/smokes/deterministic-world-tick/symbols.map", catalog);
+        cover("evidence/b1.7.3/vanilla/protocol/smokes/redstone-semantics/symbols.map", catalog);
+        cover("evidence/b1.7.3/vanilla/protocol/smokes/redstone-wire-power/symbols.map", catalog);
+        cover("evidence/b1.7.3/vanilla/protocol/smokes/redstone-repeater-delay/symbols.map", catalog);
+        cover("evidence/b1.7.3/vanilla/protocol/smokes/redstone-repeater-delays/symbols.map", catalog);
+        cover("evidence/b1.7.3/vanilla/protocol/smokes/redstone-lever-button/symbols.map", catalog);
+        cover("evidence/b1.7.3/vanilla/protocol/smokes/redstone-piston-extend/symbols.map", catalog);
     }
 
     private static void cover(String path, SemanticCatalog catalog) {

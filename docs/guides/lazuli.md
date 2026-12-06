@@ -8,11 +8,11 @@ since: 2.0
 # How Lazuli consumes the evidence
 
 Lazuli, the Rust reimplementation, finds Worldline through `LAZULI_WORLDLINE` or a sibling
-checkout that contains `smokes/`. Its `lazuli_oracle` crate reads:
+checkout that contains `evidence/b1.7.3/vanilla/protocol/smokes/`. Its `lazuli_oracle` crate reads:
 
-- `smokes/<id>/smoke.properties` through `Smoke::load(id)`, mostly `expected.signal` fields;
-- published files beside a descriptor, such as `smokes/m176-sign/MAP.md`;
-- lockstep scripts, hashes and traces in `tools/harness/lockstep/evidence/`;
+- `evidence/b1.7.3/vanilla/protocol/smokes/<id>/smoke.properties` through `Smoke::load(id)`, mostly `expected.signal` fields;
+- published files beside a descriptor, such as `evidence/b1.7.3/vanilla/protocol/smokes/m176-sign/MAP.md`;
+- lockstep scripts, hashes and traces in `evidence/b1.7.3/vanilla/server-simulation/`;
 - census claims in `behavior/functional-census/` through `census:` citations.
 
 Every Lazuli test that claims Beta 1.7.3 behavior cites its evidence as

@@ -113,24 +113,24 @@ def cases(root, game, domain):
             folder = root / "evidence/b1.7.3/vanilla/lighting"
         else:
             folder = root / ("evidence/1.2.5/vanilla/server-simulation" if game == "1.2.5"
-                             else "tools/harness/lockstep/evidence")
+                             else "evidence/b1.7.3/vanilla/server-simulation")
         return sorted(p.stem for p in folder.glob("*.sha256"))
     if domain == "clientstep":
         folder = root / ("evidence/1.2.5/vanilla/client-simulation" if game == "1.2.5"
-                         else "tools/harness/clientstep/evidence")
+                         else "evidence/b1.7.3/vanilla/client-simulation")
         return sorted(p.stem for p in folder.glob("*.sha256"))
     if domain == "seams":
         return sorted(p.stem for p in (root / "evidence" / game / "vanilla/client-seams").glob("*.sha256"))
     if domain == "wire":
         return ["single", "multi"]
     if domain == "saves":
-        folder = root / ("evidence/1.2.5/vanilla/saves" if game == "1.2.5" else "tools/harness/saves/evidence")
+        folder = root / ("evidence/1.2.5/vanilla/saves" if game == "1.2.5" else "evidence/b1.7.3/vanilla/saves")
         return sorted(p.stem for p in folder.glob("*.digest"))
     if domain == "terrain":
-        folder = root / ("evidence/1.2.5/vanilla/worldgen" if game == "1.2.5" else "tools/harness/terrain/evidence")
+        folder = root / ("evidence/1.2.5/vanilla/worldgen" if game == "1.2.5" else "evidence/b1.7.3/vanilla/worldgen")
         return sorted(atlas_catalog.terrain_manifest_for(folder, game))
     if domain == "render":
-        folder = root / "tools/harness/render/evidence"
+        folder = root / "evidence/b1.7.3/vanilla/rendering"
         return sorted(p.stem for p in folder.glob("*.evidence")) + ["options"]
     if domain == "protocol" and game == "1.2.5":
         return sorted(p.stem for p in (root / "evidence/1.2.5/vanilla/protocol/traces").glob("*.txt"))

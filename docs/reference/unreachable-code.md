@@ -385,7 +385,7 @@ Reachable denominators subtract only the provably dead methods/branches (`class`
 `branch` rows) in `unreachable.tsv` from each domain's committed JaCoCo denominator. Rows in the
 separate `nonterm-branch` category ("reachable only in a run that never finishes") are reported
 explicitly alongside dead-code counts rather than folded into ordinary dead code. Cross-checking
-against both committed per-class TSVs (`tools/harness/lockstep/evidence/coverage.tsv` and
+against both committed per-class TSVs (`evidence/b1.7.3/vanilla/server-simulation/coverage.tsv` and
 `evidence/1.2.5/vanilla/server-simulation/coverage.tsv`) produces 0 conflicts (no covered method
 or branch in any class is ever marked dead or non-terminating). The per-domain tables below record
 the committed 1,640-row domain snapshot prior to rule 17; the ledger summary tables above reflect

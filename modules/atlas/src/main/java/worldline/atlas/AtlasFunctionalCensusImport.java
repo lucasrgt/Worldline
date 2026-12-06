@@ -88,7 +88,8 @@ final class AtlasFunctionalCensusImport {
     private static void applyDeltas(Path root, Map<String, Row> claims,
             Map<String, List<Row>> provenance) throws IOException {
         List<Path> deltas = new ArrayList<Path>();
-        try (DirectoryStream<Path> dirs = Files.newDirectoryStream(root.resolve("smokes"))) {
+        try (DirectoryStream<Path> dirs = Files.newDirectoryStream(root
+                .resolve("evidence/b1.7.3/vanilla/protocol/smokes"))) {
             for (Path dir : dirs) {
                 Path delta = dir.resolve("census-delta.tsv");
                 if (Files.isRegularFile(delta)) deltas.add(delta);

@@ -71,11 +71,12 @@ public final class AtlasValidator {
     private static void checkExperiment(String token, Path root) {
         if (token.startsWith("symbols-map.")) {
             String folder = token.substring("symbols-map.".length());
-            Path map = root.resolve("smokes").resolve(folder).resolve("symbols.map");
+            Path map = root.resolve("evidence/b1.7.3/vanilla/protocol/smokes").resolve(folder).resolve("symbols.map");
             if (!Files.isRegularFile(map)) throw new IllegalArgumentException("missing " + map);
             return;
         }
-        Path smoke = root.resolve("smokes").resolve(token).resolve("smoke.properties");
+        Path smoke = root.resolve("evidence/b1.7.3/vanilla/protocol/smokes").resolve(token)
+                .resolve("smoke.properties");
         if (!Files.isRegularFile(smoke)) {
             throw new IllegalArgumentException("unknown experiment " + token);
         }

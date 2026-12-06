@@ -67,7 +67,7 @@ and fresh Mesa EGL surfaceless Pbuffer context, so no static game state (`Entity
 state leaks between scenes. All 4 processes must exit `0`, pass the no-window check, produce
 `non_black_pixels > 0` on every frame (and `active_pairs > 0` on every animation sequence), and
 emit byte-identical `render-evidence 1` / `render-evidence 2` files matching the committed
-frozen evidence under `tools/harness/render/evidence/`.
+frozen evidence under `evidence/b1.7.3/vanilla/rendering/`.
 
 ## Offscreen renderer pin & no-window guarantee
 
@@ -126,7 +126,7 @@ Before and after every scene and options round-trip, each twin process fails clo
 | `tools/harness/render/official/` | Untouched official-JAR client twin (`OfficialRenderGame`, `OfficialRenderWorld`, `OfficialRenderEntities`, `OfficialRenderEvents`, `OfficialRenderScreens`, `OfficialRenderSupport`, `OfficialRenderMain`, `OfficialOptionsMain`) |
 | `tools/harness/render/runner/` | `RenderRunner`, `RenderBuilder`, `RenderProcess`, `RenderCoverage`, `RenderOfficialCoverage`, `RenderCoverageReport`, `RenderOptionsRunner`, `RenderCalibrate`, `RenderFeatures`, `RenderFeaturesVulkan`, `RenderEvidenceStats`, `RenderRegionMetrics` |
 | `tools/harness/render/scenes/` | Committed scene scripts: <!-- worldline:value render.b173.still -->203<!-- /worldline:value --> `render-scene 1` stills + <!-- worldline:value render.b173.sequences -->41<!-- /worldline:value --> `render-scene 2` animation sequences (<!-- worldline:value render.b173.scenes -->244<!-- /worldline:value --> files) |
-| `tools/harness/render/evidence/` | Committed evidence: <!-- worldline:value render.b173.still -->203<!-- /worldline:value --> `render-evidence 1` stills + <!-- worldline:value render.b173.sequences -->41<!-- /worldline:value --> `render-evidence 2` sequences (<!-- worldline:value render.b173.scenes -->244<!-- /worldline:value --> files) plus `client-options.{txt,schema,evidence}` (no pixels or PNGs committed) |
+| `evidence/b1.7.3/vanilla/rendering/` | Committed evidence: <!-- worldline:value render.b173.still -->203<!-- /worldline:value --> `render-evidence 1` stills + <!-- worldline:value render.b173.sequences -->41<!-- /worldline:value --> `render-evidence 2` sequences (<!-- worldline:value render.b173.scenes -->244<!-- /worldline:value --> files) plus `client-options.{txt,schema,evidence}` (no pixels or PNGs committed) |
 
 ## Scene script formats (`render-scene 1` and `render-scene 2`)
 
@@ -473,7 +473,7 @@ files. Four scenes load it through Beta 1.7.3's real `TexturePackList` and `Text
 2. Launches a fresh JVM per twin that constructs `new GameSettings(mc, dir)` (invoking
    `loadOptions()`), dumps all 25 reloaded values plus `getKeyBinding` and `getOptionDisplayString`
    labels, and re-saves `options.txt` to verify round-trip byte idempotency.
-3. Frozen plain-text evidence under `tools/harness/render/evidence/`:
+3. Frozen plain-text evidence under `evidence/b1.7.3/vanilla/rendering/`:
    - `client-options.txt` (`sha256=18dd0e4b6f279e8edc458512c4a4cd00a2a4932b41964c869c69ebf22ed8063f`)
    - `client-options.schema` (`client-options-schema 1`, 25 keys in exact write order,
      `sha256=bb5cee5c53f2b7e50c69d58fa218d9831b74706bf808b92d5c75858fc1824fd3`)
@@ -481,7 +481,7 @@ files. Four scenes load it through Beta 1.7.3's real `TexturePackList` and `Text
 
 ## Evidence formats (`render-evidence 1` and `render-evidence 2`) and Vulkan tolerance calibration
 
-Each `tools/harness/render/evidence/<scene>.evidence` stores metadata, exact raw framebuffer
+Each `evidence/b1.7.3/vanilla/rendering/<scene>.evidence` stores metadata, exact raw framebuffer
 `rgba_sha256`, `non_black_pixels`, `channel_mean` (R/G/B/A), 16-bin histograms (`hist_*_16`), and
 a `32x18` BT.601 `luma_grid` (576 cells).
 

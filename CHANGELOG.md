@@ -30,7 +30,7 @@ reproducible outputs as evidence.
   - `worldgen`: <!-- worldline:value worldgen.b173.traces -->61<!-- /worldline:value --> Beta 1.7.3 terrain traces (<!-- worldline:value cov.b173.worldgen.reach_branches.compact -->1400/1427<!-- /worldline:value --> reachable mapped branches in
     [PIN](evidence/b1.7.3/vanilla/worldgen/PIN)) and <!-- worldline:value worldgen.125.traces -->67<!-- /worldline:value --> Minecraft 1.2.5 terrain traces
     (<!-- worldline:value cov.125.worldgen.reach_branches.compact -->3802/4085<!-- /worldline:value --> reachable mapped branches in [PIN](evidence/1.2.5/vanilla/worldgen/PIN)).
-  - `saves`: <!-- worldline:value saves.b173.cases -->27<!-- /worldline:value --> Beta 1.7.3 McRegion cases with <!-- worldline:value saves.b173.schemas -->36<!-- /worldline:value --> NBT schemas (`tools/harness/saves/evidence/`)
+  - `saves`: <!-- worldline:value saves.b173.cases -->27<!-- /worldline:value --> Beta 1.7.3 McRegion cases with <!-- worldline:value saves.b173.schemas -->36<!-- /worldline:value --> NBT schemas (`evidence/b1.7.3/vanilla/saves/`)
     and <!-- worldline:value saves.125.cases -->29<!-- /worldline:value --> Minecraft 1.2.5 Anvil/McRegion-upgrade cases with <!-- worldline:value saves.125.schemas -->57<!-- /worldline:value --> NBT schemas
     (`evidence/1.2.5/vanilla/saves/`).
   - `rendering`: <!-- worldline:value render.b173.scenes -->244<!-- /worldline:value --> Beta 1.7.3 render scenes (<!-- worldline:value render.b173.total_frames -->1,430<!-- /worldline:value --> frames), region statistics, light/sky/Vulkan visual

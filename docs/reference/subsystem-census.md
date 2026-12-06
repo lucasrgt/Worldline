@@ -143,7 +143,7 @@ controls, audio, and client-only persistence.
   in the official JARs and flags newly discovered items, but cannot by itself prove behavioral
   equivalence; closing a row requires frozen twin or protocol oracle evidence.
 - **Frozen 1.x server smokes:** Several `server-periodic` rows cite frozen 1.x server smokes
-  alongside `tools/harness/lockstep/evidence/coverage.tsv`. As noted in [Status](../STATUS.md),
+  alongside `evidence/b1.7.3/vanilla/server-simulation/coverage.tsv`. As noted in [Status](../STATUS.md),
   protocol re-qualification repairs for older 1.x smoke sources are tracked separately.
 - **Audio verification boundary:** `client-trace 4` records every call that reaches the client
   `SoundManager` (name, position, volume, pitch, and whether it came from an entity, the world,

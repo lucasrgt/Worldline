@@ -114,7 +114,7 @@ final class SavesGameVersion {
 
   static SavesGameVersion of(String id) {
     if ("b1.7.3".equals(id)) {
-      return new SavesGameVersion("b1.7.3", "tools/harness/saves/evidence",
+      return new SavesGameVersion("b1.7.3", "evidence/b1.7.3/vanilla/saves",
           "local/workspaces/b1.7.3/minecraft_server/bin",
           "local/workspaces/b1.7.3/minecraft_server/src",
           "artifacts/minecraft-b1.7.3-server.properties",

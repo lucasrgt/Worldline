@@ -52,7 +52,8 @@ final class ProtocolCandidateRun {
     Path adapter = adapter(id);
     if ((!external && !forceAdapter) || !Files.isRegularFile(adapter)) return DataDrivenCyclePlan.load(root, id);
     Properties original = new Properties(), extra = new Properties();
-    DataDrivenSupport.load(root.resolve("smokes").resolve(id).resolve("smoke.properties"), original);
+    DataDrivenSupport.load(root.resolve("evidence/b1.7.3/vanilla/protocol/smokes").resolve(id)
+            .resolve("smoke.properties"), original);
     DataDrivenSupport.load(adapter, extra);
     Object launches = extra.remove("candidate.launches");
     if (launches != null && !launches.toString().matches("[1-9][0-9]*"))
@@ -165,7 +166,7 @@ final class ProtocolCandidateRun {
   /** Every declarative official-server smoke. */
   List<String> serverSmokes() throws Exception {
     List<String> ids = new ArrayList<>();
-    try (Stream<Path> dirs = Files.list(root.resolve("smokes"))) {
+    try (Stream<Path> dirs = Files.list(root.resolve("evidence/b1.7.3/vanilla/protocol/smokes"))) {
       for (Path dir : dirs.sorted().toList()) {
         Path file = dir.resolve("smoke.properties");
         if (!Files.isRegularFile(file)) continue;

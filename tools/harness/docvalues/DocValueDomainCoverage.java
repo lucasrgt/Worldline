@@ -19,7 +19,7 @@ final class DocValueDomainCoverage {
     static void collect(Path root, Map<String, long[]> b173Dead, Map<String, long[]> m125Dead,
             Map<String, long[]> b173RenderCat, Map<String, long[]> b173ClientCat,
             Map<String, long[]> m125ClientCat, Map<String, String> out) throws IOException {
-        collectServerCoverage(root, "b173", "tools/harness/lockstep/evidence/coverage.tsv",
+        collectServerCoverage(root, "b173", "evidence/b1.7.3/vanilla/server-simulation/coverage.tsv",
                 b173Dead, out);
         collectServerCoverage(root, "125", "evidence/1.2.5/vanilla/server-simulation/coverage.tsv",
                 m125Dead, out);

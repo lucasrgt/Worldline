@@ -55,7 +55,7 @@ does not depend on decompiler artifacts or field/method mapping errors. Agreed t
 | `tools/harness/terrain/common/` | Shared driver (`TerrainDriver`), config (`TerrainConfig`), twin contract (`TerrainGame`), `TerrainRandom`, reflection helper (`TerrainReflect`), m111/m121 metrics (`TerrainM111Metrics`) |
 | `tools/harness/terrain/mapped/` | RetroMCP mapped-name `TerrainGame` and main class |
 | `tools/harness/terrain/official/` | Untouched official-JAR obfuscated `TerrainGame` and main class |
-| `tools/harness/terrain/evidence/` | Committed frozen seed plans and trace SHA-256 digests: untouched base `seeds.txt` / `digests.sha256`, additive `origin-halo-seeds.txt` / `origin-halo-digests.sha256`, `real-start-seeds.txt` / `real-start-digests.sha256`, and `targeted-cases.txt` / `targeted-digests.sha256` |
+| `evidence/b1.7.3/vanilla/worldgen/` | Committed frozen seed plans and trace SHA-256 digests: untouched base `seeds.txt` / `digests.sha256`, additive `origin-halo-seeds.txt` / `origin-halo-digests.sha256`, `real-start-seeds.txt` / `real-start-digests.sha256`, and `targeted-cases.txt` / `targeted-digests.sha256` |
 
 ## Generation, population, and lighting modes
 
@@ -381,8 +381,8 @@ with per-branch bytecode probes:
 ## Cross-check with `m111` and `m121`
 
 During `verify` (and `check-m111`), `TerrainCrossCheck` verifies the zero-tick oracle output on
-seed `17320110707` (Overworld) directly against `smokes/m111-fixed-seed-terrain/smoke.properties`
-and `smokes/m121-fixed-seed-region/smoke.properties`:
+seed `17320110707` (Overworld) directly against `evidence/b1.7.3/vanilla/protocol/smokes/m111-fixed-seed-terrain/smoke.properties`
+and `evidence/b1.7.3/vanilla/protocol/smokes/m121-fixed-seed-region/smoke.properties`:
 
 - **`m111` chunk `(0, 0)` — EXACT MATCH:**
   - `nonair=16342`, `solid=13992`
@@ -421,7 +421,7 @@ denominators equal `Raw B total - Dead B`.
 - **Union (`Frozen Terrain ∪ Frozen Server-Simulation Lockstep`, <!-- worldline:value worldgen.b173.traces -->61<!-- /worldline:value --> terrain + <!-- worldline:value manifest.b173.vanilla.server-simulation.cases -->66<!-- /worldline:value --> lockstep
   traces, including frozen `bigtree-ceiling`):** <!-- worldline:value cov.b173.worldgen.union_reach_branches -->1,407 / 1,427<!-- /worldline:value --> (**<!-- worldline:value cov.b173.worldgen.union_reach_branches.pct -->98.6%<!-- /worldline:value -->** reachable; raw
   <!-- worldline:value cov.b173.worldgen.union_vanilla41_branches -->1,407 / 1,470<!-- /worldline:value --> = <!-- worldline:value cov.b173.worldgen.union_vanilla41_branches.pct -->95.7%<!-- /worldline:value --> vanilla-41, <!-- worldline:value cov.b173.worldgen.union_all42_branches -->1,407 / 1,614<!-- /worldline:value --> = <!-- worldline:value cov.b173.worldgen.union_all42_branches.pct -->87.2%<!-- /worldline:value --> all-<!-- worldline:value worldgen.b173.classes -->42<!-- /worldline:value -->; <!-- worldline:value cov.b173.worldgen.union_vanilla41_lines -->2,005 / 2,046<!-- /worldline:value --> = <!-- worldline:value cov.b173.worldgen.union_vanilla41_lines.pct -->98.0%<!-- /worldline:value -->
-  vanilla-41 lines). Official-JAR <!-- worldline:value manifest.b173.vanilla.server-simulation.cases -->66<!-- /worldline:value -->-script `tools/harness/lockstep/evidence/coverage.tsv` matches
+  vanilla-41 lines). Official-JAR <!-- worldline:value manifest.b173.vanilla.server-simulation.cases -->66<!-- /worldline:value -->-script `evidence/b1.7.3/vanilla/server-simulation/coverage.tsv` matches
   mapped lockstep across all <!-- worldline:value worldgen.b173.classes -->42<!-- /worldline:value --> worldgen classes (<!-- worldline:value cov.b173.worldgen.lockstep_branches -->1,395 / 1,614<!-- /worldline:value --> branches in lockstep alone), and
   probe arrays merge 1:1 across all 41 loaded classes (`0` length mismatches).
 
@@ -537,7 +537,7 @@ standalone terrain suite (`1,400 / 1,614`) is classified below:
      `provideChunk`s + `66,095` populated chunks).
    - In server simulation, planting an oak sapling on dirt under a ceiling at 6-block clearance
      deterministically hits L308 (`var4 = 6 >= 6`, `this.field_756_e = var4; return true`).
-   - Frozen as `tools/harness/lockstep/evidence/bigtree-ceiling.{script,sha256}` (49 oak saplings
+   - Frozen as `evidence/b1.7.3/vanilla/server-simulation/bigtree-ceiling.{script,sha256}` (49 oak saplings
      at `y = 101` on dirt at `y = 100` under stone ceilings at `y = 107`, bonemeal `351:15` on tick
      2, 10 ticks; bound in `evidence/manifest.properties` and `evidence/b1.7.3/vanilla/server-simulation/PIN`):
      - **4 / 4 sequential twin match** (2 mapped + 2 official, `WORLDLINE_LOCKSTEP_PROCESSES=1`):

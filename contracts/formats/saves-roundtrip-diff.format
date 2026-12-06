@@ -13,7 +13,7 @@ versions 1
 kind lines
 header saves-roundtrip-diff {version}
 doc docs/reference/saves.md#round-trip-stability-findings-save-all-and-real-stop
-evidence tools/harness/saves/evidence/roundtrip-diff*.txt
+evidence evidence/b1.7.3/vanilla/saves/roundtrip-diff*.txt
 writer tools/harness/saves/inspector/RoundTripDiff.java lines\.add\((?:indent \+ )?" *([a-z-]+) (?:[a-z_]+=)?" \+
 # scanTileTickDiffs: chunk-diff sets the chunk context; TileTicks tag lines are matched by content.
 reader tools/harness/crosscheck/CrossCheckTileTicks.java subset trimmed\.startsWith\("([a-z-]+) "\)

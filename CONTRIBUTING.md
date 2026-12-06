@@ -16,7 +16,7 @@
 3. Add the trailers the paths need:
    - `Architecture-Change: <why>` for changes under `docs/architecture/`, `tools/harness/`,
      `.githooks/`, `.github/` or to `AGENTS.md`;
-   - `Evidence-Change: <why>` for changes under `evidence/` or `smokes/`.
+   - `Evidence-Change: <why>` for changes under `evidence/` or `evidence/b1.7.3/vanilla/protocol/smokes/`.
 4. Run `java tools/harness/Gate.java` before pushing. When a change can touch recorded behavior,
    also run `java tools/harness/Gate.java --changed`, which verify-fasts the affected oracles
    ([verifying changes quickly](docs/guides/verifying-changes-quickly.md)).

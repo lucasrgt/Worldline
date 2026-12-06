@@ -106,7 +106,7 @@ or proof of non-influence; any unhandled `BLOCKING` finding refuses pinning.
 
 - **Committed inputs:** Clean `lockstep-script 4` modded scripts (handcrafted surface scripts plus
   `GeneratedMods125` seeded runs using namespaced mod block/item/entity IDs) and a first-party
-  `config.pins` file live under `tools/harness/lockstep/mod-scripts/1.2.5/<variant>/`. No mod
+  `config.pins` file live under `evidence/1.2.5/mod-scripts/<variant>/`. No mod
   binaries, decompiled code, third-party configuration files, or third-party traces are committed.
 - **Generated mod configuration:** `config.pins` holds only `key=value` lines: `file=REL` and
   `syntax=forge|ccc` start one file, and `CATEGORY/KEY=VALUE` lines pin its values (block, item and

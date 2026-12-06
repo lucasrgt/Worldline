@@ -35,7 +35,7 @@ final class ModSurfaceB173Evidence {
       throws IOException {
     this.index = index;
     ModSurfaceB173EvidenceLoaders.loadServerCoverage(
-        root.resolve("tools/harness/lockstep/evidence/coverage.tsv"), index, serverCoveredClasses);
+        root.resolve("evidence/b1.7.3/vanilla/server-simulation/coverage.tsv"), index, serverCoveredClasses);
     ModSurfaceB173EvidenceLoaders.loadUnreachable(
         root.resolve("tools/harness/subsystems/unreachable.tsv"), index,
         serverDeadClasses, serverDeadMethods, clientDeadClasses, clientDeadMethods);
@@ -46,9 +46,9 @@ final class ModSurfaceB173Evidence {
         root.resolve("quality/run-loop-census.tsv"),
         runLoopClientMembers, runLoopRenderMembers, runLoopClientClasses, runLoopRenderClasses);
     ModSurfaceB173EvidenceLoaders.loadWirePackets(
-        root.resolve("tools/harness/wire/evidence/session.trace"), index, wireCoveredClasses);
+        root.resolve("evidence/b1.7.3/vanilla/wire/session.trace"), index, wireCoveredClasses);
     ModSurfaceB173EvidenceLoaders.loadWirePackets(
-        root.resolve("tools/harness/wire/evidence/b1.7.3-multi/session.trace"),
+        root.resolve("evidence/b1.7.3/vanilla/wire/multi/session.trace"),
         index, wireCoveredClasses);
     wireCoveredClasses.addAll(ModSurfaceB173EvidenceSets.WIRE_CORE_CLASSES);
     this.renderJacoco = ModSurfaceB173Jacoco.load(renderJacocoXmls, index);
