@@ -80,7 +80,8 @@ lower-level forms only where they help:
 | `at(pos)` | The block at a plain position |
 | `region(from, to)` | The box between two corners, for [region assertions](../learn/game-assertions.md#check-a-region) |
 | `entity(type)`, `entities(type)` | The only entity of a type, or all of them |
-| `spawn(type, at)`, `spawnItem(item, count, at)` | A new entity or item stack, at a handle or a position |
+| `spawn(type, at)` | A new entity, at a handle or a position |
+| `spawnItem(item).count(n).at(block)` | A new item stack on the ground |
 | `rel(x, y, z)` | A handle relative to the [fixture](../learn/worlds-and-fixtures.md#use-a-fixture) |
 
 ```java
@@ -88,7 +89,7 @@ BlockAt ruby = ctx.place(block("examplemod:ruby_block")).at(8, 65, 8);
 expect(ctx.region(ruby.offset(-1, -1, -1), ruby.offset(1, -1, 1))).isAll(Blocks.STONE);
 ```
 
-The [world actions](../learn/world-actions.md) (`useBlock`, `pushButton`, `breakBlock` and the others) are also
+The [world actions](../learn/world-actions.md) (`useBlock`, `pushButton`, `toggleLever` and the others) are also
 methods of `ctx`, and take a handle or a position.
 
 ## Time

@@ -61,7 +61,7 @@ test("a stick burns for 100 ticks", game().run(ctx -> {
 }));
 ```
 
-A tick that has already passed fails with `tickTo(100): the test is already at tick 120`.
+A tick that has already passed fails with `tick 100 is in the past; the test is at tick 120`.
 
 ### What moves the game
 
@@ -190,7 +190,7 @@ read at the end:
 test("the vacuum leaves no items on the ground", game().run(ctx -> {
     expectAtEnd(() -> ctx.entities(Entities.ITEM)).toBeEmpty();
     BlockAt vacuum = ctx.place(block("examplemod:vacuum")).at(8, 65, 8);
-    ctx.spawnItem(Items.COAL, 3, vacuum.offset(2, 0, 0));
+    ctx.spawnItem(Items.COAL).count(3).at(vacuum.offset(2, 0, 0));
     ctx.tick(100);
 }));
 ```

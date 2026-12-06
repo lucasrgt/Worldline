@@ -56,7 +56,7 @@ do. `requiredSuccesses(k).attempts(n)` runs the test on `n` seeds and passes whe
 test("ruby ore usually drops a gem", game().seed(173).run(ctx -> {
     BlockAt ore = ctx.place(block("examplemod:ruby_ore")).at(8, 65, 8);
 
-    ctx.breakBlock(ore, Items.IRON_PICKAXE);
+    ore.breakWith(Items.IRON_PICKAXE);
 
     expect(ctx.droppedItems()).toContain(item("examplemod:ruby"));
 })).requiredSuccesses(3).attempts(5);

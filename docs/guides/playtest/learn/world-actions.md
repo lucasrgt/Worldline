@@ -1,6 +1,6 @@
 ---
 title: World actions
-description: Use blocks, press buttons, flip levers, pulse redstone, break blocks with a tool, force random and scheduled ticks, and spawn mobs and items from a test.
+description: Make things happen in a test the way a player or the game would.
 status: draft
 since: 2.0
 order: 8
@@ -20,17 +20,17 @@ pickaxe, spawn a pig. Each action runs the same game code as the real event, so 
 | `ctx.pushButton(button)` | Presses the button |
 | `ctx.toggleLever(lever)` | Flips the lever |
 | `ctx.pulseRedstone(block, ticks)` | Powers the block for `ticks` ticks |
-| `ctx.breakBlock(block)` | Breaks the block by hand |
-| `ctx.breakBlock(block, tool)` | Breaks the block as if mined with `tool` |
+| `block.breakByHand()` | Breaks the block by hand |
+| `block.breakWith(tool)` | Breaks the block as if mined with `tool` |
 | `ctx.forceRandomTick(block)` | Runs the block's random tick once |
 | `ctx.forceScheduledTick(block)` | Runs the block's pending scheduled tick now |
 | `ctx.spawn(type, at)` | Spawns a mob or other entity and returns it |
-| `ctx.spawnItem(item, count, at)` | Drops an item stack |
+| `ctx.spawnItem(item).count(n).at(block)` | Drops an item stack |
+| `ctx.player().moveTo(x, y, z)` | Puts the player's feet in that block |
 
-Each action takes a
-block handle, such as `ctx.place(…).at(x, y, z)` returns, or a plain `Pos`. Actions run as
-`ctx.player()`, without moving it, and no action ticks the game: what the action schedules happens on your next
-`ctx.tick`.
+Each action takes a block handle, such as the one `ctx.place(block).at(x, y, z)` returns, or a plain `Pos`. Actions
+run as `ctx.player()`, without moving it, and no action ticks the game: what the action schedules happens on your
+next `ctx.tick`.
 
 ## Use a block
 
@@ -63,7 +63,7 @@ test("a pulse opens the gate", game().run(ctx -> {
 }));
 ```
 
-An action on the wrong block fails at the action, not at a later assertion:
+An action on the wrong block fails at the action, not at a later assertion. Here `pushButton` hit stone:
 
 ```playtest-output
  FAIL GateSpec > the button opens the gate
@@ -74,7 +74,7 @@ An action on the wrong block fails at the action, not at a later assertion:
 
 ## Break a block with a tool
 
-`breakBlock(block, tool)` follows the game's harvest rules: stone mined by hand drops nothing, stone mined with a
+`breakWith(tool)` follows the game's harvest rules: stone mined by hand drops nothing, stone mined with a
 pickaxe drops cobblestone. `ctx.droppedItems()` lists what the break dropped:
 
 ```java
@@ -82,8 +82,8 @@ test("ruby ore needs an iron pickaxe", game().run(ctx -> {
     BlockAt first = ctx.place(block("examplemod:ruby_ore")).at(8, 65, 8);
     BlockAt second = ctx.place(block("examplemod:ruby_ore")).at(9, 65, 8);
 
-    ctx.breakBlock(first, Items.STONE_PICKAXE);
-    ctx.breakBlock(second, Items.IRON_PICKAXE);
+    first.breakWith(Items.STONE_PICKAXE);
+    second.breakWith(Items.IRON_PICKAXE);
 
     expect(ctx.droppedItems()).toContainExactly(item("examplemod:ruby"));
 }));
@@ -124,8 +124,9 @@ test("a creeper near the shield block does nothing", game().run(ctx -> {
 }));
 ```
 
-`spawnItem(Items.COAL, 3, hopper.above())` drops a stack of three coal above the `hopper` handle, as an item entity, which mobs and hoppers can pick up.
-Spawned entities count as entities of the world: `ctx.entities(type)` finds them.
+`ctx.spawnItem(Items.COAL).count(3).at(chest.above())` drops a stack of three coal on top of the `chest` handle, as
+an item entity the player can pick up. Spawned entities count as entities of the world: `ctx.entities(type)` finds
+them.
 
 ## Next
 

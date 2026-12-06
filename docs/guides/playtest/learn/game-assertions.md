@@ -32,7 +32,7 @@ test("mining stone keeps the pickaxe in hand", game().run(ctx -> {
     ctx.player().give(Items.DIAMOND_PICKAXE);
     BlockAt stone = ctx.place(Blocks.STONE).at(8, 65, 9);
 
-    ctx.breakBlock(stone, Items.DIAMOND_PICKAXE);
+    stone.breakWith(Items.DIAMOND_PICKAXE);
 
     expect(ctx.player()).hasHealth(20).isOnGround().holds(Items.DIAMOND_PICKAXE);
 }));

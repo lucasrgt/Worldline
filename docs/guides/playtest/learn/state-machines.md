@@ -82,7 +82,7 @@ public final class IronFurnaceModel implements Model {
 
     @Action(when = "isPlaced")
     public void breakBlock() {
-        ctx.breakBlock(furnace, Items.IRON_PICKAXE);
+        furnace.breakWith(Items.IRON_PICKAXE);
     }
 
     @Invariant("no item is lost or made")
