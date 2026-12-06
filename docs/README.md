@@ -37,7 +37,7 @@ Every page under `docs/` outside `docs/history/` is listed here; the gate fails 
 - [Playtest machine map](reference/playtest/machine-map.md): the TOML file that names a mod machine's slots, tanks and energy
 - [Playtest Java spec API](reference/playtest/api-reference/java-api.md): specs, `TestContext`, assertions, selectors, UI and providers
 - [Playtest UI, providers and runner](reference/playtest/api-reference/ui-and-runtime-api.md): the UI tree, waits, runtime providers and `TestRunner`
-- [Playtest CLI](reference/playtest/api-reference/cli.md): `worldline test`, `worldline testkit` and project commands
+- [Playtest CLI](reference/playtest/api-reference/cli.md): Gradle tasks, `playtest` commands, run options and exit codes
 - [Playtest scenario and trace formats](reference/playtest/api-reference/file-formats.md): `worldline-scenario 2`, compiled targets, `probe-trace` and `worldline-diff`
 - [Playtest project files](reference/playtest/api-reference/project-files.md): snapshots, artifacts and reports
 - [Playtest scenario API](reference/playtest/api-reference/scenario-api.md): building, compiling and running scenarios from Java

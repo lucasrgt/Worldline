@@ -14,8 +14,8 @@ split by area:
   `TestContext`, assertions and selectors.
 - [UI, providers and the runner](playtest/api-reference/ui-and-runtime-api.md): the UI tree,
   waits, runtime providers and `TestRunner`.
-- [Playtest CLI](playtest/api-reference/cli.md): `worldline test`, `worldline testkit`,
-  `worldline init`, the project `doctor` and `migrate`, with every flag and exit code.
+- [Playtest CLI](playtest/api-reference/cli.md): the Gradle tasks and `playtest` commands, the
+  options of a run and the exit codes.
 - [Scenario and trace formats](playtest/api-reference/file-formats.md): `worldline-scenario 2`,
   compiled targets, `probe-trace 1` and `worldline-diff 2`.
 - [Config file reference](playtest/config-reference.md): every key of `playtest.toml` and the
