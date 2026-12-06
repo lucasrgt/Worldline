@@ -81,11 +81,14 @@ Fix one failure at a time, and keep the tests that pass.
 
 ## Common mistakes
 
-### Modern Minecraft names
+### Modern Minecraft names and features
 
 An assistant reaches for names from newer versions: `Blocks.DEEPSLATE`, `ItemStack.EMPTY`, `BlockPos`,
 `world.setBlockState`. Beta 1.7.3 has none of them. Point it at `Blocks` and `Items` in
-`org.lazuria.playtest.vanilla`, and at `ctx.place(…).at(x, y, z)`.
+`org.lazuria.playtest.vanilla`, and at `ctx.place(block).at(x, y, z)`.
+
+It also tests features the game doesn't have yet: villages, strongholds, hunger, sprinting, experience, endermen,
+the End and hoppers all came later. A test built on one of them can't pass.
 
 ### Other test frameworks
 
@@ -96,6 +99,11 @@ An assistant reaches for names from newer versions: `Blocks.DEEPSLATE`, `ItemSta
 
 `it` is the same function as `test`, so a spec that uses both only reads less evenly. Ask the assistant to use
 `test` everywhere, as these docs do.
+
+### Checking before a tick
+
+An assistant often checks right after an action, before the game has run a tick, and the check reads the old world.
+See [tick before you check](ticking-the-game.md#tick-before-you-check).
 
 ### Counting ticks
 
