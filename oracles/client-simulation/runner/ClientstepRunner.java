@@ -137,10 +137,11 @@ public final class ClientstepRunner {
       if (sealed) // every case passed under its key, so its trace hash is its frozen hash
         frozen.forEach(checked::putIfAbsent);
     } else if (selector.equals("verify") || selector.equals("freeze")) {
-      for (Path script : evidenceScripts(evidence))
+      for (Path script : ClientstepLedger.only(evidenceScripts(evidence), "", selector.equals("freeze")))
         evidence(twins, script, selector.equals("freeze"));
     } else if (selector.equals("connect-verify") || selector.equals("connect-freeze")) {
-      for (Path script : evidenceScripts(connect)) // connect mode: each run is a server and client pair
+      for (Path script : ClientstepLedger.only(evidenceScripts(connect), "connect/", // a server and client pair
+          selector.equals("connect-freeze")))
         evidence(twins, script, selector.equals("connect-freeze"));
     } else if (selector.startsWith("connect-verify:") || selector.startsWith("connect-freeze:")) {
       Path script = connect.resolve(selector.substring(selector.indexOf(':') + 1) + ".script");

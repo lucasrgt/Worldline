@@ -99,6 +99,11 @@ public final class ServerLockstep {
     }
     if (selector.equals("verify") || selector.equals("freeze")) {
       List<Path> scripts = evidenceScripts();
+      if (System.getenv("WORLDLINE_CASE_ONLY") != null && !ServerLockstepLedger.applies()) { // a fast subset
+        require(selector.equals("verify"), "a freeze refuses WORLDLINE_CASE_ONLY");
+        List<String> keep = CaseSuiteRun.selected(scripts.stream().map(ServerLockstep::stem).toList());
+        scripts = scripts.stream().filter(script -> keep.contains(stem(script))).toList();
+      }
       String entry = (game.id.equals("b1.7.3") ? "" : game.id + "/") + "vanilla/server-simulation";
       if (selector.equals("freeze")) loadProof(entry);
       int parallel = Integer.parseInt(System.getenv().getOrDefault("WORLDLINE_LOCKSTEP_PARALLEL", "1"));

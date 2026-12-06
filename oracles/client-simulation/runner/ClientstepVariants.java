@@ -41,10 +41,15 @@ final class ClientstepVariants {
     VerifyMode.require(System.getenv("CLIENTSTEP_COLLECT") == null, "CLIENTSTEP_COLLECT");
     if (only != null)
       cases.keySet().retainAll(Collections.singleton(only));
+    if (System.getenv("WORLDLINE_CASE_ONLY") != null && !ClientstepLedger.applies(w)) { // a fast subset
+      require(!freeze, "a freeze refuses WORLDLINE_CASE_ONLY");
+      cases.keySet().retainAll(CaseSuiteRun.selected(new ArrayList<String>(cases.keySet())));
+    }
     boolean check = !freeze && (only == null || VerifyMode.fast());
     Map<String, String> expected = check ? readHashes(traces)
         : Collections.<String, String>emptyMap();
-    require(!check || (only == null ? expected.keySet().equals(cases.keySet())
+    require(!check || (only == null && System.getenv("WORLDLINE_CASE_ONLY") == null
+        ? expected.keySet().equals(cases.keySet())
         : expected.keySet().containsAll(cases.keySet())),
         w.root.relativize(traces) + " does not list the cases " + cases.keySet());
     Map<String, String> produced = new TreeMap<String, String>();

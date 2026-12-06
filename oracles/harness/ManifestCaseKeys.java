@@ -37,14 +37,29 @@ final class ManifestCaseKeys {
 
   private final Path root;
   private final String entry;
+  private final String commit;
   private final Properties manifest;
 
   ManifestCaseKeys(Path root, String entry) throws IOException {
+    this(root, entry, null);
+  }
+
+  /** The keys of the working tree when {@code commit} is null, else of that commit's tree. */
+  ManifestCaseKeys(Path root, String entry, String commit) throws IOException {
     this.root = root;
     this.entry = entry;
-    this.manifest = new Properties();
-    try (InputStream in = Files.newInputStream(root.resolve("evidence/manifest.properties"))) {
-      manifest.load(in);
+    this.commit = commit;
+    if (commit == null) {
+      this.manifest = new Properties();
+      try (InputStream in = Files.newInputStream(root.resolve("evidence/manifest.properties"))) {
+        manifest.load(in);
+      }
+    } else {
+      try {
+        this.manifest = new CaseKeys(root, commit).properties("evidence/manifest.properties");
+      } catch (Exception error) {
+        throw new IOException("no manifest at " + commit, error);
+      }
     }
     if (manifest.getProperty(entry + ".pin", "").isBlank()) throw new IllegalStateException("no manifest entry " + entry);
   }
@@ -84,7 +99,13 @@ final class ManifestCaseKeys {
   /** The keys of {@code cases}; {@code closure} lists the runner's harness sources. */
   Map<String, String> keys(List<Case> cases, List<String> closure, String gameJdk,
       CaseDependencies dependencies) throws Exception {
-    CaseKeys tree = new CaseKeys(root, null);
+    return keys(cases, closure, gameJdk, dependencies, true);
+  }
+
+  /** As above; when not {@code strict}, a case without files (absent in this tree) is left out. */
+  Map<String, String> keys(List<Case> cases, List<String> closure, String gameJdk,
+      CaseDependencies dependencies, boolean strict) throws Exception {
+    CaseKeys tree = new CaseKeys(root, commit);
     List<String> shared = new ArrayList<>(producers());
     shared.add(pin());
     List<String> paths = new ArrayList<>(shared);
@@ -103,6 +124,7 @@ final class ManifestCaseKeys {
         own.putAll(CaseKeys.prefixed(blobs, stem + "."));
         own.putAll(CaseKeys.prefixed(blobs, stem + "/"));
       }
+      if (own.isEmpty() && !strict) continue;
       if (own.isEmpty()) throw new IllegalStateException(entry + " case " + item.id() + " has no files");
       Map<String, String> fields = new LinkedHashMap<>();
       fields.put("entry", entry);

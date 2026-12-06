@@ -147,7 +147,7 @@ public final class ChangedOracles {
     if (selected.keySet().stream().anyMatch(Target::fast))
       VerifyFastCanary.run(root);
     for (Map.Entry<Target, String> item : selected.entrySet())
-      if (item.getKey().fast() && execute(item.getKey()) != 0)
+      if (item.getKey().fast() && execute(item.getKey(), cases(item.getKey(), base)) != 0)
         failed.add(item.getKey().id());
     long seconds = TimeUnit.NANOSECONDS.toSeconds(System.nanoTime() - started);
     System.out.println("changed oracles: " + VerifyMode.MARK + " " + (failed.isEmpty() ? "all selected targets MATCH"
@@ -163,7 +163,33 @@ public final class ChangedOracles {
     return id;
   }
 
-  private int execute(Target target) throws Exception {
+  /**
+   * For a ledger-backed lockstep target, the {@code WORLDLINE_CASE_ONLY} regex of the cases whose input key
+   * changed since {@code base}; null to run the whole target (a shared input changed, or no case list).
+   */
+  String cases(Target target, String base) {
+    String entry = evidenceKey(target.id());
+    if (!CaseSelection.ledgered(entry) || target.id().contains("#window"))
+      return null;
+    try {
+      String prefix = target.id().endsWith("#connect") ? "connect/" : "";
+      List<String> all = new ArrayList<>(), changed = new ArrayList<>();
+      for (ManifestCaseKeys.Case item : CaseSelection.cases(root, entry))
+        if (prefix.isEmpty() ? !item.id().startsWith("connect/") : item.id().startsWith(prefix))
+          all.add(item.id());
+      for (String id : CaseSelection.changed(root, entry, base))
+        if (all.contains(id))
+          changed.add(id);
+      System.out.println("changed oracles: " + target.id() + ": " + changed.size() + " of " + all.size()
+          + " cases changed");
+      return changed.size() == all.size() ? null : CaseSelection.regex(changed);
+    } catch (Exception error) {
+      System.out.println("changed oracles: " + target.id() + ": whole target (" + error.getMessage() + ")");
+      return null;
+    }
+  }
+
+  private int execute(Target target, String only) throws Exception {
     List<String> command = new ArrayList<>(target.command());
     command.set(0, Path.of(System.getProperty("java.home"), "bin", "java").toString());
     if (!command.get(1).startsWith("-Xmx"))
@@ -173,6 +199,10 @@ public final class ChangedOracles {
         command.size())));
     ProcessBuilder builder = new ProcessBuilder(command).directory(root.toFile()).inheritIO();
     builder.environment().put(VerifyMode.ENV, "fast");
+    if (only != null && only.equals("()"))
+      return 0; // a selected target none of whose cases changed: a shared file such as its ledger moved
+    if (only != null)
+      builder.environment().put("WORLDLINE_CASE_ONLY", only);
     String evidence = evidenceKey(target.id());
     GameJdk.load(root).selectTwin(root, evidence, builder.environment()); // the JDK the frozen hashes are on
     System.out.println("changed oracles: " + target.id() + " game JDK "
@@ -202,7 +232,8 @@ public final class ChangedOracles {
     require(diff != null && untracked != null, "git could not list the changes since " + base);
     Set<String> all = new TreeSet<>(diff);
     all.addAll(untracked);
-    all.removeIf(file -> file.contains("/receipts/")); // a receipt records a verify, it feeds none
+    all.removeIf(file -> file.contains("/receipts/") || file.endsWith("/ledger.tsv")
+        || file.endsWith("/dependencies.tsv")); // receipts and case ledgers record verifies, they feed none
     return new ArrayList<>(all);
   }
 

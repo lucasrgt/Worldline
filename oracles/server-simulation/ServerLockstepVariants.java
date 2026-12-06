@@ -39,10 +39,15 @@ final class ServerLockstepVariants {
         + " WORLDLINE_LOCKSTEP_CASE: a run that lists hazards is never checked or frozen");
     if (only != null)
       cases.keySet().retainAll(java.util.Set.of(only));
+    if (System.getenv("WORLDLINE_CASE_ONLY") != null && !ServerLockstepLedger.applies()) { // a fast subset
+      require(!freeze, "a freeze refuses WORLDLINE_CASE_ONLY");
+      cases.keySet().retainAll(CaseSuiteRun.selected(new java.util.ArrayList<>(cases.keySet())));
+    }
     VerifyMode.require(System.getenv("WORLDLINE_LOCKSTEP_COLLECT") == null, "WORLDLINE_LOCKSTEP_COLLECT");
     boolean check = !freeze && (only == null || VerifyMode.fast()); // fast checks even one case
     Map<String, String> expected = check ? read(traces) : Map.of(), produced = new TreeMap<>();
-    require(!check || (only == null ? expected.keySet().equals(cases.keySet())
+    require(!check || (only == null && System.getenv("WORLDLINE_CASE_ONLY") == null
+        ? expected.keySet().equals(cases.keySet())
         : expected.keySet().containsAll(cases.keySet())), root.relativize(traces)
         + " does not list the cases " + cases.keySet());
     List<String> failures = new java.util.ArrayList<>();

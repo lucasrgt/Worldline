@@ -66,6 +66,25 @@ final class ClientstepLedger {
         w.twin.recordsEvidence(), 1, single);
   }
 
+  /**
+   * The scripts {@code WORLDLINE_CASE_ONLY} selects for a plain (fast) verify, by case id; every script when it
+   * is unset. A freeze refuses it: a freeze rewrites the whole evidence list.
+   */
+  static List<Path> only(List<Path> scripts, String prefix, boolean freeze) {
+    if (System.getenv("WORLDLINE_CASE_ONLY") == null)
+      return scripts;
+    ClientstepWorkspace.require(!freeze, "a freeze refuses WORLDLINE_CASE_ONLY");
+    List<String> ids = new ArrayList<>();
+    for (Path script : scripts)
+      ids.add(prefix + ClientstepWorkspace.stem(script));
+    List<String> selected = CaseSuiteRun.selected(ids);
+    List<Path> kept = new ArrayList<>();
+    for (Path script : scripts)
+      if (selected.contains(prefix + ClientstepWorkspace.stem(script)))
+        kept.add(script);
+    return kept;
+  }
+
   /** The scripts by name (their stem). */
   static Map<String, Path> byName(List<Path> scripts) {
     Map<String, Path> named = new LinkedHashMap<>();

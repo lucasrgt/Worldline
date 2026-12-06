@@ -88,6 +88,13 @@ public final class ManifestCaseKeysTest {
     CaseSuiteRun.Outcome second = CaseSuiteRun.run(root, ENTRY, cases, closure, null, "8", true, 1, single);
     CaseLedgerTest.require(second.skipped().equals(List.of("alpha")) && !calls.containsKey("alpha")
         && calls.get("gamma").get() == 3, "the resume replayed a current pass: " + calls);
+    String head = ProcessCapture.require(root, List.of("git", "rev-parse", "HEAD"), 60).trim();
+    CaseLedgerTest.require(CaseSelection.changed(root, ENTRY, head).isEmpty(), "an unchanged tree selects cases");
+    write(root, "evidence/b1.7.3/vanilla/demo/beta.script", "script beta changed\n");
+    write(root, "evidence/b1.7.3/vanilla/demo/delta.script", "script delta\n");
+    CaseLedgerTest.require(CaseSelection.changed(root, ENTRY, head).equals(List.of("beta", "delta")),
+        "--changed did not select exactly the edited and new cases");
+    CaseLedgerTest.require(CaseSelection.regex(List.of("a.b", "c")).equals("(\\Qa.b\\E|\\Qc\\E)"), "regex drifted");
     CaseSuiteRun.Outcome unrecorded = CaseSuiteRun.run(root, ENTRY, cases, closure, null, "11", false, 1, single);
     CaseLedgerTest.require(unrecorded.skipped().isEmpty() && unrecorded.seal().stale() == 3,
         "a record-less run skipped cases or a JDK change kept keys");
