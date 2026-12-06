@@ -29,6 +29,7 @@ public final class DualDimensionSessionSmoke {
                    nether = new B173WireClient("127.0.0.1", port, netherUser, timeout);
     RemoteChunkSnapshot overChunk, netherChunk;
     try {
+      worldline.b173server.B173LevelDatSpawn.seed(workspace.resolve("world/level.dat"), seed, 24, 64, 0);
       server.boot();
       B173PlayerSeed.writeDimension(workspace, overUser, 0.5D, 64D, 0.5D, 0);
       B173PlayerSeed.writeDimension(workspace, netherUser, 0.5D, 64D, 0.5D, -1);

@@ -20,5 +20,11 @@ tick). Reading chunk (0,0) by coordinates and leaving out gravel was tried and
 rejected: it changes the frozen hash, which covers the first chunk the server
 sends.
 
+The Nether chunk's structural cells still followed the unseeded first spawn: one qualify saw
+netherrack 17300 instead of 17301 (one netherrack cell replaced by a lava spring), as in m130,
+because `ChunkProviderHell.populate` does not reseed `hellRNG` and the spawn area loaded first
+shifts from run to run. `B173LevelDatSpawn.seed` pins `world/level.dat` spawn to `(24, 64, 0)`
+before boot, as in m130, m133 and m134; the frozen signal is reproduced unchanged.
+
 Frozen semantic SHA-256:
 `4fbbe9be7e3cd6ab8fbfddd920b11392711702505cfd14044e93128570b457cd`.
