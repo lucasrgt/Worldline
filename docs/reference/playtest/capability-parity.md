@@ -25,7 +25,7 @@ The engine column names an [evidence domain](../domains.md), a loader variant fr
 ## Matrix
 
 <!-- worldline:parity-table -->
-40 capabilities: 15 `exists`, 8 `partial`, 17 `planned`.
+41 capabilities: 15 `exists`, 8 `partial`, 18 `planned`.
 
 | Capability | Engine | SDK surface | Status | Proof | Docs |
 | --- | --- | --- | --- | --- | --- |
@@ -48,6 +48,7 @@ The engine column names an [evidence domain](../domains.md), a loader variant fr
 | `worldgen-spec-assertions` | `worldgen` | `game().seed(n).worldgen()`, `expect(ctx.chunk(x, z))` | planned |  | [`docs/guides/playtest/learn/worlds-and-fixtures.md`](../../guides/playtest/learn/worlds-and-fixtures.md) |
 | `saves-scenario` | `saves` | `worldline-scenario 2 domain saves`, `worldline testkit diff saves` | exists | [`modules/testkit/src/test/java/worldline/testkit/TestKit2RunnerTest.java`](../../../modules/testkit/src/test/java/worldline/testkit/TestKit2RunnerTest.java) | [`docs/reference/playtest/api-reference/file-formats.md`](api-reference/file-formats.md) |
 | `saves-reopen-and-nbt` | `saves` | `ctx.save().reopen()`, `expect(nbt)` | planned |  | [`docs/guides/playtest/learn/servers-and-players.md`](../../guides/playtest/learn/servers-and-players.md) |
+| `realtime-timing` | `realtime` | `playtest realtime` | planned |  | [`docs/reference/realtime.md`](../realtime.md) |
 | `render-scenario` | `rendering` | `worldline-scenario 2 domain rendering`, `worldline testkit diff rendering` | exists | [`modules/testkit/src/test/java/worldline/testkit/TestKit2RunnerTest.java`](../../../modules/testkit/src/test/java/worldline/testkit/TestKit2RunnerTest.java) | [`docs/reference/playtest/api-reference/file-formats.md`](api-reference/file-formats.md) |
 | `render-screenshot-diff` | `rendering` | `ctx.screenshot(name)`, `GameUiImage.difference(expected).within(pixels, delta)` | partial | [`modules/api/src/test/java/worldline/api/GameUiImageTest.java`](../../../modules/api/src/test/java/worldline/api/GameUiImageTest.java) | [`docs/guides/playtest/screenshots-and-renders/renders.md`](../../guides/playtest/screenshots-and-renders/renders.md) |
 | `render-visual-criteria` | `rendering` | `expectRender()`, `toMatchScreenshot(name)`, `contains(template)` | planned |  | [`docs/guides/playtest/screenshots-and-renders/renders.md`](../../guides/playtest/screenshots-and-renders/renders.md) |
@@ -58,7 +59,7 @@ The engine column names an [evidence domain](../domains.md), a loader variant fr
 | `game-1.2.5-forge` | `forge-1.2.5` | `game = "1.2.5"`, `loader = "forge"` | planned |  | [`docs/reference/playtest/config-reference.md`](config-reference.md) |
 | `loader-detection` | `mod-variants` | `loader = "auto"`, `mods = [archives]` | exists | [`modules/projectconfig/src/test/java/worldline/projectconfig/LoaderHostsTest.java`](../../../modules/projectconfig/src/test/java/worldline/projectconfig/LoaderHostsTest.java) | [`docs/reference/playtest/config-reference.md`](config-reference.md) |
 | `loader-matrix` | `mod-variants` | `[matrix] loader = [hosts]` | planned |  | [`docs/reference/playtest/config-reference.md`](config-reference.md) |
-| `loader-lazuli` | `mod-variants` | `loader = "lazuli"` | planned |  | [`docs/reference/playtest/config-reference.md`](config-reference.md) |
+| `loader-lazuli` | `lazuli-loader` | `loader = "lazuli"` | planned |  | [`docs/reference/playtest/config-reference.md`](config-reference.md) |
 | `doctor-pack-checks` | `doctor` | `worldline doctor check`, `worldline doctor diff`, `worldline doctor triage`, `[doctor] base`, `[doctor] suppressions`, `gradle worldlineDoctor` | exists | [`modules/cli/src/test/java/worldline/cli/TestProjectConfigTest.java`](../../../modules/cli/src/test/java/worldline/cli/TestProjectConfigTest.java) | [`docs/reference/playtest/config-reference.md`](config-reference.md) |
 | `doctor-integrity-heal` | `doctor` | `worldline doctor integrity`, `worldline doctor heal` | exists | [`tools/packdoctor/test_heal.py`](../../../tools/packdoctor/test_heal.py)<br>[`tools/packdoctor/test_runtime.py`](../../../tools/packdoctor/test_runtime.py) | [`docs/reference/pack-doctor.md`](../pack-doctor.md) |
 | `optimization-lab-ab` | `optimization-lab` | `worldline doctor profile A B --base V`, `worldline doctor profile --lab FILE` | partial | [`tools/packdoctor/test_lab_profiling.py`](../../../tools/packdoctor/test_lab_profiling.py) | [`docs/reference/pack-doctor.md`](../pack-doctor.md) |
