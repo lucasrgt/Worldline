@@ -83,8 +83,8 @@ and item by name, the way `Blocks` and `Items` find vanilla ones.
 ./gradlew playtest
 ```
 
-```text
- PLAYTEST  v2.0.0 · b1.7.3 · modloader
+```playtest-output
+ PLAYTEST  v2.0.0 · b1.7.3 · vanilla
 
  ✓ RubyBlockSpec (3 tests) 406ms
    ✓ ruby block
@@ -98,11 +98,15 @@ and item by name, the way `Blocks` and `Items` find vanilla ones.
 Playtest builds your mod, loads it the way its loader would, and gives each test a fresh world. No window opens;
 the game runs inside the test.
 
+This example runs on the `vanilla` loader, with the ruby mod patched in as a jar-mod. On `modloader`, `forge` and
+`stationapi`, tests are read-only today and can't place or break blocks yet; see
+[what each loader can do today](../testing-your-mod/java-specs.md#know-what-each-loader-can-do-today).
+
 ## When it fails
 
 If the block drops itself instead of a ruby, the test names what it got and the line:
 
-```text
+```playtest-output
  FAIL RubyBlockSpec > ruby block > drops a ruby when broken
  dropped items do not contain examplemod:ruby
 
@@ -114,8 +118,8 @@ If the block drops itself instead of a ruby, the test names what it got and the 
 
 ## How it runs
 
-Playtest runs the official Beta 1.7.3 client, mapped so your mod's names resolve, and checks on every tick that it
-behaves exactly like the official JAR. A test that passes here passes in the real game.
+Playtest runs the official Beta 1.7.3 client with readable names, so your mod's names resolve. That build is
+checked tick by tick against the official JAR, so the world your test reads is the world a player gets.
 
 ## Next
 

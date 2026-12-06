@@ -76,7 +76,7 @@ passes:
 ./gradlew playtest --name="drops a ruby" --only examplemod
 ```
 
-See [run with some of the mods](../testing-a-modpack/modpacks.md#run-with-some-of-the-mods).
+See [run with some of the mods](../modpacks/maintain-a-modpack.md#run-with-some-of-the-mods).
 
 ## Common causes
 

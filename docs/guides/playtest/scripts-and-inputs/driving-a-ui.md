@@ -124,7 +124,7 @@ Playtest binds any screen that implements a host type named in the client JVM's 
 
 Each node returns `role()`, `name()`, `index()`, `itemId()` and `count()`, and optionally `attributes()`, `id()`,
 `label()`, `enabled()` and `focused()`. A missing optional method only removes its capability. The details are in
-[driving a mod's own UI](../../foreign-ui.md).
+the [foreign UI contract](../../foreign-ui.md).
 
 ## Next
 

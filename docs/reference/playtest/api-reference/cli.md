@@ -28,7 +28,8 @@ playtest export --world DIR --from X Y Z --to X Y Z --name NAME   # capture a fi
 playtest migrate [--root=DIR]               # write playtest.toml from the old config files
 ```
 
-The modpack tasks are covered in [test a modpack](../../../guides/playtest/testing-a-modpack/modpacks.md).
+The modpack tasks are covered in [test a modpack](../../../guides/playtest/testing-a-modpack/modpacks.md) and
+[maintain a modpack](../../../guides/playtest/modpacks/maintain-a-modpack.md).
 
 ## Options
 

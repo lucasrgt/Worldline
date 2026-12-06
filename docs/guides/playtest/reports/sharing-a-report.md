@@ -52,7 +52,7 @@ Add the seed and the command line you ran. With both, the reader replays the fai
 | Bug in | Attach |
 | --- | --- |
 | Your mod | The spec source, `failure.txt`, `failure.trace`, `failure.scenario`, `failure.modrun`, the seed and the command line |
-| Another mod, found in your pack | The same, plus your `playtest.toml` and the list of mods; [run with some of the mods](../testing-a-modpack/modpacks.md#run-with-some-of-the-mods) first to show which two disagree |
+| Another mod, found in your pack | The same, plus your `playtest.toml` and the list of mods; [run with some of the mods](../modpacks/maintain-a-modpack.md#run-with-some-of-the-mods) first to show which two disagree |
 | A screen | The above, plus `failure.gui.txt` and any screenshot the test took |
 | Anything | The zipped `build/playtest/` folder |
 

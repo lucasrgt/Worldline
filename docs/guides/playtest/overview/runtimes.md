@@ -1,107 +1,98 @@
 ---
 title: Runtimes
-description: Which game each Playtest runtime starts, what a test can read and change there, and what it needs on disk.
-status: stable
+description: Pick where a test runs, with no game, in the singleplayer client or on the dedicated server, and know what a test can read and change on each loader today.
+status: draft
 since: 2.0
 order: 2
 ---
 
 # Runtimes
 
-A runtime is the game a Java spec runs against. You pick one with `--provider`. Scenarios do not
-use runtimes; they run the recorder of their evidence domain.
+A runtime is the game a test runs in. You pick it in the test with `game()`, and you pick how your mod is loaded
+into it with `loader` in `playtest.toml`.
 
-## At a glance
+## Pick where a test runs
 
-| Runtime id | Game | Your mod | Reads | Writes | UI |
+| Test | Runs in | Use it for |
+| --- | --- | --- |
+| `test(name, () -> { ... })` | No game | Game data and your own logic; it takes milliseconds |
+| `game().run(ctx -> { ... })` | The singleplayer client, with its own world | Blocks, items, the player, screens |
+| `game().client().run(...)` | The same as `game()`, said explicitly | Making the choice visible in a spec that also uses a server |
+| `game().server().run(...)` | The official dedicated server, with no client | Logic that runs while nobody is online |
+| `game().server().players(n).run(...)` | The dedicated server and `n` connected clients | Sync between the server and each client |
+
+```java
+test("glass is block 20", () -> {
+    expect(Blocks.GLASS.legacyId()).toEqual(20);
+});
+
+test("glass can be placed", game().run(ctx -> {
+    BlockAt glass = ctx.place(Blocks.GLASS).at(8, 65, 8);
+
+    expect(glass).toBe(Blocks.GLASS);
+}));
+```
+
+A test with no `game()` never starts the game, so a spec that only reads data runs in milliseconds. A test that calls
+`ctx` needs `game()`: `ctx` only exists inside a running game.
+
+Every attempt gets a fresh game and closes it at the end, so nothing one test does reaches the next. One game runs
+at a time on a machine; see [mods in Java specs](../testing-your-mod/java-specs.md#keep-mod-tests-stable).
+
+## Pick the loader
+
+`loader` decides which mod loader runs inside the game. Playtest picks it from your mod, and `playtest.toml`
+overrides it:
+
+```toml title="playtest.toml"
+loader = "modloader"
+```
+
+| `loader` | The game starts with |
+| --- | --- |
+| `vanilla` | Beta 1.7.3 with no loader; jar-mods are patched in |
+| `modloader` | ModLoader, and ModLoaderMP on a server |
+| `forge` | Forge 1.0.6 |
+| `stationapi` | StationAPI |
+| `lazuli` | Lazuli, which loads every kind of mod in one game |
+
+[Install](../getting-started/install.md#loader) shows how Playtest picks the loader from your mod.
+
+## Know what a test can do today
+
+Not every runtime is finished on every loader. This is what runs today:
+
+| Loader | Singleplayer `game()` | Dedicated server `game().server()` | Your mod loaded | Writes | Screens |
 | --- | --- | --- | --- | --- | --- |
-| none (`--no-runtime`) | no game | no | no | no | no |
-| `b1.7.3` | Controlled b1.7.3 client, in the test JVM | a Worldline mod JAR | world, player, entities | blocks, hotbar slot | inventory tree, mod screens |
-| `modloader-b1.7.3` | ModLoader client, own Java 8 process | the first-party probe only | time, player, pose | no | no |
-| `forge-b1.7.3` | Forge 1.0.6 client, own Java 8 process | the first-party probe only | time, player, pose | no | no |
-| `stationapi-b1.7.3` | Official server and a StationAPI client, two processes | the first-party probe only | time, player, pose | no | no |
-| `b1.7.3-server-*` | Official server, one fixture each | no | the fixture's observations | the fixture's actions | no |
+| `vanilla` | yes | planned | yes | blocks, items, input, screens | vanilla screens and [mod screens](../../foreign-ui.md) |
+| `modloader` | yes, read-only | planned | the first-party probe only | not yet | not yet |
+| `forge` | yes, read-only | planned | the first-party probe only | not yet | not yet |
+| `stationapi` | yes, read-only | planned | the first-party probe only | not yet | not yet |
+| `lazuli` | planned | planned | planned | planned | planned |
 
-Every attempt opens a fresh runtime and closes it after the test. Attempts never share a game,
-and a file lock (`--runtime-lock`) keeps one runtime open at a time on the machine.
+On `modloader`, `forge` and `stationapi`, a test runs with the first-party probe mod in place of yours, and can read
+the tick count, the player, its health and its position. Loading your archive and writing to the world come with
+the first-party loader extensions; they are planned, not available. A write on a read-only loader fails at that call:
 
-## No runtime
+```playtest-output
+ FAIL BootSpec > places a ruby block
+ place is not available on loader stationapi yet: specs are read-only there
 
-```bash
-worldline test run build/spec-classes --no-runtime
+ ❯ BootSpec.java:6
 ```
 
-The spec runs without a game. Use it for logic that does not need Minecraft, for snapshot
-checks, and to try the runner. Tests that call `context.tick()`, `context.block(...)` or
-`context.player()` fail with `test did not configure a runtime provider`.
+The dedicated server API is planned for Playtest 2.0; the [server matrix](../../../reference/playtest/server-matrix.md)
+lists each call and its status.
 
-## b1.7.3
+## Choose a runtime
 
-The default provider, `worldline.b173.B173TestRuntimeProvider`. It boots the Beta 1.7.3 client
-headless inside the test JVM, generates a fresh in-memory world from the seed (the spawn chunks
-from -2 to 2 in each direction, the player at 8.5, 66, 8.5), and steps it one tick per
-`context.tick()`. Nothing is read from or written to disk; `--world` only names the world. The client is the RetroMCP-mapped build that the `controlled-client-tick` smoke
-proves equal to the hash-pinned official JAR, tick by tick.
+- **Data and logic only:** a test with no `game()`.
+- **Your mod's blocks, items and screens:** `game()`. Today that needs `loader = "vanilla"` to write to the world.
+- **Your mod on its own loader:** set `loader`, and check that the game starts and ticks with it; see
+  [mods in Java specs](../testing-your-mod/java-specs.md#check-that-your-loader-boots-and-ticks).
+- **A server and its clients:** `game().server().players(n)`; see [test on a server](../servers/overview.md).
 
-- Reads: `context.block`, `context.player()`, `context.runtime().world().entities()`, world time.
-- Writes: `context.setBlock` for promoted selectors, and `runtime().world().setBlock` for any
-  `BlockState`; `player().selectHotbarSlot(n)`.
-- UI: `context.ui()` exposes the vanilla inventory tree, and the screens of a mod UI library
-  that implements the [foreign UI contract](../scripts-and-inputs/driving-a-ui.md).
-- Mods: `--mod` loads a JAR with a `META-INF/worldline-mod.properties` descriptor whose
-  entrypoint implements `worldline.b173.B173Mod`. It does not load ModLoader or Forge mods.
+## Next
 
-It needs the classes the `controlled-client-tick` smoke builds under
-`.worldline/smokes/controlled-client-tick/` and the RetroMCP workspace in
-`local/workspaces/b1.7.3/`; [run a spec on the game](../getting-started/first-game-run.md) lists the
-classpath.
-
-## modloader-b1.7.3 and forge-b1.7.3
-
-`worldline.modloader.testkit.ModLoaderTestRuntimeProvider` and `ForgeTestRuntimeProvider`. Each
-attempt starts one prepared Java 8 single-player client with the loader and the first-party
-probe, and drives it over a loopback socket, one world tick per command.
-
-- Reads: lifecycle state, world time, player name, health, selected slot and position.
-- Writes, UI and multiplayer: not available.
-- `--overlay` draws a progress HUD in the client's frame.
-
-Prepare the clients once, with Java 8 and the loader archives:
-
-```bash
-java loaders/tools/LegacyProfilerQualificationLauncher.java --prepare-playtest-all \
-  local/workspaces/b1.7.3 /path/to/loader-zips /path/to/java8
-```
-
-The runner then needs the system properties `worldline.legacy.modloader.workspace` or
-`worldline.legacy.forge.workspace` (the prepared client) and `worldline.legacy.java8Home`;
-`worldline.legacy.timeoutSeconds` (default 180) bounds each command. See
-`loaders/modloader-forge/adapter/README.md`.
-
-## stationapi-b1.7.3
-
-`worldline.stationapi.StationApiTestRuntimeProvider`. Each attempt starts a fresh official
-dedicated server and a fresh headless Fabric and StationAPI client with the first-party probe
-mod, waits for login, pose and chunks, then gates the client one tick per command.
-
-- Reads: lifecycle state, world time, player name, health, selected slot and position.
-- Writes and UI: not available.
-
-Its settings are system properties under `worldline.stationapi.*` (project, Gradle, server and
-client JARs, the Mesa library and the agent JARs) that
-`oracles/protocol/runners/M620StationapiPlaytestDriverCycle.java` builds and passes. Use that cycle as the
-recipe.
-
-## b1.7.3-server providers
-
-`b1.7.3-server-lifecycle`, `-collision`, `-light`, `-state-domain`, `-fluid-dynamics` and
-`-mushroom-random-tick` run the official dedicated server on one fixed fixture each. Worldline
-uses them for its block conformance specs. They require the fixture's seed and refuse `--mod`.
-
-## Choosing
-
-- To test your mod's own logic with world writes and UI, write a Worldline mod entrypoint and use
-  `b1.7.3`.
-- To test your mod on ModLoader, Forge or StationAPI, set `loader` in `playtest.toml`; see
-  [mods in Java specs](../testing-your-mod/java-specs.md#know-what-each-loader-can-do-today).
-- To compare a whole run with another implementation, use a [scenario](../getting-started/first-scenario.md).
+- [Driving a UI](../scripts-and-inputs/driving-a-ui.md)
+- [Mods in Java specs](../testing-your-mod/java-specs.md)

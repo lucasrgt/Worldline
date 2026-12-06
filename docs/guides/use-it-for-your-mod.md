@@ -256,4 +256,4 @@ verified via `java oracles/client-simulation/ClientLockstep.java verify-<variant
 - [Client simulation](../reference/client-simulation.md) (`client-script 1..2`)
 - [Probe mods](../reference/probe-mods.md) (first-party ModLoaderMP, StationAPI, and Ornithe builds)
 - [Minecraft 1.2.5 mod variants](../reference/mods-1.2.5.md)
-- [Driving a mod's own UI](foreign-ui.md)
+- [Foreign UI contract](foreign-ui.md)

@@ -63,11 +63,28 @@ given(ctx.ext(Energy.class).at(cell)).to(EnergyMatchers::storesEnergy, 0);
 expect(ctx.ext(Energy.class).at(cell)).to(EnergyMatchers::storesEnergy, 500).within(200);
 ```
 
+## Negate it
+
+`notTo` runs the same matcher and passes when it fails, the way `notToEqual` negates `toEqual`:
+
+```java
+expect(ctx.ext(Energy.class).at(cell)).notTo(EnergyMatchers::storesEnergy, 0);
+```
+
+A negated matcher fails when the value is right, so it needs a message for that case too. Give `pass` one:
+
+```java
+if (cell.stored() == expected) return MatchResult.pass("energy cell at " + cell.pos() + " stores " + expected + " EU");
+```
+
+Without it, a failed `notTo` prints `expected storesEnergy(0) to fail`.
+
 ## Return pass or fail
 
 | Call | Means |
 | --- | --- |
 | `MatchResult.pass()` | The value is right |
+| `MatchResult.pass(message)` | The value is right; `message` is the failure of a `notTo` |
 | `MatchResult.fail(message)` | The value is wrong; `message` is the first line of the failure |
 | `.expected(text)` | Adds the `- Expected` line |
 | `.received(text)` | Adds the `+ Received` line |

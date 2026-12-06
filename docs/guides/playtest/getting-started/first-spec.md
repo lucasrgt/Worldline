@@ -55,7 +55,7 @@ public final class GlassSpec extends PlaytestSpec {
 ./gradlew playtest
 ```
 
-```text
+```playtest-output
  PLAYTEST  v2.0.0 · b1.7.3 · modloader
 
  ✓ GlassSpec (3 tests) 12ms
@@ -73,7 +73,7 @@ These tests only read game data, so Playtest doesn't start the game. Tests that 
 
 Change `toEqual(20)` to `toEqual(21)` and run again:
 
-```text
+```playtest-output
  FAIL GlassSpec > glass > is block 20
  values are not equal
 

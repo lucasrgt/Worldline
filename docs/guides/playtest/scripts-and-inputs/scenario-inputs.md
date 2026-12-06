@@ -80,7 +80,7 @@ observe slot player0 36 b1.7.3:cobblestone 7
 ```
 
 Both players connect to the same server, as two clients would. To drive two clients from Java, see
-[servers and players](../learn/servers-and-players.md#connect-several-players).
+[players and slots](../servers/players-and-slots.md#log-players-in-before-the-test).
 
 ## The same inputs in a Java spec
 

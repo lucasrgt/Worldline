@@ -26,8 +26,7 @@ Logic lives in Java; data lives in files. Every part is optional.
 
 ## Add methods to ctx
 
-A context extension is a class that gets the test's `ctx` and offers methods for your content. `ctx` is the
-[test context](test-context.md), your handle to the running game:
+A context extension is a class that gets the test's [`ctx`](test-context.md) and offers methods for your content:
 
 ```java title="src/playtest/java/example/Energy.java"
 package example;
@@ -100,7 +99,7 @@ java {
 }
 
 dependencies {
-    compileOnly("org.lazuria:playtest-api:1.0.0")
+    compileOnly("org.lazuria:playtest-api:2.0.0")
 }
 ```
 

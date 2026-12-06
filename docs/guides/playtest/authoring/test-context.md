@@ -70,7 +70,7 @@ lower-level forms only where they help:
 
 - **A computed position**, such as one in a loop: `ctx.at(pos(x, 64, z))`.
 - **Picking the world**, when a test has a server and clients: `ctx.server().at(door.pos())` against
-  `ctx.player(1).client().at(door.pos())`; see [servers and players](../learn/servers-and-players.md).
+  `ctx.player(1).client().at(door.pos())`; see [test on a server](../servers/overview.md#read-the-server-or-one-client).
 
 ## The world
 
@@ -152,7 +152,7 @@ ctx.server().runCommand("time set 13000");
 ctx.save().reopen();
 ```
 
-See [servers and players](../learn/servers-and-players.md).
+See [admin commands](../servers/admin-commands.md) and [saves and restarts](../servers/saves-and-restarts.md).
 
 ## Extensions
 

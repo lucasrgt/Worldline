@@ -80,7 +80,12 @@ JAR, mapping and toolchain checks and `mapping-batches`.
    harness code, and file budgets and source quality.
 5. `smoke-runners`, `modules`, `portable-adapters`, `foreign-ui-contract`, `release-artifacts`:
    builds of the smoke runners, modules and adapters, the [foreign UI
-   contract](../guides/foreign-ui.md) and the TestKit release lock.
+   contract](../guides/foreign-ui.md) and the TestKit release lock. `foreign-ui-contract`
+   (`gate/ForeignUiContractCheck.java`) compiles the client bridge (`B173ForeignUi.java` and
+   `B173ForeignUiHosts.java` in `games/b1.7.3/adapters/client/src/main/java/worldline/b173/`)
+   against `worldline.api` only, then runs `B173ForeignUiContract` twice: with the default
+   `worldline.ui.hosts` list, where an unlisted host must stay unbound, and with the test host in
+   `games/b1.7.3/adapters/client/contract-src/foreignui/testing/` listed, where text, focus, secondary click, value, keyboard and attributes must all work.
 6. `atlas-synchronization`, then the Atlas and TestKit surface check of every smoke descriptor,
    then `tests`, the host test suite.
 
