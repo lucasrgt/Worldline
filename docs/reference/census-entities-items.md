@@ -34,7 +34,7 @@ java -Xmx1g tools/harness/census/EntityItemCensus.java freeze
 randomness-rewriting launcher, shared probes, mapped twin, and official twin into
 `.worldline/census/classes/` with `-J-Xmx1g -encoding UTF-8 -Xlint:all -Werror`, extracts non-class
 resources from the official server JAR for the mapped twin, verifies the official server JAR
-SHA-256 against `artifacts/minecraft-b1.7.3-server.properties`, and delegates execution to
+SHA-256 against `games/b1.7.3/artifacts/minecraft-b1.7.3-server.properties`, and delegates execution to
 `CensusRunner`. Remove `.worldline/census/` after verification when keeping the workspace clean.
 
 ## Twin Method & Resource Discipline

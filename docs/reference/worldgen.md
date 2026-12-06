@@ -37,7 +37,7 @@ Every case runs in **4 separate fresh JVM processes** (2 mapped, then 2 official
   `local/workspaces/b1.7.3/minecraft_server/bin`, plus non-class resources extracted from the
   official server JAR);
 - 2 **official** processes (`OfficialTerrainMain`, compiled directly against the untouched official
-  server JAR named by `artifacts/minecraft-b1.7.3-server.properties`, whose SHA-256 is verified on
+  server JAR named by `games/b1.7.3/artifacts/minecraft-b1.7.3-server.properties`, whose SHA-256 is verified on
   every run).
 
 All 4 processes must exit `0` and emit **byte-identical** `terrain-trace 1` files (`Files.mismatch
@@ -601,7 +601,7 @@ This oracle now covers **both** worldgen perspectives explicitly:
 ## Minecraft 1.2.5 Worldgen Oracle (`--game 1.2.5`)
 
 Passing `--game 1.2.5` switches `TerrainOracle` onto the **Minecraft 1.2.5** dedicated server
-(`artifacts/minecraft-1.2.5-server.properties`, SHA-256
+(`games/1.2.5/artifacts/minecraft-1.2.5-server.properties`, SHA-256
 `19285d7d16aee740f5a0584f0d80a4940f273a97f5a3eaf251fc1c6c3f2982d1`) and RetroMCP-recompiled
 1.2.5 mapped server classes (`local/workspaces/1.2.5/minecraft_server/bin`), while keeping every
 Beta 1.7.3 trace and digest unchanged (default `--game b1.7.3`).

@@ -54,7 +54,7 @@ Every `verify` and `freeze` invocation executes the selected scenes across **4 s
 processes** run sequentially (`-Xmx1g` per child JVM):
 
 1. **official #1** (`OfficialRenderMain`, compiled directly against the untouched official client
-   JAR pinned by `artifacts/minecraft-b1.7.3-client.properties`, SHA-256 verified before every run);
+   JAR pinned by `games/b1.7.3/artifacts/minecraft-b1.7.3-client.properties`, SHA-256 verified before every run);
 2. **official #2** (second independent official JVM proving run-to-run determinism);
 3. **mapped #1** (`MappedRenderMain`, compiled against the RetroMCP-recompiled client classes in
    `local/workspaces/b1.7.3/minecraft/bin` plus official non-class resources extracted from the

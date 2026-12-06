@@ -64,7 +64,7 @@ unset `DISPLAY`, `WAYLAND_DISPLAY`, and `XAUTHORITY` on all child processes, pas
 | `oracles/wire/client/` | Headless Beta 1.7.3 single-client (`base` 14 stages, `rare` 8 stages) and multi-client 5-stage peer drivers |
 | `oracles/wire/server125/` | Minecraft 1.2.5 Anvil fixture generators (`OfficialWire125Fixture`, `OfficialWire125RareFixture`), server main + 1.2.5 hooks, server `WireRandom` |
 | `oracles/wire/client125/` | Headless Minecraft 1.2.5 single-client (`base` 19 stages, `rare` 8 stages via `OfficialClient125RareSession`/`Stages`) and multi-client 5-stage peer drivers |
-| `oracles/wire/headless/` | Minimal pure-Java LWJGL/SoundSystem stubs compiled alongside `adapters/b173-client/headless-src/` |
+| `oracles/wire/headless/` | Minimal pure-Java LWJGL/SoundSystem stubs compiled alongside `games/b1.7.3/adapters/client/headless-src/` |
 | `tools/harness/WireCensusCheck.java` | Gate check (`wire-census`) comparing official `<clinit>` packet bytecode against frozen traces, PINs, and `ratchets.properties` |
 | `evidence/b1.7.3/vanilla/wire/` | Frozen baselines: root, `b1.7.3-multi/`, `b1.7.3-rare/`, `b1.7.3-rare-multi/`, `1.2.5/`, `1.2.5-multi/`, `1.2.5-rare/`, `1.2.5-rare-multi/` |
 | `evidence/b1.7.3/vanilla/wire/PIN` | Dedicated schema-2 PIN sealing all four Beta 1.7.3 wire baselines (independent of `vanilla/protocol/PIN`) |

@@ -39,7 +39,7 @@ java tools/harness/modscan/ModScan.java all --out-dir DIR [--prefix NAME] [--ski
 - MultiMC `mmc-pack.json` and `patches/*.json` files are parsed automatically to resolve UUID
   jarmod filenames to their human-readable display names and exact install order.
 - Official Beta 1.7.3 vanilla client/server JARs are discovered automatically from
-  `artifacts/minecraft-b1.7.3-client.properties` and `artifacts/minecraft-b1.7.3-server.properties`
+  `games/b1.7.3/artifacts/minecraft-b1.7.3-client.properties` and `games/b1.7.3/artifacts/minecraft-b1.7.3-server.properties`
   (overridable via `--vanilla-client` and `--vanilla-server`).
 - `--skip-libs` omits `runtime-lib`, `bundled-lib`, and `resource-pack` archives; the committed
   reference reports omit `--skip-libs` so every `.class` inside nested archives is audited, with

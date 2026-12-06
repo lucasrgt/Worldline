@@ -96,13 +96,13 @@ and SHA-256 under `local/mods/` and is never redistributed.
 
 ## Mappings
 
-Descriptors in `mappings/b1.7.3/*.properties` and `mappings/1.2.5/*.properties` pin public
+Descriptors in `games/b1.7.3/mappings/*.properties` and `games/1.2.5/mappings/*.properties` pin public
 mappings downloaded into `local/mappings/`.
 
 - **RetroMCP mappings** by MCPHackers, published through
   [mcphackers.org](https://github.com/MCPHackers/MCPHackers.github.io) (MIT repository; names
   descend from MCP). Provides the names for the Beta 1.7.3 and 1.2.5 mapped twins, pinned at
-  `mappings/b1.7.3/retromcp-generated.properties`.
+  `games/b1.7.3/mappings/retromcp-generated.properties`.
 - **The original Minecraft Coder Pack** by Searge, ProfMobius, Fesh0r, IngisKahn and the MCP team.
   Shared Beta-era class and member names go back to their work.
 - **[Calamus](https://github.com/OrnitheMC/calamus)** gen2 (`b1.7.3` and `1.2.5`) and

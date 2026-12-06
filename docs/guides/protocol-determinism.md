@@ -40,7 +40,7 @@ For each of the 587 scenarios in `evidence/b1.7.3/vanilla/protocol/suite.tsv`, t
 1. Numeric bounds and runner parameters from `evidence/b1.7.3/vanilla/protocol/smokes/<id>/smoke.properties`.
 2. Scenario Java sources under `evidence/b1.7.3/vanilla/protocol/smokes/<id>/src/**`.
 3. Delegated testkit, fixture, and protocol helpers referenced from those sources (including
-   `WorldlineSmokeAwait`, `B173*` adapters under `adapters/b173-server/`, `BoundedAttempts`,
+   `WorldlineSmokeAwait`, `B173*` adapters under `games/b1.7.3/adapters/server/`, `BoundedAttempts`,
    `BlockRandomTickSpreadFixture`, `NaturalSlimeSpawnFixture`, and `oracles/protocol/runners/`).
 
 The scanner extracts every wait construct:

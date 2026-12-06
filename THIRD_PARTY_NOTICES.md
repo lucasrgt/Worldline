@@ -16,8 +16,8 @@ hashes and evidence. Third-party material in the tree is limited to:
 | Material | Where | License and notice |
 | --- | --- | --- |
 | Modified Fernflower lines (two patch files) | `tools/toolchains/fernflower-fp-nan.patch`, `tools/toolchains/fernflower-fp-assoc.patch` | Apache-2.0; notice and statement of changes in [`tools/toolchains/NOTICE`](tools/toolchains/NOTICE) |
-| Launcher version metadata (library names, URLs, SHA-1 hashes) | `artifacts/retromcp-b1.7.3-version.json`, `artifacts/retromcp-1.2.5-version.json` | Taken from the MCPHackers version JSONs; the upstream repository states no license. Factual metadata only, no code |
-| API-compatible stand-ins for LWJGL 2, Paulscode SoundSystem and JUnit Jupiter class and constant names | `tools/harness/*/headless/`, `tools/harness/*/gl/`, `adapters/b173-client/headless-src/`, `modules/api/src/test/java/org/junit/` | Written for Worldline. They match the public names and constant values the game links against; no upstream code is copied |
+| Launcher version metadata (library names, URLs, SHA-1 hashes) | `games/b1.7.3/artifacts/retromcp-b1.7.3-version.json`, `games/1.2.5/artifacts/retromcp-1.2.5-version.json` | Taken from the MCPHackers version JSONs; the upstream repository states no license. Factual metadata only, no code |
+| API-compatible stand-ins for LWJGL 2, Paulscode SoundSystem and JUnit Jupiter class and constant names | `tools/harness/*/headless/`, `tools/harness/*/gl/`, `games/b1.7.3/adapters/client/headless-src/`, `modules/api/src/test/java/org/junit/` | Written for Worldline. They match the public names and constant values the game links against; no upstream code is copied |
 | Class and member names from the RetroMCP and MCP mappings | Code, docs and evidence that name game classes | Identifiers only. No mapping files are committed; `mappings/` holds descriptors and hashes |
 
 Worldline never commits or ships official Minecraft JARs, assets or decompiled sources, loader
@@ -100,7 +100,7 @@ mapping file is committed.
 
 | Component | License (SPDX) | Copyright | Upstream | How Worldline uses it |
 | --- | --- | --- | --- | --- |
-| RetroMCP mappings for b1.7.3 and 1.2.5 (`versionsV2/*.zip`) | Repository: MIT (© 2022 MCPHackers). The names descend from MCP, whose terms are not stated in the data | MCPHackers; MCP team (Searge, ProfMobius, Fesh0r, IngisKahn and others) | [github.com/MCPHackers/MCPHackers.github.io](https://github.com/MCPHackers/MCPHackers.github.io) | Data read by RetroMCP; Worldline pins the generated tiny file by hash (`mappings/b1.7.3/retromcp-generated.properties`) |
+| RetroMCP mappings for b1.7.3 and 1.2.5 (`versionsV2/*.zip`) | Repository: MIT (© 2022 MCPHackers). The names descend from MCP, whose terms are not stated in the data | MCPHackers; MCP team (Searge, ProfMobius, Fesh0r, IngisKahn and others) | [github.com/MCPHackers/MCPHackers.github.io](https://github.com/MCPHackers/MCPHackers.github.io) | Data read by RetroMCP; Worldline pins the generated tiny file by hash (`games/b1.7.3/mappings/retromcp-generated.properties`) |
 | Original Minecraft Coder Pack (MCP) | Not stated in a form Worldline can cite | Searge, ProfMobius, Fesh0r, IngisKahn and the MCP team | Credited in RetroMCP's MCP-CREDITS.TXT | Reference only, through RetroMCP |
 | Calamus intermediary gen2, b1.7.3 and 1.2.5 | CC0-1.0 | OrnitheMC | [github.com/OrnitheMC/calamus](https://github.com/OrnitheMC/calamus) | Data for the Ornithe twin, the symbol graph and the era-delta correspondence (`mappings/*/calamus-intermediary-gen2.properties`) |
 | Feather gen2 b1.7.3+build.1, b1.7.3+build.2 and 1.2.5+build.2 | CC0-1.0 | OrnitheMC | [github.com/OrnitheMC/feather](https://github.com/OrnitheMC/feather) | Data for the symbol graph (build.1) and readable era-delta names (build.2) |
@@ -114,7 +114,7 @@ mapping file is committed.
 
 | Project | License | Upstream | How Worldline uses it |
 | --- | --- | --- | --- |
-| Butter | Not stated (no LICENSE file upstream) | [github.com/lucasrgt/Butter](https://github.com/lucasrgt/Butter) | Reference consumer of the foreign UI contract: the b1.7.3 client adapter binds Butter's `butter.testing.HostUi` test surface by reflection. No Butter code is in the tree; `adapters/b173-client/contract-src/foreignui/testing/` holds a neutral test host |
+| Butter | Not stated (no LICENSE file upstream) | [github.com/lucasrgt/Butter](https://github.com/lucasrgt/Butter) | Reference consumer of the foreign UI contract: the b1.7.3 client adapter binds Butter's `butter.testing.HostUi` test surface by reflection. No Butter code is in the tree; `games/b1.7.3/adapters/client/contract-src/foreignui/testing/` holds a neutral test host |
 | BetaVault | MIT | [github.com/lucasrgt/BetaVault](https://github.com/lucasrgt/BetaVault) | Item-reference extension studied in the 1.x archive; reference only |
 | Lazuli | Private repository | [github.com/lucasrgt/lazuli-mc](https://github.com/lucasrgt/lazuli-mc) | Consumer of Worldline's evidence; nothing flows back |
 
@@ -159,8 +159,8 @@ values that the check rejects in a real descriptor. The check would run in the d
 the runtime input descriptor check.
 
 Today no descriptor declares `upstream=`, and these also lack `license=`:
-`artifacts/minecraft-b1.7.3-client.properties`, `artifacts/minecraft-b1.7.3-server.properties`,
-`artifacts/minecraft-1.2.5-client.properties`, `artifacts/minecraft-1.2.5-server.properties`,
+`games/b1.7.3/artifacts/minecraft-b1.7.3-client.properties`, `games/b1.7.3/artifacts/minecraft-b1.7.3-server.properties`,
+`games/1.2.5/artifacts/minecraft-1.2.5-client.properties`, `games/1.2.5/artifacts/minecraft-1.2.5-server.properties`,
 `artifacts/toolchains/fernflower.properties`, `artifacts/toolchains/retromcp.properties`.
-Outside `artifacts/`, `mappings/b1.7.3/calamus-intermediary-gen2.properties` and
-`mappings/b1.7.3/retromcp-generated.properties` carry `license.url=` but no `license=`.
+Outside `artifacts/`, `games/b1.7.3/mappings/calamus-intermediary-gen2.properties` and
+`games/b1.7.3/mappings/retromcp-generated.properties` carry `license.url=` but no `license=`.

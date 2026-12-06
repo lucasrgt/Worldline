@@ -53,7 +53,7 @@ Every command runs each case in **4 separate JVM processes**: two mapped process
 (`MappedSavesMain`, compiled against the RetroMCP-recompiled server in
 `local/workspaces/b1.7.3/minecraft_server/bin`) and two official processes (`OfficialSavesMain`,
 compiled against the untouched official server JAR pinned by
-`artifacts/minecraft-b1.7.3-server.properties`, whose SHA-256 is checked before every run).
+`games/b1.7.3/artifacts/minecraft-b1.7.3-server.properties`, whose SHA-256 is checked before every run).
 Processes launch in sequential pairs of 2 by default (configurable via `WORLDLINE_SAVES_JOBS=1..2`,
 capped at `-Xmx1g` each, with `DISPLAY` and `WAYLAND_DISPLAY` unset). All 4 processes must produce
 byte-identical `saves-digest 1` outputs, byte-identical schema listings, and byte-identical
@@ -733,7 +733,7 @@ See [rendering](rendering.md) for the full schema breakdown and JaCoCo coverage
 ## Minecraft 1.2.5 Anvil Saves Oracle (`--game 1.2.5`)
 
 Passing `--game 1.2.5` switches `SavesOracle` onto **Minecraft 1.2.5** Anvil persistence
-(`artifacts/minecraft-1.2.5-server.properties`, SHA-256
+(`games/1.2.5/artifacts/minecraft-1.2.5-server.properties`, SHA-256
 `19285d7d16aee740f5a0584f0d80a4940f273a97f5a3eaf251fc1c6c3f2982d1`; mapped twin
 `local/workspaces/1.2.5/minecraft_server/bin`), while keeping every Beta 1.7.3 digest and schema
 byte-identical (default `--game b1.7.3`).

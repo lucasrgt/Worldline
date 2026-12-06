@@ -195,7 +195,7 @@ during `ModLoader.init()`, which requires a Java 8 runtime (matching
 
 Using Temurin JRE `1.8.0_514-b01` against official `minecraft-b1.7.3-client.jar`
 overlaid with `ModLoader-B1.7.3.zip` + `ModLoaderMp-1.7.3-Unofficial-v2.zip`,
-reusing Worldline's existing `adapters/b173-client/headless-src/` LWJGL stubs
+reusing Worldline's existing `games/b1.7.3/adapters/client/headless-src/` LWJGL stubs
 (without modifying `adapters/`):
 
 - Loaded `worldline-probe-modloader-client.jar` from `.minecraft/mods/` and fixed config from `.minecraft/config/mod_WorldlineProbe.cfg`.

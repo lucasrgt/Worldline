@@ -35,7 +35,7 @@ WORLDLINE_LOCKSTEP_SCRIPT=path java tools/harness/Gate.java --server-lockstep ru
 Every run executes the script in two mapped processes (`MappedLockstepMain`, compiled against the
 RetroMCP-recompiled server in `local/workspaces/b1.7.3/minecraft_server/bin`) and two official
 processes (`OfficialLockstepMain`, compiled against the untouched server JAR named by
-`artifacts/minecraft-b1.7.3-server.properties`, whose SHA-256 is checked). All four traces must be
+`games/b1.7.3/artifacts/minecraft-b1.7.3-server.properties`, whose SHA-256 is checked). All four traces must be
 byte-identical. Two runs per twin prove run-to-run determinism; mapped against official proves the
 driver does not depend on decompiler artifacts. After agreement one copy is kept at
 `.worldline/lockstep/<name>.trace`; the other runs and their world directories are deleted.

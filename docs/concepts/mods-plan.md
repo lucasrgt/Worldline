@@ -33,7 +33,7 @@ since: 2.0
 - The agent detects wall-clock, thread, identity-hash-iteration and ThreadLocalRandom use in mod
   bytecode and refuses to pin unless each case is listed with a reason.
 - Babric and StationAPI need an intermediary-named twin generated from
-  `mappings/b1.7.3/calamus-intermediary-gen2`; jar mods keep obfuscated names.
+  `games/b1.7.3/mappings/calamus-intermediary-gen2`; jar mods keep obfuscated names.
 - Coverage is reported per mod JAR.
 - The server anchor records server-to-client packets, giving wire evidence without a network.
 - The seeded-Random class rewriter exists three times (lockstep, terrain, saves); it becomes one
@@ -90,7 +90,7 @@ Fabric-style loaders run the game under intermediary names instead of the offici
 ones, so recording mods on those loaders needs a twin that speaks their namespace.
 
 - **Ornithe twin.** The official JAR remapped with OrnitheMC's Calamus intermediary gen2 (pinned in
-  `mappings/b1.7.3/calamus-intermediary-gen2.properties`) and launched on the Ornithe loader with no
+  `games/b1.7.3/mappings/calamus-intermediary-gen2.properties`) and launched on the Ornithe loader with no
   mods. Its loader-neutral evidence must equal the vanilla evidence.
 - **Babric twin.** The same for Babric, whose runtime intermediary is biny (`b1.7.3+e1fe071`, as
   pinned by the StationAPI probe build), not Calamus. The two loaders therefore need two remapped
