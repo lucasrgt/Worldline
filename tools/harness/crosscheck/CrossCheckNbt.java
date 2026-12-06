@@ -103,7 +103,8 @@ final class CrossCheckNbt {
         Path schemasDir = root.resolve("evidence/b1.7.3/vanilla/saves/schemas");
         Path attrsTsv = root.resolve("behavior/functional-census/entities/attributes.tsv");
         Path persistSmoke = root
-                .resolve("evidence/b1.7.3/vanilla/protocol/smokes/b173-entity-persistence-envelope-cycle/smoke.properties");
+                .resolve("evidence/b1.7.3/vanilla/protocol/smokes/b173-entity-persistence-envelope-cycle")
+                .resolve("smoke.properties");
         Map<String, String[]> censusEntities = loadCensusEntities(attrsTsv);
         Properties persistProps = StrictProperties.load(persistSmoke);
         List<String> issues = new ArrayList<>();
@@ -146,7 +147,8 @@ final class CrossCheckNbt {
         return new CrossCheckModel.CheckResult("nbt.b173.saves-entities-vs-census-and-protocol", AXIS,
                 "saves vs census vs protocol entity-persistence (b1.7.3)",
                 "saves/evidence/schemas/entity-*.schema; census/entities/attributes.tsv; "
-                        + "evidence/b1.7.3/vanilla/protocol/smokes/b173-entity-persistence-envelope-cycle/smoke.properties",
+                        + "evidence/b1.7.3/vanilla/protocol/smokes/b173-entity-persistence-envelope-cycle/"
+                        + "smoke.properties",
                 issues.isEmpty() ? CrossCheckModel.Status.AGREE : CrossCheckModel.Status.FINDING,
                 issues.isEmpty() ? checked + "/" + checked + " entity schemas match census categories and "
                         + "Entity/EntityLiving NBT contracts (23 concrete entities in persistence smoke)"

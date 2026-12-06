@@ -10,6 +10,7 @@ import java.util.TreeMap;
  * consistency axes, new unregistered findings, stale audited findings, and strict mode all fail.
  */
 public final class CrossCheckTest {
+    private static final String SMOKES = "evidence/b1.7.3/vanilla/protocol/smokes/";
     private CrossCheckTest() { }
 
     public static void main(String[] arguments) throws Exception {
@@ -86,8 +87,7 @@ public final class CrossCheckTest {
             copyFile(root, tmp, "evidence/b1.7.3/vanilla/protocol/suite.tsv");
             copyFile(root, tmp, "behavior/functional-census/entities/drops.tsv");
             copyFile(root, tmp, "behavior/functional-census/entities/combat.tsv");
-            copyFile(root, tmp,
-                    "evidence/b1.7.3/vanilla/protocol/smokes/m585-armor-durability-hit-set/smoke.properties");
+            copyFile(root, tmp, SMOKES + "m585-armor-durability-hit-set/smoke.properties");
             require(CrossCheckBlocks.checkProtocolVsCensusMobDrops(tmp).status()
                     == CrossCheckModel.Status.AGREE, "baseline mob drops failed");
             Path drops = tmp.resolve("behavior/functional-census/entities/drops.tsv");
@@ -155,11 +155,10 @@ public final class CrossCheckTest {
                     + "S2C 2 0x04 UpdateTime time=100 t=20 raw_sha256=x\n"
                     + "S2C 3 0x00 KeepAlive id=2 t=31 raw_sha256=x\n"
                     + "S2C 4 0x04 UpdateTime time=120 t=40 raw_sha256=x\n";
-            Path dir = tmp.resolve("evidence/b1.7.3/vanilla/wire");
-            writeWire(dir, "session.trace", single + heart);
-            writeWire(dir, "b1.7.3-multi/session.trace", multi.replace("C2S", "C1:C2S"));
-            writeWire(dir, "1.2.5/session.trace", single + heart);
-            writeWire(dir, "1.2.5-multi/session.trace",
+            writeWire(tmp, "evidence/b1.7.3/vanilla/wire/session.trace", single + heart);
+            writeWire(tmp, "evidence/b1.7.3/vanilla/wire/multi/session.trace", multi.replace("C2S", "C1:C2S"));
+            writeWire(tmp, "evidence/1.2.5/vanilla/wire/session.trace", single + heart);
+            writeWire(tmp, "evidence/1.2.5/vanilla/wire/multi/session.trace",
                     multi.replace("C2S", "C1:C2S") + heart.replace("S2C", "C1:S2C"));
             require(CrossCheckPackets.checkWirePlaceStackCopy(tmp).status()
                     == CrossCheckModel.Status.AGREE, "synthetic WR-14 baseline failed");
@@ -167,17 +166,18 @@ public final class CrossCheckTest {
                     == CrossCheckModel.Status.AGREE, "synthetic WR-15 baseline failed");
             require(CrossCheckPackets.checkWireNormalizationArtifacts(tmp).status()
                     == CrossCheckModel.Status.AGREE, "synthetic WR-22/23/24 baseline failed");
-            writeWire(dir, "1.2.5/session.trace", single.replace("item=4:7:0", "item=4:8:0") + heart
+            writeWire(tmp, "evidence/1.2.5/vanilla/wire/session.trace", single.replace("item=4:7:0", "item=4:8:0")
+                    + heart
                     + "S2C 5 0x67 SetSlot win=0 slot=37 item=4:7:0 t=41 raw_sha256=x\n");
             require(CrossCheckPackets.checkWirePlaceStackCopy(tmp).status()
                     == CrossCheckModel.Status.FINDING, "injected WR-14 place stack copy not caught");
-            writeWire(dir, "1.2.5/session.trace",
+            writeWire(tmp, "evidence/1.2.5/vanilla/wire/session.trace",
                     "C2S 0 0x12 Animation entity=E1 anim=1 t=5 raw_sha256=x\n" + single + heart);
             require(CrossCheckPackets.checkWireSwingBeforePlace(tmp).status()
                     == CrossCheckModel.Status.FINDING, "injected WR-15 swing-before-place not caught");
             for (String defect : List.of(single, single + heart.replace("time=120", "time=NORM"),
                     single + heart.replace("t=40", "t=4"))) {
-                writeWire(dir, "1.2.5/session.trace", defect);
+                writeWire(tmp, "evidence/1.2.5/vanilla/wire/session.trace", defect);
                 require(CrossCheckPackets.checkWireNormalizationArtifacts(tmp).status()
                         == CrossCheckModel.Status.FINDING, "injected WR-22/23/24 defect not caught");
             }
@@ -196,8 +196,7 @@ public final class CrossCheckTest {
         try {
             copyDirFiles(root, tmp, "evidence/b1.7.3/vanilla/saves/schemas", ".schema");
             copyFile(root, tmp, "behavior/functional-census/entities/attributes.tsv");
-            copyFile(root, tmp,
-                    "evidence/b1.7.3/vanilla/protocol/smokes/b173-entity-persistence-envelope-cycle/smoke.properties");
+            copyFile(root, tmp, SMOKES + "b173-entity-persistence-envelope-cycle/smoke.properties");
             require(CrossCheckNbt.checkB173EntitySchemasVsCensusAndProtocol(tmp).status()
                     == CrossCheckModel.Status.AGREE, "baseline entity schema check failed");
             Path pig = tmp.resolve("evidence/b1.7.3/vanilla/saves/schemas/entity-Pig.schema");

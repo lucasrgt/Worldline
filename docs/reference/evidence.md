@@ -121,15 +121,10 @@ The gate self-test `EvidencePinLegacyTest` copies the real b1.7.3 worldgen and w
 a temp tree. It moves their files, then checks two things: that both hashes and a new receipt
 still match, and that each failure case above fails.
 
-`java -cp .worldline/gate/classes EvidenceMoveDryRun [OUT_DIR]` rehearses the restructure's moves
-on a temp copy of the tracked tree and runs `EvidencePin verify` on it. The real tree is never
-written. It writes three files:
-
-- `phase2-moves.tsv`: every old and new path, and the entries that hash each one;
-- `phase2-manifest.properties`: the rewritten manifest;
-- `phase2-immovable.tsv`: every repository path that a hashed file names in its own bytes. Those
-  bytes cannot change, so a named path such as `tools/harness/Gate.java` or
-  `docs/history/1.x/REMOVED.md` has to keep existing.
+The restructure moved every b1.7.3 recorder's evidence under `evidence/` this way: the six moved
+entries (server and client simulation, wire for both games, worldgen, saves) carry a
+legacy-prefix until their next reseal. Their old spellings are the recorder folders
+(`tools/harness/<recorder>/evidence/`) and `smokes/` (now `evidence/b1.7.3/vanilla/protocol/smokes/`) for the controlled-client-tick files.
 
 ## Protocol suite
 

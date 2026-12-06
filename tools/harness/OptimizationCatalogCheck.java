@@ -115,7 +115,7 @@ public final class OptimizationCatalogCheck {
 
     private void validateSymbols(Record record) throws IOException {
         List<Path> sources = new ArrayList<Path>();
-        for (String name : Arrays.asList("modules", "adapters", "smokes", "tools")) {
+        for (String name : Arrays.asList("modules", "adapters", "evidence/b1.7.3/vanilla/protocol/smokes", "tools")) {
             Path directory = root.resolve(name);
             if (Files.isDirectory(directory)) sources.addAll(files(directory, ".java"));
         }
@@ -136,7 +136,7 @@ public final class OptimizationCatalogCheck {
 
     private Map<String, List<String>> scanReferences() throws IOException {
         Map<String, List<String>> result = new LinkedHashMap<String, List<String>>();
-        for (String name : Arrays.asList("modules", "adapters", "smokes", "tools")) {
+        for (String name : Arrays.asList("modules", "adapters", "evidence/b1.7.3/vanilla/protocol/smokes", "tools")) {
             Path directory = root.resolve(name);
             if (!Files.isDirectory(directory)) continue;
             for (Path path : files(directory, ".java")) {

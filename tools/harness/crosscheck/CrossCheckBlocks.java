@@ -175,7 +175,8 @@ final class CrossCheckBlocks {
         }
         return new CrossCheckModel.CheckResult("pr03-difficulty-labels", AXIS,
                 "protocol smokes (m451/m467/m585) vs census combat (b1.7.3)",
-                "protocol/suite.tsv; evidence/b1.7.3/vanilla/protocol/smokes/m585*/smoke.properties; census/entities/combat.tsv",
+                "protocol/suite.tsv; evidence/b1.7.3/vanilla/protocol/smokes/m585*/smoke.properties; "
+                        + "census/entities/combat.tsv",
                 issues.isEmpty() ? CrossCheckModel.Status.AGREE : CrossCheckModel.Status.FINDING,
                 issues.isEmpty() ? "protocol difficulty melee deltas match census combat.tsv"
                         : String.join("; ", issues));

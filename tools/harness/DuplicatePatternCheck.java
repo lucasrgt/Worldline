@@ -156,7 +156,8 @@ public final class DuplicatePatternCheck {
     }
 
     private static int sleepCount(String relative, String source) {
-        if (!relative.startsWith("tools/") && !relative.startsWith("evidence/b1.7.3/vanilla/protocol/smokes/")) return 0;
+        if (!relative.startsWith("tools/")
+                && !relative.startsWith("evidence/b1.7.3/vanilla/protocol/smokes/")) return 0;
         return count(SLEEP, source);
     }
 

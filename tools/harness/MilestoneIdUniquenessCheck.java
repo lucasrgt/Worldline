@@ -79,8 +79,8 @@ final class MilestoneIdUniquenessCheck {
             Files.createDirectories(root
                     .resolve("evidence/b1.7.3/vanilla/protocol/smokes/m1-orphan-probe/nested/empty"));
             execute(root);
-            Files.writeString(root
-                    .resolve("evidence/b1.7.3/vanilla/protocol/smokes/m1-orphan-probe/smoke.properties"),
+            Files.writeString(root.resolve("evidence/b1.7.3/vanilla/protocol/smokes/m1-orphan-probe")
+                    .resolve("smoke.properties"),
                     "id=m1-orphan-probe\n", StandardCharsets.UTF_8);
             try {
                 execute(root);

@@ -2,8 +2,11 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
+import java.util.Properties;
+import java.util.Set;
 import java.util.stream.Stream;
 
 /** Keeps docs/ indexed, every maintained page front-mattered, and progress vocabulary off public pages. */
@@ -31,10 +34,14 @@ final class DocsCheck {
             if (fronted && !frontmatter(Files.readString(page, StandardCharsets.UTF_8)))
                 problems.add("missing frontmatter: " + relative);
         }
+        Set<String> frozen = frozenEvidence(root);
         for (String surface : PUBLIC) {
             Path path = root.resolve(surface);
             for (Path file : Files.isDirectory(path) ? files(path) : List.of(path)) {
                 if (!Files.isRegularFile(file)) continue;
+                String relative = root.relativize(file).toString().replace('\\', '/');
+                // Frozen bytes keep their wording: PIN-hashed files and the smoke tree (ids are frozen).
+                if (frozen.contains(relative) || relative.startsWith(SMOKES)) continue;
                 String text = Files.readString(file, StandardCharsets.UTF_8).toLowerCase(Locale.ROOT);
                 if (text.contains("milestone"))
                     problems.add("progress vocabulary on a public page: " + root.relativize(file));
@@ -42,6 +49,17 @@ final class DocsCheck {
         }
         if (!problems.isEmpty()) throw new IllegalStateException(String.join("; ", problems));
         System.out.println("  docs: " + pages + " pages indexed with frontmatter");
+    }
+
+    private static final String SMOKES = "evidence/b1.7.3/vanilla/protocol/smokes/";
+
+    /** Every file a PIN hashes; its bytes, and so its wording, can change only in a reseal. */
+    private static Set<String> frozenEvidence(Path root) throws Exception {
+        Properties manifest = EvidencePin.load(root.resolve(EvidencePin.MANIFEST));
+        Set<String> files = new HashSet<>();
+        for (String key : manifest.stringPropertyNames())
+            if (key.endsWith(".evidence")) files.addAll(EvidencePin.list(manifest, key));
+        return files;
     }
 
     private static boolean frontmatter(String text) {

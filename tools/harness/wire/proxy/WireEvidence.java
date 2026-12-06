@@ -32,14 +32,9 @@ final class WireEvidence {
   }
 
   WireEvidence(Path root, String game, String session) {
-    Path base = root.resolve("evidence/b1.7.3/vanilla/wire");
-    if ("b1.7.3".equals(game) && "base".equals(session)) {
-      this.evidenceDir = base;
-    } else if ("1.2.5".equals(game) && "base".equals(session)) {
-      this.evidenceDir = base.resolve("1.2.5");
-    } else {
-      this.evidenceDir = base.resolve(game + "-" + session);
-    }
+    // evidence/<game>/vanilla/wire/ holds the base session; other sessions are subfolders.
+    Path base = root.resolve("evidence").resolve(game).resolve("vanilla/wire");
+    this.evidenceDir = "base".equals(session) ? base : base.resolve(session);
   }
 
   Path directory() {

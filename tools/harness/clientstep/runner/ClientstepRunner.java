@@ -210,10 +210,8 @@ public final class ClientstepRunner {
     if (proof == null) {
       proof = w.coverage || !w.twin.recordsEvidence() ? FreezeProof.NONE
           : FreezeProof.load(w.root, VerifyReceipt.receipts(w.root, entry()),
-              List.of("artifacts",
-                      "evidence/b1.7.3/vanilla/protocol/smokes/controlled-client-tick/smoke.properties"), prefix,
-                              "4/4 MATCH",
-              w.twin.version());
+              List.of("artifacts", "evidence/b1.7.3/vanilla/protocol/smokes/controlled-client-tick/smoke.properties"),
+              prefix, "4/4 MATCH", w.twin.version());
       proofs.put(prefix, proof);
     }
     return proof;

@@ -101,7 +101,7 @@ def result(row, out, raw_status, detail):
         launches += 1
     if list(case.glob("launch-*.failed")):
         raise ValueError("failed to exec staged candidate")
-    properties = ROOT / "smokes" / row["case"] / "smoke.properties"
+    properties = ROOT / "evidence/b1.7.3/vanilla/protocol/smokes" / row["case"] / "smoke.properties"
     log = case / "child.log"
     lines = properties.read_text().splitlines()
     if adapter(row).is_file():

@@ -16,7 +16,7 @@ doc docs/reference/server-simulation.md#script-format-lockstep-script-1
 evidence evidence/b1.7.3/vanilla/server-simulation/*.script
 evidence evidence/b1.7.3/vanilla/lighting/*.script
 evidence evidence/**/server-simulation/*.script
-evidence tools/harness/lockstep/mod-scripts/**/*.script
+evidence evidence/1.2.5/mod-scripts/**/*.script
 
 writer tools/harness/lockstep/generator/LockstepGenerator.java ((?<=append\(")(?:@|[a-z][a-z0-9-]*)(?=\x20)|(?<=\\n)[a-z][a-z0-9-]*(?=\x20)|(?<=")[a-z][a-z-]*-seed(?="))
 writer tools/harness/lockstep/generator/GeneratedModInputs.java ((?<=append\(")(?:@|[a-z][a-z0-9-]*)(?=\x20)|(?<=\\n)[a-z][a-z0-9-]*(?=\x20)|(?<=")[a-z][a-z-]*-seed(?="))

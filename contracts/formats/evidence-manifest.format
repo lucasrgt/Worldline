@@ -37,6 +37,7 @@ type entry-list /(?:[a-z0-9.]+\x2f)?[a-z0-9+.-]+\x2f[a-z-]+(?:,(?:[a-z0-9.]+\x2f
 type pin-path /evidence\x2f[a-z0-9.]+\x2f[a-z0-9+.-]+\x2f[a-z-]+\x2fPIN/
 type path-list /[^,\s]+(?:,[^,\s]+)*/
 type name-list /[a-z0-9-]+(?:,[a-z0-9-]+)*/
+type prefix-pairs /[^,|\s]+\x2f\|[^,|\s]+\x2f(?:,[^,|\s]+\x2f\|[^,|\s]+\x2f)*/
 enum schema 1 2
 
 key schema schema required
@@ -49,6 +50,8 @@ key {entry}.title text required
 # Must equal evidence/<game>/<variant>/<domain>/PIN.
 key {entry}.pin pin-path required
 key {entry}.evidence path-list required
+# NEW|OLD folder pairs: the entry was sealed while its files lived under OLD (LegacyPrefix).
+key {entry}.evidence.legacy-prefix prefix-pairs optional
 # Path prefixes whose content decides the evidence (ChangedDomains, ChangedOracles).
 key {entry}.producers path-list required
 # The command that replays the entry.

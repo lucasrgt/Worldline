@@ -3,15 +3,25 @@ import java.io.Reader;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Properties;
 import java.util.regex.Pattern;
 import java.util.stream.Stream;
 
 /** Enforces repository text hygiene and prevents legacy physical-line debt from growing. */
 final class SourceQualityCheck {
-    private static final List<String> SCOPES = List.of(
-            "modules", "tools/harness", "tools/loaders", "tools/smoke", "smokes", "adapters");
+    /** Policy label to the directories it covers; the ratchet keys use the label. */
+    private static final Map<String, List<String>> SCOPES = new LinkedHashMap<>();
+    static {
+        SCOPES.put("modules", List.of("modules"));
+        SCOPES.put("harness", List.of("tools/harness"));
+        SCOPES.put("loaders", List.of("tools/loaders"));
+        SCOPES.put("runners", List.of(SmokeStatementBudget.RUNNERS));
+        SCOPES.put("smokes", List.of(SmokeStatementBudget.SMOKES));
+        SCOPES.put("adapters", List.of("adapters"));
+    }
     private final Path root;
     private final Properties policy = new Properties();
 
@@ -21,7 +31,8 @@ final class SourceQualityCheck {
         try (Reader reader = Files.newBufferedReader(root.resolve("quality/source-policy.properties"),
                 StandardCharsets.UTF_8)) { policy.load(reader); }
         int width = integer("line.width");
-        for (String scope : SCOPES) inspect(scope, width);
+        for (Map.Entry<String, List<String>> scope : SCOPES.entrySet())
+            inspect(scope.getKey(), scope.getValue(), width);
         inspectFlakinessDebt();
         try {
             new SmokeStatementBudget(root).execute();
@@ -41,15 +52,15 @@ final class SourceQualityCheck {
     private void inspectFlakinessDebt() throws IOException {
         Pattern fixedWait = Pattern.compile(
                 "sustainTicks\\([^\\)]*\\)[\\s\\S]{0,160}?require\\(");
-        int fixedWaitFiles = countFiles(root.resolve("evidence/b1.7.3/vanilla/protocol/smokes"),
+        int fixedWaitFiles = countFiles(root.resolve(SmokeStatementBudget.SMOKES),
                 source -> fixedWait.matcher(source).find());
-        int eofRetryFiles = countFiles(root.resolve("tools/smoke"), source ->
+        int eofRetryFiles = countFiles(root.resolve(SmokeStatementBudget.RUNNERS), source ->
                 source.contains("Thread.sleep(5000") && source.matches("(?s).*eof\\(.*"));
-        int eofHelperFiles = countFiles(root.resolve("tools/smoke"), source ->
+        int eofHelperFiles = countFiles(root.resolve(SmokeStatementBudget.RUNNERS), source ->
                 source.contains("private static boolean eof"));
         checkBaseline("smokes.fixed.tick.assertion.files", fixedWaitFiles);
-        checkBaseline("tools/smoke.eof.retry.files", eofRetryFiles);
-        checkBaseline("tools/smoke.eof.helper.files", eofHelperFiles);
+        checkBaseline("runners.eof.retry.files", eofRetryFiles);
+        checkBaseline("runners.eof.helper.files", eofHelperFiles);
         System.out.println("  flakiness debt: fixed-wait=" + fixedWaitFiles
                 + "; EOF-retry=" + eofRetryFiles + "; EOF-helper=" + eofHelperFiles);
     }
@@ -94,10 +105,17 @@ final class SourceQualityCheck {
                 || name.endsWith(".toml") || name.endsWith(".sh");
     }
 
-    private void inspect(String scope, int width) throws IOException {
-        Path directory = root.resolve(scope);
-        require(Files.isDirectory(directory), "missing quality scope: " + scope);
-        int longFiles = 0, longLines = 0, maximum = 0;
+    private void inspect(String scope, List<String> directories, int width) throws IOException {
+        int[] counts = new int[3]; // long files, long lines, maximum line
+        for (String name : directories) inspect(root.resolve(name), name, width, counts);
+        int longFiles = counts[0], longLines = counts[1], maximum = counts[2];
+        checkBaseline(scope + ".long.files", longFiles);
+        checkBaseline(scope + ".long.lines", longLines);
+        checkBaseline(scope + ".max.line", maximum);
+    }
+
+    private void inspect(Path directory, String name, int width, int[] counts) throws IOException {
+        require(Files.isDirectory(directory), "missing quality scope: " + name);
         try (Stream<Path> paths = Files.walk(directory)) {
             for (Path path : paths.filter(file -> file.toString().endsWith(".java")).toList()) {
                 List<String> lines = Files.readAllLines(path, StandardCharsets.UTF_8);
@@ -108,18 +126,15 @@ final class SourceQualityCheck {
                             root.relativize(path) + ":" + (index + 1) + " has trailing whitespace");
                     require(!line.startsWith("\t"),
                             root.relativize(path) + ":" + (index + 1) + " uses tab indentation");
-                    maximum = Math.max(maximum, line.length());
-                    if (line.length() > width) { longLines++; longFile = true; }
+                    counts[2] = Math.max(counts[2], line.length());
+                    if (line.length() > width) { counts[1]++; longFile = true; }
                 }
-                if (longFile) longFiles++;
+                if (longFile) counts[0]++;
                 byte[] bytes = Files.readAllBytes(path);
                 require(bytes.length == 0 || bytes[bytes.length - 1] == '\n',
                         root.relativize(path) + " lacks a final newline");
             }
         }
-        checkBaseline(scope + ".long.files", longFiles);
-        checkBaseline(scope + ".long.lines", longLines);
-        checkBaseline(scope + ".max.line", maximum);
     }
 
     private void checkBaseline(String key, int actual) {

@@ -20,7 +20,7 @@ final class CommitPolicy {
             "perfect", "exact", "identical", "parity", "massive", "huge", "ultimate");
     private static final List<String> ARCHITECTURE = List.of("docs/architecture/", "tools/harness/",
             ".githooks/", ".github/", "AGENTS.md");
-    private static final List<String> EVIDENCE = List.of("evidence/", "evidence/b1.7.3/vanilla/protocol/smokes/");
+    private static final List<String> EVIDENCE = List.of("evidence/");
 
     private CommitPolicy() { }
 

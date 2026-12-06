@@ -28,7 +28,8 @@ final class CrossCheckLight {
         results.add(new CrossCheckModel.CheckResult(
                 "light.b173.clientstep-vs-lockstep-shared-edit-gap", AXIS,
                 "client-simulation vs server-simulation (b1.7.3)",
-                "evidence/b1.7.3/vanilla/client-simulation/*.sha256; evidence/b1.7.3/vanilla/server-simulation/*.sha256",
+                "evidence/b1.7.3/vanilla/client-simulation/*.sha256; "
+                        + "evidence/b1.7.3/vanilla/server-simulation/*.sha256",
                 CrossCheckModel.Status.HASH_ONLY_GAP,
                 "34 of 35 clientstep cases and 19 of 20 lockstep cases commit only SHA-256 digests, and "
                         + "server lockstep has no world-flat fixture matching clientstep's basics.script; "

@@ -9,7 +9,8 @@ import java.util.Properties;
 
 /**
  * Self-test of {@code <entry>.evidence.legacy-prefix} on real PINs: the b1.7.3 worldgen and wire
- * entries of this repository are copied into a temp tree and moved there; nothing in the tree moves.
+ * entries of this repository are copied into a temp tree at the paths they were sealed under, and
+ * moved there; nothing in the tree moves.
  */
 public final class EvidencePinLegacyTest {
     private EvidencePinLegacyTest() { }
@@ -121,11 +122,22 @@ public final class EvidencePinLegacyTest {
                 copy(repo, root, "artifacts/minecraft-" + game + "-" + side + ".properties");
         copy(repo, root, GameJdk.FILE);
         for (String key : List.of("vanilla/worldgen", "vanilla/wire")) {
-            for (String field : List.of("title", "pin", "producers", "qualify", "evidence"))
+            for (String field : List.of("title", "pin", "producers", "qualify"))
                 lines.add(key + "." + field + "=" + real.getProperty(key + "." + field).trim());
             String pin = real.getProperty(key + ".pin").trim();
             copy(repo, root, pin);
-            for (String file : EvidencePin.list(real, key + ".evidence")) copy(repo, root, file);
+            // The real tree may already carry a legacy-prefix: copy each file to its sealed spelling.
+            Map<String, String> legacy = LegacyPrefix.parse(real, key);
+            List<String> sealedPaths = new ArrayList<>();
+            for (String file : EvidencePin.list(real, key + ".evidence")) {
+                String prefix = LegacyPrefix.longest(legacy.keySet(), file);
+                String spelled = prefix == null ? file : legacy.get(prefix) + file.substring(prefix.length());
+                Path target = root.resolve(spelled);
+                Files.createDirectories(target.getParent());
+                Files.copy(repo.resolve(file), target);
+                sealedPaths.add(spelled);
+            }
+            lines.add(key + ".evidence=" + String.join(",", sealedPaths));
             sealed.put(key, EvidencePin.load(repo.resolve(pin)).getProperty("evidence.sha256"));
         }
         EvidencePinTest.write(root, EvidencePin.MANIFEST, String.join("\n", lines) + "\n");

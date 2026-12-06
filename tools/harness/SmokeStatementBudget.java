@@ -11,6 +11,9 @@ import java.util.stream.Stream;
 
 /** Enforces statement ceilings while legacy packing debt can only decrease. */
 final class SmokeStatementBudget {
+    /** Smoke runners and frozen smoke sources; the policy keys use the labels "runners" and "smokes". */
+    static final String RUNNERS = "tools/smoke";
+    static final String SMOKES = "evidence/b1.7.3/vanilla/protocol/smokes";
     private final Path root;
     private final Properties config = new Properties();
     private final Properties policy = new Properties();
@@ -31,22 +34,22 @@ final class SmokeStatementBudget {
     }
 
     void execute() throws IOException {
-        inspect("tools/smoke", integer(config, "smoke.runner.max.statements"));
-        inspect("smokes", integer(config, "smoke.max.statements"));
+        inspect(RUNNERS, integer(config, "smoke.runner.max.statements"));
+        inspect(SMOKES, integer(config, "smoke.max.statements"));
         inspectSharedHelpers();
     }
 
     void candidate(Path runner, Path smoke) throws IOException {
-        inspectFiles("tools/smoke", List.of(runner), integer(config, "smoke.runner.max.statements"), false);
+        inspectFiles(RUNNERS, List.of(runner), integer(config, "smoke.runner.max.statements"), false);
         try (Stream<Path> files = Files.walk(smoke)) {
-            inspectFiles("smokes", files.filter(this::javaFile).toList(),
+            inspectFiles(SMOKES, files.filter(this::javaFile).toList(),
                     integer(config, "smoke.max.statements"), false);
         }
     }
 
     private void inventory() throws IOException {
-        for (String scope : List.of("tools/smoke", "smokes")) {
-            int limit = integer(config, scope.equals("smokes")
+        for (String scope : List.of(RUNNERS, SMOKES)) {
+            int limit = integer(config, scope.equals(SMOKES)
                     ? "smoke.max.statements" : "smoke.runner.max.statements");
             int packed = 0, maximum = 0;
             try (Stream<Path> files = Files.walk(root.resolve(scope))) {
@@ -57,10 +60,12 @@ final class SmokeStatementBudget {
                             .replace('\\', '/') + "=" + metrics.statements);
                 }
             }
-            System.out.println(scope + ".packed.lines=" + packed);
-            System.out.println(scope + ".max.statements.per.line=" + maximum);
+            System.out.println(label(scope) + ".packed.lines=" + packed);
+            System.out.println(label(scope) + ".max.statements.per.line=" + maximum);
         }
     }
+
+    private static String label(String scope) { return scope.equals(SMOKES) ? "smokes" : "runners"; }
 
     private void inspect(String scope, int limit) throws IOException {
         Set<Path> tracked = SmokeTrackedFiles.read(root);
@@ -91,17 +96,17 @@ final class SmokeStatementBudget {
             for (String path : debt.stringPropertyNames())
                 if (path.startsWith(scope + "/")) require(observedDebt.contains(path),
                         "unobserved statement debt entry: " + path);
-            checkMaximum(scope + ".packed.lines", packedLines);
-            checkMaximum(scope + ".max.statements.per.line", maximumLine);
+            checkMaximum(label(scope) + ".packed.lines", packedLines);
+            checkMaximum(label(scope) + ".max.statements.per.line", maximumLine);
         }
-        System.out.println("  " + scope + " statements: " + statements + " (max file " + limit
+        System.out.println("  " + label(scope) + " statements: " + statements + " (max file " + limit
                 + "; legacy debt " + debtFiles + "; packed lines " + packedLines + ")");
     }
 
     private void inspectSharedHelpers() throws IOException {
         Path shared = root.resolve("evidence/b1.7.3/vanilla/protocol/smokes/shared");
         Set<String> declared = new HashSet<>(); int consumers = 0;
-        try (Stream<Path> descriptors = Files.walk(root.resolve("evidence/b1.7.3/vanilla/protocol/smokes"))) {
+        try (Stream<Path> descriptors = Files.walk(root.resolve(SMOKES))) {
             for (Path descriptor : descriptors.filter(path -> path.getFileName().toString()
                     .equals("smoke.properties")).toList()) {
                 Properties values = new Properties(); load(descriptor, values);
@@ -110,17 +115,17 @@ final class SmokeStatementBudget {
                 consumers++;
                 for (String value : raw.split(",")) {
                     String path = value.trim();
-                    require(path.matches("evidence/b1.7.3/vanilla/protocol/smokes/shared/[a-z0-9/-]+"),
+                    require(path.matches(SMOKES + "/shared/[a-z0-9/-]+"),
                             "unsafe shared helper path: " + path);
                     require(Files.isDirectory(root.resolve(path)), "missing shared helper: " + path);
-                    declared.add(path.substring("evidence/b1.7.3/vanilla/protocol/smokes/shared/".length()).split("/")[0]);
+                    declared.add(path.substring(SMOKES.length() + "/shared/".length()).split("/")[0]);
                 }
             }
         }
         int helpers = 0;
         if (!Files.isDirectory(shared)) {
             require(declared.isEmpty(),
-                    "shared helpers are declared but evidence/b1.7.3/vanilla/protocol/smokes/shared is missing");
+                    "shared helpers are declared but " + SMOKES + "/shared is missing");
             return;
         }
         try (Stream<Path> families = Files.list(shared)) {

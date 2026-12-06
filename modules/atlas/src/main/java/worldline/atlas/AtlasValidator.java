@@ -75,8 +75,7 @@ public final class AtlasValidator {
             if (!Files.isRegularFile(map)) throw new IllegalArgumentException("missing " + map);
             return;
         }
-        Path smoke = root.resolve("evidence/b1.7.3/vanilla/protocol/smokes").resolve(token)
-                .resolve("smoke.properties");
+        Path smoke = root.resolve("evidence/b1.7.3/vanilla/protocol/smokes").resolve(token).resolve("smoke.properties");
         if (!Files.isRegularFile(smoke)) {
             throw new IllegalArgumentException("unknown experiment " + token);
         }

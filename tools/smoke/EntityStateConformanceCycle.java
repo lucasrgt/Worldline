@@ -14,8 +14,7 @@ public final class EntityStateConformanceCycle {
         }
         Path root = Path.of("").toAbsolutePath().normalize();
         Properties config = new Properties();
-        SmokeSupport.load(root.resolve("evidence/b1.7.3/vanilla/protocol/smokes/" + ID + "/smoke.properties"),
-                config);
+        SmokeSupport.load(root.resolve("evidence/b1.7.3/vanilla/protocol/smokes/" + ID + "/smoke.properties"), config);
         Path build = root.resolve(".worldline/smokes/" + ID);
         StringBuilder joined = new StringBuilder();
         for (String phase : new String[] {"gameplay", "render"}) {
