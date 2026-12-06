@@ -43,6 +43,7 @@ Every page under `docs/` outside `docs/history/` is listed here; the gate fails 
 - [Playtest scenario API](reference/playtest/api-reference/scenario-api.md): building, compiling and running scenarios from Java
 - [Playtest Gradle plugin](reference/playtest/api-reference/gradle-plugin.md): tasks, extension and discovery
 - [Playtest error codes](reference/playtest/api-reference/error-codes.md)
+- [Playtest server matrix](reference/playtest/server-matrix.md): every Beta 1.7.3 server command and property with its Playtest API
 - [Playtest rename map](reference/playtest/RENAME-MAP.md): identifiers that still say TestKit
 - [Playtest capability matrix](reference/playtest/capability-parity.md): every engine capability, the Playtest surface that reaches it and its proof
 - [Vanilla behaviours](reference/playtest/vanilla-behaviours/index.md): what a behaviour and a family are, replaying one and what must match
@@ -115,7 +116,13 @@ Every page under `docs/` outside `docs/history/` is listed here; the gate fails 
 - [Environments and batches](guides/playtest/learn/environments-and-batches.md): named world conditions and tests that share a world
 - [World actions](guides/playtest/learn/world-actions.md): use blocks, redstone, breaking with tools, forced ticks and spawning
 - [Client input](guides/playtest/learn/client-input.md): keys, typing, cursor, scroll, screens and buttons
-- [Servers and players](guides/playtest/learn/servers-and-players.md): singleplayer, the dedicated server, several clients and `save().reopen()`
+- [Servers and players](guides/playtest/learn/servers-and-players.md): a first server test and where the server guides are
+- [Test on a server](guides/playtest/servers/overview.md): singleplayer or the dedicated server, and what the server and each client see
+- [Players and slots](guides/playtest/servers/players-and-slots.md): joining, `max-players`, refused logins and reconnecting
+- [Admin commands](guides/playtest/servers/admin-commands.md): kick, ban, op, the whitelist and `runCommand`
+- [Chat and console](guides/playtest/servers/chat-and-console.md): player chat, `say` and `tell`, reading the server console
+- [Saves and restarts](guides/playtest/servers/saves-and-restarts.md): `save-all`, `save-off`, `reopen`, stop and start
+- [Server properties](guides/playtest/servers/server-properties.md): the `server.properties` keys Beta 1.7.3 reads and how to set them
 - [Test context](guides/playtest/authoring/test-context.md): everything `ctx` gives a game test
 - [Custom matchers](guides/playtest/authoring/custom-matchers.md): `@Matcher` methods and failure messages that read well
 - [Extensions](guides/playtest/authoring/extensions.md): context extensions, packaging with ServiceLoader and publishing for addons
