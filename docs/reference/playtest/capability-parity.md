@@ -74,7 +74,7 @@ The engine column names an [evidence domain](../domains.md), a loader variant fr
 
 ## The matrix file
 
-The table above is generated from `contracts/playtest/parity.tsv`, one tab-separated row per capability with the
+The table above is generated from `playtest/parity.tsv`, one tab-separated row per capability with the
 columns `capability`, `engine`, `sdk_surface`, `status`, `proof` and `doc`. `sdk_surface` items are separated by
 `; `, and `proof` and `doc` hold repository paths separated by commas.
 

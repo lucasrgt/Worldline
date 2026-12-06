@@ -40,7 +40,7 @@ public final class PlaytestParityCheckTest {
             fails(root, GOOD.replace("proof/Spec.java,proof/Smoke.java", "../outside.java"), "not a plain");
             fails(root, GOOD.replace("\tctx.packets()", "\tctx.packets()\textra"), ":3: has 7 columns");
             write(root, PlaytestParityCheck.MATRIX, GOOD.replace("ctx.packets()", "ctx.packetLog()"));
-            expect(root, "capability-parity.md:4: the table differs from contracts/playtest/parity.tsv");
+            expect(root, "capability-parity.md:4: the table differs from playtest/parity.tsv");
         } finally { delete(root); }
         System.out.println("  playtest parity self-test: passed");
     }

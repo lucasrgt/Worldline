@@ -137,7 +137,7 @@ Worldline tracks <!-- worldline:value repo.contracts.formats -->39<!-- /worldlin
 | `backport-surface` | 1 | stable | `ModScan backport-surface`; 1.2.5-to-b1.7.3 bridge classification of called vanilla members |
 | `era-correspondence` | 1 | stable | `ModScan era-delta --correspondence-out`; built from the official JARs, so no committed evidence |
 | `playtest-project`, `playtest-contract` | 1 | draft | none yet |
-| `playtest-parity` | 1 | stable, hand-edited | the Playtest capability matrix, `contracts/playtest/parity.tsv` |
+| `playtest-parity` | 1 | stable, hand-edited | the Playtest capability matrix, `playtest/parity.tsv` |
 | `neutrality` | 1 | draft | none yet |
 | `pack-doctor-report` | 1 | stable | `loaders/packdoctor`; the fixture pack's `report.json` |
 | `pack-doctor-idmap`, `pack-doctor-heal` | 1 | stable | `loaders/packdoctor`; the fixture `idmap.json` and `heal.json` |
@@ -153,7 +153,7 @@ Playtest spec and no code reads or writes them yet. Their version is the `v<n>` 
 
 ### Playtest capability matrix
 
-`playtest-parity` describes `contracts/playtest/parity.tsv`: one tab-separated row per engine capability,
+`playtest-parity` describes `playtest/parity.tsv`: one tab-separated row per engine capability,
 naming the Playtest surface that reaches it, its status and the test that proves it. The gate step
 `playtest-parity` checks it against the evidence manifest and generates the
 [capability matrix page](playtest/capability-parity.md) from it.

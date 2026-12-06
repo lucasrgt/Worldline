@@ -11,12 +11,12 @@ import java.util.Properties;
 import java.util.TreeSet;
 
 /**
- * Keeps the Playtest capability matrix ({@code contracts/playtest/parity.tsv}) complete against the evidence
+ * Keeps the Playtest capability matrix ({@code playtest/parity.tsv}) complete against the evidence
  * manifest, its proof and doc paths real, and its generated reference page in step. {@code --write} regenerates
  * the page's table.
  */
 public final class PlaytestParityCheck {
-    static final String MATRIX = "contracts/playtest/parity.tsv";
+    static final String MATRIX = "playtest/parity.tsv";
     static final String MANIFEST = "evidence/manifest.properties";
     static final String PAGE = "docs/reference/playtest/capability-parity.md";
     static final String HEADER = "capability\tengine\tsdk_surface\tstatus\tproof\tdoc";

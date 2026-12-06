@@ -12,7 +12,7 @@ header capability	engine	sdk_surface	status	proof	doc
 fixed-version 1
 hand-edited
 doc docs/reference/playtest/capability-parity.md#the-matrix-file
-evidence contracts/playtest/parity.tsv
+evidence playtest/parity.tsv
 reader gate/PlaytestParityCheck.java subset HEADER = "(capability\\tengine\\tsdk_surface\\tstatus\\tproof\\tdoc)"
 
 # CAPABILITY<TAB>ENGINE<TAB>SDK_SURFACE<TAB>STATUS<TAB>PROOF<TAB>DOC: a slug, an evidence domain, variant or
