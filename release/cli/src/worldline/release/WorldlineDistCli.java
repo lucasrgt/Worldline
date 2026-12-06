@@ -6,10 +6,7 @@ import java.io.PrintStream;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.security.MessageDigest;
 import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.HexFormat;
 import java.util.List;
 import java.util.Properties;
 import java.util.jar.JarEntry;
@@ -17,6 +14,7 @@ import java.util.jar.JarFile;
 import javax.tools.JavaCompiler;
 import javax.tools.ToolProvider;
 import worldline.cli.WorldlineCli;
+import worldline.testmodel.ScenarioHexDigest;
 
 /**
  * Distribution entrypoint inside worldline-cli-&lt;version&gt;.zip. Adds --version, --help,
@@ -188,7 +186,7 @@ public final class WorldlineDistCli {
         }
         candidates.add(Path.of("local/artifacts/minecraft-b1.7.3-client.jar"));
         for (Path p : candidates) {
-            if (Files.isRegularFile(p) && B173_CLIENT_SHA256.equals(sha256Hex(Files.readAllBytes(p)))) {
+            if (Files.isRegularFile(p) && B173_CLIENT_SHA256.equals(ScenarioHexDigest.sha256(Files.readAllBytes(p)))) {
                 return p.toAbsolutePath().normalize();
             }
         }
@@ -234,10 +232,6 @@ public final class WorldlineDistCli {
         out.println("  worldline playtest <args...>");
         out.println("  worldline verify-install <args...>");
         out.println("  worldline replay <args...> | trace <args...> | mapping <args...>");
-    }
-
-    private static String sha256Hex(byte[] bytes) throws Exception {
-        return HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(bytes));
     }
 
     private static void deleteTree(Path dir) throws IOException {

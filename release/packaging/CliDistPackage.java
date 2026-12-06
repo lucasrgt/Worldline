@@ -1,13 +1,14 @@
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.io.InputStream;
+import java.lang.reflect.Method;
+import java.net.URL;
+import java.net.URLClassLoader;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.security.MessageDigest;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
-import java.util.HexFormat;
 import java.util.List;
 import java.util.Map;
 import java.util.Properties;
@@ -53,10 +54,12 @@ public final class CliDistPackage {
                 default -> throw new IllegalArgumentException("unknown argument: " + arguments[i]);
             }
         }
+        String version = readVersion(root);
         Path zip = build(root, engineDist, outDir);
         List<String> problems = scanForbiddenContent(zip);
         if (!problems.isEmpty()) throw new IllegalStateException(String.join("\n", problems));
-        String hash = sha256Hex(Files.readAllBytes(zip));
+        String hash = sha256All(engineDist.resolve("worldline-spec-" + version + ".jar"),
+                List.of(Files.readAllBytes(zip))).get(0);
         System.out.println("WORLDLINE_CLI_DIST=PASS");
         System.out.println("zip=" + zip);
         System.out.println("sha256=" + hash);
@@ -89,10 +92,17 @@ public final class CliDistPackage {
         files.put(top + "LICENSE", Files.readAllBytes(root.resolve("LICENSE")));
         files.put(top + "THIRD_PARTY_NOTICES.md", Files.readAllBytes(root.resolve("THIRD_PARTY_NOTICES.md")));
 
-        StringBuilder sums = new StringBuilder();
+        Path specJar = engineDist.resolve("worldline-spec-" + version + ".jar");
+        List<String> relNames = new ArrayList<>(files.size());
+        List<byte[]> payloads = new ArrayList<>(files.size());
         for (var entry : files.entrySet()) {
-            String rel = entry.getKey().substring(top.length());
-            sums.append(sha256Hex(entry.getValue())).append("  ").append(rel).append('\n');
+            relNames.add(entry.getKey().substring(top.length()));
+            payloads.add(entry.getValue());
+        }
+        List<String> hashes = sha256All(specJar, payloads);
+        StringBuilder sums = new StringBuilder();
+        for (int i = 0; i < relNames.size(); i++) {
+            sums.append(hashes.get(i)).append("  ").append(relNames.get(i)).append('\n');
         }
         files.put(top + "SHA256SUMS", sums.toString().getBytes(StandardCharsets.UTF_8));
 
@@ -176,10 +186,12 @@ public final class CliDistPackage {
             Path src = root.resolve("release/cli/src/worldline/release/WorldlineDistCli.java");
             Path cliJar = engineDist.resolve("worldline-cli-" + version + ".jar");
             Path apiJar = engineDist.resolve("worldline-api-" + version + ".jar");
+            Path specJar = engineDist.resolve("worldline-spec-" + version + ".jar");
+            String sep = System.getProperty("path.separator");
             JavaCompiler compiler = ToolProvider.getSystemJavaCompiler();
             if (compiler == null) throw new IllegalStateException("JDK compiler unavailable");
             int rc = compiler.run(null, null, System.err, "--release", "21",
-                    "-classpath", cliJar + System.getProperty("path.separator") + apiJar,
+                    "-classpath", cliJar + sep + apiJar + sep + specJar,
                     "-d", classes.toString(), src.toString());
             if (rc != 0) throw new IllegalStateException("javac failed for WorldlineDistCli");
 
@@ -258,8 +270,16 @@ public final class CliDistPackage {
         Files.delete(dir);
     }
 
-    private static String sha256Hex(byte[] bytes) throws Exception {
-        return HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(bytes));
+    private static List<String> sha256All(Path specJar, List<byte[]> payloads) throws Exception {
+        List<String> hashes = new ArrayList<>(payloads.size());
+        try (URLClassLoader loader = new URLClassLoader(new URL[] { specJar.toUri().toURL() })) {
+            Method digestMethod = loader.loadClass("worldline.testmodel.ScenarioHexDigest")
+                    .getMethod("sha256", byte[].class);
+            for (byte[] payload : payloads) {
+                hashes.add((String) digestMethod.invoke(null, payload));
+            }
+        }
+        return hashes;
     }
 
     private static void selfTest() throws Exception {
