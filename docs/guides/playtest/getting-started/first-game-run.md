@@ -27,16 +27,16 @@ import static org.lazuria.playtest.Playtest.*;
 
 public final class RubyBlockSpec extends PlaytestSpec {
     @Override protected void define() {
-        test("the ruby block stays after a tick", game().run(context -> {
-            context.setBlock(pos(8, 65, 8), block("examplemod:ruby_block"));
-            context.tick();
-            expect(context.block(pos(8, 65, 8))).toEqual(block("examplemod:ruby_block"));
+        test("the ruby block stays after a tick", game().run(ctx -> {
+            ctx.setBlock(pos(8, 65, 8), block("examplemod:ruby_block"));
+            ctx.tick();
+            expect(ctx.block(pos(8, 65, 8))).toEqual(block("examplemod:ruby_block"));
         }));
     }
 }
 ```
 
-`game()` starts the game with your mod loaded. `context.tick()` advances it one tick; the game never moves
+`game()` starts the game with your mod loaded. `ctx.tick()` advances it one tick; the game never moves
 on its own, so every run is the same.
 
 ## Run it

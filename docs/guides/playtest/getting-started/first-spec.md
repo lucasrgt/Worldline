@@ -24,20 +24,30 @@ Playtest looks for specs in `src/playtest/java`, next to your mod's own sources:
 package example;
 
 import org.lazuria.playtest.PlaytestSpec;
+import org.lazuria.playtest.vanilla.Blocks;
 import static org.lazuria.playtest.Expect.expect;
 import static org.lazuria.playtest.Playtest.*;
 
 public final class FirstSpec extends PlaytestSpec {
     @Override protected void define() {
-        describe("blocks", () -> {
-            test("glass is block 20", context ->
-                    expect(block("b1.7.3:glass").legacyId()).toEqual(20));
+        describe("glass", () -> {
+            test("is block 20", () -> {
+                expect(Blocks.GLASS.legacyId()).toEqual(20);
+            });
+
+            test("breaks in one hit", () -> {
+                expect(Blocks.GLASS.hardness()).toEqual(0.3f);
+            });
+
+            test("drops nothing", () -> {
+                expect(Blocks.GLASS.drops()).toBeEmpty();
+            });
         });
     }
 }
 ```
 
-`describe` groups tests and `test` declares one.
+`describe` groups tests and `test` declares one. `Blocks` lists every vanilla block, so your IDE completes the names.
 
 ## Run it
 
@@ -46,32 +56,36 @@ public final class FirstSpec extends PlaytestSpec {
 ```
 
 ```text
- PLAYTEST  1 file | 1 test
+ PLAYTEST  1 file | 3 tests
 
- ✓ blocks > glass is block 20 10ms
+ ✓ FirstSpec (3 tests) 12ms
+   ✓ glass
+     ✓ is block 20 4ms
+     ✓ breaks in one hit 3ms
+     ✓ drops nothing 3ms
 
- Tests  1 passed
+ Tests  3 passed
 ```
 
-This test only reads game data, so Playtest doesn't start the game. Tests that touch the world start it for you.
+These tests only read game data, so Playtest doesn't start the game. Tests that touch the world start it for you.
 
 ## Read a failure
 
 Change `toEqual(20)` to `toEqual(21)` and run again:
 
 ```text
- FAIL FirstSpec > blocks > glass is block 20
+ FAIL FirstSpec > glass > is block 20
  values are not equal
 
  - Expected  21
  + Received  20
 
- ❯ FirstSpec.java:11
-   10|             test("glass is block 20", context ->
-   11|                     expect(block("b1.7.3:glass").legacyId()).toEqual(21));
-   12|         });
+ ❯ FirstSpec.java:13
+   12|             test("is block 20", () -> {
+   13|                 expect(Blocks.GLASS.legacyId()).toEqual(21);
+   14|             });
 
- Tests  1 failed
+ Tests  1 failed | 2 passed
 ```
 
 The build fails, and the full report is in `build/playtest/`. Change the value back before you go on.

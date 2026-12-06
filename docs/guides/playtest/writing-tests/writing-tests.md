@@ -21,14 +21,15 @@ assertion fails, the test fails.
 package example;
 
 import org.lazuria.playtest.PlaytestSpec;
+import org.lazuria.playtest.vanilla.Blocks;
 import static org.lazuria.playtest.Expect.expect;
 import static org.lazuria.playtest.Playtest.*;
 
 public final class GlassSpec extends PlaytestSpec {
     @Override protected void define() {
-        test("glass can be placed", game().run(context -> {
-            context.setBlock(pos(8, 65, 8), block("b1.7.3:glass"));
-            expect(context.block(pos(8, 65, 8))).toEqual(block("b1.7.3:glass"));
+        test("glass can be placed", game().run(ctx -> {
+            ctx.setBlock(pos(8, 65, 8), Blocks.GLASS);
+            expect(ctx.block(pos(8, 65, 8))).toEqual(Blocks.GLASS);
         }));
     }
 }
@@ -43,15 +44,15 @@ As a spec grows, group related tests with `describe`:
 
 ```java
 describe("ruby block", () -> {
-    test("can be placed", game().run(context -> {
-        context.setBlock(pos(8, 65, 8), block("examplemod:ruby_block"));
-        expect(context.block(pos(8, 65, 8))).toEqual(block("examplemod:ruby_block"));
+    test("can be placed", game().run(ctx -> {
+        ctx.setBlock(pos(8, 65, 8), block("examplemod:ruby_block"));
+        expect(ctx.block(pos(8, 65, 8))).toEqual(block("examplemod:ruby_block"));
     }));
 
-    test("drops itself when broken", game().run(context -> {
-        context.setBlock(pos(8, 65, 8), block("examplemod:ruby_block"));
-        context.breakBlock(pos(8, 65, 8));
-        expect(context.droppedItems()).toContainItem(item("examplemod:ruby_block"));
+    test("drops itself when broken", game().run(ctx -> {
+        ctx.setBlock(pos(8, 65, 8), block("examplemod:ruby_block"));
+        ctx.breakBlock(pos(8, 65, 8));
+        expect(ctx.droppedItems()).toContainItem(item("examplemod:ruby_block"));
     }));
 });
 ```
@@ -75,13 +76,13 @@ To change where Playtest looks, set `specs` in `playtest.toml`.
 
 ## Ticking the game
 
-The game never moves on its own. Each tick happens only when your test calls `context.tick()`:
+The game never moves on its own. Each tick happens only when your test calls `ctx.tick()`:
 
 ```java
-test("sapling grows", game().seed(173).run(context -> {
-    context.setBlock(pos(8, 65, 8), block("b1.7.3:sapling"));
-    context.tick(2400);
-    expect(context.block(pos(8, 65, 8))).notToEqual(block("b1.7.3:sapling"));
+test("sapling grows", game().seed(173).run(ctx -> {
+    ctx.setBlock(pos(8, 65, 8), Blocks.SAPLING);
+    ctx.tick(2400);
+    expect(ctx.block(pos(8, 65, 8))).notToEqual(Blocks.SAPLING);
 }));
 ```
 
@@ -93,10 +94,10 @@ always passes.
 `expect(...).toChangeFromTo(before, after, step)` checks a value before and after one step:
 
 ```java
-test("lighting the furnace starts it", game().run(context -> {
-    expect(() -> context.block(pos(8, 65, 8)))
-        .toChangeFromTo(block("b1.7.3:furnace"), block("b1.7.3:lit_furnace"),
-                        () -> context.tick(1));
+test("lighting the furnace starts it", game().run(ctx -> {
+    expect(() -> ctx.block(pos(8, 65, 8)))
+        .toChangeFromTo(Blocks.FURNACE, Blocks.LIT_FURNACE,
+                        () -> ctx.tick(1));
 }));
 ```
 
@@ -106,8 +107,8 @@ test("lighting the furnace starts it", game().run(context -> {
 evidence. Use it to prove your mod didn't change vanilla by accident:
 
 ```java
-test("mob spawning is untouched", game().run(context ->
-    expect(context).toMatchVanilla("mob-spawning", "spawn-trace", "sha256")));
+test("mob spawning is untouched", game().run(ctx ->
+    expect(ctx).toMatchVanilla("mob-spawning", "spawn-trace", "sha256")));
 ```
 
 ## Reading test output
@@ -142,8 +143,8 @@ When a test fails, Playtest shows the expected value, the received value and the
  + Received  b1.7.3:cobblestone
 
  ❯ RubyBlockSpec.java:21
-   20|         context.breakBlock(pos(8, 65, 8));
-   21|         expect(context.droppedItems()).toContainItem(item("examplemod:ruby_block"));
+   20|         ctx.breakBlock(pos(8, 65, 8));
+   21|         expect(ctx.droppedItems()).toContainItem(item("examplemod:ruby_block"));
    22|     }));
 
  Seed  173    Tick  1
@@ -156,8 +157,8 @@ The seed and tick tell you exactly how to replay the failure.
 While you work, mark tests to run only some of them:
 
 ```java
-test("work on this one", game().run(context -> { /* ... */ })).only();
-test("not ready yet", game().run(context -> { /* ... */ })).skip();
+test("work on this one", game().run(ctx -> { /* ... */ })).only();
+test("not ready yet", game().run(ctx -> { /* ... */ })).skip();
 test("bed sets spawn").todo();
 ```
 
@@ -170,9 +171,9 @@ test("bed sets spawn").todo();
 When tests differ only in their inputs, declare them as data with `each`:
 
 ```java
-each(Arrays.asList(1, 20, 200)).test("survives %s ticks", (context, ticks) -> {
-    context.tick(ticks);
-    expect(context.block(pos(8, 65, 8))).toEqual(block("examplemod:ruby_block"));
+each(Arrays.asList(1, 20, 200)).test("survives %s ticks", (ctx, ticks) -> {
+    ctx.tick(ticks);
+    expect(ctx.block(pos(8, 65, 8))).toEqual(block("examplemod:ruby_block"));
 });
 ```
 
