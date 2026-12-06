@@ -95,7 +95,7 @@ mods = ["pack/mods/*.jar"]
 "better-arrows" = { after = ["arrow-fix"] }
 
 [modpack.config]
-"mod_IronChests.cfg" = "pack/config/mod_IronChests.cfg"
+"examplemod.cfg" = "pack/config/examplemod.cfg"
 ```
 
 - `mods` takes paths and globs. You never write a hash.
