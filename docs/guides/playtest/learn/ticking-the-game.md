@@ -73,8 +73,8 @@ Only these calls run ticks. Everything else, every other assertion included, rea
 | `ctx.tickTo(t)` | until the test is at tick `t` |
 | `.within(n)` | until the assertion passes, up to `n` |
 | `.throughout(n)` | `n` times, checking after each |
-| `ctx.sequence()` steps | as each step says |
-| `ctx.input()` key, mouse and screen waits | as listed in [Client input](client-input.md) |
+| `ctx.sequence()` | each step ticks as it says |
+| `ctx.input()` | key, mouse and screen waits tick as listed in [Client input](client-input.md) |
 
 ## Wait for a condition
 
