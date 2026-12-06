@@ -101,7 +101,8 @@ public final class IronFurnaceModel implements Model {
 many items from the player's inventory into the slot, and `takeAll` takes the whole slot back. `countEverywhere(item)` adds up the item in
 every inventory, container and item entity of the world, so an item that drops on the ground still counts.
 
-Besides your actions, Playtest adds a wait between them, from 0 to 40 ticks, so time-dependent bugs can show up.
+> [!NOTE]
+> Besides your actions, Playtest adds a wait between them, from 0 to 40 ticks, so time-dependent bugs can show up.
 
 ## Run it
 

@@ -29,7 +29,8 @@ Tests are Playtest specs in src/playtest/java, extending org.lazuria.playtest.Pl
 Run them with ./gradlew playtest --reporter=agent. The game is Minecraft Beta 1.7.3.
 ```
 
-The `agent` reporter prints only failures, as plain `key=value` lines that an assistant reads without guessing.
+> [!TIP]
+> The `agent` reporter prints only failures, as plain `key=value` lines that an assistant reads without guessing.
 
 ## Ask for behaviour, not for tests
 

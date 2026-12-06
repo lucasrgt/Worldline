@@ -50,7 +50,10 @@ The failure names the property, so you don't have to work out which call in the 
  ❯ MiningSpec.java:14
 ```
 
-`holds` checks the item in the selected hotbar slot. Health is in half hearts, from 0 to 20.
+`holds` checks the item in the selected hotbar slot.
+
+> [!NOTE]
+> Health is in half hearts, from 0 to 20.
 
 ## Check an inventory
 
@@ -76,8 +79,9 @@ test("coal stacks in one slot", game().run(ctx -> {
  ❯ InventorySpec.java:10
 ```
 
-Items with variants compare with their metadata: `Items.DYE.meta(4)` is lapis lazuli, and `contains(Items.DYE)`
-counts every dye.
+> [!WARNING]
+> Items with variants compare with their metadata: `Items.DYE.meta(4)` is lapis lazuli, and `contains(Items.DYE)`
+> counts every dye. Give the metadata when the variant matters.
 
 ## Check a region
 

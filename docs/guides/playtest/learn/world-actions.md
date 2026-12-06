@@ -29,8 +29,11 @@ pickaxe, spawn a pig. Each action runs the same game code as the real event, so 
 | `ctx.player().moveTo(x, y, z)` | Puts the player's feet in that block |
 
 Each action takes a block handle, such as the one `ctx.place(block).at(x, y, z)` returns, or a plain `Pos`. Actions
-run as `ctx.player()`, without moving it, and no action ticks the game: what the action schedules happens on your
-next `ctx.tick`.
+run as `ctx.player()`, without moving it.
+
+> [!WARNING]
+> No action ticks the game: what the action schedules happens on your next `ctx.tick`. Check right after the action
+> and you read the world before it.
 
 ## Use a block
 
@@ -107,8 +110,10 @@ test("crops grow one stage per random tick", game().run(ctx -> {
 
 `forceScheduledTick` runs a tick the block already asked for, such as a repeater's delay or flowing water, and
 removes it from the queue. A block with no pending tick fails with
-`forceScheduledTick at (8, 65, 8): no scheduled tick pending`. A random tick still draws from the world's seeded
-random, so the result stays the same on every run.
+`forceScheduledTick at (8, 65, 8): no scheduled tick pending`.
+
+> [!NOTE]
+> A forced random tick still draws from the world's seeded random, so the result stays the same on every run.
 
 ## Spawn mobs and items
 
