@@ -10,13 +10,14 @@ import java.util.Properties;
 public final class CompositeCycle {
   private final Path root = Path.of("").toAbsolutePath().normalize();
   private final String id;
-  private final Path smoke, build;
+  private final Path smoke, scenario, build;
   private final Properties config = new Properties(), artifact = new Properties();
   private CompositeCyclePlan plan;
 
   private CompositeCycle(String id) {
     this.id = id;
     smoke = root.resolve("evidence/b1.7.3/vanilla/protocol/smokes").resolve(id);
+    scenario = root.resolve("oracles/protocol/scenarios").resolve(id);
     build = root.resolve(".worldline/smokes").resolve(id);
   }
   public static void main(String[] arguments) {
@@ -73,7 +74,7 @@ public final class CompositeCycle {
       command.addAll(DataDrivenSupport.javaFiles(root.resolve(input)));
     for (String source : plan.nestedSources)
       command.addAll(DataDrivenSupport.javaFiles(root.resolve(source)));
-    command.addAll(DataDrivenSupport.javaFiles(smoke.resolve("src")));
+    command.addAll(DataDrivenSupport.javaFiles(scenario.resolve("src")));
     DataDrivenSupport.capture(root, command);
     return output;
   }

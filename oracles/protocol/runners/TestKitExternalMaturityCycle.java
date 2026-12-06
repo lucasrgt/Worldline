@@ -17,7 +17,7 @@ public final class TestKitExternalMaturityCycle {
         }
         Path root = Path.of("").toAbsolutePath().normalize();
         Path smoke = root.resolve("evidence/b1.7.3/vanilla/protocol/smokes/" + ID), build = root
-                .resolve(".worldline/smokes/" + ID);
+                .resolve(".worldline/smokes/" + ID), scenario = root.resolve("oracles/protocol/scenarios/" + ID);
         Files.createDirectories(build);
         Properties config = new Properties();
         SmokeSupport.load(smoke.resolve("smoke.properties"), config);
@@ -49,7 +49,7 @@ public final class TestKitExternalMaturityCycle {
                     "org.gradle.wrapper.GradleWrapperMain", "--project-dir", project.toString(),
                     "--gradle-user-home", build.resolve("gradle-home").toString(), "--no-daemon", "--max-workers=1",
                     "--console=plain", "--no-configuration-cache", "--rerun-tasks", "--init-script",
-                    smoke.resolve("public-consumer.init.gradle").toString(),
+                    scenario.resolve("public-consumer.init.gradle").toString(),
                     "-Dorg.gradle.jvmargs=-Xmx512m -XX:MaxMetaspaceSize=384m",
                     "-Pworldline.distributionDir=" + distribution, "worldlineDoctor", "worldlineTest"));
             String log = SmokeSupport.capture(project, command, 600);
@@ -78,7 +78,7 @@ public final class TestKitExternalMaturityCycle {
         Files.createDirectories(classes);
         SmokeSupport.capture(root, List.of("javac", "--release", "8", "-Xlint:all,-options", "-Werror",
                 "-classpath", classpath, "-d", classes.toString(),
-                smoke.resolve("src/worldline/smoke/maturity/ExternalMaturitySmoke.java").toString()));
+                scenario.resolve("src/worldline/smoke/maturity/ExternalMaturitySmoke.java").toString()));
         String output = SmokeSupport.capture(root, List.of("java", "-classpath", classes + separator + classpath,
                 "worldline.smoke.maturity.ExternalMaturitySmoke", records.toString(),
                 value(config, "assessment.date"), value(config, "assessment.minimum-span-days"),

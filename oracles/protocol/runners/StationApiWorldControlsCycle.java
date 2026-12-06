@@ -19,6 +19,7 @@ public final class StationApiWorldControlsCycle {
             "local/toolchains/gradle-9.5.1/gradle-9.5.1/bin/gradle";
     private final Path root = Paths.get("").toAbsolutePath().normalize();
     private final Path smoke = root.resolve("evidence/b1.7.3/vanilla/protocol/smokes").resolve(ID);
+    private final Path scenario = root.resolve("oracles/protocol/scenarios").resolve(ID);
     private final Path build = root.resolve(".worldline/smokes").resolve(ID);
     private final Properties descriptor = new Properties(), serverArtifact = new Properties();
     private final Properties clientArtifact = new Properties(), probeArtifact = new Properties();
@@ -69,7 +70,7 @@ public final class StationApiWorldControlsCycle {
         specApi.add(classes.resolve("testkit"));
         compile(specs, "8", specApi, root.resolve("loaders/stationapi/adapter/src/test/java"));
         specApi.add(specs);
-        compile(specs, "8", specApi, smoke.resolve("spec-src"));
+        compile(specs, "8", specApi, scenario.resolve("spec-src"));
         String output = runTestKit(project, agentInfo, server, client, classes, adapter, specs);
         verifyOutput(output);
         verifyProfilerArtifacts();
@@ -120,7 +121,7 @@ public final class StationApiWorldControlsCycle {
                 "-Dworldline.stationapi.gradleCache="
                         + root.resolve(".worldline/probes/stationapi-gradle-cache"),
                 "-Dworldline.stationapi.gradleBuild=" + build.resolve("gradle-build"),
-                "-Dworldline.stationapi.init=" + smoke.resolve("stationapi-driver.init.gradle"),
+                "-Dworldline.stationapi.init=" + scenario.resolve("stationapi-driver.init.gradle"),
                 "-Dworldline.stationapi.serverJar=" + server,
                 "-Dworldline.stationapi.clientJar=" + client,
                 "-Dworldline.stationapi.clientSha256="

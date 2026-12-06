@@ -21,6 +21,7 @@ public final class FurnaceFuelSetCycle {
   private static final String ID = "m338-furnace-fuel-set";
   private final Path root = Paths.get("").toAbsolutePath().normalize();
   private final Path smoke = root.resolve("evidence/b1.7.3/vanilla/protocol/smokes").resolve(ID);
+  private final Path scenario = root.resolve("oracles/protocol/scenarios").resolve(ID);
   private final Path build = root.resolve(".worldline/smokes").resolve(ID);
   private final Properties config = new Properties(), artifact = new Properties();
 
@@ -110,7 +111,7 @@ public final class FurnaceFuelSetCycle {
         "-d", output.toString()));
     command.addAll(javaFiles(root.resolve("playtest/await/src/main/java")));
     command.addAll(javaFiles(root.resolve("games/b1.7.3/adapters/server/src/main/java")));
-    command.addAll(javaFiles(smoke.resolve("src")));
+    command.addAll(javaFiles(scenario.resolve("src")));
     CandidateCompiler.compile(root, command, 180);
     return output;
   }

@@ -38,11 +38,11 @@ public final class ModRunCycle {
     recreate(build);
     Path adapter = client.resolve("adapter-classes");
     require(Files.isDirectory(adapter), "run ClientCycle before ModRunCycle");
-    Path modClasses = compile(root.resolve("evidence/b1.7.3/vanilla/protocol/smokes").resolve(ID).resolve("mod-src"),
+    Path modClasses = compile(root.resolve("oracles/protocol/scenarios").resolve(ID).resolve("mod-src"),
         build.resolve("mod-classes"), Arrays.asList(adapter, product("api")));
     Path jar = build.resolve("run-probe.jar");
     run(Arrays.asList("jar", "--create", "--file", jar.toString(), "-C", modClasses.toString(), ".",
-        "-C", root.resolve("evidence/b1.7.3/vanilla/protocol/smokes").resolve(ID).resolve("descriptors")
+        "-C", root.resolve("oracles/protocol/scenarios").resolve(ID).resolve("descriptors")
                 .resolve("probe").toString(),
         "META-INF/worldline-mod.properties"));
     Result inspected = launcher("mod", "inspect", jar.toString());

@@ -104,7 +104,7 @@ final class ProtocolPreflight {
       artifact = plan.artifact;
       products.addAll(ExternalConformance.products(plan.inputs, plan.compileProducts));
       products.addAll(ExternalConformance.products(plan.inputs, plan.runtimeProducts));
-      dirs.add(ProtocolRowKeys.SMOKES + id + "/src");
+      dirs.add(ProtocolRowKeys.SCENARIOS + id + "/src");
     } else if (runner.equals("CompositeCycle")) {
       CompositeCyclePlan plan = CompositeCyclePlan.load(root, id);
       inputs = plan.inputs;
@@ -112,7 +112,7 @@ final class ProtocolPreflight {
       files.addAll(plan.nestedSources);
       products.addAll(ExternalConformance.products(plan.inputs, plan.compileProducts));
       products.addAll(ExternalConformance.products(plan.inputs, plan.runtimeProducts));
-      dirs.add(ProtocolRowKeys.SMOKES + id + "/src");
+      dirs.add(ProtocolRowKeys.SCENARIOS + id + "/src");
     } else if (runner.equals("NativeInventoryRenderCycle")) {
       NativeDifferentialCapture.sources(root, id, config);
     }

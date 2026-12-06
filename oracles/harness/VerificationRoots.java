@@ -15,12 +15,12 @@ final class VerificationRoots {
         return roots;
     }
 
-    /** A tool tree, split around the smoke runners, which keep statement budgets instead. */
+    /** A tool tree, split around the smoke runners and scenarios, which keep statement budgets instead. */
     private static void add(Path root, Path tree, List<Path> roots) throws IOException {
         if (!Files.isDirectory(tree)) return;
-        Path runners = root.resolve(HarnessLayout.RUNNERS);
-        if (tree.equals(runners)) return;
-        if (!runners.startsWith(tree)) { roots.add(tree); return; }
+        List<Path> statements = List.of(root.resolve(HarnessLayout.RUNNERS), root.resolve(HarnessLayout.SCENARIOS));
+        if (statements.contains(tree)) return;
+        if (statements.stream().noneMatch(path -> path.startsWith(tree))) { roots.add(tree); return; }
         try (Stream<Path> paths = Files.list(tree)) {
             for (Path child : paths.sorted().toList())
                 if (Files.isDirectory(child)) add(root, child, roots);

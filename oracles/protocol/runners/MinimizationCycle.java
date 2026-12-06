@@ -16,6 +16,7 @@ public final class MinimizationCycle {
   private static final String ID = "m9-scenario-minimization";
   private final Path root = Paths.get("").toAbsolutePath().normalize();
   private final Path smoke = root.resolve("evidence/b1.7.3/vanilla/protocol/smokes").resolve(ID);
+  private final Path scenario = root.resolve("oracles/protocol/scenarios").resolve(ID);
   private final Path build = root.resolve(".worldline/smokes").resolve(ID);
   private final Path client = root.resolve(".worldline/smokes/controlled-client-tick");
   private final Path m8 = root.resolve(".worldline/smokes/m8-mod-version-diff");
@@ -39,7 +40,7 @@ public final class MinimizationCycle {
     require(Files.isDirectory(adapter) && Files.isRegularFile(v1) && Files.isRegularFile(v2),
         "run client and M8 cycles before M9");
     recreate(build);
-    Path classes = compile(smoke.resolve("src"), build.resolve("classes"),
+    Path classes = compile(scenario.resolve("src"), build.resolve("classes"),
         Arrays.asList(adapter, product("api"), product("invariants"), product("semantics"),
             product("trace"), product("mods"), product("analysis"), product("minimization")));
     List<Path> runtime = gamePath(classes, adapter);

@@ -76,12 +76,12 @@ final class ProtocolTwinQualify {
     Path kernel = DataDrivenSupport.product(root, "kernel");
     Path classes = Files.createDirectories(build.resolve("classes"));
     host.javac(joinCp(serverClasses, api, trace, kernel, contractClasses), classes,
-        DataDrivenSupport.javaFiles(root.resolve("evidence/b1.7.3/vanilla/protocol/smokes").resolve(id)
+        DataDrivenSupport.javaFiles(root.resolve("oracles/protocol/scenarios").resolve(id)
                 .resolve("src")));
     verifyControlPath(config, joinCp(classes, api, trace, kernel, contractClasses, serverClasses));
     Path oracle = Files.createDirectories(build.resolve("oracle-classes"));
     host.javac(joinCp(api, trace, contractClasses, serverJar), oracle,
-        DataDrivenSupport.javaFiles(root.resolve("evidence/b1.7.3/vanilla/protocol/smokes").resolve(id)
+        DataDrivenSupport.javaFiles(root.resolve("oracles/protocol/scenarios").resolve(id)
                 .resolve("oracle-src")));
     if (compileOnly) return "";
     int timeout = host.timeout(config);
@@ -147,9 +147,9 @@ final class ProtocolTwinQualify {
       return DataDrivenSupport.product(root, module);
     Path testkitDir = root.resolve("playtest/runner/src/main/java/worldline/testkit");
     Set<String> names = new LinkedHashSet<>();
-    Path smokeDir = root.resolve("evidence/b1.7.3/vanilla/protocol/smokes").resolve(id);
+    Path scenarioDir = root.resolve("oracles/protocol/scenarios").resolve(id);
     for (String folder : List.of("src", "oracle-src")) {
-      for (String file : DataDrivenSupport.javaFiles(smokeDir.resolve(folder))) {
+      for (String file : DataDrivenSupport.javaFiles(scenarioDir.resolve(folder))) {
         Matcher m = TESTKIT_IMPORT.matcher(Files.readString(Path.of(file), StandardCharsets.UTF_8));
         while (m.find()) names.add(m.group(1));
       }
@@ -180,9 +180,10 @@ final class ProtocolTwinQualify {
     for (String k : List.of("worldline.main", "oracle.main", "control.driver", "control.backend"))
       DataDrivenSupport.value(config, k);
     Path smokeDir = root.resolve("evidence/b1.7.3/vanilla/protocol/smokes").resolve(id);
+    Path scenarioDir = root.resolve("oracles/protocol/scenarios").resolve(id);
     if (!Files.isRegularFile(smokeDir.resolve("symbols.map"))
-        || DataDrivenSupport.javaFiles(smokeDir.resolve("src")).isEmpty()
-        || DataDrivenSupport.javaFiles(smokeDir.resolve("oracle-src")).isEmpty())
+        || DataDrivenSupport.javaFiles(scenarioDir.resolve("src")).isEmpty()
+        || DataDrivenSupport.javaFiles(scenarioDir.resolve("oracle-src")).isEmpty())
       throw new IllegalStateException("incomplete Run smoke layout: " + id);
   }
 

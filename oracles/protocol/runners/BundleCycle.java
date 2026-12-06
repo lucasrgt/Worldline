@@ -16,6 +16,7 @@ public final class BundleCycle {
   private final Path root = Paths.get("").toAbsolutePath().normalize();
   private final Path client = root.resolve(".worldline/smokes/controlled-client-tick");
   private final Path smoke = root.resolve("evidence/b1.7.3/vanilla/protocol/smokes/m5-reproduction-bundle");
+  private final Path scenarioDir = root.resolve("oracles/protocol/scenarios/m5-reproduction-bundle");
   private final Path build = root.resolve(".worldline/smokes/m5-reproduction-bundle");
   private final Path snapshot = root.resolve(".worldline/smokes/m4-durable-snapshot/first.wls");
 
@@ -36,7 +37,7 @@ public final class BundleCycle {
     require(Files.isRegularFile(snapshot), "run SnapshotCycle before BundleCycle");
     recreate(build);
     List<Path> runtime = runtimePaths();
-    Path scenario = compile(smoke.resolve("src"), build.resolve("classes"), runtime);
+    Path scenario = compile(scenarioDir.resolve("src"), build.resolve("classes"), runtime);
     List<Path> packPath = new ArrayList<>();
     packPath.add(scenario);
     packPath.addAll(runtime);

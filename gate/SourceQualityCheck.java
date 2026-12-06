@@ -20,7 +20,7 @@ final class SourceQualityCheck {
         SCOPES.put("harness", HarnessLayout.HARNESS);
         SCOPES.put("loaders", List.of("loaders/tools"));
         SCOPES.put("runners", List.of(SmokeStatementBudget.RUNNERS));
-        SCOPES.put("smokes", List.of(SmokeStatementBudget.SMOKES));
+        SCOPES.put("smokes", List.of(SmokeStatementBudget.SCENARIOS));
         SCOPES.put("adapters", HarnessLayout.ADAPTERS);
     }
     private final Path root;
@@ -53,7 +53,7 @@ final class SourceQualityCheck {
     private void inspectFlakinessDebt() throws IOException {
         Pattern fixedWait = Pattern.compile(
                 "sustainTicks\\([^\\)]*\\)[\\s\\S]{0,160}?require\\(");
-        int fixedWaitFiles = countFiles(root.resolve(SmokeStatementBudget.SMOKES),
+        int fixedWaitFiles = countFiles(root.resolve(SmokeStatementBudget.SCENARIOS),
                 source -> fixedWait.matcher(source).find());
         int eofRetryFiles = countFiles(root.resolve(SmokeStatementBudget.RUNNERS), source ->
                 source.contains("Thread.sleep(5000") && source.matches("(?s).*eof\\(.*"));

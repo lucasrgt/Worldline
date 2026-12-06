@@ -114,13 +114,14 @@ public final class OptimizationCatalogCheck {
     }
 
     /**
-     * Products, drivers, smokes and the host tools (never the probe mods or the TestKit examples).
+     * Products, drivers, smoke scenarios (under oracles) and the host tools (never the probe mods or the
+     * TestKit examples).
      * This check also runs as a single-file program, so the list is spelled out (HarnessLayout).
      */
     private static final List<String> SCANNED = List.of("platform", "modules", "playtest/api", "playtest/model",
             "playtest/runner", "playtest/await", "games/b1.7.3/adapters/client", "games/b1.7.3/adapters/server",
             "loaders/modloader-forge/adapter", "loaders/stationapi/adapter",
-            "evidence/b1.7.3/vanilla/protocol/smokes", "gate", "oracles", "census", "games/1.2.5/adapters/boot",
+            "gate", "oracles", "census", "games/1.2.5/adapters/boot",
             "loaders/stationapi/headless", "loaders/tools", "loaders/packdoctor", "toolchains", "contracts/tools",
             "tools");
 
@@ -147,7 +148,7 @@ public final class OptimizationCatalogCheck {
 
     private Map<String, List<String>> scanReferences() throws IOException {
         Map<String, List<String>> result = new LinkedHashMap<String, List<String>>();
-        for (String name : Arrays.asList("modules", "adapters", "evidence/b1.7.3/vanilla/protocol/smokes", "tools")) {
+        for (String name : Arrays.asList("modules", "adapters", "oracles/protocol/scenarios", "tools")) {
             Path directory = root.resolve(name);
             if (!Files.isDirectory(directory)) continue;
             for (Path path : files(directory, ".java")) {

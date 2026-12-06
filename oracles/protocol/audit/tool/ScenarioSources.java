@@ -40,7 +40,7 @@ final class ScenarioSources {
             Path smokeDir = root.resolve("evidence/b1.7.3/vanilla/protocol/smokes").resolve(id);
             Properties props = loadProperties(smokeDir.resolve("smoke.properties"));
             List<Path> own = new ArrayList<>();
-            collectJava(smokeDir.resolve("src"), own);
+            collectJava(root.resolve("oracles/protocol/scenarios").resolve(id).resolve("src"), own);
             Collections.sort(own);
             List<Path> delegated = resolveDelegated(runner, props, own);
             entries.add(new SuiteEntry(id, runner, props, own, delegated));

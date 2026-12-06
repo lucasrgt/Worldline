@@ -17,6 +17,7 @@ public final class ModCycle {
   private static final String ID = "m7-mod-loading";
   private final Path root = Paths.get("").toAbsolutePath().normalize();
   private final Path smoke = root.resolve("evidence/b1.7.3/vanilla/protocol/smokes").resolve(ID);
+  private final Path scenarioDir = root.resolve("oracles/protocol/scenarios").resolve(ID);
   private final Path build = root.resolve(".worldline/smokes").resolve(ID);
   private final Path client = root.resolve(".worldline/smokes/controlled-client-tick");
 
@@ -38,14 +39,14 @@ public final class ModCycle {
     require(Files.isDirectory(adapter), "run ClientCycle before ModCycle");
     recreate(build);
     Path modClasses =
-        compile(smoke.resolve("mod-src"), build.resolve("mod-classes"), Arrays.asList(adapter));
+        compile(scenarioDir.resolve("mod-src"), build.resolve("mod-classes"), Arrays.asList(adapter));
     Path primary = modJar("primary", modClasses), secondary = modJar("secondary", modClasses);
     Path runtime = modJar("wrong-runtime", modClasses), api = modJar("wrong-api", modClasses);
     Path type = modJar("wrong-type", modClasses), malformed = modJar("malformed", modClasses);
     Path missing = build.resolve("missing-descriptor.jar");
     run(Arrays.asList(
         "jar", "--create", "--file", missing.toString(), "-C", modClasses.toString(), "."));
-    Path scenario = compile(smoke.resolve("src"), build.resolve("classes"),
+    Path scenario = compile(scenarioDir.resolve("src"), build.resolve("classes"),
         Arrays.asList(adapter, product("api"), product("trace"), product("mods")));
     List<Path> game = gamePath(scenario, adapter);
     Result first = process(game, "worldline.smoke.m7.M7ModSmoke", "run", primary.toString(), "20");
@@ -99,7 +100,7 @@ public final class ModCycle {
 
   private Path modJar(String name, Path classes) throws Exception {
     Path jar = build.resolve(name + ".jar");
-    Path descriptor = smoke.resolve("descriptors").resolve(name);
+    Path descriptor = scenarioDir.resolve("descriptors").resolve(name);
     run(Arrays.asList("jar", "--create", "--file", jar.toString(), "-C", classes.toString(), ".",
         "-C", descriptor.toString(), "META-INF/worldline-mod.properties"));
     return jar;

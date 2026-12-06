@@ -217,7 +217,7 @@ public final class ExternalConformance {
     Path output = build.resolve("classes");
     Files.createDirectories(output);
     javac(classpath(products(plan, plan.compileProducts), null, inputs(plan)), output,
-        DataDrivenSupport.javaFiles(root.resolve("evidence/b1.7.3/vanilla/protocol/smokes").resolve(id)
+        DataDrivenSupport.javaFiles(root.resolve("oracles/protocol/scenarios").resolve(id)
                 .resolve("src")));
     return output;
   }
@@ -258,7 +258,7 @@ public final class ExternalConformance {
   /** Recompiles the smoke sources against the runtime classpath alone: a missing product fails here. */
   private String linkRuntime(DataDrivenCyclePlan plan, String id, Path build, Path classes) throws Exception {
     return linkSources(classpath(products(plan, plan.runtimeProducts), classes, inputs(plan)), build,
-        DataDrivenSupport.javaFiles(root.resolve("evidence/b1.7.3/vanilla/protocol/smokes").resolve(id)
+        DataDrivenSupport.javaFiles(root.resolve("oracles/protocol/scenarios").resolve(id)
                 .resolve("src")));
   }
 

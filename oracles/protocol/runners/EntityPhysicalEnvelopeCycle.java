@@ -66,7 +66,7 @@ public final class EntityPhysicalEnvelopeCycle {
   private Outcome smoke(Path evidence) throws Exception {
     Path classes = build.resolve("smoke-classes");
     Files.createDirectories(classes);
-    Path source = root.resolve("evidence/b1.7.3/vanilla/protocol/smokes").resolve(ID).resolve(
+    Path source = root.resolve("oracles/protocol/scenarios").resolve(ID).resolve(
         "src/worldline/smoke/b173entityphysical/B173EntityPhysicalEnvelopeSmoke.java");
     Process compile = new ProcessBuilder("javac", "--release", "8", "-encoding", "UTF-8",
         "-Xlint:all,-options", "-Werror", "-d", classes.toString(), source.toString())

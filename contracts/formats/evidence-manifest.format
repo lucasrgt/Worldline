@@ -56,8 +56,8 @@ key {entry}.evidence.legacy-prefix prefix-pairs optional
 key {entry}.producers path-list required
 # The command that replays the entry.
 key {entry}.qualify text required
-# A prefix whose next path segment names one scenario, for partial replays.
-key {entry}.scoped path optional
+# Prefixes whose next path segment names one scenario, for partial replays.
+key {entry}.scoped path-list optional
 key {entry}.cases name-list optional
 # Path stem of the case's files.
 key {entry}.case.{name} path optional

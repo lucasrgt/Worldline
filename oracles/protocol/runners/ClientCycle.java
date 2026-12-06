@@ -39,6 +39,7 @@ public final class ClientCycle {
 
   private void execute() throws Exception {
     Path smoke = root.resolve("evidence/b1.7.3/vanilla/protocol/smokes").resolve(ID);
+    Path scenario = root.resolve("oracles/protocol/scenarios").resolve(ID);
     load(smoke.resolve("smoke.properties"), config);
     require(ID.equals(required("id")), "smoke descriptor id mismatch");
     Path workspace = local(required("workspace"));
@@ -68,12 +69,12 @@ public final class ClientCycle {
     Path instrumented = instrumentClient(workspace, build, adapter, stubs, mapped, libraries);
     List<Path> subjectDependencies =
         paths(adapter, product("api"), product("invariants"), product("trace"));
-    Path subject = compile(smoke.resolve("src"), build.resolve("classes"), subjectDependencies,
+    Path subject = compile(scenario.resolve("src"), build.resolve("classes"), subjectDependencies,
         "mapped client scenario compilation");
     Path officialJar = workspace.resolve("jars/minecraft.jar");
     List<Path> oracleDependencies = paths(stubs, product("trace"), officialJar);
     oracleDependencies.addAll(libraries);
-    Path oracle = compile(smoke.resolve("oracle-src"), build.resolve("oracle-classes"),
+    Path oracle = compile(scenario.resolve("oracle-src"), build.resolve("oracle-classes"),
         oracleDependencies, "official client oracle compilation");
     verifyControlPath(
         subject, adapter, instrumented, oracle, mapped, officialJar, stubs, libraries);

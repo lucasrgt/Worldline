@@ -32,7 +32,7 @@ public final class M785PublicExtensionsSdkCycle {
     }
 
     private void execute() throws Exception {
-        Path project = root.resolve("evidence/b1.7.3/vanilla/protocol/smokes/" + ID + "/external-project");
+        Path project = root.resolve("oracles/protocol/scenarios/" + ID + "/external-project");
         Path build = root.resolve(".worldline/smokes/" + ID);
         SmokeSupport.recreate(root, build);
         List<Path> sources = javaFiles(project);

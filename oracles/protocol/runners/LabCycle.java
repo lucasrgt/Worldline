@@ -16,6 +16,7 @@ public final class LabCycle {
   private final Path root = Paths.get("").toAbsolutePath().normalize();
   private final Path client = root.resolve(".worldline/smokes/controlled-client-tick");
   private final Path smoke = root.resolve("evidence/b1.7.3/vanilla/protocol/smokes/lab-cycle");
+  private final Path scenario = root.resolve("oracles/protocol/scenarios/lab-cycle");
   private final Path build = root.resolve(".worldline/smokes/lab-cycle");
 
   public static void main(String[] arguments) {
@@ -36,12 +37,12 @@ public final class LabCycle {
     require(Files.isDirectory(adapter), "run ClientCycle before LabCycle");
     recreate(build);
     Path modClasses =
-        compile(smoke.resolve("mod-src"), build.resolve("mod-classes"), Arrays.asList(adapter));
+        compile(scenario.resolve("mod-src"), build.resolve("mod-classes"), Arrays.asList(adapter));
     Path modJar = build.resolve("probe-mod.jar");
     run(Arrays.asList(
         "jar", "--create", "--file", modJar.toString(), "-C", modClasses.toString(), "."));
     List<Path> compilePath = Arrays.asList(adapter, product("api"), product("trace"));
-    Path classes = compile(smoke.resolve("src"), build.resolve("classes"), compilePath);
+    Path classes = compile(scenario.resolve("src"), build.resolve("classes"), compilePath);
     List<Path> runtime =
         new ArrayList<>(Arrays.asList(classes, client.resolve("instrumented-client"), adapter,
             client.resolve("headless-classes"), product("api"), product("trace"), product("kernel"),

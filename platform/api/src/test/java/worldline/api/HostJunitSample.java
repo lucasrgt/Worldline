@@ -36,7 +36,7 @@ public final class HostJunitSample {
     public void plantedDuplicationFailsClosed() throws Exception {
         Path root = Files.createTempDirectory("worldline-dup-plant-");
         try {
-            Path planted = root.resolve("evidence/b1.7.3/vanilla/protocol/smokes").resolve("new").resolve("Bad.java");
+            Path planted = root.resolve("oracles/protocol/scenarios").resolve("new").resolve("Bad.java");
             Files.createDirectories(planted.getParent());
             Files.writeString(planted, "class Bad { void x() throws Exception {\n"
                     + "MessageDigest.getInstance(\"SHA-" + "256\");\n"

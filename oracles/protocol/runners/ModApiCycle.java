@@ -35,9 +35,10 @@ public final class ModApiCycle {
     Path adapter = client.resolve("adapter-classes");
     require(Files.isDirectory(adapter), "run ClientCycle before ModApiCycle");
     Path smoke = root.resolve("evidence/b1.7.3/vanilla/protocol/smokes").resolve(ID);
-    Path classes = compile(smoke.resolve("src"), build.resolve("classes"),
+    Path scenario = root.resolve("oracles/protocol/scenarios").resolve(ID);
+    Path classes = compile(scenario.resolve("src"), build.resolve("classes"),
         Arrays.asList(adapter, product("api"), product("trace"), product("mods")));
-    Path modClasses = compile(smoke.resolve("mod-src"), build.resolve("mod-classes"),
+    Path modClasses = compile(scenario.resolve("mod-src"), build.resolve("mod-classes"),
         Arrays.asList(adapter, product("api"), classes));
     Path lifecycle = jar("lifecycle", modClasses);
     Path scheduleReject = jar("schedule-reject", modClasses);
@@ -78,7 +79,7 @@ public final class ModApiCycle {
     Path jarPath = build.resolve(name + ".jar");
     run(Arrays.asList("jar", "--create", "--file", jarPath.toString(), "-C", classes.toString(),
         ".", "-C",
-        root.resolve("evidence/b1.7.3/vanilla/protocol/smokes").resolve(ID).resolve("descriptors").resolve(name)
+        root.resolve("oracles/protocol/scenarios").resolve(ID).resolve("descriptors").resolve(name)
                 .toString(),
         "META-INF/worldline-mod.properties"));
     return jarPath;

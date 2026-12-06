@@ -75,7 +75,7 @@ public final class EntityPersistenceReplay {
     Path classes = build.resolve("smoke-classes");
     Files.createDirectories(classes);
     List<Path> runtime = runtime(headless);
-    Path source = root.resolve("evidence/b1.7.3/vanilla/protocol/smokes").resolve(ID).resolve(
+    Path source = root.resolve("oracles/protocol/scenarios").resolve(ID).resolve(
         "src/worldline/smoke/b173entitypersistence/B173EntityPersistenceSmoke.java");
     String dependencies = join(runtime);
     run(Arrays.asList("javac", "--release", "8", "-encoding", "UTF-8",

@@ -32,7 +32,7 @@ public final class ModGraphCycle {
 
   private void execute() throws Exception {
     Files.createDirectories(build);
-    Path classes = compile(root.resolve("evidence/b1.7.3/vanilla/protocol/smokes").resolve(ID).resolve("src"),
+    Path classes = compile(root.resolve("oracles/protocol/scenarios").resolve(ID).resolve("src"),
         build.resolve("classes"), Arrays.asList(product("mods")));
     Result first = process(classes, "worldline.smoke.m13.M13ModGraphSmoke", "run");
     Result second = process(classes, "worldline.smoke.m13.M13ModGraphSmoke", "run");

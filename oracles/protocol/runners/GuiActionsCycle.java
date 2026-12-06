@@ -16,6 +16,7 @@ public final class GuiActionsCycle {
   private final Path root = Paths.get("").toAbsolutePath().normalize();
   private final Path client = root.resolve(".worldline/smokes/controlled-client-tick");
   private final Path smoke = root.resolve("evidence/b1.7.3/vanilla/protocol/smokes/gui-actions");
+  private final Path scenario = root.resolve("oracles/protocol/scenarios/gui-actions");
   private final Path build = root.resolve(".worldline/smokes/gui-actions");
 
   public static void main(String[] arguments) {
@@ -35,14 +36,14 @@ public final class GuiActionsCycle {
     require(Files.isDirectory(client.resolve("adapter-classes")),
         "run ClientCycle before GuiActionsCycle");
     recreate(build);
-    Path subject = compile(smoke.resolve("src"), build.resolve("classes"),
+    Path subject = compile(scenario.resolve("src"), build.resolve("classes"),
         Arrays.asList(client.resolve("adapter-classes"), product("api"), product("trace"),
             product("kernel")));
     Path official = root.resolve("local/workspaces/b1.7.3/jars/minecraft.jar");
     List<Path> oraclePath = new ArrayList<Path>(Arrays.asList(client.resolve("oracle-classes"),
         client.resolve("headless-classes"), product("trace"), official));
     oraclePath.addAll(jars(root.resolve("local/workspaces/b1.7.3/libraries")));
-    Path oracle = compile(smoke.resolve("oracle-src"), build.resolve("oracle-classes"), oraclePath);
+    Path oracle = compile(scenario.resolve("oracle-src"), build.resolve("oracle-classes"), oraclePath);
     List<Path> subjectPath = new ArrayList<Path>(Arrays.asList(subject,
         client.resolve("instrumented-client"), client.resolve("adapter-classes"),
         client.resolve("headless-classes"), product("api"), product("trace"), product("kernel"),

@@ -68,7 +68,7 @@ public final class CompositeCyclePlan {
                         + "/[a-z0-9-]+/src/main/java")),
                 "invalid cycle inputs: " + id);
         require(nestedSources.stream().allMatch(value -> value.matches(
-                        "evidence/b1.7.3/vanilla/protocol/smokes/m[0-9]+-[a-z0-9-]+/src/[A-Za-z0-9_./-]+[.]java")),
+                        "oracles/protocol/scenarios/m[0-9]+-[a-z0-9-]+/src/[A-Za-z0-9_./-]+[.]java")),
                 "invalid nested cycle source: " + id);
         require(!signalPrefixes.isEmpty(), "missing signal prefixes: " + id);
         List<String> prefixes = new ArrayList<>(signalPrefixes);

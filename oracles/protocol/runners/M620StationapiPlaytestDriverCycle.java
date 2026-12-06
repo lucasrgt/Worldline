@@ -21,6 +21,7 @@ public final class M620StationapiPlaytestDriverCycle {
             "local/toolchains/gradle-9.5.1/gradle-9.5.1/bin/gradle";
     private final Path root = Paths.get("").toAbsolutePath().normalize();
     private final Path smoke = root.resolve("evidence/b1.7.3/vanilla/protocol/smokes").resolve(ID);
+    private final Path scenario = root.resolve("oracles/protocol/scenarios").resolve(ID);
     private final Path build = root.resolve(".worldline/smokes").resolve(ID);
     private final Properties descriptor = new Properties(), serverArtifact = new Properties();
     private final Properties clientArtifact = new Properties(), probeArtifact = new Properties();
@@ -66,7 +67,7 @@ public final class M620StationapiPlaytestDriverCycle {
         Files.createDirectories(service.getParent());
         Files.writeString(service, "worldline.stationapi.StationApiTestRuntimeProvider\n",
                 StandardCharsets.UTF_8);
-        compile(specs, "8", testApi, smoke.resolve("spec-src"));
+        compile(specs, "8", testApi, scenario.resolve("spec-src"));
         String output = runTestKit(project, agentInfo, server, client, classes, adapter, specs);
         verifyOutput(output);
         verifyProfilerArtifacts();
@@ -112,7 +113,7 @@ public final class M620StationapiPlaytestDriverCycle {
                 "-Dworldline.stationapi.gradleCache="
                         + root.resolve(".worldline/probes/stationapi-gradle-cache"),
                 "-Dworldline.stationapi.gradleBuild=" + build.resolve("gradle-build"),
-                "-Dworldline.stationapi.init=" + smoke.resolve("stationapi-driver.init.gradle"),
+                "-Dworldline.stationapi.init=" + scenario.resolve("stationapi-driver.init.gradle"),
                 "-Dworldline.stationapi.serverJar=" + server,
                 "-Dworldline.stationapi.clientJar=" + client,
                 "-Dworldline.stationapi.clientSha256="

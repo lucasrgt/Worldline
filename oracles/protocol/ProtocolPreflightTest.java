@@ -18,7 +18,7 @@ public final class ProtocolPreflightTest {
     Path root = Files.createTempDirectory("worldline-preflight-");
     try {
       for (String source : List.of("games/b1.7.3/adapters/server/src/main/java/A.java",
-          "playtest/await/src/main/java/B.java", ProtocolRowKeys.SMOKES + ROW + "/src/C.java"))
+          "playtest/await/src/main/java/B.java", ProtocolRowKeys.SCENARIOS + ROW + "/src/C.java"))
         write(root.resolve(source), "final class X { }\n");
       write(root.resolve("oracles/protocol/runners/DataDrivenCycle.java"), "final class DataDrivenCycle { }\n");
       write(root.resolve("games/b1.7.3/artifacts/minecraft-b1.7.3-server.properties"), "local.path=x\n");

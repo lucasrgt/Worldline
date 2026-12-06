@@ -36,6 +36,7 @@ public final class NativeInventoryRenderCycle {
 
     private void execute() throws Exception {
         Path smoke = root.resolve("evidence/b1.7.3/vanilla/protocol/smokes").resolve(id);
+        Path scenario = root.resolve("oracles/protocol/scenarios").resolve(id);
         load(smoke.resolve("smoke.properties"));
         require(id.equals(value("id")), "smoke descriptor id mismatch");
         if (config.containsKey("native.capture.schema")) {
@@ -59,7 +60,7 @@ public final class NativeInventoryRenderCycle {
 
         Path build = root.resolve(".worldline/smokes").resolve(id);
         Files.createDirectories(build);
-        compile(smoke.resolve("src"), build.resolve("classes"), lwjgl, worldRender());
+        compile(scenario.resolve("src"), build.resolve("classes"), lwjgl, worldRender());
         Result mappedFirst = run(build, mapped, official, lwjgl, natives, smoke, "mapped", "first");
         Result mappedSecond = run(build, mapped, official, lwjgl, natives, smoke, "mapped", "second");
         Result officialFirst = run(build, mapped, official, lwjgl, natives, smoke, "official", "first");

@@ -20,9 +20,12 @@ final class HarnessLayout {
     static final List<String> HARNESS = List.of("gate/", "oracles/", "census/", "games/1.2.5/adapters/boot/",
             "loaders/stationapi/headless/");
     /** Trees inside HARNESS that are not harness sources. */
-    static final List<String> NOT_HARNESS = List.of("oracles/protocol/runners/", "oracles/harness/replay/");
+    static final List<String> NOT_HARNESS = List.of("oracles/protocol/runners/", "oracles/protocol/scenarios/",
+            "oracles/harness/replay/");
     /** Smoke runners (the former tools/smoke). */
     static final String RUNNERS = "oracles/protocol/runners";
+    /** Smoke scenario sources, one folder per smoke; the recorded data stays under evidence/. */
+    static final String SCENARIOS = "oracles/protocol/scenarios";
     /** Every host tool tree (the former tools/): harness, runners, replay, loader tools, toolchains. */
     static final List<String> TOOLS = List.of("gate/", "oracles/", "census/", "games/1.2.5/adapters/boot/",
             "loaders/stationapi/headless/", "loaders/tools/", "loaders/packdoctor/", "toolchains/",

@@ -22,8 +22,9 @@ import java.util.regex.Pattern;
 /**
  * The input key of each protocol suite row: a SHA-256 over everything that can change the row's result.
  *
- * <p>A key covers the row's own {@link #SMOKES}{@code <id>/} files, the shared inputs every row runs on, the
- * official server JAR hash its descriptor pins, and the game JDK. The shared inputs are the manifest's
+ * <p>A key covers the row's own recorded files under {@link #SMOKES}{@code <id>/} and scenario sources under
+ * {@link #SCENARIOS}{@code <id>/}, the shared inputs every row runs on, the official server JAR hash its
+ * descriptor pins, and the game JDK. The shared inputs are the manifest's
  * {@code vanilla/protocol.producers} (without {@code suite.tsv}, which only lists the rows), the
  * {@link #EXTRA} paths, and every top-level harness source (a gate class-path source in one of
  * {@link HarnessLayout#TOP_LEVEL}) that {@code ExternalConformance.java} reaches by class name in its code
@@ -36,6 +37,7 @@ final class ProtocolRowKeys {
   static final String SUITE = "evidence/b1.7.3/vanilla/protocol/suite.tsv";
   static final String SERVER = "games/b1.7.3/artifacts/minecraft-b1.7.3-server.properties";
   static final String SMOKES = "evidence/b1.7.3/vanilla/protocol/smokes/";
+  static final String SCENARIOS = "oracles/protocol/scenarios/";
   static final List<String> EXTRA = List.of("oracles/protocol/runners/", "toolchains/",
       "oracles/protocol/adapters/", "games/b1.7.3/artifacts/minecraft-b1.7.3-client.properties",
       "games/b1.7.3/artifacts/retromcp-b1.7.3-version.json", "games/b1.7.3/mappings/",
@@ -77,6 +79,7 @@ final class ProtocolRowKeys {
     List<String> shared = sharedPaths();
     List<String> paths = new ArrayList<>(shared);
     paths.add(SMOKES);
+    paths.add(SCENARIOS);
     SortedMap<String, String> blobs = blobs(paths);
     SortedMap<String, String> sharedFiles = new TreeMap<>();
     blobs.forEach((path, blob) -> {
@@ -88,8 +91,11 @@ final class ProtocolRowKeys {
     if (!server.matches("[0-9a-f]{64}")) throw new IllegalStateException(SERVER + " has no expected.sha256");
     Map<String, String> keys = new LinkedHashMap<>();
     for (String row : rows) {
-      String prefix = SMOKES + row + "/";
-      SortedMap<String, String> own = new TreeMap<>(blobs.subMap(prefix, prefix + Character.MAX_VALUE));
+      SortedMap<String, String> own = new TreeMap<>();
+      for (String base : List.of(SMOKES, SCENARIOS)) {
+        String prefix = base + row + "/";
+        own.putAll(blobs.subMap(prefix, prefix + Character.MAX_VALUE));
+      }
       if (own.isEmpty()) throw new IllegalStateException("row has no smoke files: " + row);
       keys.put(row, key(row, sharedDigest, server, gameJdk, own));
     }

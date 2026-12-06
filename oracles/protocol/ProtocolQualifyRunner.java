@@ -96,7 +96,7 @@ final class ProtocolQualifyRunner {
     List<String> compileProds = ExternalConformance.products(plan.inputs, plan.compileProducts);
     host.javac(host.classpath(compileProds, null, null), inputs, inputFiles);
     Path classes = Files.createDirectories(build.resolve("classes"));
-    List<String> smokeFiles = DataDrivenSupport.javaFiles(host.root.resolve("evidence/b1.7.3/vanilla/protocol/smokes")
+    List<String> smokeFiles = DataDrivenSupport.javaFiles(host.root.resolve("oracles/protocol/scenarios")
             .resolve(id).resolve("src"));
     host.javac(host.classpath(compileProds, null, inputs), classes, smokeFiles);
     List<String> runtimeProds = ExternalConformance.products(plan.inputs, plan.runtimeProducts);
@@ -150,7 +150,7 @@ final class ProtocolQualifyRunner {
     inputFiles.addAll(DataDrivenSupport.javaFiles(host.root.resolve("games/b1.7.3/adapters/server/src/main/java")));
     host.javac(host.classpath(prods, null, null), inputs, inputFiles);
     Path classes = Files.createDirectories(build.resolve("classes"));
-    List<String> smokeFiles = DataDrivenSupport.javaFiles(host.root.resolve("evidence/b1.7.3/vanilla/protocol/smokes")
+    List<String> smokeFiles = DataDrivenSupport.javaFiles(host.root.resolve("oracles/protocol/scenarios")
             .resolve(id).resolve("src"));
     host.javac(host.classpath(prods, null, inputs), classes, smokeFiles);
     if (compileOnly) return host.linkSources(host.classpath(prods, null, inputs), build, smokeFiles);

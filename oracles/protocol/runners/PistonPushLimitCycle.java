@@ -10,6 +10,7 @@ public final class PistonPushLimitCycle {
   private static final String ID = "m147-piston-push-limit";
   private final Path root = Paths.get("").toAbsolutePath().normalize(),
                      smoke = root.resolve("evidence/b1.7.3/vanilla/protocol/smokes").resolve(ID),
+                     scenario = root.resolve("oracles/protocol/scenarios").resolve(ID),
                      build = root.resolve(".worldline/smokes").resolve(ID);
   private final Properties config = new Properties(), artifact = new Properties();
   public static void main(String[] a) {
@@ -88,7 +89,7 @@ public final class PistonPushLimitCycle {
             "-Werror", "-classpath", classpath(output), "-d", output.toString()));
     command.addAll(javaFiles(root.resolve("playtest/await/src/main/java")));
     command.addAll(javaFiles(root.resolve("games/b1.7.3/adapters/server/src/main/java")));
-    command.addAll(javaFiles(smoke.resolve("src")));
+    command.addAll(javaFiles(scenario.resolve("src")));
     capture(root, command);
     return output;
   }

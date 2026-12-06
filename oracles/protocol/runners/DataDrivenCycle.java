@@ -11,13 +11,14 @@ import java.util.Properties;
 public final class DataDrivenCycle {
   private final Path root = Path.of("").toAbsolutePath().normalize();
   private final String id;
-  private final Path smoke, build;
+  private final Path smoke, scenario, build;
   private final Properties config = new Properties(), artifact = new Properties();
   private DataDrivenCyclePlan plan;
 
   private DataDrivenCycle(String id) {
     this.id = id;
     smoke = root.resolve("evidence/b1.7.3/vanilla/protocol/smokes").resolve(id);
+    scenario = root.resolve("oracles/protocol/scenarios").resolve(id);
     build = root.resolve(".worldline/smokes").resolve(id);
   }
 
@@ -76,7 +77,7 @@ public final class DataDrivenCycle {
     command.addAll(List.of("-d", output.toString()));
     for (String input : plan.inputs)
       command.addAll(DataDrivenSupport.javaFiles(root.resolve(input)));
-    command.addAll(DataDrivenSupport.javaFiles(smoke.resolve("src")));
+    command.addAll(DataDrivenSupport.javaFiles(scenario.resolve("src")));
     DataDrivenSupport.capture(root, command);
     return output;
   }

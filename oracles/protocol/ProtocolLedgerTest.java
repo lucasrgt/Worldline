@@ -101,6 +101,7 @@ public final class ProtocolLedgerTest {
     write(repository, "oracles/protocol/ProtocolLedger.java", "class ProtocolLedger {}\n");
     write(repository, ProtocolRowKeys.SMOKES + "x/smoke.properties", "id=x\n");
     write(repository, ProtocolRowKeys.SMOKES + "y/smoke.properties", "id=y\n");
+    write(repository, ProtocolRowKeys.SCENARIOS + "y/src/Y.java", "class Y {}\n");
     git(repository, "init", "--quiet");
     git(repository, "add", ".");
     git(repository, "-c", "user.name=ledger", "-c", "user.email=ledger@invalid", "-c", "commit.gpgsign=false",
@@ -118,6 +119,10 @@ public final class ProtocolLedgerTest {
     Map<String, String> edited = new ProtocolRowKeys(repository, null).keys(rows, "21");
     require(!edited.get("x").equals(base.get("x")) && edited.get("y").equals(base.get("y")),
         "a smoke edit did not move exactly its row");
+    write(repository, ProtocolRowKeys.SCENARIOS + "y/src/Y.java", "class Y { int changed; }\n");
+    Map<String, String> scenario = new ProtocolRowKeys(repository, null).keys(rows, "21");
+    require(scenario.get("x").equals(edited.get("x")) && !scenario.get("y").equals(edited.get("y")),
+        "a scenario source edit did not move exactly its row");
     write(repository, "gate/Helper.java", "class Helper { int changed; }\n");
     Map<String, String> shared = new ProtocolRowKeys(repository, null).keys(rows, "21");
     require(!shared.get("y").equals(base.get("y")), "a reached harness edit did not move every row");

@@ -20,6 +20,7 @@ public final class VersionCycle {
   private static final String ID = "m8-mod-version-diff";
   private final Path root = Paths.get("").toAbsolutePath().normalize();
   private final Path smoke = root.resolve("evidence/b1.7.3/vanilla/protocol/smokes").resolve(ID);
+  private final Path scenarioDir = root.resolve("oracles/protocol/scenarios").resolve(ID);
   private final Path build = root.resolve(".worldline/smokes").resolve(ID);
   private final Path client = root.resolve(".worldline/smokes/controlled-client-tick");
 
@@ -41,13 +42,13 @@ public final class VersionCycle {
     require(Files.isDirectory(adapter), "run ClientCycle first");
     recreate(build);
     Path modClasses =
-        compile(smoke.resolve("mod-src"), build.resolve("mod-classes"), Arrays.asList(adapter));
+        compile(scenarioDir.resolve("mod-src"), build.resolve("mod-classes"), Arrays.asList(adapter));
     Path v1 = modJar("v1", "v1-a", modClasses), v1Copy = modJar("v1", "v1-b", modClasses);
     Path v2 = modJar("v2", "v2-a", modClasses), v2Copy = modJar("v2", "v2-b", modClasses);
     require(Arrays.equals(Files.readAllBytes(v1), Files.readAllBytes(v1Copy))
             && Arrays.equals(Files.readAllBytes(v2), Files.readAllBytes(v2Copy)),
         "deterministic mod packaging failed");
-    Path scenario = compile(smoke.resolve("src"), build.resolve("classes"),
+    Path scenario = compile(scenarioDir.resolve("src"), build.resolve("classes"),
         Arrays.asList(adapter, product("api"), product("trace"), product("mods")));
     List<Path> game = gamePath(scenario, adapter);
     Run baseline = scenario(game, "baseline", "base-a.wltrace", null);
@@ -145,7 +146,7 @@ public final class VersionCycle {
 
   private Path modJar(String descriptorName, String outputName, Path classes) throws Exception {
     Path output = build.resolve(outputName + ".jar");
-    Path descriptor = smoke.resolve("descriptors")
+    Path descriptor = scenarioDir.resolve("descriptors")
                           .resolve(descriptorName)
                           .resolve("META-INF/worldline-mod.properties");
     try (JarOutputStream jar = new JarOutputStream(Files.newOutputStream(output))) {

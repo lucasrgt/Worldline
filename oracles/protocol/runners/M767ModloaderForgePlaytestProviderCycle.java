@@ -20,6 +20,7 @@ public final class M767ModloaderForgePlaytestProviderCycle {
             + "profiler=4-sealed-wlpr,shutdown=clean";
     private final Path root = Paths.get("").toAbsolutePath().normalize();
     private final Path smoke = root.resolve("evidence/b1.7.3/vanilla/protocol/smokes").resolve(ID);
+    private final Path scenario = root.resolve("oracles/protocol/scenarios").resolve(ID);
     private final Path build = root.resolve(".worldline/smokes").resolve(ID);
     private final Properties descriptor = new Properties(), qualification = new Properties();
 
@@ -61,7 +62,7 @@ public final class M767ModloaderForgePlaytestProviderCycle {
         Files.createDirectories(service.getParent());
         Files.copy(root.resolve("loaders/modloader-forge/adapter/src/main/resources/META-INF/services/"
                 + "org.lazuria.playtest.TestRuntimeProvider"), service);
-        compile(specs, "8", api, smoke.resolve("spec-src"));
+        compile(specs, "8", api, scenario.resolve("spec-src"));
         for (String loader : Arrays.asList("modloader", "forge")) {
             String output = runTestKit(loader, java8, classes, adapter, specs);
             verifyOutput(loader, output);

@@ -200,7 +200,7 @@ public final class Run {
       String sourceName, String outputName, String dependencies, String label) throws Exception {
     Path output = root.resolve(".worldline/smokes").resolve(id).resolve(outputName).normalize();
     recreate(output, root.resolve(".worldline").normalize());
-    List<Path> sources = javaFiles(root.resolve("evidence/b1.7.3/vanilla/protocol/smokes").resolve(id)
+    List<Path> sources = javaFiles(root.resolve("oracles/protocol/scenarios").resolve(id)
             .resolve(sourceName));
     List<String> command =
         new ArrayList<>(Arrays.asList("javac", "-encoding", "UTF-8", "--release", "8",

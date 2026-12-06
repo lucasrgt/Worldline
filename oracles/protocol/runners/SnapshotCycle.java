@@ -15,6 +15,7 @@ public final class SnapshotCycle {
   private final Path root = Paths.get("").toAbsolutePath().normalize();
   private final Path client = root.resolve(".worldline/smokes/controlled-client-tick");
   private final Path smoke = root.resolve("evidence/b1.7.3/vanilla/protocol/smokes/m4-durable-snapshot");
+  private final Path scenarioDir = root.resolve("oracles/protocol/scenarios/m4-durable-snapshot");
   private final Path build = root.resolve(".worldline/smokes/m4-durable-snapshot");
 
   public static void main(String[] arguments) {
@@ -36,7 +37,7 @@ public final class SnapshotCycle {
     recreate(build);
     List<Path> dependencies =
         paths(client.resolve("adapter-classes"), product("api"), product("kernel"));
-    Path scenario = compile(smoke.resolve("src"), build.resolve("classes"), dependencies);
+    Path scenario = compile(scenarioDir.resolve("src"), build.resolve("classes"), dependencies);
     Path official = root.resolve("local/workspaces/b1.7.3/jars/minecraft.jar");
     List<Path> subject = paths(scenario, client.resolve("instrumented-client"),
         client.resolve("adapter-classes"), client.resolve("headless-classes"), product("api"),

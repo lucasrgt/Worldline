@@ -117,7 +117,7 @@ public final class NativeDifferentialCapture {
         }
         String main = value(config, "native.main");
         require(main.matches("worldline[.][A-Za-z0-9_.]+"), "invalid native capture main");
-        Path entry = root.resolve("evidence/b1.7.3/vanilla/protocol/smokes").resolve(id)
+        Path entry = root.resolve("oracles/protocol/scenarios").resolve(id)
                 .resolve("src/" + main.replace('.', '/') + ".java");
         require(Files.isRegularFile(entry), "native capture main is absent: " + main);
         sources.add(entry);
