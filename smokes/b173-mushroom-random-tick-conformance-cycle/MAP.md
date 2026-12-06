@@ -27,6 +27,12 @@ per row. The child budget is 7200 s so that both rows fit the combined wait; the
 earlier 40x400 windows (p of about 0.12 per row) and the 80x600 proposal
 (2.9e-6) were below that bound. The spread outcome checked per row is unchanged.
 
+The place handler sends the clicked and target Packet53 before the Packet103 that replaces the
+held stack, so a placement's block can be observed while the slot still shows the stack the
+client sent. One qualify read slot 41 right after the last red mushroom appeared and saw the
+stale stack, although the saved player held none. `B173BlockRandomTickSpreadDriver` now waits up
+to 20 ticks for that Packet103 after each placement. The expected empty slot is unchanged.
+
 Expected signal: `provider=b1.7.3-server-mushroom-random-tick,family=mushroom-random-tick-conformance,rows=2,passed=2,claims=10,bounded-windows=80x1150,winning-window=excluded,control=invalid-support-air,reload=FRESH_LOGINx2,evidence=2cd163c6a5f8b5dfc885283ec942d94e7ba9d1cd3f5ef57b35d24a565c1aa470,isolation=2-fresh-worlds`.
 
 Expected trace: `v1|server=official-b1.7.3|seed=17320110707|provider=b1.7.3-server-mushroom-random-tick|family=mushroom-random-tick-conformance|rows=brown-mushroom-random-tick-conformance,red-mushroom-random-tick-conformance|actions=place+physical-probes+bounded-random-ticks+remove-support+reload|oracle=canonical-public-block-random-tick-spread-evidence|evidence=2cd163c6a5f8b5dfc885283ec942d94e7ba9d1cd3f5ef57b35d24a565c1aa470`.
