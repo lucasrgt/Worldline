@@ -51,7 +51,7 @@ public final class BuildOrnitheClientProbe {
             } else if ("--verify-reproducible".equals(args[index])) {
                 verify = true;
             } else {
-                System.err.println("usage: java mods/probes/ornithe/BuildOrnitheClientProbe.java "
+                System.err.println("usage: java loaders/probes/ornithe/BuildOrnitheClientProbe.java "
                         + "[--out DIR] [--verify-reproducible]");
                 System.exit(2);
             }
@@ -99,10 +99,10 @@ public final class BuildOrnitheClientProbe {
         try {
             Path remappedClient = staging.resolve("client-calamus.jar");
             run(List.of(tool("java"), "-Xmx1g", "-cp", joinPaths(List.of(asm, asmCommons, asmTree)),
-                    root.resolve("mods/probes/ornithe/RemapServerJar.java").toString(),
+                    root.resolve("loaders/probes/ornithe/RemapServerJar.java").toString(),
                     calamus.toString(), clientJar.toString(), remappedClient.toString(),
                     "clientOfficial"), 120);
-            Path sourceDir = root.resolve("mods/probes/ornithe/src/client/java");
+            Path sourceDir = root.resolve("loaders/probes/ornithe/src/client/java");
             List<Path> sources = collectFiles(sourceDir, ".java");
             require(!sources.isEmpty(), "no client probe sources under " + sourceDir);
             Path classesDir = staging.resolve("classes");
@@ -118,7 +118,7 @@ public final class BuildOrnitheClientProbe {
             run(javac, 120);
             Files.createDirectories(outputJar.getParent());
             packageDeterministicJar(classesDir,
-                    root.resolve("mods/probes/ornithe/src/client/resources"), outputJar);
+                    root.resolve("loaders/probes/ornithe/src/client/resources"), outputJar);
         } finally {
             deleteTree(staging);
         }

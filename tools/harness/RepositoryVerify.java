@@ -63,7 +63,7 @@ final class RepositoryVerify {
                 () -> run(Arrays.asList("java", "-Xmx1g", "oracles/realtime/RealtimeOracle.java", "check")));
         report.step("contracts",
                 () -> run(Arrays.asList("java", "-Xmx1g", "tools/contracts/Contracts.java", "check")));
-        report.step("pack-doctor", () -> run(Arrays.asList("python3", "-B", "tools/packdoctor/run_tests.py",
+        report.step("pack-doctor", () -> run(Arrays.asList("python3", "-B", "loaders/packdoctor/run_tests.py",
                 System.getProperty("java.home"))));
         report.step("optimization", () -> {
             harness("OptimizationCatalogCheckTest"); harness("OptimizationCatalogCheck"); });

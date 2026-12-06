@@ -127,7 +127,7 @@ def from_manifest(path):
         raise ValueError(f"{path}: expected a JSON object with a mods array")
     mods, problems = [], []
     for spec in body["mods"]:
-        if "descriptor" in spec:  # a mod pinned by an artifacts/mods descriptor, as the probe fixtures are
+        if "descriptor" in spec:  # a mod pinned by an loaders/mods descriptor, as the probe fixtures are
             spec = dict(spec, archive=str(descriptor_archive(spec.pop("descriptor"))))
         archive = (path.parent / spec["archive"]).resolve(strict=True)
         digest = file_hash(archive)
@@ -238,8 +238,8 @@ def from_multimc(inst):
 
 
 def descriptor_archive(name):
-    """The local archive an artifacts/mods/NAME.properties descriptor pins by its expected SHA-256."""
-    props = parse_properties((ROOT / "artifacts/mods" / f"{name}.properties").read_text())
+    """The local archive an loaders/mods/NAME.properties descriptor pins by its expected SHA-256."""
+    props = parse_properties((ROOT / "loaders/mods" / f"{name}.properties").read_text())
     folder = ROOT / "local/mods" / props["expected.sha256"]
     files = sorted(folder.iterdir()) if folder.is_dir() else []
     if len(files) != 1 or file_hash(files[0]) != props["expected.sha256"]:

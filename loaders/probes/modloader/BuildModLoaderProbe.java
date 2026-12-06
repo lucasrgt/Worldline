@@ -48,7 +48,7 @@ public final class BuildModLoaderProbe {
             } else if ("--verify-reproducible".equals(args[index])) {
                 verify = true;
             } else {
-                System.err.println("usage: java mods/probes/modloader/BuildModLoaderProbe.java "
+                System.err.println("usage: java loaders/probes/modloader/BuildModLoaderProbe.java "
                         + "[--side server|client|all] [--out DIR] [--verify-reproducible]");
                 System.exit(2);
             }
@@ -90,8 +90,8 @@ public final class BuildModLoaderProbe {
 
     private void build(String side, Path outputJar) throws Exception {
         List<Path> classpath = classpathFor(side);
-        Path sourceDir = root.resolve("mods/probes/modloader").resolve(side);
-        Path configFile = root.resolve("mods/probes/modloader/config/mod_WorldlineProbe.cfg");
+        Path sourceDir = root.resolve("loaders/probes/modloader").resolve(side);
+        Path configFile = root.resolve("loaders/probes/modloader/config/mod_WorldlineProbe.cfg");
         require(Files.isRegularFile(configFile), "missing fixed config: " + configFile);
         List<Path> sources;
         try (Stream<Path> stream = Files.list(sourceDir)) {

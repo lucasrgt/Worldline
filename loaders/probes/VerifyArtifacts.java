@@ -43,7 +43,7 @@ public final class VerifyArtifacts {
             } else if ("--descriptor".equals(args[index]) && index + 1 < args.length) {
                 explicit.add(Paths.get(args[++index]).toAbsolutePath().normalize());
             } else {
-                System.err.println("usage: java mods/probes/VerifyArtifacts.java "
+                System.err.println("usage: java loaders/probes/VerifyArtifacts.java "
                         + "[--mods-dir DIR] [--only loaders|mods|all] [--descriptor FILE]");
                 System.exit(2);
             }
@@ -83,10 +83,10 @@ public final class VerifyArtifacts {
     private List<Path> discover(String only) throws IOException {
         List<Path> results = new ArrayList<>();
         if ("all".equals(only) || "loaders".equals(only)) {
-            collectProperties(root.resolve("artifacts/loaders"), results);
+            collectProperties(root.resolve("loaders/artifacts"), results);
         }
         if ("all".equals(only) || "mods".equals(only)) {
-            collectProperties(root.resolve("artifacts/mods"), results);
+            collectProperties(root.resolve("loaders/mods"), results);
         }
         if (!"all".equals(only) && !"loaders".equals(only) && !"mods".equals(only)) {
             throw new IllegalArgumentException("unsupported --only scope: " + only);

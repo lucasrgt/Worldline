@@ -383,8 +383,8 @@ Additional header lines, all required except `mod`:
 
 | Line | Meaning |
 | --- | --- |
-| `loader ID SHA256` | a loader archive by descriptor id (`artifacts/loaders/ID.properties`); repeatable, in install order |
-| `mod ID SHA256` | a mod archive by descriptor id (`artifacts/mods/ID.properties`); repeatable, sorted by id |
+| `loader ID SHA256` | a loader archive by descriptor id (`loaders/artifacts/ID.properties`); repeatable, in install order |
+| `mod ID SHA256` | a mod archive by descriptor id (`loaders/mods/ID.properties`); repeatable, sorted by id |
 | `mod-config SHA256` | SHA-256 of the sorted `name<TAB>sha256\n` lines of the variant's configuration files |
 | `mod-seed N` | base seed of the `mod` Random role |
 
@@ -468,7 +468,7 @@ WORLDLINE_LOCKSTEP_CASE=NAME ... verify-VARIANT                           # one 
 Third-party mod archives, descriptors, scripts, PINs, traces and coverage reports stay strictly
 under gitignored `local/` and are never committed:
 
-- Copy [artifacts/mods/TEMPLATE.properties.example](../../artifacts/mods/TEMPLATE.properties.example)
+- Copy [loaders/mods/TEMPLATE.properties.example](../../loaders/mods/TEMPLATE.properties.example)
   to `local/artifacts/mods/<id>.properties` (or a directory named by `mod.descriptors.dir` in the
   local PIN or `WORLDLINE_LOCKSTEP_DESCRIPTORS`), and place the archive in
   `local/mods/<expected.sha256>/<filename>`.
@@ -555,8 +555,8 @@ two hooked mods would need those maps neutralized first. ModLoader also lists `m
 ### ModLoaderMP probe
 
 Variant `modloadermp+probe` adds the first-party probe `worldline-probe-modloader-server`
-(`mods/probes/modloader`, see [probe mods](probe-mods.md)) and its fixed configuration
-(`mods/probes/modloader/config`). Its case `probe-surfaces` (version 3, 200 ticks) covers:
+(`loaders/probes/modloader`, see [probe mods](probe-mods.md)) and its fixed configuration
+(`loaders/probes/modloader/config`). Its case `probe-surfaces` (version 3, 200 ticks) covers:
 
 | Surface | What the trace shows |
 | --- | --- |
@@ -684,7 +684,7 @@ so identity-keyed containers iterate in insertion order). Vanilla runs never pas
 ### StationAPI probe
 
 Variant `stationapi+probe` adds the first-party probe `worldline-probe-stationapi`
-(`mods/probes/stationapi`, see [probe mods](probe-mods.md)), which has no configuration. Its case
+(`loaders/probes/stationapi`, see [probe mods](probe-mods.md)), which has no configuration. Its case
 `probe-surfaces` (version 3, 200 ticks, about 10 MB, frozen by hash only) covers:
 
 | Surface | What the trace shows |
@@ -723,7 +723,7 @@ met and listed in the PIN. For the full comparison with `stationapi` (Babric/Kno
 ### Ornithe probe
 
 Variant `ornithe+probe` adds the first-party Ornithe probe `worldline-probe-ornithe`
-(`mods/probes/ornithe`, see [probe mods](probe-mods.md)) plus Sponge Mixin's runtime libraries
+(`loaders/probes/ornithe`, see [probe mods](probe-mods.md)) plus Sponge Mixin's runtime libraries
 (`guava-33.2.1`, `failureaccess-1.0.2`, `gson-2.10.1`). Its case `probe-surfaces` (version 3, 200
 ticks, about 8.8 MB, frozen by hash only) exercises Fabric `main` and `server` entrypoints and
 eight Sponge Mixins directly targeting Calamus gen2:
@@ -763,10 +763,10 @@ adapters. Its variants use `loader.launch=knot` and `loader.hooks=lazuli-loader`
 | --- | --- | --- | --- |
 | `lazuli-loader` | `loader-neutral` | the nineteen vanilla cases | vanilla |
 | `lazuli-loader+probe` | `native-era` | `probe-surfaces`: the Ornithe probe beside the loader | `ornithe+probe` |
-| `lazuli-loader+modloadermp` | `loader-neutral` | the nineteen vanilla cases, the ModLoaderMP adapter on with no mod (`mods/probes/lazuli-loader/modloadermp-config`) | `modloadermp`, byte for byte |
+| `lazuli-loader+modloadermp` | `loader-neutral` | the nineteen vanilla cases, the ModLoaderMP adapter on with no mod (`loaders/probes/lazuli-loader/modloadermp-config`) | `modloadermp`, byte for byte |
 | `lazuli-loader+modloadermp+probe` | `native-era` | `probe-surfaces`, `probe-c2s` | `modloadermp+probe` |
 | `lazuli-loader+modloadermp+packdoctor` | `native-era` | `outcomes`: the seven Pack Doctor ModLoaderMP probes together | `modloadermp+packdoctor` |
-| `modloadermp+jarmod` | `native-era` | `jarmod-surfaces`: the first-party jar-mod pair (`mods/probes/jarmod`) merged by hand, on the ModLoaderMP jar-mod | none: the reference |
+| `modloadermp+jarmod` | `native-era` | `jarmod-surfaces`: the first-party jar-mod pair (`loaders/probes/jarmod`) merged by hand, on the ModLoaderMP jar-mod | none: the reference |
 | `lazuli-loader+modloadermp+jarmod` | `native-era` | `jarmod-surfaces`: the same pair, installed A then B by the jar-mod adapter | `modloadermp+jarmod` |
 
 The ModLoaderMP adapter reproduces the ModLoaderMP jar-mod's behaviour, including what its

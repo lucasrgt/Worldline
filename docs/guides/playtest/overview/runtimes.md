@@ -69,14 +69,14 @@ probe, and drives it over a loopback socket, one world tick per command.
 Prepare the clients once, with Java 8 and the loader archives:
 
 ```bash
-java tools/loaders/LegacyProfilerQualificationLauncher.java --prepare-testkit-all \
+java loaders/tools/LegacyProfilerQualificationLauncher.java --prepare-testkit-all \
   local/workspaces/b1.7.3 /path/to/loader-zips /path/to/java8
 ```
 
 The runner then needs the system properties `worldline.legacy.modloader.workspace` or
 `worldline.legacy.forge.workspace` (the prepared client) and `worldline.legacy.java8Home`;
 `worldline.legacy.timeoutSeconds` (default 180) bounds each command. See
-`adapters/modloader-forge/README.md`.
+`loaders/modloader-forge/adapter/README.md`.
 
 ## stationapi-b1.7.3
 

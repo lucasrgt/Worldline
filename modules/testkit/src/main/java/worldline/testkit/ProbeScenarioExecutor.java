@@ -11,7 +11,7 @@ import worldline.testmodel.CompiledScenario;
 import worldline.testmodel.EvidenceScenario;
 import worldline.testmodel.TraceDiffReport;
 
-/** Executes first-party mod probe scenarios using {@code mods/probes/} and verifies determinism. */
+/** Executes first-party mod probe scenarios using {@code loaders/probes/} and verifies determinism. */
 final class ProbeScenarioExecutor {
     private ProbeScenarioExecutor() {
     }
@@ -23,7 +23,7 @@ final class ProbeScenarioExecutor {
         String side = compiled.metadata("side", "server");
         int runs = Integer.parseInt(compiled.metadata("runs", "2"));
         String verifyOut = exec(root, List.of(javaBin(), "-Xmx1g",
-                root.resolve("mods/probes/VerifyArtifacts.java").toString()),
+                root.resolve("loaders/probes/VerifyArtifacts.java").toString()),
                 runDir.resolve("verify-artifacts.log"), options.timeoutSeconds());
         if (!verifyOut.contains("VERIFY_ARTIFACTS=PASS")) {
             throw new IllegalStateException("probe artifact verification failed:\n" + verifyOut);
@@ -33,12 +33,12 @@ final class ProbeScenarioExecutor {
         String buildOut;
         if ("modloadermp".equals(loader)) {
             buildOut = exec(root, List.of(javaBin(), "-Xmx1g",
-                    root.resolve("mods/probes/modloader/BuildModLoaderProbe.java").toString(),
+                    root.resolve("loaders/probes/modloader/BuildModLoaderProbe.java").toString(),
                     "--side", side, "--out", probesDir.toString(), "--verify-reproducible"),
                     runDir.resolve("build-probe.log"), options.timeoutSeconds());
         } else {
             buildOut = exec(root, List.of(javaBin(), "-Xmx1g",
-                    root.resolve("mods/probes/stationapi/BuildStationApiProbe.java").toString(),
+                    root.resolve("loaders/probes/stationapi/BuildStationApiProbe.java").toString(),
                     "--out", probesDir.toString(), "--verify-reproducible"),
                     runDir.resolve("build-probe.log"), options.timeoutSeconds());
         }
@@ -63,12 +63,12 @@ final class ProbeScenarioExecutor {
             Path logFile, int timeoutSeconds) throws Exception {
         if ("modloadermp".equals(loader)) {
             return exec(root, List.of(javaBin(), "-Xmx1g",
-                    root.resolve("mods/probes/modloader/SmokeModLoaderProbe.java").toString(),
+                    root.resolve("loaders/probes/modloader/SmokeModLoaderProbe.java").toString(),
                     "--side", side, "--probes-dir", probesDir.toString()),
                     logFile, timeoutSeconds);
         }
         return exec(root, List.of(javaBin(), "-Xmx1g",
-                root.resolve("mods/probes/stationapi/SmokeStationApiProbe.java").toString()),
+                root.resolve("loaders/probes/stationapi/SmokeStationApiProbe.java").toString()),
                 logFile, timeoutSeconds);
     }
 

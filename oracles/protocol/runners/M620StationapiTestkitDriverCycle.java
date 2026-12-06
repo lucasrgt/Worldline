@@ -61,7 +61,7 @@ public final class M620StationapiTestkitDriverCycle {
         List<Path> testApi = Arrays.asList(classes.resolve("api"), classes.resolve("testmodel"),
                 classes.resolve("testapi"));
         compile(adapter, "21", testApi,
-                root.resolve("adapters/stationapi/src/main/java"));
+                root.resolve("loaders/stationapi/adapter/src/main/java"));
         Path service = adapter.resolve("META-INF/services/worldline.test.TestRuntimeProvider");
         Files.createDirectories(service.getParent());
         Files.writeString(service, "worldline.stationapi.StationApiTestRuntimeProvider\n",
@@ -183,7 +183,7 @@ public final class M620StationapiTestkitDriverCycle {
 
     private String buildHeadlessAgent() throws Exception {
         return SmokeSupport.capture(root, Arrays.asList(javaTool(), "-Xmx512m",
-                root.resolve("tools/harness/stationapi/StationApiAgentBuilder.java").toString(),
+                root.resolve("loaders/stationapi/headless/StationApiAgentBuilder.java").toString(),
                 root.toString()));
     }
 

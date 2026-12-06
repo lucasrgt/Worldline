@@ -37,14 +37,14 @@ public final class M767ModloaderForgeTestkitProviderCycle {
 
     private void execute() throws Exception {
         SmokeSupport.load(smoke.resolve("smoke.properties"), descriptor);
-        SmokeSupport.load(root.resolve("adapters/modloader-forge/qualification.properties"), qualification);
+        SmokeSupport.load(root.resolve("loaders/modloader-forge/adapter/qualification.properties"), qualification);
         verifyPins();
         SmokeSupport.recreate(root, build);
         Path base = input("WORLDLINE_LEGACY_BASE_WORKSPACE", "local/workspaces/b1.7.3");
         Path artifacts = input("WORLDLINE_LEGACY_LOADER_ARTIFACTS", null);
         Path java8 = input("WORLDLINE_JAVA8_HOME", null);
         String prepared = capture("prepare", Arrays.asList(javaTool(), root.resolve(
-                "tools/loaders/LegacyProfilerQualificationLauncher.java").toString(),
+                "loaders/tools/LegacyProfilerQualificationLauncher.java").toString(),
                 "--prepare-testkit-all", base.toString(), artifacts.toString(), java8.toString()), 900);
         for (String loader : Arrays.asList("modloader", "forge")) SmokeSupport.require(
                 prepared.contains("WORLDLINE_LEGACY_TESTKIT_PREPARED=" + loader),
@@ -56,10 +56,10 @@ public final class M767ModloaderForgeTestkitProviderCycle {
         Files.createDirectories(specs);
         List<Path> api = Arrays.asList(classes.resolve("api"), classes.resolve("testmodel"),
                 classes.resolve("testapi"));
-        compile(adapter, "21", api, root.resolve("adapters/modloader-forge/src/main/java"));
+        compile(adapter, "21", api, root.resolve("loaders/modloader-forge/adapter/src/main/java"));
         Path service = adapter.resolve("META-INF/services/worldline.test.TestRuntimeProvider");
         Files.createDirectories(service.getParent());
-        Files.copy(root.resolve("adapters/modloader-forge/src/main/resources/META-INF/services/"
+        Files.copy(root.resolve("loaders/modloader-forge/adapter/src/main/resources/META-INF/services/"
                 + "worldline.test.TestRuntimeProvider"), service);
         compile(specs, "8", api, smoke.resolve("spec-src"));
         for (String loader : Arrays.asList("modloader", "forge")) {

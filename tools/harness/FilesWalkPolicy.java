@@ -45,7 +45,7 @@ final class FilesWalkPolicy {
     private static Map<String, Integer> census(Path root) throws Exception {
         Map<String, Integer> actual = new HashMap<>();
         String tracked = ProcessCapture.require(root,
-                List.of("git", "ls-files", "tools/harness/*.java", "tools/loaders/*.java",
+                List.of("git", "ls-files", "tools/harness/*.java", "loaders/tools/*.java",
                         "testkit/packaging/*.java", "oracles/protocol/runners/*.java"), 60);
         for (String relative : tracked.lines().filter(value -> !value.isBlank()).toList()) {
             Matcher matcher = CALL.matcher(Files.readString(root.resolve(relative), StandardCharsets.UTF_8));

@@ -22,7 +22,7 @@ gradle.projectsEvaluated {
         throw new GradleException('StationAPI official client SHA-256 drifted: ' + actualClient)
     def worldline = smoke.parentFile.parentFile
     project.sourceSets.main.java.srcDir(new File(smoke, 'runtime-src'))
-    project.sourceSets.main.java.srcDir(new File(worldline, 'adapters/stationapi/runtime-src'))
+    project.sourceSets.main.java.srcDir(new File(worldline, 'loaders/stationapi/adapter/runtime-src'))
     def profilerRoot = new File(worldline, 'modules/profiling/src/main/java/worldline/profiling')
     def profilerTypes = ['ClientProfiler', 'ClientProfilerRuntime', 'FrameCensus',
         'FrameCensusCodec', 'JvmProfilerSampler', 'ProfilerArtifacts',

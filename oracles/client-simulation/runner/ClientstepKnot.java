@@ -54,7 +54,7 @@ final class ClientstepKnot {
       List<String> build = new ArrayList<String>();
       build.add(ClientstepWorkspace.java("java"));
       build.add("-Xmx1g");
-      build.add(w.root.resolve("tools/harness/stationapi/StationApiAgentBuilder.java").toString());
+      build.add(w.root.resolve("loaders/stationapi/headless/StationApiAgentBuilder.java").toString());
       build.add(w.root.toString());
       Process process = new ProcessBuilder(build).directory(w.root.toFile())
           .redirectErrorStream(true).start();

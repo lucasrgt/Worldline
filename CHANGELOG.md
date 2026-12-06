@@ -41,7 +41,7 @@ reproducible outputs as evidence.
   client), Forge `1.0.6` client (`forge-1.0.6`), StationAPI (`stationapi`, `stationapi+probe` server
   and client with headless Mesa EGL boot), Ornithe / Fabric Loader `0.19.3` + Calamus gen2
   (`ornithe` and `ornithe+probe` on Beta 1.7.3 server/client and Minecraft 1.2.5 server/client),
-  and Forge `3.3.8.152` server (`forge-1.2.5`). First-party probe mods live under `mods/probes/`;
+  and Forge `3.3.8.152` server (`forge-1.2.5`). First-party probe mods live under `loaders/probes/`;
   third-party archives, descriptors, configs and reports stay strictly inside ignored `local/`
   ([using Worldline for your mod](docs/guides/use-it-for-your-mod.md)).
 - **Censuses, audits and ledgers:** Mechanical unreachable-code ledger (`tools/harness/subsystems/unreachable.tsv`),
@@ -70,7 +70,7 @@ reproducible outputs as evidence.
 - **Cross-project contracts:** Schema-checked `.format` specs under `contracts/formats/`,
   `tools/contracts/Contracts.java check` (`5,338` census bindings and `119` neutral hooks), and a
   drift self-test (`11` rejected mutations).
-- **Pack Doctor:** `tools/packdoctor/pack-doctor` (`check`, `--runtime`, `--baseline`,
+- **Pack Doctor:** `loaders/packdoctor/pack-doctor` (`check`, `--runtime`, `--baseline`,
   `report --author`, `diff`, `heal`, `integrity`, and `doctor.py` minimizer).
 - **TestKit `0.3.1`:** Java 8 scenario API, `worldline-scenario 2` plain-text DSL, twin runner,
   external `--candidate` diffing (`worldline-diff 2`), Gradle plugin

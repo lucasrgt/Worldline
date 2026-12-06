@@ -142,7 +142,7 @@ final class EvidencePin {
     /**
      * Schema 3 binds the exact loader and mod set: {@code loader.N}, {@code library.N} (a runtime
      * library of a Knot launch) and {@code mod.N} are
-     * {@code id@sha256} of descriptors under artifacts/loaders and artifacts/mods, plus the
+     * {@code id@sha256} of descriptors under loaders/artifacts and loaders/mods, plus the
      * configuration hash and a claim of {@code loader-neutral} or {@code native-era}.
      */
     static void modSet(Path root, Path path, Properties pin) throws IOException {
@@ -150,7 +150,7 @@ final class EvidencePin {
         for (String kind : List.of("loader", "library", "mod"))
             for (int index = 1; pin.containsKey(kind + "." + index); index++) {
                 String[] part = pin.getProperty(kind + "." + index).split("@");
-                Path descriptor = root.resolve(kind.equals("mod") ? "artifacts/mods" : "artifacts/loaders")
+                Path descriptor = root.resolve(kind.equals("mod") ? "loaders/mods" : "loaders/artifacts")
                         .resolve(part[0] + ".properties");
                 require(part.length == 2 && Files.isRegularFile(descriptor)
                         && part[1].equals(load(descriptor).getProperty("expected.sha256")),

@@ -200,8 +200,8 @@ Any other kind fails the run with `unsupported observation kind`.
 | vanilla, `saves` | `saves-spec 1` | `saves` | `saves/SavesOracle.java <case>` |
 | vanilla, `rendering` | `render-scene 1` | `scene` | `render/RenderOracle.java verify <scene>` |
 | vanilla, `protocol` | `protocol-spec 1` | `protocol` | `wire/WireOracle.java record` |
-| `modloadermp+worldline-probe` | `probe-spec 1` | `probe` | `mods/probes/modloader/BuildModLoaderProbe.java`, `SmokeModLoaderProbe.java` |
-| `stationapi+worldline-probe` | `probe-spec 1` | `probe` | `mods/probes/stationapi/BuildStationApiProbe.java`, `SmokeStationApiProbe.java` |
+| `modloadermp+worldline-probe` | `probe-spec 1` | `probe` | `loaders/probes/modloader/BuildModLoaderProbe.java`, `SmokeModLoaderProbe.java` |
+| `stationapi+worldline-probe` | `probe-spec 1` | `probe` | `loaders/probes/stationapi/BuildStationApiProbe.java`, `SmokeStationApiProbe.java` |
 
 The recorders read their traces from `.worldline/lockstep/<name>.trace`,
 `.worldline/clientstep/<name>.trace`, `.worldline/terrain/adhoc-<seed>-dim<d>.trace`,

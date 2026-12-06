@@ -185,9 +185,9 @@ final class PackRenderTrial {
 
   private static Path compilePackDriver(Path root, RenderBuilder.BuildOutput build) throws Exception {
     Path driverDir = root.resolve(".worldline/pack-render-driver");
-    Path srcMain = root.resolve("tools/packdoctor/OfficialPackRenderMain.java");
-    Path srcGame = root.resolve("tools/packdoctor/OfficialPackRenderGame.java");
-    Path srcRefl = root.resolve("tools/packdoctor/OfficialPackRenderReflect.java");
+    Path srcMain = root.resolve("loaders/packdoctor/OfficialPackRenderMain.java");
+    Path srcGame = root.resolve("loaders/packdoctor/OfficialPackRenderGame.java");
+    Path srcRefl = root.resolve("loaders/packdoctor/OfficialPackRenderReflect.java");
     CompileStamp stamp = new CompileStamp(driverDir, List.of(srcMain, srcGame, srcRefl, build.officialDir()));
     if (stamp.current() && Files.isRegularFile(driverDir.resolve("OfficialPackRenderMain.class"))) {
       return driverDir;

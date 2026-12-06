@@ -51,7 +51,7 @@ final class PortableAdapterCheck {
         compile(atlas, adapters.resolve("b173-server-analysis"),
                 List.of(classes.resolve("api"), classes.resolve("analysis")));
         compile(legacySources(), adapters.resolve("modloader-forge-java8"), List.of(), "8");
-        compile(javaFiles(root.resolve("adapters/modloader-forge/src/main/java")),
+        compile(javaFiles(root.resolve("loaders/modloader-forge/adapter/src/main/java")),
                 adapters.resolve("modloader-forge-testkit"), List.of(classes.resolve("api"),
                         classes.resolve("testmodel"), classes.resolve("testapi")), "21");
         System.out.println("  portable adapters: compiled");
@@ -106,7 +106,7 @@ final class PortableAdapterCheck {
     }
 
     private List<Path> legacySources() throws Exception {
-        Path manifest = root.resolve("adapters/modloader-forge/runtime-sources.properties");
+        Path manifest = root.resolve("loaders/modloader-forge/adapter/runtime-sources.properties");
         Properties values = new Properties();
         try (Reader reader = Files.newBufferedReader(manifest, StandardCharsets.UTF_8)) {
             values.load(reader);

@@ -86,9 +86,9 @@ id fail with `multiple providers advertise runtime`.
 | Runtime id | Class | Module |
 | --- | --- | --- |
 | `b1.7.3` | `worldline.b173.B173TestRuntimeProvider` | `games/b1.7.3/adapters/client` |
-| `modloader-b1.7.3` | `worldline.modloader.testkit.ModLoaderTestRuntimeProvider` | `adapters/modloader-forge` |
-| `forge-b1.7.3` | `worldline.modloader.testkit.ForgeTestRuntimeProvider` | `adapters/modloader-forge` |
-| `stationapi-b1.7.3` | `worldline.stationapi.StationApiTestRuntimeProvider` | `adapters/stationapi` |
+| `modloader-b1.7.3` | `worldline.modloader.testkit.ModLoaderTestRuntimeProvider` | `loaders/modloader-forge/adapter` |
+| `forge-b1.7.3` | `worldline.modloader.testkit.ForgeTestRuntimeProvider` | `loaders/modloader-forge/adapter` |
+| `stationapi-b1.7.3` | `worldline.stationapi.StationApiTestRuntimeProvider` | `loaders/stationapi/adapter` |
 | `b1.7.3-server-lifecycle` | `worldline.b173server.B173ServerLifecycleTestRuntimeProvider` | `games/b1.7.3/adapters/server` |
 | `b1.7.3-server-collision` | `worldline.b173server.B173ServerCollisionTestRuntimeProvider` | `games/b1.7.3/adapters/server` |
 | `b1.7.3-server-light` | `worldline.b173server.B173ServerLightTestRuntimeProvider` | `games/b1.7.3/adapters/server` |

@@ -49,7 +49,7 @@ public final class SmokeModLoaderProbe {
             } else if ("--probes-dir".equals(args[index]) && index + 1 < args.length) {
                 probeDir = Paths.get(args[++index]).toAbsolutePath().normalize();
             } else {
-                System.err.println("usage: java mods/probes/modloader/SmokeModLoaderProbe.java "
+                System.err.println("usage: java loaders/probes/modloader/SmokeModLoaderProbe.java "
                         + "[--side server|client|all] [--probes-dir DIR]");
                 System.exit(2);
             }
@@ -79,7 +79,7 @@ public final class SmokeModLoaderProbe {
         overlayZips(patched, List.of(
                 root.resolve("local/artifacts/minecraft-b1.7.3-server.jar"),
                 singleArchive(root.resolve("local/mods").resolve(MLMP_SERVER_SHA))));
-        Files.copy(root.resolve("mods/probes/modloader/config/mod_WorldlineProbe.cfg"),
+        Files.copy(root.resolve("loaders/probes/modloader/config/mod_WorldlineProbe.cfg"),
                 runDir.resolve("config/mod_WorldlineProbe.cfg"), StandardCopyOption.REPLACE_EXISTING);
         Files.copy(probeJar, runDir.resolve("mods").resolve(probeJar.getFileName()),
                 StandardCopyOption.REPLACE_EXISTING);
@@ -135,7 +135,7 @@ public final class SmokeModLoaderProbe {
                 root.resolve("local/artifacts/minecraft-b1.7.3-client.jar"),
                 singleArchive(root.resolve("local/mods").resolve(MODLOADER_SHA)),
                 singleArchive(root.resolve("local/mods").resolve(MLMP_CLIENT_SHA))));
-        Files.copy(root.resolve("mods/probes/modloader/config/mod_WorldlineProbe.cfg"),
+        Files.copy(root.resolve("loaders/probes/modloader/config/mod_WorldlineProbe.cfg"),
                 mcDir.resolve("config/mod_WorldlineProbe.cfg"), StandardCopyOption.REPLACE_EXISTING);
         Files.copy(probeJar, mcDir.resolve("mods").resolve(probeJar.getFileName()),
                 StandardCopyOption.REPLACE_EXISTING);

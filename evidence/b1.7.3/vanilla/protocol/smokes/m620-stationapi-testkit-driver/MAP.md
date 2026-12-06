@@ -24,7 +24,7 @@ and available JVM signals. Closing the control session must seal one nonempty,
 checksummed WLPR artifact for each fresh client process.
 
 The official client artifact resolved by the pinned StationAPI Gradle project
-(`mods/probes/stationapi`, probe JAR SHA-256
+(`loaders/probes/stationapi`, probe JAR SHA-256
 `811ac3579ab51306041a5888883bf5c817838ad39fce6502a60c17da6a46440a`) must have SHA-256
 `af1fa04b8006d3ef78c7e24f8de4aa56f439a74d7f314827529062d5bab6db4c`.
 The official server must have SHA-256

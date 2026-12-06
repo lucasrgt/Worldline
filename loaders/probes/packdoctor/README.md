@@ -1,13 +1,13 @@
 # Pack Doctor probe mod family
 
-`mods/probes/packdoctor/` builds 109 first-party probe archives reproducing 12 failure and runtime
+`loaders/probes/packdoctor/` builds 109 first-party probe archives reproducing 12 failure and runtime
 behavior classes, plus the optimization lab's TileEntity pair, detected by Pack Doctor across Beta 1.7.3 ModLoader (`mods/` folder and `jar-mod`),
 Beta 1.7.3 ModLoaderMP, Beta 1.7.3 StationAPI, and Minecraft 1.2.5 Forge 3.3.8.152.
 
 Every archive builds deterministically on pinned Eclipse Temurin JDK 21.0.13+9 using a fixed DOS
 timestamp (`2020-01-01T00:00:00`), sorted `TreeMap` ZIP entries, default Deflater compression, and
 fixed classfile targets (Java 8 major 52 except Java 17 probes and StationAPI probes at major 61).
-Descriptors live in `artifacts/mods/worldline-probe-pd-*.properties` and binaries stay under
+Descriptors live in `loaders/mods/worldline-probe-pd-*.properties` and binaries stay under
 `local/mods/<sha256>/`.
 
 ## Loader families and IDs
@@ -69,19 +69,19 @@ Suffix key in `worldline-probe-pd-<prefix><case>`:
 export PATH="$HOME/.local/share/jdk/jdk-21.0.13+9/bin:$PATH"
 
 # Build all 109 descriptors reproducibly (double build + byte compare) and install to local/mods/
-java -Xmx1g mods/probes/packdoctor/BuildPackDoctorProbes.java \
+java -Xmx1g loaders/probes/packdoctor/BuildPackDoctorProbes.java \
   --loader all --install --verify-reproducible
 
-# Build a single probe id and refresh its artifacts/mods/<id>.properties descriptor
-java -Xmx1g mods/probes/packdoctor/BuildPackDoctorProbes.java \
+# Build a single probe id and refresh its loaders/mods/<id>.properties descriptor
+java -Xmx1g loaders/probes/packdoctor/BuildPackDoctorProbes.java \
   --id worldline-probe-pd-mlmp-slow-tick-server --install --write-descriptors --verify-reproducible
 
-# Verify all artifacts under artifacts/mods/ and artifacts/loaders/
-java -Xmx1g mods/probes/VerifyArtifacts.java
+# Verify all artifacts under loaders/mods/ and loaders/artifacts/
+java -Xmx1g loaders/probes/VerifyArtifacts.java
 
 # Run offline checks (classfile versions, Mixin targets, base class overlaps, descriptor digests)
-java -Xmx1g mods/probes/packdoctor/SmokePackDoctorProbes.java --mode offline
+java -Xmx1g loaders/probes/packdoctor/SmokePackDoctorProbes.java --mode offline
 
 # Run full real-loader boot, crash, and Mixin shadow checks (execute on wl-g1)
-java -Xmx1g mods/probes/packdoctor/SmokePackDoctorProbes.java --mode runtime
+java -Xmx1g loaders/probes/packdoctor/SmokePackDoctorProbes.java --mode runtime
 ```

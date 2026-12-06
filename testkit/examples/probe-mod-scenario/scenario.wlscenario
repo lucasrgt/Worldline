@@ -1,5 +1,5 @@
 worldline-scenario 2
-# First-party ModLoaderMP server probe scenario using mods/probes/modloader/.
+# First-party ModLoaderMP server probe scenario using loaders/probes/modloader/.
 name probe-mod-scenario
 game b1.7.3
 variant modloadermp+worldline-probe

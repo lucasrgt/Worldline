@@ -38,7 +38,7 @@ public final class BuildPackDoctorRunner {
             } else if ("--verify-reproducible".equals(args[i])) {
                 verifyReproducible = true;
             } else {
-                System.err.println("usage: java mods/probes/packdoctor/BuildPackDoctorProbes.java "
+                System.err.println("usage: java loaders/probes/packdoctor/BuildPackDoctorProbes.java "
                         + "[--loader all|modloader|ml-jarmod|modloadermp|stationapi|forge125] "
                         + "[--id PROBE_ID] [--out DIR] [--install] [--write-descriptors] "
                         + "[--verify-reproducible]");

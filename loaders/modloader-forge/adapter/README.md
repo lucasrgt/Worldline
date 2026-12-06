@@ -8,8 +8,8 @@ source-inject dependencies into RetroMCP and have no Mixin runtime.
 Run the fail-closed installer from the Worldline repository:
 
 ```text
-java tools/loaders/LegacyProfilerInstallerLauncher.java --check C:\path\to\retromcp modloader
-java tools/loaders/LegacyProfilerInstallerLauncher.java --install C:\path\to\retromcp modloader
+java loaders/tools/LegacyProfilerInstallerLauncher.java --check C:\path\to\retromcp modloader
+java loaders/tools/LegacyProfilerInstallerLauncher.java --install C:\path\to\retromcp modloader
 ```
 
 Use `forge` as the last argument for a Forge workspace. The installer detects
@@ -49,7 +49,7 @@ RetroMCP, installs this driver, recompiles to Java 8 bytecode, and starts each
 client with a minimal loader-owned probe:
 
 ```text
-java tools/loaders/LegacyProfilerQualificationLauncher.java --qualify-all local/workspaces/b1.7.3 C:\path\to\loader-zips "C:\path\to\java8"
+java loaders/tools/LegacyProfilerQualificationLauncher.java --qualify-all local/workspaces/b1.7.3 C:\path\to\loader-zips "C:\path\to\java8"
 ```
 
 The artifact directory must contain `ModLoader B1.7.3.zip` and
@@ -73,7 +73,7 @@ M767 adds the stable `modloader-b1.7.3` and `forge-b1.7.3` provider IDs. The
 preparation command builds the two reusable local clients:
 
 ```text
-java tools/loaders/LegacyProfilerQualificationLauncher.java --prepare-testkit-all local/workspaces/b1.7.3 C:\path\to\loader-zips "C:\path\to\java8"
+java loaders/tools/LegacyProfilerQualificationLauncher.java --prepare-testkit-all local/workspaces/b1.7.3 C:\path\to\loader-zips "C:\path\to\java8"
 ```
 
 Each TestKit attempt uses a fresh data directory and starts one prepared Java 8

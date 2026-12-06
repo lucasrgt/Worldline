@@ -12,7 +12,7 @@ with `java tools/artifacts/Acquire.java [b1.7.3|1.2.5] client|server|all`, into 
 Third-party mod JARs (for example BetaTweaks, IronChests, EnderStorage, Railcraft and
 CodeChickenCore) stay on the user's machine. Their JARs and the evidence recorded with them live
 only in the ignored `local/` tree and are never committed or redistributed. The tree tracks only
-their hash descriptors in `artifacts/mods/`, which name a file and its SHA-256 and contain no mod
+their hash descriptors in `loaders/mods/`, which name a file and its SHA-256 and contain no mod
 code.
 
 ## Built archives

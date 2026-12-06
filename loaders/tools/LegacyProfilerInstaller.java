@@ -16,7 +16,7 @@ import java.util.HashSet;
 
 /** Installs the shared profiler and exact hooks into a mapped RetroMCP b1.7.3 client. */
 public final class LegacyProfilerInstaller {
-    private static final String MANIFEST = "adapters/modloader-forge/runtime-sources.properties";
+    private static final String MANIFEST = "loaders/modloader-forge/adapter/runtime-sources.properties";
     private LegacyProfilerInstaller() { }
 
     public static void main(String[] arguments) {

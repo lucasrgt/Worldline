@@ -76,7 +76,7 @@ public final class SmokePackDoctorProbes {
             if ("--mode".equals(args[i]) && i + 1 < args.length) {
                 mode = args[++i];
             } else {
-                System.err.println("usage: java mods/probes/packdoctor/SmokePackDoctorProbes.java "
+                System.err.println("usage: java loaders/probes/packdoctor/SmokePackDoctorProbes.java "
                         + "[--mode offline|runtime]");
                 System.exit(2);
             }
@@ -93,7 +93,7 @@ public final class SmokePackDoctorProbes {
 
     private void verifyOffline() throws Exception {
         List<Path> descs;
-        try (Stream<Path> s = Files.list(root.resolve("artifacts/mods"))) {
+        try (Stream<Path> s = Files.list(root.resolve("loaders/mods"))) {
             descs = s.filter(p -> p.getFileName().toString().startsWith("worldline-probe-pd-")
                     && p.toString().endsWith(".properties")).sorted().toList();
         }
@@ -448,7 +448,7 @@ public final class SmokePackDoctorProbes {
 
     private Path probeArchive(String id) throws Exception {
         Properties props = new Properties();
-        Path desc = root.resolve("artifacts/mods").resolve(id + ".properties");
+        Path desc = root.resolve("loaders/mods").resolve(id + ".properties");
         require(Files.isRegularFile(desc), "missing descriptor: " + desc);
         try (var r = Files.newBufferedReader(desc, StandardCharsets.UTF_8)) {
             props.load(r);

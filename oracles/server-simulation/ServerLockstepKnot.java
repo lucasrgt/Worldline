@@ -18,7 +18,7 @@ import java.util.List;
  * Knot loader (Babric or Ornithe), which remaps it to the variant's pinned intermediary namespace
  * at launch and applies any mods' mixins. The process runs {@code KnotServer}; LockstepAgent
  * replaces {@code MinecraftServer.main} with the intermediary twin's main. For {@code stationapi}
- * variants, the StationAPI headless agent (tools/harness/stationapi) also runs reload workers
+ * variants, the StationAPI headless agent (loaders/stationapi/headless) also runs reload workers
  * inline. See docs/reference/server-simulation.md.
  */
 final class ServerLockstepKnot {
@@ -57,7 +57,7 @@ final class ServerLockstepKnot {
     twinDirs.put(variant.mappings(), twinDir);
     if (variant.hooks.equals("stationapi") && (stationApiAgent == null || !Files.isRegularFile(stationApiAgent))) {
       String built = ProcessCapture.require(root, List.of(tool("java"), "-Xmx1g",
-          root.resolve("tools/harness/stationapi/StationApiAgentBuilder.java").toString(), root.toString()), 300);
+          root.resolve("loaders/stationapi/headless/StationApiAgentBuilder.java").toString(), root.toString()), 300);
       for (String line : built.split("\n"))
         if (line.startsWith("agentJar="))
           stationApiAgent = Path.of(line.substring(9).trim());

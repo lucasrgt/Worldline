@@ -1,4 +1,4 @@
-"""Run every Pack Doctor test with the gate's JDK: python3 tools/packdoctor/run_tests.py JAVA_HOME."""
+"""Run every Pack Doctor test with the gate's JDK: python3 loaders/packdoctor/run_tests.py JAVA_HOME."""
 
 import os
 from pathlib import Path

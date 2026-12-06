@@ -17,7 +17,7 @@ Use Python 3.11 or later and JDK 21, from the repository root.
 | `worldline doctor profile A B --base VARIANT` | Optimization lab: behaviour identity and cost of two builds; `--phases`, `--flame`, `--journey client`, `--baseline` |
 | `doctor.py OLD NEW WORLD ACTION --observer ...` | The minimizer: the smallest change that reproduces an observation |
 
-`worldline doctor` (the Java CLI) and the `tools/packdoctor/pack-doctor` alias run `pack_doctor.py`; the target (one mod archive, a folder or a manifest) sets the scope. The [Doctor reference](../../docs/reference/pack-doctor.md)
+`worldline doctor` (the Java CLI) and the `loaders/packdoctor/pack-doctor` alias run `pack_doctor.py`; the target (one mod archive, a folder or a manifest) sets the scope. The [Doctor reference](../../docs/reference/pack-doctor.md)
 lists every check and format; the [guide](../../docs/guides/pack-doctor.md) walks through a checkup and a
 private report.
 
@@ -36,7 +36,7 @@ A pack is a directory of archives (with an optional `config/` tree next to them)
 
 Archive paths are relative to the manifest. `base` names the Worldline variant whose loaders the pack runs
 on; its loader archives join the static checks as providers, and the runtime checks start on it. `loaders`
-lists loader archives directly instead. A mod names its archive, or with `descriptor` the `artifacts/mods/` descriptor that pins it under
+lists loader archives directly instead. A mod names its archive, or with `descriptor` the `loaders/mods/` descriptor that pins it under
 `local/mods/`, as the first-party probes are. A mod can pin an expected `sha256`, a `side` (`client` or
 `server`) and an `author`, which the per-author export uses; without one, the archive's own
 `fabric.mod.json` or `mcmod.info` authors count. `order` overrides the order of the `mods` array. Use
@@ -45,8 +45,8 @@ lists loader archives directly instead. A mod names its archive, or with `descri
 ## The minimizer
 
 ```sh
-python3 tools/packdoctor/doctor.py old.json new.json WORLD ACTION --observer /absolute/path/to/observer
-python3 tools/packdoctor/demo_probe.py /path/to/beta-world
+python3 loaders/packdoctor/doctor.py old.json new.json WORLD ACTION --observer /absolute/path/to/observer
+python3 loaders/packdoctor/demo_probe.py /path/to/beta-world
 ```
 
 The minimizer tries dependency-valid combinations of archive, setting and order changes and checks smaller
@@ -56,12 +56,12 @@ a dependent first-party probe and shows `probeBlockId` moving the observed block
 
 ## Tests and demos
 
-`python3 tools/packdoctor/run_tests.py JAVA_HOME` runs every test; the gate runs it as its `pack-doctor`
+`python3 loaders/packdoctor/run_tests.py JAVA_HOME` runs every test; the gate runs it as its `pack-doctor`
 step. The tests build first-party fixtures (`fixtures.py`) and never need the official JARs.
-`python3 tools/packdoctor/fixtures.py --sample` rewrites the contract evidence under `fixtures/`.
-`python3 tools/packdoctor/demo_pack.py` runs the runtime checks, the diff and world integrity on the
+`python3 loaders/packdoctor/fixtures.py --sample` rewrites the contract evidence under `fixtures/`.
+`python3 loaders/packdoctor/demo_pack.py` runs the runtime checks, the diff and world integrity on the
 ModLoaderMP probe with two builds of the first-party ID-shift probe; it needs the official server JAR and
 the variant's loader under `local/`.
-`python3 tools/packdoctor/demo_probe_pairs.py` runs `pack-doctor check` across deterministic pairs of the
-first-party `worldline-probe-pd-*` probes (`artifacts/mods/`) covering collisions, base edits, duplicate
+`python3 loaders/packdoctor/demo_probe_pairs.py` runs `pack-doctor check` across deterministic pairs of the
+first-party `worldline-probe-pd-*` probes (`loaders/mods/`) covering collisions, base edits, duplicate
 classes, Mixin conflicts, load order, and side mismatches; it uses the local probe and loader archives.

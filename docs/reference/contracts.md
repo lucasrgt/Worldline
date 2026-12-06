@@ -139,8 +139,8 @@ Worldline tracks <!-- worldline:value repo.contracts.formats -->39<!-- /worldlin
 | `playtest-project`, `playtest-contract` | 1 | draft | none yet |
 | `playtest-parity` | 1 | stable, hand-edited | the Playtest capability matrix, `contracts/playtest/parity.tsv` |
 | `neutrality` | 1 | draft | none yet |
-| `pack-doctor-report` | 1 | stable | `tools/packdoctor`; the fixture pack's `report.json` |
-| `pack-doctor-idmap`, `pack-doctor-heal` | 1 | stable | `tools/packdoctor`; the fixture `idmap.json` and `heal.json` |
+| `pack-doctor-report` | 1 | stable | `loaders/packdoctor`; the fixture pack's `report.json` |
+| `pack-doctor-idmap`, `pack-doctor-heal` | 1 | stable | `loaders/packdoctor`; the fixture `idmap.json` and `heal.json` |
 | `realtime-bands` | 1 | stable | `oracles/realtime`; the real-time tolerance bands `bands.txt` |
 | `pack-doctor-pack` | 1 | stable, hand-edited | Doctor and minimizer manifests; the fixture `pack.json` |
 

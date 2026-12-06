@@ -22,7 +22,7 @@ descriptor + archive ──▶ variant PIN ──▶ lockstep script ──▶ v
 local/artifacts/mods     loader + mods     inputs per tick    two runs agree      hashes     each build
 ```
 
-The first-party probes under `mods/probes/` are the worked example for each loader. Their
+The first-party probes under `loaders/probes/` are the worked example for each loader. Their
 variants (`modloadermp+probe`, `stationapi+probe`, `ornithe+probe`) are committed; yours stay
 under `local/`.
 
@@ -33,9 +33,9 @@ named by its hash:
 
 ```bash
 mkdir -p local/artifacts/mods local/mods/<sha256>
-cp artifacts/mods/TEMPLATE.properties.example local/artifacts/mods/my-mod.properties
+cp loaders/mods/TEMPLATE.properties.example local/artifacts/mods/my-mod.properties
 cp build/libs/my-mod-1.0.0.jar local/mods/<sha256>/
-java mods/probes/VerifyArtifacts.java --descriptor local/artifacts/mods/my-mod.properties
+java loaders/probes/VerifyArtifacts.java --descriptor local/artifacts/mods/my-mod.properties
 ```
 
 ## 2. Scan it

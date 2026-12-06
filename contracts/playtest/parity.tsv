@@ -31,8 +31,8 @@ loader-detection	mod-variants	loader = "auto"; mods = [archives]	exists	modules/
 loader-matrix	mod-variants	[matrix] loader = [hosts]	planned		docs/reference/playtest/config-reference.md
 loader-lazuli	lazuli-loader	loader = "lazuli"	planned		docs/reference/playtest/config-reference.md
 doctor-pack-checks	doctor	worldline doctor check; worldline doctor diff; worldline doctor triage; [doctor] base; [doctor] suppressions; gradle worldlineDoctor	exists	modules/cli/src/test/java/worldline/cli/TestProjectConfigTest.java	docs/reference/playtest/config-reference.md
-doctor-integrity-heal	doctor	worldline doctor integrity; worldline doctor heal	exists	tools/packdoctor/test_heal.py,tools/packdoctor/test_runtime.py	docs/reference/pack-doctor.md
-optimization-lab-ab	optimization-lab	worldline doctor profile A B --base V; worldline doctor profile --lab FILE	partial	tools/packdoctor/test_lab_profiling.py	docs/reference/pack-doctor.md
+doctor-integrity-heal	doctor	worldline doctor integrity; worldline doctor heal	exists	loaders/packdoctor/test_heal.py,loaders/packdoctor/test_runtime.py	docs/reference/pack-doctor.md
+optimization-lab-ab	optimization-lab	worldline doctor profile A B --base V; worldline doctor profile --lab FILE	partial	loaders/packdoctor/test_lab_profiling.py	docs/reference/pack-doctor.md
 optimization-bench-spec	optimization-lab	playtest bench	planned		
 sensitivity-mutation	sensitivity-atlas	playtest mutate	planned		docs/reference/sensitivity-atlas.md
 scenario-semantic-coverage	coverage	worldline coverage <scenario> [trace] [min-percent]	partial	modules/coverage/src/test/java/worldline/coverage/CoverageTest.java	

@@ -19,23 +19,23 @@ Never commit third-party mod archives (`.jar`, `.zip`, `.litemod`), mod descript
 per-mod scripts, traces, or reports into tracked directories (`Gate.java` fails on tracked binary
 archives). Keep all third-party inputs and outputs inside `local/`:
 
-- `local/artifacts/mods/<id>.properties` (copied from `artifacts/mods/TEMPLATE.properties.example`)
+- `local/artifacts/mods/<id>.properties` (copied from `loaders/mods/TEMPLATE.properties.example`)
 - `local/mods/<expected.sha256>/<archive>`
 - `local/evidence/<game>/<variant>/server-simulation/` (local server-simulation PINs and scripts)
 - `local/pack-doctor/` (pack manifests, caches, run directories, HTML/JSON reports, healed saves)
 
 Commit only first-party scripts (`oracles/server-simulation/mod-scripts/...`) or first-party probes
-(`mods/probes/`).
+(`loaders/probes/`).
 
 ## 1. Register and scan your mod locally
 
-Create a descriptor from `artifacts/mods/TEMPLATE.properties.example` under
+Create a descriptor from `loaders/mods/TEMPLATE.properties.example` under
 `local/artifacts/mods/example-mod-1.0.0.properties` with its exact `expected.bytes` and
 `expected.sha256`, place the archive under `local/mods/<sha256>/`, and verify it:
 
 ```bash
-java mods/probes/VerifyArtifacts.java --only loaders
-java mods/probes/VerifyArtifacts.java --descriptor local/artifacts/mods/example-mod-1.0.0.properties
+java loaders/probes/VerifyArtifacts.java --only loaders
+java loaders/probes/VerifyArtifacts.java --descriptor local/artifacts/mods/example-mod-1.0.0.properties
 ```
 
 Scan bytecode for `BLOCKING` hazards (threads, sockets, native calls, processes) and
@@ -52,7 +52,7 @@ and [1.2.5 mod surface](../reference/mod-surface-1.2.5.md).
 
 ## 2. Check a mod or pack with the Doctor
 
-The Doctor (`worldline doctor`, or the `tools/packdoctor/pack-doctor` alias) runs Python 3.11+ static analysis across both Beta 1.7.3
+The Doctor (`worldline doctor`, or the `loaders/packdoctor/pack-doctor` alias) runs Python 3.11+ static analysis across both Beta 1.7.3
 and Minecraft 1.2.5 packs, and runs official-server runtime checks on Beta 1.7.3 base variants. Read
 [Doctor reference](../reference/pack-doctor.md) for JSON schemas and [Checking a mod or pack](pack-doctor.md)
 for maintainer workflow.
@@ -191,8 +191,8 @@ java -Xmx1g -jar "$RUNNER" testkit run path/to/scenario.wlscenario \
 For Gradle mod builds, configure the plugin in `testkit/gradle-plugin/` (`worldlineScenarioValidate`,
 `worldlineScenario`, `worldlineTest`) and the legacy providers (`b173-client`, `b173-server`,
 `modloader-b1.7.3`, `forge-b1.7.3`, `stationapi`). Prepare `modloader-b1.7.3` and `forge-b1.7.3`
-clients with `java tools/loaders/LegacyProfilerQualificationLauncher.java --prepare-testkit-all ...`
-(see `adapters/modloader-forge/README.md`).
+clients with `java loaders/tools/LegacyProfilerQualificationLauncher.java --prepare-testkit-all ...`
+(see `loaders/modloader-forge/adapter/README.md`).
 
 ### Option B: Direct server/client scenario scripts
 

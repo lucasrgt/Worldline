@@ -36,7 +36,7 @@ final class HarnessRelease8Check {
   private static final List<String> HOST_ONLY_PREFIXES = List.of(
       "tools/harness/pins/", "tools/harness/crosscheck/", "tools/harness/subsystems/",
       "tools/harness/docvalues/", "tools/harness/modscan/", "oracles/protocol/audit/",
-      "tools/harness/stationapi/", "oracles/server-simulation/remap/", "oracles/rendering/runner/",
+      "loaders/stationapi/headless/", "oracles/server-simulation/remap/", "oracles/rendering/runner/",
       "oracles/client-simulation/runner/", "oracles/worldgen/runner/",
       "oracles/saves/inspector/", "oracles/wire/proxy/",
       "tools/harness/census/runner/", "games/1.2.5/adapters/boot/runner/", "oracles/realtime/",

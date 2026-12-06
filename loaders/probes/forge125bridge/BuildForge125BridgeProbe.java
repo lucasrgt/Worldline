@@ -45,7 +45,7 @@ public final class BuildForge125BridgeProbe {
             } else if ("--install-local".equals(args[index])) {
                 installLocal = true;
             } else {
-                System.err.println("usage: java mods/probes/forge125bridge/BuildForge125BridgeProbe.java "
+                System.err.println("usage: java loaders/probes/forge125bridge/BuildForge125BridgeProbe.java "
                         + "[--out DIR] [--verify-reproducible] [--install-local]");
                 System.exit(2);
             }
@@ -90,7 +90,7 @@ public final class BuildForge125BridgeProbe {
         Path serverJar = requireFile(
                 root.resolve("local/artifacts/minecraft-1.2.5-server.jar"), SERVER_125_SHA);
         Path forgeZip = requireModArchive(FORGE_125_SHA);
-        Path sourceDir = root.resolve("mods/probes/forge125bridge/server");
+        Path sourceDir = root.resolve("loaders/probes/forge125bridge/server");
         List<Path> sources;
         try (Stream<Path> stream = Files.list(sourceDir)) {
             sources = stream.filter(path -> path.toString().endsWith(".java"))

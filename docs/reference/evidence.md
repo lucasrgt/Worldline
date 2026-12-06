@@ -75,7 +75,7 @@ the one rule for these keys: the PIN verify (`EvidencePin.modSet`) and the serve
 | `claim` | Required: `loader-neutral` (the vanilla cases under the loader) or `native-era` (the mod's own scripts) |
 | `loader.launch` | Required: `jar-mod` (the loader on the server JAR's classpath) or `knot` (Fabric Knot) |
 | `loader.hooks` | Required: the agent's loader hook family, such as `none`, `modloadermp`, `stationapi` or `forge125` |
-| `loader.N`, `library.N`, `mod.N` | `id@sha256` of a descriptor under `artifacts/loaders` (loaders and libraries) or `artifacts/mods`; `loader.1` is required |
+| `loader.N`, `library.N`, `mod.N` | `id@sha256` of a descriptor under `loaders/artifacts` (loaders and libraries) or `loaders/mods`; `loader.1` is required |
 | `mod.config.dir`, `mod.config.pins` | One of them: a first-party config directory (or `-`), or a `key=value` file the `.cfg` files are generated from |
 | `mod.config.sha256` | Required: SHA-256 of the sorted `path<TAB>sha256<LF>` lines of the configuration files |
 | `hazard.N`, `hazard.N.reason` | Each nondeterminism hazard the agent may meet, with its reason |

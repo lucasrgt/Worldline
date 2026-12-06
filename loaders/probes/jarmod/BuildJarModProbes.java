@@ -15,7 +15,7 @@ import java.util.zip.ZipOutputStream;
 
 /**
  * Reproducibly builds the first-party jar-mod pair and its hand-merged copy:
- * {@code java mods/probes/jarmod/BuildJarModProbes.java [--out DIR] [--install] [--verify-reproducible]}.
+ * {@code java loaders/probes/jarmod/BuildJarModProbes.java [--out DIR] [--install] [--verify-reproducible]}.
  * {@code --install} also copies each archive to {@code local/mods/<sha256>/}, where variants find it.
  * {@code worldline-probe-jarmod-a} holds {@code mod_WorldlineJarMod} and helper copy "a";
  * {@code worldline-probe-jarmod-b} holds helper copy "b"; {@code worldline-probe-jarmod-merged} is A's
@@ -85,11 +85,11 @@ public final class BuildJarModProbes {
         List<String> command = new ArrayList<>(List.of(Paths.get(System.getProperty("java.home"), "bin", "javac")
                 .toString(), "-encoding", "UTF-8", "--release", "8", "-Xlint:all,-options", "-Werror", "-cp",
                 mlmp + java.io.File.pathSeparator + server, "-d", classes.toString()));
-        try (Stream<Path> files = Files.list(root.resolve("mods/probes/jarmod").resolve(part))) {
+        try (Stream<Path> files = Files.list(root.resolve("loaders/probes/jarmod").resolve(part))) {
             files.filter(p -> p.toString().endsWith(".java")).sorted().forEach(p -> command.add(p.toString()));
         }
         if (part.equals("a")) {
-            command.add(root.resolve("mods/probes/jarmod/a/WorldlineJarModShared.java").toString());
+            command.add(root.resolve("loaders/probes/jarmod/a/WorldlineJarModShared.java").toString());
         }
         Process javac = new ProcessBuilder(command).inheritIO().start();
         if (!javac.waitFor(120, TimeUnit.SECONDS) || javac.exitValue() != 0) {

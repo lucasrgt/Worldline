@@ -259,7 +259,7 @@ Worldline pins a dedicated Protocol 29 Forge variant (`1.2.5/forge-1.2.5/protoco
 leaving `1.2.5/vanilla/protocol` unchanged. Each scenario overlays
 `forge-3.3.8.152-server-1.2.5` (`1642ef6d...`) onto the official `minecraft-1.2.5-server.jar`
 with the reproducible first-party probe mod `worldline-probe-forge-125`
-(`639198ec...`, source under [`mods/probes/forge125/`](../../mods/probes/forge125/)) on canonical
+(`639198ec...`, source under [`loaders/probes/forge125/`](../../loaders/probes/forge125/)) on canonical
 Temurin 8 (`temurin-1.8.0_514-b01`, `-XX:+UnlockExperimentalVMOptions -XX:hashCode=2`), running
 twice sequentially per scenario (`evidence.sha256=24005e19bebe9232e15468cc8217546cde84f8c06176223aed14279b29ef62e8`).
 

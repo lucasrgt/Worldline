@@ -11,7 +11,7 @@ record LegacyProfilerQualificationConfig(String runtimeVersion, String clientHas
         String modLoaderFile, String modLoaderHash, String modLoaderVersion,
         String forgeFile, String forgeHash, String forgeVersion, int frames,
         List<String> requiredMetrics, int timeoutSeconds) {
-    static final String FILE = "adapters/modloader-forge/qualification.properties";
+    static final String FILE = "loaders/modloader-forge/adapter/qualification.properties";
 
     static LegacyProfilerQualificationConfig load(Path repository) throws Exception {
         Properties values = new Properties();

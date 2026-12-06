@@ -46,7 +46,7 @@ as they are so every example runs. Each row gives the proposed name for the rena
 | `testkit/release/testkit-artifacts.lock` | `playtest/release/playtest-artifacts.lock` |
 | `testkit/packaging/TestKitPackage.java` | `playtest/packaging/PlaytestPackage.java` |
 | `games/b1.7.3/adapters/server/src/testkit/` | `games/b1.7.3/adapters/server/src/playtest/` |
-| `adapters/modloader-forge/testkit-src/` | `adapters/modloader-forge/playtest-src/` |
+| `loaders/modloader-forge/adapter/testkit-src/` | `loaders/modloader-forge/adapter/playtest-src/` |
 | `.worldline/dist/testkit/` | `.worldline/dist/playtest/` |
 | `.worldline/testkit2/` (default `--work`) | `.worldline/playtest/` |
 | `.worldline/smokes/testkit-cycle/` | `.worldline/smokes/playtest-cycle/` |

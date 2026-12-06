@@ -60,4 +60,4 @@ Combinations frozen together (two processes at freeze, two more on a cold verify
 - 1.2.5 client variants (client-only archives run where they ran in their era, in singleplayer):
   `oracles/client-simulation/mod-scripts/1.2.5/<variant>/`, frozen with
   `ClientLockstep.java freeze-<variant> --game 1.2.5`.
-- Descriptors: `artifacts/mods/`. PINs, traces, hazards, conflict repros and reports: `local/`.
+- Descriptors: `loaders/mods/`. PINs, traces, hazards, conflict repros and reports: `local/`.

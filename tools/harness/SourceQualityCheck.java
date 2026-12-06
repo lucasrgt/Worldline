@@ -17,7 +17,7 @@ final class SourceQualityCheck {
     static {
         SCOPES.put("modules", List.of("modules"));
         SCOPES.put("harness", List.of("tools/harness"));
-        SCOPES.put("loaders", List.of("tools/loaders"));
+        SCOPES.put("loaders", List.of("loaders/tools"));
         SCOPES.put("runners", List.of(SmokeStatementBudget.RUNNERS));
         SCOPES.put("smokes", List.of(SmokeStatementBudget.SMOKES));
         SCOPES.put("adapters", List.of("adapters"));

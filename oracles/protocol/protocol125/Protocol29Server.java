@@ -76,9 +76,9 @@ final class Protocol29Server implements AutoCloseable {
 
   static void configureForge(Path root) throws IOException {
     defaultForgeZip = Protocol29Digest.resolveDescriptorArchive(root,
-        "artifacts/loaders/forge-3.3.8.152-server-1.2.5.properties");
+        "loaders/artifacts/forge-3.3.8.152-server-1.2.5.properties");
     defaultProbeModJar = Protocol29Digest.resolveDescriptorArchive(root,
-        "artifacts/mods/worldline-probe-forge-125.properties");
+        "loaders/mods/worldline-probe-forge-125.properties");
     Protocol29CodecWorld.forge4096BlockChange = true;
   }
 

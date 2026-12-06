@@ -17,7 +17,7 @@ loader.1=forge-3.3.8.152-server-1.2.5@1642ef6da593daf4da6a9b4f7e63e075f8c07c1bcc
 mod.1=worldline-probe-forge-125-bridge@ad26dd3b098c3b8509527460ce44ee89512f0266cdb54ed05bf80ac80eab3ae4
 mod.config.dir=-
 mod.config.sha256=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
-build.reproducible=mods/probes/forge125bridge/BuildForge125BridgeProbe.java --verify-reproducible
+build.reproducible=loaders/probes/forge125bridge/BuildForge125BridgeProbe.java --verify-reproducible
 inputs=version-4 bridgeprobe script in this directory
 # Audited Forge 3.3.8.152 / FML overlay hazards (LockstepHazards), as in the loader-neutral forge-1.2.5 PIN.
 hazard.1=cpw/mods/fml/common/FMLCommonHandler#getPacketRegistry()[B hash-iteration:java/util/Map.keySet

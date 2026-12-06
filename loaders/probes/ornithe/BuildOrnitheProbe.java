@@ -66,7 +66,7 @@ public final class BuildOrnitheProbe {
             } else if ("--verify-reproducible".equals(args[index])) {
                 verify = true;
             } else {
-                System.err.println("usage: java mods/probes/ornithe/BuildOrnitheProbe.java "
+                System.err.println("usage: java loaders/probes/ornithe/BuildOrnitheProbe.java "
                         + "[--game b1.7.3|1.2.5] [--out DIR] [--verify-reproducible]");
                 System.exit(2);
             }
@@ -116,11 +116,11 @@ public final class BuildOrnitheProbe {
         try {
             Path remappedServer = staging.resolve("server-calamus.jar");
             run(List.of(tool("java"), "-Xmx1g", "-cp", joinPaths(List.of(asm, asmCommons, asmTree)),
-                    root.resolve("mods/probes/ornithe/RemapServerJar.java").toString(),
+                    root.resolve("loaders/probes/ornithe/RemapServerJar.java").toString(),
                     calamus.toString(), serverJar.toString(), remappedServer.toString()), 120);
-            Path sourceDir = root.resolve("mods/probes/ornithe/src/main/java");
+            Path sourceDir = root.resolve("loaders/probes/ornithe/src/main/java");
             List<Path> sources = new ArrayList<>(collectFiles(sourceDir, ".java"));
-            Path overlay = root.resolve("mods/probes/ornithe/src125/java");
+            Path overlay = root.resolve("loaders/probes/ornithe/src125/java");
             if (mc125) {
                 for (Path file : collectFiles(overlay, ".java")) {
                     Path replaced = sourceDir.resolve(overlay.relativize(file).toString());
@@ -140,8 +140,8 @@ public final class BuildOrnitheProbe {
             }
             run(javac, 120);
             Files.createDirectories(outputJar.getParent());
-            packageDeterministicJar(classesDir, root.resolve("mods/probes/ornithe/src/main/resources"),
-                    mc125 ? root.resolve("mods/probes/ornithe/src125/resources") : null, outputJar);
+            packageDeterministicJar(classesDir, root.resolve("loaders/probes/ornithe/src/main/resources"),
+                    mc125 ? root.resolve("loaders/probes/ornithe/src125/resources") : null, outputJar);
         } finally {
             deleteTree(staging);
         }

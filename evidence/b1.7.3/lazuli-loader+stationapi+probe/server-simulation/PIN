@@ -53,7 +53,7 @@ library.15=commons-io-2.11.0@961b2f6d87dbacc5d54abf45ab7a6e2495f89b75598962d8c72
 mod.1=worldline-probe-stationapi@811ac3579ab51306041a5888883bf5c817838ad39fce6502a60c17da6a46440a
 mod.config.dir=-
 mod.config.sha256=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
-build.reproducible=mods/probes/stationapi/BuildStationApiProbe.java --verify-reproducible
+build.reproducible=loaders/probes/stationapi/BuildStationApiProbe.java --verify-reproducible
 inputs=version-3 probe scripts in this directory: the stationapi+probe scripts with the Ornithe host and bridge loader lines
 # Hazards the agent met (LockstepHazards): whole archives first, then single call sites.
 hazard.archive.1=datafixerupper-9.1.20.jar

@@ -17,7 +17,7 @@ loader.1=modloadermp-server-b1.7.3@238f220f994819d8ea6a6a9bc2f5dae2edf43169c9038
 mod.1=worldline-probe-jarmod-merged@a1b3f5d600f4cf1420cbb00ce212150072f921d1da94d37560cfeb04a0ddce07
 mod.config.dir=-
 mod.config.sha256=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
-build.reproducible=mods/probes/jarmod/BuildJarModProbes.java --verify-reproducible
+build.reproducible=loaders/probes/jarmod/BuildJarModProbes.java --verify-reproducible
 inputs=the version-3 script in this directory
 # Hazards in the overlay's classes (LockstepHazards), as in modloadermp+probe.
 hazard.1=ff#a(Lgt;)V hash-iteration:java/util/Set.iterator

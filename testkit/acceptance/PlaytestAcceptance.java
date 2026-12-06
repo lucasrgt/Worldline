@@ -15,7 +15,7 @@ import java.util.stream.Stream;
  * only in this runner: it attaches the sensitivity agent to that run's JVM, which no other command does.
  *
  * <p>The ruby case runs ruby/RubyBlockSpec.java with the examplemod probe built from
- * mods/probes/examplemod and requires its three tests to pass.
+ * loaders/probes/examplemod and requires its three tests to pass.
  */
 public final class PlaytestAcceptance {
   static final String DEFECT = "srv-b173-furnace-tick";
@@ -77,10 +77,10 @@ public final class PlaytestAcceptance {
 
   /** Builds the examplemod probe reproducibly and returns the JAR. */
   Path exampleMod() throws Exception {
-    String built = run(List.of("java", "-Xmx512m", "mods/probes/examplemod/BuildExampleModProbe.java",
+    String built = run(List.of("java", "-Xmx512m", "loaders/probes/examplemod/BuildExampleModProbe.java",
         "--verify-reproducible"), null);
     Path jar = root.resolve(".worldline/probes/worldline-probe-examplemod.jar");
-    String pinned = Files.readAllLines(root.resolve("artifacts/mods/worldline-probe-examplemod.properties")).stream()
+    String pinned = Files.readAllLines(root.resolve("loaders/mods/worldline-probe-examplemod.properties")).stream()
         .filter(line -> line.startsWith("expected.sha256=")).findFirst().orElseThrow().substring(16);
     String actual = built.lines().filter(line -> line.startsWith("REPRODUCIBLE_OK examplemod sha256="))
         .findFirst().orElseThrow().substring(34);

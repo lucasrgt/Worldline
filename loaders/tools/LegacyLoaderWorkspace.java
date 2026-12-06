@@ -73,10 +73,10 @@ final class LegacyLoaderWorkspace {
         if ("legacy-testkit".equals(scope)) {
             String hud = "worldline/modloader/testkit/LegacyProgressHud.java";
             Files.createDirectories(source.resolve(hud).getParent());
-            Files.copy(repository.resolve("adapters/modloader-forge/runtime-src").resolve(hud),
+            Files.copy(repository.resolve("loaders/modloader-forge/adapter/runtime-src").resolve(hud),
                     source.resolve(hud), StandardCopyOption.REPLACE_EXISTING);
         }
-        Path probe = repository.resolve("adapters/modloader-forge").resolve(probeDirectory)
+        Path probe = repository.resolve("loaders/modloader-forge/adapter").resolve(probeDirectory)
                 .resolve(loader).resolve("net/minecraft/src").resolve(probeName + ".java");
         Files.copy(probe, source.resolve("net/minecraft/src").resolve(probeName + ".java"),
                 StandardCopyOption.REPLACE_EXISTING);

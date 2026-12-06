@@ -52,7 +52,7 @@ public final class BuildStationApiProbe {
             } else if ("--verify-reproducible".equals(args[index])) {
                 verify = true;
             } else {
-                System.err.println("usage: java mods/probes/stationapi/BuildStationApiProbe.java "
+                System.err.println("usage: java loaders/probes/stationapi/BuildStationApiProbe.java "
                         + "[--out DIR] [--verify-reproducible]");
                 System.exit(2);
             }
@@ -98,7 +98,7 @@ public final class BuildStationApiProbe {
         command.add("--no-daemon");
         command.add("--max-workers=1");
         command.add("--project-dir");
-        command.add(root.resolve("mods/probes/stationapi").toString());
+        command.add(root.resolve("loaders/probes/stationapi").toString());
         command.add("--project-cache-dir");
         command.add(cacheDir.toString());
         command.add("-PworldlineBuildDir=" + buildDir);

@@ -18,7 +18,7 @@ class ProbePairDemoTests(unittest.TestCase):
                 lines = pin_lines(spec["base"])
                 self.assertTrue(any(l.startswith("loader.") for l in lines), spec["base"])
             for mod in [*spec["mods"], *(spec["client"] or ())]:
-                descriptor = ROOT / "artifacts/mods" / f"{mod}.properties"
+                descriptor = ROOT / "loaders/mods" / f"{mod}.properties"
                 self.assertTrue(descriptor.is_file(), f"missing descriptor: {descriptor}")
 
     def test_pin_lines_resolves_b173_and_125(self):

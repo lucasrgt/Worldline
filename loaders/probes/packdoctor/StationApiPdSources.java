@@ -40,7 +40,7 @@ final class StationApiPdSources {
                     ProbeJarBuilder.tool("java"),
                     "-Xmx1g",
                     "-cp", ProbeJarBuilder.joinPaths(List.of(asmJar, asmTree, asmCommons)),
-                    builder.root().resolve("mods/probes/ornithe/RemapServerJar.java").toString(),
+                    builder.root().resolve("loaders/probes/ornithe/RemapServerJar.java").toString(),
                     babricInter.toString(),
                     serverJar.toString(),
                     remapped.toString(),

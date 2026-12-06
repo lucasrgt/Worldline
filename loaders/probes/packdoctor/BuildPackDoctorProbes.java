@@ -11,7 +11,7 @@ import java.util.stream.Stream;
 
 /**
  * Single-file launcher for building all first-party Pack Doctor probe mods cleanly via
- * {@code java mods/probes/packdoctor/BuildPackDoctorProbes.java ...}.
+ * {@code java loaders/probes/packdoctor/BuildPackDoctorProbes.java ...}.
  */
 public final class BuildPackDoctorProbes {
     private static final String ASM_SHA =
@@ -31,7 +31,7 @@ public final class BuildPackDoctorProbes {
 
         Path classesDir = root.resolve(".worldline/probes/packdoctor/builder-classes");
         Files.createDirectories(classesDir);
-        Path srcDir = root.resolve("mods/probes/packdoctor");
+        Path srcDir = root.resolve("loaders/probes/packdoctor");
 
         List<String> javacCmd = new ArrayList<>();
         javacCmd.add(Paths.get(System.getProperty("java.home"), "bin", "javac").toString());

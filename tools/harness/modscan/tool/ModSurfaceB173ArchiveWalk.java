@@ -94,8 +94,8 @@ final class ModSurfaceB173ArchiveWalk {
 
   static Map<String, ArtifactMeta> loadArtifactMetadata(Path root) throws IOException {
     Map<String, ArtifactMeta> map = new TreeMap<String, ArtifactMeta>();
-    loadPropDir(root.resolve("artifacts/loaders"), true, map);
-    loadPropDir(root.resolve("artifacts/mods"), false, map);
+    loadPropDir(root.resolve("loaders/artifacts"), true, map);
+    loadPropDir(root.resolve("loaders/mods"), false, map);
     return map;
   }
 

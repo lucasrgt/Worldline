@@ -25,7 +25,7 @@ public final class StationApiHeadlessClientCheck {
     Path root = Path.of("").toAbsolutePath().normalize();
     Path gradle = root.resolve("local/toolchains/gradle-9.5.1/gradle-9.5.1/bin/gradle");
     require(Files.isExecutable(gradle), "missing pinned Gradle 9.5.1: " + gradle);
-    Path probeProject = root.resolve("mods/probes/stationapi");
+    Path probeProject = root.resolve("loaders/probes/stationapi");
     require(Files.isRegularFile(probeProject.resolve("build.gradle")),
         "missing first-party StationAPI probe project");
     Path out = root.resolve(".worldline/stationapi-headless");
@@ -35,9 +35,9 @@ public final class StationApiHeadlessClientCheck {
     recreate(runDir);
     Files.createDirectories(buildDir);
     Files.createDirectories(cacheDir);
-    Path initScript = root.resolve("tools/harness/stationapi/stationapi-headless.init.gradle");
+    Path initScript = root.resolve("loaders/stationapi/headless/stationapi-headless.init.gradle");
     String built = capture(root, List.of(javaTool("java"), "-Xmx512m",
-        root.resolve("tools/harness/stationapi/StationApiAgentBuilder.java").toString(),
+        root.resolve("loaders/stationapi/headless/StationApiAgentBuilder.java").toString(),
         root.toString()), false, 180, "StationApiAgentBuilder");
     String nativeLib = prop(built, "nativeLib");
     String bootstrapJar = prop(built, "bootstrapJar");

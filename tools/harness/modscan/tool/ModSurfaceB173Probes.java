@@ -12,12 +12,12 @@ import java.util.TreeSet;
 import java.util.stream.Stream;
 
 /**
- * First-party probe identities read from the {@code mods/probes/} source tree. The census excludes
+ * First-party probe identities read from the {@code loaders/probes/} source tree. The census excludes
  * every archive that carries a probe mod id, holds only probe classes, or keeps a probe file name,
- * whether or not an {@code artifacts/mods/} descriptor names it.
+ * whether or not an {@code loaders/mods/} descriptor names it.
  */
 final class ModSurfaceB173Probes {
-  static final String TREE = "mods/probes";
+  static final String TREE = "loaders/probes";
   private static final String FILE_PREFIX = "worldline-probe-";
 
   final Set<String> packages = new TreeSet<String>();

@@ -8,7 +8,7 @@ since: 2.0
 # StationAPI headless client and inline reload
 
 Worldline runs the Babric/Fabric (`0.19.3`) + StationAPI (`2.0.0-alpha.6.5`) client
-with the first-party probe mod (`mods/probes/stationapi`, id `worldline 1.0.0`)
+with the first-party probe mod (`loaders/probes/stationapi`, id `worldline 1.0.0`)
 without opening any GUI window and without spawning StationAPI background reload threads.
 
 ## Windowless Mesa EGL surfaceless boot
@@ -25,7 +25,7 @@ The StationAPI client reuses the rendering oracle's Mesa EGL surfaceless JNI bri
   from `runClient`'s classpath and prepend the compiled windowless `gl-classes/`.
 - `org.lwjgl.opengl.Display.isCreated()` always returns `false` and `Display.create()`
   always throws `LWJGLException`.
-- `tools/harness/stationapi/StationApiAgentBuilder.java` builds the native shim,
+- `loaders/stationapi/headless/StationApiAgentBuilder.java` builds the native shim,
   bootstrap JAR (`WorldlineGlBridge` + `StationApiHeadlessHooks`), windowless LWJGL
   classes, and `-javaagent` JAR (`StationApiHeadlessAgent` + `StationApiTransformer`)
   under `.worldline/stationapi-headless/`.
@@ -86,9 +86,9 @@ WORLDLINE_STATIONAPI_INLINE_RELOAD status=PASS init_thread=main init_thread_id=1
 Run the standalone headless client check:
 
 ```text
-java -Xmx1g tools/harness/stationapi/StationApiHeadlessClientCheck.java
+java -Xmx1g loaders/stationapi/headless/StationApiHeadlessClientCheck.java
 ```
 
-The StationAPI TestKit adapter (`adapters/stationapi/`) uses this same headless agent and
-first-party probe project (`mods/probes/stationapi`) for both `m620-stationapi-testkit-driver`
+The StationAPI TestKit adapter (`loaders/stationapi/adapter/`) uses this same headless agent and
+first-party probe project (`loaders/probes/stationapi`) for both `m620-stationapi-testkit-driver`
 and `b173-stationapi-world-controls-cycle`.

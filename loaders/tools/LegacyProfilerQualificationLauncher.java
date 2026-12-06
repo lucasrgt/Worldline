@@ -24,14 +24,14 @@ public final class LegacyProfilerQualificationLauncher {
             require(run(root, runtimeCompile, 120) == 0,
                     "legacy profiler qualification runtime did not compile");
             List<Path> sources = new ArrayList<>(List.of(
-                    root.resolve("tools/loaders/LegacyProfilerSourceTransform.java"),
-                    root.resolve("tools/loaders/LegacyProfilerInstallerSelfTest.java"),
-                    root.resolve("tools/loaders/LegacyProfilerInstaller.java"),
-                    root.resolve("tools/loaders/LegacyProfilerQualificationConfig.java"),
-                    root.resolve("tools/loaders/LegacyLoaderWorkspace.java"),
-                    root.resolve("tools/loaders/LegacyProfilerQualificationProcess.java"),
-                    root.resolve("tools/loaders/LegacyProfilerQualificationSelfTest.java"),
-                    root.resolve("tools/loaders/LegacyProfilerQualification.java"),
+                    root.resolve("loaders/tools/LegacyProfilerSourceTransform.java"),
+                    root.resolve("loaders/tools/LegacyProfilerInstallerSelfTest.java"),
+                    root.resolve("loaders/tools/LegacyProfilerInstaller.java"),
+                    root.resolve("loaders/tools/LegacyProfilerQualificationConfig.java"),
+                    root.resolve("loaders/tools/LegacyLoaderWorkspace.java"),
+                    root.resolve("loaders/tools/LegacyProfilerQualificationProcess.java"),
+                    root.resolve("loaders/tools/LegacyProfilerQualificationSelfTest.java"),
+                    root.resolve("loaders/tools/LegacyProfilerQualification.java"),
                     root.resolve("oracles/harness/SafeTreeDelete.java")));
             List<String> compile = new ArrayList<>(List.of(javaTool("javac"), "-encoding", "UTF-8",
                     "--release", "21", "-Xlint:all,-options", "-Werror", "-classpath",
@@ -53,7 +53,7 @@ public final class LegacyProfilerQualificationLauncher {
     private static List<Path> runtimeSources(Path root) throws Exception {
         Properties values = new Properties();
         try (Reader reader = Files.newBufferedReader(root.resolve(
-                "adapters/modloader-forge/runtime-sources.properties"), StandardCharsets.UTF_8)) {
+                "loaders/modloader-forge/adapter/runtime-sources.properties"), StandardCharsets.UTF_8)) {
             values.load(reader);
         }
         int count = Integer.parseInt(values.getProperty("count", "0"));

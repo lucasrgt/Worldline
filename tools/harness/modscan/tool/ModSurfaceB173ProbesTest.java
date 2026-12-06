@@ -13,7 +13,7 @@ import java.util.stream.Stream;
 
 /**
  * Self-test for {@link ModSurfaceB173Probes}: probe archives the census must exclude without an
- * {@code artifacts/mods/} descriptor, third-party archives it must keep, and the fail-closed tree.
+ * {@code loaders/mods/} descriptor, third-party archives it must keep, and the fail-closed tree.
  * {@link ModSurfaceB173Runner} runs it before every census.
  */
 final class ModSurfaceB173ProbesTest {

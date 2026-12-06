@@ -14,9 +14,9 @@ Beta 1.7.3 with the same inputs, then compares only what the mod owns.
 
 ## The bridge probe
 
-`mods/probes/forge125bridge/` is a first-party Forge 1.2.5 server mod written against the
+`loaders/probes/forge125bridge/` is a first-party Forge 1.2.5 server mod written against the
 obfuscated 1.2.5 server names, built by `BuildForge125BridgeProbe.java` and pinned by
-`artifacts/mods/worldline-probe-forge-125-bridge.properties`. It has:
+`loaders/mods/worldline-probe-forge-125-bridge.properties`. It has:
 
 | Surface | What it does |
 | --- | --- |
@@ -58,7 +58,7 @@ The Beta 1.7.3 variant uses three PIN keys of the `knot` launch:
 java oracles/server-simulation/projection/LockstepProjection.java SPEC NATIVE.trace BRIDGE.trace
 ```
 
-The spec (`lockstep-projection 1`, here `mods/probes/forge125bridge/bridgeprobe.projection`) names
+The spec (`lockstep-projection 1`, here `loaders/probes/forge125bridge/bridgeprobe.projection`) names
 the mod's block and item ids, entity and TileEntity names and payload channels. Each class is a
 sequence of `(tick, value)` compared in order:
 

@@ -94,9 +94,9 @@ Counting rules:
    universal Babric/StationAPI mod archives, and 3 dedicated-server ModLoaderMP mod archives).
    Another 55 unique local archives were excluded and recorded only in local reports (loaders and
    loader APIs, runtime libraries, mapping JARs, 0-class asset patches, non-Beta-1.7.3 mods, and
-   first-party Worldline probe mods). A first-party probe is excluded when an `artifacts/mods/`
+   first-party Worldline probe mods). A first-party probe is excluded when an `loaders/mods/`
    descriptor names it `worldline-probe-*`, or when `ModSurfaceB173Probes` matches it against the
-   `mods/probes/` source tree: a probe `fabric.mod.json` id (or that id plus a `-` suffix), only
+   `loaders/probes/` source tree: a probe `fabric.mod.json` id (or that id plus a `-` suffix), only
    classes in probe packages or default-package probe classes, or a `worldline-probe-` file name.
    `ModSurfaceB173ProbesTest` runs before every census and a missing probe tree fails the run.
    A dedicated-server mod without a descriptor is passed with `--server-mods` so it resolves

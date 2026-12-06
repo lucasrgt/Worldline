@@ -19,20 +19,20 @@ import java.util.zip.ZipOutputStream;
  * classes and its descriptor.
  *
  * <pre>
- * java -Xmx512m mods/probes/examplemod/BuildExampleModProbe.java [--install] [--verify-reproducible]
+ * java -Xmx512m loaders/probes/examplemod/BuildExampleModProbe.java [--install] [--verify-reproducible]
  * </pre>
  */
 public final class BuildExampleModProbe {
   static final String NAME = "worldline-probe-examplemod";
   static final LocalDateTime FIXED_TIME = LocalDateTime.of(2020, 1, 1, 0, 0, 0);
   final Path root = Path.of("").toAbsolutePath().normalize();
-  final Path probe = root.resolve("mods/probes/examplemod");
+  final Path probe = root.resolve("loaders/probes/examplemod");
 
   public static void main(String[] arguments) throws Exception {
     List<String> flags = Arrays.asList(arguments);
     for (String flag : flags)
       if (!flag.equals("--install") && !flag.equals("--verify-reproducible")) {
-        System.err.println("usage: java mods/probes/examplemod/BuildExampleModProbe.java "
+        System.err.println("usage: java loaders/probes/examplemod/BuildExampleModProbe.java "
             + "[--install] [--verify-reproducible]");
         System.exit(2);
       }

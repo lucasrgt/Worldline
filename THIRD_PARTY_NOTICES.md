@@ -46,7 +46,7 @@ Mojang or Microsoft.
 | JSON-java (`org.json`), bundled in RetroMCP and on the game classpath | Public domain since 2022-08-24 | Sean Leary and contributors | [github.com/stleary/JSON-java](https://github.com/stleary/JSON-java) | Executed. The `20230311` build comes from the MCPHackers library mirror, which has no matching upstream tag. Not redistributed |
 | Fernflower, Lassebq fork `3488141` (`io.github.lassebq:fernflower`) | Apache-2.0 (per-file headers; the fork has no LICENSE file) | © 2000-2015 JetBrains s.r.o. | [github.com/Lassebq/Fernflower](https://github.com/Lassebq/Fernflower), fork of [JetBrains/fernflower](https://github.com/JetBrains/fernflower) ([LICENSE](https://github.com/JetBrains/fernflower/blob/master/LICENSE.txt), [NOTICE](https://github.com/JetBrains/fernflower/blob/master/NOTICE.txt)) | Cloned at a pinned revision, **patched** with two Worldline patches, built and hash-verified (`artifacts/toolchains/fernflower.properties`); the patched JAR is placed ahead of RetroMCP's bundled copy. Patch lines are redistributed; see [`tools/toolchains/NOTICE`](tools/toolchains/NOTICE) |
 | MCPHackers/Fernflower | Apache-2.0 (per-file headers; no LICENSE file) | JetBrains s.r.o., Lassebq, MCPHackers | [github.com/MCPHackers/Fernflower](https://github.com/MCPHackers/Fernflower) | Reference only: carries the upstream fix for the NaN defect Worldline reported |
-| ASM 9.10.1 (`asm`, `-analysis`, `-commons`, `-tree`, `-util`) | BSD-3-Clause | © 2000-2011 INRIA, France Telecom | [asm.ow2.io](https://asm.ow2.io/) ([LICENSE](https://gitlab.ow2.org/asm/asm/-/blob/master/LICENSE.txt)) | Downloaded from Maven Central and SHA-256 verified (`artifacts/loaders/asm-*.properties`); executed inside RetroMCP and the Fabric loaders. Not redistributed |
+| ASM 9.10.1 (`asm`, `-analysis`, `-commons`, `-tree`, `-util`) | BSD-3-Clause | © 2000-2011 INRIA, France Telecom | [asm.ow2.io](https://asm.ow2.io/) ([LICENSE](https://gitlab.ow2.org/asm/asm/-/blob/master/LICENSE.txt)) | Downloaded from Maven Central and SHA-256 verified (`loaders/artifacts/asm-*.properties`); executed inside RetroMCP and the Fabric loaders. Not redistributed |
 | Eclipse Temurin JDK 21 (CI, `21.0.12+8`) and JRE/JDK 8 (local legacy loaders) | GPL-2.0-only WITH Classpath-exception-2.0 | Oracle and OpenJDK contributors; built by Eclipse Adoptium | [adoptium.net](https://adoptium.net/) | Executed. CI installs it with `actions/setup-java`; pins in `quality/jdk-pins.properties`. Not redistributed |
 | Gradle 9.5.1 (probe builds) and 8.14.4 (wrapper written by `worldline init`) | Apache-2.0 | Gradle Inc. | [github.com/gradle/gradle](https://github.com/gradle/gradle) | Downloaded at run time with pinned SHA-256 and executed. `worldline init` fetches the wrapper files from upstream into the user's project; Worldline does not ship them |
 | Fabric Loom 1.17.20 | MIT | FabricMC | [github.com/FabricMC/fabric-loom](https://github.com/FabricMC/fabric-loom) | Gradle plugin for the StationAPI probe build. Not redistributed |
@@ -73,7 +73,7 @@ Worldline runs them with the game and never ships them.
 
 ## Mod loaders and their libraries
 
-All are downloaded by the user, verified against `artifacts/loaders/*.properties` (bytes and
+All are downloaded by the user, verified against `loaders/artifacts/*.properties` (bytes and
 SHA-256, `redistributable=false`) and executed locally. None is redistributed.
 
 | Component | License (SPDX) | Copyright | Upstream | Notes |
@@ -122,9 +122,9 @@ mapping file is committed.
 
 Worldline records mods only on the user's machine. Mod archives, descriptors that name them, their
 scripts and their traces stay in the ignored `local/` tree and are never redistributed; the template
-is `artifacts/mods/TEMPLATE.properties.example`. Each mod keeps its own author's license, which
+is `loaders/mods/TEMPLATE.properties.example`. Each mod keeps its own author's license, which
 Worldline records in the local descriptor's `license=` field. Worldline's own probe mods under
-`mods/probes/` are MIT.
+`loaders/probes/` are MIT.
 
 ## System tools used locally
 

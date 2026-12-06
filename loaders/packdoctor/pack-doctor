@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""pack-doctor: the older name of `worldline doctor` (tools/packdoctor/README.md); same subcommands."""
+"""pack-doctor: the older name of `worldline doctor` (loaders/packdoctor/README.md); same subcommands."""
 import sys
 
 sys.dont_write_bytecode = True

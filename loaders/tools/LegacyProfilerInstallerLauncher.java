@@ -15,9 +15,9 @@ public final class LegacyProfilerInstallerLauncher {
             Path output = root.resolve(".worldline/build/legacy-profiler-installer");
             Files.createDirectories(output);
             List<Path> sources = List.of(
-                    root.resolve("tools/loaders/LegacyProfilerSourceTransform.java"),
-                    root.resolve("tools/loaders/LegacyProfilerInstallerSelfTest.java"),
-                    root.resolve("tools/loaders/LegacyProfilerInstaller.java"),
+                    root.resolve("loaders/tools/LegacyProfilerSourceTransform.java"),
+                    root.resolve("loaders/tools/LegacyProfilerInstallerSelfTest.java"),
+                    root.resolve("loaders/tools/LegacyProfilerInstaller.java"),
                     root.resolve("oracles/harness/SafeTreeDelete.java"));
             List<String> compile = new ArrayList<>(List.of(javaTool("javac"), "-encoding", "UTF-8",
                     "--release", "21", "-Xlint:all,-options", "-Werror", "-d", output.toString()));

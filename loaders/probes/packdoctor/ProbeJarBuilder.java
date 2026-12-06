@@ -291,7 +291,7 @@ public final class ProbeJarBuilder {
     }
 
     public void writeDescriptor(ProbeSpec spec, BuiltProbe built) throws IOException {
-        Path dir = root.resolve("artifacts/mods");
+        Path dir = root.resolve("loaders/mods");
         Files.createDirectories(dir);
         Path desc = dir.resolve(spec.id() + ".properties");
         Map<String, String> fields = new LinkedHashMap<>();
@@ -301,7 +301,7 @@ public final class ProbeJarBuilder {
         fields.put("side", spec.side());
         fields.put("expected.bytes", Long.toString(built.bytes()));
         fields.put("expected.sha256", built.sha256());
-        fields.put("source.url", "build:java mods/probes/packdoctor/BuildPackDoctorProbes.java --loader "
+        fields.put("source.url", "build:java loaders/probes/packdoctor/BuildPackDoctorProbes.java --loader "
                 + spec.family() + " --id " + spec.id());
         fields.put("license", "MIT");
         fields.put("redistributable", "true");

@@ -1,7 +1,7 @@
-# A Pack Doctor pack manifest, also the minimizer's input (tools/packdoctor/README.md). Archive and config
+# A Pack Doctor pack manifest, also the minimizer's input (loaders/packdoctor/README.md). Archive and config
 # file paths are relative to the manifest. Unversioned: every file is version 1. People write these by hand;
 # the first-party fixtures and the demo write theirs, and the minimizer gets one without loaders. A mod
-# names its archive, or the artifacts/mods descriptor that pins it under local/mods.
+# names its archive, or the loaders/mods descriptor that pins it under local/mods.
 format pack-doctor-pack
 status stable
 versions 1
@@ -9,10 +9,10 @@ kind json
 fixed-version 1
 hand-edited
 doc docs/reference/pack-doctor.md#pack-manifest-format-pack-doctor-pack-1
-evidence tools/packdoctor/fixtures/pack.json
-writer tools/packdoctor/fixtures.py "([a-zA-Z][a-zA-Z0-9]*)":\x20
-writer tools/packdoctor/demo_pack.py "([a-zA-Z][a-zA-Z0-9]*)":\x20
-writer tools/packdoctor/pack_input.py "([a-zA-Z][a-zA-Z0-9]*)":\x20
+evidence loaders/packdoctor/fixtures/pack.json
+writer loaders/packdoctor/fixtures.py "([a-zA-Z][a-zA-Z0-9]*)":\x20
+writer loaders/packdoctor/demo_pack.py "([a-zA-Z][a-zA-Z0-9]*)":\x20
+writer loaders/packdoctor/pack_input.py "([a-zA-Z][a-zA-Z0-9]*)":\x20
 
 type object /\{\}/
 type array /\[\]/

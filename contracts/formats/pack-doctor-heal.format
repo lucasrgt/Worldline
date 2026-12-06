@@ -6,8 +6,8 @@ versions 1
 kind json
 version-key version
 doc docs/reference/pack-doctor.md#heal-report-format-pack-doctor-heal-1
-evidence tools/packdoctor/fixtures/heal.json
-writer tools/packdoctor/heal.py "([a-zA-Z][a-zA-Z0-9]*)":\x20
+evidence loaders/packdoctor/fixtures/heal.json
+writer loaders/packdoctor/heal.py "([a-zA-Z][a-zA-Z0-9]*)":\x20
 
 type object /\{\}/
 type array /\[\]/

@@ -33,5 +33,5 @@ Frozen trace: `schema=worldline.world-controls.v1|write=true|block=35:7|repeat=f
 The adapter semantic manifest binds these new sites to the existing public and native
 block, pose, hotbar, inventory and GUI roles; it does not create duplicate role identities.
 The isolated client runs headlessly on Mesa EGL surfaceless llvmpipe with inline resource/tag
-reloads against the first-party probe mod under `mods/probes/stationapi`
+reloads against the first-party probe mod under `loaders/probes/stationapi`
 (SHA-256 `811ac3579ab51306041a5888883bf5c817838ad39fce6502a60c17da6a46440a`).

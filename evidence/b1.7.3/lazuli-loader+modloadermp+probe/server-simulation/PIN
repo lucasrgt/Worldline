@@ -31,9 +31,9 @@ library.5=asm-util-9.10.1@1bb99d091fba2597dc6d51193e9bbcf0d8447e7ed96bd8f0198b18
 library.6=sponge-mixin-0.17.3@9e90efec71d2bad5b96c9089f019d14a8603227d3c5f408d12f53fae89d99d41
 mod.1=lazuli-loader-server-b1.7.3@6796840ef602ba1d8a20e5517bf43689217a338530b9ef64bd458ef249736e52
 mod.2=worldline-probe-modloader-server@d45c274f4e00133c963e09587cbaa07defba9bfaf0d5e91a156bd4a45094154e
-mod.config.dir=mods/probes/modloader/config
+mod.config.dir=loaders/probes/modloader/config
 mod.config.sha256=a2e7a2e5b2f825f757018e41a698f4cff63465189030b89543296c16d07bf64c
-build.reproducible=mods/probes/modloader/BuildModLoaderProbe.java --verify-reproducible
+build.reproducible=loaders/probes/modloader/BuildModLoaderProbe.java --verify-reproducible
 inputs=version-3 probe scripts in this directory: modloadermp+probe's with the loader and mod lines of this run
 # Hazards in the loader's classes (LockstepHazards), each with why it cannot change a trace; the
 # same ones ModLoaderMP's own classes carry in modloadermp+probe.

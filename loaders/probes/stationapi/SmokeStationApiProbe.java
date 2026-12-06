@@ -24,7 +24,7 @@ public final class SmokeStationApiProbe {
 
     public static void main(String[] args) throws Exception {
         if (args.length != 0) {
-            System.err.println("usage: java mods/probes/stationapi/SmokeStationApiProbe.java");
+            System.err.println("usage: java loaders/probes/stationapi/SmokeStationApiProbe.java");
             System.exit(2);
         }
         new SmokeStationApiProbe(Paths.get("").toAbsolutePath().normalize()).execute();
@@ -52,7 +52,7 @@ public final class SmokeStationApiProbe {
         command.add("--no-daemon");
         command.add("--max-workers=1");
         command.add("--project-dir");
-        command.add(root.resolve("mods/probes/stationapi").toString());
+        command.add(root.resolve("loaders/probes/stationapi").toString());
         command.add("--project-cache-dir");
         command.add(cacheDir.toString());
         command.add("-PworldlineBuildDir=" + buildDir);

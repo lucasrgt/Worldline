@@ -36,7 +36,7 @@ Inside the mod, `B173ModContext` gives `clientTick()`, `blockAt`, `setBlock`, `w
 `player()` and `at(tick, action)`, which schedules work for a later tick. A mod that registers its
 own blocks or items in `onLoad` names them with `nameBlock("modid:name", id)` and
 `nameItem("modid:name", id)`, so specs can select them with `block("modid:name")` and
-`item("modid:name")` inside a `game().run` body. `mods/probes/examplemod` is the reference.
+`item("modid:name")` inside a `game().run` body. `loaders/probes/examplemod` is the reference.
 
 ### ModLoader and Forge 1.0.6
 

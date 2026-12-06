@@ -102,7 +102,7 @@ from StationAPI and its nested dependencies, not from Fabric Loader, Knot, or by
 
 ## 6. Probe lifecycle comparison (`stationapi+probe` versus `ornithe+probe`)
 
-| Surface | `stationapi+probe` (`mods/probes/stationapi`) | `ornithe+probe` (`mods/probes/ornithe`) |
+| Surface | `stationapi+probe` (`loaders/probes/stationapi`) | `ornithe+probe` (`loaders/probes/ornithe`) |
 | --- | --- | --- |
 | Build pipeline | Gradle 9.5.1 + Fabric Loom 1.17.20 + Babric Loom Extension 1.17.4 + biny (`10,720` B) | Standalone `RemapServerJar` + `javac --release 17 -proc:none` against pinned server JAR, Calamus gen2, Fabric Loader, Sponge Mixin (`14,835` B, offline, cross-timezone reproducible) |
 | Entrypoints | `stationapi:event_bus` + `stationapi:event_bus_server` (UnsafeEvents) | Standard Fabric `main` (`ModInitializer`) + `server` (`DedicatedServerModInitializer`) |
@@ -211,7 +211,7 @@ hashes still verify.
 
 `BuildOrnitheProbe.java --game 1.2.5` builds `worldline-probe-ornithe-125` (`14,827` B,
 `752740763c7f6acd587d536c279437dbd8d852b72e963f870b6729abf725b86a`) deterministically offline from
-the shared Calamus gen2 probe sources plus `mods/probes/ornithe/src125/`. One Fabric Loader bug
+the shared Calamus gen2 probe sources plus `loaders/probes/ornithe/src125/`. One Fabric Loader bug
 separated 1.2.5 server probes from Beta 1.7.3:
 
 - **Symptom:** Fabric reported patching `MinecraftServer.<init>()V`, yet neither

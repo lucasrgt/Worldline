@@ -14,14 +14,14 @@ import worldline.projectconfig.ConfigSchema;
 import worldline.projectconfig.ProjectConfig;
 
 /**
- * {@code worldline doctor SUBCOMMAND TARGET ...}: the Doctor (tools/packdoctor) of the Worldline checkout that
+ * {@code worldline doctor SUBCOMMAND TARGET ...}: the Doctor (loaders/packdoctor) of the Worldline checkout that
  * holds the working directory, or of WORLDLINE_HOME. The target, one mod archive, a folder or a manifest, sets the
  * scope. Without a subcommand, {@code worldline doctor [tests/worldline]} stays the project setup diagnosis.
  */
 final class DoctorCommand {
     static final Set<String> SUBCOMMANDS = Set.of("check", "diff", "profile", "heal", "report", "integrity",
             "triage", "-h", "--help");
-    private static final String ENTRY = "tools/packdoctor/pack_doctor.py";
+    private static final String ENTRY = "loaders/packdoctor/pack_doctor.py";
     private static final Set<String> BASE = Set.of("check", "diff", "heal", "integrity", "profile");
     private static final Set<String> SUPPRESSIONS = Set.of("check", "diff", "triage");
 

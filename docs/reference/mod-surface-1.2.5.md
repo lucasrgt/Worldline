@@ -162,7 +162,7 @@ Counting rules:
   its identity matches: the `fabric.mod.json` id, or else its default-package `mod_*` classes. An
   archive already scanned with the same SHA-256 is not scanned again.
 - Every community `fabric.mod.json` archive (69 archives, including nested jars) maps from
-  `calamus-intermediary-gen2-1.2.5` via `artifacts/loaders/calamus-intermediary-gen2-1.2.5.properties`
+  `calamus-intermediary-gen2-1.2.5` via `loaders/artifacts/calamus-intermediary-gen2-1.2.5.properties`
   (`intermediary-scanned=69`, `skipped-intermediary=0`). Whole game builds (300 or more
   default-package obfuscated classes) are skipped (`skipped-game-builds=0`).
 - Jar-mod overwrites compare against the official client JAR at method granularity so unchanged

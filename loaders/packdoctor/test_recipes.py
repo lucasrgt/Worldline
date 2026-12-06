@@ -222,7 +222,7 @@ class ShapedRecipeChecks(unittest.TestCase):
             self.skipTest("local/mods not present")
 
         def from_prop(name):
-            txt = dict(l.split("=", 1) for l in (ROOT / f"artifacts/mods/{name}.properties").read_text().splitlines()
+            txt = dict(l.split("=", 1) for l in (ROOT / f"loaders/mods/{name}.properties").read_text().splitlines()
                        if "=" in l)
             sha = txt["expected.sha256"].strip()
             mod_dir = ROOT / "local/mods" / sha
