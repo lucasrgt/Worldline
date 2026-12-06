@@ -21,7 +21,7 @@ final class WorldlineDistribution {
         String file = "worldline-test-" + name + "-" + VERSION + ".jar";
         Object override = project.findProperty("worldline.distributionDir");
         Path base = cache.isEmpty()
-                ? project.getGradle().getGradleUserHomeDir().toPath().resolve("caches/worldline-testkit")
+                ? project.getGradle().getGradleUserHomeDir().toPath().resolve("caches/worldline-playtest")
                 : java.nio.file.Paths.get(cache);
         Path target = override == null ? base.resolve(VERSION).resolve(file)
                 : project.file(override).toPath().resolve(file);

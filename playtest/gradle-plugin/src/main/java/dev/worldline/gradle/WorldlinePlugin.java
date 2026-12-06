@@ -23,13 +23,13 @@ import worldline.projectconfig.ConfigSchema;
 import worldline.projectconfig.LegacyConfigFiles;
 import worldline.projectconfig.ProjectConfig;
 
-/** Published binary plugin; Gradle is an adapter over the independent TestKit runner. */
+/** Published binary plugin; Gradle is an adapter over the independent Playtest runner. */
 public final class WorldlinePlugin implements Plugin<Project> {
     public static final String VERSION = "0.3.1";
     @Override public void apply(Project project) {
         project.getPluginManager().apply(JavaPlugin.class);
         WorldlineExtension extension = project.getExtensions().create(
-                "worldline", WorldlineExtension.class);
+                "playtest", WorldlineExtension.class);
         ProjectConfig config = applyProjectConfig(project, extension);
         SourceSetContainer sources = project.getExtensions().getByType(SourceSetContainer.class);
         SourceSet tests = sources.create("worldlineTest", source -> {

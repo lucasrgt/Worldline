@@ -9,7 +9,7 @@ import org.junit.jupiter.api.Test;
 final class WorldlinePluginTest {
     @Test void registersTheAdoptionSurface() {
         Project project = ProjectBuilder.builder().build();
-        project.getPluginManager().apply("io.github.lucasrgt.worldline-playtest");
+        project.getPluginManager().apply("org.lazuria.playtest");
         for (String task : new String[] {"worldlineTest", "worldlineTestList", "worldlineTestWatch",
                 "worldlineTestInspect", "worldlineTestMinimize", "worldlineTestUpdateSnapshots",
                 "worldlineScenarioValidate", "worldlineScenario",

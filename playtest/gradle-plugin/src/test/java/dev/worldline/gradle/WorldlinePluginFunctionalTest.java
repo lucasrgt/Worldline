@@ -16,8 +16,8 @@ final class WorldlinePluginFunctionalTest {
     @Test void configuresAnIsolatedConsumerBuild() throws Exception {
         Files.writeString(project.resolve("settings.gradle.kts"), "rootProject.name = \"consumer\"\n");
         Files.writeString(project.resolve("build.gradle.kts"),
-                "plugins { id(\"io.github.lucasrgt.worldline-playtest\") }\n"
-                + "worldline {\n    noRuntime.set(true)\n    loader = stationApi()\n"
+                "plugins { id(\"org.lazuria.playtest\") }\n"
+                + "playtest {\n    noRuntime.set(true)\n    loader = stationApi()\n"
                 + "    matrix { loader(modLoader(), lazuliLoader()) }\n}\n");
         Files.createDirectories(project.resolve("src/test/java"));
         BuildResult result = GradleRunner.create().withProjectDir(project.toFile())
@@ -28,7 +28,7 @@ final class WorldlinePluginFunctionalTest {
     }
 
     @Test void validatesAndRunsScenarioAgainstPackagedTestKit() throws Exception {
-        Path dist = Paths.get("../../.worldline/dist/testkit").toAbsolutePath().normalize();
+        Path dist = Paths.get("../../.worldline/dist/playtest").toAbsolutePath().normalize();
         if (!Files.isRegularFile(dist.resolve("worldline-test-runner-"
                 + WorldlineDistribution.VERSION + ".jar"))) {
             return;
@@ -46,8 +46,8 @@ final class WorldlinePluginFunctionalTest {
         Files.writeString(project.resolve("playtest.toml"), "game_jdk = "
                 + "\"" + System.getProperty("java.home").replace("\\", "/") + "\"\n");
         Files.writeString(project.resolve("build.gradle.kts"),
-                "plugins { id(\"io.github.lucasrgt.worldline-playtest\") }\n"
-                + "worldline {\n"
+                "plugins { id(\"org.lazuria.playtest\") }\n"
+                + "playtest {\n"
                 + "    noRuntime.set(true)\n"
                 + "    scenarioFile.set(layout.projectDirectory.file(\"scenario.wlscenario\"))\n"
                 + "}\n");
@@ -57,7 +57,7 @@ final class WorldlinePluginFunctionalTest {
                 .withArguments("worldlineScenarioValidate",
                         "-Pworldline.distributionDir=" + dist, "--stacktrace")
                 .build();
-        assertTrue(result.getOutput().contains("WORLDLINE_TESTKIT_VALIDATE=PASS"));
+        assertTrue(result.getOutput().contains("WORLDLINE_PLAYTEST_VALIDATE=PASS"));
         assertTrue(result.getOutput().contains("compiled.format=worldgen-spec 1"));
     }
 }

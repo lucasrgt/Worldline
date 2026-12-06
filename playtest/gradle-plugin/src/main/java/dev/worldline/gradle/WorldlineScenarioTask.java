@@ -28,7 +28,7 @@ public abstract class WorldlineScenarioTask extends JavaExec {
 
     @TaskAction @Override public void exec() {
         List<String> arguments = new ArrayList<String>();
-        arguments.add("testkit");
+        arguments.add("playtest");
         String command = getScenarioCommand().get();
         arguments.add(command);
         arguments.add(getScenarioFile().get().getAsFile().getAbsolutePath());

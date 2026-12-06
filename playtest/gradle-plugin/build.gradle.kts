@@ -6,7 +6,7 @@ plugins {
     id("com.gradle.plugin-publish") version "2.1.1"
 }
 
-group = "io.github.lucasrgt.worldline"
+group = "org.lazuria"
 version = "0.3.1"
 
 layout.buildDirectory.set(rootProject.file("../../.worldline/gradle-plugin/build"))
@@ -29,7 +29,7 @@ gradlePlugin {
     vcsUrl.set("https://github.com/lucasrgt/Worldline.git")
     plugins {
         create("worldlinePlaytest") {
-            id = "io.github.lucasrgt.worldline-playtest"
+            id = "org.lazuria.playtest"
             implementationClass = "dev.worldline.gradle.WorldlinePlugin"
             displayName = "Worldline Playtest"
             description = "Deterministic Java 8 mod tests with serialized official Minecraft runtimes."

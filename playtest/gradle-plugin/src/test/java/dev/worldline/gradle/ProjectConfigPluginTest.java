@@ -73,7 +73,7 @@ final class ProjectConfigPluginTest {
 
     private Project apply() {
         Project project = ProjectBuilder.builder().withProjectDir(folder.toFile()).build();
-        project.getPluginManager().apply("io.github.lucasrgt.worldline-playtest");
+        project.getPluginManager().apply("org.lazuria.playtest");
         return project;
     }
 }
