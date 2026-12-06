@@ -90,6 +90,7 @@ Every page under `docs/` outside `docs/history/` is listed here; the gate fails 
 - [Test in the game](guides/playtest/getting-started/first-game-run.md)
 - [Your first scenario](guides/playtest/getting-started/first-scenario.md)
 - [Using matchers](guides/playtest/learn/using-matchers.md): the matcher catalogue, `softly` and `because`
+- [Game assertions](guides/playtest/learn/game-assertions.md): the player, inventories, regions, entities and `given`
 - [Configure Playtest](guides/playtest/configuration/configure-playtest.md): `playtest.toml` recipes
 - [Playtest user config](guides/playtest/configuration/user-config.md): machine settings and which setting wins
 - [Move to playtest.toml](guides/playtest/configuration/migrate.md): from `worldline-test.properties` and `worldline.toml`
