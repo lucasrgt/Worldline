@@ -21,6 +21,7 @@ Every page under `docs/` outside `docs/history/` is listed here; the gate fails 
 - [Evidence domains](reference/domains.md)
 - [Evidence manifest and PIN format](reference/evidence.md)
 - [Cross-project contracts](reference/contracts.md): format schemas, the hook-surface IDL, the generator and the drift check
+- [Lint knowledge export](reference/lint-knowledge.md): lint-knowledge 1 schema, exporter and source provenance
 - [Minecraft 1.2.5 reference and porting plan](reference/mc-1.2.5.md)
 - [Minecraft 1.2.5 to Beta 1.7.3 era-delta census](reference/era-delta.md)
 - [Minecraft Beta 1.7.3 mod-surface census](reference/mod-surface-b1.7.3.md)
