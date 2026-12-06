@@ -66,7 +66,7 @@ Capabilities (`GameUiCapability`): `SEMANTIC_TREE`, `INVENTORY_LIFECYCLE`, `NODE
 ## Runtime providers
 
 A provider opens one fresh game for each test attempt. It implements
-`worldline.test.TestRuntimeProvider`:
+`org.lazuria.playtest.TestRuntimeProvider`:
 
 ```java
 public interface TestRuntimeProvider {

@@ -1,6 +1,6 @@
 ---
 title: Java spec API
-description: The classes and methods a Java spec touches, from WorldlineSpec and the collection DSL to TestContext, assertions, semantic selectors, the UI tree and the runtime provider interface.
+description: The classes and methods a Java spec touches, from PlaytestSpec and the collection DSL to TestContext, assertions, semantic selectors, the UI tree and the runtime provider interface.
 status: stable
 since: 2.0
 order: 1
@@ -8,19 +8,19 @@ order: 1
 
 # Java spec API
 
-A Java spec is a class that extends `WorldlineSpec`. Specs compile with `--release 8` against the
-`worldline-test-api` JAR, which holds the packages `worldline.api`, `worldline.test`,
+A Java spec is a class that extends `PlaytestSpec`. Specs compile with `--release 8` against the
+`worldline-test-api` JAR, which holds the packages `org.lazuria.playtest`, `worldline.api`,
 `worldline.testmodel`, `worldline.testapi`, `worldline.extension` and the result types of
 `worldline.testkit` (`TestResult`, `TestRunResult`, `TestStatus`, `TestReporter`).
 
 ```java title="src/test/java/example/GlassSpec.java"
 package example;
 
-import worldline.test.WorldlineSpec;
-import static worldline.test.Expect.expect;
-import static worldline.test.Worldline.*;
+import org.lazuria.playtest.PlaytestSpec;
+import static org.lazuria.playtest.Expect.expect;
+import static org.lazuria.playtest.Playtest.*;
 
-public final class GlassSpec extends WorldlineSpec {
+public final class GlassSpec extends PlaytestSpec {
     @Override protected void define() {
         test("places glass", context -> {
             context.setBlock(pos(8, 65, 8), block("b1.7.3:glass"));
@@ -30,23 +30,23 @@ public final class GlassSpec extends WorldlineSpec {
 }
 ```
 
-## WorldlineSpec
+## PlaytestSpec
 
-`worldline.test.WorldlineSpec`
+`org.lazuria.playtest.PlaytestSpec`
 
 | Member | Description |
 | --- | --- |
-| `protected abstract void define()` | Declares the spec's tests with the static `Worldline` methods |
+| `protected abstract void define()` | Declares the spec's tests with the static `Playtest` methods |
 | `public final TestPlan collect()` | Runs `define()` and freezes the result; the runner calls it |
 
 A spec needs a public no-argument constructor. The runner discovers every concrete subclass in
 the spec source; inner classes (`$` in the name) are skipped.
 
-## Worldline
+## Playtest
 
-`worldline.test.Worldline`, used through `import static worldline.test.Worldline.*`. Every method
-works only inside `define()`; outside it they throw `Worldline DSL used outside
-WorldlineSpec.define`.
+`org.lazuria.playtest.Playtest`, used through `import static org.lazuria.playtest.Playtest.*`.
+Every method works only inside `define()`; outside it they throw `Playtest DSL used outside
+PlaytestSpec.define`.
 
 | Method | Returns | Description |
 | --- | --- | --- |
@@ -61,8 +61,7 @@ WorldlineSpec.define`.
 | `onTestFailed(TestHook hook)` | `void` | Runs after a failed attempt |
 | `onTestFinished(TestHook hook)` | `void` | Runs after an attempt that was not skipped |
 | `each(Iterable<T> values)` | `Each<T>` | Table of cases; see [Each](#each) |
-| `worldline()` | `TestCaseBuilder` | Per-test runtime settings; see [TestCaseBuilder](#testcasebuilder) |
-| `game()` | `GameCaseBuilder` | The same settings, with a `GameContext` body; see [game()](#game-and-gamecontext) |
+| `game()` | `GameCaseBuilder` | Per-test runtime settings, with a `GameContext` body; see [game()](#game-and-gamecontext) |
 | `pos(int x, int y, int z)` | `Pos` | Block coordinates; a `BlockPosition` that prints as `(x, y, z)` |
 | `block(String key)` | `BlockState` | A promoted block selector, writable through `setBlock` |
 | `item(String key)` | `SemanticSelector` | A promoted item selector |
@@ -90,7 +89,7 @@ after collection the plan is frozen (`test plan is frozen`).
 
 ## TestContext
 
-`worldline.test.TestContext` is passed to every test body and hook. It belongs to one attempt.
+`org.lazuria.playtest.TestContext` is passed to every test body and hook. It belongs to one attempt.
 
 ### Run information
 
@@ -135,7 +134,7 @@ first divergence.
 
 ## Expect
 
-`worldline.test.Expect`, used through `import static worldline.test.Expect.expect`.
+`org.lazuria.playtest.Expect`, used through `import static org.lazuria.playtest.Expect.expect`.
 
 | Method | Returns |
 | --- | --- |
@@ -194,7 +193,8 @@ index from 0 and `%s` the value. `it` is the same as `test`.
 
 ## TestCaseBuilder
 
-`worldline()` returns a builder; `run(body)` ends it and returns a `TestBody` for `test`.
+`game()` takes these settings. `new TestCaseBuilder()` takes them too and gives the body the raw
+`TestContext`; `run(body)` ends either builder and returns a `TestBody` for `test`.
 
 | Method | Description |
 | --- | --- |
@@ -210,8 +210,8 @@ Each setting can be given once. A test with `runtime`, `mod` or `world` needs a 
 
 ## game() and GameContext
 
-`game()` takes the same settings as `worldline()`. Its `run(ctx -> ...)` body gets a
-`worldline.test.GameContext`, which binds blocks to the test's world and counts ticks.
+`game()` takes the [TestCaseBuilder](#testcasebuilder) settings. Its `run(ctx -> ...)` body gets an
+`org.lazuria.playtest.GameContext`, which binds blocks to the test's world and counts ticks.
 `testContext()` returns the `TestContext` for the methods `GameContext` does not repeat.
 
 ```java

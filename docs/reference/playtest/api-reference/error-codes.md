@@ -25,7 +25,7 @@ their fixes in [troubleshooting](../../../guides/playtest/troubleshooting/common
 | Code | Message | Raised when |
 | --- | --- | --- |
 | `WLTEST E2201` | `test requires a runtime provider [for <id>]` | The test set `runtime`, `mod` or `world`, or the run has `--mod`, and the run uses `--no-runtime` |
-| `WLTEST E2202` | `test requires runtime <id> but provider is <id>` | `worldline().runtime(id)` differs from the provider's runtime id |
+| `WLTEST E2202` | `test requires runtime <id> but provider is <id>` | `game().runtime(id)` differs from the provider's runtime id |
 
 ## UI
 

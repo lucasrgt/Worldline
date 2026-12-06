@@ -166,7 +166,7 @@ game_files = "~/minecraft/b1.7.3"
 ### `cache`
 
 The folder where the Gradle plugin keeps the Playtest JARs it downloads, one subfolder per
-version. Empty means `~/.gradle/caches/worldline-testkit`. The Gradle property
+version. Empty means `~/.gradle/caches/worldline-playtest`. The Gradle property
 `worldline.distributionDir` replaces it.
 
 ```toml title="~/.config/playtest/config.toml"
@@ -314,7 +314,7 @@ loader = ["modloader", "lazuli"]
 
 Each key takes the first value it finds, high to low:
 
-1. A flag: a CLI option, a `worldline {}` block in `build.gradle.kts`, or a Gradle property.
+1. A flag: a CLI option, a `playtest {}` block in `build.gradle.kts`, or a Gradle property.
 2. `playtest.toml`.
 3. The user config.
 4. The default in the table above.

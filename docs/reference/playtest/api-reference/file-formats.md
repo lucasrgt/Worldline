@@ -189,7 +189,7 @@ Any other kind fails the run with `unsupported observation kind`.
 
 ## Compiled targets
 
-`worldline testkit compile` prints one of these formats. The file name in the scratch directory is
+`worldline playtest compile` prints one of these formats. The file name in the scratch directory is
 `<name>.<extension>`.
 
 | Variant, domain | Target | Extension | Official recorder |

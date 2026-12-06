@@ -8,7 +8,7 @@ order: 6
 
 # Scenario API
 
-The scenario classes let a Java program do what `worldline testkit` does. The authoring classes
+The scenario classes let a Java program do what `worldline playtest` does. The authoring classes
 are in `worldline-test-api` (Java 8); the runner classes are in the runner JAR (Java 21).
 
 ```java title="src/main/java/example/BuildScenario.java"
@@ -150,7 +150,7 @@ The runner classes need Java 21.
 | `ScenarioRunnerOptions` method | Default | CLI option |
 | --- | --- | --- |
 | `repositoryRoot(Path)` | current directory | `--root` |
-| `workDirectory(Path)` | `<root>/.worldline/testkit2` | `--work` |
+| `workDirectory(Path)` | `<root>/.worldline/playtest` | `--work` |
 | `baselineTrace(Path)` | none | `--baseline` |
 | `externalCommand(List<String>)` | none | `--candidate`, `--candidate-arg` |
 | `timeoutSeconds(int)` | `900` | `--timeout` |

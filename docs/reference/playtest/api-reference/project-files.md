@@ -53,7 +53,7 @@ protected evidence path`.
 ```json title="build/report.json (first test, wrapped)"
 {"version":1,"passed":false,"durationMillis":59,"fatalError":null,"tests":[
  {"id":"tccd6ac38ddf93bc3","path":"selectors > glass is block 20","status":"failed",
-  "durationMillis":6,"seed":173,"attempts":1,"errorType":"worldline.test.WorldlineAssertionError",
+  "durationMillis":6,"seed":173,"attempts":1,"errorType":"org.lazuria.playtest.WorldlineAssertionError",
   "errorMessage":"values are not equal","expected":"21","received":"20",
   "divergenceTick":-1,"divergenceField":null,"divergenceRole":null}, ...]}
 ```

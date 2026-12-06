@@ -1,6 +1,6 @@
 ---
 title: Gradle plugin
-description: Tasks, extension properties, Gradle properties and discovery rules of the io.github.lucasrgt.worldline-playtest plugin.
+description: Tasks, extension properties, Gradle properties and discovery rules of the org.lazuria.playtest plugin.
 status: stable
 since: 2.0
 order: 7
@@ -8,21 +8,21 @@ order: 7
 
 # Gradle plugin
 
-The plugin `io.github.lucasrgt.worldline-playtest` runs Java specs and scenarios from a Gradle build.
+The plugin `org.lazuria.playtest` runs Java specs and scenarios from a Gradle build.
 It starts the same `worldline.cli.WorldlineCli` the command line uses, in a separate JVM. Its
 source is `playtest/gradle-plugin/`; this tree builds version
 <!-- worldline:value playtest.release.version -->0.3.1<!-- /worldline:value -->.
 
 ```kotlin title="tests/worldline/build.gradle.kts"
-plugins { id("io.github.lucasrgt.worldline-playtest") version "0.3.1" }
+plugins { id("org.lazuria.playtest") version "0.3.1" }
 ```
 
 The plugin reads `playtest.toml` next to the build file, and the user config, through the same
-code as the CLI; see the [config file reference](../config-reference.md). A `worldline {}` block
+code as the CLI; see the [config file reference](../config-reference.md). A `playtest {}` block
 only overrides them:
 
 ```kotlin title="tests/worldline/build.gradle.kts"
-worldline {
+playtest {
     seed.set(42L)   // wins over seed under [runtime] in playtest.toml
 }
 ```
@@ -44,8 +44,8 @@ and `-Xlint:all,-options -Werror`, and makes `check` depend on `worldlineTest`.
 ./gradlew worldlineTestWatch            # worldline test watch
 ./gradlew worldlineTestMinimize         # worldline test minimize
 ./gradlew worldlineTestUpdateSnapshots  # worldline test run --update-snapshots
-./gradlew worldlineScenarioValidate     # worldline testkit validate <scenarioFile>
-./gradlew worldlineScenario             # worldline testkit run <scenarioFile>
+./gradlew worldlineScenarioValidate     # worldline playtest validate <scenarioFile>
+./gradlew worldlineScenario             # worldline playtest run <scenarioFile>
 ./gradlew worldlineDoctor               # check JDK, sources and the official JARs
 ./gradlew worldlineVerifyOracle         # verify the official JAR hashes
 ./gradlew worldlineAcquireRuntime       # download and verify the official client JAR
@@ -71,7 +71,7 @@ plus `--baseline` and `--candidate` when they are set, and runs with `-Xmx1g`.
 `worldlineAcquireRuntime` downloads the client JAR only when it is missing, and the server JAR too
 with `-Pworldline.acquireServer=true`. A download whose size or SHA-256 differs is deleted.
 
-`worldlineConfigure` takes `-PworldlineGameFiles=DIR` (required), the folder with
+`worldlineConfigure` takes `-PplaytestGameFiles=DIR` (required), the folder with
 `minecraft.jar` and `minecraft_server.jar`, and writes `game_files` to the
 [user config](../../../guides/playtest/configuration/user-config.md). It refuses to replace an
 existing `game_files`. The old `-PworldlineClientJar` fails with a message naming the new
@@ -120,7 +120,7 @@ JARs detected; set worldline.modFiles explicitly`. The repository is two levels 
 The plugin adds `worldline-test-api-<version>.jar` to the spec compile and
 `worldline-test-runner-<version>.jar` to the run. It looks for them, with their pinned SHA-256, in
 the Gradle property `worldline.distributionDir`, else in `<cache>/<version>/` where `cache` comes
-from `playtest.toml` or the user config, else in `~/.gradle/caches/worldline-testkit/<version>/`,
+from `playtest.toml` or the user config, else in `~/.gradle/caches/worldline-playtest/<version>/`,
 and downloads them from the
 `testkit-v<version>` GitHub release when absent. A hash mismatch fails with `Worldline artifact
 hash mismatch`.

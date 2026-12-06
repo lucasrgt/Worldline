@@ -15,13 +15,13 @@ runner JAR has it as its main class, so `java -jar worldline-test-runner-<versio
 ```text
 worldline test <run|watch|list|inspect|minimize> <specs> [Spec] [options]  # run Java specs
 worldline test [Spec] [options]                                           # run with playtest.toml
-worldline testkit validate <scenario.wlscenario>                          # parse and compile a scenario
-worldline testkit compile <scenario.wlscenario> [--out=FILE]              # print or write the compiled input
-worldline testkit run <scenario.wlscenario> [options]                     # run a scenario
-worldline testkit diff <domain> <expected> <actual>                       # compare two traces
+worldline playtest validate <scenario.wlscenario>                         # parse and compile a scenario
+worldline playtest compile <scenario.wlscenario> [--out=FILE]             # print or write the compiled input
+worldline playtest run <scenario.wlscenario> [options]                    # run a scenario
+worldline playtest diff <domain> <expected> <actual>                      # compare two traces
 worldline init [options]                                                  # create tests/worldline
 worldline doctor [tests/worldline]                                        # check a test project
-worldline migrate [--root=PATH] [--no-wrapper]                            # write playtest.toml from the old files
+worldline playtest migrate [--root=PATH] [--no-wrapper]                   # write playtest.toml from the old files
 worldline verify-install [distribution-directory]                         # check a packaged distribution
 ```
 
@@ -30,7 +30,7 @@ prints `worldline command failed: <message>` and exits `1`.
 
 ## worldline test
 
-Runs Java specs: classes that extend `worldline.test.WorldlineSpec`.
+Runs Java specs: classes that extend `org.lazuria.playtest.PlaytestSpec`.
 
 ```text
 worldline test <run|watch|list|inspect|minimize> <spec.jar|classes> [spec.class] [options]
@@ -44,7 +44,7 @@ worldline test <run|watch|list|inspect|minimize> <spec.jar|classes> [spec.class]
 | `inspect` | Like `list`, plus location, tags and modifiers of each test |
 | `minimize` | `run` with `--minimize` on |
 | `<spec.jar\|classes>` | A non-empty JAR (up to 64 MiB) or a class directory that holds the specs |
-| `[spec.class]` | One fully qualified class name, or `*` (the default) for every concrete `WorldlineSpec` in the source |
+| `[spec.class]` | One fully qualified class name, or `*` (the default) for every concrete `PlaytestSpec` in the source |
 
 ### Options
 
@@ -118,39 +118,39 @@ checked against the mods. See the [config file reference](../config-reference.md
 | `h` | Help |
 | `q` | Quit; exits `0` when the last run passed |
 
-## worldline testkit
+## worldline playtest
 
 Validates, compiles, runs and compares `worldline-scenario 2` files.
 
 ### validate
 
 ```text
-worldline testkit validate <scenario.wlscenario>
+worldline playtest validate <scenario.wlscenario>
 ```
 
-Parses and compiles the file. Prints `WORLDLINE_TESTKIT_VALIDATE=PASS` and the keys `scenario`,
+Parses and compiles the file. Prints `WORLDLINE_PLAYTEST_VALIDATE=PASS` and the keys `scenario`,
 `game`, `variant`, `domain`, `steps`, `observations`, `compiled.format` and `compiled.sha256`.
 Validation does not check observation kinds; an unknown kind fails only at run time.
 
 ### compile
 
 ```text
-worldline testkit compile <scenario.wlscenario> [--out=FILE]
+worldline playtest compile <scenario.wlscenario> [--out=FILE]
 ```
 
 Without `--out`, prints the compiled recorder input. With `--out`, writes it and prints
-`WORLDLINE_TESTKIT_COMPILE=PASS`, `scenario`, `compiled.format`, `compiled.sha256` and `output`.
+`WORLDLINE_PLAYTEST_COMPILE=PASS`, `scenario`, `compiled.format`, `compiled.sha256` and `output`.
 
 ### run
 
 ```text
-worldline testkit run <scenario.wlscenario> [options]
+worldline playtest run <scenario.wlscenario> [options]
 ```
 
 | Option | Default | Effect |
 | --- | --- | --- |
 | `--root=DIR` | current directory | Worldline repository root; recorders run from here |
-| `--work=DIR` | `<root>/.worldline/testkit2` | Scratch root; the run uses `<work>/<scenario-name>/` |
+| `--work=DIR` | `<root>/.worldline/playtest` | Scratch root; the run uses `<work>/<scenario-name>/` |
 | `--baseline=FILE` | none | Use this trace as the expected side instead of running the official recorder |
 | `--candidate=CMD` | none | Command of an external implementation; split on spaces, quotes group |
 | `--candidate-arg=ARG` | none | Append one candidate token as is; repeatable |
@@ -169,7 +169,7 @@ against it.
 
 | Code | Meaning |
 | --- | --- |
-| `0` | `WORLDLINE_TESTKIT_RUN=PASS` |
+| `0` | `WORLDLINE_PLAYTEST_RUN=PASS` |
 | `3` | The candidate trace diverged from the baseline |
 | `1` | An observation failed, a recorder or candidate failed, or a timeout |
 | `2` | Unknown option, or wrong subcommand |
@@ -177,11 +177,11 @@ against it.
 ### diff
 
 ```text
-worldline testkit diff <domain> <expected.trace> <actual.trace>
+worldline playtest diff <domain> <expected.trace> <actual.trace>
 ```
 
 `domain` is one of `server-simulation`, `client-simulation`, `protocol`, `worldgen`, `saves`,
-`rendering`. Prints `WORLDLINE_TESTKIT_DIFF=MATCH` or `=DIVERGED`, then the
+`rendering`. Prints `WORLDLINE_PLAYTEST_DIFF=MATCH` or `=DIVERGED`, then the
 [`worldline-diff 2`](file-formats.md#worldline-diff-2) report. Exits `0` on a match and `3` on a
 divergence.
 
@@ -225,18 +225,18 @@ for an absent optional input or a configuration warning, then `WORLDLINE_DOCTOR=
 [Doctor reference](../../pack-doctor.md). It takes `--base` and `--suppressions` from the
 [`[doctor]` table](../config-reference.md#doctor) of `playtest.toml` in the current folder.
 
-## worldline migrate
+## worldline playtest migrate
 
 ```text
-worldline migrate [--root=PATH] [--no-wrapper]
+worldline playtest migrate [--root=PATH] [--no-wrapper]
 ```
 
 Without a `worldline-tests/` folder, writes `playtest.toml` in the root from
 `worldline-test.properties` and `worldline.toml`, keeps the old files, and prints
 `WORLDLINE_MIGRATE=PASS` and `wrote=`. It refuses when `playtest.toml` exists, when neither old
 file exists, or when `worldline.toml` names a profile other than `b173-local`. See
-[move to playtest.toml](../../../guides/playtest/configuration/migrate.md). The rename map calls
-this command `playtest migrate`.
+[move to playtest.toml](../../../guides/playtest/configuration/migrate.md). The pre-2.0 spelling
+`worldline migrate` still works.
 
 With a `worldline-tests/` folder, creates `tests/worldline/` as a host-only project, copies
 `worldline-tests/src/test/java` and `worldline-tests/src/test/snapshots` into it, and copies a
