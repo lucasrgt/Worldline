@@ -17,9 +17,17 @@ public final class FurnaceSpec extends WorldlineSpec {
                 .put(Furnace.FUEL, Items.STICK)
                 .put(Furnace.INPUT, Items.IRON_ORE);
 
-            // Act + Assert
-            expect(furnace).toBe(Blocks.LIT_FURNACE).atTick(100);
-            expect(furnace).toBe(Blocks.FURNACE).atTick(101);
+            // Act
+            ctx.tickTo(100);
+
+            // Assert
+            expect(furnace).toBe(Blocks.LIT_FURNACE);
+
+            // Act
+            ctx.tick();
+
+            // Assert
+            expect(furnace).toBe(Blocks.FURNACE);
         }));
     }
 }

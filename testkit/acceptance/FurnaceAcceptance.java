@@ -51,7 +51,7 @@ public final class FurnaceAcceptance {
     String defect = runSpec("defect", spec, adapter, libraries, agent, 1);
     require(defect.contains("SENSITIVITY_EXERCISED " + DEFECT + " 99 -> 100"), "the defect did not fire");
     int line = Files.readAllLines(root.resolve(SPEC)).indexOf(
-        "            expect(furnace).toBe(Blocks.FURNACE).atTick(101);") + 1;
+        "            expect(furnace).toBe(Blocks.FURNACE);") + 1;
     for (String part : List.of("is not b1.7.3:furnace at tick 101", "Expected  b1.7.3:furnace",
         "Received  b1.7.3:lit_furnace [62:", "tick  101", "Source  FurnaceSpec.java:" + line,
         "Tests  1 failed | 0 passed"))

@@ -218,8 +218,11 @@ test("a stick burns for 100 ticks", game().run(ctx -> {
         .put(Furnace.FUEL, Items.STICK)
         .put(Furnace.INPUT, Items.IRON_ORE);
 
-    expect(furnace).toBe(Blocks.LIT_FURNACE).atTick(100);
-    expect(furnace).toBe(Blocks.FURNACE).atTick(101);
+    ctx.tickTo(100);
+    expect(furnace).toBe(Blocks.LIT_FURNACE);
+
+    ctx.tick();
+    expect(furnace).toBe(Blocks.FURNACE);
 }));
 ```
 
@@ -230,6 +233,7 @@ test("a stick burns for 100 ticks", game().run(ctx -> {
 | `at(BlockPosition)` | `BlockAt` | Same as `block`, for computed positions |
 | `container(BlockPosition)` | `Container` | Same as `block(position).container()` |
 | `tick()`, `tick(int)` | `void` | Advances the game |
+| `tickTo(int t)` | `void` | Ticks until `ticks()` is `t`; a tick already passed fails with `tick 5 is in the past; the test is at tick 10` |
 | `ticks()` | `int` | Ticks this test has run; 0 when the body starts |
 
 `BlockAt` reads the current block on every call: `state()`, `set(BlockType)`, `container()`,
@@ -245,10 +249,10 @@ A slot is a typed constant such as `Furnace.FUEL` or a plain index. Errors name 
 | `put(Furnace.FUEL, ...)` on a chest | `Furnace.FUEL belongs to b1.7.3:furnace, not b1.7.3:chest at (8, 65, 8)` |
 | `put(3, ...)` on a furnace | `slot 3 is outside b1.7.3:furnace at (8, 65, 8), which has 3 slots` |
 
-`expect(BlockAt).toBe(BlockType)` checks the block. Followed by `atTick(t)`, it first ticks until
-`ticks()` is `t`; a tick already passed fails with `tick 5 is in the past; the test is at tick 10`.
-Without `atTick` it checks at the current tick, at the next `ctx` call or when the body returns. A
-block type without `.meta(n)` matches every metadata value. A failure reads
+`expect(BlockAt).toBe(BlockType)` checks the block at the current tick, at the next `ctx` call or
+when the body returns. Assertions don't move time: tick in the act step. `atTick(t)` after `toBe`
+still ticks to `t` first, but is deprecated in favour of `tickTo`. A block type without `.meta(n)`
+matches every metadata value. A failure reads
 `block at (8, 65, 8) is not b1.7.3:furnace at tick 101`, and the reporter prints the spec line.
 `given(BlockAt).is(BlockType)` fails with `Setup failed: ...` instead.
 
