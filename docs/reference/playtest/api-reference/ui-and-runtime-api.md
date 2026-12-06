@@ -63,7 +63,7 @@ Check a locator with `expect(query)`, like any other value:
 | `toBeWithinViewport()` | fits inside the screen |
 | `toOverlap(query)` | overlaps another node |
 
-`not()` negates any of them: `expect(ui.getByText("Done")).not().toExist()`. These `expect` forms are planned for
+Negative checks start with `notTo`, as everywhere: `expect(ui.getByText("Done")).notToExist()`, `notToOverlap(query)`. These `expect` forms are planned for
 2.0; today the same checks are `GameUiQuery` methods named `should…`, such as `shouldHaveItem(id, count)` and
 `shouldNotOverlap(query)`.
 

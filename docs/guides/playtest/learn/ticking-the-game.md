@@ -120,7 +120,7 @@ expect(ctx.entities(Entities.ITEM)).toBeEmpty().within(100);
 expect(() -> ctx.entities(Entities.ITEM)).toBeEmpty().within(100);
 ```
 
-`.not` with `within` is not supported. For "this never happens", use `throughout`.
+`notTo…` matchers can't take `within`. For "this never happens", use `throughout`.
 
 ### Check every tick with throughout
 

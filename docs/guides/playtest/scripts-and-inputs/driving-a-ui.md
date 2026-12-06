@@ -98,7 +98,7 @@ Each action needs a capability. Check with `ui.supports(capability)` or fail ear
 | `SECONDARY_CLICK` | `rightClick()` |
 | `POINTER` | `hover()`, clicks at coordinates |
 | `DRAG_DROP` | `dragTo(query)` |
-| `GEOMETRY` | `bounds()`, `viewport()`, `toBeWithinViewport()`, `not().toOverlap(...)` |
+| `GEOMETRY` | `bounds()`, `viewport()`, `toBeWithinViewport()`, `notToOverlap(...)` |
 | `FOCUS` | `focus()`, `toBeFocused()` |
 | `TEXT_INPUT`, `TEXT_REPLACE` | `type(text)`, `fill(text)` |
 | `VALUE_INPUT` | `setValue(n)` |
