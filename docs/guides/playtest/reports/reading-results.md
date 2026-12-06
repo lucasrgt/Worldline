@@ -124,8 +124,8 @@ A failed test leaves files in `<artifacts>/<test-id>/`:
 ```text
 .worldline/test-results/t26aba204f0c90b96/
   failure.txt          # exception class and message
-  failure.trace      # tick, time, health, slot, position bits and entity count per tick
-  failure.state   # runtime snapshot at the failure
+  failure.trace        # tick, time, health, slot, position bits and entity count per tick
+  failure.state        # runtime snapshot at the failure
   failure.wlscenario   # the named steps the test ran
   failure.gui.txt      # the UI tree at the failure
   failure.wlmtest      # mod id, version, archive hash and trace, when --mod was set
