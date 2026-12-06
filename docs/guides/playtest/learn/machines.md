@@ -1,6 +1,6 @@
 ---
 title: "Machines: slots, tanks and energy"
-description: Fill and read a machine's item slots by number or by role, name a mod machine's slots in a machine map, fill tanks, charge energy, and know which adapter reads a mod's ports.
+description: Put items, fluids and energy into a machine by port name and check what comes out.
 status: draft
 since: 2.0
 order: 2
