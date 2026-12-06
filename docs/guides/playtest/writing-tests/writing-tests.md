@@ -38,6 +38,9 @@ public final class GlassSpec extends PlaytestSpec {
 Every spec is a class that extends `PlaytestSpec`. Tests are declared inside `define()`, which runs once to
 collect them; nothing runs while it is being read.
 
+`ctx` is the [test context](../authoring/test-context.md), your handle to the running game. A test that doesn't
+use the game takes no `ctx`: `test("…", () -> { … })`.
+
 ## Arrange, act, assert
 
 Most game tests have three parts: set up the world, make one thing happen, then check the result. Keep them in
@@ -134,7 +137,7 @@ test("sapling grows", game().seed(173).run(ctx -> {
 ```
 
 With the same seed and the same calls, every run gives the same result, on any machine. A test that passes once
-always passes.
+always passes. To wait for a value instead of counting ticks, see [ticking the game](../learn/ticking-the-game.md).
 
 ## Checking that a value changes
 
