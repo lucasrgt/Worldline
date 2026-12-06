@@ -25,7 +25,7 @@ comments
 doc docs/reference/client-simulation.md#script-format-client-script-1
 evidence evidence/b1.7.3/vanilla/client-simulation/*.script
 evidence evidence/b1.7.3/vanilla/client-simulation/**/*.script
-evidence tools/harness/clientstep/mod-scripts/**/*.script
+evidence oracles/client-simulation/mod-scripts/**/*.script
 evidence evidence/b1.7.3/vanilla/client-seams/*.script
 evidence evidence/1.2.5/vanilla/client-seams/*.script
 evidence evidence/1.2.5/vanilla/client-simulation/*.script
@@ -54,12 +54,12 @@ enum tail-op stats-json paid-check isom-loadscreen os-dirs
 # 1.2.5 keys (spawn, time, player, fixture, trace) appear only in hand-written evidence scripts,
 # so no code writes them: they are `noscan`.
 writer modules/testapi/src/main/java/worldline/testapi/ScenarioCompiler.java out\.append\("([a-z][a-z-]*) (?:1\\n"\)|"\)(?![\s\S]*client-script 1\\n))
-writer tools/harness/clientstep/launcher/ClientstepScripts.java (?:StringBuilder\(|append\(|\{|,\s+|\\n)"?([a-z][a-z-]*-seed|seed|world|render|difficulty|ticks|digest-every|entity-radius|client-script)(?:[ "]|\\n)
-writer tools/harness/clientstep/launcher/ClientstepTimeline.java out\.append\("(@) "\)
-writer tools/harness/clientstep/runner/ClientstepWindowRunner.java (?:"|\\n)([a-z][a-z-]*) [0-9a-z]+(?=\\n)
-reader tools/harness/clientstep/driver/ClientstepScript.java full (?:(?:number|text)\(header, |header\.remove\(|part\[0\]\.equals\(|line\.equals\()"([a-z@][a-z-]*)[ "]
-reader tools/harness/clientstep/server/ClientstepServer.java subset part\[0\]\.equals\("([^"]+)"\)
-reader tools/harness/clientstep/runner/ClientstepConnectRun.java subset header(?:\(script\))?\.(?:get|getOrDefault)\("([a-z-]+)"
+writer oracles/client-simulation/launcher/ClientstepScripts.java (?:StringBuilder\(|append\(|\{|,\s+|\\n)"?([a-z][a-z-]*-seed|seed|world|render|difficulty|ticks|digest-every|entity-radius|client-script)(?:[ "]|\\n)
+writer oracles/client-simulation/launcher/ClientstepTimeline.java out\.append\("(@) "\)
+writer oracles/client-simulation/runner/ClientstepWindowRunner.java (?:"|\\n)([a-z][a-z-]*) [0-9a-z]+(?=\\n)
+reader oracles/client-simulation/driver/ClientstepScript.java full (?:(?:number|text)\(header, |header\.remove\(|part\[0\]\.equals\(|line\.equals\()"([a-z@][a-z-]*)[ "]
+reader oracles/client-simulation/server/ClientstepServer.java subset part\[0\]\.equals\("([^"]+)"\)
+reader oracles/client-simulation/runner/ClientstepConnectRun.java subset header(?:\(script\))?\.(?:get|getOrDefault)\("([a-z-]+)"
 
 # ---- header keys --------------------------------------------------------------------------
 

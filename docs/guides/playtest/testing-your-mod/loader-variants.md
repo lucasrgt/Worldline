@@ -175,7 +175,7 @@ The client recorder runs `client-script 2` cases on loader variants of the clien
 (`modloadermp`, `forge-1.0.6`, `stationapi`, `ornithe`):
 
 ```bash
-java -Xmx1g tools/harness/clientstep/ClientLockstep.java verify-ornithe+probe
+java -Xmx1g oracles/client-simulation/ClientLockstep.java verify-ornithe+probe
 ```
 
 Unlike the server recorder, it reads PINs only from `evidence/<game>/<variant>/client-simulation/`

@@ -44,14 +44,14 @@ own blocks or items in `onLoad` names them with `nameBlock("modid:name", id)` an
 first-party probe. Specs read lifecycle, world time, player identity, health, selected slot and
 position; they cannot write or click. Use them to check that the loader boots and ticks, and to
 draw the progress HUD with `--overlay`. The prepared client does not load `--mod`.
-`tools/smoke/M767ModloaderForgeTestkitProviderCycle.java` runs both providers with the
+`oracles/protocol/runners/M767ModloaderForgeTestkitProviderCycle.java` runs both providers with the
 HUD on and is the reference setup.
 
 ### StationAPI
 
 `stationapi-b1.7.3` starts a fresh official server and a StationAPI client with the first-party
 probe for every test, and exposes the same read-only state. The client does not load `--mod`.
-`tools/smoke/M620StationapiTestkitDriverCycle.java` builds its settings and runs two isolated
+`oracles/protocol/runners/M620StationapiTestkitDriverCycle.java` builds its settings and runs two isolated
 cases; use it as the reference setup.
 
 ## What to assert

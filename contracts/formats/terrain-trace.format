@@ -12,7 +12,7 @@ versions 1 2
 kind lines
 header terrain-trace {version}
 doc docs/reference/worldgen.md#trace-format-terrain-trace-1
-writer tools/harness/terrain/common/TerrainDriver.java writeLine\(out, "([a-z_0-9]+)[ ]
+writer oracles/worldgen/common/TerrainDriver.java writeLine\(out, "([a-z_0-9]+)[ ]
 # Reads seed, aux_seeds and spawn of a local real-start trace (the t-prefixed variables; the
 # same loop shape for the lockstep trace assigns l-prefixed ones).
 reader tools/harness/crosscheck/CrossCheckTraceOverlay.java subset startsWith\("([a-z_]+) "\)\) \{\s*t[A-Z]

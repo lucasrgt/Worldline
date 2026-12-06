@@ -9,7 +9,7 @@ header saves-index {version}
 doc docs/reference/saves.md#digest-and-index-formats-saves-digest-1-saves-index-1
 evidence evidence/b1.7.3/vanilla/saves/index.txt
 evidence evidence/*/vanilla/saves/index.txt
-writer tools/harness/saves/inspector/SavesEvidence.java lines\.add\("([a-z-]+) " \+
+writer oracles/saves/inspector/SavesEvidence.java lines\.add\("([a-z-]+) " \+
 # verifyIndex: "case" lines name <case>.digest, every other line is a diff.
 reader tools/harness/crosscheck/CrossCheckNbt.java subset "([a-z]+)"\.equals\(p\[0\]\)
 

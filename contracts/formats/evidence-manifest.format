@@ -20,10 +20,10 @@ evidence evidence/manifest.properties
 reader tools/harness/pins/EvidencePin.java subset (?:value\(manifest, |list\(manifest, |manifest\.getProperty\()(?:[a-zA-Z.]+ \+ )?"([a-z.]+)"
 reader tools/harness/ChangedOracles.java subset (?:value\(manifest, |list\(manifest, |manifest\.getProperty\()(?:[a-zA-Z.]+ \+ )?"([a-z.]+)"
 reader tools/harness/pins/ChangedDomains.java subset (?:value\(manifest, |list\(manifest, |manifest\.getProperty\()(?:[a-zA-Z.]+ \+ )?"([a-z.]+)"
-reader tools/harness/VerifyReceipt.java subset (?:value\(manifest, |list\(manifest, |manifest\.getProperty\()(?:[a-zA-Z.]+ \+ )?"([a-z.]+)"
+reader oracles/harness/VerifyReceipt.java subset (?:value\(manifest, |list\(manifest, |manifest\.getProperty\()(?:[a-zA-Z.]+ \+ )?"([a-z.]+)"
 reader tools/harness/RatchetCheck.java subset (?:value\(manifest, |list\(manifest, |manifest\.getProperty\()(?:[a-zA-Z.]+ \+ )?"([a-z.]+)"
 # Also reads <variant>/server-simulation.cases through a computed key, which this does not see.
-reader tools/harness/ServerLockstepVariants.java subset (?:value\(manifest, |list\(manifest, |manifest\.getProperty\()(?:[a-zA-Z.]+ \+ )?"([a-z.]+)"
+reader oracles/server-simulation/ServerLockstepVariants.java subset (?:value\(manifest, |list\(manifest, |manifest\.getProperty\()(?:[a-zA-Z.]+ \+ )?"([a-z.]+)"
 # checkPinConsistencyAcrossDomains walks every key and keeps the .pin ones.
 reader tools/harness/crosscheck/CrossCheckTileTicks.java subset manifest\.stringPropertyNames\(\)\)\) \{\s*if \(!key\.endsWith\("([a-z.]+)"\)
 

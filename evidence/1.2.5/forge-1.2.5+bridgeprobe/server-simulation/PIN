@@ -6,7 +6,7 @@ claim=native-era
 official.server.sha256=19285d7d16aee740f5a0584f0d80a4940f273a97f5a3eaf251fc1c6c3f2982d1
 official.client.sha256=c1c3740a912ef523a8bd46605ab5708643498330140cba175c7ce6f177e468e1
 # The cross-era bridge probe on its native era. The same inputs replay on Beta 1.7.3 through the
-# lazuli-loader 1.2.5 bridge; tools/harness/lockstep/projection compares what both eras share.
+# lazuli-loader 1.2.5 bridge; oracles/server-simulation/projection compares what both eras share.
 mapped.twin=none
 twins=official,official
 jdk=temurin-21.0.13+9

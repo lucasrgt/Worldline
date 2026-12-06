@@ -46,25 +46,25 @@ host pool (`WORLDLINE_LOCKSTEP_PROCESSES=2`, `WORLDLINE_LOCKSTEP_PARALLEL=1..4`)
 
 | Path | Role |
 | --- | --- |
-| `tools/harness/ServerLockstep.java`, `ServerLockstepGame.java` | Builds both twins for `--game` (`b1.7.3` or `1.2.5`), runs four processes, compares, checks evidence |
-| `tools/harness/ServerLockstepScripts.java` | Seeded version-1 script generator and `world-`/`generate-` selector router |
-| `tools/harness/lockstep/generator/` | Seeded generator: `LockstepGenerator` picks activities (v2 b1.7.3, v4 with `Generated125` for 1.2.5), `GeneratorPlan` holds the seeded stream and agenda, one `Generated*` class per input category |
-| `tools/harness/ServerLockstepCoverage.java`, `ServerLockstepModCoverage.java`, `ServerLockstepSubsystems.java` | Optional JaCoCo coverage (official, mapped or per-mod archive on variants) and shared subsystem classification |
-| `tools/harness/lockstep/common/` | Name-independent driver (`LockstepDriver`, `LockstepWorldInputs`, `LockstepPlayerInputs`, `LockstepDigging`, `LockstepPlayerLine`, `LockstepAnvil`), scripted client (`LockstepClient`, `LockstepWire` Protocol 14 and 29), script parser, observer, trace writer, seeding |
-| `tools/harness/ServerLockstepAgent.java` | Packages the agent JAR and writes each process's class-source policy |
-| `tools/harness/lockstep/launcher/` | Class loader of the twin (parent: the platform loader) |
-| `tools/harness/lockstep/agent/` | `-javaagent` that seeds every game `new Random()`, applies policy `noop`/`comparable` bridges and the `tickset` tree-bin probe (1.2.5), scans loader and mod classes for hazards and refuses unpinned classes (JDK-internal ASM) |
-| `tools/harness/lockstep/mapped/`, `official/` | Beta 1.7.3 name-dependent bindings: `LockstepGame` routes to `*LockstepWorlds`, `*LockstepPlayers`, `*LockstepInputs`, `*LockstepSinks`, `*LockstepRegistry` and the socketless `NetworkManager` |
-| `tools/harness/lockstep/mapped125/`, `official125/` | Minecraft 1.2.5 name-dependent bindings: Anvil 256-height chunks, three dimensions, Protocol 29 framing, foodStats, XP, active potions, enchantments and stack NBT |
+| `oracles/server-simulation/ServerLockstep.java`, `ServerLockstepGame.java` | Builds both twins for `--game` (`b1.7.3` or `1.2.5`), runs four processes, compares, checks evidence |
+| `oracles/server-simulation/ServerLockstepScripts.java` | Seeded version-1 script generator and `world-`/`generate-` selector router |
+| `oracles/server-simulation/generator/` | Seeded generator: `LockstepGenerator` picks activities (v2 b1.7.3, v4 with `Generated125` for 1.2.5), `GeneratorPlan` holds the seeded stream and agenda, one `Generated*` class per input category |
+| `oracles/server-simulation/ServerLockstepCoverage.java`, `ServerLockstepModCoverage.java`, `ServerLockstepSubsystems.java` | Optional JaCoCo coverage (official, mapped or per-mod archive on variants) and shared subsystem classification |
+| `oracles/server-simulation/common/` | Name-independent driver (`LockstepDriver`, `LockstepWorldInputs`, `LockstepPlayerInputs`, `LockstepDigging`, `LockstepPlayerLine`, `LockstepAnvil`), scripted client (`LockstepClient`, `LockstepWire` Protocol 14 and 29), script parser, observer, trace writer, seeding |
+| `oracles/server-simulation/ServerLockstepAgent.java` | Packages the agent JAR and writes each process's class-source policy |
+| `oracles/server-simulation/launcher/` | Class loader of the twin (parent: the platform loader) |
+| `oracles/server-simulation/agent/` | `-javaagent` that seeds every game `new Random()`, applies policy `noop`/`comparable` bridges and the `tickset` tree-bin probe (1.2.5), scans loader and mod classes for hazards and refuses unpinned classes (JDK-internal ASM) |
+| `oracles/server-simulation/mapped/`, `official/` | Beta 1.7.3 name-dependent bindings: `LockstepGame` routes to `*LockstepWorlds`, `*LockstepPlayers`, `*LockstepInputs`, `*LockstepSinks`, `*LockstepRegistry` and the socketless `NetworkManager` |
+| `oracles/server-simulation/mapped125/`, `official125/` | Minecraft 1.2.5 name-dependent bindings: Anvil 256-height chunks, three dimensions, Protocol 29 framing, foodStats, XP, active potions, enchantments and stack NBT |
 | `evidence/b1.7.3/vanilla/server-simulation/` | Frozen Beta 1.7.3 scripts, SHA-256 files, coverage TSV and published `m1-world` trace |
 | `evidence/1.2.5/vanilla/server-simulation/` | Frozen Minecraft 1.2.5 scripts, SHA-256 files, official-JAR JaCoCo `coverage.tsv` and schema-2 `PIN` |
-| `tools/harness/ServerLockstepVariant.java`, `ServerLockstepVariants.java` | Mod variants: the PIN's loader and mod set, run directories, `verify-`/`freeze-VARIANT` |
-| `tools/harness/lockstep/common/LockstepLoaderHooks.java` | Loader entry points the driver calls, and which archive owns a class |
-| `tools/harness/lockstep/common/LockstepRegistry.java`, `LockstepTiles.java`, `LockstepNbt.java`, `LockstepModPackets.java` | Registry snapshot and namespaced ids (modded scripts), `te` lines (versions 3 and 4), canonical NBT hashes, `k` lines |
-| `tools/harness/lockstep/common/LockstepFaults.java`, `LockstepNbtTree.java` | Beta 1.7.3 fault inputs on the save and list files (`nbt`, `fault-file`, `fault-chunk`) and the first-party NBT codec they edit with |
-| `tools/harness/lockstep/{mapped,official}/*LockstepRegistry.java` | Name-dependent registry, tile-entity and NBT access |
-| `tools/harness/lockstep/remap/LockstepRemap.java` | Generates the intermediary twin from the compiled official twin and the pinned intermediary mappings (Babric or Ornithe Calamus gen2) |
-| `tools/harness/ServerLockstepKnot.java` | The `knot` launch of a variant: generates the intermediary twin, builds the StationAPI headless agent when needed, starts `KnotServer` |
+| `oracles/server-simulation/ServerLockstepVariant.java`, `ServerLockstepVariants.java` | Mod variants: the PIN's loader and mod set, run directories, `verify-`/`freeze-VARIANT` |
+| `oracles/server-simulation/common/LockstepLoaderHooks.java` | Loader entry points the driver calls, and which archive owns a class |
+| `oracles/server-simulation/common/LockstepRegistry.java`, `LockstepTiles.java`, `LockstepNbt.java`, `LockstepModPackets.java` | Registry snapshot and namespaced ids (modded scripts), `te` lines (versions 3 and 4), canonical NBT hashes, `k` lines |
+| `oracles/server-simulation/common/LockstepFaults.java`, `LockstepNbtTree.java` | Beta 1.7.3 fault inputs on the save and list files (`nbt`, `fault-file`, `fault-chunk`) and the first-party NBT codec they edit with |
+| `oracles/server-simulation/{mapped,official}/*LockstepRegistry.java` | Name-dependent registry, tile-entity and NBT access |
+| `oracles/server-simulation/remap/LockstepRemap.java` | Generates the intermediary twin from the compiled official twin and the pinned intermediary mappings (Babric or Ornithe Calamus gen2) |
+| `oracles/server-simulation/ServerLockstepKnot.java` | The `knot` launch of a variant: generates the intermediary twin, builds the StationAPI headless agent when needed, starts `KnotServer` |
 
 Only `LockstepGame` implementations, the network sink and the Random-role table differ between
 twins; every decision about order, seeding and output lives in the shared code.
@@ -1812,8 +1812,8 @@ this observation. Scripts that omit the key keep their original trace bytes.
 
 The `vanilla/lighting` entry runs through `--server-lockstep verify-lighting`. Its full freeze
 uses `--server-lockstep freeze-lighting`. The sensitivity view for a single frozen case is
-`python3 -B tools/harness/sensitivity/run.py light-order --case light-pair`. To measure the
-existing vanilla corpus, run `python3 -B tools/harness/sensitivity/light_campaign.py`. This
+`python3 -B oracles/harness/sensitivity/run.py light-order --case light-pair`. To measure the
+existing vanilla corpus, run `python3 -B oracles/harness/sensitivity/light_campaign.py`. This
 runs each opt-in script on the official server, on its unmodified recompile, and on the recompile
 with the light-order intervention. It authenticates the official trace's legacy projection against
 the original frozen case. An optional `--before ATLAS.json` validates the earlier controls, and

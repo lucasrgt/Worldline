@@ -39,8 +39,8 @@ Each recorder runs its twins and compares them against the frozen evidence:
 
 ```text
 java tools/harness/Gate.java --server-lockstep verify
-java tools/harness/terrain/TerrainOracle.java verify
-java tools/harness/saves/SavesOracle.java verify
+java oracles/worldgen/TerrainOracle.java verify
+java oracles/saves/SavesOracle.java verify
 java tools/harness/Gate.java --qualify protocol
 ```
 

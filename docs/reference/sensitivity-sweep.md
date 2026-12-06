@@ -13,16 +13,16 @@ game logic. Each defect runs against the frozen cases of its domain, first its d
 cases whose names match its subsystem, then the rest, until one case detects it. A defect that
 activates in some case and is detected by none is a blind spot.
 
-`tools/harness/sensitivity/sweep.py` runs the campaign and resumes from `rows.jsonl`. A case's
+`oracles/harness/sensitivity/sweep.py` runs the campaign and resumes from `rows.jsonl`. A case's
 unmodified control runs once and is checked against its pin; later candidates of the same case reuse
 that observation through `WORLDLINE_SENSITIVITY_CONTROL`, and a stale or edited file falls back to a
 fresh control. Activation stays a separate witness (`SENSITIVITY_EXERCISED`) and never counts as
 detection. A scenario that restarts its server may print one witness per server start.
 
 ```text
-python3 tools/harness/sensitivity/sweep.py --out .worldline/sensitivity/sweep --domain lockstep --game 1.2.5
-python3 tools/harness/sensitivity/sweep.py --out DIR --merge RUN1 RUN2 ...
-python3 tools/harness/sensitivity/sweep_probes.py --out .worldline/sensitivity/probes
+python3 oracles/harness/sensitivity/sweep.py --out .worldline/sensitivity/sweep --domain lockstep --game 1.2.5
+python3 oracles/harness/sensitivity/sweep.py --out DIR --merge RUN1 RUN2 ...
+python3 oracles/harness/sensitivity/sweep_probes.py --out .worldline/sensitivity/probes
 ```
 
 Each defect sweeps every case of its domain, with three bounds: Beta 1.7.3 render takes at most 20
@@ -30,7 +30,7 @@ scenes (render runs on the workstation, one scene at a time), Beta 1.7.3 protoco
 of the 481 data-driven smokes that ExternalConformance replays, and client simulation takes at most
 20 cases per defect. Cases whose unmodified control fails are skipped and do not count. The
 per-defect result, including the case that detected it or the reason it remains, is
-`tools/harness/sensitivity/atlas-sweep.tsv`.
+`oracles/harness/sensitivity/atlas-sweep.tsv`.
 
 ## Optimizer-model defects
 

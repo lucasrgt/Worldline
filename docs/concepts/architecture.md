@@ -29,8 +29,8 @@ the evidence hash to the official JAR hashes, and the default gate checks it on 
 | `evidence/b1.7.3/vanilla/protocol/smokes/` | Frozen scenario descriptors and their sources, read by Lazuli and the census |
 | `behavior/functional-census/` | Claims per block and entity, each tied to a smoke |
 | `tools/harness/` | The gate (`Gate.java`), the PIN checker, the consumer contract check |
-| `tools/harness/lockstep/`, `terrain/`, `saves/` | The server-simulation, worldgen and saves recorders and their evidence |
-| `tools/smoke/` | Scenario runners for the frozen smokes |
+| `oracles/server-simulation/`, `terrain/`, `saves/` | The server-simulation, worldgen and saves recorders and their evidence |
+| `oracles/protocol/runners/` | Scenario runners for the frozen smokes |
 | `tools/loaders/` | Legacy loader workspace builders for the ModLoader and Forge TestKit providers |
 | `adapters/` | Game drivers: `b173-client`, `b173-server`, `modloader-forge`, `stationapi` |
 | `modules/` | Worldline's own Java libraries, built in the order of `docs/architecture/layers.properties` |

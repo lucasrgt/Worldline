@@ -23,7 +23,7 @@ committed.
 ## Usage
 
 `ModScan.java` runs directly via JEP 330 with zero extra JVM flags from the caller. It compiles
-`tools/harness/modscan/tool/*.java` (plus `tools/harness/HexDigest.java`) into
+`tools/harness/modscan/tool/*.java` (plus `oracles/harness/HexDigest.java`) into
 `.worldline/modscan/classes` using the JDK's internal ASM packages and launches `ModScanMain`:
 
 ```text

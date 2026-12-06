@@ -14,10 +14,10 @@ tick, or send its chunks at another rate. Timing is never bit-exact, so this dom
 properties with tolerances instead of hashes.
 
 ```text
-java -Xmx1g tools/harness/realtime/RealtimeOracle.java check
-java -Xmx1g tools/harness/realtime/RealtimeOracle.java verify [--runs N] [--server EXE] [--fast]
-java -Xmx1g tools/harness/realtime/RealtimeOracle.java freeze [--runs N]
-java -Xmx1g tools/harness/realtime/RealtimeOracle.java measure [--runs N] [--ablation ID] [--server EXE]
+java -Xmx1g oracles/realtime/RealtimeOracle.java check
+java -Xmx1g oracles/realtime/RealtimeOracle.java verify [--runs N] [--server EXE] [--fast]
+java -Xmx1g oracles/realtime/RealtimeOracle.java freeze [--runs N]
+java -Xmx1g oracles/realtime/RealtimeOracle.java measure [--runs N] [--ablation ID] [--server EXE]
 ```
 
 `check` reads only the frozen bands and never starts the game. The other commands run the
@@ -90,7 +90,7 @@ stay inside.
 Each property has one ablation: the official JAR with one constant changed, started through
 `RealtimeLauncher`, which applies `RealtimePatch` sites (`owner.method[descriptor]:from=to[@n]`)
 while it loads the class. A site that matches nothing fails the run. An ablation run measures
-only its property's side. The catalog is `tools/harness/realtime/runner/RealtimeCatalog.java`.
+only its property's side. The catalog is `oracles/realtime/runner/RealtimeCatalog.java`.
 
 ## Bands
 

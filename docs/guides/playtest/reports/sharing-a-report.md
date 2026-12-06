@@ -30,7 +30,7 @@ Each option can repeat.
 ## 2. Build the report
 
 ```bash
-python3 -B tools/replay/playtest_report.py --out build/playtest \
+python3 -B oracles/harness/replay/playtest_report.py --out build/playtest \
   --trace b1.7.3 vanilla server-simulation world-idle 'Official twins' 'My server' \
     expected.trace actual.trace \
   --baseline-pin b1.7.3 vanilla server-simulation world-idle \

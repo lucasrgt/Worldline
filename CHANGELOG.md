@@ -63,7 +63,7 @@ reproducible outputs as evidence.
   receipts, `--qualify-changed`, canonical Temurin 8 game JDK pin + `--reseal-jdk`, `ObservedHashes`,
   host-wide `GameSlots`, candidate server stepping (`WORLDLINE_CONNECT_CANDIDATE`,
   `WORLDLINE_WIRE_SEEDS`, `WORLDLINE_CANDIDATE_STARTUP_SECONDS`), and fault/sensitivity runner
-  (`tools/harness/sensitivity/run.py`).
+  (`oracles/harness/sensitivity/run.py`).
 - **Patched decompiler and pinned mappings:** RetroMCP-Java `9ece383` with Fernflower NaN-bias and
   FP-reassociation patches (`tools/toolchains/fernflower-fp-{nan,assoc}.patch`), bootstrapped via
   `tools/toolchains/Bootstrap.java`, alongside SHA-256-pinned mapping descriptors under `mappings/`.

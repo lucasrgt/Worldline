@@ -24,7 +24,7 @@ archives). Keep all third-party inputs and outputs inside `local/`:
 - `local/evidence/<game>/<variant>/server-simulation/` (local server-simulation PINs and scripts)
 - `local/pack-doctor/` (pack manifests, caches, run directories, HTML/JSON reports, healed saves)
 
-Commit only first-party scripts (`tools/harness/lockstep/mod-scripts/...`) or first-party probes
+Commit only first-party scripts (`oracles/server-simulation/mod-scripts/...`) or first-party probes
 (`mods/probes/`).
 
 ## 1. Register and scan your mod locally
@@ -246,9 +246,9 @@ WORLDLINE_VERIFY=fast WORLDLINE_LOCKSTEP_PARALLEL=2 \
 
 First-party client mod scripts (`client-script 2`) follow the schema in
 `contracts/formats/client-script.format` and `evidence/b1.7.3/ornithe+probe/client-simulation/probe-surfaces.script`,
-verified via `java tools/harness/clientstep/ClientLockstep.java verify-<variant>`. Unlike
+verified via `java oracles/client-simulation/ClientLockstep.java verify-<variant>`. Unlike
 `ServerLockstepLocalFiles`, `ClientstepVariant` reads PINs only from
-`evidence/<game>/<variant>/client-simulation/PIN` (`tools/harness/clientstep/runner/ClientstepVariant.java`).
+`evidence/<game>/<variant>/client-simulation/PIN` (`oracles/client-simulation/runner/ClientstepVariant.java`).
 
 ## Reference
 

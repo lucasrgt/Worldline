@@ -497,13 +497,13 @@ the earlier lists' exec data. The last list's `render-official.xml` covers every
 (192 scenes in eight lists of 24 took 31 minutes on one slot).
 
 ```text
-java -Xmx1g tools/harness/render/RenderOracle.java coverage-official
+java -Xmx1g oracles/rendering/RenderOracle.java coverage-official
 cp .worldline/render/coverage-official/render-official.xml \
   local/reports/mod-surface-b1.7.3/render-jacoco.xml
 
-java -Xmx1g tools/harness/clientstep/ClientLockstep.java coverage-official
-CLIENTSTEP_COVERAGE_KEEP=1 java -Xmx1g tools/harness/clientstep/ClientLockstep.java connect-coverage-official
-CLIENTSTEP_COVERAGE_KEEP=1 java -Xmx1g tools/harness/clientstep/ClientLockstep.java window-coverage-official
+java -Xmx1g oracles/client-simulation/ClientLockstep.java coverage-official
+CLIENTSTEP_COVERAGE_KEEP=1 java -Xmx1g oracles/client-simulation/ClientLockstep.java connect-coverage-official
+CLIENTSTEP_COVERAGE_KEEP=1 java -Xmx1g oracles/client-simulation/ClientLockstep.java window-coverage-official
 cp .worldline/clientstep/coverage/merged-report.xml \
   local/reports/mod-surface-b1.7.3/client-jacoco.xml
 ```

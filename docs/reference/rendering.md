@@ -32,14 +32,14 @@ probes). A 4-process client
 Pinned to JDK 21 (the entry point fails closed on any other feature release):
 
 ```text
-java -Xmx1g tools/harness/render/RenderOracle.java verify [scene...]     # 4 fresh JVMs x scenes
-java -Xmx1g tools/harness/render/RenderOracle.java freeze [scene...]     # regenerate evidence
-java -Xmx1g tools/harness/render/RenderOracle.java scenes                # list still and sequence scripts
-java -Xmx1g tools/harness/render/RenderOracle.java dump [scene...]       # local PNGs in .worldline/
-java -Xmx1g tools/harness/render/RenderOracle.java options-verify        # 4-JVM options.txt roundtrip
-java -Xmx1g tools/harness/render/RenderOracle.java options-freeze        # freeze options.txt evidence
-java -Xmx1g tools/harness/render/RenderOracle.java calibrate [run...]     # defects, noise, criteria
-java -Xmx1g tools/harness/render/RenderOracle.java coverage [scene...]   # JaCoCo 0.8.12 report
+java -Xmx1g oracles/rendering/RenderOracle.java verify [scene...]     # 4 fresh JVMs x scenes
+java -Xmx1g oracles/rendering/RenderOracle.java freeze [scene...]     # regenerate evidence
+java -Xmx1g oracles/rendering/RenderOracle.java scenes                # list still and sequence scripts
+java -Xmx1g oracles/rendering/RenderOracle.java dump [scene...]       # local PNGs in .worldline/
+java -Xmx1g oracles/rendering/RenderOracle.java options-verify        # 4-JVM options.txt roundtrip
+java -Xmx1g oracles/rendering/RenderOracle.java options-freeze        # freeze options.txt evidence
+java -Xmx1g oracles/rendering/RenderOracle.java calibrate [run...]     # defects, noise, criteria
+java -Xmx1g oracles/rendering/RenderOracle.java coverage [scene...]   # JaCoCo 0.8.12 report
 ```
 
 Cold-start verification command (rebuilds the native EGL shim, all twin classes, and extracted
@@ -47,7 +47,7 @@ resources from scratch with display variables unset):
 
 ```text
 rm -rf .worldline/render && unset DISPLAY WAYLAND_DISPLAY XAUTHORITY && \
-  java -Xmx1g tools/harness/render/RenderOracle.java verify
+  java -Xmx1g oracles/rendering/RenderOracle.java verify
 ```
 
 Every `verify` and `freeze` invocation executes the selected scenes across **4 separate fresh JVM
@@ -72,10 +72,10 @@ frozen evidence under `evidence/b1.7.3/vanilla/rendering/`.
 ## Offscreen renderer pin & no-window guarantee
 
 The oracle never loads LWJGL 2.9.4's legacy 2015 `liblwjgl64.so` (which links `libX11` and fails
-on JDK 21 due to `libjawt.so` missing `SUNWprivate_1.1`). Instead, `tools/harness/render/gl/`
+on JDK 21 due to `libjawt.so` missing `SUNWprivate_1.1`). Instead, `oracles/rendering/gl/`
 provides a minimal pure-offscreen `org.lwjgl.*` surface delegating OpenGL 1.1 and optional
 `ARBOcclusionQuery` calls through `worldline.render.bridge.WorldlineGlBridge` to a small JNI C
-shim (`tools/harness/render/native/worldline_render_gl.c`), compiled on demand into the gitignored
+shim (`oracles/rendering/native/worldline_render_gl.c`), compiled on demand into the gitignored
 `.worldline/render/native/libworldline_render_gl.so` and linked strictly against `-lEGL -lOpenGL`
 (no `libGLX`, `libX11`, or `libwayland` `DT_NEEDED` entries).
 
@@ -116,16 +116,16 @@ Before and after every scene and options round-trip, each twin process fails clo
 
 | Path | Role |
 | --- | --- |
-| `tools/harness/render/RenderOracle.java` | Standalone JDK 21 JEP 330 entry point |
-| `tools/harness/render/native/worldline_render_gl.c` | Minimal Mesa EGL surfaceless + OpenGL + occlusion-query JNI shim |
-| `tools/harness/render/bridge/` | Parent-classloader JNI bridge (`worldline.render.bridge.WorldlineGlBridge`) |
-| `tools/harness/render/gl/` | Windowless `org.lwjgl.*` surface (`GL11`, `GLU`, `ARBOcclusionQuery`, `Display`, `Keyboard`, `Mouse`, `GLContext`) |
-| `tools/harness/render/launcher/` | Per-scene isolated `RenderLauncher` (with `-Drender.dump` for JaCoCo), ASM `RenderRewriter`, and the calibrate-only mapped-twin defects `RenderAblation`, `RenderAblationSky`, and `RenderAblationVulkan` |
-| `tools/harness/render/common/` | Name-independent `RenderGame`, `RenderDriver`, `RenderSceneEvents`, `RenderProbe`, `RenderProbeExtras`, `RenderProbeMedia`, `RenderProbeState`, `RenderProbeSlots`, `RenderProbeFiles`, `RenderNames`, `RenderRunLoop`, `RenderDeferred`, `RenderScene`, `RenderSceneParser`, `RenderSceneExtras`, `RenderStats`, `RenderRoi`, `RenderAblationHooks`, `RenderSequenceStats`, `RenderPng`, `RenderNoWindow`, `RenderClock`, `RenderRandom`, `RenderReflect`, `ProceduralTexturePack` |
-| `tools/harness/render/mapped/` | RetroMCP-mapped client twin (`MappedRenderGame`, `MappedRenderWorld`, `MappedRenderEntities`, `MappedRenderEvents`, `MappedRenderScreens`, `MappedRenderSupport`, `MappedRenderMain`, `MappedOptionsMain`) |
-| `tools/harness/render/official/` | Untouched official-JAR client twin (`OfficialRenderGame`, `OfficialRenderWorld`, `OfficialRenderEntities`, `OfficialRenderEvents`, `OfficialRenderScreens`, `OfficialRenderSupport`, `OfficialRenderMain`, `OfficialOptionsMain`) |
-| `tools/harness/render/runner/` | `RenderRunner`, `RenderBuilder`, `RenderProcess`, `RenderCoverage`, `RenderOfficialCoverage`, `RenderCoverageReport`, `RenderOptionsRunner`, `RenderCalibrate`, `RenderFeatures`, `RenderFeaturesVulkan`, `RenderEvidenceStats`, `RenderRegionMetrics` |
-| `tools/harness/render/scenes/` | Committed scene scripts: <!-- worldline:value render.b173.still -->203<!-- /worldline:value --> `render-scene 1` stills + <!-- worldline:value render.b173.sequences -->41<!-- /worldline:value --> `render-scene 2` animation sequences (<!-- worldline:value render.b173.scenes -->244<!-- /worldline:value --> files) |
+| `oracles/rendering/RenderOracle.java` | Standalone JDK 21 JEP 330 entry point |
+| `oracles/rendering/native/worldline_render_gl.c` | Minimal Mesa EGL surfaceless + OpenGL + occlusion-query JNI shim |
+| `oracles/rendering/bridge/` | Parent-classloader JNI bridge (`worldline.render.bridge.WorldlineGlBridge`) |
+| `oracles/rendering/gl/` | Windowless `org.lwjgl.*` surface (`GL11`, `GLU`, `ARBOcclusionQuery`, `Display`, `Keyboard`, `Mouse`, `GLContext`) |
+| `oracles/rendering/launcher/` | Per-scene isolated `RenderLauncher` (with `-Drender.dump` for JaCoCo), ASM `RenderRewriter`, and the calibrate-only mapped-twin defects `RenderAblation`, `RenderAblationSky`, and `RenderAblationVulkan` |
+| `oracles/rendering/common/` | Name-independent `RenderGame`, `RenderDriver`, `RenderSceneEvents`, `RenderProbe`, `RenderProbeExtras`, `RenderProbeMedia`, `RenderProbeState`, `RenderProbeSlots`, `RenderProbeFiles`, `RenderNames`, `RenderRunLoop`, `RenderDeferred`, `RenderScene`, `RenderSceneParser`, `RenderSceneExtras`, `RenderStats`, `RenderRoi`, `RenderAblationHooks`, `RenderSequenceStats`, `RenderPng`, `RenderNoWindow`, `RenderClock`, `RenderRandom`, `RenderReflect`, `ProceduralTexturePack` |
+| `oracles/rendering/mapped/` | RetroMCP-mapped client twin (`MappedRenderGame`, `MappedRenderWorld`, `MappedRenderEntities`, `MappedRenderEvents`, `MappedRenderScreens`, `MappedRenderSupport`, `MappedRenderMain`, `MappedOptionsMain`) |
+| `oracles/rendering/official/` | Untouched official-JAR client twin (`OfficialRenderGame`, `OfficialRenderWorld`, `OfficialRenderEntities`, `OfficialRenderEvents`, `OfficialRenderScreens`, `OfficialRenderSupport`, `OfficialRenderMain`, `OfficialOptionsMain`) |
+| `oracles/rendering/runner/` | `RenderRunner`, `RenderBuilder`, `RenderProcess`, `RenderCoverage`, `RenderOfficialCoverage`, `RenderCoverageReport`, `RenderOptionsRunner`, `RenderCalibrate`, `RenderFeatures`, `RenderFeaturesVulkan`, `RenderEvidenceStats`, `RenderRegionMetrics` |
+| `oracles/rendering/scenes/` | Committed scene scripts: <!-- worldline:value render.b173.still -->203<!-- /worldline:value --> `render-scene 1` stills + <!-- worldline:value render.b173.sequences -->41<!-- /worldline:value --> `render-scene 2` animation sequences (<!-- worldline:value render.b173.scenes -->244<!-- /worldline:value --> files) |
 | `evidence/b1.7.3/vanilla/rendering/` | Committed evidence: <!-- worldline:value render.b173.still -->203<!-- /worldline:value --> `render-evidence 1` stills + <!-- worldline:value render.b173.sequences -->41<!-- /worldline:value --> `render-evidence 2` sequences (<!-- worldline:value render.b173.scenes -->244<!-- /worldline:value --> files) plus `client-options.{txt,schema,evidence}` (no pixels or PNGs committed) |
 
 ## Scene script formats (`render-scene 1` and `render-scene 2`)
@@ -461,7 +461,7 @@ files. Four scenes load it through Beta 1.7.3's real `TexturePackList` and `Text
 
 ## Client `options.txt` persistence round-trip
 
-`java -Xmx1g tools/harness/render/RenderOracle.java options-verify` drives the real Beta 1.7.3
+`java -Xmx1g oracles/rendering/RenderOracle.java options-verify` drives the real Beta 1.7.3
 `GameSettings` (`kv`) save and load paths across 4 fresh windowless JVMs (`official-save`,
 `official-reload`, `mapped-save`, `mapped-reload`):
 
@@ -715,7 +715,7 @@ cave (`0.80x`); the blob and floor criteria catch them with gaps of `3.5x` to `2
 
 ## JaCoCo 0.8.12 render & GUI coverage (before vs after)
 
-Measured on the mapped client twin via `java -Xmx1g tools/harness/render/RenderOracle.java coverage`
+Measured on the mapped client twin via `java -Xmx1g oracles/rendering/RenderOracle.java coverage`
 across all **<!-- worldline:value render.b173.classes -->143<!-- /worldline:value --> Beta 1.7.3 client render, entity-renderer, tile-renderer, model, texture, GUI
 screen, HUD/widget, and settings classes** (rewritten bytecode dumped via `-Drender.dump` so every
 class ID matches without mismatch):

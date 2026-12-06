@@ -71,7 +71,7 @@ Every data table and manifest under `behavior/functional-census/entities/` and
 
 - `evidence_id`: `census-b1.7.3-<group>-<table>` (for example `census-b1.7.3-entities-attributes`
   or `census-b1.7.3-items-tool-mining`).
-- `signature`: lowercase SHA-256 hex (computed via `tools/harness/HexDigest.java`) over the
+- `signature`: lowercase SHA-256 hex (computed via `oracles/harness/HexDigest.java`) over the
   canonical UTF-8 payload:
 
   ```text

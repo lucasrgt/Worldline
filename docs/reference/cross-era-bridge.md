@@ -55,7 +55,7 @@ The Beta 1.7.3 variant uses three PIN keys of the `knot` launch:
 ## Projection
 
 ```text
-java tools/harness/lockstep/projection/LockstepProjection.java SPEC NATIVE.trace BRIDGE.trace
+java oracles/server-simulation/projection/LockstepProjection.java SPEC NATIVE.trace BRIDGE.trace
 ```
 
 The spec (`lockstep-projection 1`, here `mods/probes/forge125bridge/bridgeprobe.projection`) names

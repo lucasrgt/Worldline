@@ -12,8 +12,8 @@ The protocol domain freezes 587 dedicated-server scenarios listed in
 and wall-clock network loops, scenarios that wait on random block ticks, mob AI, combat timing, or fixed
 sleeps can fail intermittently even against the official Beta 1.7.3 server JAR.
 
-This guide documents the static auditor in `tools/harness/protocol-audit/`, the exact Beta 1.7.3
-probability derivations behind `tools/harness/protocol-audit/flaky-report.tsv`, the confirmed official-JAR
+This guide documents the static auditor in `oracles/protocol/audit/`, the exact Beta 1.7.3
+probability derivations behind `oracles/protocol/audit/flaky-report.tsv`, the confirmed official-JAR
 reproductions, and the remediation rules.
 
 ## Running the auditor
@@ -21,14 +21,14 @@ reproductions, and the remediation rules.
 The auditor is static and read-only; it needs no JARs and never launches Minecraft:
 
 ```text
-java -Xmx1g tools/harness/protocol-audit/ProtocolAudit.java --self-test
-java -Xmx1g tools/harness/protocol-audit/ProtocolAudit.java
+java -Xmx1g oracles/protocol/audit/ProtocolAudit.java --self-test
+java -Xmx1g oracles/protocol/audit/ProtocolAudit.java
 ```
 
 Options:
 
 - `--out <path>` writes the TSV report to a custom path (default:
-  `tools/harness/protocol-audit/flaky-report.tsv`).
+  `oracles/protocol/audit/flaky-report.tsv`).
 - `--all-sites` emits every scanned wait site (5,909 rows) instead of the canonical per-scenario view
   (847 rows).
 - `--self-test` verifies the closed-form and Markov-chain probability functions against reference values.
@@ -41,7 +41,7 @@ For each of the 587 scenarios in `evidence/b1.7.3/vanilla/protocol/suite.tsv`, t
 2. Scenario Java sources under `evidence/b1.7.3/vanilla/protocol/smokes/<id>/src/**`.
 3. Delegated testkit, fixture, and protocol helpers referenced from those sources (including
    `WorldlineSmokeAwait`, `B173*` adapters under `adapters/b173-server/`, `BoundedAttempts`,
-   `BlockRandomTickSpreadFixture`, `NaturalSlimeSpawnFixture`, and `tools/smoke/`).
+   `BlockRandomTickSpreadFixture`, `NaturalSlimeSpawnFixture`, and `oracles/protocol/runners/`).
 
 The scanner extracts every wait construct:
 
@@ -251,7 +251,7 @@ pattern appears in `m179-wheat` and `m354-farmland-hydrate-set`.
 
 ## Remediation guide
 
-Every non-deterministic wait in `tools/harness/protocol-audit/flaky-report.tsv` falls into one of three
+Every non-deterministic wait in `oracles/protocol/audit/flaky-report.tsv` falls into one of three
 remediation strategies:
 
 ### 1. Move to `server-simulation` lockstep (preferred for slow random-tick and AI/combat tests)
@@ -330,7 +330,7 @@ tick, Beta 1.7.3 sends a Packet51 sub-volume (for example `pos=(0,62,0) size=(16
 of Packet52, and the cache used to drop it. Through the wire proxy, `m606` saw its spread cell
 turn to fire 51 only inside such a sub-volume.
 
-`m577` needs up to 3,600 s of polling, so `tools/smoke/DataDrivenCycle.java` accepts a child timeout
+`m577` needs up to 3,600 s of polling, so `oracles/protocol/runners/DataDrivenCycle.java` accepts a child timeout
 up to 7,200 s.
 
 `m275-cactus-damage` stalled because the server checks cactus contact only while the client sends

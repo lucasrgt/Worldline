@@ -14,11 +14,11 @@ kind lines
 header saves-roundtrip-diff {version}
 doc docs/reference/saves.md#round-trip-stability-findings-save-all-and-real-stop
 evidence evidence/b1.7.3/vanilla/saves/roundtrip-diff*.txt
-writer tools/harness/saves/inspector/RoundTripDiff.java lines\.add\((?:indent \+ )?" *([a-z-]+) (?:[a-z_]+=)?" \+
+writer oracles/saves/inspector/RoundTripDiff.java lines\.add\((?:indent \+ )?" *([a-z-]+) (?:[a-z_]+=)?" \+
 # scanTileTickDiffs: chunk-diff sets the chunk context; TileTicks tag lines are matched by content.
 reader tools/harness/crosscheck/CrossCheckTileTicks.java subset trimmed\.startsWith\("([a-z-]+) "\)
 # render folds nested lines by kind; list-diff is the only kind it names (tag-* by prefix).
-reader tools/harness/saves/inspector/RoundTripDiffSummary.java subset parts\[0\]\.equals\("([a-z-]+)"\)
+reader oracles/saves/inspector/RoundTripDiffSummary.java subset parts\[0\]\.equals\("([a-z-]+)"\)
 # Also read, by text search only: tools/harness/crosscheck/CrossCheckNbt.java (Sign Text1 proof).
 
 type case-name /[a-z0-9][a-z0-9-]*/

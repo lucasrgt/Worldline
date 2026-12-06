@@ -11,8 +11,8 @@ kind lines
 header realtime-bands {version}
 doc docs/reference/realtime.md#bands
 evidence evidence/*/vanilla/realtime/bands.txt
-writer tools/harness/realtime/runner/RealtimeBands.java "([a-z][a-z-]*) (?:1)?"
-reader tools/harness/realtime/runner/RealtimeBands.java full case "([a-z]+)" ->
+writer oracles/realtime/runner/RealtimeBands.java "([a-z][a-z-]*) (?:1)?"
+reader oracles/realtime/runner/RealtimeBands.java full case "([a-z]+)" ->
 
 type property-id /[a-z0-9-]+(?:\.[a-z0-9-]+)*/
 type run-tag /(?:official|verify|candidate)-[0-9]+|ablation-[a-z0-9-]+/

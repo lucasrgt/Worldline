@@ -21,14 +21,14 @@ concurrently (mapped pair first, then official pair; set `WORLDLINE_EXTERNAL_JOB
 JVMs strictly sequentially):
 
 ```text
-java -Xmx1g tools/harness/terrain/TerrainOracle.java verify            # all 61 traces x 4 procs + m111/m121 check
-java -Xmx1g tools/harness/terrain/TerrainOracle.java freeze            # verify base digests & freeze additive suites
-java -Xmx1g tools/harness/terrain/TerrainOracle.java freeze real-start # freeze one additive suite (origin-halo|real-start|targeted)
-java -Xmx1g tools/harness/terrain/TerrainOracle.java coverage          # JaCoCo 0.8.12 coverage across all 42 worldgen classes
-java -Xmx1g tools/harness/terrain/TerrainOracle.java generate-20       # run 20 seeds from master seed (both dims)
-java -Xmx1g tools/harness/terrain/TerrainOracle.java run SEED DIM      # run one origin-halo (seed, dim) across 4 procs
-java -Xmx1g tools/harness/terrain/TerrainOracle.java real-start SEED   # run one real-start Overworld+Nether across 4 procs
-java -Xmx1g tools/harness/terrain/TerrainOracle.java check-m111        # verify seed 17320110707 dim 0 against m111/m121
+java -Xmx1g oracles/worldgen/TerrainOracle.java verify            # all 61 traces x 4 procs + m111/m121 check
+java -Xmx1g oracles/worldgen/TerrainOracle.java freeze            # verify base digests & freeze additive suites
+java -Xmx1g oracles/worldgen/TerrainOracle.java freeze real-start # freeze one additive suite (origin-halo|real-start|targeted)
+java -Xmx1g oracles/worldgen/TerrainOracle.java coverage          # JaCoCo 0.8.12 coverage across all 42 worldgen classes
+java -Xmx1g oracles/worldgen/TerrainOracle.java generate-20       # run 20 seeds from master seed (both dims)
+java -Xmx1g oracles/worldgen/TerrainOracle.java run SEED DIM      # run one origin-halo (seed, dim) across 4 procs
+java -Xmx1g oracles/worldgen/TerrainOracle.java real-start SEED   # run one real-start Overworld+Nether across 4 procs
+java -Xmx1g oracles/worldgen/TerrainOracle.java check-m111        # verify seed 17320110707 dim 0 against m111/m121
 ```
 
 Every case runs in **4 separate fresh JVM processes** (2 mapped, then 2 official):
@@ -49,12 +49,12 @@ does not depend on decompiler artifacts or field/method mapping errors. Agreed t
 
 | Path | Role |
 | --- | --- |
-| `tools/harness/terrain/TerrainOracle.java` | JDK 21 single-file entry point; compiles `runner/` + `HexDigest` (`-J-Xmx1g`) and launches `TerrainRunner` (`-Xmx1g`, headless) |
-| `tools/harness/terrain/runner/` | CLI orchestrator (`TerrainRunner`), twin compiler/JAR verifier (`TerrainBuilder`), bounded twin executor (`TerrainTwinExec`, max 2 concurrent `-Xmx1g` JVMs), seed/case parser (`TerrainSeeds`), m111/m121 cross-checker (`TerrainCrossCheck`), JaCoCo 0.8.12 mapped-twin coverage (`TerrainCoverage`, `TerrainCoverageReport`), headless process utilities (`TerrainProcess`) |
-| `tools/harness/terrain/launcher/` | `URLClassLoader` (`TerrainLauncher`, parent = platform) and JDK-internal ASM rewriter (`TerrainRewriter`) |
-| `tools/harness/terrain/common/` | Shared driver (`TerrainDriver`), config (`TerrainConfig`), twin contract (`TerrainGame`), `TerrainRandom`, reflection helper (`TerrainReflect`), m111/m121 metrics (`TerrainM111Metrics`) |
-| `tools/harness/terrain/mapped/` | RetroMCP mapped-name `TerrainGame` and main class |
-| `tools/harness/terrain/official/` | Untouched official-JAR obfuscated `TerrainGame` and main class |
+| `oracles/worldgen/TerrainOracle.java` | JDK 21 single-file entry point; compiles `runner/` + `HexDigest` (`-J-Xmx1g`) and launches `TerrainRunner` (`-Xmx1g`, headless) |
+| `oracles/worldgen/runner/` | CLI orchestrator (`TerrainRunner`), twin compiler/JAR verifier (`TerrainBuilder`), bounded twin executor (`TerrainTwinExec`, max 2 concurrent `-Xmx1g` JVMs), seed/case parser (`TerrainSeeds`), m111/m121 cross-checker (`TerrainCrossCheck`), JaCoCo 0.8.12 mapped-twin coverage (`TerrainCoverage`, `TerrainCoverageReport`), headless process utilities (`TerrainProcess`) |
+| `oracles/worldgen/launcher/` | `URLClassLoader` (`TerrainLauncher`, parent = platform) and JDK-internal ASM rewriter (`TerrainRewriter`) |
+| `oracles/worldgen/common/` | Shared driver (`TerrainDriver`), config (`TerrainConfig`), twin contract (`TerrainGame`), `TerrainRandom`, reflection helper (`TerrainReflect`), m111/m121 metrics (`TerrainM111Metrics`) |
+| `oracles/worldgen/mapped/` | RetroMCP mapped-name `TerrainGame` and main class |
+| `oracles/worldgen/official/` | Untouched official-JAR obfuscated `TerrainGame` and main class |
 | `evidence/b1.7.3/vanilla/worldgen/` | Committed frozen seed plans and trace SHA-256 digests: untouched base `seeds.txt` / `digests.sha256`, additive `origin-halo-seeds.txt` / `origin-halo-digests.sha256`, `real-start-seeds.txt` / `real-start-digests.sha256`, and `targeted-cases.txt` / `targeted-digests.sha256` |
 
 ## Generation, population, and lighting modes
@@ -399,7 +399,7 @@ Reproducible command (requires `org.jacoco.agent-0.8.12-runtime.jar` and
 `org.jacoco.cli-0.8.12-nodeps.jar` under gitignored `local/jacoco/`):
 
 ```text
-java -Xmx1g tools/harness/terrain/TerrainOracle.java coverage
+java -Xmx1g oracles/worldgen/TerrainOracle.java coverage
 ```
 
 This runs the mapped twin across all 55 evidence executions (42 `origin-halo` + 6 `real-start` + 7
@@ -609,12 +609,12 @@ Beta 1.7.3 trace and digest unchanged (default `--game b1.7.3`).
 ### Commands (`--game 1.2.5`)
 
 ```text
-java -Xmx1g tools/harness/terrain/TerrainOracle.java verify --game 1.2.5            # all 67 traces x 4 procs
-java -Xmx1g tools/harness/terrain/TerrainOracle.java freeze --game 1.2.5            # refreeze all 1.2.5 suites
-java -Xmx1g tools/harness/terrain/TerrainOracle.java freeze targeted --game 1.2.5   # refreeze one suite
-java -Xmx1g tools/harness/terrain/TerrainOracle.java coverage --game 1.2.5          # JaCoCo 0.8.12 (153 classes)
-java -Xmx1g tools/harness/terrain/TerrainOracle.java run SEED DIM --game 1.2.5      # single origin-halo trace
-java -Xmx1g tools/harness/terrain/TerrainOracle.java real-start SEED --game 1.2.5   # single real-start trace
+java -Xmx1g oracles/worldgen/TerrainOracle.java verify --game 1.2.5            # all 67 traces x 4 procs
+java -Xmx1g oracles/worldgen/TerrainOracle.java freeze --game 1.2.5            # refreeze all 1.2.5 suites
+java -Xmx1g oracles/worldgen/TerrainOracle.java freeze targeted --game 1.2.5   # refreeze one suite
+java -Xmx1g oracles/worldgen/TerrainOracle.java coverage --game 1.2.5          # JaCoCo 0.8.12 (153 classes)
+java -Xmx1g oracles/worldgen/TerrainOracle.java run SEED DIM --game 1.2.5      # single origin-halo trace
+java -Xmx1g oracles/worldgen/TerrainOracle.java real-start SEED --game 1.2.5   # single real-start trace
 ```
 
 ### Trace format (`terrain-trace 2` — Anvil 256-block height + `GenLayer` biomes)
@@ -756,7 +756,7 @@ Schema-2 PIN: `evidence/1.2.5/vanilla/worldgen/PIN`
 
 ### JaCoCo 0.8.12 worldgen coverage (Minecraft 1.2.5 mapped twin, <!-- worldline:value worldgen.125.classes -->153<!-- /worldline:value --> classes)
 
-Measured by `java -Xmx1g tools/harness/terrain/TerrainOracle.java coverage --game 1.2.5` across
+Measured by `java -Xmx1g oracles/worldgen/TerrainOracle.java coverage --game 1.2.5` across
 all <!-- worldline:value worldgen.125.traces -->67<!-- /worldline:value --> mapped-twin runs (152 of <!-- worldline:value worldgen.125.classes -->153<!-- /worldline:value --> classes executed; <!-- worldline:value cov.125.worldgen.dead_b -->88<!-- /worldline:value --> provably dead branches in
 `tools/harness/subsystems/unreachable.tsv`, `0` conflicts):
 

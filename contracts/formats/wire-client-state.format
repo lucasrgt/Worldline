@@ -25,18 +25,18 @@ type peer-pos /\(-?[0-9]+\.[0-9]{2},-?[0-9]+\.[0-9]{2},-?[0-9]+\.[0-9]{2}\)/
 type crowd-pos /\(-?[0-9]+\.[0-9]{2},-?[0-9]+\.[0-9]{2}\)/
 type inv /\[(?:[0-9]+=[0-9]+:-?[0-9]+:-?[0-9]+(?:,[0-9]+=[0-9]+:-?[0-9]+:-?[0-9]+)*)?\]/
 
-writer tools/harness/wire/client/OfficialClientSession.java record\("(stage\.[0-9a-z_]+)"
-writer tools/harness/wire/client/OfficialClientRareSession.java record\("(stage\.[0-9a-z_]+)"
-writer tools/harness/wire/client125/OfficialClient125Session.java record\("(stage\.[0-9a-z_]+)"
-writer tools/harness/wire/client125/OfficialClient125RareSession.java record\("(stage\.[0-9a-z_]+)"
-writer tools/harness/wire/client125/OfficialClient125RareStages.java record\("(stage\.[0-9a-z_]+)"
-writer tools/harness/wire/client/OfficialClientMultiSession.java "(stage\.[0-9a-z_]+)"\.equals
-writer tools/harness/wire/client125/OfficialClient125MultiSession.java "(stage\.[0-9a-z_]+)"\.equals
-writer tools/harness/wire/launcher/WireMultiHost.java (?:summary\(|add\()"(stage\.[0-9a-z_]+)
-writer tools/harness/wire/launcher/WireMultiRareHost.java (?:rareSummary|add)\("(stage\.[0-9a-z_]+)
-writer tools/harness/wire/client/OfficialWireClientMain.java add\("(stage\.error)[ ]
-writer tools/harness/wire/client125/OfficialWire125ClientMain.java add\("(stage\.error)[ ]
-writer tools/harness/wire/launcher/WireMultiCrowdHost.java (?:record\(|add\()"(stage\.[0-9a-z_]+)
+writer oracles/wire/client/OfficialClientSession.java record\("(stage\.[0-9a-z_]+)"
+writer oracles/wire/client/OfficialClientRareSession.java record\("(stage\.[0-9a-z_]+)"
+writer oracles/wire/client125/OfficialClient125Session.java record\("(stage\.[0-9a-z_]+)"
+writer oracles/wire/client125/OfficialClient125RareSession.java record\("(stage\.[0-9a-z_]+)"
+writer oracles/wire/client125/OfficialClient125RareStages.java record\("(stage\.[0-9a-z_]+)"
+writer oracles/wire/client/OfficialClientMultiSession.java "(stage\.[0-9a-z_]+)"\.equals
+writer oracles/wire/client125/OfficialClient125MultiSession.java "(stage\.[0-9a-z_]+)"\.equals
+writer oracles/wire/launcher/WireMultiHost.java (?:summary\(|add\()"(stage\.[0-9a-z_]+)
+writer oracles/wire/launcher/WireMultiRareHost.java (?:rareSummary|add)\("(stage\.[0-9a-z_]+)
+writer oracles/wire/client/OfficialWireClientMain.java add\("(stage\.error)[ ]
+writer oracles/wire/client125/OfficialWire125ClientMain.java add\("(stage\.error)[ ]
+writer oracles/wire/launcher/WireMultiCrowdHost.java (?:record\(|add\()"(stage\.[0-9a-z_]+)
 
 # ---- multi-client sections ----------------------------------------------------------------------
 # WireMultiRunner builds each section tag from the client index ("[C" + i + "]"), so the static

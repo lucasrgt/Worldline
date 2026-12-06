@@ -17,36 +17,36 @@ the resulting world directory. Lazuli implements Beta 1.7.3 persistence against 
 produced here.
 
 ```text
-java tools/harness/saves/SavesOracle.java verify                      # run 27 cases x 4 processes
-java tools/harness/saves/SavesOracle.java freeze                      # regenerate frozen evidence
-java tools/harness/saves/SavesOracle.java coverage                    # JaCoCo 0.8.12 over 32 b1.7.3 classes (set WORLDLINE_SAVES_COVERAGE_TWIN=official|both)
-java tools/harness/saves/SavesOracle.java fresh-world                 # save-path=save-all
-java tools/harness/saves/SavesOracle.java fresh-world-stop            # save-path=stop
-java tools/harness/saves/SavesOracle.java scripted-world              # save-path=save-all
-java tools/harness/saves/SavesOracle.java scripted-world-stop         # save-path=stop
-java tools/harness/saves/SavesOracle.java roundtrip-reload            # scripted-world -> reload (save-all)
-java tools/harness/saves/SavesOracle.java roundtrip-reload-stop       # scripted-world-stop -> reload (stop)
-java tools/harness/saves/SavesOracle.java autosave-unload-reload      # save-path=autosave
-java tools/harness/saves/SavesOracle.java level-dat-old-missing       # autosave -> missing level.dat fallback
-java tools/harness/saves/SavesOracle.java level-dat-old-corrupt       # scripted-stop -> corrupt level.dat fallback
-java tools/harness/saves/SavesOracle.java corrupt-region-recovery     # corrupt/truncated .mcr + gzip/sector reuse
-java tools/harness/saves/SavesOracle.java chunk-unload-save-reload    # save-path=unload (OW + DIM-1)
-java tools/harness/saves/SavesOracle.java nether-regions              # DIM-1 regions + TE/entities/player (stop)
-java tools/harness/saves/SavesOracle.java nether-regions-reload       # nether-regions -> cold reload (stop)
-java tools/harness/saves/SavesOracle.java multi-player-sessions       # 4 players login/logout/sleep/corrupt .dat
-java tools/harness/saves/SavesOracle.java session-lock-contention     # save-path=lock-guard (MinecraftException)
-java tools/harness/saves/SavesOracle.java alpha-to-mcregion-convert   # save-path=convert (Alpha -> McRegion)
-java tools/harness/saves/SavesOracle.java maps-worldsaveddata         # data/idcounts.dat + data/map_*.dat
-java tools/harness/saves/SavesOracle.java maps-worldsaveddata-reload  # maps reload + scale clamp + 16x16 resize
-java tools/harness/saves/SavesOracle.java tile-entities-edge-values   # 8 b1.7.3 TileEntities at edge values
-java tools/harness/saves/SavesOracle.java tile-entities-edge-reload   # cold reload & guard audit of 8 TEs
-java tools/harness/saves/SavesOracle.java level-dat-atomic-swap       # mid-swap level.dat_new + error catches
-java tools/harness/saves/SavesOracle.java region-edge-limits          # sector grow/hole reuse + 255-sector limit
-java tools/harness/saves/SavesOracle.java region-cache-eviction       # >256 distinct .mcr files -> RegionFileCache eviction
-java tools/harness/saves/SavesOracle.java all-entities-roundtrip      # all 23 concrete b1.7.3 entity types (stop)
-java tools/harness/saves/SavesOracle.java all-entities-reload         # cold reload & type audit of all 23 entities
-java tools/harness/saves/SavesOracle.java nbt-edge-and-guards         # NBTTag* missing/wrong-type/equality + region/file guards
-java tools/harness/saves/SavesOracle.java maps-bounds-and-sync        # MapData/MapInfo bounds, icon clamp, dirty-column sync
+java oracles/saves/SavesOracle.java verify                      # run 27 cases x 4 processes
+java oracles/saves/SavesOracle.java freeze                      # regenerate frozen evidence
+java oracles/saves/SavesOracle.java coverage                    # JaCoCo 0.8.12 over 32 b1.7.3 classes (set WORLDLINE_SAVES_COVERAGE_TWIN=official|both)
+java oracles/saves/SavesOracle.java fresh-world                 # save-path=save-all
+java oracles/saves/SavesOracle.java fresh-world-stop            # save-path=stop
+java oracles/saves/SavesOracle.java scripted-world              # save-path=save-all
+java oracles/saves/SavesOracle.java scripted-world-stop         # save-path=stop
+java oracles/saves/SavesOracle.java roundtrip-reload            # scripted-world -> reload (save-all)
+java oracles/saves/SavesOracle.java roundtrip-reload-stop       # scripted-world-stop -> reload (stop)
+java oracles/saves/SavesOracle.java autosave-unload-reload      # save-path=autosave
+java oracles/saves/SavesOracle.java level-dat-old-missing       # autosave -> missing level.dat fallback
+java oracles/saves/SavesOracle.java level-dat-old-corrupt       # scripted-stop -> corrupt level.dat fallback
+java oracles/saves/SavesOracle.java corrupt-region-recovery     # corrupt/truncated .mcr + gzip/sector reuse
+java oracles/saves/SavesOracle.java chunk-unload-save-reload    # save-path=unload (OW + DIM-1)
+java oracles/saves/SavesOracle.java nether-regions              # DIM-1 regions + TE/entities/player (stop)
+java oracles/saves/SavesOracle.java nether-regions-reload       # nether-regions -> cold reload (stop)
+java oracles/saves/SavesOracle.java multi-player-sessions       # 4 players login/logout/sleep/corrupt .dat
+java oracles/saves/SavesOracle.java session-lock-contention     # save-path=lock-guard (MinecraftException)
+java oracles/saves/SavesOracle.java alpha-to-mcregion-convert   # save-path=convert (Alpha -> McRegion)
+java oracles/saves/SavesOracle.java maps-worldsaveddata         # data/idcounts.dat + data/map_*.dat
+java oracles/saves/SavesOracle.java maps-worldsaveddata-reload  # maps reload + scale clamp + 16x16 resize
+java oracles/saves/SavesOracle.java tile-entities-edge-values   # 8 b1.7.3 TileEntities at edge values
+java oracles/saves/SavesOracle.java tile-entities-edge-reload   # cold reload & guard audit of 8 TEs
+java oracles/saves/SavesOracle.java level-dat-atomic-swap       # mid-swap level.dat_new + error catches
+java oracles/saves/SavesOracle.java region-edge-limits          # sector grow/hole reuse + 255-sector limit
+java oracles/saves/SavesOracle.java region-cache-eviction       # >256 distinct .mcr files -> RegionFileCache eviction
+java oracles/saves/SavesOracle.java all-entities-roundtrip      # all 23 concrete b1.7.3 entity types (stop)
+java oracles/saves/SavesOracle.java all-entities-reload         # cold reload & type audit of all 23 entities
+java oracles/saves/SavesOracle.java nbt-edge-and-guards         # NBTTag* missing/wrong-type/equality + region/file guards
+java oracles/saves/SavesOracle.java maps-bounds-and-sync        # MapData/MapInfo bounds, icon clamp, dirty-column sync
 ```
 
 Every command runs each case in **4 separate JVM processes**: two mapped processes
@@ -68,12 +68,12 @@ from the official JAR for the mapped twin, and delegates to `SavesRunner`.
 
 | Path | Role |
 | --- | --- |
-| `tools/harness/saves/SavesOracle.java` | Standalone JDK 21 JEP 330 entry point and builder |
-| `tools/harness/saves/launcher/` | `SavesLauncher` and ASM `SavesRewriter` (`new Random()` seeding) |
-| `tools/harness/saves/common/` | Name-independent `SavesGame`, `SavesPersistExt`, `SavesRandom`, `SavesSeeds`, `SavesCases`, `SavesB173*Cases`, `SavesPersistCases`, `SavesUpgradeBlocksSeed`, `SavesFixtures`, `SavesDriver`, `SavesRegionScan`, `SavesMcRegionSeed`, `SavesAlphaSeed`, `SavesCorruptRegionSeed` |
-| `tools/harness/saves/mapped/` | RetroMCP-mapped `MappedSavesGame`, `MappedSavesWorldOps`, `MappedSavesGapOps`, `MappedSavesInspectOps`, `MappedSavesPersistOps`, `MappedSavesNbtProbeOps`, `MappedSavesNet`, `MappedSavesMain` |
-| `tools/harness/saves/official/` | Untouched-JAR `OfficialSavesGame`, `OfficialSavesWorldOps`, `OfficialSavesGapOps`, `OfficialSavesInspectOps`, `OfficialSavesPersistOps`, `OfficialSavesNbtProbeOps`, `OfficialSavesNet`, `OfficialSavesMain` |
-| `tools/harness/saves/inspector/` | Standalone `NbtModel`, `NbtCodec`, `RegionInspector`, `SchemaCollector`, `WorldDigest`, `RoundTripDiff`, `RoundTripDiffSummary`, `SavesEvidence`, `SavesCoverage`, `SavesOfficialCoverage`, `SavesGameVersion`, `SavesRunner` |
+| `oracles/saves/SavesOracle.java` | Standalone JDK 21 JEP 330 entry point and builder |
+| `oracles/saves/launcher/` | `SavesLauncher` and ASM `SavesRewriter` (`new Random()` seeding) |
+| `oracles/saves/common/` | Name-independent `SavesGame`, `SavesPersistExt`, `SavesRandom`, `SavesSeeds`, `SavesCases`, `SavesB173*Cases`, `SavesPersistCases`, `SavesUpgradeBlocksSeed`, `SavesFixtures`, `SavesDriver`, `SavesRegionScan`, `SavesMcRegionSeed`, `SavesAlphaSeed`, `SavesCorruptRegionSeed` |
+| `oracles/saves/mapped/` | RetroMCP-mapped `MappedSavesGame`, `MappedSavesWorldOps`, `MappedSavesGapOps`, `MappedSavesInspectOps`, `MappedSavesPersistOps`, `MappedSavesNbtProbeOps`, `MappedSavesNet`, `MappedSavesMain` |
+| `oracles/saves/official/` | Untouched-JAR `OfficialSavesGame`, `OfficialSavesWorldOps`, `OfficialSavesGapOps`, `OfficialSavesInspectOps`, `OfficialSavesPersistOps`, `OfficialSavesNbtProbeOps`, `OfficialSavesNet`, `OfficialSavesMain` |
+| `oracles/saves/inspector/` | Standalone `NbtModel`, `NbtCodec`, `RegionInspector`, `SchemaCollector`, `WorldDigest`, `RoundTripDiff`, `RoundTripDiffSummary`, `SavesEvidence`, `SavesCoverage`, `SavesOfficialCoverage`, `SavesGameVersion`, `SavesRunner` |
 | `evidence/b1.7.3/vanilla/saves/` | Committed frozen `.digest` files, `roundtrip-diff*.txt`, `index.txt`, and `schemas/*.schema` |
 
 No official JARs, class files, decompiled sources, or game-produced save binaries (`level.dat`,
@@ -607,7 +607,7 @@ All frozen evidence files live under `evidence/b1.7.3/vanilla/saves/` (bound in
 `qualified.commit=`<!-- worldline:value pin.b173.vanilla.saves.qualified_commit -->92f5f4dec<!-- /worldline:value -->, <!-- worldline:value manifest.b173.vanilla.saves.evidence_files -->66<!-- /worldline:value --> files in `evidence/manifest.properties`, clean-tree 4/4 receipt
 in `evidence/b1.7.3/vanilla/saves/receipts/verify.properties`) and are verified from a cold start
 against 4 fresh JVM processes (2 mapped + 2 official) by
-`java tools/harness/saves/SavesOracle.java verify`:
+`java oracles/saves/SavesOracle.java verify`:
 
 | Evidence file | Save path | Contents | Frozen SHA-256 |
 | --- | --- | --- | --- |
@@ -645,7 +645,7 @@ against 4 fresh JVM processes (2 mapped + 2 official) by
 
 ### JaCoCo 0.8.12 saves coverage (Beta 1.7.3 mapped twin and official server, 32 classes)
 
-Measured by `WORLDLINE_SAVES_JOBS=2 WORLDLINE_SAVES_COVERAGE_TWIN=both java -Xmx1g tools/harness/saves/SavesOracle.java coverage`
+Measured by `WORLDLINE_SAVES_JOBS=2 WORLDLINE_SAVES_COVERAGE_TWIN=both java -Xmx1g oracles/saves/SavesOracle.java coverage`
 across <!-- worldline:value saves.b173.cases -->27<!-- /worldline:value --> cases vs the prior 22-case baseline (`308 / 365 = 84.4%` reachable branches). Reachable
 denominators subtract the <!-- worldline:value cov.b173.saves.dead_b -->45<!-- /worldline:value --> mechanically proved dead branches (<!-- worldline:value cov.b173.saves.dead_m -->15<!-- /worldline:value --> dead methods: `28` branches;
 plus `17` dead branch guards: `ChunkLoader` +4, `RegionFile` +6, `MapStorage` +5, `MapData` +2)
@@ -707,10 +707,10 @@ raw branches (`354 / 363 = 97.52%` reachable) across all 32 classes:
 
 World saves above exercise the dedicated server persistence stack. Client configuration
 persistence (`options.txt`, written and parsed by `net.minecraft.src.GameSettings` / `kv`) is
-verified by the client twin harness under `tools/harness/render/`:
+verified by the client twin harness under `oracles/rendering/`:
 
 ```text
-java -Xmx1g tools/harness/render/RenderOracle.java options-verify
+java -Xmx1g oracles/rendering/RenderOracle.java options-verify
 ```
 
 It runs 4 separate fresh windowless JVMs (`official-save`, `official-reload`, `mapped-save`,
@@ -741,10 +741,10 @@ byte-identical (default `--game b1.7.3`).
 ### Commands (`--game 1.2.5`)
 
 ```text
-java -Xmx1g tools/harness/saves/SavesOracle.java verify --game 1.2.5
-java -Xmx1g tools/harness/saves/SavesOracle.java freeze --game 1.2.5
-java -Xmx1g tools/harness/saves/SavesOracle.java coverage --game 1.2.5
-java -Xmx1g tools/harness/saves/SavesOracle.java mcregion-upgrade --game 1.2.5
+java -Xmx1g oracles/saves/SavesOracle.java verify --game 1.2.5
+java -Xmx1g oracles/saves/SavesOracle.java freeze --game 1.2.5
+java -Xmx1g oracles/saves/SavesOracle.java coverage --game 1.2.5
+java -Xmx1g oracles/saves/SavesOracle.java mcregion-upgrade --game 1.2.5
 ```
 
 ### Anvil format extensions and 1.2.5 cases (<!-- worldline:value saves.125.cases -->29<!-- /worldline:value --> cases)
@@ -897,7 +897,7 @@ the SHA-256 above is the whole diff's, kept under `local/evidence/1.2.5/vanilla/
 
 ### JaCoCo 0.8.12 saves coverage (Minecraft 1.2.5 mapped twin and official server, 34 classes)
 
-Measured by `WORLDLINE_SAVES_JOBS=2 WORLDLINE_SAVES_COVERAGE_TWIN=both java -Xmx1g tools/harness/saves/SavesOracle.java coverage --game 1.2.5`
+Measured by `WORLDLINE_SAVES_JOBS=2 WORLDLINE_SAVES_COVERAGE_TWIN=both java -Xmx1g oracles/saves/SavesOracle.java coverage --game 1.2.5`
 across <!-- worldline:value saves.125.cases -->29<!-- /worldline:value --> cases vs the prior 23-case baseline (`424 / 550 = 77.1%` reachable branches). Reachable
 denominators subtract the <!-- worldline:value cov.125.saves.dead_b -->29<!-- /worldline:value --> mechanically proved dead branches (<!-- worldline:value cov.125.saves.dead_m -->9<!-- /worldline:value --> dead methods; `29` dead
 branch guards: `NBTBase` +7, `RegionFile` +6, `MapStorage` +5, `NBTTagIntArray` +4, `NBTTagString`

@@ -42,10 +42,10 @@ type packet-name /[A-Za-z0-9_]+/
 type raw /[0-9a-f]{64}|normalized\([a-z-]+\)/
 enum unknown-reason unknown_packet disallowed_direction
 
-writer tools/harness/wire/proxy/WireNormalizer.java sb\.append\("([a-z-]+)[ ]
-writer tools/harness/wire/proxy/WireDecoder.java static final String [A-Z0-9]+ = "([A-Z0-9]+)";
-writer tools/harness/wire/proxy/WireMultiNormalizer.java (?:appendStream\(sb, "|"|\\n)([A-Z0-9][A-Z0-9:]{2,}(?=")|[a-z-]+(?=[ ]))
-reader tools/harness/wire/proxy/WireFreeCompare.java subset endsWith\("([A-Z0-9:]+)"\)
+writer oracles/wire/proxy/WireNormalizer.java sb\.append\("([a-z-]+)[ ]
+writer oracles/wire/proxy/WireDecoder.java static final String [A-Z0-9]+ = "([A-Z0-9]+)";
+writer oracles/wire/proxy/WireMultiNormalizer.java (?:appendStream\(sb, "|"|\\n)([A-Z0-9][A-Z0-9:]{2,}(?=")|[a-z-]+(?=[ ]))
+reader oracles/wire/proxy/WireFreeCompare.java subset endsWith\("([A-Z0-9:]+)"\)
 reader tools/harness/crosscheck/CrossCheckClientWire.java subset group\(1\)\.equals\("([A-Z0-9:]+)"\)
 reader tools/harness/crosscheck/CrossCheckPackets.java subset stream\.endsWith\("([A-Z0-9:]+)"\)
 reader tools/harness/crosscheck/CrossCheckBlocks.java subset \(\?m\)\^([A-Z0-9:]+)[ ]

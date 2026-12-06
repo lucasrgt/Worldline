@@ -55,9 +55,9 @@ Combinations frozen together (two processes at freeze, two more on a cold verify
 
 ## Where the scenarios live
 
-- Beta 1.7.3 server variants: `tools/harness/lockstep/mod-scripts/b1.7.3/<variant>/`, frozen with
+- Beta 1.7.3 server variants: `oracles/server-simulation/mod-scripts/b1.7.3/<variant>/`, frozen with
   `Gate.java --server-lockstep freeze-<variant>`.
 - 1.2.5 client variants (client-only archives run where they ran in their era, in singleplayer):
-  `tools/harness/clientstep/mod-scripts/1.2.5/<variant>/`, frozen with
+  `oracles/client-simulation/mod-scripts/1.2.5/<variant>/`, frozen with
   `ClientLockstep.java freeze-<variant> --game 1.2.5`.
 - Descriptors: `artifacts/mods/`. PINs, traces, hazards, conflict repros and reports: `local/`.

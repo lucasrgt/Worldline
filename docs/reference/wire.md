@@ -20,17 +20,17 @@ An external server (`--server <exe>`) or external client (`--client <cmd>`) can 
 either side of the proxy and diffed against the frozen official baseline.
 
 ```text
-java -Xmx1g tools/harness/wire/WireOracle.java verify [--game b1.7.3|1.2.5] [--multi|--session NAME|--all]
-java -Xmx1g tools/harness/wire/WireOracle.java freeze [--game b1.7.3|1.2.5] [--multi|--session NAME|--all]
-java -Xmx1g tools/harness/wire/WireOracle.java replay-verify [--fast]
-java -Xmx1g tools/harness/wire/WireOracle.java replay-freeze
-java -Xmx1g tools/harness/wire/WireOracle.java replay-report <report-dir> [--out DIR] [--promote <case-dir>]
-java -Xmx1g tools/harness/wire/WireOracle.java replay-case <case-dir> [--stepped-server <exe>] [--out DIR]
-java -Xmx1g tools/harness/wire/WireOracle.java record [--game b1.7.3|1.2.5] [--multi|--session NAME] [--free] [--out DIR]
-java -Xmx1g tools/harness/wire/WireOracle.java compare A/session.trace B/session.trace
-java -Xmx1g tools/harness/wire/WireOracle.java verify [--game b1.7.3|1.2.5] [--multi|--session NAME] --server <exe>
-java -Xmx1g tools/harness/wire/WireOracle.java verify [--game b1.7.3|1.2.5] [--session NAME] --client "<cmd>"
-java -Xmx1g tools/harness/wire/WireOracle.java selftest
+java -Xmx1g oracles/wire/WireOracle.java verify [--game b1.7.3|1.2.5] [--multi|--session NAME|--all]
+java -Xmx1g oracles/wire/WireOracle.java freeze [--game b1.7.3|1.2.5] [--multi|--session NAME|--all]
+java -Xmx1g oracles/wire/WireOracle.java replay-verify [--fast]
+java -Xmx1g oracles/wire/WireOracle.java replay-freeze
+java -Xmx1g oracles/wire/WireOracle.java replay-report <report-dir> [--out DIR] [--promote <case-dir>]
+java -Xmx1g oracles/wire/WireOracle.java replay-case <case-dir> [--stepped-server <exe>] [--out DIR]
+java -Xmx1g oracles/wire/WireOracle.java record [--game b1.7.3|1.2.5] [--multi|--session NAME] [--free] [--out DIR]
+java -Xmx1g oracles/wire/WireOracle.java compare A/session.trace B/session.trace
+java -Xmx1g oracles/wire/WireOracle.java verify [--game b1.7.3|1.2.5] [--multi|--session NAME] --server <exe>
+java -Xmx1g oracles/wire/WireOracle.java verify [--game b1.7.3|1.2.5] [--session NAME] --client "<cmd>"
+java -Xmx1g oracles/wire/WireOracle.java selftest
 ```
 
 All commands require JDK 21 (matching Worldline's pinned toolchain), verify the SHA-256 digests of
@@ -43,28 +43,28 @@ unset `DISPLAY`, `WAYLAND_DISPLAY`, and `XAUTHORITY` on all child processes, pas
 
 | Path | Role |
 | --- | --- |
-| `tools/harness/wire/WireOracle.java` | Single-file JEP 330 entry point; compiles components and spawns `WireRunner` |
-| `tools/harness/wire/sync/` | Per-tick lockstep barrier and writer schedule (`WireNetCounter`, `WireWriterModel`, `NetworkWriterSchedule`, `WireNetNames`, `WireTickServer`, `WireTickClient`) |
-| `tools/harness/wire/launcher/` | Isolated class loader + ASM rewriter (`WireLauncher`, `WireRewriter`) and single-JVM dual-client hosts (`WireMultiHost`, `WireMultiRareHost`, `WireMultiPeer`) |
-| `tools/harness/wire/proxy/WireRecorder.java` | Transparent full-duplex TCP proxy (`127.0.0.1` ephemeral port) framing single, sequential (`--session rare`), or 2-client `C1`/`C2` streams |
-| `tools/harness/wire/proxy/WireDecoder*.java` | Protocol 14 (57 vanilla + `0xE6`, `0xFE`) and Protocol 29 (68 vanilla + `0xFA`, `0xFE`, GZIP stack NBT, Anvil `0x33`) decoders |
-| `tools/harness/wire/proxy/WireCodec*SelfTest.java` | Round-trip codec tests covering all Protocol 14 and Protocol 29 packets, NBT, unknown IDs, and bad directions |
-| `tools/harness/wire/proxy/WireNormalizer.java` | Single-client `wire-trace 2` normalizer (`N1`, `N2`, `N5`–`N9`) |
-| `tools/harness/wire/proxy/WireStepRelay.java` | Control-channel relay that gives every packet its server tick (preserving tick offsets across `DROP`) |
-| `tools/harness/wire/proxy/WireFreeCompare.java` | Free-running check C8 (`compare`) |
-| `tools/harness/wire/proxy/WireMultiNormalizer.java` | 2-client multi-client normalizer with shared entity ID mapping and exact cumulative peer movement coalescing |
-| `tools/harness/wire/proxy/WireDiff.java` | Structured `wire-diff 1` report separating semantic diffs, raw-hash diffs, and state diffs |
-| `tools/harness/wire/proxy/WireEvidence.java` | Evidence reader/writer and official JAR SHA-256 checker |
-| `tools/harness/wire/proxy/WireServerHandle.java` | Launches official lockstep/free-running server or `--server <exe>` with fixture world and `server.properties` |
-| `tools/harness/wire/proxy/WireRunner.java` | Orchestrator for `selftest`, `record`, `freeze`, `verify` (`base`, `multi`, `rare`, `rare-multi`, `--all`, named in `WireSessions`), `replay-verify`, `replay-freeze`, and single-client crossplay (`WireSessionSupport`) |
-| `tools/harness/wire/proxy/WireReplay*.java` | 4/4 official+mapped Protocol 14 wire-to-lockstep replay (`WireReplayCodec`, `WireReplayClient`, `WireReplayWorldState`, `WireReplayRunner`) |
-| `tools/harness/wire/proxy/WireReport*.java` | Playtest report lockstep replay, official judgement, and frozen regression case verification (`WireReportFrames`, `WireReportBundle`, `WireReportCase`, `WireReportClient`, `WireReportRunner`) |
-| `tools/harness/wire/proxy/WireMultiRunner.java` | Orchestrator for 2-client multi-client sessions (`WireServerHandle` + `WireMultiHost` / `WireMultiRareHost`) |
-| `tools/harness/wire/server/` | Beta 1.7.3 fixture generators (`OfficialWireFixture`, `OfficialWireRareFixture`), official server main, server `WireRandom` |
-| `tools/harness/wire/client/` | Headless Beta 1.7.3 single-client (`base` 14 stages, `rare` 8 stages) and multi-client 5-stage peer drivers |
-| `tools/harness/wire/server125/` | Minecraft 1.2.5 Anvil fixture generators (`OfficialWire125Fixture`, `OfficialWire125RareFixture`), server main + 1.2.5 hooks, server `WireRandom` |
-| `tools/harness/wire/client125/` | Headless Minecraft 1.2.5 single-client (`base` 19 stages, `rare` 8 stages via `OfficialClient125RareSession`/`Stages`) and multi-client 5-stage peer drivers |
-| `tools/harness/wire/headless/` | Minimal pure-Java LWJGL/SoundSystem stubs compiled alongside `adapters/b173-client/headless-src/` |
+| `oracles/wire/WireOracle.java` | Single-file JEP 330 entry point; compiles components and spawns `WireRunner` |
+| `oracles/wire/sync/` | Per-tick lockstep barrier and writer schedule (`WireNetCounter`, `WireWriterModel`, `NetworkWriterSchedule`, `WireNetNames`, `WireTickServer`, `WireTickClient`) |
+| `oracles/wire/launcher/` | Isolated class loader + ASM rewriter (`WireLauncher`, `WireRewriter`) and single-JVM dual-client hosts (`WireMultiHost`, `WireMultiRareHost`, `WireMultiPeer`) |
+| `oracles/wire/proxy/WireRecorder.java` | Transparent full-duplex TCP proxy (`127.0.0.1` ephemeral port) framing single, sequential (`--session rare`), or 2-client `C1`/`C2` streams |
+| `oracles/wire/proxy/WireDecoder*.java` | Protocol 14 (57 vanilla + `0xE6`, `0xFE`) and Protocol 29 (68 vanilla + `0xFA`, `0xFE`, GZIP stack NBT, Anvil `0x33`) decoders |
+| `oracles/wire/proxy/WireCodec*SelfTest.java` | Round-trip codec tests covering all Protocol 14 and Protocol 29 packets, NBT, unknown IDs, and bad directions |
+| `oracles/wire/proxy/WireNormalizer.java` | Single-client `wire-trace 2` normalizer (`N1`, `N2`, `N5`–`N9`) |
+| `oracles/wire/proxy/WireStepRelay.java` | Control-channel relay that gives every packet its server tick (preserving tick offsets across `DROP`) |
+| `oracles/wire/proxy/WireFreeCompare.java` | Free-running check C8 (`compare`) |
+| `oracles/wire/proxy/WireMultiNormalizer.java` | 2-client multi-client normalizer with shared entity ID mapping and exact cumulative peer movement coalescing |
+| `oracles/wire/proxy/WireDiff.java` | Structured `wire-diff 1` report separating semantic diffs, raw-hash diffs, and state diffs |
+| `oracles/wire/proxy/WireEvidence.java` | Evidence reader/writer and official JAR SHA-256 checker |
+| `oracles/wire/proxy/WireServerHandle.java` | Launches official lockstep/free-running server or `--server <exe>` with fixture world and `server.properties` |
+| `oracles/wire/proxy/WireRunner.java` | Orchestrator for `selftest`, `record`, `freeze`, `verify` (`base`, `multi`, `rare`, `rare-multi`, `--all`, named in `WireSessions`), `replay-verify`, `replay-freeze`, and single-client crossplay (`WireSessionSupport`) |
+| `oracles/wire/proxy/WireReplay*.java` | 4/4 official+mapped Protocol 14 wire-to-lockstep replay (`WireReplayCodec`, `WireReplayClient`, `WireReplayWorldState`, `WireReplayRunner`) |
+| `oracles/wire/proxy/WireReport*.java` | Playtest report lockstep replay, official judgement, and frozen regression case verification (`WireReportFrames`, `WireReportBundle`, `WireReportCase`, `WireReportClient`, `WireReportRunner`) |
+| `oracles/wire/proxy/WireMultiRunner.java` | Orchestrator for 2-client multi-client sessions (`WireServerHandle` + `WireMultiHost` / `WireMultiRareHost`) |
+| `oracles/wire/server/` | Beta 1.7.3 fixture generators (`OfficialWireFixture`, `OfficialWireRareFixture`), official server main, server `WireRandom` |
+| `oracles/wire/client/` | Headless Beta 1.7.3 single-client (`base` 14 stages, `rare` 8 stages) and multi-client 5-stage peer drivers |
+| `oracles/wire/server125/` | Minecraft 1.2.5 Anvil fixture generators (`OfficialWire125Fixture`, `OfficialWire125RareFixture`), server main + 1.2.5 hooks, server `WireRandom` |
+| `oracles/wire/client125/` | Headless Minecraft 1.2.5 single-client (`base` 19 stages, `rare` 8 stages via `OfficialClient125RareSession`/`Stages`) and multi-client 5-stage peer drivers |
+| `oracles/wire/headless/` | Minimal pure-Java LWJGL/SoundSystem stubs compiled alongside `adapters/b173-client/headless-src/` |
 | `tools/harness/WireCensusCheck.java` | Gate check (`wire-census`) comparing official `<clinit>` packet bytecode against frozen traces, PINs, and `ratchets.properties` |
 | `evidence/b1.7.3/vanilla/wire/` | Frozen baselines: root, `b1.7.3-multi/`, `b1.7.3-rare/`, `b1.7.3-rare-multi/`, `1.2.5/`, `1.2.5-multi/`, `1.2.5-rare/`, `1.2.5-rare-multi/` |
 | `evidence/b1.7.3/vanilla/wire/PIN` | Dedicated schema-2 PIN sealing all four Beta 1.7.3 wire baselines (independent of `vanilla/protocol/PIN`) |
@@ -537,10 +537,10 @@ traces; `compare` reports the timing.
 ### Lockstep Replay of a Recorded Protocol 14 Session
 
 ```text
-java -Xmx1g tools/harness/wire/WireOracle.java replay-verify [--fast]
-java -Xmx1g tools/harness/wire/WireOracle.java replay-freeze
-java -Xmx1g tools/harness/wire/WireOracle.java replay-report <report-dir> [--out DIR] [--promote <case-dir>]
-java -Xmx1g tools/harness/wire/WireOracle.java replay-case <case-dir> [--stepped-server <exe>] [--out DIR]
+java -Xmx1g oracles/wire/WireOracle.java replay-verify [--fast]
+java -Xmx1g oracles/wire/WireOracle.java replay-freeze
+java -Xmx1g oracles/wire/WireOracle.java replay-report <report-dir> [--out DIR] [--promote <case-dir>]
+java -Xmx1g oracles/wire/WireOracle.java replay-case <case-dir> [--stepped-server <exe>] [--out DIR]
 ```
 
 `WireReplayRunner` replays the frozen Beta 1.7.3 single-client Protocol 14 transcript
@@ -570,8 +570,8 @@ Minecraft client:
 ### Playtest Report Replay & Frozen Regression Cases
 
 ```text
-java -Xmx1g tools/harness/wire/WireOracle.java replay-report <report-dir> [--out DIR] [--promote <case-dir>]
-java -Xmx1g tools/harness/wire/WireOracle.java replay-case <case-dir> [--stepped-server <exe>] [--out DIR]
+java -Xmx1g oracles/wire/WireOracle.java replay-report <report-dir> [--out DIR] [--promote <case-dir>]
+java -Xmx1g oracles/wire/WireOracle.java replay-case <case-dir> [--stepped-server <exe>] [--out DIR]
 ```
 
 `WireReportRunner` connects external playtest report bundles (`lazuli report`) to the lockstep
@@ -598,10 +598,10 @@ official Beta 1.7.3 server:
 ### Stepped Protocol 14 server
 
 ```text
-java -Xmx1g tools/harness/wire/WireOracle.java verify --stepped-server /path/to/server
-java -Xmx1g tools/harness/wire/WireOracle.java verify --multi --stepped-server /path/to/server
-java -Xmx1g tools/harness/wire/WireOracle.java verify --session rare --stepped-server /path/to/server
-java -Xmx1g tools/harness/wire/WireOracle.java verify --session rare-multi --stepped-server /path/to/server
+java -Xmx1g oracles/wire/WireOracle.java verify --stepped-server /path/to/server
+java -Xmx1g oracles/wire/WireOracle.java verify --multi --stepped-server /path/to/server
+java -Xmx1g oracles/wire/WireOracle.java verify --session rare --stepped-server /path/to/server
+java -Xmx1g oracles/wire/WireOracle.java verify --session rare-multi --stepped-server /path/to/server
 ```
 
 The oracle starts the executable with `--step-port PORT`, the fixture world and the usual
@@ -641,7 +641,7 @@ trace, state and first differences under `.worldline/wire/stepped-single-record/
 
 ### Furnace save handoff (Beta 1.7.3)
 
-Run `java -Xmx1g tools/harness/wire/WireOracle.java furnace-handoff` for the three-process
+Run `java -Xmx1g oracles/wire/WireOracle.java furnace-handoff` for the three-process
 official control. Add `--server /absolute/path/to/lazuli-server` to run both arms from the
 same partially cooked save. One official client places an iron ore and coal, the middle server
 finishes smelting, and an official server reopens the result for the official client to collect.
@@ -650,7 +650,7 @@ saved furnace slots, item counts, damage and cook state. While the furnace burns
 initial save on both arms. The client and the saved player inventory both verify the collected ingot. Local transcripts, client state and saved NBT summaries live in the reported
 `.worldline/wire/furnace-handoff-*` directory.
 
-Run `java -Xmx1g tools/harness/wire/WireOracle.java furnace-stepped --server /absolute/path/to/lazuli-server`
+Run `java -Xmx1g oracles/wire/WireOracle.java furnace-stepped --server /absolute/path/to/lazuli-server`
 to compare persisted state at the same world ticks. The candidate has to accept
 `--step-port PORT` and the existing loopback `WireTickClient` protocol. Both arms use the
 same official client script. The server receives one STEP for each active client tick.

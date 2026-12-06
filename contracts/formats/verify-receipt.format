@@ -13,7 +13,7 @@ kind properties
 version-key schema
 doc docs/reference/evidence.md#pin
 evidence evidence/**/receipts/*.properties
-writer tools/harness/VerifyReceipt.java "((?:[a-z][a-z0-9.]*(?==(?:" \+|[0-9]+")))|(?:[a-z][a-z0-9.]*\.(?=" \+ name)))
+writer oracles/harness/VerifyReceipt.java "((?:[a-z][a-z0-9.]*(?==(?:" \+|[0-9]+")))|(?:[a-z][a-z0-9.]*\.(?=" \+ name)))
 reader tools/harness/pins/EvidencePin.java subset (?:(?:receipt|load\(file\))\.getProperty\(|(?=[^;]*\)\)\s+require\(pin\.getProperty\(key, ""\)\.equals\(receipt))"([a-z][a-z0-9.]*)"
 
 param name /[A-Za-z0-9][A-Za-z0-9.+-]*/

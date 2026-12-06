@@ -89,7 +89,7 @@ mod, waits for login, pose and chunks, then gates the client one tick per comman
 
 Its settings are system properties under `worldline.stationapi.*` (project, Gradle, server and
 client JARs, the Mesa library and the agent JARs) that
-`tools/smoke/M620StationapiTestkitDriverCycle.java` builds and passes. Use that cycle as the
+`oracles/protocol/runners/M620StationapiTestkitDriverCycle.java` builds and passes. Use that cycle as the
 recipe.
 
 ## b1.7.3-server providers

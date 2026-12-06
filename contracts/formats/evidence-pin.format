@@ -6,7 +6,7 @@
 #
 # Hand-authored: no code writes a whole PIN, so there is no writer statement. Two code paths
 # rewrite only evidence.sha256: EvidencePin.seal (tools/harness/pins/EvidencePin.java) and
-# ServerLockstepBaseline.sealLocalPin (tools/harness/ServerLockstepBaseline.java, local-only
+# ServerLockstepBaseline.sealLocalPin (oracles/server-simulation/ServerLockstepBaseline.java, local-only
 # PINs). EvidencePinTest writes schema-2 fixtures with the REQUIRED keys only.
 #
 # Reader captures are key names. A capture ending or starting with "." (for example "hazard.",
@@ -25,9 +25,9 @@ reader tools/harness/pins/EvidencePin.java subset pin\.(?:getProperty|containsKe
 # Reads a schema-3 server-simulation PIN. The same file reads artifact descriptors (id,
 # expected.sha256, expected.bytes, source.url, loader, overlay) through a local of the same name;
 # those are excluded.
-reader tools/harness/ServerLockstepVariant.java subset (?:value|properties\.(?:getProperty|containsKey))\("((?!id"|expected\.|source\.url"|loader"|overlay")[a-z0-9.+-]+)"
-reader tools/harness/ServerLockstepVariants.java subset variant\.(?:value|properties\.getProperty)\("([a-z0-9.+-]+)"
-reader tools/harness/ServerLockstepBridge.java subset (?:value\(pin, |pin\.(?:getProperty|containsKey)\()"([a-z0-9.+-]+)"
+reader oracles/server-simulation/ServerLockstepVariant.java subset (?:value|properties\.(?:getProperty|containsKey))\("((?!id"|expected\.|source\.url"|loader"|overlay")[a-z0-9.+-]+)"
+reader oracles/server-simulation/ServerLockstepVariants.java subset variant\.(?:value|properties\.getProperty)\("([a-z0-9.+-]+)"
+reader oracles/server-simulation/ServerLockstepBridge.java subset (?:value\(pin, |pin\.(?:getProperty|containsKey)\()"([a-z0-9.+-]+)"
 reader tools/harness/RatchetCheck.java subset pin\.getProperty\("([a-z0-9.+-]+)"
 reader tools/harness/pins/ChangedDomains.java subset pin\.getProperty\("([a-z0-9.+-]+)"
 reader tools/harness/crosscheck/CrossCheckTileTicks.java subset (?:(?:[pP]in|getValue\(\))\.getProperty\(|key\.startsWith\()"([a-z0-9.+-]+)"

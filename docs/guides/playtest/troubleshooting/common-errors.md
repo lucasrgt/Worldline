@@ -243,5 +243,5 @@ with the compiled input to see where it wrote.
 
 A `rendering` scenario renders a committed scene, named by `scene` (or the scenario name).
 The render recorder fails with `scene(s) not found: <name>` inside `domain recorder failed`
-when no `tools/harness/render/scenes/<name>.scene` exists. List the scenes with
-`java -Xmx1g tools/harness/render/RenderOracle.java scenes`.
+when no `oracles/rendering/scenes/<name>.scene` exists. List the scenes with
+`java -Xmx1g oracles/rendering/RenderOracle.java scenes`.

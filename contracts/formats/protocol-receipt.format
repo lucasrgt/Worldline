@@ -10,8 +10,8 @@ kind properties
 version-key schema
 doc docs/reference/evidence.md#protocol-suite
 evidence evidence/*/*/protocol/receipt.properties
-writer tools/harness/ExternalConformance.java (?<!diffs\.add\()"([a-z][a-z0-9.]*)=(?:" \+|[a-z0-9.]+")
-writer tools/harness/protocol125/Protocol29Runner.java (?:\+ |receipt = )"([a-z][a-z0-9.]*)=(?:[a-z0-9.]+\\n)?"
+writer oracles/protocol/ExternalConformance.java (?<!diffs\.add\()"([a-z][a-z0-9.]*)=(?:" \+|[a-z0-9.]+")
+writer oracles/protocol/protocol125/Protocol29Runner.java (?:\+ |receipt = )"([a-z][a-z0-9.]*)=(?:[a-z0-9.]+\\n)?"
 
 type game-id /[a-z0-9]+(?:\.[a-z0-9]+)*/
 type variant-id /[a-z0-9+.-]+/

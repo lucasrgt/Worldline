@@ -19,8 +19,8 @@ patched decompiler now keeps those parentheses for `float` and `double`
 (`tools/toolchains/fernflower-fp-assoc.patch`, see [Decompiler patch](#decompiler-patch)). With
 the four workspaces rebuilt by it, the audit finds **0 sites**.
 
-`tools/harness/BytecodeFpArithmetic.java`, `tools/harness/BytecodeFpStack.java`, and
-`tools/harness/RecompileFpArithAudit.java` (invoked by `RecompileDefectCheck` on every
+`oracles/harness/BytecodeFpArithmetic.java`, `oracles/harness/BytecodeFpStack.java`, and
+`oracles/harness/RecompileFpArithAudit.java` (invoked by `RecompileDefectCheck` on every
 `java tools/harness/Gate.java` run) still detect, classify, and enforce a strict 1-to-1 baseline in
 `quality/recompile-fp-arith-defects.tsv`, which is now empty. Any new arithmetic divergence fails
 the gate.

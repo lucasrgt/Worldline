@@ -20,9 +20,9 @@ Run every command from the repository root on JDK 21.
 | `java tools/harness/Gate.java --external-conformance SELECTOR` | Replays server scenarios against `WORLDLINE_EXTERNAL_SERVER`; see [external conformance](external-conformance.md) | Yes |
 | `java tools/harness/Gate.java --reseal-jdk [--plan\|--local\|--seal\|STEP...]` | Freezes every domain again on the canonical game JDK and seals the finished entries; see [game JDK](game-jdk.md#reseal) | Yes |
 | `java tools/harness/Gate.java install-hooks` | Points `core.hooksPath` at `.githooks/` | No |
-| `java tools/harness/terrain/TerrainOracle.java verify` | World generation twins; see [terrain oracle](worldgen.md) | Yes |
-| `java tools/harness/saves/SavesOracle.java verify` | Save-format twins; see [saves oracle](saves.md) | Yes |
-| `java tools/harness/realtime/RealtimeOracle.java verify [--server EXE]` | Wall-clock timing against the frozen tolerance bands; see [real-time](realtime.md) | Yes |
+| `java oracles/worldgen/TerrainOracle.java verify` | World generation twins; see [terrain oracle](worldgen.md) | Yes |
+| `java oracles/saves/SavesOracle.java verify` | Save-format twins; see [saves oracle](saves.md) | Yes |
+| `java oracles/realtime/RealtimeOracle.java verify [--server EXE]` | Wall-clock timing against the frozen tolerance bands; see [real-time](realtime.md) | Yes |
 
 Every oracle's `verify` takes `--fast` (or `WORLDLINE_VERIFY=fast`): the official JAR once per
 case, compared with the frozen hash, results marked `mode=fast`. Freeze, seal, qualify, coverage
@@ -67,7 +67,7 @@ JAR, mapping and toolchain checks and `mapping-batches`.
 ## Game JVM slots
 
 Every game JVM the oracles start takes a host-wide slot first, whichever agent, worktree or oracle
-starts it (`tools/harness/GameSlots.java`). A slot is an OS file lock on
+starts it (`oracles/harness/GameSlots.java`). A slot is an OS file lock on
 `~/.cache/worldline/slots/slot-K.lock`; the kernel drops it when the holding process exits, so a
 crash or a kill frees it. A JVM waiting for a slot blocks and logs one `worldline slots: ... waits`
 line.

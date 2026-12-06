@@ -16,21 +16,21 @@ tick. A reimplementation replays the same script and diffs its own state against
 first divergent tick and field are found directly.
 
 ```text
-java tools/harness/clientstep/ClientLockstep.java verify                # frozen evidence, 4 processes each
-java tools/harness/clientstep/ClientLockstep.java freeze                # rewrite the frozen evidence
-java tools/harness/clientstep/ClientLockstep.java verify:basics         # one evidence script
-java tools/harness/clientstep/ClientLockstep.java freeze:basics         # refreeze one script
-java tools/harness/clientstep/ClientLockstep.java basics                # one evidence script, unchecked
-java tools/harness/clientstep/ClientLockstep.java generate-SEED[-TICKS] # seeded mixed inputs (1500 ticks)
-CLIENTSTEP_SCRIPT=path java tools/harness/clientstep/ClientLockstep.java run
-CLIENTSTEP_COVERAGE=1 java tools/harness/clientstep/ClientLockstep.java verify   # plus JaCoCo
-java tools/harness/clientstep/ClientLockstep.java verify-VARIANT               # pinned loader/mod variant
-java tools/harness/clientstep/ClientLockstep.java freeze-VARIANT               # freeze a variant
-CLIENTSTEP_CASE=basics java tools/harness/clientstep/ClientLockstep.java verify-VARIANT
-java tools/harness/clientstep/ClientLockstep.java coverage-official[:NAME]       # official-only JaCoCo
-java tools/harness/clientstep/ClientLockstep.java connect-coverage-official[:NAME]
-java tools/harness/clientstep/ClientLockstep.java window-coverage-official[:NAME]
-java tools/harness/clientstep/ClientLockstep.java coverage-report               # merge XML/TSV reports
+java oracles/client-simulation/ClientLockstep.java verify                # frozen evidence, 4 processes each
+java oracles/client-simulation/ClientLockstep.java freeze                # rewrite the frozen evidence
+java oracles/client-simulation/ClientLockstep.java verify:basics         # one evidence script
+java oracles/client-simulation/ClientLockstep.java freeze:basics         # refreeze one script
+java oracles/client-simulation/ClientLockstep.java basics                # one evidence script, unchecked
+java oracles/client-simulation/ClientLockstep.java generate-SEED[-TICKS] # seeded mixed inputs (1500 ticks)
+CLIENTSTEP_SCRIPT=path java oracles/client-simulation/ClientLockstep.java run
+CLIENTSTEP_COVERAGE=1 java oracles/client-simulation/ClientLockstep.java verify   # plus JaCoCo
+java oracles/client-simulation/ClientLockstep.java verify-VARIANT               # pinned loader/mod variant
+java oracles/client-simulation/ClientLockstep.java freeze-VARIANT               # freeze a variant
+CLIENTSTEP_CASE=basics java oracles/client-simulation/ClientLockstep.java verify-VARIANT
+java oracles/client-simulation/ClientLockstep.java coverage-official[:NAME]       # official-only JaCoCo
+java oracles/client-simulation/ClientLockstep.java connect-coverage-official[:NAME]
+java oracles/client-simulation/ClientLockstep.java window-coverage-official[:NAME]
+java oracles/client-simulation/ClientLockstep.java coverage-report               # merge XML/TSV reports
 ```
 
 JDK 21 is required (the runner refuses another feature release because `HashMap` iteration
@@ -52,7 +52,7 @@ deleted as soon as the four traces have been compared.
 Every run executes the script in two mapped processes and two official processes; all four
 traces must be byte-identical.
 
-- **Mapped twin**: the driver (`tools/harness/clientstep/driver`, package `net.minecraft.src`)
+- **Mapped twin**: the driver (`oracles/client-simulation/driver`, package `net.minecraft.src`)
   compiled against the RetroMCP-recompiled client, with the official JAR's resources extracted
   beside it.
 - **Official twin**: the same driver bytecode translated to official names by
@@ -71,7 +71,7 @@ runner requires `minecraft/bin` for mapped processes and `jars/minecraft.jar!` f
 
 | Path | Role |
 | --- | --- |
-| `tools/harness/clientstep/ClientLockstep.java` | Single-file entry point: compiles `runner/` and starts `ClientstepRunner` |
+| `oracles/client-simulation/ClientLockstep.java` | Single-file entry point: compiles `runner/` and starts `ClientstepRunner` |
 | `runner/ClientstepRunner.java` | Selectors, input pins, evidence verify and freeze |
 | `runner/ClientstepBuild.java` | Compiles the stand-ins, launcher and driver; remaps; extracts JAR resources |
 | `runner/ClientstepTwins.java` | Runs 4 processes (or 2 variant processes) and compares their traces |
@@ -976,13 +976,13 @@ so its trace both records what only a real window shows and audits the headless 
 the real loop.
 
 ```text
-java tools/harness/clientstep/ClientLockstep.java window:NAME              # evidence/window/NAME or evidence/NAME
-CLIENTSTEP_SCRIPT=path java tools/harness/clientstep/ClientLockstep.java window-run
-java tools/harness/clientstep/ClientLockstep.java window-verify[:NAME]     # frozen real-window evidence
-java tools/harness/clientstep/ClientLockstep.java window-freeze[:NAME]
-java tools/harness/clientstep/ClientLockstep.java window-audit:A,B         # both modes, then the audit report
-java tools/harness/clientstep/ClientLockstep.java window-compare:A,B       # the report again from both traces
-java tools/harness/clientstep/ClientLockstep.java window-scene:gui-main-menu
+java oracles/client-simulation/ClientLockstep.java window:NAME              # evidence/window/NAME or evidence/NAME
+CLIENTSTEP_SCRIPT=path java oracles/client-simulation/ClientLockstep.java window-run
+java oracles/client-simulation/ClientLockstep.java window-verify[:NAME]     # frozen real-window evidence
+java oracles/client-simulation/ClientLockstep.java window-freeze[:NAME]
+java oracles/client-simulation/ClientLockstep.java window-audit:A,B         # both modes, then the audit report
+java oracles/client-simulation/ClientLockstep.java window-compare:A,B       # the report again from both traces
+java oracles/client-simulation/ClientLockstep.java window-scene:gui-main-menu
 ```
 
 Outputs go to `.worldline/clientstep/window/`: `NAME.trace` (the agreed trace), `NAME.audio` (the
@@ -1137,7 +1137,7 @@ is `calm1` to `calm3`), so those sounds are `none`: they are missing locally, no
 
 ### Private-window click timing
 
-`java -Xmx1g tools/harness/clientstep/ClientLockstep.java window-click-latency` measures the
+`java -Xmx1g oracles/client-simulation/ClientLockstep.java window-click-latency` measures the
 Options button on the official Beta title screen. Four fresh processes use separate private
 displays. The two click runs press with XTest. Both controls position the pointer at the same
 button and leave it there. The run writes `click-latency.json`, traces and mixed WAV files
@@ -1246,12 +1246,12 @@ the chat key, `GuiEditSign`'s `Packet130`, `GuiSleepMP` and Leave Bed, the multi
 `GuiIngameMenu`, and `stat.joinMultiplayer`.
 
 ```text
-java tools/harness/clientstep/ClientLockstep.java connect-verify            # evidence/connect, 4 pairs each
-java tools/harness/clientstep/ClientLockstep.java connect-freeze[:NAME]
-java tools/harness/clientstep/ClientLockstep.java connect-verify:NAME
-java tools/harness/clientstep/ClientLockstep.java connect:NAME              # one script, unchecked
+java oracles/client-simulation/ClientLockstep.java connect-verify            # evidence/connect, 4 pairs each
+java oracles/client-simulation/ClientLockstep.java connect-freeze[:NAME]
+java oracles/client-simulation/ClientLockstep.java connect-verify:NAME
+java oracles/client-simulation/ClientLockstep.java connect:NAME              # one script, unchecked
 CLIENTSTEP_KEEP=1 ...                                                       # keep the run directories (server.log)
-WORLDLINE_CONNECT_CANDIDATE=/path/to/server java tools/harness/clientstep/ClientLockstep.java connect-candidate:NAME
+WORLDLINE_CONNECT_CANDIDATE=/path/to/server java oracles/client-simulation/ClientLockstep.java connect-candidate:NAME
 ```
 
 `connect-candidate:NAME` runs the official client once against the executable named by
@@ -1721,7 +1721,7 @@ when it closes that screen (`EntityClientPlayerMP.closeScreen`).
 ## Loader variants
 
 Client loader and mod variants live under `evidence/b1.7.3/<variant>/client-simulation/` with
-schema-3 PINs and are verified by `java tools/harness/clientstep/ClientLockstep.java verify-VARIANT`
+schema-3 PINs and are verified by `java oracles/client-simulation/ClientLockstep.java verify-VARIANT`
 (or `freeze-VARIANT`, with optional `CLIENTSTEP_CASE=<name>` and `CLIENTSTEP_COLLECT=1` for
 collecting new hazard call sites).
 
@@ -1861,7 +1861,7 @@ Exact bytecode-verified divergence causes (each case's exact first tick is recor
 ## Minecraft 1.2.5 (mod-surface-scoped)
 
 Passing `--game 1.2.5` runs the mod-surface-scoped Minecraft 1.2.5 client lockstep driver
-(`tools/harness/clientstep/driver125/`) against official `minecraft-1.2.5-client.jar`
+(`oracles/client-simulation/driver125/`) against official `minecraft-1.2.5-client.jar`
 (`c1c3740a912ef523a8bd46605ab5708643498330140cba175c7ce6f177e468e1`) and the RetroMCP-recompiled
 1.2.5 mapped client (`local/workspaces/1.2.5/minecraft/bin`), with `b1.7.3` remaining the default.
 Scope is governed strictly by the bytecode mod-surface census in
@@ -1870,10 +1870,10 @@ Scope is governed strictly by the bytecode mod-surface census in
 standalone menus, and achievement/stats sync (`calling_mods = 0`) are excluded.
 
 ```text
-java -Xmx1g tools/harness/clientstep/ClientLockstep.java --game 1.2.5 verify
-java -Xmx1g tools/harness/clientstep/ClientLockstep.java --game 1.2.5 connect-verify
-CLIENTSTEP_COVERAGE=1 java -Xmx1g tools/harness/clientstep/ClientLockstep.java --game 1.2.5 coverage-official
-CLIENTSTEP_COVERAGE=1 CLIENTSTEP_COVERAGE_KEEP=1 java -Xmx1g tools/harness/clientstep/ClientLockstep.java --game 1.2.5 connect-coverage-official
+java -Xmx1g oracles/client-simulation/ClientLockstep.java --game 1.2.5 verify
+java -Xmx1g oracles/client-simulation/ClientLockstep.java --game 1.2.5 connect-verify
+CLIENTSTEP_COVERAGE=1 java -Xmx1g oracles/client-simulation/ClientLockstep.java --game 1.2.5 coverage-official
+CLIENTSTEP_COVERAGE=1 CLIENTSTEP_COVERAGE_KEEP=1 java -Xmx1g oracles/client-simulation/ClientLockstep.java --game 1.2.5 connect-coverage-official
 ```
 
 ### 1.2.5 trace
@@ -1974,7 +1974,7 @@ every vanilla method a `driver125` boundary overrides, with one status column (`
 Bound in schema-2 `evidence/1.2.5/vanilla/client-simulation/PIN` (all <!-- worldline:value manifest.125.vanilla.client-simulation.headless -->28<!-- /worldline:value --> headless and <!-- worldline:value manifest.125.vanilla.client-simulation.connect -->7<!-- /worldline:value --> connect
 scripts verified 4/4 MATCH: 2 official + 2 mapped headless JVMs, `-Xmx1g`, max 2 concurrent game
 processes; connect mode pairs the client with the untouched 1.2.5 official server via
-`tools/harness/clientstep/server125/ClientstepServer125.java`):
+`oracles/client-simulation/server125/ClientstepServer125.java`):
 
 | Script | Mod-used 1.2.5 surfaces exercised | Frozen SHA-256 |
 | --- | --- | --- |
@@ -2096,9 +2096,9 @@ trace, hash, or PIN. Every observation is controlled by script headers that defa
 sound-seam off|above|below|both     # default: off
 awt-seam off|on                     # default: off
 
-java tools/harness/clientstep/ClientLockstep.java [--game b1.7.3|1.2.5] seams-verify[:NAME]
-java tools/harness/clientstep/ClientLockstep.java [--game b1.7.3|1.2.5] seams-freeze[:NAME]
-java tools/harness/clientstep/ClientLockstep.java [--game b1.7.3|1.2.5] seams:NAME
+java oracles/client-simulation/ClientLockstep.java [--game b1.7.3|1.2.5] seams-verify[:NAME]
+java oracles/client-simulation/ClientLockstep.java [--game b1.7.3|1.2.5] seams-freeze[:NAME]
+java oracles/client-simulation/ClientLockstep.java [--game b1.7.3|1.2.5] seams:NAME
 ```
 
 Evidence lives in separate domains (`evidence/b1.7.3/vanilla/client-seams/` and
@@ -2114,7 +2114,7 @@ Evidence lives in separate domains (`evidence/b1.7.3/vanilla/client-seams/` and
   `sa fx|music` with `- - -` for listener-relative sounds. This runs at any `trace` level (`1..5`)
   without initializing an audio library or needing sound files.
 - **Below `paulscode` (`paulscode.sound.SoundSystem`, `sb` lines):** enabled by `sound-seam below`
-  or `both`. A synchronous null audio device under `tools/harness/clientstep/headless/paulscode/`
+  or `both`. A synchronous null audio device under `oracles/client-simulation/headless/paulscode/`
   (`SoundSystem`, `Library`, `Source`, `Channel`, `LibraryLWJGLOpenAL`, `CodecJOrbis`, `CodecWav`,
   `HeadlessAudio`) runs with zero OS audio threads or wall-clock `snooze` sleeps. At boot,
   `ClientstepBoot` lets vanilla `SoundManager.loadSoundSettings` register `LibraryLWJGLOpenAL` and

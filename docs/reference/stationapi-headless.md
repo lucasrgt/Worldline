@@ -14,9 +14,9 @@ without opening any GUI window and without spawning StationAPI background reload
 ## Windowless Mesa EGL surfaceless boot
 
 The StationAPI client reuses the rendering oracle's Mesa EGL surfaceless JNI bridge
-(`tools/harness/render/native/worldline_render_gl.c` and
+(`oracles/rendering/native/worldline_render_gl.c` and
 `worldline.render.bridge.WorldlineGlBridge`) and windowless `org.lwjgl.*` bridge
-(`tools/harness/render/gl/`).
+(`oracles/rendering/gl/`).
 
 - Child processes always unset `DISPLAY`, `WAYLAND_DISPLAY`, and `XAUTHORITY`, set
   `-Djava.awt.headless=true`, and pin Mesa software rendering

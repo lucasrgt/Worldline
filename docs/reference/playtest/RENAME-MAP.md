@@ -50,9 +50,9 @@ as they are so every example runs. Each row gives the proposed name for the rena
 | `.worldline/dist/testkit/` | `.worldline/dist/playtest/` |
 | `.worldline/testkit2/` (default `--work`) | `.worldline/playtest/` |
 | `.worldline/smokes/testkit-cycle/` | `.worldline/smokes/playtest-cycle/` |
-| `evidence/b1.7.3/vanilla/protocol/smokes/testkit-cycle/`, `tools/smoke/TestKitCycle.java` | `evidence/b1.7.3/vanilla/protocol/smokes/playtest-cycle/`, `tools/smoke/PlaytestCycle.java` |
-| `evidence/b1.7.3/vanilla/protocol/smokes/m620-stationapi-testkit-driver/`, `tools/smoke/M620StationapiTestkitDriverCycle.java` | `...-playtest-driver`, `...PlaytestDriverCycle.java` |
-| `tools/smoke/M767ModloaderForgeTestkitProviderCycle.java` | `...PlaytestProviderCycle.java` |
+| `evidence/b1.7.3/vanilla/protocol/smokes/testkit-cycle/`, `oracles/protocol/runners/TestKitCycle.java` | `evidence/b1.7.3/vanilla/protocol/smokes/playtest-cycle/`, `oracles/protocol/runners/PlaytestCycle.java` |
+| `evidence/b1.7.3/vanilla/protocol/smokes/m620-stationapi-testkit-driver/`, `oracles/protocol/runners/M620StationapiTestkitDriverCycle.java` | `...-playtest-driver`, `...PlaytestDriverCycle.java` |
+| `oracles/protocol/runners/M767ModloaderForgeTestkitProviderCycle.java` | `...PlaytestProviderCycle.java` |
 | `~/.gradle/caches/worldline-testkit/<version>/` | `~/.gradle/caches/worldline-playtest/<version>/` |
 | `docs/reference/testkit.md` | keep as the index page; links point here |
 
@@ -73,7 +73,7 @@ as they are so every example runs. Each row gives the proposed name for the rena
 
 ## Already named Playtest
 
-`tools/replay/playtest_report.py`, the `worldline.playtest.report.v1` schema, the
+`oracles/harness/replay/playtest_report.py`, the `worldline.playtest.report.v1` schema, the
 `playtest-project` and `playtest-contract` formats, and the doc-value keys `playtest.*` need no
 change.
 

@@ -69,6 +69,6 @@ and flaky tests get `<failure>`; skipped and todo tests get `<skipped>`.
 
 ## worldline.playtest.report.v1
 
-`tools/replay/playtest_report.py` writes `report.json`, `junit.xml` and `index.html`. The JSON has
+`oracles/harness/replay/playtest_report.py` writes `report.json`, `junit.xml` and `index.html`. The JSON has
 `schema`, `summary` (passed, failed and skipped counts per game, variant and domain), `checks`,
 `coverage` and `contracts`. See [sharing a report](../../../guides/playtest/reports/sharing-a-report.md).

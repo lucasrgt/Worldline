@@ -18,18 +18,18 @@ evidence evidence/b1.7.3/vanilla/lighting/*.script
 evidence evidence/**/server-simulation/*.script
 evidence evidence/1.2.5/mod-scripts/**/*.script
 
-writer tools/harness/lockstep/generator/LockstepGenerator.java ((?<=append\(")(?:@|[a-z][a-z0-9-]*)(?=\x20)|(?<=\\n)[a-z][a-z0-9-]*(?=\x20)|(?<=")[a-z][a-z-]*-seed(?="))
-writer tools/harness/lockstep/generator/GeneratedModInputs.java ((?<=append\(")(?:@|[a-z][a-z0-9-]*)(?=\x20)|(?<=\\n)[a-z][a-z0-9-]*(?=\x20)|(?<=")[a-z][a-z-]*-seed(?="))
-writer tools/harness/lockstep/generator/GeneratedMods125.java append\("(@)\x20"\)
-writer tools/harness/sensitivity/light_campaign.py magic\x20\+\x20b"\\n([a-z][a-z-]*)\x201\\n"
-writer tools/harness/ServerLockstepScripts.java ((?<=append\(")(?:@|[a-z][a-z0-9-]*)(?=\x20)|(?<=\\n)[a-z][a-z0-9-]*(?=\x20)|(?<=")[a-z][a-z-]*-seed(?="))
+writer oracles/server-simulation/generator/LockstepGenerator.java ((?<=append\(")(?:@|[a-z][a-z0-9-]*)(?=\x20)|(?<=\\n)[a-z][a-z0-9-]*(?=\x20)|(?<=")[a-z][a-z-]*-seed(?="))
+writer oracles/server-simulation/generator/GeneratedModInputs.java ((?<=append\(")(?:@|[a-z][a-z0-9-]*)(?=\x20)|(?<=\\n)[a-z][a-z0-9-]*(?=\x20)|(?<=")[a-z][a-z-]*-seed(?="))
+writer oracles/server-simulation/generator/GeneratedMods125.java append\("(@)\x20"\)
+writer oracles/harness/sensitivity/light_campaign.py magic\x20\+\x20b"\\n([a-z][a-z-]*)\x201\\n"
+writer oracles/server-simulation/ServerLockstepScripts.java ((?<=append\(")(?:@|[a-z][a-z0-9-]*)(?=\x20)|(?<=\\n)[a-z][a-z0-9-]*(?=\x20)|(?<=")[a-z][a-z-]*-seed(?="))
 writer modules/testapi/src/main/java/worldline/testapi/ScenarioCompiler.java ((?<=append\(")(?:@|[a-z][a-z0-9-]*)(?=\x20)|(?<=\\n)[a-z][a-z0-9-]*(?=\x20)|(?<=")[a-z][a-z-]*-seed(?="))(?=(?s:.*?)CompiledScenario\x20compileClientSimulation\()
 
-reader tools/harness/lockstep/common/LockstepScript.java full (?:startsWith\("|header,\x20"|header\.get\("|getOrDefault\(")(@|[a-z][a-z0-9-]*)(?=[\x20"])
-reader tools/harness/lockstep/generator/LockstepRetime.java subset (?:compile\("|line\.equals\("|line\.matches\("|line\x20=\x20")(@|[a-z][a-z0-9-]*)\x20
-reader tools/harness/lockstep/generator/GeneratedMods125.java subset (?:line|h)\.startsWith\("(@|[a-z][a-z0-9-]*)\x20"\)
-reader tools/harness/ServerLockstepSpawn.java subset (?<!filter\(line\x20->\x20)line\.startsWith\("(@|[a-z][a-z0-9-]*)\x20"\)
-reader tools/harness/ServerLockstepVariants.java subset contains\("([a-z][a-z0-9-]*)\x20"\x20\+
+reader oracles/server-simulation/common/LockstepScript.java full (?:startsWith\("|header,\x20"|header\.get\("|getOrDefault\(")(@|[a-z][a-z0-9-]*)(?=[\x20"])
+reader oracles/server-simulation/generator/LockstepRetime.java subset (?:compile\("|line\.equals\("|line\.matches\("|line\x20=\x20")(@|[a-z][a-z0-9-]*)\x20
+reader oracles/server-simulation/generator/GeneratedMods125.java subset (?:line|h)\.startsWith\("(@|[a-z][a-z0-9-]*)\x20"\)
+reader oracles/server-simulation/ServerLockstepSpawn.java subset (?<!filter\(line\x20->\x20)line\.startsWith\("(@|[a-z][a-z0-9-]*)\x20"\)
+reader oracles/server-simulation/ServerLockstepVariants.java subset contains\("([a-z][a-z0-9-]*)\x20"\x20\+
 
 # ---- value types
 type preload1 /[0-9]|[1-9][0-9]|1[0-8][0-9]|19[0-6]/

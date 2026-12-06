@@ -16,7 +16,7 @@ Worldline records which.
 
 ## The pin
 
-`artifacts/toolchains/game-jdk.properties` declares it (read by `tools/harness/GameJdk.java`):
+`artifacts/toolchains/game-jdk.properties` declares it (read by `oracles/harness/GameJdk.java`):
 
 | Key | Value |
 | --- | --- |
@@ -71,7 +71,7 @@ value) and drops every receipt of another game JDK.
 
 A receipt exists only for a passing full run on a JDK that records evidence. Every verify and
 freeze also writes `.worldline/observed/TARGET/COMMAND.properties` (`-fast` before `.properties`
-in fast mode; `tools/harness/ObservedHashes.java`), whatever the game JDK and whether the run
+in fast mode; `oracles/harness/ObservedHashes.java`), whatever the game JDK and whether the run
 passed: `game.jdk`, `jdk`, `mode`, `result` (`MATCH`, `DIFF N` or `FROZE`), `case.NAME=SHA256` for
 every case that produced a hash and `frozen.NAME=SHA256` for each case that differs. A run with
 differing cases still runs every case (every wire session of `--all`), reports each and fails at
@@ -100,7 +100,7 @@ The case names are the receipts' `case.NAME` keys.
 
 It prints the PINs per game JDK, for example
 `evidence game JDK: {temurin-21.0.13+9=25}, canonical temurin-1.8.0_514-b01 (reseal pending)`.
-`java tools/harness/GameJdk.java status` lists every entry with its JDK and what the reseal still
+`java oracles/harness/GameJdk.java status` lists every entry with its JDK and what the reseal still
 has to move.
 
 ## Freeze proofs

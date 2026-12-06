@@ -285,7 +285,7 @@ The client JAR shares 24 of the 25 server methods above (every server method exc
 
 ## Automated gate check
 
-`tools/harness/BytecodeFpComparisons.java`, `tools/harness/BytecodeFpArithmetic.java`, and
+`oracles/harness/BytecodeFpComparisons.java`, `oracles/harness/BytecodeFpArithmetic.java`, and
 `tools/harness/RecompileDefectCheck.java` decode `Code` attributes directly (pure Java, no
 internal ASM) and compare official JARs against RetroMCP's recompiled `bin/` directories:
 
@@ -393,7 +393,7 @@ patched decompiler deterministically into
 - `WorkspaceBootstrap.java` handles only `local/workspaces/b1.7.3`. `local/workspaces/1.2.5` is
   rebuilt the same way by hand: run `org.mcphackers.mcp.main.MainCLI decompile client` and
   `decompile server` inside the workspace with the pinned JAR ahead of `RetroMCP-CLI-all.jar`.
-- `tools/harness/RuntimeCheck.java` verifies `patch.sha256` on every gate run and verifies the built
+- `oracles/harness/RuntimeCheck.java` verifies `patch.sha256` on every gate run and verifies the built
   JAR's `expected.bytes` and `expected.sha256` whenever present or under `--required`.
 
 ### Workspace rebuild
@@ -431,7 +431,7 @@ frames). The 1.2.5 bare-arrow explosion now matches as well (see
 - **Bare-arrow explosion reproduction**: mapped and official twins now agree byte-for-byte across
   all 90 ticks, including tick 3 knockback (`motionX = 0x3fe8bc5631d6cd01`,
   `motionY = 0xbfda2935c765d002`). Bare `Arrow` spawns are re-enabled in
-  `tools/harness/lockstep/generator/GeneratedWorldInputs.java`, and the reproduction is frozen as
+  `oracles/server-simulation/generator/GeneratedWorldInputs.java`, and the reproduction is frozen as
   `evidence/b1.7.3/vanilla/server-simulation/arrow-explosion.script` (SHA-256
   `2151344762d9ac0d50b2aea7f2d751c3bfe696b338325a70994f9bce31ef63c0`).
 - **Domain oracle regression check**: all existing frozen official hashes remain unchanged with 4/4

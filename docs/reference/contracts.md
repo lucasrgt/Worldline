@@ -114,18 +114,18 @@ Worldline tracks <!-- worldline:value repo.contracts.formats -->39<!-- /worldlin
 | Schema | Versions | Status | Writers and evidence |
 | --- | --- | --- | --- |
 | `lockstep-script` | 1–4 | stable | lockstep script generators; `evidence/b1.7.3/vanilla/server-simulation/*.script`, variant and mod scripts |
-| `lockstep-trace` | 1–4 | stable | `tools/harness/lockstep/common`; `m1-world.trace` (version 1 only is frozen) |
+| `lockstep-trace` | 1–4 | stable | `oracles/server-simulation/common`; `m1-world.trace` (version 1 only is frozen) |
 | `client-script` | 1–5 | stable | client script generators; `evidence/b1.7.3/vanilla/client-simulation`, 1.2.5 client cases |
-| `client-trace` | 1–5 | stable | `tools/harness/clientstep`; `basics.trace` |
+| `client-trace` | 1–5 | stable | `oracles/client-simulation`; `basics.trace` |
 | `client-net` | 1 | stable | the connect-mode transcript; `clientstep/evidence/connect/*.net` |
-| `wire-trace` | 2 | stable | `tools/harness/wire`; every `session.trace` file |
+| `wire-trace` | 2 | stable | `oracles/wire`; every `session.trace` file |
 | `wire-client-state` | 1 | stable | the wire client stage lines; `client-state.txt` |
-| `terrain-trace` | 1–2 | stable | `tools/harness/terrain`; no frozen body, only hashes |
+| `terrain-trace` | 1–2 | stable | `oracles/worldgen`; no frozen body, only hashes |
 | `terrain-seeds`, `terrain-cases` | 1 | stable | the worldgen seed and targeted-case lists |
-| `saves-digest`, `saves-index` | 1 | stable | `tools/harness/saves`; every `.digest` and `index.txt` |
+| `saves-digest`, `saves-index` | 1 | stable | `oracles/saves`; every `.digest` and `index.txt` |
 | `saves-roundtrip-diff` | 1 | stable | the b1.7.3 round-trip diff |
 | `saves-roundtrip-diff-summary` | 1 | stable | the 1.2.5 round-trip diff summary |
-| `saves-schema` | 1 | stable | `tools/harness/saves`; value-free `saves-schema 1` files across b1.7.3 (36) and 1.2.5 (57) |
+| `saves-schema` | 1 | stable | `oracles/saves`; value-free `saves-schema 1` files across b1.7.3 (36) and 1.2.5 (57) |
 | `anvil-chunk-nbt`, `anvil-entity-nbt`, `anvil-tile-entity-nbt` | 1 | stable, hand-edited | 1.2.5 Anvil chunk, 41 entity, and 11 TileEntity NBT schemas read by mods (`evidence/1.2.5/vanilla/saves/schemas/`) |
 | `anvil-level-dat-nbt`, `anvil-player-dat-nbt`, `anvil-map-data-nbt` | 1 | stable, hand-edited | 1.2.5 Anvil `level.dat`, `players/*.dat`, and `data/{idcounts,map_*}.dat` schemas |
 | `anvil-itemstack-nbt` | 1 | draft | 1.2.5 ItemStack `id`/`Count`/`Damage`/`Slot` + `tag`/`tag.ench[]` + custom mod keys |
@@ -141,7 +141,7 @@ Worldline tracks <!-- worldline:value repo.contracts.formats -->39<!-- /worldlin
 | `neutrality` | 1 | draft | none yet |
 | `pack-doctor-report` | 1 | stable | `tools/packdoctor`; the fixture pack's `report.json` |
 | `pack-doctor-idmap`, `pack-doctor-heal` | 1 | stable | `tools/packdoctor`; the fixture `idmap.json` and `heal.json` |
-| `realtime-bands` | 1 | stable | `tools/harness/realtime`; the real-time tolerance bands `bands.txt` |
+| `realtime-bands` | 1 | stable | `oracles/realtime`; the real-time tolerance bands `bands.txt` |
 | `pack-doctor-pack` | 1 | stable, hand-edited | Doctor and minimizer manifests; the fixture `pack.json` |
 
 ### Playtest project and contract

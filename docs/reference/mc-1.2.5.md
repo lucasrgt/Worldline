@@ -39,7 +39,7 @@ RetroMCP 1.2.1 toolchain (`artifacts/toolchains/retromcp.properties`) and frozen
 All packet tables and field sequences were extracted from `Packet.<clinit>` (`lx` server, `abs`
 client) and each packet's `readPacketData`/`writePacketData` bytecode in
 `minecraft-1.2.5-server.jar` and `minecraft-1.2.5-client.jar`, compared against
-`minecraft-b1.7.3-server.jar` and `tools/harness/wire/`.
+`minecraft-b1.7.3-server.jar` and `oracles/wire/`.
 
 - **Protocol version:** `29` (checked in `NetLoginHandler` against `Packet1Login.protocolVersion`;
   Beta 1.7.3 is `14`).
@@ -337,7 +337,7 @@ longer carries that inversion.
 - **Porting steps:**
   1. Extend the Mesa EGL surfaceless native bridge for `mc125` with `glActiveTexture`,
      `glClientActiveTexture`, `glMultiTexCoord2f`, and `glBegin`/`glEnd`/`glTexCoord2f`/`glVertex3f`
-     /`glFlush` (without modifying `tools/harness/render/`).
+     /`glFlush` (without modifying `oracles/rendering/`).
   2. Port the deterministic scene catalog and frame-hash comparison to official vs mapped 1.2.5
      clients on `llvmpipe` with `display_created=0` and `x11_wayland_sockets=0`.
   3. Pin frame hashes and tolerance summaries under `evidence/1.2.5/vanilla/rendering/PIN`.

@@ -9,7 +9,7 @@ since: 2.0
 
 The Sensitivity Atlas measures which first-party bytecode defects each frozen evidence domain can
 detect. Every entry runs an unmodified control against the domain's frozen hash, then runs a fresh
-JVM carrying a targeted load-time bytecode intervention (`tools/harness/sensitivity/agent/`). Every
+JVM carrying a targeted load-time bytecode intervention (`oracles/harness/sensitivity/agent/`). Every
 mutant emits an independent activation witness (`SENSITIVITY_EXERCISED`) proving the fault
 executed; the witness never counts as detection.
 
@@ -158,10 +158,10 @@ From the repository root with JDK 21 on `PATH` and headless environment (`unset 
 WAYLAND_DISPLAY XAUTHORITY`):
 
 ```text
-python3 tools/harness/sensitivity/run.py atlas --out local/reports/sensitivity-atlas/run
-python3 tools/harness/sensitivity/run.py atlas --domain lighting --game b1.7.3
-python3 tools/harness/sensitivity/atlas_probes.py --out local/reports/sensitivity-atlas/optin-probes
-PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s tools/harness/sensitivity -v
+python3 oracles/harness/sensitivity/run.py atlas --out local/reports/sensitivity-atlas/run
+python3 oracles/harness/sensitivity/run.py atlas --domain lighting --game b1.7.3
+python3 oracles/harness/sensitivity/atlas_probes.py --out local/reports/sensitivity-atlas/optin-probes
+PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s oracles/harness/sensitivity -v
 ```
 
 See [Verifying changes quickly](../guides/verifying-changes-quickly.md#test-which-changes-a-frozen-case-can-detect)
