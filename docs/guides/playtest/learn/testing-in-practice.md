@@ -8,8 +8,8 @@ order: 30
 
 # Testing in practice
 
-The pages before this one taught the API: tests, matchers, ticks, setup and the game. This one is about using it on
-a real mod: what's worth a test, what isn't, and how a finished spec looks.
+Turn the API into specs worth keeping for a real mod: what deserves a test, what doesn't, how to shape each one, and
+how a finished spec looks.
 
 ## What to test
 
@@ -53,7 +53,7 @@ Read the names of a spec aloud. They should sound like what the mod does:
 | Instead of | Write |
 | --- | --- |
 | `test1` | `drops a ruby when broken` |
-| `ruby block works` | `can be mined only with an iron pickaxe` |
+| `ruby block works` | `drops a ruby only with an iron pickaxe or better` |
 | `testBreakBlockReturnsRuby` | `drops a ruby when broken` |
 
 When the test fails, its name is the first thing you read, so it should say what broke.
@@ -126,8 +126,9 @@ src/playtest/java/example/
   RubyFurnaceSpec.java    # the machine
 ```
 
-Inside a spec, group with `describe` when tests share a subject, and keep it to one level. Move shared setup into
-`beforeEach` only when every test in the group needs it; a test that hides its setup is harder to read when it fails.
+Inside a spec, group with `describe` when tests share a subject, and keep it to one level. Move shared setup into a
+[named fixture](worlds-and-fixtures.md#name-a-fixture-once) or `beforeEach` only when every test in the group needs
+it; a test that hides its setup is harder to read when it fails.
 
 ## A worked example
 
