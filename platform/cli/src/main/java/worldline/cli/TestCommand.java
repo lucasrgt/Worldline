@@ -214,12 +214,9 @@ final class TestCommand {
     }
 
     private static int usage(PrintStream output, int status) {
-        output.println("usage: worldline test <run|watch|list|inspect|minimize> <spec.jar|classes> "
-                + "[spec.class] [options]");
-        output.println("options: --classpath=PATHS --mod=JAR --world=DIR --provider=CLASS|none "
-                + "--reporter=default,verbose,dot,json,junit,agent");
-        output.println("         --name=REGEX --file=REGEX --tag=TAG --line=N --seed=VALUE --timeout=MS "
-                + "--retry=N --bail=N");
+        output.println("usage: worldline test <run|watch|list|inspect|minimize> <spec.jar|classes> [spec.class] [options]");
+        output.println("options: --classpath=PATHS --mod=JAR --world=DIR --provider=CLASS|none --reporter=default,verbose,dot,json,junit,agent");
+        output.println("         --name=REGEX --file=REGEX --tag=TAG --line=N --seed=N --timeout=MS --retry=N --bail=N");
         output.println(
                 "         --ci --allow-only -u --minimize --shuffle --pass-with-no-tests --no-unicode --overlay");
         return status;
