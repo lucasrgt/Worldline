@@ -105,8 +105,10 @@ public final class ServerLockstep {
       require(parallel >= 1 && parallel <= 4, "WORLDLINE_LOCKSTEP_PARALLEL must be 1..4");
       require(parallel == 1 || !ServerLockstepCoverage.enabled(), "coverage runs one script at a time");
       if (selector.equals("verify") && ServerLockstepLedger.applies()) {
-        ServerLockstepLedger.Outcome outcome = ServerLockstepLedger.verify(root, entry, scripts, Map.of(), false,
-            twin, parallel, script -> {
+        Map<String, Path> byName = new java.util.LinkedHashMap<>();
+        scripts.forEach(script -> byName.put(stem(script), script));
+        ServerLockstepLedger.Outcome outcome = ServerLockstepLedger.verify(root, entry, byName, Map.of(), false,
+            twin, parallel, (name, script) -> {
               System.out.print(evidence(classes, script, false));
               return null;
             });

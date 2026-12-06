@@ -20,7 +20,7 @@ import java.util.TreeMap;
 final class ServerLockstepLedger {
   /** Runs one script; returns null when it passed, else why it failed (an exception fails it too). */
   interface Check {
-    String run(Path script) throws Exception;
+    String run(String name, Path script) throws Exception;
   }
 
   /** A ledger verify's result: the run, every case's frozen hash, and the failure message or null. */
@@ -57,27 +57,26 @@ final class ServerLockstepLedger {
   }
 
   /**
-   * Verifies {@code scripts} of manifest entry {@code entry}. {@code variantFrozen} holds a variant's frozen
-   * hashes, which also enter each case's key; empty for vanilla, whose hashes are each case's own
-   * {@code NAME.sha256}.
+   * Verifies the cases of manifest entry {@code entry}, by case name. With {@code keyed}, {@code variantFrozen}
+   * holds a variant's frozen hashes by case name, which also enter each case's key; otherwise each case's
+   * hash is its own {@code NAME.sha256}.
    */
-  static Outcome verify(Path root, String entry, List<Path> scripts, Map<String, String> variantFrozen,
+  static Outcome verify(Path root, String entry, Map<String, Path> byId, Map<String, String> variantFrozen,
       boolean keyed, TwinJava twin, int threads, Check check) throws Exception {
-    Map<String, Path> byId = new LinkedHashMap<>();
     Map<String, String> frozen = new LinkedHashMap<>(variantFrozen);
     List<ManifestCaseKeys.Case> cases = new ArrayList<>();
-    for (Path script : scripts) {
-      String id = ServerLockstep.stem(script);
+    for (Map.Entry<String, Path> item : byId.entrySet()) {
+      String id = item.getKey();
+      Path script = item.getValue();
       String relative = root.relativize(script).toString().replace('\\', '/');
-      byId.put(id, script);
-      Path sha = script.resolveSibling(id + ".sha256");
+      Path sha = script.resolveSibling(ServerLockstep.stem(script) + ".sha256");
       if (!keyed && Files.isRegularFile(sha)) frozen.put(id, Files.readString(sha, StandardCharsets.UTF_8).trim());
       cases.add(new ManifestCaseKeys.Case(id, List.of(relative.substring(0, relative.length() - 7)),
           keyed && frozen.containsKey(id) ? Map.of("frozen", frozen.get(id)) : Map.of()));
     }
     CaseSuiteRun.Outcome run = CaseSuiteRun.run(root, entry, cases, closure(root), frozen, twin.version(),
         twin.recordsEvidence(), threads, id -> {
-          String failure = check.run(byId.get(id));
+          String failure = check.run(id, byId.get(id));
           return new CaseRun.Attempt(id, failure == null ? CaseLedger.PASS : CaseLedger.FAIL,
               failure == null ? "" : failure, -1);
         });

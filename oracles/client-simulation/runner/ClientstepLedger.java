@@ -20,7 +20,7 @@ import java.util.Map;
 final class ClientstepLedger {
   /** Runs one script; returns null when it passed, else why it failed. */
   interface Check {
-    String run(Path script) throws Exception;
+    String run(String name, Path script) throws Exception;
   }
 
   private ClientstepLedger() {
@@ -41,13 +41,16 @@ final class ClientstepLedger {
    * {@code traces.sha256}, which is no file of the case). Returns the outcome; the caller fails the run unless
    * every selected case passed.
    */
-  static CaseSuiteRun.Outcome verify(ClientstepWorkspace w, String entry, String prefix, List<Path> scripts,
+  static CaseSuiteRun.Outcome verify(ClientstepWorkspace w, String entry, String prefix, Map<String, Path> scripts,
       Map<String, String> frozen, boolean keyed, Check check) throws Exception {
     Map<String, Path> byId = new LinkedHashMap<>();
+    Map<String, String> names = new LinkedHashMap<>();
     List<ManifestCaseKeys.Case> cases = new ArrayList<>();
     Map<String, String> frozenById = new LinkedHashMap<>();
-    for (Path script : scripts) {
-      String name = ClientstepWorkspace.stem(script), id = prefix + name;
+    for (Map.Entry<String, Path> item : scripts.entrySet()) {
+      String name = item.getKey(), id = prefix + name;
+      Path script = item.getValue();
+      names.put(id, name);
       String relative = w.root.relativize(script).toString().replace('\\', '/');
       byId.put(id, script);
       Map<String, String> values = keyed && frozen.containsKey(name) ? Map.of("frozen", frozen.get(name)) : Map.of();
@@ -55,12 +58,20 @@ final class ClientstepLedger {
       if (frozen.containsKey(name)) frozenById.put(id, frozen.get(name));
     }
     CaseRun.Single single = id -> {
-      String failure = check.run(byId.get(id));
+      String failure = check.run(names.get(id), byId.get(id));
       return new CaseRun.Attempt(id, failure == null ? CaseLedger.PASS : CaseLedger.FAIL,
           failure == null ? "" : failure, -1);
     };
     return CaseSuiteRun.run(w.root, entry, cases, closure(w.root), frozenById, w.twin.version(),
         w.twin.recordsEvidence(), 1, single);
+  }
+
+  /** The scripts by name (their stem). */
+  static Map<String, Path> byName(List<Path> scripts) {
+    Map<String, Path> named = new LinkedHashMap<>();
+    for (Path script : scripts)
+      named.put(ClientstepWorkspace.stem(script), script);
+    return named;
   }
 
   /** Each script's frozen hash from its {@code NAME.sha256}. */

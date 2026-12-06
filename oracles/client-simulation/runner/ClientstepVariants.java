@@ -60,8 +60,7 @@ final class ClientstepVariants {
         : ClientstepVariant.load(w.root, w.game.id, variant.bridge.nativeVariant);
     Map<String, String> names = nativeVariant == null ? null
         : ServerLockstepBridge.calamusToBabric(variant.mappings(), variant.archive(variant.bridge.mappings));
-    ClientstepLedger.Check one = script -> { // one case: null when it passed, else why it failed
-      String name = ClientstepWorkspace.stem(script);
+    ClientstepLedger.Check one = (name, script) -> { // one case: null when it passed, else why it failed
       if (variant.claim.equals("native-era")) {
         List<String> scriptLines = Files.readAllLines(script, StandardCharsets.UTF_8);
         require(scriptLines.contains("mod-config " + variant.configHash()),
@@ -113,8 +112,7 @@ final class ClientstepVariants {
     boolean ledger = check && only == null && ClientstepLedger.applies(w) && !variant.local;
     boolean sealed = true;
     if (ledger) { // verify: case by case through the entry's ledger
-      CaseSuiteRun.Outcome outcome = ClientstepLedger.verify(w, entryKey, "", new ArrayList<Path>(cases.values()),
-          expected, true, one);
+      CaseSuiteRun.Outcome outcome = ClientstepLedger.verify(w, entryKey, "", cases, expected, true, one);
       String failed = ClientstepLedger.failures(id, outcome);
       if (failed != null)
         failures.add(failed);
@@ -123,8 +121,8 @@ final class ClientstepVariants {
         for (String name : cases.keySet())
           produced.putIfAbsent(name, expected.get(name));
     } else {
-      for (Path script : cases.values()) {
-        String failure = one.run(script);
+      for (Map.Entry<String, Path> item : cases.entrySet()) {
+        String failure = one.run(item.getKey(), item.getValue());
         if (failure != null)
           failures.add(failure);
       }

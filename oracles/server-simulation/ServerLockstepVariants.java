@@ -55,8 +55,7 @@ final class ServerLockstepVariants {
         variant.mappings(), variant.archive(variant.bridge.mappings));
     Map<String, String> nativeHashes = nativeVariant == null ? null
         : read(nativeVariant.pin.resolveSibling("traces.sha256"));
-    ServerLockstepLedger.Check one = script -> { // one case: null when it passed, else why it failed
-      String name = stem(script);
+    ServerLockstepLedger.Check one = (name, script) -> { // one case: null when it passed, else why it failed
       require(!variant.claim.equals("native-era")
           || Files.readAllLines(script).contains("mod-config " + variant.configHash()),
           root.relativize(script) + " does not name mod-config " + variant.configHash());
@@ -111,16 +110,16 @@ final class ServerLockstepVariants {
     };
     boolean sealed = true;
     if (check && only == null && ServerLockstepLedger.applies() && !variant.local) { // verify: case by case
-      ServerLockstepLedger.Outcome outcome = ServerLockstepLedger.verify(root, key,
-          new java.util.ArrayList<>(cases.values()), expected, true, lockstep.twin(), 1, one);
+      ServerLockstepLedger.Outcome outcome = ServerLockstepLedger.verify(root, key, cases, expected, true,
+          lockstep.twin(), 1, one);
       if (outcome.failure() != null)
         failures.add(outcome.failure());
       sealed = outcome.sealed();
       if (sealed)
         expected.forEach(produced::putIfAbsent);
     } else {
-      for (Path script : cases.values()) {
-        String failure = one.run(script);
+      for (Map.Entry<String, Path> item : cases.entrySet()) {
+        String failure = one.run(item.getKey(), item.getValue());
         if (failure != null)
           failures.add(failure);
       }

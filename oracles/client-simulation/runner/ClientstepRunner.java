@@ -122,8 +122,8 @@ public final class ClientstepRunner {
       boolean isConnect = selector.startsWith("connect");
       List<Path> scripts = evidenceScripts(isConnect ? connect : evidence);
       Map<String, String> frozen = ClientstepLedger.frozen(scripts);
-      CaseSuiteRun.Outcome outcome = ClientstepLedger.verify(w, entry(), isConnect ? "connect/" : "", scripts,
-          frozen, false, script -> {
+      CaseSuiteRun.Outcome outcome = ClientstepLedger.verify(w, entry(), isConnect ? "connect/" : "",
+          ClientstepLedger.byName(scripts), frozen, false, (name, script) -> {
             int before = customDiffs.size();
             evidence(twins, script, false);
             return customDiffs.size() == before ? null : "diverged from its frozen sha256";
