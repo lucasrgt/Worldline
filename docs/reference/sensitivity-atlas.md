@@ -169,7 +169,7 @@ for single-mutant runs, output directory format, and status definitions.
 
 ## Playtest acceptance: the furnace case
 
-`testkit/acceptance/FurnaceAcceptance.java` checks that a Playtest spec catches
+`testkit/acceptance/PlaytestAcceptance.java` checks that a Playtest spec catches
 `srv-b173-furnace-tick`. It runs `testkit/acceptance/furnace/FurnaceSpec.java` on the controlled
 b1.7.3 client twice: unmodified, where the stick burns out at tick 101 and the spec passes, and
 with the defect, where the furnace stays lit one tick longer and the spec fails at tick 101.
@@ -181,9 +181,10 @@ code reads a switch: a run without these JVM options can't apply the defect.
 
 ```text
 java -Xmx1g tools/harness/Gate.java
-java -Xmx1g testkit/acceptance/FurnaceAcceptance.java
+java -Xmx1g testkit/acceptance/PlaytestAcceptance.java
 ```
 
 It needs the official JARs and the `controlled-client-tick` smoke output, and starts one game JVM
-at a time. Both outputs are written to `.worldline/acceptance/furnace/control.txt` and
-`defect.txt`.
+at a time. The outputs are written to `.worldline/acceptance/control.txt` and `defect.txt`. The
+same runner also runs `testkit/acceptance/ruby/RubyBlockSpec.java` with the `examplemod` probe
+(see [probe mods](probe-mods.md#examplemod)) and writes `ruby.txt`.

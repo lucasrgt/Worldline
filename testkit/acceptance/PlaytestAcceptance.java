@@ -8,29 +8,34 @@ import java.util.List;
 import java.util.stream.Stream;
 
 /**
- * Playtest 1.0 acceptance test, the furnace case: runs furnace/FurnaceSpec.java on the controlled
- * b1.7.3 client twice, once unmodified and once with the Atlas defect srv-b173-furnace-tick, and
- * requires a pass and then a failure at tick 101. The defect exists only in this runner: it attaches
- * the sensitivity agent to the second run's JVM, which no other command does.
+ * Playtest 1.0 acceptance tests on the controlled b1.7.3 client, one game JVM at a time.
+ *
+ * <p>The furnace case runs furnace/FurnaceSpec.java twice, once unmodified and once with the Atlas
+ * defect srv-b173-furnace-tick, and requires a pass and then a failure at tick 101. The defect exists
+ * only in this runner: it attaches the sensitivity agent to that run's JVM, which no other command does.
+ *
+ * <p>The ruby case runs ruby/RubyBlockSpec.java with the examplemod probe built from
+ * mods/probes/examplemod and requires its three tests to pass.
  */
-public final class FurnaceAcceptance {
+public final class PlaytestAcceptance {
   static final String DEFECT = "srv-b173-furnace-tick";
   static final String SPEC = "testkit/acceptance/furnace/FurnaceSpec.java";
+  static final String RUBY = "testkit/acceptance/ruby/RubyBlockSpec.java";
   final Path root = Path.of("").toAbsolutePath().normalize();
-  final Path build = root.resolve(".worldline/acceptance/furnace");
+  final Path build = root.resolve(".worldline/acceptance");
   final Path classes = root.resolve(".worldline/build/classes");
   final Path client = root.resolve(".worldline/smokes/controlled-client-tick");
   final Path workspace = root.resolve("local/workspaces/b1.7.3");
 
   public static void main(String[] arguments) throws Exception {
     if (arguments.length != 0) {
-      System.err.println("usage: java -Xmx1g testkit/acceptance/FurnaceAcceptance.java");
+      System.err.println("usage: java -Xmx1g testkit/acceptance/PlaytestAcceptance.java");
       System.exit(2);
     }
     try {
-      new FurnaceAcceptance().execute();
+      new PlaytestAcceptance().execute();
     } catch (IllegalStateException failure) {
-      System.err.println("furnace acceptance failed: " + failure.getMessage());
+      System.err.println("playtest acceptance failed: " + failure.getMessage());
       System.exit(1);
     }
   }
@@ -46,9 +51,9 @@ public final class FurnaceAcceptance {
     Path spec = compile("spec-classes", "8", List.of(root.resolve(SPEC)),
         List.of(module("api"), module("testmodel"), module("testapi")));
     List<String> agent = defectAgent();
-    String control = runSpec("control", spec, adapter, libraries, List.of(), 0);
+    String control = runSpec("control", spec, adapter, libraries, List.of(), 0, List.of());
     require(control.contains("Tests  0 failed | 1 passed"), "the unmodified game did not pass");
-    String defect = runSpec("defect", spec, adapter, libraries, agent, 1);
+    String defect = runSpec("defect", spec, adapter, libraries, agent, 1, List.of());
     require(defect.contains("SENSITIVITY_EXERCISED " + DEFECT + " 99 -> 100"), "the defect did not fire");
     int line = Files.readAllLines(root.resolve(SPEC)).indexOf(
         "            expect(furnace).toBe(Blocks.FURNACE);") + 1;
@@ -56,9 +61,30 @@ public final class FurnaceAcceptance {
         "Received  b1.7.3:lit_furnace [62:", "tick  101", "Source  FurnaceSpec.java:" + line,
         "Tests  1 failed | 0 passed"))
       require(defect.contains(part), "the defect run does not show: " + part);
-    System.out.println("furnace acceptance passed");
-    System.out.println("  control: pass; defect " + DEFECT + ": fails at tick 101");
-    System.out.println("  outputs: " + build.resolve("control.txt") + ", " + build.resolve("defect.txt"));
+    String ruby = runSpec("ruby", compile("ruby-spec-classes", "8", List.of(root.resolve(RUBY)),
+        List.of(module("api"), module("testmodel"), module("testapi"))), adapter, libraries, List.of(), 0,
+        List.of("--mod=" + exampleMod()));
+    for (String part : List.of("places a ruby block", "drops a ruby when broken", "the player picks up a ruby",
+        "Tests  0 failed | 3 passed"))
+      require(ruby.contains(part), "the ruby run does not show: " + part);
+    System.out.println("playtest acceptance passed");
+    System.out.println("  furnace control: pass; defect " + DEFECT + ": fails at tick 101");
+    System.out.println("  ruby block with examplemod: 3 passed");
+    System.out.println("  outputs: " + build.resolve("control.txt") + ", " + build.resolve("defect.txt")
+        + ", " + build.resolve("ruby.txt"));
+  }
+
+  /** Builds the examplemod probe reproducibly and returns the JAR. */
+  Path exampleMod() throws Exception {
+    String built = run(List.of("java", "-Xmx512m", "mods/probes/examplemod/BuildExampleModProbe.java",
+        "--verify-reproducible"), null);
+    Path jar = root.resolve(".worldline/probes/worldline-probe-examplemod.jar");
+    String pinned = Files.readAllLines(root.resolve("artifacts/mods/worldline-probe-examplemod.properties")).stream()
+        .filter(line -> line.startsWith("expected.sha256=")).findFirst().orElseThrow().substring(16);
+    String actual = built.lines().filter(line -> line.startsWith("REPRODUCIBLE_OK examplemod sha256="))
+        .findFirst().orElseThrow().substring(34);
+    require(pinned.equals(actual), "examplemod build " + actual + " does not match its pin " + pinned);
+    return jar;
   }
 
   /** The Atlas agent and hooks of the sensitivity runner, armed with the furnace defect only. */
@@ -94,8 +120,8 @@ public final class FurnaceAcceptance {
       "--add-exports", "java.base/jdk.internal.org.objectweb.asm=ALL-UNNAMED",
       "--add-exports", "java.base/jdk.internal.org.objectweb.asm.tree=ALL-UNNAMED");
 
-  String runSpec(String name, Path spec, Path adapter, List<Path> libraries, List<String> jvm, int status)
-      throws Exception {
+  String runSpec(String name, Path spec, Path adapter, List<Path> libraries, List<String> jvm, int status,
+      List<String> options) throws Exception {
     List<Path> path = plus(libraries, spec, module("optimization"), module("api"), module("invariants"),
         module("semantics"), module("trace"), module("kernel"), module("reproduction"), module("mods"),
         module("analysis"), module("modtest"), module("minimization"), module("testmodel"),
@@ -108,6 +134,7 @@ public final class FurnaceAcceptance {
         spec.toString(), "--provider=worldline.b173.B173TestRuntimeProvider",
         "--world=" + build.resolve(name + "-world"), "--artifacts=" + build.resolve(name + "-results"),
         "--reporter=default"));
+    command.addAll(options);
     String output = run(command, status);
     Files.writeString(build.resolve(name + ".txt"), output);
     return output;
