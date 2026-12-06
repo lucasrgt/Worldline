@@ -122,6 +122,9 @@ src/
     example/FurnaceSpec.java
 ```
 
+`example` is the spec's Java package, the `package example;` line at the top of the file. Playtest doesn't
+require any package: use your mod's own, such as `com/yourname/rubymod/`.
+
 To keep your specs somewhere else, set `specs` in `playtest.toml` to that folder:
 
 ```toml title="playtest.toml"
