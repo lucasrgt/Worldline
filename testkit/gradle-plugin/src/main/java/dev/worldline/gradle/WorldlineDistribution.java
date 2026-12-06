@@ -16,12 +16,14 @@ final class WorldlineDistribution {
     private static final String RELEASE = "https://github.com/lucasrgt/Worldline/releases/download/testkit-v"
             + VERSION + "/";
     private WorldlineDistribution() {}
-    static java.io.File artifact(Project project, String name, String hash) {
+    /** {@code cache} is the {@code cache} setting of playtest.toml or the user config; empty means Gradle's. */
+    static java.io.File artifact(Project project, String cache, String name, String hash) {
         String file = "worldline-test-" + name + "-" + VERSION + ".jar";
         Object override = project.findProperty("worldline.distributionDir");
-        Path target = override == null
+        Path base = cache.isEmpty()
                 ? project.getGradle().getGradleUserHomeDir().toPath().resolve("caches/worldline-testkit")
-                        .resolve(VERSION).resolve(file)
+                : java.nio.file.Paths.get(cache);
+        Path target = override == null ? base.resolve(VERSION).resolve(file)
                 : project.file(override).toPath().resolve(file);
         if (Files.isRegularFile(target)) { verify(target, hash); return target.toFile(); }
         if (override != null) throw new GradleException("Worldline distribution artifact absent: " + target);

@@ -18,6 +18,8 @@ public class WorldlineExtension {
     private final org.gradle.api.file.RegularFileProperty scenarioFile;
     private final org.gradle.api.file.RegularFileProperty baselineTrace;
     private final Property<String> candidateCommand;
+    private final Property<String> loader;
+    private final Matrix matrix;
 
     @Inject public WorldlineExtension(ObjectFactory objects) {
         runtime = objects.property(String.class).convention("b1.7.3");
@@ -30,6 +32,26 @@ public class WorldlineExtension {
         scenarioFile = objects.fileProperty();
         baselineTrace = objects.fileProperty();
         candidateCommand = objects.property(String.class);
+        loader = objects.property(String.class).convention("auto");
+        matrix = new Matrix(objects.listProperty(String.class).convention(java.util.Collections.<String>emptyList()));
+    }
+    /** The host that runs the game: {@code vanilla()}, {@code modLoader()}, {@code stationApi()} or
+     * {@code lazuliLoader()}; {@code auto} detects it from the mods. Overrides {@code loader} in playtest.toml. */
+    public Property<String> getLoader() { return loader; }
+    public Matrix getMatrix() { return matrix; }
+    /** {@code matrix { loader(modLoader(), lazuliLoader()) }}: run the same tests once per host. */
+    public void matrix(org.gradle.api.Action<? super Matrix> action) { action.execute(matrix); }
+    public String vanilla() { return "vanilla"; }
+    public String modLoader() { return "modloader"; }
+    public String stationApi() { return "stationapi"; }
+    public String lazuliLoader() { return "lazuli"; }
+
+    /** The {@code [matrix]} table of playtest.toml, overridable from the build. */
+    public static final class Matrix {
+        private final org.gradle.api.provider.ListProperty<String> loaders;
+        Matrix(org.gradle.api.provider.ListProperty<String> loaders) { this.loaders = loaders; }
+        public void loader(String... hosts) { loaders.set(java.util.Arrays.asList(hosts)); }
+        public org.gradle.api.provider.ListProperty<String> getLoaders() { return loaders; }
     }
     public Property<String> getRuntime() { return runtime; }
     public Property<String> getOracleProfile() { return oracleProfile; }

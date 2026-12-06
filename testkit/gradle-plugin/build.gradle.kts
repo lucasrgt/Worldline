@@ -13,6 +13,9 @@ layout.buildDirectory.set(rootProject.file("../../.worldline/gradle-plugin/build
 
 repositories { mavenCentral() }
 
+// playtest.toml is read by the same code as the CLI.
+sourceSets { main { java.srcDir("../../modules/projectconfig/src/main/java") } }
+
 java {
     if (JavaVersion.current() == JavaVersion.VERSION_17) {
         toolchain.languageVersion.set(JavaLanguageVersion.of(17))
