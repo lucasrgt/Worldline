@@ -369,6 +369,7 @@ the checked outcome stays exact. Each smoke's `MAP.md` gives its reason under `D
 | `m631-protocol14-edge-packets` | `PlayerInstance` sends a changed block's TileEntity only when it is the chunk's one change that tick (with 2 to 9 changes its loop reads the change count, not the positions), so the edited sign's Packet130 can be lost | A 200-tick settle before the edit, then a lost echo is retried on a fresh sign, up to 7 signs; each sign accepts one edit |
 | `m451-armor-reduction-set` | Up to four spawner zombies per cycle keep hitting while `heal` eats and while the next phase waits, so 8 golden apples and 8 pork could run out before the leather phase | 32 golden apples and 32 pork per session |
 | `b173-mushroom-random-tick-conformance-cycle` | The place handler sends the target Packet53 before the Packet103 that replaces the held stack, so the slot can be read stale right after the last placement appears | The driver waits up to 20 ticks for that Packet103 after each placement |
+| `m131-dual-dimension-session` | Same seed and Nether chunk as m130, with the same unseeded first spawn and un-reseeded `hellRNG` | `level.dat` spawn pinned to `(24, 64, 0)` before boot, as in m130 |
 
 Rejected proposals, each of which loosened a check: `m594` `hold<=5480` or `hold<=5600` (the poll
 could end before 2,400 ticks), `m555` accepting the first unlit sample, `m570` returning before the
