@@ -23,6 +23,7 @@ you mean, and the failure tells you what went wrong without a debugger.
 | Size | `toHaveSize(n)`, `toBeEmpty()` |
 | A list or a set | `toContain(element)`, `toContainExactly(elements...)`, `toAllMatch(predicate)`, `extracting(function)` |
 | A type | `toBeInstanceOf(type)` |
+| A value that an action changes | `toChange().from(a).to(b).when(action)` |
 | A large value that rarely changes | `toMatchSnapshot(name)` |
 
 Blocks, items, players and regions have their own assertions; see [game assertions](game-assertions.md).
@@ -143,6 +144,27 @@ A failure names the first element that broke the rule:
 
  ❯ RubySpec.java:22
 ```
+
+## Check that an action changes a value
+
+`toChange()` is the one assertion that runs an action, and the action is right there in the call, in `when`:
+
+```java
+test("using a wooden door opens it", game().run(ctx -> {
+    // Arrange
+    BlockAt door = ctx.place(Blocks.WOODEN_DOOR).at(8, 65, 8);
+
+    // Assert
+    expect(door).toChange()
+        .from(Blocks.WOODEN_DOOR)
+        .to(Blocks.WOODEN_DOOR.meta(4))
+        .when(() -> ctx.useBlock(door));
+}));
+```
+
+`from` and `to` are optional: `toChange().when(…)` alone passes when the value becomes anything else. A door's open
+state is bit 4 of its metadata, so `meta(4)` is the closed-to-open change. For a value that isn't a handle, pass a
+lambda: `expect(() -> ctx.player().position().y()).toChange().when(…)`.
 
 ## Match a snapshot
 

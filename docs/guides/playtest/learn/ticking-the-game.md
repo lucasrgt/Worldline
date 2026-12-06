@@ -85,7 +85,7 @@ A block handle reads the world each time it is checked, so the same `sapling` is
 check runs before the first tick and after each one, and the test goes on from the tick where it passed. `within`,
 `throughout` and `toPassThrough` are the only assertions that tick, and their names say so. `toChange().when(action)`
 is the one assertion that runs an action, written in the call; see
-[check that something changes](../writing-tests/writing-tests.md#check-that-something-changes). Every other
+[check that an action changes a value](using-matchers.md#check-that-an-action-changes-a-value). Every other
 assertion checks once, at once. When it never passes, the failure shows the last value:
 
 ```playtest-output
