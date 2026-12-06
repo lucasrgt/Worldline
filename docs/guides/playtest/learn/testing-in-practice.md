@@ -176,8 +176,8 @@ public final class RubyBlockSpec extends PlaytestSpec {
         });
 
         describe("vanilla", () -> {
-            test("mob spawning is untouched", game().run(ctx ->
-                expect(ctx).toMatchVanilla("mob-spawning")));
+            test("water still flows like vanilla", game().run(ctx ->
+                expect(ctx.replay(Behaviors.FLUID_FLOW)).toMatchVanilla()));
         });
     }
 }

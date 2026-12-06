@@ -85,16 +85,20 @@ A snapshot compares with a value you saved. `toMatchVanilla` compares with Beta 
 record of how the official game behaves, and the assertion checks that your mod still behaves the same way.
 
 ```java
-test("mob spawning is untouched", game().run(ctx ->
-    expect(ctx).toMatchVanilla("mob-spawning")));
+test("water still flows like vanilla", game().run(ctx ->
+    expect(ctx.replay(Behaviors.FLUID_FLOW)).toMatchVanilla()));
 ```
+
+`ctx.replay(behaviour)` plays a recorded scene in a world of its own, with your mod loaded, and `toMatchVanilla()`
+compares what happened with the official game. To protect a whole family at once, declare
+`vanilla(Behaviors.family(Family.NATURE))` in `define()`.
 
 Use it for the parts of the game your mod must not change: a mod that adds ore shouldn't change how mobs spawn,
 and a mod that adds a block shouldn't change how water flows. When it fails, the report names the first tick where
 your game and Beta 1.7.3 differ.
 
 Unlike a snapshot, there is nothing to write or update: the vanilla record ships with Playtest. The behaviours you
-can check are listed in the [vanilla behaviours reference](../../../reference/playtest/api-reference/java-api.md).
+can check are listed in the [vanilla behaviours reference](../../../reference/playtest/vanilla-behaviours/index.md).
 
 ## Next
 

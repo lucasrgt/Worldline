@@ -43,7 +43,7 @@ Negative checks start with `notTo`: `notToEqual`, `notToBeNull`, `notToContain`.
 | --- | --- |
 | `toContainItem(item)` | is a list of items or a container that holds that item |
 | `toPassThrough(a, b, …)` | is a block that shows those states in order; see [waiting for the game](ticking-the-game.md#check-a-sequence-of-states) |
-| `toMatchVanilla(scene)` | behaves like the official game in this recorded scene; see [snapshots and vanilla](snapshots-and-vanilla.md#check-that-vanilla-is-untouched) |
+| `toMatchVanilla()` | is a `ctx.replay(behaviour)` that behaves like the official game; see [snapshots and vanilla](snapshots-and-vanilla.md#check-that-vanilla-is-untouched) |
 | `hasHealth(n)` | is a player with `n` health |
 | `holds(item)` | is a player holding that item |
 | `contains(item, count)` | is an inventory that holds at least `count` of that item |
@@ -62,6 +62,7 @@ test("mining a ruby block keeps the player safe", game().run(ctx -> {
     expect(ctx.droppedItems()).toContainItem(item("examplemod:ruby"));
     expect(ctx.player()).hasHealth(20);
     expect(furnace).toBe(Blocks.LIT_FURNACE).within(20);
+    expect(ctx.replay(Behaviors.CREEPER_FUSE)).toMatchVanilla();
 }));
 ```
 
