@@ -1,6 +1,6 @@
 ---
 title: Test context
-description: What the ctx parameter of a game test gives you, grouped by the world, time, the player, input and UI, the server and saves, extensions and run information.
+description: What the ctx parameter of a game test gives you: block handles and positions, the world, time, the player, input and UI, the server and saves, extensions and run information.
 status: draft
 since: 2.0
 order: 0
@@ -22,34 +22,76 @@ test("glass is block 20", () -> {
 });
 
 test("glass can be placed", game().run(ctx -> {
-    ctx.setBlock(pos(8, 65, 8), Blocks.GLASS);
-    expect(ctx.at(pos(8, 65, 8))).toBe(Blocks.GLASS);
+    BlockAt glass = ctx.place(Blocks.GLASS).at(8, 65, 8);
+    expect(glass).toBe(Blocks.GLASS);
 }));
 ```
 
 `beforeEach`, `afterEach`, `onTestFailed` and `onTestFinished` receive the same `ctx` as the test; see
 [setup and teardown](../learn/setup-and-teardown.md).
 
+## Blocks: handles and positions
+
+A block handle, `BlockAt`, is one position in the test's world. You get one in three ways, in this order of use:
+
+| Verb | Does | Use it for |
+| --- | --- | --- |
+| `ctx.place(block).at(x, y, z)` | Places the block and returns its handle | Every block your Arrange step puts in the world |
+| `ctx.block(x, y, z)` | Returns the handle and changes nothing | A block you will check, or one your mod fills |
+| `handle.set(block)` | Changes the block you already hold | A change in the middle of the test |
+
+Name a handle after its role in the test, `furnace` or `door`, so assertions read like the rule they check:
+
+```java
+// Arrange
+BlockAt furnace = ctx.place(Blocks.FURNACE).facing(Facing.SOUTH).at(8, 65, 8);
+BlockAt output = ctx.block(8, 64, 8);
+given(output).is(Blocks.AIR);
+
+// Act
+furnace.container().put(Furnace.FUEL, Items.STICK).put(Furnace.INPUT, Items.IRON_ORE);
+
+// Assert
+expect(furnace).toBe(Blocks.LIT_FURNACE).atTick(100);
+```
+
+Settings for `place` go before `at`: `facing(direction)` and `meta(n)`. `expect(handle)` and `given(handle)` read
+the block that is there when they check, so the same handle follows the block across ticks.
+
+| Handle method | Returns or does |
+| --- | --- |
+| `set(block)` | Writes a block, vanilla or `block("modid:name")` |
+| `container()` | Its furnace, chest or dispenser slots: `put(slot, item)`, `get(slot)` |
+| `tileEntity()` | Its TileEntity, for mod data: `nbt(key)` |
+| `pos()` | Its plain position, a `Pos` |
+| `offset(dx, dy, dz)` | The handle that many blocks away |
+| `above()`, `below()`, `north()`, `south()`, `east()`, `west()` | The neighbouring handle |
+
+`Pos` is the plain coordinate value, made with `pos(x, y, z)`, and `ctx.at(pos)` reads the block at one. Use these
+lower-level forms only where they help:
+
+- **A computed position**, such as one in a loop: `ctx.at(pos(x, 64, z))`.
+- **Picking the world**, when a test has a server and clients: `ctx.server().at(door.pos())` against
+  `ctx.player(1).client().at(door.pos())`; see [servers and players](../learn/servers-and-players.md).
+
 ## The world
 
 | Method | Returns or does |
 | --- | --- |
-| `at(pos)` | The block at `pos` |
-| `setBlock(pos, block)` | Writes a block, vanilla or `block("modid:name")` |
+| `place(block).at(x, y, z)`, `block(x, y, z)` | A block handle; see above |
+| `at(pos)` | The block at a plain position |
 | `region(from, to)` | The box between two corners, for [region assertions](../learn/game-assertions.md#check-a-region) |
-| `container(pos)` | The furnace, chest or dispenser at `pos`, with its slots |
-| `tileEntity(pos)` | The TileEntity at `pos`, for mod data: `nbt(key)` |
 | `entity(type)`, `entities(type)` | The only entity of a type, or all of them |
-| `spawn(type, pos)`, `spawnItem(item, count, pos)` | A new entity or item stack |
-| `rel(x, y, z)` | A position relative to the [fixture](../learn/worlds-and-fixtures.md#use-a-fixture) |
+| `spawn(type, at)`, `spawnItem(item, count, at)` | A new entity or item stack, at a handle or a position |
+| `rel(x, y, z)` | A handle relative to the [fixture](../learn/worlds-and-fixtures.md#use-a-fixture) |
 
 ```java
-ctx.setBlock(pos(8, 65, 8), block("examplemod:ruby_block"));
-expect(ctx.region(pos(7, 64, 7), pos(9, 64, 9))).isAll(Blocks.STONE);
+BlockAt ruby = ctx.place(block("examplemod:ruby_block")).at(8, 65, 8);
+expect(ctx.region(ruby.offset(-1, -1, -1), ruby.offset(1, -1, 1))).isAll(Blocks.STONE);
 ```
 
 The [world actions](../learn/world-actions.md) (`useBlock`, `pushButton`, `breakBlock` and the others) are also
-methods of `ctx`.
+methods of `ctx`, and take a handle or a position.
 
 ## Time
 
@@ -61,9 +103,11 @@ methods of `ctx`.
 | `onEachTick(check)` | Runs a check after every tick from now on |
 
 ```java
+BlockAt door = ctx.place(Blocks.IRON_DOOR).at(8, 65, 8);
+BlockAt lever = ctx.place(Blocks.LEVER).at(7, 65, 8);
 ctx.sequence()
-    .run(() -> ctx.toggleLever(pos(7, 65, 8)))
-    .waitUntil(() -> expect(ctx.at(pos(8, 65, 8))).toBe(Blocks.IRON_DOOR.meta(4)), 5);
+    .run(() -> ctx.toggleLever(lever))
+    .waitUntil(() -> expect(door).toBe(Blocks.IRON_DOOR.meta(4)), 5);
 ```
 
 ## The player
@@ -115,7 +159,8 @@ See [servers and players](../learn/servers-and-players.md).
 `ext(type)` returns a context extension: methods a mod or library adds for its own content, such as an energy reader:
 
 ```java
-expect(ctx.ext(Energy.class).at(pos(8, 65, 8)).stored()).toBe(500);
+BlockAt cell = ctx.place(block("examplemod:energy_cell")).at(8, 65, 8);
+expect(ctx.ext(Energy.class).at(cell).stored()).toBe(500);
 ```
 
 An unknown type fails with `no extension provides Energy; add it to extensions in playtest.toml`. See
@@ -132,7 +177,7 @@ An unknown type fails with `no extension provides Energy; add it to extensions i
 
 ```java
 if (ctx.player().position().y() < 63) ctx.skip("this seed spawns the player under sea level");
-ctx.attach("energy.txt", "stored=" + ctx.ext(Energy.class).at(pos(8, 65, 8)).stored());
+ctx.attach("energy.txt", "stored=" + ctx.ext(Energy.class).at(cell).stored());
 ```
 
 The files land in `build/playtest/artifacts/<test id>/`.
