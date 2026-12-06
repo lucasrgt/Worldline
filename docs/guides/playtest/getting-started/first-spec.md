@@ -101,4 +101,4 @@ Beta 1.7.3 and its mods run on Java 8, and your specs run inside the same game. 
 ## Next
 
 - [Test in the game](first-game-run.md)
-- [Reading results](../reports/reading-results.md)
+- [Writing tests](../writing-tests/writing-tests.md)
