@@ -15,6 +15,7 @@ and harness verification details.
 | `mods/probes/modloader/` | Beta 1.7.3 | ModLoaderMP (`jar-mod`, `server` and `client`) | Deterministic seven-surface probe mod (`worldline-probe-modloader-*`) |
 | `mods/probes/stationapi/` | Beta 1.7.3 | StationAPI / Babric Knot (`universal`) | Deterministic seven-surface probe mod (`worldline-probe-stationapi`) |
 | `mods/probes/ornithe/` | Beta 1.7.3 | Ornithe Calamus gen2 / Fabric Loader (`server` and `client`) | Deterministic surface probes (`worldline-probe-ornithe*`) |
+| `mods/probes/examplemod/` | Beta 1.7.3 | Worldline controlled client (`--mod`, `B173Mod`) | The `examplemod` of the Playtest docs: `examplemod:ruby_block` and `examplemod:ruby` |
 | `mods/probes/packdoctor/` | Beta 1.7.3, 1.2.5 | ModLoader (`mods/` and `jar-mod`), ModLoaderMP, StationAPI, Forge 1.2.5 | Reproducible failure and behavior fixtures for Pack Doctor (107 archives); see [packdoctor/README.md](packdoctor/README.md) |
 
 ## Verification commands

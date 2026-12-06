@@ -20,6 +20,7 @@ final class SemanticSelectors {
         VALUES = Collections.unmodifiableMap(values);
     }
     private SemanticSelectors() {}
+    static SemanticSelector find(String key) { return VALUES.get(key); }
     static SemanticSelector require(String key, Kind kind) {
         SemanticSelector value = VALUES.get(key);
         if (value == null) throw new IllegalArgumentException("WLTEST E2101: no promoted mapping for " + key);

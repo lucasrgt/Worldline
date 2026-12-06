@@ -14,7 +14,7 @@ final class WorldlinePluginTest {
                 "worldlineTestInspect", "worldlineTestMinimize", "worldlineTestUpdateSnapshots",
                 "worldlineScenarioValidate", "worldlineScenario",
                 "worldlineDoctor", "worldlineVerifyOracle", "worldlineAcquireRuntime",
-                "worldlineConfigure", "worldlineMappings"})
+                "worldlineConfigure", "worldlineMappings", "playtestInit"})
             assertNotNull(project.getTasks().findByName(task), task);
         assertNotNull(project.getExtensions().findByType(WorldlineExtension.class));
     }

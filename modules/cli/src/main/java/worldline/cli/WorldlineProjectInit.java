@@ -9,6 +9,8 @@ import java.nio.file.attribute.PosixFilePermission;
 import java.util.Arrays;
 import java.util.EnumSet;
 import java.util.List;
+import worldline.projectconfig.ConfigMigration;
+import worldline.projectconfig.ConfigSchema;
 
 /** Generates one isolated modern Gradle build under tests/worldline. */
 final class WorldlineProjectInit {
@@ -22,8 +24,8 @@ final class WorldlineProjectInit {
         Files.createDirectories(target.resolve("src/test/resources")); Files.createDirectories(target.resolve("snapshots"));
         Path oracle = target.resolve(".local/oracles/b1.7.3"); Files.createDirectories(oracle);
         write(target.resolve("settings.gradle.kts"), settings(target));
-        write(target.resolve("build.gradle.kts"), build(options));
-        write(target.resolve("worldline.toml"), config(options));
+        write(target.resolve("build.gradle.kts"), build());
+        ConfigMigration.init(target, options.loader, options.hostOnly);
         write(target.resolve("README.md"), readme(options));
         write(target.resolve(".gitignore"), ".gradle/\nbuild/\n");
         write(target.resolve("src/test/java/example/ExampleWorldlineTest.java"), sample(options.template));
@@ -63,14 +65,9 @@ final class WorldlineProjectInit {
                 + "dependencyResolutionManagement { repositories { mavenCentral() } }\n"
                 + "rootProject.name = \"" + safe(name) + "-worldline-tests\"\n";
     }
-    private static String build(Options options) {
+    private static String build() {
         return "plugins { id(\"io.github.lucasrgt.worldline.test\") version \"0.3.1\" }\n\n"
-                + "worldline {\n    runtime.set(\"b1.7.3\")\n    oracleProfile.set(\"b173-local\")\n"
-                + "    noRuntime.set(" + options.hostOnly + ")\n}\n";
-    }
-    private static String config(Options options) {
-        return "runtime = \"b1.7.3\"\nprofile = \"b173-local\"\nnoRuntime = \""
-                + options.hostOnly + "\"\nloader = \"" + options.loader + "\"\n";
+                + "// Settings live in playtest.toml. A worldline { } block here overrides them.\n";
     }
     private static String readme(Options options) {
         return "# Worldline tests\n\nGenerated for runtime `b1.7.3`, loader `" + options.loader
@@ -119,7 +116,7 @@ final class WorldlineProjectInit {
         if (!condition) throw new IllegalStateException(message);
     }
     private static final class Options {
-        Path target = Paths.get("tests/worldline"); String loader = "modloader", template = "basic";
+        Path target = Paths.get("tests/worldline"); String loader = "auto", template = "basic";
         boolean hostOnly, noWrapper;
         static Options parse(String[] arguments) {
             Options value = new Options();
@@ -132,7 +129,10 @@ final class WorldlineProjectInit {
                 else if (!item.equals("--runtime=b1.7.3")) throw new IllegalArgumentException("unknown init option: " + item);
             }
             require(Arrays.asList("basic", "storage", "gui", "optimization", "multiplayer").contains(value.template),
-                    "unknown template " + value.template); return value;
+                    "unknown template " + value.template);
+            require(ConfigSchema.LOADERS.contains(value.loader), "unknown loader " + value.loader
+                    + "; use " + String.join(", ", ConfigSchema.LOADERS));
+            return value;
         }
         private static String token(String value, String label) {
             require(value.matches("[a-z][a-z0-9_.-]*"), "invalid " + label); return value;

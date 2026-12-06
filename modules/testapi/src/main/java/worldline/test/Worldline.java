@@ -2,7 +2,6 @@ package worldline.test;
 
 import java.util.ArrayDeque;
 import java.util.Deque;
-import worldline.api.BlockPosition;
 import worldline.api.BlockState;
 import worldline.test.SemanticSelector.Kind;
 
@@ -48,13 +47,25 @@ public final class Worldline {
     public static void onTestFinished(TestHook hook) { require(hook, "onTestFinished"); active().current().onFinished(hook); }
     public static <T> Each<T> each(Iterable<T> values) { return new Each<>(values); }
     public static TestCaseBuilder worldline() { return new TestCaseBuilder(); }
-    public static BlockPosition pos(int x, int y, int z) { return new BlockPosition(x, y, z); }
+    /** Playtest name for {@link #worldline()}: the body gets a {@link GameContext}. */
+    public static GameCaseBuilder game() { return new GameCaseBuilder(new TestCaseBuilder()); }
+    public static Pos pos(int x, int y, int z) { return new Pos(x, y, z); }
+    /**
+     * A block by key. Promoted vanilla keys work everywhere; a mod key such as
+     * {@code examplemod:ruby_block} resolves inside a {@code game().run} body, from the blocks the
+     * loaded mods named.
+     */
     public static BlockState block(String key) {
-        SemanticSelector value = SemanticSelectors.require(key, Kind.BLOCK);
+        SemanticSelector value = SemanticSelectors.find(key) == null && GameContext.active() != null
+                ? GameContext.active().modSelector(key, Kind.BLOCK) : SemanticSelectors.require(key, Kind.BLOCK);
         BlockState state = new BlockState(value.legacyId(), value.metadata());
         TestMappingAccess.record(state, value.key(), value.evidence(), value.writable()); return state;
     }
-    public static SemanticSelector item(String key) { return SemanticSelectors.require(key, Kind.ITEM); }
+    /** An item by key; a mod's item or block item resolves inside a {@code game().run} body, like {@link #block}. */
+    public static SemanticSelector item(String key) {
+        return SemanticSelectors.find(key) == null && GameContext.active() != null
+                ? GameContext.active().modSelector(key, Kind.ITEM) : SemanticSelectors.require(key, Kind.ITEM);
+    }
     public static SemanticSelector entity(String key) { return SemanticSelectors.require(key, Kind.ENTITY); }
     public static SemanticSelector packet(String key) { return SemanticSelectors.require(key, Kind.PACKET); }
     public static WorldlineAwait awaitPolls(int maximumPolls) {

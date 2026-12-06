@@ -22,4 +22,13 @@ public interface B173ModContext {
      * {@code tick}, before that tick's mod callbacks. Past ticks fail closed.
      */
     void at(int tick, Runnable action);
+
+    /**
+     * Names a block the mod registered, so specs can select it as {@code block(key)}. The key is
+     * {@code modid:name}; a key or id named twice fails.
+     */
+    void nameBlock(String key, int blockId);
+
+    /** Names an item the mod registered, by its item id (256 and up), for {@code item(key)}. */
+    void nameItem(String key, int itemId);
 }

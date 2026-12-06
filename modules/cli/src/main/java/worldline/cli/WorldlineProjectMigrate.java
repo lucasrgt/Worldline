@@ -10,8 +10,13 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import java.util.stream.Stream;
+import worldline.projectconfig.ConfigMigration;
+import worldline.projectconfig.LegacyConfigFiles;
 
-/** Preserving migration from worldline-tests/ into tests/worldline/. */
+/**
+ * Preserving migration: worldline-tests/ into tests/worldline/, or, without worldline-tests/, the old
+ * worldline-test.properties and worldline.toml into playtest.toml.
+ */
 final class WorldlineProjectMigrate {
     private WorldlineProjectMigrate() {}
     static int run(String[] arguments, PrintStream output) throws Exception {
@@ -22,6 +27,11 @@ final class WorldlineProjectMigrate {
             else throw new IllegalArgumentException("unknown migrate option: " + item);
         }
         Path old = repository.resolve("worldline-tests"), target = repository.resolve("tests/worldline");
+        if (!Files.isDirectory(old) && !LegacyConfigFiles.present(repository).isEmpty()) {
+            Path written = ConfigMigration.migrate(repository);
+            output.println("WORLDLINE_MIGRATE=PASS"); output.println("wrote=" + written);
+            output.println("old files kept; delete them after checking " + written.getFileName()); return 0;
+        }
         require(Files.isDirectory(old), "worldline-tests directory is absent");
         require(!Files.exists(target), "migration target already exists");
         List<String> init = new ArrayList<>(); init.add("--target=" + target); init.add("--host-only");

@@ -20,6 +20,11 @@ public final class TestMappingAccess {
         if (!value.writable) throw new IllegalStateException("WLTEST E2104: " + value.key
                 + " has no promoted write mapping; evidence available: read-only " + value.evidence);
     }
+    /** The key recorded for a block state on this thread, or null. */
+    public static String key(BlockState state) {
+        Map<Integer, Mapping> values = BLOCKS.get(); Mapping value = values == null ? null : values.get(id(state));
+        return value == null ? null : value.key;
+    }
     public static void clear() { BLOCKS.remove(); }
     private static int id(BlockState state) {
         if (state == null) throw new NullPointerException("block state");

@@ -62,7 +62,7 @@ for maintainer workflow.
 | Loader | Beta 1.7.3 `--base` / setup | Minecraft 1.2.5 setup | Notes |
 | --- | --- | --- | --- |
 | **ModLoader / ModLoaderMP** | `--base modloadermp` (or `modloadermp+probe`) | Not applicable | Jar-mod overlay on client (`modloader` + `modloadermp`) or server (`modloadermp`). |
-| **Minecraft Forge** | Static pack folder/manifest + `forge-1.0.6` client variant (`legacy` TestKit provider `forge-b1.7.3`) | Static pack folder/manifest; server lockstep variant `forge-1.2.5` (`--game 1.2.5`) | Dedicated 1.2.5 server uses Forge `3.3.8.152` (`mods-1.2.5.md`); 1.0.6 client PIN covers client simulation. |
+| **Minecraft Forge** | Static pack folder/manifest + `forge-1.0.6` client variant (`legacy` Playtest provider `forge-b1.7.3`) | Static pack folder/manifest; server lockstep variant `forge-1.2.5` (`--game 1.2.5`) | Dedicated 1.2.5 server uses Forge `3.3.8.152` (`mods-1.2.5.md`); 1.0.6 client PIN covers client simulation. |
 | **StationAPI / Babric** | `--base stationapi` (or `stationapi+probe`) | Not applicable | Launches under Knot (`fabric-loader-0.19.3` + `babric-intermediary-b1.7.3` + `stationapi-2.0.0-alpha.6.5`). Requires JDK 17+. |
 | **Ornithe** | `--base ornithe` (or `ornithe+probe`) | Static pack analysis; server lockstep `ornithe` / `ornithe+probe` (`--game 1.2.5`) | Launches under Knot (`fabric-loader-0.19.3` + `calamus-intermediary-gen2-{b1.7.3,1.2.5}`). |
 
@@ -142,13 +142,13 @@ worldline doctor heal local/pack-doctor/MyWorld \
 
 ## 3. Write and verify first-party scenario scripts
 
-Worldline provides two ways to author and verify deterministic mod scenarios: **TestKit 2.0**
+Worldline provides two ways to author and verify deterministic mod scenarios: **Playtest**
 (`worldline-scenario 2` and Java 8 API) and direct **lockstep/clientstep scenario scripts**
 (`lockstep-script 3/4` and `client-script 2`).
 
-### Option A: TestKit 2.0 (`worldline-scenario 2`)
+### Option A: Playtest (`worldline-scenario 2`)
 
-Package the TestKit runner JAR after running `Gate.java`:
+Package the Playtest runner JAR after running `Gate.java`:
 
 ```bash
 java -Xmx1g tools/harness/Gate.java
@@ -157,7 +157,7 @@ java -Xmx1g testkit/packaging/TestKitPackage.java
 
 This creates `.worldline/dist/testkit/worldline-test-runner-0.3.1.jar`. Write a declarative
 `worldline-scenario 2` file (`testkit/examples/probe-mod-scenario/scenario.wlscenario` is a
-working example; see [TestKit 2.0](../reference/testkit.md)):
+working example; see [the Playtest API](../reference/testkit.md)):
 
 ```text
 worldline-scenario 2

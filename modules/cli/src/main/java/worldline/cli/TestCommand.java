@@ -34,8 +34,9 @@ final class TestCommand {
 
     static int run(String[] arguments, PrintStream output, PrintStream error)
             throws IOException, ReflectiveOperationException {
-        if (arguments.length == 1 || arguments.length == 2 && !"--help".equals(arguments[1]))
-            arguments = TestProjectConfig.expand(arguments);
+        if (arguments.length == 1 || arguments.length == 2 && !"--help".equals(arguments[1])
+                || !command(arguments[1]) && !"--help".equals(arguments[1]))
+            arguments = TestProjectConfig.expand(arguments, error);
         if (arguments.length == 2 && "--help".equals(arguments[1])) return usage(output, 0);
         if (arguments.length == 3 && command(arguments[1]) && "--help".equals(arguments[2]))
             return usage(output, 0);

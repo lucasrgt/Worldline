@@ -17,7 +17,8 @@ final class WorldlinePluginFunctionalTest {
         Files.writeString(project.resolve("settings.gradle.kts"), "rootProject.name = \"consumer\"\n");
         Files.writeString(project.resolve("build.gradle.kts"),
                 "plugins { id(\"io.github.lucasrgt.worldline.test\") }\n"
-                + "worldline { noRuntime.set(true) }\n");
+                + "worldline {\n    noRuntime.set(true)\n    loader = stationApi()\n"
+                + "    matrix { loader(modLoader(), lazuliLoader()) }\n}\n");
         Files.createDirectories(project.resolve("src/test/java"));
         BuildResult result = GradleRunner.create().withProjectDir(project.toFile())
                 .withPluginClasspath().withArguments("tasks", "--all", "--stacktrace").build();
@@ -42,6 +43,8 @@ final class WorldlinePluginFunctionalTest {
                 + "seed 17320110707\n"
                 + "dimension 0\n"
                 + "observe twins-match\n");
+        Files.writeString(project.resolve("playtest.toml"), "game_jdk = "
+                + "\"" + System.getProperty("java.home").replace("\\", "/") + "\"\n");
         Files.writeString(project.resolve("build.gradle.kts"),
                 "plugins { id(\"io.github.lucasrgt.worldline.test\") }\n"
                 + "worldline {\n"

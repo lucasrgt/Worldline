@@ -48,6 +48,18 @@ public final class B173Runtime implements SnapshotMinecraftRuntime, UiMinecraftR
     @Override
     public void tick() { lifecycle.tick(); }
 
+    /**
+     * Adds the local player to the world's entities, so each tick moves it and lets it pick up
+     * items, as in a playing client. The controlled fixtures leave it out and keep the player still.
+     */
+    public void joinPlayerToWorld() {
+        net.minecraft.src.World world = backend.client().theWorld;
+        if (world.loadedEntityList.contains(backend.client().thePlayer))
+            throw new IllegalStateException("player already joined the world");
+        if (!world.entityJoinedWorld(backend.client().thePlayer))
+            throw new IllegalStateException("world rejected the player");
+    }
+
     @Override
     public RuntimeState state() { return lifecycle.state(); }
 

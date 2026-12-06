@@ -32,7 +32,19 @@ Every page under `docs/` outside `docs/history/` is listed here; the gate fails 
 - [Harness JVM flags](reference/harness-jvm.md): default game JVM flags, class data sharing and compile reuse
 - [Game JDK](reference/game-jdk.md): the canonical Temurin 8 twin JDK, where PINs and receipts record it, and the reseal
 - [Cross-JDK verification matrix](reference/cross-jdk-matrix.md): Temurin 8 versus JDK 21 full-mode hash comparison and root-cause ledger
-- [TestKit 2.0](reference/testkit.md): scenario API, plain-text format, twin runner, and external diffing
+- [Playtest API](reference/testkit.md): index of the Playtest reference
+- [Playtest config file reference](reference/playtest/config-reference.md): every key of `playtest.toml` and the user config
+- [Playtest machine map](reference/playtest/machine-map.md): the TOML file that names a mod machine's slots, tanks and energy
+- [Playtest Java spec API](reference/playtest/api-reference/java-api.md): specs, `TestContext`, assertions, selectors, UI and providers
+- [Playtest UI, providers and runner](reference/playtest/api-reference/ui-and-runtime-api.md): the UI tree, waits, runtime providers and `TestRunner`
+- [Playtest CLI](reference/playtest/api-reference/cli.md): `worldline test`, `worldline testkit` and project commands
+- [Playtest scenario and trace formats](reference/playtest/api-reference/file-formats.md): `worldline-scenario 2`, compiled targets, `probe-trace` and `worldline-diff`
+- [Playtest project files](reference/playtest/api-reference/project-files.md): snapshots, artifacts and reports
+- [Playtest scenario API](reference/playtest/api-reference/scenario-api.md): building, compiling and running scenarios from Java
+- [Playtest Gradle plugin](reference/playtest/api-reference/gradle-plugin.md): tasks, extension and discovery
+- [Playtest error codes](reference/playtest/api-reference/error-codes.md)
+- [Playtest rename map](reference/playtest/RENAME-MAP.md): identifiers that still say TestKit
+- [Playtest capability matrix](reference/playtest/capability-parity.md): every engine capability, the Playtest surface that reaches it and its proof
 - [External-server conformance](reference/external-conformance.md)
 - [Subsystem census](reference/subsystem-census.md)
 - [Unreachable code ledger](reference/unreachable-code.md): provably dead bytecode across b1.7.3 and 1.2.5 and raw vs reachable coverage
@@ -71,7 +83,49 @@ Every page under `docs/` outside `docs/history/` is listed here; the gate fails 
 - [Verifying changes quickly](guides/verifying-changes-quickly.md): verify-fast, the incremental gate and receipts
 - [Using Worldline for your mod](guides/use-it-for-your-mod.md): the Doctor and scenario scripts across ModLoader, Forge, StationAPI, and Ornithe
 - [How Lazuli consumes the evidence](guides/lazuli.md)
-- [Testing a mod with TestKit](guides/testing-a-mod.md)
+- [Testing a mod with Playtest](guides/testing-a-mod.md)
+- [What Playtest is](guides/playtest/overview/what-is-playtest.md)
+- [Playtest runtimes](guides/playtest/overview/runtimes.md)
+- [Install Playtest](guides/playtest/getting-started/install.md)
+- [Write your first test](guides/playtest/getting-started/first-spec.md)
+- [Writing tests](guides/playtest/writing-tests/writing-tests.md)
+- [Test in the game](guides/playtest/getting-started/first-game-run.md)
+- [Your first scenario](guides/playtest/getting-started/first-scenario.md)
+- [Using matchers](guides/playtest/learn/using-matchers.md): the matcher catalogue, `softly` and `because`
+- [Game assertions](guides/playtest/learn/game-assertions.md): the player, inventories, regions, entities and `given`
+- [Machines: slots, tanks and energy](guides/playtest/learn/machines.md): slot roles, machine maps, tanks, energy and adapters
+- [Ticking the game](guides/playtest/learn/ticking-the-game.md): ticks, time-aware assertions and sequences
+- [State machines and model testing](guides/playtest/learn/state-machines.md): models, generated action sequences and shrinking
+- [Setup and teardown](guides/playtest/learn/setup-and-teardown.md): hooks by scope, their order and saving evidence on failure
+- [Worlds and fixtures](guides/playtest/learn/worlds-and-fixtures.md): seeds, structure and code fixtures, rotations, sealed areas
+- [Environments and batches](guides/playtest/learn/environments-and-batches.md): named world conditions and tests that share a world
+- [World actions](guides/playtest/learn/world-actions.md): use blocks, redstone, breaking with tools, forced ticks and spawning
+- [Client input](guides/playtest/learn/client-input.md): keys, typing, cursor, scroll, screens and buttons
+- [Servers and players](guides/playtest/learn/servers-and-players.md): singleplayer, the dedicated server, several clients and `save().reopen()`
+- [Test context](guides/playtest/authoring/test-context.md): everything `ctx` gives a game test
+- [Custom matchers](guides/playtest/authoring/custom-matchers.md): `@Matcher` methods and failure messages that read well
+- [Extensions](guides/playtest/authoring/extensions.md): context extensions, packaging with ServiceLoader and publishing for addons
+- [Declarative checks](guides/playtest/authoring/declarative-checks.md): block, metadata and slot checks in TOML or a scenario
+- [Required and optional tests](guides/playtest/authoring/required-and-optional.md): `optional()`, k of n seeds and the exit code
+- [Configure Playtest](guides/playtest/configuration/configure-playtest.md): `playtest.toml` recipes
+- [Playtest user config](guides/playtest/configuration/user-config.md): machine settings and which setting wins
+- [Move to playtest.toml](guides/playtest/configuration/migrate.md): from `worldline-test.properties` and `worldline.toml`
+- [Mods in Java specs](guides/playtest/testing-your-mod/java-specs.md)
+- [Mods on their real loader](guides/playtest/testing-your-mod/loader-variants.md)
+- [Test a modpack](guides/playtest/testing-a-modpack/modpacks.md)
+- [Checks before the game starts](guides/playtest/modpacks/loader-preflight.md): the lazuli loader's preflight conflicts and their fixes
+- [Case anatomy](guides/playtest/cases-and-fixtures/case-anatomy.md)
+- [Freezing and verifying](guides/playtest/cases-and-fixtures/freezing-and-verifying.md)
+- [Determinism](guides/playtest/cases-and-fixtures/determinism.md)
+- [Inputs](guides/playtest/scripts-and-inputs/scenario-inputs.md)
+- [Driving a UI](guides/playtest/scripts-and-inputs/driving-a-ui.md)
+- [Screenshots and renders](guides/playtest/screenshots-and-renders/renders.md)
+- [Reading results](guides/playtest/reports/reading-results.md)
+- [Sharing a report](guides/playtest/reports/sharing-a-report.md)
+- [Running Playtest in CI](guides/playtest/ci/running-in-ci.md)
+- [Playtest on GitHub Actions](guides/playtest/workflow/github-actions.md): the workflow, cached game files, reports and annotations
+- [Playtest determinism contract](guides/playtest/workflow/determinism.md): what Playtest fixes, what breaks it and how a break is caught
+- [Playtest common errors](guides/playtest/troubleshooting/common-errors.md)
 - [Checking a mod or pack](guides/pack-doctor.md): Doctor checkups, private author reports, world healing and the optimization lab
 - [Protocol determinism audit](guides/protocol-determinism.md)
 - [Driving a mod's own UI](guides/foreign-ui.md): the foreign UI contract, with Butter as the reference consumer
