@@ -104,6 +104,19 @@ public final class ServerLockstep {
       int parallel = Integer.parseInt(System.getenv().getOrDefault("WORLDLINE_LOCKSTEP_PARALLEL", "1"));
       require(parallel >= 1 && parallel <= 4, "WORLDLINE_LOCKSTEP_PARALLEL must be 1..4");
       require(parallel == 1 || !ServerLockstepCoverage.enabled(), "coverage runs one script at a time");
+      if (selector.equals("verify") && ServerLockstepLedger.applies()) {
+        ServerLockstepLedger.Outcome outcome = ServerLockstepLedger.verify(root, entry, scripts, Map.of(), false,
+            twin, parallel, script -> {
+              System.out.print(evidence(classes, script, false));
+              return null;
+            });
+        outcome.matched().forEach(differ::remove); // a retry that matched clears the first attempt's difference
+        ObservedHashes.write(root, entry, selector, twin.version(), checked, differ);
+        require(outcome.failure() == null, outcome.failure());
+        if (twin.recordsEvidence() && outcome.sealed())
+          VerifyReceipt.write(root, entry, selector, "4/4 MATCH", outcome.withFrozen(checked));
+        return;
+      }
       var pool = java.util.concurrent.Executors.newFixedThreadPool(parallel);
       Map<Path, java.util.concurrent.Future<String>> results = new java.util.HashMap<>();
       CaseDurations durations = new CaseDurations(root, "server-lockstep-" + game.id

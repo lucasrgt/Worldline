@@ -60,7 +60,12 @@ public final class Gate {
         if (tool != null) { Path classes = compileHarness(); List<String> command = new ArrayList<>(List.of(
                 javaTool("java"), "-cp", classes.toString(), tool.main()));
             command.addAll(tool.args());
+            Path runnerLog = root.resolve(".worldline/class-logs/" + tool.main() + "-runner.log");
+            boolean record = "record".equals(System.getenv("WORLDLINE_CASE_DEPENDENCIES")); // CaseDependencies
+            if (record) { Files.createDirectories(runnerLog.getParent()); Files.deleteIfExists(runnerLog);
+                command.add(1, "-Xlog:class+load=info:file=" + runnerLog); }
             ProcessBuilder builder = new ProcessBuilder(command).directory(root.toFile()).inheritIO();
+            if (record) builder.environment().put("WORLDLINE_RUNNER_CLASS_LOG", runnerLog.toString());
             builder.environment().put("WORLDLINE_GATE_CONTROL", control.toString());
             if (fast) builder.environment().put("WORLDLINE_VERIFY", "fast");
             Process process = builder.start();
