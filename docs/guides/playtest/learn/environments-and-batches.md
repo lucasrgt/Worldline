@@ -21,13 +21,13 @@ Declare it once in `define()`, then name it in any test:
 
     test("the street lamp lights at night", game().environment("night_rain").run(ctx -> {
         // Arrange
-        ctx.setBlock(pos(8, 65, 8), block("examplemod:street_lamp"));
+        BlockAt lamp = ctx.place(block("examplemod:street_lamp")).at(8, 65, 8);
 
         // Act
         ctx.tick(20);
 
         // Assert
-        expect(ctx.at(pos(8, 65, 8))).toBe(block("examplemod:street_lamp").meta(1));
+        expect(lamp).toBe(block("examplemod:street_lamp").meta(1));
     }));
 }
 ```
@@ -79,11 +79,11 @@ batch("rail line", game().fixture("rail_line").setupTicks(600), () -> {
         ctx.pushButton(ctx.rel(0, 1, 0));
 
         // Assert
-        expect(() -> ctx.entity(Entities.MINECART)).within(40).isAt(ctx.rel(4, 1, 0));
+        expect(ctx.entity(Entities.MINECART)).isAt(ctx.rel(4, 1, 0)).within(40);
     });
 
     test("the cart reaches the end", ctx -> {
-        expect(() -> ctx.entity(Entities.MINECART)).within(400).isAt(ctx.rel(60, 1, 0));
+        expect(ctx.entity(Entities.MINECART)).isAt(ctx.rel(60, 1, 0)).within(400);
     });
 });
 ```

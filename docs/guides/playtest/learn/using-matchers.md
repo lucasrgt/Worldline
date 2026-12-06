@@ -38,13 +38,13 @@ test("glass is block 20", () -> {
 });
 
 test("glass can be placed", game().run(ctx -> {
-    ctx.setBlock(pos(8, 65, 8), Blocks.GLASS);
-    expect(ctx.at(pos(8, 65, 8))).toBe(Blocks.GLASS);
+    BlockAt glass = ctx.place(Blocks.GLASS).at(8, 65, 8);
+    expect(glass).toBe(Blocks.GLASS);
 }));
 ```
 
-`ctx` is the [test context](../authoring/test-context.md), your handle to the running game. A test that doesn't use
-the game takes no `ctx`.
+`ctx` is the [test context](../authoring/test-context.md), your handle to the running game. `ctx.place(…).at(8, 65, 8)`
+places a block and returns a handle to it, and `expect` reads the block there now. A test that doesn't use the game takes no `ctx`.
 
 A block compares by id and metadata, so `Blocks.WOOL` and `Blocks.WOOL.meta(14)` are different values:
 
@@ -121,10 +121,10 @@ want to compare:
 ```java
 test("breaking a ruby block drops rubies only", game().run(ctx -> {
     // Arrange
-    ctx.setBlock(pos(8, 65, 8), block("examplemod:ruby_block"));
+    BlockAt ruby = ctx.place(block("examplemod:ruby_block")).at(8, 65, 8);
 
     // Act
-    ctx.breakBlock(pos(8, 65, 8), Items.IRON_PICKAXE);
+    ctx.breakBlock(ruby, Items.IRON_PICKAXE);
 
     // Assert
     expect(ctx.droppedItems())
@@ -192,10 +192,11 @@ Every assertion runs, and the test fails once, at the end, with the whole list:
 
 ## Say why with because
 
-`because` adds the reason to the failure. Write it as the rule the value breaks:
+`because` adds the reason to the failure. Write it as the rule the value breaks. Here `pump` is the handle of the
+pump block, and `below()` the block under it:
 
 ```java
-expect(ctx.at(pos(8, 64, 8)))
+expect(pump.below())
     .because("the pump must never remove the block under it")
     .toBe(Blocks.STONE);
 ```

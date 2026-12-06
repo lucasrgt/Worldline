@@ -21,6 +21,7 @@ Load your mod into the real Beta 1.7.3, change the world, tick the game and chec
 ```java title="src/playtest/java/example/RubyBlockSpec.java"
 package example;
 
+import org.lazuria.playtest.BlockAt;
 import org.lazuria.playtest.PlaytestSpec;
 import static org.lazuria.playtest.Expect.expect;
 import static org.lazuria.playtest.Playtest.*;
@@ -28,15 +29,16 @@ import static org.lazuria.playtest.Playtest.*;
 public final class RubyBlockSpec extends PlaytestSpec {
     @Override protected void define() {
         test("the ruby block stays after a tick", game().run(ctx -> {
-            ctx.setBlock(pos(8, 65, 8), block("examplemod:ruby_block"));
+            BlockAt ruby = ctx.place(block("examplemod:ruby_block")).at(8, 65, 8);
             ctx.tick();
-            expect(ctx.at(pos(8, 65, 8))).toBe(block("examplemod:ruby_block"));
+            expect(ruby).toBe(block("examplemod:ruby_block"));
         }));
     }
 }
 ```
 
-`game()` starts the game with your mod loaded, and `ctx` is the [test context](../authoring/test-context.md): your handle to that running game. Through it you read and change the world, move the player and tick the game. `ctx.tick()` advances it one tick; the game never moves
+`game()` starts the game with your mod loaded, and `ctx` is the [test context](../authoring/test-context.md): your handle to that running game. Through it you read and change the world, move the player and tick the game. `ctx.place(…).at(8, 65, 8)` places a block
+and returns a handle to it, and `expect` reads what is there now. `ctx.tick()` advances it one tick; the game never moves
 on its own, so every run is the same.
 
 ## Run it

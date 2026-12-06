@@ -47,14 +47,14 @@ Pass the matcher to `to`, followed by its arguments:
 ```java
 test("a solar panel fills the cell", game().run(ctx -> {
     // Arrange
-    ctx.setBlock(pos(8, 65, 8), block("examplemod:energy_cell"));
-    ctx.setBlock(pos(8, 66, 8), block("examplemod:solar_panel"));
+    BlockAt cell = ctx.place(block("examplemod:energy_cell")).at(8, 65, 8);
+    ctx.place(block("examplemod:solar_panel")).at(8, 66, 8);
 
     // Act
     ctx.tick(100);
 
     // Assert
-    expect(ctx.ext(Energy.class).at(pos(8, 65, 8))).to(EnergyMatchers::storesEnergy, 500);
+    expect(ctx.ext(Energy.class).at(cell)).to(EnergyMatchers::storesEnergy, 500);
 }));
 ```
 
@@ -63,7 +63,7 @@ matcher does: with `given`, inside `softly`, after `because`, and with `within`,
 
 ```java
 given(ctx.ext(Energy.class).at(cell)).to(EnergyMatchers::storesEnergy, 0);
-expect(() -> ctx.ext(Energy.class).at(cell)).within(200).to(EnergyMatchers::storesEnergy, 500);
+expect(ctx.ext(Energy.class).at(cell)).to(EnergyMatchers::storesEnergy, 500).within(200);
 ```
 
 ## Return pass or fail

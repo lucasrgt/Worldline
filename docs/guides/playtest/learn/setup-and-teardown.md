@@ -40,13 +40,13 @@ the running game:
 ```java
 describe("pump", () -> {
     beforeEach(ctx -> {
-        ctx.setBlock(pos(8, 64, 8), Blocks.WATER);
-        ctx.setBlock(pos(8, 65, 8), block("examplemod:pump"));
+        ctx.place(Blocks.WATER).at(8, 64, 8);
+        ctx.place(block("examplemod:pump")).at(8, 65, 8);
     });
 
     test("fills a bucket", game().run(ctx -> {
         // Act
-        ctx.useBlock(pos(8, 65, 8), Items.BUCKET);
+        ctx.useBlock(ctx.block(8, 65, 8), Items.BUCKET);
 
         // Assert
         expect(ctx.player()).holds(Items.WATER_BUCKET);
@@ -54,10 +54,10 @@ describe("pump", () -> {
 
     test("does nothing with a full bucket", game().run(ctx -> {
         // Act
-        ctx.useBlock(pos(8, 65, 8), Items.WATER_BUCKET);
+        ctx.useBlock(ctx.block(8, 65, 8), Items.WATER_BUCKET);
 
         // Assert
-        expect(ctx.at(pos(8, 64, 8))).toBe(Blocks.WATER);
+        expect(ctx.block(8, 64, 8)).toBe(Blocks.WATER);
     }));
 });
 ```
@@ -82,7 +82,7 @@ to understand it:
 ```java
 onTestFailed(ctx -> {
     ctx.screenshot("failure");
-    ctx.attach("pump.txt", ctx.ext(Energy.class).at(pos(8, 65, 8)).toString());
+    ctx.attach("pump.txt", ctx.ext(Energy.class).at(ctx.block(8, 65, 8)).toString());
 });
 ```
 

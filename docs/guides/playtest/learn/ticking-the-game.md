@@ -19,13 +19,13 @@ the game is stopped. `ctx.tick()` runs one tick and `ctx.tick(n)` runs `n`:
 ```java
 test("water flows one block in 5 ticks", game().run(ctx -> {
     // Arrange
-    ctx.setBlock(pos(8, 65, 8), Blocks.FLOWING_WATER);
+    BlockAt source = ctx.place(Blocks.FLOWING_WATER).at(8, 65, 8);
 
     // Act
     ctx.tick(5);
 
     // Assert
-    expect(ctx.at(pos(9, 65, 8))).toBe(Blocks.FLOWING_WATER.meta(1));
+    expect(source.east()).toBe(Blocks.FLOWING_WATER.meta(1));
 }));
 ```
 
@@ -37,21 +37,22 @@ passes every time. What makes this hold, and what breaks it, is on [determinism]
 ## Wait for a value with within
 
 Exact tick counts make a test brittle: if a tree grows at tick 1,903 today, a change in your mod can move it to
-tick 1,950 without anything being wrong. `within(n)` ticks until the assertion passes, up to `n` ticks:
+tick 1,950 without anything being wrong. Add `within(n)` after the matcher, and Playtest ticks until the assertion
+passes, up to `n` ticks:
 
 ```java
 test("a sapling grows into a tree", game().seed(173).run(ctx -> {
     // Arrange
-    ctx.setBlock(pos(8, 65, 8), Blocks.SAPLING);
+    BlockAt sapling = ctx.place(Blocks.SAPLING).at(8, 65, 8);
 
     // Act and assert
-    expect(() -> ctx.at(pos(8, 65, 8))).within(2400).toBe(Blocks.LOG);
+    expect(sapling).toBe(Blocks.LOG).within(2400);
 }));
 ```
 
-Pass the value as a lambda, `() -> ctx.at(...)`, so Playtest can read it again after every tick. The check runs
-before the first tick and after each one, and the test goes on from the tick where it passed. When it never passes,
-the failure shows the last value:
+A block handle reads the world each time it is checked, so the same `sapling` is read again after every tick. The
+check runs before the first tick and after each one, and the test goes on from the tick where it passed. Without a
+time word after the matcher, the check happens once, at once. When it never passes, the failure shows the last value:
 
 ```playtest-output
  FAIL SaplingSpec > a sapling grows into a tree
@@ -68,22 +69,22 @@ the failure shows the last value:
 ## Check one tick with atTick
 
 `atTick(t)` ticks until `ctx.ticks()` is `t`, then checks once. Use it when the exact tick is the behaviour, such as
-a repeater delay:
+how long a fuel burns:
 
 ```java
-test("a 4-tick repeater powers the wire on tick 8", game().run(ctx -> {
+test("a stick smelts iron ore", game().run(ctx -> {
     // Arrange
-    ctx.setBlock(pos(8, 65, 8), Blocks.REPEATER.meta(12));
+    BlockAt furnace = ctx.place(Blocks.FURNACE).at(8, 65, 8);
 
     // Act
-    ctx.pulseRedstone(pos(7, 65, 8), 10);
+    furnace.container().put(Furnace.FUEL, Items.STICK).put(Furnace.INPUT, Items.IRON_ORE);
 
     // Assert
-    expect(() -> ctx.at(pos(9, 65, 8))).atTick(8).toBe(Blocks.REDSTONE_WIRE.meta(15));
+    expect(furnace).toBe(Blocks.LIT_FURNACE).atTick(100);
 }));
 ```
 
-A tick that has already passed fails with `tick 8 is in the past; the test is at tick 12`.
+A tick that has already passed fails with `tick 100 is in the past; the test is at tick 120`.
 
 ## Check every tick with throughout
 
@@ -93,10 +94,10 @@ which is where to start looking:
 ```java
 test("the reactor never melts its casing", game().run(ctx -> {
     // Arrange
-    ctx.setBlock(pos(8, 65, 8), block("examplemod:reactor"));
+    BlockAt reactor = ctx.place(block("examplemod:reactor")).at(8, 65, 8);
 
     // Act and assert
-    expect(() -> ctx.at(pos(8, 66, 8))).throughout(1200).toBe(block("examplemod:casing"));
+    expect(reactor.above()).toBe(block("examplemod:casing")).throughout(1200);
 }));
 ```
 
@@ -114,13 +115,14 @@ test("the reactor never melts its casing", game().run(ctx -> {
 
 ## Check at the end or on every tick
 
-`expectAtEnd` checks once, when the test body returns, however many ticks it ran:
+`expectAtEnd` checks once, when the test body returns, however many ticks it ran. A value that is not a handle, such
+as this list of item entities, goes in a lambda so it is read at the end:
 
 ```java
 test("the vacuum leaves no items on the ground", game().run(ctx -> {
     expectAtEnd(() -> ctx.entities(Entities.ITEM)).toBeEmpty();
-    ctx.setBlock(pos(8, 65, 8), block("examplemod:vacuum"));
-    ctx.spawnItem(Items.COAL, 3, pos(10, 65, 8));
+    BlockAt vacuum = ctx.place(block("examplemod:vacuum")).at(8, 65, 8);
+    ctx.spawnItem(Items.COAL, 3, vacuum.offset(2, 0, 0));
     ctx.tick(100);
 }));
 ```
@@ -142,18 +144,16 @@ through stages:
 ```java
 test("the door opens and closes", game().run(ctx -> {
     // Arrange
-    Pos lever = pos(7, 65, 8);
-    Pos door = pos(8, 65, 8);
-    ctx.setBlock(door, Blocks.IRON_DOOR);
-    ctx.setBlock(lever, Blocks.LEVER.meta(1));
+    BlockAt door = ctx.place(Blocks.IRON_DOOR).at(8, 65, 8);
+    BlockAt lever = ctx.place(Blocks.LEVER).meta(1).at(7, 65, 8);
 
     // Act and assert
     ctx.sequence()
         .run(() -> ctx.toggleLever(lever))
-        .waitUntil(() -> expect(ctx.at(door)).toBe(Blocks.IRON_DOOR.meta(4)), 5)
+        .waitUntil(() -> expect(door).toBe(Blocks.IRON_DOOR.meta(4)), 5)
         .idle(20)
         .run(() -> ctx.toggleLever(lever))
-        .waitUntil(() -> expect(ctx.at(door)).toBe(Blocks.IRON_DOOR), 5);
+        .waitUntil(() -> expect(door).toBe(Blocks.IRON_DOOR), 5);
 }));
 ```
 

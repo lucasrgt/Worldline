@@ -22,7 +22,7 @@ a save.
 | `game().server().players(n)` | The dedicated server and `n` connected clients | Player 0 |
 
 `ctx` is the [test context](../authoring/test-context.md), your handle to the running game. With a server, `ctx.at`,
-`ctx.setBlock` and the [world actions](world-actions.md) work on the server's world, which decides what is true.
+`ctx.place`, block handles and the [world actions](world-actions.md) work on the server's world, which decides what is true.
 
 ## Test on the dedicated server
 
@@ -31,13 +31,13 @@ Server-only logic, such as a machine that runs while nobody is near, needs no cl
 ```java
 test("the quarry runs with no player online", game().server().run(ctx -> {
     // Arrange
-    ctx.setBlock(pos(8, 65, 8), block("examplemod:quarry"));
+    BlockAt quarry = ctx.place(block("examplemod:quarry")).at(8, 65, 8);
 
     // Act
     ctx.tick(200);
 
     // Assert
-    expect(ctx.at(pos(8, 64, 8))).toBe(Blocks.AIR);
+    expect(quarry.below()).toBe(Blocks.AIR);
 }));
 ```
 
@@ -52,18 +52,20 @@ the world as that client sees it:
 ```java
 test("both players see the door open", game().server().players(2).run(ctx -> {
     // Arrange
-    Pos door = pos(8, 65, 8);
-    ctx.setBlock(door, Blocks.WOODEN_DOOR);
+    BlockAt door = ctx.place(Blocks.WOODEN_DOOR).at(8, 65, 8);
 
     // Act
     ctx.player(0).useBlock(door);
     ctx.tick(2);
 
     // Assert
-    expect(ctx.at(door)).toBe(Blocks.WOODEN_DOOR.meta(4));
-    expect(ctx.player(1).client().at(door)).toBe(Blocks.WOODEN_DOOR.meta(4));
+    expect(ctx.server().at(door.pos())).toBe(Blocks.WOODEN_DOOR.meta(4));
+    expect(ctx.player(1).client().at(door.pos())).toBe(Blocks.WOODEN_DOOR.meta(4));
 }));
 ```
+
+A handle such as `door` reads the server's world. To say which world you read, use the lower-level
+`at(pos)` on that side: `ctx.server().at(door.pos())` or `ctx.player(1).client().at(door.pos())`.
 
 One `ctx.tick()` runs one tick of the server and of every client, in a fixed order: the server first, then the
 clients by number. Each client handles the packets it received at the same point of its tick, so the result is the
@@ -103,14 +105,14 @@ that save. Use it to check that your mod writes and reads its data:
 ```java
 test("the tank keeps its water after a restart", game().run(ctx -> {
     // Arrange
-    ctx.setBlock(pos(8, 65, 8), block("examplemod:tank"));
-    ctx.useBlock(pos(8, 65, 8), Items.WATER_BUCKET);
+    BlockAt tank = ctx.place(block("examplemod:tank")).at(8, 65, 8);
+    ctx.useBlock(tank, Items.WATER_BUCKET);
 
     // Act
     ctx.save().reopen();
 
     // Assert
-    expect(ctx.tileEntity(pos(8, 65, 8)).nbt("fluid")).toBe(1000);
+    expect(tank.tileEntity().nbt("fluid")).toBe(1000);
 }));
 ```
 

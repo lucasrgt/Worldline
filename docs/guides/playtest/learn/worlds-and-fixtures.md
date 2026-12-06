@@ -9,7 +9,7 @@ order: 4
 # Worlds and fixtures
 
 Give each test the world it needs: a seed, and a fixture, which is a small structure Playtest builds before the test
-starts. Fixtures turn a long list of `setBlock` calls into one name you can review.
+starts. Fixtures turn a long list of `ctx.place` calls into one name you can review.
 
 ## Choose the seed
 
@@ -18,7 +18,7 @@ project in `playtest.toml`:
 
 ```java
 test("the village well is water", game().seed(42).run(ctx -> {
-    expect(ctx.at(pos(-120, 63, 88))).toBe(Blocks.WATER);
+    expect(ctx.block(-120, 63, 88)).toBe(Blocks.WATER);
 }));
 ```
 
@@ -48,21 +48,21 @@ specs and review its diff like code.
 
 ## Use a fixture
 
-`game().fixture(name)` builds the fixture before the test. Address its blocks with `ctx.rel(x, y, z)`, which counts
-from the fixture's lowest corner, so the test never depends on where Playtest placed it:
+`game().fixture(name)` builds the fixture before the test. `ctx.rel(x, y, z)` returns the block handle that many
+blocks from the fixture's lowest corner, so the test never depends on where Playtest placed it:
 
 ```java
 test("the pump line fills the tank", game().fixture("pump_line").run(ctx -> {
     // Arrange
-    Pos pump = ctx.rel(0, 1, 2);
-    Pos tank = ctx.rel(8, 1, 2);
-    given(ctx.at(pump)).is(block("examplemod:pump"));
+    BlockAt pump = ctx.rel(0, 1, 2);
+    BlockAt tank = ctx.rel(8, 1, 2);
+    given(pump).is(block("examplemod:pump"));
 
     // Act
     ctx.toggleLever(ctx.rel(0, 2, 1));
 
     // Assert
-    expect(() -> ctx.at(tank)).within(200).toBe(block("examplemod:tank").meta(15));
+    expect(tank).toBe(block("examplemod:tank").meta(15)).within(200);
 }));
 ```
 
@@ -71,18 +71,19 @@ Playtest places the fixture on flat ground at the same spot in every run. A miss
 
 ## Build a fixture in code
 
-For a few blocks, write the fixture in Java instead of a file. `empty(x, y, z)` is an air box of that size:
+For a few blocks, write the fixture in Java instead of a file. `empty(x, y, z)` is an air box of that size, and
+`place(…).at(handle)` places a block at a handle such as `ctx.rel(…)`:
 
 ```java
 test("sand falls onto the floor", game().fixture(empty(3, 4, 3).floor(Blocks.STONE)).run(ctx -> {
     // Arrange
-    ctx.setBlock(ctx.rel(1, 3, 1), Blocks.SAND);
+    BlockAt sand = ctx.place(Blocks.SAND).at(ctx.rel(1, 3, 1));
 
     // Act
     ctx.tick(10);
 
     // Assert
-    expect(ctx.at(ctx.rel(1, 1, 1))).toBe(Blocks.SAND);
+    expect(sand.offset(0, -2, 0)).toBe(Blocks.SAND);
 }));
 ```
 
@@ -133,7 +134,7 @@ the fixture's box fails the test:
 ```java
 test("the pump never touches its neighbours", game().fixture("pump_line").sealed().run(ctx -> {
     ctx.tick(600);
-    expect(ctx.at(ctx.rel(4, 1, 2))).toBe(block("examplemod:pipe"));
+    expect(ctx.rel(4, 1, 2)).toBe(block("examplemod:pipe"));
 }));
 ```
 
@@ -155,7 +156,7 @@ Water flows, sand falls and redstone powers up in the first ticks after a struct
 ```java
 test("the pump line is idle at rest", game().fixture("pump_line").setupTicks(40).run(ctx -> {
     expect(ctx.ticks()).toBe(0);
-    expect(ctx.at(ctx.rel(8, 1, 2))).toBe(block("examplemod:tank"));
+    expect(ctx.rel(8, 1, 2)).toBe(block("examplemod:tank"));
 }));
 ```
 

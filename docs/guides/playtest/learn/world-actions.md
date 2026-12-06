@@ -15,19 +15,20 @@ pickaxe, spawn a pig. Each action runs the same game code as the real event, so 
 
 | Action | Does |
 | --- | --- |
-| `ctx.useBlock(pos)` | Right-clicks the block with an empty hand |
-| `ctx.useBlock(pos, item)` | Right-clicks the block holding `item` |
-| `ctx.pushButton(pos)` | Presses the button at `pos` |
-| `ctx.toggleLever(pos)` | Flips the lever at `pos` |
-| `ctx.pulseRedstone(pos, ticks)` | Powers `pos` for `ticks` ticks |
-| `ctx.breakBlock(pos)` | Breaks the block by hand |
-| `ctx.breakBlock(pos, tool)` | Breaks the block as if mined with `tool` |
-| `ctx.forceRandomTick(pos)` | Runs the block's random tick once |
-| `ctx.forceScheduledTick(pos)` | Runs the block's pending scheduled tick now |
-| `ctx.spawn(type, pos)` | Spawns a mob or other entity and returns it |
-| `ctx.spawnItem(item, count, pos)` | Drops an item stack at `pos` |
+| `ctx.useBlock(block)` | Right-clicks the block with an empty hand |
+| `ctx.useBlock(block, item)` | Right-clicks the block holding `item` |
+| `ctx.pushButton(button)` | Presses the button |
+| `ctx.toggleLever(lever)` | Flips the lever |
+| `ctx.pulseRedstone(block, ticks)` | Powers the block for `ticks` ticks |
+| `ctx.breakBlock(block)` | Breaks the block by hand |
+| `ctx.breakBlock(block, tool)` | Breaks the block as if mined with `tool` |
+| `ctx.forceRandomTick(block)` | Runs the block's random tick once |
+| `ctx.forceScheduledTick(block)` | Runs the block's pending scheduled tick now |
+| `ctx.spawn(type, at)` | Spawns a mob or other entity and returns it |
+| `ctx.spawnItem(item, count, at)` | Drops an item stack |
 
-`ctx` is the [test context](../authoring/test-context.md), your handle to the running game. Actions run as
+`ctx` is the [test context](../authoring/test-context.md), your handle to the running game. Each action takes a
+block handle, such as `ctx.place(…).at(x, y, z)` returns, or a plain `Pos`. Actions run as
 `ctx.player()`, without moving it, and no action ticks the game: what the action schedules happens on your next
 `ctx.tick`.
 
@@ -36,35 +37,35 @@ pickaxe, spawn a pig. Each action runs the same game code as the real event, so 
 ```java
 test("a bucket takes water from the pump", game().run(ctx -> {
     // Arrange
-    ctx.setBlock(pos(8, 65, 8), block("examplemod:pump"));
+    BlockAt pump = ctx.place(block("examplemod:pump")).at(8, 65, 8);
 
     // Act
-    ctx.useBlock(pos(8, 65, 8), Items.BUCKET);
+    ctx.useBlock(pump, Items.BUCKET);
 
     // Assert
     expect(ctx.player()).holds(Items.WATER_BUCKET);
 }));
 ```
 
-`useBlock(pos, item)` puts `item` in the selected hotbar slot for the click, and the result of the click stays there.
+`useBlock(block, item)` puts `item` in the selected hotbar slot for the click, and the result of the click stays there.
 The other hotbar slots are left alone.
 
 ## Drive redstone
 
-`pushButton` and `toggleLever` act on the block at `pos`, which must be a button or a lever. A button stays pressed
+`pushButton` and `toggleLever` act on a block that must be a button or a lever. A button stays pressed
 for 20 ticks, as in the game. `pulseRedstone` powers any block, like a redstone torch placed and removed:
 
 ```java
 test("a pulse opens the gate", game().run(ctx -> {
     // Arrange
-    ctx.setBlock(pos(8, 65, 8), block("examplemod:gate"));
+    BlockAt gate = ctx.place(block("examplemod:gate")).at(8, 65, 8);
 
     // Act
-    ctx.pulseRedstone(pos(7, 65, 8), 4);
+    ctx.pulseRedstone(gate.west(), 4);
     ctx.tick(2);
 
     // Assert
-    expect(ctx.at(pos(8, 65, 8))).toBe(block("examplemod:gate").meta(1));
+    expect(gate).toBe(block("examplemod:gate").meta(1));
 }));
 ```
 
@@ -79,18 +80,18 @@ An action on the wrong block fails at the action, not at a later assertion:
 
 ## Break a block with a tool
 
-`breakBlock(pos, tool)` follows the game's harvest rules: stone mined by hand drops nothing, stone mined with a
+`breakBlock(block, tool)` follows the game's harvest rules: stone mined by hand drops nothing, stone mined with a
 pickaxe drops cobblestone. `ctx.droppedItems()` lists what the break dropped:
 
 ```java
 test("ruby ore needs an iron pickaxe", game().run(ctx -> {
     // Arrange
-    ctx.setBlock(pos(8, 65, 8), block("examplemod:ruby_ore"));
-    ctx.setBlock(pos(9, 65, 8), block("examplemod:ruby_ore"));
+    BlockAt first = ctx.place(block("examplemod:ruby_ore")).at(8, 65, 8);
+    BlockAt second = ctx.place(block("examplemod:ruby_ore")).at(9, 65, 8);
 
     // Act
-    ctx.breakBlock(pos(8, 65, 8), Items.STONE_PICKAXE);
-    ctx.breakBlock(pos(9, 65, 8), Items.IRON_PICKAXE);
+    ctx.breakBlock(first, Items.STONE_PICKAXE);
+    ctx.breakBlock(second, Items.IRON_PICKAXE);
 
     // Assert
     expect(ctx.droppedItems()).toContainExactly(item("examplemod:ruby"));
@@ -105,14 +106,14 @@ that block only:
 ```java
 test("crops grow one stage per random tick", game().run(ctx -> {
     // Arrange
-    ctx.setBlock(pos(8, 64, 8), Blocks.FARMLAND.meta(7));
-    ctx.setBlock(pos(8, 65, 8), Blocks.CROPS);
+    ctx.place(Blocks.FARMLAND).meta(7).at(8, 64, 8);
+    BlockAt wheat = ctx.place(Blocks.CROPS).at(8, 65, 8);
 
     // Act
-    ctx.forceRandomTick(pos(8, 65, 8));
+    ctx.forceRandomTick(wheat);
 
     // Assert
-    expect(ctx.at(pos(8, 65, 8))).toBe(Blocks.CROPS.meta(1));
+    expect(wheat).toBe(Blocks.CROPS.meta(1));
 }));
 ```
 
@@ -126,19 +127,19 @@ random, so the result stays the same on every run.
 ```java
 test("a creeper near the shield block does nothing", game().run(ctx -> {
     // Arrange
-    ctx.setBlock(pos(8, 65, 8), block("examplemod:shield_block"));
-    Entity creeper = ctx.spawn(Entities.CREEPER, pos(10, 65, 8));
+    BlockAt shield = ctx.place(block("examplemod:shield_block")).at(8, 65, 8);
+    Entity creeper = ctx.spawn(Entities.CREEPER, shield.offset(2, 0, 0));
 
     // Act
     ctx.tick(100);
 
     // Assert
     expect(creeper).isAlive();
-    expect(ctx.at(pos(8, 65, 8))).toBe(block("examplemod:shield_block"));
+    expect(shield).toBe(block("examplemod:shield_block"));
 }));
 ```
 
-`spawnItem(Items.COAL, 3, pos)` drops a stack of three coal as an item entity, which mobs and hoppers can pick up.
+`spawnItem(Items.COAL, 3, hopper.above())` drops a stack of three coal above the `hopper` handle, as an item entity, which mobs and hoppers can pick up.
 Spawned entities count as entities of the world: `ctx.entities(type)` finds them.
 
 ## Next

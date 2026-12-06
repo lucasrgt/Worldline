@@ -16,7 +16,7 @@ your mod with the same tools.
 
 | Part | Written as | Used in a test as |
 | --- | --- | --- |
-| Context extension | A class with a `TestContext` constructor | `ctx.ext(Energy.class).at(pos)` |
+| Context extension | A class with a `TestContext` constructor | `ctx.ext(Energy.class).at(cell)` |
 | Matchers | `@Matcher` methods; see [custom matchers](custom-matchers.md) | `expect(cell).to(EnergyMatchers::storesEnergy, 500)` |
 | Fixtures | Files in `playtest/fixtures/` | `game().fixture("examplemod:reactor_room")` |
 | Environments | Files in `playtest/environments/` | `game().environment("examplemod:blackout")` |
@@ -32,7 +32,7 @@ A context extension is a class that gets the test's `ctx` and offers methods for
 ```java title="src/playtest/java/example/Energy.java"
 package example;
 
-import org.lazuria.playtest.Pos;
+import org.lazuria.playtest.BlockAt;
 import org.lazuria.playtest.TestContext;
 
 public final class Energy {
@@ -42,8 +42,8 @@ public final class Energy {
         this.ctx = ctx;
     }
 
-    public EnergyCell at(Pos pos) {
-        return new EnergyCell(pos, ctx.tileEntity(pos).nbt("energy"), ctx.tileEntity(pos).nbt("capacity"));
+    public EnergyCell at(BlockAt cell) {
+        return new EnergyCell(cell.pos(), cell.tileEntity().nbt("energy"), cell.tileEntity().nbt("capacity"));
     }
 }
 ```
@@ -66,7 +66,8 @@ public final class ExampleModPlaytest implements PlaytestExtension {
 Each attempt gets its own `Energy`, so it can keep state for one test without leaking into the next:
 
 ```java
-expect(ctx.ext(Energy.class).at(pos(8, 65, 8)).stored()).toBe(500);
+BlockAt cell = ctx.place(block("examplemod:energy_cell")).at(8, 65, 8);
+expect(ctx.ext(Energy.class).at(cell).stored()).toBe(500);
 ```
 
 ## Ship rotation tables

@@ -20,6 +20,7 @@ assertion fails, the test fails.
 ```java title="src/playtest/java/example/GlassSpec.java"
 package example;
 
+import org.lazuria.playtest.BlockAt;
 import org.lazuria.playtest.PlaytestSpec;
 import org.lazuria.playtest.vanilla.Blocks;
 import static org.lazuria.playtest.Expect.expect;
@@ -28,8 +29,8 @@ import static org.lazuria.playtest.Playtest.*;
 public final class GlassSpec extends PlaytestSpec {
     @Override protected void define() {
         test("glass can be placed", game().run(ctx -> {
-            ctx.setBlock(pos(8, 65, 8), Blocks.GLASS);
-            expect(ctx.at(pos(8, 65, 8))).toBe(Blocks.GLASS);
+            BlockAt glass = ctx.place(Blocks.GLASS).at(8, 65, 8);
+            expect(glass).toBe(Blocks.GLASS);
         }));
     }
 }
@@ -49,14 +50,13 @@ that order, separated by a blank line:
 ```java
 test("sapling grows into a tree", game().seed(173).run(ctx -> {
     // Arrange
-    Pos spot = pos(8, 65, 8);
-    ctx.setBlock(spot, Blocks.SAPLING);
+    BlockAt sapling = ctx.place(Blocks.SAPLING).at(8, 65, 8);
 
     // Act
     ctx.tick(2400);
 
     // Assert
-    expect(ctx.at(spot)).toBe(Blocks.LOG);
+    expect(sapling).toBe(Blocks.LOG);
 }));
 ```
 
@@ -70,20 +70,20 @@ instead of a test failure, so you know the scenario is wrong, not your mod:
 ```java
 test("places glass on its first tick", game().run(ctx -> {
     // Arrange
-    Pos spot = pos(8, 65, 8);
-    given(ctx.at(spot)).is(Blocks.AIR);
+    BlockAt glass = ctx.block(8, 65, 8);
+    given(glass).is(Blocks.AIR);
 
     // Act
     ctx.tick();
 
     // Assert
-    expect(ctx.at(spot)).toBe(Blocks.GLASS);
+    expect(glass).toBe(Blocks.GLASS);
 }));
 ```
 
 ```playtest-output
  FAIL GlassProbeSpec > places glass on its first tick
- Setup failed: spot was b1.7.3:stone, expected b1.7.3:air
+ Setup failed: block (8, 65, 8) is b1.7.3:stone [1:0], expected b1.7.3:air [0:0]
 
  ❯ GlassProbeSpec.java:4
 ```
@@ -95,13 +95,13 @@ As a spec grows, group related tests with `describe`:
 ```java
 describe("ruby block", () -> {
     test("can be placed", game().run(ctx -> {
-        ctx.setBlock(pos(8, 65, 8), block("examplemod:ruby_block"));
-        expect(ctx.at(pos(8, 65, 8))).toBe(block("examplemod:ruby_block"));
+        BlockAt ruby = ctx.place(block("examplemod:ruby_block")).at(8, 65, 8);
+        expect(ruby).toBe(block("examplemod:ruby_block"));
     }));
 
     test("drops itself when broken", game().run(ctx -> {
-        ctx.setBlock(pos(8, 65, 8), block("examplemod:ruby_block"));
-        ctx.breakBlock(pos(8, 65, 8));
+        BlockAt ruby = ctx.place(block("examplemod:ruby_block")).at(8, 65, 8);
+        ctx.breakBlock(ruby);
         expect(ctx.droppedItems()).toContainItem(item("examplemod:ruby_block"));
     }));
 });
@@ -130,9 +130,9 @@ The game never moves on its own. Each tick happens only when your test calls `ct
 
 ```java
 test("sapling grows", game().seed(173).run(ctx -> {
-    ctx.setBlock(pos(8, 65, 8), Blocks.SAPLING);
+    BlockAt sapling = ctx.place(Blocks.SAPLING).at(8, 65, 8);
     ctx.tick(2400);
-    expect(ctx.at(pos(8, 65, 8))).notToEqual(Blocks.SAPLING);
+    expect(sapling).notToEqual(Blocks.SAPLING);
 }));
 ```
 
@@ -144,10 +144,13 @@ always passes. To wait for a value instead of counting ticks, see [ticking the g
 `expect(...).toChangeFromTo(before, after, step)` checks a value before and after one step:
 
 ```java
-test("lighting the furnace starts it", game().run(ctx -> {
-    expect(() -> ctx.at(pos(8, 65, 8)))
-        .toChangeFromTo(Blocks.FURNACE, Blocks.LIT_FURNACE,
-                        () -> ctx.tick(1));
+test("fuel and ore light the furnace", game().run(ctx -> {
+    // Arrange
+    BlockAt furnace = ctx.place(Blocks.FURNACE).at(8, 65, 8);
+    furnace.container().put(Furnace.FUEL, Items.STICK).put(Furnace.INPUT, Items.IRON_ORE);
+
+    // Act and assert
+    expect(furnace).toChangeFromTo(Blocks.FURNACE, Blocks.LIT_FURNACE, () -> ctx.tick());
 }));
 ```
 
@@ -193,7 +196,7 @@ When a test fails, Playtest shows the expected value, the received value and the
  + Received  b1.7.3:cobblestone
 
  ❯ RubyBlockSpec.java:21
-   20|         ctx.breakBlock(pos(8, 65, 8));
+   20|         ctx.breakBlock(ruby);
    21|         expect(ctx.droppedItems()).toContainItem(item("examplemod:ruby_block"));
    22|     }));
 
@@ -222,8 +225,9 @@ When tests differ only in their inputs, declare them as data with `each`:
 
 ```java
 each(Arrays.asList(1, 20, 200)).test("survives %s ticks", (ctx, ticks) -> {
+    BlockAt ruby = ctx.place(block("examplemod:ruby_block")).at(8, 65, 8);
     ctx.tick(ticks);
-    expect(ctx.at(pos(8, 65, 8))).toBe(block("examplemod:ruby_block"));
+    expect(ruby).toBe(block("examplemod:ruby_block"));
 });
 ```
 

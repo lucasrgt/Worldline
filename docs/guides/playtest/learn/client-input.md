@@ -71,7 +71,7 @@ test("the chat sends what you type", game().run(ctx -> {
 `screen("examplemod:pump")`:
 
 ```java
-ctx.useBlock(pos(8, 65, 8));
+ctx.useBlock(pump);
 ctx.input().awaitScreen(screen("examplemod:pump"), 5);
 ```
 
@@ -92,8 +92,8 @@ ctx.input().awaitScreen(screen("examplemod:pump"), 5);
 ```java
 test("the pump screen starts the pump", game().run(ctx -> {
     // Arrange
-    ctx.setBlock(pos(8, 65, 8), block("examplemod:pump"));
-    ctx.useBlock(pos(8, 65, 8));
+    BlockAt pump = ctx.place(block("examplemod:pump")).at(8, 65, 8);
+    ctx.useBlock(pump);
     ctx.input().awaitScreen(screen("examplemod:pump"), 5);
 
     // Act
@@ -101,7 +101,7 @@ test("the pump screen starts the pump", game().run(ctx -> {
     ctx.tick();
 
     // Assert
-    expect(ctx.at(pos(8, 65, 8))).toBe(block("examplemod:pump").meta(1));
+    expect(pump).toBe(block("examplemod:pump").meta(1));
 }));
 ```
 
