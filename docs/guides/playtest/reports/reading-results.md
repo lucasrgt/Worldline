@@ -42,8 +42,8 @@ each artifact:
    artifact /path/to/tests/.worldline/test-results/t26aba204f0c90b96/failure.gui.txt
    artifact /path/to/tests/.worldline/test-results/t26aba204f0c90b96/failure.trace
    artifact /path/to/tests/.worldline/test-results/t26aba204f0c90b96/failure.state
-   artifact /path/to/tests/.worldline/test-results/t26aba204f0c90b96/failure.wlscenario
-   artifact /path/to/tests/.worldline/test-results/t26aba204f0c90b96/failure.wlmtest
+   artifact /path/to/tests/.worldline/test-results/t26aba204f0c90b96/failure.scenario
+   artifact /path/to/tests/.worldline/test-results/t26aba204f0c90b96/failure.modrun
 ```
 
 ### agent
@@ -126,16 +126,16 @@ A failed test leaves files in `<artifacts>/<test-id>/`:
   failure.txt          # exception class and message
   failure.trace        # tick, time, health, slot, position bits and entity count per tick
   failure.state        # runtime snapshot at the failure
-  failure.wlscenario   # the named steps the test ran
+  failure.scenario     # the named steps the test ran
   failure.gui.txt      # the UI tree at the failure
-  failure.wlmtest      # mod id, version, archive hash and trace, when --mod was set
+  failure.modrun       # mod id, version, archive hash and trace, when --mod was set
 ```
 
 Read them with the `worldline` commands:
 
 ```bash
 worldline trace show .worldline/test-results/t26aba204f0c90b96/failure.trace
-worldline scenario inspect .worldline/test-results/t26aba204f0c90b96/failure.wlscenario
+worldline scenario inspect .worldline/test-results/t26aba204f0c90b96/failure.scenario
 ```
 
 ```text

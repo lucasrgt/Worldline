@@ -33,10 +33,10 @@ SHA-256(spec, path, index). Files written there:
 | `failure.txt` | the test failed: exception class and message |
 | `failure.trace` | the test failed with a runtime: canonical per-tick trace |
 | `failure.state` | the test failed and the runtime supports snapshots |
-| `failure.wlscenario` | the test failed and used named steps |
+| `failure.scenario` | the test failed and used named steps |
 | `failure.gui.txt`, `failure.gui.ppm` | the test failed and the runtime has a UI tree, or a screenshot |
 | `failure.gui-capture.txt` | the UI capture itself failed |
-| `failure.wlmtest` | the test failed with `--mod` |
+| `failure.modrun` | the test failed with `--mod` |
 | `minimized.wlscenario`, `minimization.txt` | `--minimize` result or its error |
 | `timeout.trace`, `timeout.state`, `timeout-inventory.txt` | the attempt timed out |
 

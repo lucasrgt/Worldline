@@ -251,8 +251,8 @@ These commands belong to other parts of Worldline but read Playtest output:
 worldline trace show <trace.wltrace>                   # print a canonical trace
 worldline trace diff <left.wltrace> <right.wltrace>    # first divergence of two canonical traces
 worldline trace html <left> [right] <output.html>      # canonical traces as a page
-worldline scenario inspect <scenario.wlscenario>       # list the steps of a failure.wlscenario
-worldline mod test diff <left.wlmtest> <right.wlmtest> # compare two failure.wlmtest files
+worldline scenario inspect <scenario.wlscenario>       # list the steps of a failure.scenario
+worldline mod test diff <left.modrun> <right.modrun> # compare two failure.modrun files
 ```
 
 `worldline scenario` reads the named-step files that `--minimize` and failures write. It does not
