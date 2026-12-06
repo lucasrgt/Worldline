@@ -39,7 +39,6 @@ the evidence hash to the official JAR hashes, and the default gate checks it on 
 | `toolchains/` | RetroMCP and patched Fernflower bootstrap, toolchain descriptors, JAR and mapping acquisition |
 | `contracts/` | Cross-project formats, the hook surface and their tools |
 | `docs/` | Reference, concepts, guides, status and the 1.x archive |
-| `tools/harness/Gate.java`, `tools/smoke/ClientCycle.java` | One-line stubs: frozen evidence names these paths |
 
 ## Rules the gate enforces
 

@@ -178,7 +178,7 @@ GUI windows created.
 
 Unmodified Risugami `ModLoader` reflects on `java.lang.reflect.Field.modifiers`
 during `ModLoader.init()`, which requires a Java 8 runtime (matching
-`tools/integration/LegacyLoaderWorkspace.java`). Using local Temurin JRE
+`loaders/tools/LegacyLoaderWorkspace.java`). Using local Temurin JRE
 `1.8.0_514-b01` under `local/toolchains/jre8/` against official
 `minecraft-b1.7.3-server.jar` overlaid with
 `ModLoaderMp-1.7.3-Unofficial-Server-v2.zip`:

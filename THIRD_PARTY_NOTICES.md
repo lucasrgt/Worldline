@@ -17,7 +17,7 @@ hashes and evidence. Third-party material in the tree is limited to:
 | --- | --- | --- |
 | Modified Fernflower lines (two patch files) | `toolchains/fernflower-fp-nan.patch`, `toolchains/fernflower-fp-assoc.patch` | Apache-2.0; notice and statement of changes in [`toolchains/NOTICE`](toolchains/NOTICE) |
 | Launcher version metadata (library names, URLs, SHA-1 hashes) | `games/b1.7.3/artifacts/retromcp-b1.7.3-version.json`, `games/1.2.5/artifacts/retromcp-1.2.5-version.json` | Taken from the MCPHackers version JSONs; the upstream repository states no license. Factual metadata only, no code |
-| API-compatible stand-ins for LWJGL 2, Paulscode SoundSystem and JUnit Jupiter class and constant names | `oracles/*/headless/`, `tools/harness/*/gl/`, `games/b1.7.3/adapters/client/headless-src/`, `platform/api/src/test/java/org/junit/` | Written for Worldline. They match the public names and constant values the game links against; no upstream code is copied |
+| API-compatible stand-ins for LWJGL 2, Paulscode SoundSystem and JUnit Jupiter class and constant names | `oracles/*/headless/`, `oracles/rendering/gl/`, `games/1.2.5/adapters/boot/gl/`, `games/b1.7.3/adapters/client/headless-src/`, `platform/api/src/test/java/org/junit/` | Written for Worldline. They match the public names and constant values the game links against; no upstream code is copied |
 | Class and member names from the RetroMCP and MCP mappings | Code, docs and evidence that name game classes | Identifiers only. No mapping files are committed; `mappings/` holds descriptors and hashes |
 
 Worldline never commits or ships official Minecraft JARs, assets or decompiled sources, loader
