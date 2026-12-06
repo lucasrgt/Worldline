@@ -168,7 +168,7 @@ test("a fresh player", game().run(ctx -> {
     softly(s -> {
         s.expect(ctx.player().health()).toBe(20);
         s.expect(ctx.player().selectedHotbarSlot()).toBe(0);
-        s.expect(ctx.inventory().isEmpty()).toBeTrue();
+        s.expect(ctx.player().inventory().isEmpty()).toBeTrue();
     });
 }));
 ```

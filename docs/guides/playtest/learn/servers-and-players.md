@@ -93,7 +93,7 @@ ctx.player(1).input().holdKey(Key.W, 20);
 expect(ctx.player(1)).isOnGround();
 ```
 
-`ctx.player()`, `ctx.inventory()` and `ctx.input()` without a number are player 0.
+`ctx.player()`, `ctx.player().inventory()` and `ctx.input()` without a number are player 0.
 
 ## Save and reopen the world
 
@@ -110,7 +110,7 @@ test("the tank keeps its water after a restart", game().run(ctx -> {
     ctx.save().reopen();
 
     // Assert
-    expect(ctx.blockEntity(pos(8, 65, 8)).data("fluid")).toBe(1000);
+    expect(ctx.tileEntity(pos(8, 65, 8)).nbt("fluid")).toBe(1000);
 }));
 ```
 

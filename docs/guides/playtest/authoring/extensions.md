@@ -43,7 +43,7 @@ public final class Energy {
     }
 
     public EnergyCell at(Pos pos) {
-        return new EnergyCell(pos, ctx.blockEntity(pos).data("energy"), ctx.blockEntity(pos).data("capacity"));
+        return new EnergyCell(pos, ctx.tileEntity(pos).nbt("energy"), ctx.tileEntity(pos).nbt("capacity"));
     }
 }
 ```

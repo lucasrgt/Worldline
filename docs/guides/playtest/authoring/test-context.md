@@ -37,7 +37,8 @@ test("glass can be placed", game().run(ctx -> {
 | `at(pos)` | The block at `pos` |
 | `setBlock(pos, block)` | Writes a block, vanilla or `block("modid:name")` |
 | `region(from, to)` | The box between two corners, for [region assertions](../learn/game-assertions.md#check-a-region) |
-| `blockEntity(pos)` | The furnace, chest or other block entity at `pos` |
+| `container(pos)` | The furnace, chest or dispenser at `pos`, with its slots |
+| `tileEntity(pos)` | The TileEntity at `pos`, for mod data: `nbt(key)` |
 | `entity(type)`, `entities(type)` | The only entity of a type, or all of them |
 | `spawn(type, pos)`, `spawnItem(item, count, pos)` | A new entity or item stack |
 | `rel(x, y, z)` | A position relative to the [fixture](../learn/worlds-and-fixtures.md#use-a-fixture) |
@@ -75,7 +76,7 @@ ctx.sequence()
 
 ```java
 ctx.player().give(Items.COAL, 3);
-expect(ctx.inventory()).contains(Items.COAL, 3);
+expect(ctx.player().inventory()).contains(Items.COAL, 3);
 expect(ctx.player()).hasHealth(20).isOnGround();
 ```
 

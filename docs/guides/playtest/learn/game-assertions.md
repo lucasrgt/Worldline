@@ -16,9 +16,9 @@ assertion knows its object, so the failure names the field that was wrong.
 | Subject | Read it with | Assertions |
 | --- | --- | --- |
 | The player | `ctx.player()` | `hasHealth(n)`, `isOnGround()`, `holds(item)`, `isAt(pos)`, `isBurning()` |
-| The player's inventory | `ctx.inventory()` | `contains(item, count)`, `contains(item)`, `doesNotContain(item)`, `isEmpty()` |
+| The player's inventory | `ctx.player().inventory()` | `contains(item, count)`, `contains(item)`, `doesNotContain(item)`, `isEmpty()` |
 | A box of blocks | `ctx.region(from, to)` | `isAll(block)`, `contains(block)`, `doesNotContain(block)` |
-| A furnace | `ctx.blockEntity(pos)` | `isBurning()` |
+| A furnace, chest or dispenser | `ctx.container(pos)` | `get(slot)`, then any matcher |
 | An entity | `ctx.entity(type)`, `ctx.entities(type)` | `isAt(pos)`, `isBurning()`, `isAlive()` |
 | A block | `ctx.at(pos)` | `toBe(block)` and the other [matchers](using-matchers.md) |
 
@@ -68,7 +68,7 @@ test("coal stacks in one slot", game().run(ctx -> {
     ctx.player().give(Items.COAL, 2);
 
     // Assert
-    expect(ctx.inventory()).contains(Items.COAL, 5);
+    expect(ctx.player().inventory()).contains(Items.COAL, 5);
 }));
 ```
 
@@ -118,23 +118,26 @@ The failure lists the blocks that differ, up to ten, and how many there are in t
 
 ## Check a furnace and an entity
 
-`ctx.blockEntity(pos)` reads the block entity at a position: a furnace, a chest or a dispenser. `isBurning()` passes
-while a furnace has lit fuel. `setSlot(slot, item, count)` fills a slot: 0 is the input and 1 the fuel:
+`ctx.container(pos)` is the container at a position: a furnace, a chest or a dispenser. `put(slot, item)` fills a
+slot, and `get(slot)` reads it. Furnace slots have names: `Furnace.INPUT`, `Furnace.FUEL` and `Furnace.OUTPUT`.
 
 ```java
 test("coal lights the furnace", game().run(ctx -> {
     // Arrange
-    ctx.setBlock(pos(8, 65, 8), Blocks.FURNACE);
-    ctx.blockEntity(pos(8, 65, 8)).setSlot(0, Items.RAW_PORKCHOP, 1);
+    Pos spot = pos(8, 65, 8);
+    ctx.setBlock(spot, Blocks.FURNACE);
+    ctx.container(spot).put(Furnace.INPUT, Items.RAW_PORKCHOP);
 
     // Act
-    ctx.blockEntity(pos(8, 65, 8)).setSlot(1, Items.COAL, 1);
+    ctx.container(spot).put(Furnace.FUEL, Items.COAL);
     ctx.tick();
 
     // Assert
-    expect(ctx.blockEntity(pos(8, 65, 8))).isBurning();
+    expect(ctx.at(spot)).toBe(Blocks.LIT_FURNACE);
 }));
 ```
+
+If there is no container at that position, the test fails with `no container at (8, 65, 8): found b1.7.3:stone`.
 
 `ctx.entity(type)` returns the only entity of that type, and fails if there are none or more than one.
 `ctx.entities(type)` returns them all as a list. `isAt(pos)` passes when the entity stands in that block:
