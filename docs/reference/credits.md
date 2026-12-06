@@ -129,7 +129,7 @@ mappings downloaded into `local/mappings/`.
 - **[tokei](https://github.com/XAMPPRocky/tokei)** `14.0.0` by Erin Power and contributors
   (MIT OR Apache-2.0). Counts code lines for the gate's size budgets (`gate/quality/tokei-pins.properties`).
 - **[JUnit Jupiter](https://github.com/junit-team/junit-framework)** `5.12.2` (EPL-2.0). Tests the
-  TestKit Gradle plugin (`testkit/gradle-plugin/`).
+  TestKit Gradle plugin (`playtest/gradle-plugin/`).
 - **[Vitest](https://github.com/vitest-dev/vitest)** (MIT). The TestKit console reporter and spec
   style borrow its ideas; no code.
 - **[Mesa](https://www.mesa3d.org/)**, Xwayland, Xvfb and KWin. Used locally for windowed,

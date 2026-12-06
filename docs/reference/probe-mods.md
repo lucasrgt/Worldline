@@ -262,5 +262,5 @@ clears the ids again.
 java -Xmx512m loaders/probes/examplemod/BuildExampleModProbe.java --install --verify-reproducible
 ```
 
-`testkit/acceptance/PlaytestAcceptance.java` builds it, checks the pin and runs
-`testkit/acceptance/ruby/RubyBlockSpec.java` with it.
+`playtest/acceptance/PlaytestAcceptance.java` builds it, checks the pin and runs
+`playtest/acceptance/ruby/RubyBlockSpec.java` with it.

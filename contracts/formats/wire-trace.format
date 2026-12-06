@@ -50,7 +50,7 @@ reader gate/crosscheck/CrossCheckClientWire.java subset group\(1\)\.equals\("([A
 reader gate/crosscheck/CrossCheckPackets.java subset stream\.endsWith\("([A-Z0-9:]+)"\)
 reader gate/crosscheck/CrossCheckBlocks.java subset \(\?m\)\^([A-Z0-9:]+)[ ]
 reader gate/crosscheck/CrossCheckVariants.java subset parseWireChunks\([A-Za-z]+, "([A-Z0-9:]+)"
-reader modules/testkit/src/main/java/worldline/testkit/DomainTraceFields.java subset startsWith\("([A-Z0-9:]+)[ ]"\)
+reader playtest/runner/src/main/java/worldline/testkit/DomainTraceFields.java subset startsWith\("([A-Z0-9:]+)[ ]"\)
 
 # ---- header -----------------------------------------------------------------------------------
 

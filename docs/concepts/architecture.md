@@ -33,7 +33,7 @@ the evidence hash to the official JAR hashes, and the default gate checks it on 
 | `loaders/` | Loader descriptors, the ModLoader/Forge and StationAPI drivers, probe mods and loader tools |
 | `census/` | Functional, subsystem, run-loop, unreachable, mod-surface and era-delta census tables and tools |
 | `platform/` | Worldline's own Java libraries, built in the order of `gate/architecture/layers.properties` |
-| `testkit/` | The TestKit product: release descriptors, packaging, Gradle plugin, examples |
+| `playtest/` | The TestKit product: release descriptors, packaging, Gradle plugin, examples |
 | `gate/` | The gate (`gate/Gate.java`), PIN checker, checks, `gate/architecture/` policies and `gate/quality/` ratchets |
 | `toolchains/` | RetroMCP and patched Fernflower bootstrap, toolchain descriptors, JAR and mapping acquisition |
 | `contracts/` | Cross-project formats, the hook surface and their tools |
@@ -56,4 +56,4 @@ the evidence hash to the official JAR hashes, and the default gate checks it on 
 
 TestKit is the test SDK over the oracle. One scenario API runs against the official JAR (with or
 without a mod) or against Lazuli through its bridge, and compares the two. Its release artifacts
-are locked entry by entry in `testkit/release/testkit-artifacts.lock`.
+are locked entry by entry in `playtest/release/testkit-artifacts.lock`.

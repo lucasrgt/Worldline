@@ -19,8 +19,8 @@ import java.util.stream.Stream;
  */
 public final class PlaytestAcceptance {
   static final String DEFECT = "srv-b173-furnace-tick";
-  static final String SPEC = "testkit/acceptance/furnace/FurnaceSpec.java";
-  static final String RUBY = "testkit/acceptance/ruby/RubyBlockSpec.java";
+  static final String SPEC = "playtest/acceptance/furnace/FurnaceSpec.java";
+  static final String RUBY = "playtest/acceptance/ruby/RubyBlockSpec.java";
   final Path root = Path.of("").toAbsolutePath().normalize();
   final Path build = root.resolve(".worldline/acceptance");
   final Path classes = root.resolve(".worldline/build/classes");
@@ -29,7 +29,7 @@ public final class PlaytestAcceptance {
 
   public static void main(String[] arguments) throws Exception {
     if (arguments.length != 0) {
-      System.err.println("usage: java -Xmx1g testkit/acceptance/PlaytestAcceptance.java");
+      System.err.println("usage: java -Xmx1g playtest/acceptance/PlaytestAcceptance.java");
       System.exit(2);
     }
     try {

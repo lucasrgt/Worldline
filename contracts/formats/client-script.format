@@ -53,7 +53,7 @@ enum tail-op stats-json paid-check isom-loadscreen os-dirs
 # input lines in ClientstepTimeline) and the real-window scene script. The connect-mode and
 # 1.2.5 keys (spawn, time, player, fixture, trace) appear only in hand-written evidence scripts,
 # so no code writes them: they are `noscan`.
-writer modules/testapi/src/main/java/worldline/testapi/ScenarioCompiler.java out\.append\("([a-z][a-z-]*) (?:1\\n"\)|"\)(?![\s\S]*client-script 1\\n))
+writer playtest/api/src/main/java/worldline/testapi/ScenarioCompiler.java out\.append\("([a-z][a-z-]*) (?:1\\n"\)|"\)(?![\s\S]*client-script 1\\n))
 writer oracles/client-simulation/launcher/ClientstepScripts.java (?:StringBuilder\(|append\(|\{|,\s+|\\n)"?([a-z][a-z-]*-seed|seed|world|render|difficulty|ticks|digest-every|entity-radius|client-script)(?:[ "]|\\n)
 writer oracles/client-simulation/launcher/ClientstepTimeline.java out\.append\("(@) "\)
 writer oracles/client-simulation/runner/ClientstepWindowRunner.java (?:"|\\n)([a-z][a-z-]*) [0-9a-z]+(?=\\n)

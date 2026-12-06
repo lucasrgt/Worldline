@@ -23,7 +23,7 @@ set -eu
 unset DISPLAY WAYLAND_DISPLAY XAUTHORITY
 DIST="$WORLDLINE/.worldline/dist/testkit"
 if [ ! -f "$DIST/worldline-test-runner-0.3.1.jar" ]; then
-  (cd "$WORLDLINE" && java -Xmx1g gate/Gate.java && java -Xmx1g testkit/packaging/TestKitPackage.java)
+  (cd "$WORLDLINE" && java -Xmx1g gate/Gate.java && java -Xmx1g playtest/packaging/TestKitPackage.java)
 fi
 cd "$(dirname "$0")/.."
 rm -rf build/spec-classes
@@ -134,5 +134,5 @@ java -Xmx1g gate/Gate.java
 ```
 
 The gate checks, among much else, that every smoke descriptor names the Playtest contract it
-exercises and that the packaged Playtest artifacts match `testkit/release/testkit-artifacts.lock`.
+exercises and that the packaged Playtest artifacts match `playtest/release/testkit-artifacts.lock`.
 See the [Gate CLI](../../../reference/gate.md).

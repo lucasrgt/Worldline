@@ -10,7 +10,7 @@ order: 7
 
 The plugin `io.github.lucasrgt.worldline.test` runs Java specs and scenarios from a Gradle build.
 It starts the same `worldline.cli.WorldlineCli` the command line uses, in a separate JVM. Its
-source is `testkit/gradle-plugin/`; this tree builds version
+source is `playtest/gradle-plugin/`; this tree builds version
 <!-- worldline:value playtest.release.version -->0.3.1<!-- /worldline:value -->.
 
 ```kotlin title="tests/worldline/build.gradle.kts"

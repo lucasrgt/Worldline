@@ -23,9 +23,9 @@ final class ScenarioSources {
     ScenarioSources(Path root) throws IOException {
         this.root = root;
         indexJava(root.resolve("games/b1.7.3/adapters/server/src"));
-        indexJava(root.resolve("modules/testapi/src/main/java"));
-        indexJava(root.resolve("modules/testkit/src/main/java"));
-        indexJava(root.resolve("modules/smoketest/src/main/java"));
+        indexJava(root.resolve("playtest/api/src/main/java"));
+        indexJava(root.resolve("playtest/runner/src/main/java"));
+        indexJava(root.resolve("playtest/await/src/main/java"));
         indexJava(root.resolve("oracles/protocol/runners"));
     }
 

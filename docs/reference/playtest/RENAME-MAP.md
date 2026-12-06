@@ -28,7 +28,7 @@ as they are so every example runs. Each row gives the proposed name for the rena
 | Current | Proposed |
 | --- | --- |
 | package `worldline.testkit` (`TestRunner`, `RunnerOptions`, `DefaultReporter`, `VerboseReporter`, `DotReporter`, `AgentReporter`, `JsonReporter`, `JUnitReporter`, `CompositeReporter`, `DomainScenarioRunner`, `ScenarioRunnerOptions`, `ObservationEvaluator`, `DomainTraceDiff`) | `worldline.playtest` |
-| package `worldline.testkit` in `modules/testmodel` (`TestReporter`, `TestResult`, `TestRunResult`, `TestStatus`) | `worldline.playtest` |
+| package `worldline.testkit` in `playtest/model` (`TestReporter`, `TestResult`, `TestRunResult`, `TestStatus`) | `worldline.playtest` |
 | package `worldline.modloader.testkit` (`ModLoaderTestRuntimeProvider`, `ForgeTestRuntimeProvider`) | `worldline.modloader.playtest` |
 | `worldline.cli.TestKitCommand` | `worldline.cli.PlaytestCommand` |
 | `TestKitPackage`, `TestKitReleaseCheck` | `PlaytestPackage`, `PlaytestReleaseCheck` |
@@ -39,12 +39,12 @@ as they are so every example runs. Each row gives the proposed name for the rena
 
 | Current | Proposed |
 | --- | --- |
-| `modules/testkit/` | `modules/playtest/` |
-| `testkit/` (`examples/`, `gradle-plugin/`, `packaging/`, `release/`, `templates/`) | `playtest/` |
-| `testkit/examples/*/scenario.wlscenario` | `playtest/examples/*/scenario.wlscenario` |
-| `testkit/release/testkit.properties` | `playtest/release/playtest.properties` |
-| `testkit/release/testkit-artifacts.lock` | `playtest/release/playtest-artifacts.lock` |
-| `testkit/packaging/TestKitPackage.java` | `playtest/packaging/PlaytestPackage.java` |
+| `playtest/runner/` | `modules/playtest/` |
+| `playtest/` (`examples/`, `gradle-plugin/`, `packaging/`, `release/`, `templates/`) | `playtest/` |
+| `playtest/examples/*/scenario.wlscenario` | `playtest/examples/*/scenario.wlscenario` |
+| `playtest/release/testkit.properties` | `playtest/release/playtest.properties` |
+| `playtest/release/testkit-artifacts.lock` | `playtest/release/playtest-artifacts.lock` |
+| `playtest/packaging/TestKitPackage.java` | `playtest/packaging/PlaytestPackage.java` |
 | `games/b1.7.3/adapters/server/src/testkit/` | `games/b1.7.3/adapters/server/src/playtest/` |
 | `loaders/modloader-forge/adapter/testkit-src/` | `loaders/modloader-forge/adapter/playtest-src/` |
 | `.worldline/dist/testkit/` | `.worldline/dist/playtest/` |

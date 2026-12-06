@@ -108,7 +108,7 @@ public final class DataDrivenCycle {
 
   private List<String> products(List<String> declared) {
     LinkedHashSet<String> values = new LinkedHashSet<>(declared);
-    if (plan.inputs.contains("modules/smoketest/src/main/java")) values.add("testapi");
+    if (plan.inputs.contains("playtest/await/src/main/java")) values.add("testapi");
     return List.copyOf(values);
   }
 

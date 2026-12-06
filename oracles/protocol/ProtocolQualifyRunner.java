@@ -146,7 +146,7 @@ final class ProtocolQualifyRunner {
     List<String> prods = List.of("api", "testapi");
     Path inputs = Files.createDirectories(build.resolve("inputs"));
     List<String> inputFiles = new ArrayList<>(DataDrivenSupport.javaFiles(
-        host.root.resolve("modules/smoketest/src/main/java")));
+        host.root.resolve("playtest/await/src/main/java")));
     inputFiles.addAll(DataDrivenSupport.javaFiles(host.root.resolve("games/b1.7.3/adapters/server/src/main/java")));
     host.javac(host.classpath(prods, null, null), inputs, inputFiles);
     Path classes = Files.createDirectories(build.resolve("classes"));

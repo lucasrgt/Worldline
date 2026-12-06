@@ -310,7 +310,7 @@ public final class ExternalConformance {
 
   static List<String> products(List<String> inputs, List<String> declared) {
     LinkedHashSet<String> values = new LinkedHashSet<>(declared);
-    if (inputs.contains("modules/smoketest/src/main/java")) values.add("testapi");
+    if (inputs.contains("playtest/await/src/main/java")) values.add("testapi");
     return List.copyOf(values);
   }
 

@@ -57,7 +57,7 @@ final class FilesWalkPolicy {
     /** The harness, smoke runners, loader tools and TestKit packaging. */
     private static boolean scoped(String relative) {
         return HarnessLayout.harness(relative) || relative.startsWith(HarnessLayout.RUNNERS + "/")
-                || relative.startsWith("loaders/tools/") || relative.startsWith("testkit/packaging/");
+                || relative.startsWith("loaders/tools/") || relative.startsWith("playtest/packaging/");
     }
 
     private static void write(Path root, Map<String, Integer> actual) throws Exception {

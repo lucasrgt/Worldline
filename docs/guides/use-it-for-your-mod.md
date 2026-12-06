@@ -152,11 +152,11 @@ Package the Playtest runner JAR after running `Gate.java`:
 
 ```bash
 java -Xmx1g gate/Gate.java
-java -Xmx1g testkit/packaging/TestKitPackage.java
+java -Xmx1g playtest/packaging/TestKitPackage.java
 ```
 
 This creates `.worldline/dist/testkit/worldline-test-runner-0.3.1.jar`. Write a declarative
-`worldline-scenario 2` file (`testkit/examples/probe-mod-scenario/scenario.wlscenario` is a
+`worldline-scenario 2` file (`playtest/examples/probe-mod-scenario/scenario.wlscenario` is a
 working example; see [the Playtest API](../reference/testkit.md)):
 
 ```text
@@ -188,7 +188,7 @@ java -Xmx1g -jar "$RUNNER" testkit run path/to/scenario.wlscenario \
   --candidate="./my-candidate {input} {output}"
 ```
 
-For Gradle mod builds, configure the plugin in `testkit/gradle-plugin/` (`worldlineScenarioValidate`,
+For Gradle mod builds, configure the plugin in `playtest/gradle-plugin/` (`worldlineScenarioValidate`,
 `worldlineScenario`, `worldlineTest`) and the legacy providers (`b173-client`, `b173-server`,
 `modloader-b1.7.3`, `forge-b1.7.3`, `stationapi`). Prepare `modloader-b1.7.3` and `forge-b1.7.3`
 clients with `java loaders/tools/LegacyProfilerQualificationLauncher.java --prepare-testkit-all ...`

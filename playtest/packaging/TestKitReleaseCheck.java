@@ -16,7 +16,7 @@ import java.util.regex.Pattern;
 public final class TestKitReleaseCheck {
     private static final Pattern VERSION = Pattern.compile(
             "private static final String VERSION = \\\"([^\\\"]+)\\\";");
-    private static final String LOCK = "testkit/release/testkit-artifacts.lock";
+    private static final String LOCK = "playtest/release/testkit-artifacts.lock";
     private TestKitReleaseCheck() { }
 
     public static void main(String[] arguments) {
@@ -36,13 +36,13 @@ public final class TestKitReleaseCheck {
     }
 
     private static void validate(Path root, Path output, String tag) throws Exception {
-        Properties release = load(root.resolve("testkit/release/testkit.properties"));
+        Properties release = load(root.resolve("playtest/release/testkit.properties"));
         String version = required(release, "version");
         require(tag == null || tag.equals(required(release, "tag")),
                 "tag does not match the release manifest");
         require("release-ready".equals(release.getProperty("status")), "TestKit is not release-ready");
         Matcher source = VERSION.matcher(Files.readString(
-                root.resolve("testkit/packaging/TestKitPackage.java"), StandardCharsets.UTF_8));
+                root.resolve("playtest/packaging/TestKitPackage.java"), StandardCharsets.UTF_8));
         require(source.find() && version.equals(source.group(1)), "TestKit source version drifted");
         Properties lock = load(root.resolve(LOCK));
         require("1".equals(lock.getProperty("schema")) && version.equals(lock.getProperty("version")),
@@ -92,7 +92,7 @@ public final class TestKitReleaseCheck {
     }
 
     private static void writeLock(Path root) throws Exception {
-        String version = required(load(root.resolve("testkit/release/testkit.properties")), "version");
+        String version = required(load(root.resolve("playtest/release/testkit.properties")), "version");
         Path output = root.resolve(".worldline/dist/testkit");
         TreeMap<String, String> rows = new TreeMap<>();
         rows.put("schema", "1"); rows.put("version", version);

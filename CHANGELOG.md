@@ -75,7 +75,7 @@ reproducible outputs as evidence.
 - **TestKit `0.3.1`:** Java 8 scenario API, `worldline-scenario 2` plain-text DSL, twin runner,
   external `--candidate` diffing (`worldline-diff 2`), Gradle plugin
   (`io.github.lucasrgt.worldline.test`), project extensions (`worldline/extensions/`), and worked
-  examples in `testkit/examples/`.
+  examples in `playtest/examples/`.
 - **Foreign UI:** Generic foreign UI test contract under `games/b1.7.3/adapters/client/contract-src/foreignui/testing/`,
   with Butter as reference consumer ([guide](docs/guides/foreign-ui.md)).
 - **Release documentation:** Added [Getting started](docs/guides/getting-started.md) and

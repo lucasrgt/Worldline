@@ -5,17 +5,17 @@ import java.util.jar.JarFile;
 
 /** Checks the packaged TestKit artifacts against the per-entry hashes in the release lock. */
 final class TestKitRelease {
-    static final String LOCK = "testkit/release/testkit-artifacts.lock";
+    static final String LOCK = "playtest/release/testkit-artifacts.lock";
     private static final String[] ARTIFACTS = {"api", "runner", "provider"};
 
     private TestKitRelease() { }
 
     static void validateDirectory(Path root, Path output) throws Exception {
         Properties lock = StrictProperties.load(root.resolve(LOCK));
-        Properties release = StrictProperties.load(root.resolve("testkit/release/testkit.properties"));
+        Properties release = StrictProperties.load(root.resolve("playtest/release/testkit.properties"));
         require("1".equals(lock.getProperty("schema"))
                 && release.getProperty("version", "").equals(lock.getProperty("version")),
-                "TestKit artifact lock does not match testkit/release/testkit.properties");
+                "TestKit artifact lock does not match playtest/release/testkit.properties");
         for (String artifact : ARTIFACTS) {
             String prefix = "artifact." + artifact + ".";
             Path jar = output.resolve(required(lock, prefix + "file"));

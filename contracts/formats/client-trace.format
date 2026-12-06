@@ -93,7 +93,7 @@ writer oracles/client-simulation/driver125/ClientstepInputs.java "(i) "
 writer oracles/client-simulation/driver125/ClientstepRejoin.java return "(i) rejoin
 writer oracles/client-simulation/driver125/ClientstepConnect.java (?:line\(|String value = |echo = )"([a-z]+) "
 writer oracles/client-simulation/driver125/ClientstepNet.java line\("([a-z]+) "
-reader modules/testkit/src/main/java/worldline/testkit/DomainTraceDiff.java subset (?:probe\.startsWith\("|CLIENT_SIMULATION \|\| header\.startsWith\(")([a-z-]+) "
+reader playtest/runner/src/main/java/worldline/testkit/DomainTraceDiff.java subset (?:probe\.startsWith\("|CLIENT_SIMULATION \|\| header\.startsWith\(")([a-z-]+) "
 reader gate/crosscheck/CrossCheckLight.java subset line\.startsWith\("([a-z+-]+) "\)
 reader gate/crosscheck/CrossCheckBlocks.java subset basicsJoined\.contains\("([a-z]+)
 reader oracles/client-simulation/runner/ClientstepRunner.java subset line\.startsWith\("([a-z]+) "\)

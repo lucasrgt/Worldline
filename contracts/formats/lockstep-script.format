@@ -23,7 +23,7 @@ writer oracles/server-simulation/generator/GeneratedModInputs.java ((?<=append\(
 writer oracles/server-simulation/generator/GeneratedMods125.java append\("(@)\x20"\)
 writer oracles/harness/sensitivity/light_campaign.py magic\x20\+\x20b"\\n([a-z][a-z-]*)\x201\\n"
 writer oracles/server-simulation/ServerLockstepScripts.java ((?<=append\(")(?:@|[a-z][a-z0-9-]*)(?=\x20)|(?<=\\n)[a-z][a-z0-9-]*(?=\x20)|(?<=")[a-z][a-z-]*-seed(?="))
-writer modules/testapi/src/main/java/worldline/testapi/ScenarioCompiler.java ((?<=append\(")(?:@|[a-z][a-z0-9-]*)(?=\x20)|(?<=\\n)[a-z][a-z0-9-]*(?=\x20)|(?<=")[a-z][a-z-]*-seed(?="))(?=(?s:.*?)CompiledScenario\x20compileClientSimulation\()
+writer playtest/api/src/main/java/worldline/testapi/ScenarioCompiler.java ((?<=append\(")(?:@|[a-z][a-z0-9-]*)(?=\x20)|(?<=\\n)[a-z][a-z0-9-]*(?=\x20)|(?<=")[a-z][a-z-]*-seed(?="))(?=(?s:.*?)CompiledScenario\x20compileClientSimulation\()
 
 reader oracles/server-simulation/common/LockstepScript.java full (?:startsWith\("|header,\x20"|header\.get\("|getOrDefault\(")(@|[a-z][a-z0-9-]*)(?=[\x20"])
 reader oracles/server-simulation/generator/LockstepRetime.java subset (?:compile\("|line\.equals\("|line\.matches\("|line\x20=\x20")(@|[a-z][a-z0-9-]*)\x20

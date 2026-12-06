@@ -8,9 +8,9 @@ import java.util.regex.Pattern;
 
 /** Playtest release version and the size of the promoted semantic selector catalog. */
 final class DocValuePlaytest {
-    private static final String RELEASE = "testkit/release/testkit.properties";
+    private static final String RELEASE = "playtest/release/testkit.properties";
     private static final String SELECTORS =
-            "modules/testapi/src/main/java/worldline/test/SemanticSelectors.java";
+            "playtest/api/src/main/java/worldline/test/SemanticSelectors.java";
     private static final Pattern VERSION = Pattern.compile("(?m)^version=([0-9][0-9A-Za-z.-]*)$");
     private static final Pattern SELECTOR = Pattern.compile("(?m)^\\s*add\\(values, \"");
 

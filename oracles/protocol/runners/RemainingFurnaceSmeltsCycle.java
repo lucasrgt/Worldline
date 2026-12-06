@@ -110,7 +110,7 @@ public final class RemainingFurnaceSmeltsCycle {
     List<String> command = new ArrayList<>(Arrays.asList("javac", "-encoding", "UTF-8", "--release",
         "8", "-Xlint:all,-options", "-Werror", "-classpath", classpath(output),
         "-d", output.toString()));
-    command.addAll(javaFiles(root.resolve("modules/smoketest/src/main/java")));
+    command.addAll(javaFiles(root.resolve("playtest/await/src/main/java")));
     command.addAll(javaFiles(root.resolve("games/b1.7.3/adapters/server/src/main/java")));
     command.addAll(javaFiles(smoke.resolve("src")));
     CandidateCompiler.compile(root, command, 180);

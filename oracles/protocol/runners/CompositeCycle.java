@@ -100,7 +100,7 @@ public final class CompositeCycle {
       values.add(classes.toString());
     for (String product : products)
       values.add(DataDrivenSupport.product(root, product).toString());
-    if (plan.inputs.contains("modules/smoketest/src/main/java") && !products.contains("testapi"))
+    if (plan.inputs.contains("playtest/await/src/main/java") && !products.contains("testapi"))
       values.add(DataDrivenSupport.product(root, "testapi").toString());
     return String.join(System.getProperty("path.separator"), values);
   }

@@ -105,7 +105,7 @@ public final class TestRunnerTest {
                 new RunnerOptions().artifacts(root.resolve("report-artifacts")), reporter);
         require(result.passed() && Files.readString(json).contains("\"passed\":true")
                 && Files.readString(junit).contains("<testsuite"), "machine reporters failed");
-        try { new JsonReporter(java.nio.file.Paths.get("testkit/release/forbidden.json"));
+        try { new JsonReporter(java.nio.file.Paths.get("playtest/release/forbidden.json"));
             throw new AssertionError("protected output was accepted"); }
         catch (IllegalArgumentException expected) { /* expected */ }
     }

@@ -23,8 +23,8 @@ writer oracles/server-simulation/common/LockstepWorldInputs.java return\x20"([a-
 writer oracles/server-simulation/common/LockstepFaults.java (?:return\x20|add\()"([a-z][a-z0-9+-]*)\x20"
 writer oracles/server-simulation/common/LockstepPlayerInputs.java (?:new\x20StringBuilder\(|return\x20)"([a-z][a-z0-9+-]*)\x20"
 
-reader modules/testkit/src/main/java/worldline/testkit/DomainTraceDiff.java subset probe\.startsWith\("([a-z][a-z0-9+-]*)\x20"\)
-reader modules/testkit/src/main/java/worldline/testkit/ObservationEvaluator.java subset line\.startsWith\("([a-z][a-z0-9+-]*)\x20"\)
+reader playtest/runner/src/main/java/worldline/testkit/DomainTraceDiff.java subset probe\.startsWith\("([a-z][a-z0-9+-]*)\x20"\)
+reader playtest/runner/src/main/java/worldline/testkit/ObservationEvaluator.java subset line\.startsWith\("([a-z][a-z0-9+-]*)\x20"\)
 reader oracles/server-simulation/ServerLockstepBaseline.java subset startsWith\("([a-z][a-z0-9+-]*)\x20"\)
 reader oracles/server-simulation/ServerLockstepVariants.java subset startsWith\("([a-z][a-z0-9+-]*)\x20"\)
 reader oracles/server-simulation/ServerLockstepScripts.java subset line\.startsWith\("([a-z][a-z0-9+-]*)\x20"\)

@@ -16,7 +16,7 @@ writer oracles/worldgen/common/TerrainDriver.java writeLine\(out, "([a-z_0-9]+)[
 # Reads seed, aux_seeds and spawn of a local real-start trace (the t-prefixed variables; the
 # same loop shape for the lockstep trace assigns l-prefixed ones).
 reader gate/crosscheck/CrossCheckTraceOverlay.java subset startsWith\("([a-z_]+) "\)\) \{\s*t[A-Z]
-# Also read, without naming any tag: modules/testkit/src/main/java/worldline/testkit/DomainTraceFields.java
+# Also read, without naming any tag: playtest/runner/src/main/java/worldline/testkit/DomainTraceFields.java
 # (diffTerrainLine keys chunk lines by their two leading integers, every other line is a header
 # line) and DomainTraceDiff.java (dispatches on the header word).
 

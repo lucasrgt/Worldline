@@ -145,7 +145,7 @@ final class ProtocolTwinQualify {
     String module = config.getProperty("control.contract.module", "api").trim();
     if (twin.major() >= 21 || !"testkit".equals(module))
       return DataDrivenSupport.product(root, module);
-    Path testkitDir = root.resolve("modules/testkit/src/main/java/worldline/testkit");
+    Path testkitDir = root.resolve("playtest/runner/src/main/java/worldline/testkit");
     Set<String> names = new LinkedHashSet<>();
     Path smokeDir = root.resolve("evidence/b1.7.3/vanilla/protocol/smokes").resolve(id);
     for (String folder : List.of("src", "oracle-src")) {

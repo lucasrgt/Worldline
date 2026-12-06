@@ -10,7 +10,7 @@ public final class OutputGuard {
         if (path == null) throw new NullPointerException(role);
         Path value = path.toAbsolutePath().normalize();
         Path root = Paths.get("").toAbsolutePath().normalize();
-        if (protectedRoot(value, root.resolve("testkit/release"))
+        if (protectedRoot(value, root.resolve("playtest/release"))
                 || protectedRoot(value, root.resolve("evidence/b1.7.3/vanilla/protocol/smokes"))
                 || protectedRoot(value, root.resolve("artifacts")))
             throw new IllegalArgumentException(role + " cannot target protected evidence path: " + value);
