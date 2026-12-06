@@ -129,7 +129,7 @@ Every page under `docs/` outside `docs/history/` is listed here; the gate fails 
 - [Extensions](guides/playtest/authoring/extensions.md): context extensions, packaging with ServiceLoader and publishing for addons
 - [Declarative checks](guides/playtest/authoring/declarative-checks.md): block, metadata and slot checks in TOML or a scenario
 - [Required and optional tests](guides/playtest/authoring/required-and-optional.md): `optional()`, k of n seeds and the exit code
-- [Configure Playtest](guides/playtest/configuration/configure-playtest.md): `playtest.toml` recipes
+- [Configure Playtest](guides/playtest/configuration/configure-playtest.md): `playtest.toml` recipes, from the minimal file to modpacks
 - [Playtest user config](guides/playtest/configuration/user-config.md): machine settings and which setting wins
 - [Move to playtest.toml](guides/playtest/configuration/migrate.md): from `worldline-test.properties` and `worldline.toml`
 - [Mods in Java specs](guides/playtest/testing-your-mod/java-specs.md)

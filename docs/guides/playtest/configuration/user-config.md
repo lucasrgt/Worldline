@@ -43,20 +43,15 @@ Any other key fails and names the file, for example `game belongs in playtest.to
 [config file reference](../../../reference/playtest/config-reference.md#game_files) describes
 each key.
 
-To write `game_files` from Gradle:
-
-```bash
-./gradlew worldlineConfigure -PworldlineGameFiles="$HOME/minecraft/b1.7.3"
-```
-
-It refuses to replace a `game_files` that is already there.
+Write the file by hand. Today the Gradle task `worldlineConfigure -PworldlineGameFiles=DIR` writes `game_files` for
+you, and refuses to replace one that is already there.
 
 ## Which setting wins
 
 Each setting takes the first value it finds, high to low:
 
-1. A flag: a CLI option, a `worldline {}` block in `build.gradle.kts`, or a Gradle property such
-   as `-Pworldline.clientJar=PATH`.
+1. A flag: a command-line option, the `playtest {}` block in `build.gradle.kts` (today `worldline {}`), or a
+   Gradle property.
 2. `playtest.toml` in the project.
 3. The user config.
 4. The built-in default.
