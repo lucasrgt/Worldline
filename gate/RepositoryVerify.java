@@ -52,7 +52,7 @@ final class RepositoryVerify {
                     "ConflictMarkerCheckTest", "CrossCheckTest",
                     "DocValueTest", "EvidencePinTest", "EvidencePinLegacyTest", "GameSlotsTest",
                     "HarnessRelease8CheckTest", "MiniJsonTest", "OracleConsumerCheckTest",
-                    "PlaytestParityCheckTest", "ProtocolLedgerTest", "ProtocolPreflightTest",
+                    "PlaytestParityCheckTest", "CaseLedgerTest", "ProtocolLedgerTest", "ProtocolPreflightTest",
                     "RecompileDefectCheckTest", "SmokeRetryTest",
                     "SubsystemCensusCheckTest",
                     "TestReceiptCacheTest", "UnreachableLedgerCheckTest", "LockstepScriptTest",
