@@ -119,7 +119,7 @@ its tests.
 | Tests that never affect each other | The default: a fresh world per test |
 | The same weather or time in many tests | An environment |
 | One expensive world for several checks in a row | A batch |
-| The same check under several conditions | [`each`](../writing-tests/writing-tests.md#parameterized-tests) over environment names |
+| The same check under several conditions | [`each`](../writing-tests/writing-tests.md#repeat-a-test-with-different-inputs) over environment names |
 
 ## Next
 
