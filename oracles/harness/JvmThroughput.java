@@ -54,7 +54,8 @@ final class JvmThroughput {
     result.addAll(flags());
     Path logs = CLASS_LOGS.get();
     if (logs != null) // fails when the version is unknown: a case must never record a partial set
-      result.addAll(classLogFlags(major(command.get(0)), logs.resolve("jvm-" + LOG_INDEX.incrementAndGet() + ".log")));
+      result.addAll(classLogFlags(major(command.get(0)),
+          logs.resolve("jvm-" + LOG_INDEX.incrementAndGet() + ".log")));
     if ("1".equals(System.getenv(APPCDS))) {
       try {
         if (major(command.get(0)) >= 19) result.addAll(appCds(command));

@@ -104,7 +104,8 @@ public final class CaseLedgerTest {
     // a fresh host with an empty ledger takes the cached PASS without running the case
     CaseLedger other = CaseLedger.load(directory.resolve("other.tsv"), "case", COMMENTS);
     CaseRun second = new CaseRun("suite", other, keys, "d".repeat(40), "21", true, CaseEvents.NONE, null, cache);
-    Map<String, String> taken = second.run(List.of("pass"), null, id -> { throw new IllegalStateException("ran"); }, 0);
+    Map<String, String> taken = second.run(List.of("pass"), null,
+        id -> { throw new IllegalStateException("ran"); }, 0);
     require(taken.equals(Map.of("pass", "PASS")) && other.get("pass").commit().equals("c".repeat(40)),
         "a cached PASS was not taken: " + other.entries());
     // a subset run rewrites only its cases; a record-less run writes nothing

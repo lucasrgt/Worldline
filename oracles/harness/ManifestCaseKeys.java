@@ -61,7 +61,8 @@ final class ManifestCaseKeys {
         throw new IOException("no manifest at " + commit, error);
       }
     }
-    if (manifest.getProperty(entry + ".pin", "").isBlank()) throw new IllegalStateException("no manifest entry " + entry);
+    if (manifest.getProperty(entry + ".pin", "").isBlank())
+      throw new IllegalStateException("no manifest entry " + entry);
   }
 
   String pin() {
@@ -123,7 +124,8 @@ final class ManifestCaseKeys {
     List<String> paths = new ArrayList<>(shared);
     paths.addAll(closure);
     for (Case item : cases)
-      for (String stem : item.stems()) paths.add(stem.contains("/") ? stem.substring(0, stem.lastIndexOf('/') + 1) : stem);
+      for (String stem : item.stems())
+        paths.add(stem.contains("/") ? stem.substring(0, stem.lastIndexOf('/') + 1) : stem);
     SortedMap<String, String> blobs = tree.blobs(new ArrayList<>(new TreeSet<>(paths)));
     List<String> inputPaths = new ArrayList<>(shared);
     inputPaths.addAll(closure);
@@ -197,7 +199,8 @@ final class ManifestCaseKeys {
     List<String> problems = new ArrayList<>();
     for (Case item : cases) {
       for (String stem : item.stems())
-        if (!Files.isRegularFile(root.resolve(stem + ".script"))) problems.add(item.id() + ": no " + stem + ".script");
+        if (!Files.isRegularFile(root.resolve(stem + ".script")))
+          problems.add(item.id() + ": no " + stem + ".script");
       if (frozen != null && !frozen.containsKey(item.id())) problems.add(item.id() + ": no frozen hash");
     }
     try {

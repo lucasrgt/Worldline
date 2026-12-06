@@ -26,8 +26,8 @@ import java.util.concurrent.TimeUnit;
  * {@code commit} (HEAD when it ran), {@code game.jdk}, {@code time} (UTC), {@code attempts} (each attempt's
  * result in order) and {@code detail} (the last failure, empty for a first-attempt pass).
  *
- * <p>Each write takes a host-wide OS lock named by the ledger's path, rereads the file, applies the change and replaces
- * the file atomically, so several processes may record cases of one ledger at once without losing any.
+ * <p>Each write takes a host-wide OS lock named by the ledger's path, rereads the file, applies the change and
+ * replaces the file atomically, so several processes may record cases of one ledger at once without losing any.
  */
 final class CaseLedger {
   static final String PASS = "PASS", FLAKY = "FLAKY", FAIL = "FAIL";

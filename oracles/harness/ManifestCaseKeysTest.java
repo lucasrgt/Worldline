@@ -35,7 +35,8 @@ public final class ManifestCaseKeysTest {
         write(root, "evidence/b1.7.3/vanilla/demo/" + name + ".sha256", "b".repeat(64) + "\n");
       }
       ProcessCapture.require(root, List.of("git", "init", "--quiet"), 60);
-      List<String> closure = ManifestCaseKeys.runnerClosure(root, List.of("oracles/demo"), List.of("oracles/harness"));
+      List<String> closure = ManifestCaseKeys.runnerClosure(root, List.of("oracles/demo"),
+          List.of("oracles/harness"));
       CaseLedgerTest.require(closure.equals(List.of("oracles/demo/Runner.java", "oracles/harness/Helper.java")),
           "runner closure drifted: " + closure);
       List<ManifestCaseKeys.Case> cases = new ArrayList<>();
@@ -48,7 +49,8 @@ public final class ManifestCaseKeysTest {
       CaseLedgerTest.require(!own.get("alpha").equals(base.get("alpha")) && own.get("beta").equals(base.get("beta")),
           "a case file edit did not move exactly its case");
       write(root, "oracles/harness/Other.java", "class Other { int x; }\n");
-      CaseLedgerTest.require(keys.keys(cases, closure, "8", null).equals(own), "an unreached harness edit moved keys");
+      CaseLedgerTest.require(keys.keys(cases, closure, "8", null).equals(own),
+          "an unreached harness edit moved keys");
       write(root, "oracles/harness/Helper.java", "class Helper { int x; }\n");
       Map<String, String> helper = keys.keys(cases, closure, "8", null);
       CaseLedgerTest.require(!helper.get("beta").equals(own.get("beta")), "a reached harness edit kept keys");

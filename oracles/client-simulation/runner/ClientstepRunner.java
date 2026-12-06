@@ -263,7 +263,8 @@ public final class ClientstepRunner {
     require(!publish || Files.isRegularFile(trace) && Files.mismatch(trace, produced) == -1,
         "published " + w.root.relativize(trace) + " differs from the run");
     require(!net || Files.isRegularFile(packets) && Files.readString(packets, StandardCharsets.UTF_8)
-        .equals(ClientstepConnectRun.packets(produced)), "published " + w.root.relativize(packets) + " differs from the run");
+        .equals(ClientstepConnectRun.packets(produced)),
+        "published " + w.root.relativize(packets) + " differs from the run");
     System.out.println("  " + name + ": " + label + ", frozen sha256 " + sha + " ("
         + Files.readAllLines(produced).size() + " lines)");
     return true;

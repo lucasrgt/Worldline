@@ -97,10 +97,21 @@ interface CaseStore {
     @Override public List<String> list(String prefix) throws IOException {
       requirePath(prefix);
       Path base = directory.resolve(prefix);
-      if (!Files.isDirectory(base)) return List.of();
-      try (Stream<Path> files = Files.walk(base)) {
-        return files.filter(Files::isRegularFile).filter(file -> !file.getFileName().toString().startsWith("."))
-            .map(file -> directory.relativize(file).toString().replace('\\', '/')).sorted().toList();
+      List<String> found = new ArrayList<>();
+      if (Files.isDirectory(base)) collect(base, found);
+      found.sort(null);
+      return found;
+    }
+
+    /** Objects below {@code folder}, without the hidden temporaries of create and put; no links are followed. */
+    private void collect(Path folder, List<String> found) throws IOException {
+      try (Stream<Path> files = Files.list(folder)) {
+        for (Path file : files.toList()) {
+          if (file.getFileName().toString().startsWith(".")) continue;
+          if (Files.isDirectory(file, java.nio.file.LinkOption.NOFOLLOW_LINKS)) collect(file, found);
+          else if (Files.isRegularFile(file, java.nio.file.LinkOption.NOFOLLOW_LINKS))
+            found.add(directory.relativize(file).toString().replace('\\', '/'));
+        }
       }
     }
   }
@@ -146,7 +157,8 @@ interface CaseStore {
       }
       List<String> paths = new ArrayList<>();
       for (String line : result.out.split("\n"))
-        if (line.startsWith(base) && !line.endsWith("/") && !line.endsWith(":")) paths.add(line.substring(base.length()));
+        if (line.startsWith(base) && !line.endsWith("/") && !line.endsWith(":"))
+          paths.add(line.substring(base.length()));
       paths.sort(null);
       return paths;
     }

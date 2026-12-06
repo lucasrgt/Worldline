@@ -22,12 +22,15 @@ public final class GameJdkResealTest {
       String s = GameJdkReseal.key(root, server, "8", manifest), w = GameJdkReseal.key(root, wire, "8", manifest);
       String g = GameJdkReseal.key(root, gate, "8", manifest);
       write(root, "evidence/b1.7.3/vanilla/server-simulation/x.sha256", "2");
-      CaseLedgerTest.require(GameJdkReseal.key(root, server, "8", manifest).equals(s), "written evidence moved a key");
+      CaseLedgerTest.require(GameJdkReseal.key(root, server, "8", manifest).equals(s),
+          "written evidence moved a key");
       write(root, "oracles/server-simulation/official/A.java", "2");
       CaseLedgerTest.require(!GameJdkReseal.key(root, server, "8", manifest).equals(s)
           && GameJdkReseal.key(root, wire, "8", manifest).equals(w), "a producer edit did not move exactly its step");
-      CaseLedgerTest.require(!GameJdkReseal.key(root, gate, "8", manifest).equals(g), "the gate step ignores oracles/");
-      CaseLedgerTest.require(!GameJdkReseal.key(root, wire, "21", manifest).equals(w), "the canonical JDK is not keyed");
+      CaseLedgerTest.require(!GameJdkReseal.key(root, gate, "8", manifest).equals(g),
+          "the gate step ignores oracles/");
+      CaseLedgerTest.require(!GameJdkReseal.key(root, wire, "21", manifest).equals(w),
+          "the canonical JDK is not keyed");
     } finally {
       SafeTreeDelete.delete(root);
     }

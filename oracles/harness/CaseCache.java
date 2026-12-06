@@ -31,7 +31,8 @@ final class CaseCache {
       if (text == null) return null;
       CaseLedger.Entry entry = CaseLedger.Entry.parse(text.endsWith("\n")
           ? text.substring(0, text.length() - 1) : text);
-      return entry.id().equals(id) && entry.key().equals(key) && entry.result().equals(CaseLedger.PASS) ? entry : null;
+      boolean holds = entry.id().equals(id) && entry.key().equals(key) && entry.result().equals(CaseLedger.PASS);
+      return holds ? entry : null;
     } catch (Exception error) {
       System.err.println("case cache: lookup of " + id + " failed: " + error.getMessage());
       return null;

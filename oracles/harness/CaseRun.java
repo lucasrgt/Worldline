@@ -164,7 +164,8 @@ final class CaseRun {
 
   private void record(String id, List<String> tried, String detail) {
     String result = CaseLedger.classify(tried);
-    CaseLedger.Entry entry = new CaseLedger.Entry(id, result, rekeyed.getOrDefault(id, keys.get(id)), commit, gameJdk, CaseLedger.now(),
+    CaseLedger.Entry entry = new CaseLedger.Entry(id, result, rekeyed.getOrDefault(id, keys.get(id)), commit,
+        gameJdk, CaseLedger.now(),
         String.join(",", tried), result.equals(CaseLedger.PASS) ? "" : detail);
     try {
       if (records) ledger.record(entry);
