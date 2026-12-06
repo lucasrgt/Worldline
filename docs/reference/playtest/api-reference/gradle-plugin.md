@@ -1,27 +1,53 @@
 ---
 title: Gradle plugin
-description: Tasks, extension properties, Gradle properties and discovery rules of the io.github.lucasrgt.worldline.test plugin.
-status: stable
+description: The org.lazuria.playtest plugin's tasks, playtest block and source set in 2.0, and the tasks, extension properties, Gradle properties and discovery rules of today's release.
+status: draft
 since: 2.0
 order: 7
 ---
 
 # Gradle plugin
 
-The plugin `io.github.lucasrgt.worldline.test` runs Java specs and scenarios from a Gradle build.
-It starts the same `worldline.cli.WorldlineCli` the command line uses, in a separate JVM. Its
-source is `testkit/gradle-plugin/`; this tree builds version
-<!-- worldline:value playtest.release.version -->0.3.1<!-- /worldline:value -->.
+Look up a task, a property of the `playtest {}` block or how the plugin finds your mod. The plugin runs Java specs
+and scenarios from a Gradle build, with the same options as the `playtest` command line.
 
-```kotlin title="tests/worldline/build.gradle.kts"
-plugins { id("io.github.lucasrgt.worldline.test") version "0.3.1" }
+## In 2.0
+
+```kotlin title="build.gradle.kts"
+plugins {
+    id("org.lazuria.playtest") version "2.0.0"
+}
 ```
+
+| Task | Does |
+| --- | --- |
+| `playtest` | Runs specs, scenarios and checks; takes every [CLI option](cli.md#options) |
+| `playtestInit` | Writes a short, commented `playtest.toml`; never overwrites |
+| `playtestMinimize` | Shrinks a failing test to its fewest named steps |
+| `playtestDoctor` | Checks a modpack's mods |
+| `playtestLock` | Rewrites `playtest.lock` from the modpack's mod files |
+| `playtestHeal` | Writes a copy of your world with moved ids fixed |
+
+| Setting | Value |
+| --- | --- |
+| Specs | `src/playtest/java`, compiled with `--release 8` |
+| Scenarios, fixtures, environments | `src/playtest/scenarios`, `src/playtest/fixtures`, `src/playtest/environments` |
+| Override block | `playtest {}`; it wins over `playtest.toml` |
+| Reports | `build/playtest/` |
+| `check` | Depends on `playtest` |
+
+Planned for 2.0. Today the plugin is release
+<!-- worldline:value playtest.release.version -->0.3.1<!-- /worldline:value -->, published under its pre-2.0
+plugin id from the [releases page](https://github.com/lazuria-org/worldline/releases), with the tasks and
+properties below.
+
+## Today
 
 The plugin reads `playtest.toml` next to the build file, and the user config, through the same
 code as the CLI; see the [config file reference](../config-reference.md). A `worldline {}` block
 only overrides them:
 
-```kotlin title="tests/worldline/build.gradle.kts"
+```kotlin title="build.gradle.kts"
 worldline {
     seed.set(42L)   // wins over seed under [runtime] in playtest.toml
 }
@@ -35,7 +61,7 @@ Applying the plugin applies `java`, adds the source set `worldlineTest` (sources
 `src/test/java`, resources `src/test/resources`), compiles it with `--release` from `javaRelease`
 and `-Xlint:all,-options -Werror`, and makes `check` depend on `worldlineTest`.
 
-## Tasks
+### Tasks
 
 ```text
 ./gradlew worldlineTest                 # worldline test run, reporters default,agent,junit
@@ -77,7 +103,7 @@ with `-Pworldline.acquireServer=true`. A download whose size or SHA-256 differs 
 existing `game_files`. The old `-PworldlineClientJar` fails with a message naming the new
 property.
 
-## Extension
+### Extension
 
 A default written as a key, such as `runtime.seed`, comes from `playtest.toml`, then the built-in
 default of that key.
@@ -98,7 +124,7 @@ default of that key.
 | `loader` | `String` | `loader` | Host, set with `vanilla()`, `modLoader()`, `stationApi()` or `lazuliLoader()` |
 | `matrix.loaders` | list | `matrix.loader` | Set with `matrix { loader(modLoader(), lazuliLoader()) }` |
 
-## Official JARs
+### Official JARs
 
 The doctor, verify and acquire tasks find each official JAR in this order: the Gradle property
 (`worldline.clientJar`, `worldline.serverJar`), the environment variable (`WORLDLINE_CLIENT_JAR`,
@@ -107,7 +133,7 @@ The doctor, verify and acquire tasks find each official JAR in this order: the G
 `WORLDLINE_ARTIFACT_ROOT/b1.7.3/`, then `.local/oracles/b1.7.3/` in the project. A relative path
 starts at the project folder.
 
-## Discovery
+### Discovery
 
 When `productClasspath` is empty, the plugin adds `build/classes/java/main` and
 `build/resources/main` of the repository that holds the test project. When `modFiles` is empty,
@@ -115,7 +141,7 @@ it takes the single JAR in that repository's `build/libs`; more than one fails w
 JARs detected; set worldline.modFiles explicitly`. The repository is two levels above a project in
 `tests/worldline`, else the project itself.
 
-## Distribution
+### Distribution
 
 The plugin adds `worldline-test-api-<version>.jar` to the spec compile and
 `worldline-test-runner-<version>.jar` to the run. It looks for them, with their pinned SHA-256, in
