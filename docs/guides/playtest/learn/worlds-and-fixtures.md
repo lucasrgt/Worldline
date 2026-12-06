@@ -49,7 +49,7 @@ Build the structure in a normal Beta 1.7.3 world, note two opposite corners, and
 playtest export --world ~/.minecraft/saves/Lab --from 100 64 -20 --to 108 67 -16 --name pump_line
 ```
 
-```text
+```playtest-output
  EXPORT  pump_line  9 x 4 x 5  180 blocks
  wrote src/playtest/fixtures/pump_line.fixture
 ```
