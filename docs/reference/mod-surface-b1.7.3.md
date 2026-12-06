@@ -1,6 +1,6 @@
 ---
 title: Minecraft Beta 1.7.3 mod-surface census
-description: Bytecode-derived census of vanilla Minecraft Beta 1.7.3 classes, fields, methods, overrides, and reflection or Mixin targets used by mods in a local and a community corpus, crossed against committed Beta 1.7.3 evidence and official-client JaCoCo XML.
+description: Bytecode-derived census of vanilla Minecraft Beta 1.7.3 classes, fields, methods, overrides, and reflection or Mixin targets used by mods in local, community and launcher-pack corpora, crossed against committed Beta 1.7.3 evidence and official-client JaCoCo XML.
 status: stable
 since: 2.0
 ---
@@ -29,7 +29,9 @@ committed. The public ledger records only:
 Per-mod rankings, archive lists, side classifications, and raw JaCoCo XML reports are written
 strictly under gitignored `local/reports/mod-surface-b1.7.3/`. Community-corpus files, their index and
 their per-mod reports stay under gitignored `local/mods-community/` and
-`local/reports/mod-surface-community/`.
+`local/reports/mod-surface-community/`. Launcher-pack files, their index,
+build manifests and reports stay under gitignored `local/mods-launcherpacks/` and
+`local/reports/mod-surface-launcherpacks/`.
 
 ## Corpora
 
@@ -41,6 +43,8 @@ same four columns ([`mod-surface`](../../contracts/formats/mod-surface.format) f
 | Local (MangoPack instance plus local StationAPI and server mods) | `local` | `mod-surface-b1.7.3.tsv` | 148 | 148 | <!-- worldline:value modsurface.b173.local.total -->3,483<!-- /worldline:value --> | <!-- worldline:value modsurface.b173.local.covered_pct -->3,464 (99.5%)<!-- /worldline:value --> | <!-- worldline:value modsurface.b173.local.uncovered -->19<!-- /worldline:value --> |
 | Community (Modrinth) | `community` | `mod-surface-b1.7.3-community.tsv` | 399 | 396 | <!-- worldline:value modsurface.b173.community.total -->5,098<!-- /worldline:value --> | <!-- worldline:value modsurface.b173.community.covered_pct -->5,066 (99.4%)<!-- /worldline:value --> | <!-- worldline:value modsurface.b173.community.uncovered -->32<!-- /worldline:value --> |
 | Union | `local,community` | `mod-surface-b1.7.3-union.tsv` | 539 | 531 | <!-- worldline:value modsurface.b173.union.total -->5,588<!-- /worldline:value --> | <!-- worldline:value modsurface.b173.union.covered_pct -->5,547 (99.3%)<!-- /worldline:value --> | <!-- worldline:value modsurface.b173.union.uncovered -->41<!-- /worldline:value --> |
+| Launcher packs (Technic, FTB, ATLauncher) | `launcherpacks` | `mod-surface-b1.7.3-launcherpacks.tsv` | 26 | 20 | <!-- worldline:value modsurface.b173.launcherpacks.total -->2,670<!-- /worldline:value --> | <!-- worldline:value modsurface.b173.launcherpacks.covered_pct -->2,656 (99.5%)<!-- /worldline:value --> | <!-- worldline:value modsurface.b173.launcherpacks.uncovered -->14<!-- /worldline:value --> |
+| Union with launcher packs | `local,community,launcherpacks` | `mod-surface-b1.7.3-union-launcherpacks.tsv` | 562 | 542 | <!-- worldline:value modsurface.b173.union_launcherpacks.total -->5,764<!-- /worldline:value --> | <!-- worldline:value modsurface.b173.union_launcherpacks.covered_pct -->5,722 (99.3%)<!-- /worldline:value --> | <!-- worldline:value modsurface.b173.union_launcherpacks.uncovered -->42<!-- /worldline:value --> |
 
 | Uncovered status | Local | Community | Union |
 | --- | ---: | ---: | ---: |
@@ -51,8 +55,10 @@ same four columns ([`mod-surface`](../../contracts/formats/mod-surface.format) f
 
 The community corpus reaches **<!-- worldline:value modsurface.b173.community_only -->2,105<!-- /worldline:value --> surfaces** that the local corpus does not (union minus
 local); <!-- worldline:value modsurface.b173.gaps.total -->22<!-- /worldline:value --> of them are uncovered. The local corpus reaches <!-- worldline:value modsurface.b173.local_only -->490<!-- /worldline:value --> surfaces that the community corpus
-does not. The local ledger keeps its earlier format and values: it is generated with
-`--corpus local`, the default.
+does not. The launcher-pack corpus reaches <!-- worldline:value modsurface.b173.launcherpacks_only -->176<!-- /worldline:value --> surfaces that neither of them reaches
+(union with launcher packs minus union); <!-- worldline:value modsurface.b173.launcherpacks_gaps.total -->1<!-- /worldline:value --> of them are uncovered
+([launcher-pack corpus](#launcher-pack-corpus)). The local ledger keeps its earlier format and
+values: it is generated with `--corpus local`, the default.
 
 Counting rules:
 
@@ -60,7 +66,8 @@ Counting rules:
   archives, as before.
 - A community project counts once, with its newest Beta 1.7.3 file. When the community corpus is
   selected, archives with the same mod identity count as one mod: the `fabric.mod.json` id, or
-  else the sorted set of default-package `mod_*` ModLoader classes. A local archive whose
+  else the sorted set of default-package `mod_*` ModLoader classes (an MCPC server port's
+  `net/minecraft/server/mod_*` classes count as default-package). A local archive whose
   identity matches a community project counts as that project in the union.
 - Loader and loader-API archives from every input still bridge the class hierarchy, also for
   corpora that do not count them.
@@ -72,6 +79,10 @@ Counting rules:
   names do not overlap, so one bridge holds both.
 - Community archives without `fabric.mod.json` resolve against the client JAR. A dedicated-server
   build published on Modrinth is not told apart.
+- Every distinct launcher-pack archive counts, from every pack build, server packs included. It counts under the mod name
+  the launcher gives (an archive from a pack zip under its file name without version), and
+  archives with the same mod identity count as one mod, as in the community corpus. Archives whose
+  classes reference only `MinecraftServer` resolve against the server JAR.
 
 ## Methodology
 
@@ -334,6 +345,77 @@ domain of its uncovered status. It holds surface names and counts only.
 | `client-simulation` | <!-- worldline:value modsurface.b173.gaps.domain.client_simulation -->3<!-- /worldline:value --> | `EntityMinecart#performHurtAnimation` (1), `EnumOS2#values` (1), `EnumOptionsMappingHelper` (1) |
 | `unreachable-vanilla` | <!-- worldline:value modsurface.b173.gaps.domain.unreachable_vanilla -->7<!-- /worldline:value --> | `GameSettings#<init>` override (7), `ChunkProviderSky#func_28071_a` and `populate` (2 each), `Empty1` (1), `EmptyChunk#<init>` (1), `GuiSlot#actionPerformed` override (1), `Particle` (1) |
 
+## Launcher-pack corpus
+
+The launcher-pack corpus holds the mods of the Beta 1.7.3 and 1.2.5 builds of classic launcher
+modpacks. `ModScan launcherpacks-fetch`
+([`ModSurfacePackFetch.java`](../../tools/harness/modscan/tool/ModSurfacePackFetch.java)) builds it
+locally from the APIs those launchers read:
+
+- the Technic Platform API (`api.technicpack.net`) and each pack's Solder server, as the current
+  Technic launcher reads them; packs are found with the launcher's own search, using era terms and
+  the titles the legacy launcher lists;
+- the legacy Technic launcher mirror: `modpacks.yml`, each pack's `modpack.yml` and
+  `CHECKSUM.md5`;
+- the legacy FTB launcher lists `modpacks.xml` and `thirdparty.xml`;
+- the ATLauncher API (`/v1/packs/full/all`) and each pack version's `Configs.json`.
+
+A build is fetched when its launcher metadata names Minecraft 1.2.5 (or `b1.7.3`). The Technic
+Platform lists Beta packs as Minecraft 1.0, so a Beta build there must also name Beta 1.7.3 in its
+title. For each build the fetcher downloads exactly the mod files that launcher downloads for it:
+the Solder or legacy mod zips, the pack zip, or the files ATLauncher hosts. It never downloads the
+game, its libraries, or a file ATLauncher asks the player to download by hand, and it skips packs
+that are not public. It also fetches the dedicated-server pack of a fetched build when the legacy
+Technic `CHECKSUM.md5` lists one for that build, the Technic Platform API gives a
+`serverPackUrl`, or the legacy FTB list gives a `serverPack`, and only from the launchers' own
+hosts (`technicpack.net`, `creeper.host`); a server pack elsewhere is skipped and listed. Its
+archives are stored with side `server` (sources `technic-server`, `technic-legacy-server`,
+`ftb-server`). Requests go one at a time, at most one a second, with backoff
+on HTTP 429 and 5xx and the generic User-Agent `worldline-census/1.0 (local research)`. A file
+whose MD5 does not match the launcher's is dropped. Downloads over 512 MiB are skipped
+(`--max-bytes`).
+
+A download is opened down to its mod archives: an archive with classes is one mod, while a
+launcher wrapper or pack zip is opened and each archive inside is examined the same way; an
+unpacked mod folder under `mods/` or `coremods/` is zipped on its own. Entries byte-identical to
+the official client or server JAR and Mojang's signature files are dropped, so a bundled modded
+game JAR keeps only the classes a jar-mod changed or added, and an archive left without classes
+is not kept. A bundled Bukkit server JAR (CraftBukkit or MCPC classes) is dropped whole, and a
+Bukkit plugin (`plugin.yml`) is not kept. A build whose bundled game JAR matches the official JAR of the era in fewer than half
+of its obfuscated classes is excluded. Archives are stored as
+`local/mods-launcherpacks/<era>/<sha256>/<file>`; one that another local corpus (`local/mods`,
+`local/mods-community`, `local/mods-mcarchive`) already holds is not stored again and the index
+points to it. `index.tsv` records pack, build, mod name, version, file, SHA-256, source URL, path,
+entry inside the download, side and notes; `packs/<source>.<pack>-<build>.json` records each
+build's exact mod list and `skipped.tsv` what was not fetched. None of it is committed.
+
+```text
+java -Xmx1g tools/harness/modscan/ModScan.java launcherpacks-fetch --era b1.7.3
+java -Xmx1g tools/harness/modscan/ModScan.java launcherpacks-fetch --era 1.2.5
+```
+
+A rerun reads the build manifests back and downloads only files it does not have yet.
+
+On 2026-12-05 the fetcher found 5 Beta 1.7.3 builds (one excluded: its bundled game JAR is not
+Beta 1.7.3) and 62 1.2.5 client builds from 36 pack entries (the legacy and current Technic
+launchers list some packs twice), plus 5 1.2.5 server packs for 4 of those builds. No Beta 1.7.3
+build has a server pack. It downloaded 225 MB for Beta 1.7.3 and 1.8 GB for 1.2.5 in about 1,000
+requests and kept 28 and 400 distinct archives, 38 of the 1.2.5 archives from server packs. Two
+1.2.5 pack downloads were not zip archives and one was over 512 MiB. The censuses count 26 Beta
+1.7.3 archives as 20 mods and 396 1.2.5 archives as 137 mods.
+
+The 1.2.5 server-pack archives are MCPC/Bukkit ports: their classes live in
+`net/minecraft/server/` under CraftBukkit names, not the official server JAR's obfuscated names.
+Against the official server JAR they reach almost no vanilla surface, so they add no surface to
+the launcher-pack ledgers; they count as the same mod as their client half when both declare the
+same ModLoader `mod_*` classes.
+
+[`mod-surface-gaps-b1.7.3-launcherpacks.tsv`](../../tools/harness/subsystems/mod-surface-gaps-b1.7.3-launcherpacks.tsv)
+and
+[`mod-surface-gaps-1.2.5-launcherpacks.tsv`](../../tools/harness/subsystems/mod-surface-gaps-1.2.5-launcherpacks.tsv)
+list the uncovered surfaces the corpus adds to the local and community union, built with
+`mod-surface-gaps --base <game>-union.tsv --with <game>-union-launcherpacks.tsv`.
+
 ## Usage
 
 Generate the two official-client per-method JaCoCo XML reports (one `-Xmx1g` headless JVM at a
@@ -367,7 +449,8 @@ java -Xmx1g tools/harness/modscan/ModScan.java mod-surface-b1.7.3 \
   --stationapi-dir <path-to-b173-stationapi-mods> \
   --local-mods-dir local/mods \
   --server-mods <dedicated-server mod archive without a descriptor> \
-  [--community-dir local/mods-community/b1.7.3 --corpus local|community|local,community]
+  [--community-dir local/mods-community/b1.7.3 --corpus local|community|local,community] \
+  [--launcherpacks-dir local/mods-launcherpacks/b1.7.3 --corpus launcherpacks|local,community,launcherpacks]
 ```
 
 The community and union ledgers and the gap list come from the same inputs:

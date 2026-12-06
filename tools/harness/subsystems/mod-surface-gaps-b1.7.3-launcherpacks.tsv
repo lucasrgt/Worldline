@@ -1,0 +1,2 @@
+domain	surface	kind	calling_mods	evidence_status
+rendering	net/minecraft/src/RenderEngine#weightedAverageColor:(II)I	override	3	uncovered-unreachable-vanilla

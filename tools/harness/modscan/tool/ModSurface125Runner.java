@@ -23,6 +23,7 @@ final class ModSurface125Runner {
     List<Path> clientInputs = new ArrayList<Path>();
     List<Path> serverInputs = new ArrayList<Path>();
     List<Path> communityDirs = new ArrayList<Path>();
+    List<Path> packDirs = new ArrayList<Path>();
     Set<String> corpora = ModSurfaceCommunity.parseCorpora(ModSurfaceCommunity.LOCAL);
     for (int i = 1; i < args.length; i++) {
       String arg = args[i];
@@ -36,6 +37,8 @@ final class ModSurface125Runner {
         serverInputs.add(Paths.get(args[++i]));
       } else if ("--community-dir".equals(arg) && i + 1 < args.length) {
         communityDirs.add(Paths.get(args[++i]));
+      } else if ("--launcherpacks-dir".equals(arg) && i + 1 < args.length) {
+        packDirs.add(Paths.get(args[++i]));
       } else if ("--corpus".equals(arg) && i + 1 < args.length) {
         corpora = ModSurfaceCommunity.parseCorpora(args[++i]);
       } else if ("--client-jacoco-xml".equals(arg) && i + 1 < args.length) {
@@ -47,8 +50,13 @@ final class ModSurface125Runner {
     if (outFile == null) {
       throw new IllegalArgumentException("mod-surface-1.2.5 requires --out FILE");
     }
-    if (clientInputs.isEmpty() && serverInputs.isEmpty() && communityDirs.isEmpty()) {
-      throw new IllegalArgumentException("provide --client-mods, --server-mods or --community-dir");
+    if (clientInputs.isEmpty() && serverInputs.isEmpty() && communityDirs.isEmpty()
+        && packDirs.isEmpty()) {
+      throw new IllegalArgumentException(
+          "provide --client-mods, --server-mods, --community-dir or --launcherpacks-dir");
+    }
+    if (corpora.contains(ModSurfaceCommunity.LAUNCHERPACKS) && packDirs.isEmpty()) {
+      throw new IllegalArgumentException("--corpus launcherpacks needs --launcherpacks-dir");
     }
     if (corpora.contains(ModSurfaceCommunity.COMMUNITY) && communityDirs.isEmpty()) {
       throw new IllegalArgumentException("--corpus community needs --community-dir");
@@ -86,6 +94,13 @@ final class ModSurface125Runner {
           : ModSurfaceCommunity.newestPerProject(communityDirs).entrySet()) {
         scanSide(scanner, List.of(e.getKey()), true, e.getValue(), corpus,
             surfaceToMods, surfaceToArchives);
+      }
+    }
+    if (corpora.contains(ModSurfaceCommunity.LAUNCHERPACKS)) {
+      for (Map.Entry<Path, ModSurfacePackCorpus.Archive> e
+          : ModSurfacePackCorpus.archives(packDirs).entrySet()) {
+        scanSide(scanner, List.of(e.getKey()), !e.getValue().server(), e.getValue().label(),
+            corpus, surfaceToMods, surfaceToArchives);
       }
     }
     System.out.println("mod-surface-1.2.5: corpora=" + corpora + " mods=" + corpus.groups.size()

@@ -1,7 +1,8 @@
 # A mod-surface census ledger: one row per vanilla class or member that mods call, override,
 # reflect into or Mixin into, with the number of distinct mods touching it and its evidence
 # status. One ledger per game and corpus: mod-surface-<game>.tsv for the local corpus,
-# -community.tsv for the community corpus and -union.tsv for both. Counts only, no mod names.
+# -community.tsv for the community corpus, -union.tsv for both, -launcherpacks.tsv for the
+# launcher-pack corpus and -union-launcherpacks.tsv for all three. Counts only, no mod names.
 # Columns are tab-separated, so a row is one token here: surface, kind, calling_mods, status.
 format mod-surface
 status stable
@@ -14,9 +15,13 @@ doc docs/reference/mod-surface-1.2.5.md#corpora
 evidence tools/harness/subsystems/mod-surface-b1.7.3.tsv
 evidence tools/harness/subsystems/mod-surface-b1.7.3-community.tsv
 evidence tools/harness/subsystems/mod-surface-b1.7.3-union.tsv
+evidence tools/harness/subsystems/mod-surface-b1.7.3-launcherpacks.tsv
+evidence tools/harness/subsystems/mod-surface-b1.7.3-union-launcherpacks.tsv
 evidence tools/harness/subsystems/mod-surface-1.2.5.tsv
 evidence tools/harness/subsystems/mod-surface-1.2.5-community.tsv
 evidence tools/harness/subsystems/mod-surface-1.2.5-union.tsv
+evidence tools/harness/subsystems/mod-surface-1.2.5-launcherpacks.tsv
+evidence tools/harness/subsystems/mod-surface-1.2.5-union-launcherpacks.tsv
 writer tools/harness/modscan/tool/ModSurfaceB173Reports.java sb\.append\("(surface\\tkind\\tcalling_mods\\tevidence_status)\\n"\)
 writer tools/harness/modscan/tool/ModSurface125Runner.java sb\.append\("(surface\\tkind\\tcalling_mods\\tevidence_status)\\n"\)
 # HookCensus imports the two local ledgers named in contracts/hooks/surface.idl; ModSurfaceGaps

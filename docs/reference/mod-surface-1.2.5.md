@@ -1,6 +1,6 @@
 ---
 title: Minecraft 1.2.5 mod-surface census
-description: Bytecode-derived census of vanilla Minecraft 1.2.5 classes, fields, methods, overrides, and reflection or Mixin targets used by mods in a local and a community corpus, with evidence status.
+description: Bytecode-derived census of vanilla Minecraft 1.2.5 classes, fields, methods, overrides, and reflection or Mixin targets used by mods in local, community and launcher-pack corpora, with evidence status.
 status: stable
 since: 2.0
 ---
@@ -25,7 +25,9 @@ ledger records only:
 
 Per-mod and per-archive breakdowns are written strictly under gitignored
 `local/reports/mod-surface-1.2.5/`. Community-corpus files and their reports stay under
-gitignored `local/mods-community/` and `local/reports/mod-surface-community/`.
+gitignored `local/mods-community/` and `local/reports/mod-surface-community/`. Launcher-pack files, their index,
+build manifests and reports stay under gitignored `local/mods-launcherpacks/` and
+`local/reports/mod-surface-launcherpacks/`.
 
 ## Methodology
 
@@ -108,17 +110,24 @@ The <!-- worldline:value modsurface.125.local.uncovered -->3<!-- /worldline:valu
 
 ## Corpora
 
-A census names the corpora it counts with `--corpus` (`local`, `community` or
-`local,community`). Each corpus has its own ledger in the
+A census names the corpora it counts with `--corpus` (`local`, `community`, `launcherpacks` or
+a comma-separated list). Each corpus has its own ledger in the
 [`mod-surface`](../../contracts/formats/mod-surface.format) format. The community corpus is each
 Modrinth project's newest 1.2.5 file, fetched and stored locally as the
-[Beta 1.7.3 community corpus](mod-surface-b1.7.3.md#community-corpus) describes.
+[Beta 1.7.3 community corpus](mod-surface-b1.7.3.md#community-corpus) describes. The launcher-pack
+corpus is every mod archive of the 1.2.5 builds of classic launcher modpacks, fetched as the
+[launcher-pack corpus](mod-surface-b1.7.3.md#launcher-pack-corpus) section describes. It reaches
+<!-- worldline:value modsurface.125.launcherpacks_only -->2,121<!-- /worldline:value --> surfaces that the local and community union does not; <!-- worldline:value modsurface.125.launcherpacks_gaps.total -->85<!-- /worldline:value --> of them are
+uncovered and listed in
+[`mod-surface-gaps-1.2.5-launcherpacks.tsv`](../../tools/harness/subsystems/mod-surface-gaps-1.2.5-launcherpacks.tsv).
 
 | Corpus | Ledger | Mods | Surfaces | Covered | `uncovered-client` | `uncovered-render-hook` | `uncovered-server` | `uncovered-unreachable-vanilla` |
 | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | `local` | `mod-surface-1.2.5.tsv` | 5 | <!-- worldline:value modsurface.125.local.total -->1,851<!-- /worldline:value --> | <!-- worldline:value modsurface.125.local.covered_pct -->1,848 (99.8%)<!-- /worldline:value --> | <!-- worldline:value modsurface.125.local.status.uncovered_client -->3<!-- /worldline:value --> | <!-- worldline:value modsurface.125.local.status.uncovered_render_hook -->0<!-- /worldline:value --> | <!-- worldline:value modsurface.125.local.status.uncovered_server -->0<!-- /worldline:value --> | <!-- worldline:value modsurface.125.local.status.uncovered_unreachable_vanilla -->0<!-- /worldline:value --> |
 | `community` | `mod-surface-1.2.5-community.tsv` | 132 | <!-- worldline:value modsurface.125.community.total -->4,084<!-- /worldline:value --> | <!-- worldline:value modsurface.125.community.covered_pct -->4,012 (98.2%)<!-- /worldline:value --> | <!-- worldline:value modsurface.125.community.status.uncovered_client -->51<!-- /worldline:value --> | <!-- worldline:value modsurface.125.community.status.uncovered_render_hook -->15<!-- /worldline:value --> | <!-- worldline:value modsurface.125.community.status.uncovered_server -->5<!-- /worldline:value --> | <!-- worldline:value modsurface.125.community.status.uncovered_unreachable_vanilla -->1<!-- /worldline:value --> |
 | `local,community` | `mod-surface-1.2.5-union.tsv` | 136 | <!-- worldline:value modsurface.125.union.total -->4,307<!-- /worldline:value --> | <!-- worldline:value modsurface.125.union.covered_pct -->4,234 (98.3%)<!-- /worldline:value --> | <!-- worldline:value modsurface.125.union.status.uncovered_client -->52<!-- /worldline:value --> | <!-- worldline:value modsurface.125.union.status.uncovered_render_hook -->15<!-- /worldline:value --> | <!-- worldline:value modsurface.125.union.status.uncovered_server -->5<!-- /worldline:value --> | <!-- worldline:value modsurface.125.union.status.uncovered_unreachable_vanilla -->1<!-- /worldline:value --> |
+| `launcherpacks` | `mod-surface-1.2.5-launcherpacks.tsv` | 137 | <!-- worldline:value modsurface.125.launcherpacks.total -->5,968<!-- /worldline:value --> | <!-- worldline:value modsurface.125.launcherpacks.covered_pct -->5,842 (97.9%)<!-- /worldline:value --> | <!-- worldline:value modsurface.125.launcherpacks.status.uncovered_client -->90<!-- /worldline:value --> | <!-- worldline:value modsurface.125.launcherpacks.status.uncovered_render_hook -->22<!-- /worldline:value --> | <!-- worldline:value modsurface.125.launcherpacks.status.uncovered_server -->7<!-- /worldline:value --> | <!-- worldline:value modsurface.125.launcherpacks.status.uncovered_unreachable_vanilla -->7<!-- /worldline:value --> |
+| `local,community,launcherpacks` | `mod-surface-1.2.5-union-launcherpacks.tsv` | 263 | <!-- worldline:value modsurface.125.union_launcherpacks.total -->6,428<!-- /worldline:value --> | <!-- worldline:value modsurface.125.union_launcherpacks.covered_pct -->6,270 (97.5%)<!-- /worldline:value --> | <!-- worldline:value modsurface.125.union_launcherpacks.status.uncovered_client -->110<!-- /worldline:value --> | <!-- worldline:value modsurface.125.union_launcherpacks.status.uncovered_render_hook -->29<!-- /worldline:value --> | <!-- worldline:value modsurface.125.union_launcherpacks.status.uncovered_server -->11<!-- /worldline:value --> | <!-- worldline:value modsurface.125.union_launcherpacks.status.uncovered_unreachable_vanilla -->8<!-- /worldline:value --> |
 
 The community corpus reaches **<!-- worldline:value modsurface.125.community_only -->2,456<!-- /worldline:value --> surfaces** that the local corpus does not (union minus
 local); <!-- worldline:value modsurface.125.gaps.total -->70<!-- /worldline:value --> of them are uncovered and listed in
@@ -185,7 +194,8 @@ java -Xmx1g tools/harness/modscan/ModScan.java mod-surface-1.2.5 \
   --client-mods <path-to-1.2.5-client-mods> \
   --server-mods <path-to-1.2.5-server-mods> \
   [--client-jacoco-xml .worldline/clientstep/1.2.5/coverage/report.xml] \
-  [--community-dir local/mods-community/1.2.5 --corpus local|community|local,community]
+  [--community-dir local/mods-community/1.2.5 --corpus local|community|local,community] \
+  [--launcherpacks-dir local/mods-launcherpacks/1.2.5 --corpus launcherpacks|local,community,launcherpacks]
 ```
 
 The gap list compares the local and union ledgers:

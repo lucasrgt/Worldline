@@ -77,6 +77,20 @@ final class DocValueCensus {
 
         emitGaps(base.resolve("mod-surface-gaps-b1.7.3.tsv"), "modsurface.b173.gaps", out);
         emitGaps(base.resolve("mod-surface-gaps-1.2.5.tsv"), "modsurface.125.gaps", out);
+        emitLauncherPacks(base, "b1.7.3", "modsurface.b173", bUnion, out);
+        emitLauncherPacks(base, "1.2.5", "modsurface.125", mUnion, out);
+    }
+
+    /** The launcher-pack corpus ledger, its union with local and community, and its gaps. */
+    private static void emitLauncherPacks(Path base, String game, String prefix, long union,
+            Map<String, String> out) throws IOException {
+        emitLedger(base.resolve("mod-surface-" + game + "-launcherpacks.tsv"),
+                prefix + ".launcherpacks", out);
+        long all = emitLedger(base.resolve("mod-surface-" + game + "-union-launcherpacks.tsv"),
+                prefix + ".union_launcherpacks", out);
+        DocValueFormat.put(out, prefix + ".launcherpacks_only", DocValueFormat.comma(all - union));
+        emitGaps(base.resolve("mod-surface-gaps-" + game + "-launcherpacks.tsv"),
+                prefix + ".launcherpacks_gaps", out);
     }
 
     private static long emitLedger(Path file, String prefix, Map<String, String> out)
