@@ -18,6 +18,8 @@ final class UnreachableNonNullInit {
             Map<String, UnreachableCfg.CfgResult> cfgs) {
         Set<String> uninit = new HashSet<>();
         Map<String, Boolean> superSafe = new HashMap<>();
+        Map<String, List<String>> subtypes = UnreachableNonNullSuper.indexSubtypes(classes);
+        Map<String, Set<String>> superReadCache = new HashMap<>();
         Map<String, List<UnreachableFieldRangeProofs.InitSite>> initCalls =
                 UnreachableFieldRangeProofs.indexInitCalls(classes, reachable, cfgs);
         for (UnreachableClassFile.Cls c : classes.values()) {
@@ -26,7 +28,9 @@ final class UnreachableNonNullInit {
                 if (!f.desc().startsWith("L") && !f.desc().startsWith("[")) continue;
                 String fk = c.name() + "#" + f.name() + ":" + f.desc();
                 if (thirdParty || !isFieldInitializedInClass(c, f, fk, classes, reachable,
-                        instantiated, ldcClasses, cfgs, superSafe, initCalls)) uninit.add(fk);
+                        instantiated, ldcClasses, cfgs, superSafe, subtypes, superReadCache, initCalls)) {
+                    uninit.add(fk);
+                }
             }
         }
         return uninit;
@@ -36,6 +40,7 @@ final class UnreachableNonNullInit {
             UnreachableClassFile.Fld f, String fk, Map<String, UnreachableClassFile.Cls> classes,
             Set<String> reachable, Set<String> instantiated, Set<String> ldcClasses,
             Map<String, UnreachableCfg.CfgResult> cfgs, Map<String, Boolean> superSafe,
+            Map<String, List<String>> subtypes, Map<String, Set<String>> superReadCache,
             Map<String, List<UnreachableFieldRangeProofs.InitSite>> initCalls) {
         if ((f.access() & UnreachableClassFile.ACC_STATIC) != 0) {
             UnreachableClassFile.Mth cl = c.bySig().get("<clinit>()V");
@@ -43,13 +48,18 @@ final class UnreachableNonNullInit {
                     && setsUnconditionally(c.name(), cl, fk, true, classes, new HashSet<>());
         }
         boolean reflected = ldcClasses.contains(c.name());
-        if (!isSuperChainSafe(c.superName(), classes, superSafe)) return false;
+        boolean supSafe = isSuperChainSafe(c.superName(), classes, superSafe)
+                || UnreachableNonNullSuper.isSuperChainSafeForField(
+                        c.name(), c.superName(), fk, classes, subtypes, superReadCache);
+        if (!supSafe) return false;
         int seen = 0;
         for (UnreachableClassFile.Mth m : c.methods()) {
             if (!"<init>".equals(m.name())) continue;
             if (!reflected && !reachable.contains(c.name() + "#" + m.sig())) continue;
             seen++;
             if (setsUnconditionally(c.name(), m, fk, false, classes, new HashSet<>())) continue;
+            UnreachableCfg.CfgResult mCfg = cfgs.get(c.name() + "#" + m.sig());
+            if (mCfg != null && UnreachableNonNullOps.setsOnNormalPaths(c.name(), m, fk, classes, mCfg)) continue;
             if (!reflected && (verifiedCallerPostInit(c, m, fk, classes, initCalls)
                     || verifiedFactoryPostInit(c, m, fk, classes, reachable, instantiated, cfgs, initCalls))) {
                 continue;
@@ -164,12 +174,12 @@ final class UnreachableNonNullInit {
         return op == 83;
     }
 
-    private static boolean descMayAccept(String desc, String owner, Map<String, UnreachableClassFile.Cls> cls) {
+    static boolean descMayAccept(String desc, String owner, Map<String, UnreachableClassFile.Cls> cls) {
         for (String pd : UnreachableRefFieldProofs.paramDescs(desc)) if (typeMayAccept(pd, owner, cls)) return true;
         return false;
     }
 
-    private static boolean typeMayAccept(String desc, String owner, Map<String, UnreachableClassFile.Cls> cls) {
+    static boolean typeMayAccept(String desc, String owner, Map<String, UnreachableClassFile.Cls> cls) {
         if (!desc.startsWith("L")) return false;
         String t = desc.substring(1, desc.length() - 1);
         return "java/lang/Object".equals(t) || UnreachableHierarchy.isSubtype(owner, t, cls);

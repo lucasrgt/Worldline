@@ -128,7 +128,8 @@ final class UnreachableServerProofsTest {
                     PathHolder ph = new PathHolder(new NarrowCache(n));
                     r += ph.step(n) + useWide(n);
                     AtkHost ah = new AtkHost();
-                    r += ah.hit(n > 0 ? new AtkMob() : null) + ah.pickup(new AtkArrow());
+                    r += ah.hit(n > 0 ? new AtkMob() : null)
+                            + ah.pickup(n > 0 ? new AtkArrow() : new AtkMob());
                     BitFix bf = new BitFix();
                     r += bf.chain(n) + bf.sw(n) + bf.partial(n);
                     r += new InitFix().check() + new LeakInitFix().check();

@@ -241,6 +241,11 @@ final class UnreachableCfg {
                 case "bitmask-switch" -> "dead-branch:bitmask-switch:" + detail + ":dead-default";
                 case "nonnull-field" -> "dead-branch:nonnull-field:" + detail + ":" + side;
                 case "nonnull-ref" -> "dead-branch:nonnull-ref:" + detail + ":" + side;
+                case "local-null" -> "dead-branch:local-null:" + detail + ":" + side;
+                case "enum-exhaustive" -> "dead-branch:enum-exhaustive:" + detail + ":" + side;
+                case "const-null-arg" -> "dead-branch:const-null-arg:" + detail + ":" + side;
+                case "always-instanceof" -> "dead-branch:always-instanceof:" + detail + ":" + side;
+                case "subclass-only-field" -> "dead-branch:subclass-only-field:" + detail + ":" + side;
                 case "const-call-ret" -> "dead-branch:const-call-ret:" + detail + ":" + side;
                 case "string-prefix" -> "dead-branch:string-prefix:" + detail + ":" + side;
                 case "list-elem-id" -> "dead-branch:list-elem-id:" + detail + ":" + side;

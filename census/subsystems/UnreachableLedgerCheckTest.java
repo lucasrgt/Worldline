@@ -29,10 +29,13 @@ public final class UnreachableLedgerCheckTest {
             UnreachableNewRulesTest.run(temp);
             UnreachableCatchNonTermTest.run(temp);
             UnreachableVirtualGuardProofsTest.run(temp);
+            UnreachableSimProofsTest.run(temp);
+            UnreachablePhase2ProofsTest.run(temp);
+            UnreachablePhase3ProofsTest.run(temp);
+            UnreachablePhase4ProofsTest.run(temp);
             UnreachableSavesRulesTest.run(temp);
             UnreachableModTailProofsTest.run(temp);
             UnreachableRenderProofsTest.run(temp);
-            System.out.println("  unreachable ledger self-test: passed");
             System.out.println("  unreachable ledger self-test: passed");
         } finally {
             SafeTreeDelete.delete(temp);

@@ -21,20 +21,24 @@ final class UnreachableAnalyzer {
         Set<String> thirdParty = new HashSet<>();
         for (String name : classes.keySet()) if (isThirdParty(name)) thirdParty.add(name);
         Map<String, Map<Integer, UnreachableCfg.GuardReason>> factoryGuards =
-                UnreachableProofs.findConstFactoryGuards(classes);
+                UnreachableFactoryProofs.findConstFactoryGuards(classes);
         Map<String, Map<Integer, UnreachableCfg.GuardReason>> allGuards = factoryGuards;
-        Map<String, Integer> constFields = new HashMap<>();
+        Map<String, Integer> constFields = new HashMap<>(), constParams = new HashMap<>();
         Map<String, String> fieldProofs = new HashMap<>();
         Set<String> deadTypes = new HashSet<>();
         UnreachableEscapeProofs.EscapeResult escape = UnreachableEscapeProofs.EscapeResult.EMPTY;
         UnreachableNewProofs.ExtraState extra = UnreachableNewProofs.ExtraState.EMPTY;
         State state = runRta(classes, thirdParty, constFields, deadTypes, allGuards, escape, extra);
+        Set<String> prevReach = Set.of(), prevInst = Set.of();
         for (int iter = 0; iter < 8; iter++) {
-            Map<String, Integer> nextConst = new HashMap<>();
+            boolean graphChanged = !state.reachable.equals(prevReach) || !state.instantiated.equals(prevInst);
+            prevReach = state.reachable; prevInst = state.instantiated;
+            Map<String, Integer> nextConst = new HashMap<>(), nextParams = new HashMap<>();
             Map<String, String> nextProofs = new HashMap<>();
-            UnreachableProofs.findConstantFields(classes, state.reachable, state.cfgs, nextConst, nextProofs);
-            UnreachableFieldRangeProofs.findCoinductiveZeroFields(classes, state.reachable,
-                    constFields, deadTypes, allGuards, nextConst, nextProofs);
+            UnreachableProofs.findConstantFields(
+                    classes, state.reachable, state.cfgs, constParams, nextConst, nextProofs);
+            UnreachableFieldRangeProofs.findCoinductiveZeroFields(
+                    classes, state.reachable, constFields, deadTypes, allGuards, nextConst, nextProofs);
             Set<String> nextDead = new HashSet<>();
             for (UnreachableClassFile.Cls c : classes.values()) {
                 if (!state.instantiated.contains(c.name()) && !UnreachableHierarchy.hasInstantiatedSubtype(
@@ -45,15 +49,19 @@ final class UnreachableAnalyzer {
                     UnreachableDoubleBounds.findConstDoubleArgGuards(classes, state.reachable, state.cfgs));
             UnreachableMathProofs.mergeGuards(nextGuards, UnreachableMathProofs.findAllInterproc(
                     classes, state.reachable, state.instantiated, state.ldcClasses,
-                    state.unboundedReflection, state.cfgs, nextConst, nextDead, allGuards));
+                    state.unboundedReflection, state.cfgs, nextConst, nextDead, allGuards, nextParams));
+            UnreachableClosedTypeProofs.TypeState ts = UnreachableClosedTypeProofs.analyze(
+                    classes, state.reachable, state.instantiated, state.ldcClasses,
+                    state.unboundedReflection, state.cfgs);
             UnreachableNewProofs.ExtraState nextExtra = UnreachableNewProofs.runAll(classes, state.reachable,
-                    state.instantiated, state.ldcClasses, state.unboundedReflection, state.cfgs, nextGuards);
+                    state.instantiated, state.ldcClasses, state.reflectedArities,
+                    state.unboundedReflection, state.cfgs, ts, nextGuards);
             UnreachableEscapeProofs.EscapeResult nextEsc = UnreachableEscapeProofs.analyze(
                     classes, state.reachable, state.instantiated, state.ldcClasses,
-                    state.reflectedArities, state.unboundedReflection, escape);
-            if (nextConst.equals(constFields) && nextDead.equals(deadTypes) && nextGuards.equals(allGuards)
-                    && nextEsc.equals(escape) && nextExtra.equals(extra)) break;
-            constFields = nextConst; fieldProofs = nextProofs; deadTypes = nextDead;
+                    state.reflectedArities, state.unboundedReflection, state.cfgs, ts, escape, graphChanged);
+            if (nextConst.equals(constFields) && nextParams.equals(constParams) && nextDead.equals(deadTypes)
+                    && nextGuards.equals(allGuards) && nextEsc.equals(escape) && nextExtra.equals(extra)) break;
+            constFields = nextConst; constParams = nextParams; fieldProofs = nextProofs; deadTypes = nextDead;
             allGuards = nextGuards; escape = nextEsc; extra = nextExtra;
             state = runRta(classes, thirdParty, constFields, deadTypes, allGuards, escape, extra);
         }
@@ -70,7 +78,7 @@ final class UnreachableAnalyzer {
             Map<String, Map<Integer, UnreachableCfg.GuardReason>> factoryGuards,
             UnreachableNewProofs.ExtraState extra) {
         Map<String, Finding> findings = new TreeMap<>();
-        Map<String, String> factoryBlocked = UnreachableProofs.deadFactoryTargets(
+        Map<String, String> factoryBlocked = UnreachableFactoryProofs.deadFactoryTargets(
                 classes, state.cfgs, factoryGuards);
         Set<String> deadClasses = new TreeSet<>();
         for (UnreachableClassFile.Cls c : classes.values()) {
@@ -208,9 +216,7 @@ final class UnreachableAnalyzer {
             if (target == null) { s.markUnboundedReflection(classes); return; }
             String internal = target.replace('.', '/');
             if (classes.containsKey(internal)) {
-                s.instClass(internal, classes);
-                s.ldcClasses.add(internal);
-                s.activateReflected(internal, classes);
+                s.instClass(internal, classes); s.ldcClasses.add(internal); s.activateReflected(internal, classes);
             }
         } else if ("newInstance".equals(ins.name()) && "()Ljava/lang/Object;".equals(ins.desc())) {
             s.addReflectedArity(0, classes);
@@ -219,12 +225,10 @@ final class UnreachableAnalyzer {
             Integer arity = null;
             for (int j = idx - 1; j >= Math.max(1, idx - 12); j--) {
                 if (insns.get(j).op() == 189 && "java/lang/Class".equals(insns.get(j).owner())) {
-                    arity = UnreachableHierarchy.intConstOf(insns.get(j - 1));
-                    break;
+                    arity = UnreachableHierarchy.intConstOf(insns.get(j - 1)); break;
                 }
             }
-            if (arity != null) s.addReflectedArity(arity, classes);
-            else s.markUnboundedReflection(classes);
+            if (arity != null) s.addReflectedArity(arity, classes); else s.markUnboundedReflection(classes);
         }
     }
 
@@ -285,16 +289,14 @@ final class UnreachableAnalyzer {
         }
 
         void addReflectedArity(int arity, Map<String, UnreachableClassFile.Cls> classes) {
-            if (reflectedArities.add(arity)) {
-                for (String cls : List.copyOf(ldcClasses)) activateReflected(cls, classes);
-            }
+            if (!reflectedArities.add(arity)) return;
+            for (String cls : List.copyOf(ldcClasses)) activateReflected(cls, classes);
         }
 
         void markUnboundedReflection(Map<String, UnreachableClassFile.Cls> classes) {
-            if (!unboundedReflection) {
-                unboundedReflection = true;
-                for (String cls : List.copyOf(ldcClasses)) activateReflected(cls, classes);
-            }
+            if (unboundedReflection) return;
+            unboundedReflection = true;
+            for (String cls : List.copyOf(ldcClasses)) activateReflected(cls, classes);
         }
 
         void activateReflected(String target, Map<String, UnreachableClassFile.Cls> classes) {
@@ -308,14 +310,10 @@ final class UnreachableAnalyzer {
                     matching.add(target + "#" + m.sig());
                 }
             }
-            if (!matching.isEmpty()) {
-                instClass(target, classes);
-                for (String init : matching) addMethod(init);
-            }
+            if (!matching.isEmpty()) { instClass(target, classes); for (String init : matching) addMethod(init); }
         }
     }
 
     record Finding(String kind, String obfTarget, int deadMethods, int deadBranches, String proof) { }
-
     record Result(Map<String, Finding> findings, Set<String> reachableMethods, Set<String> instantiated) { }
 }

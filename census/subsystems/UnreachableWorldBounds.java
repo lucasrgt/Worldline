@@ -18,6 +18,14 @@ final class UnreachableWorldBounds {
     record ParamSlot(int argIdx, int slot, int tailLen) { }
 
     static List<ParamSlot> intParams(UnreachableClassFile.Mth m) {
+        return primParams(m, false);
+    }
+
+    static List<ParamSlot> intOrBoolParams(UnreachableClassFile.Mth m) {
+        return primParams(m, true);
+    }
+
+    private static List<ParamSlot> primParams(UnreachableClassFile.Mth m, boolean includeBool) {
         List<Integer> slots = new ArrayList<>();
         List<Character> kinds = new ArrayList<>();
         String d = m.desc();
@@ -36,7 +44,8 @@ final class UnreachableWorldBounds {
         int n = slots.size();
         List<ParamSlot> out = new ArrayList<>();
         for (int p = 0; p < n; p++) {
-            if (kinds.get(p) == 'I') out.add(new ParamSlot(p, slots.get(p), n - p));
+            char k = kinds.get(p);
+            if (k == 'I' || (includeBool && k == 'Z')) out.add(new ParamSlot(p, slots.get(p), n - p));
         }
         return out;
     }

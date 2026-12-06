@@ -121,13 +121,11 @@ final class UnreachableNonNullOps {
             return 0;
         }
         if (op == 93 || op == 94) {
-            int need = op == 93 ? 3 : 4;
-            if (sz < need) return -1;
-            int v1 = vals.get(sz - 1), v2 = vals.get(sz - 2);
-            int s1 = srcs.get(sz - 1), s2 = srcs.get(sz - 2);
-            int pos = sz - need;
-            vals.add(pos, v2); vals.add(pos + 1, v1);
-            srcs.add(pos, s2); srcs.add(pos + 1, s1);
+            int depth = op == 93 ? 3 : 4;
+            if (sz < depth) return -1;
+            int v1 = vals.get(sz - 2), v2 = vals.get(sz - 1), s1 = srcs.get(sz - 2), s2 = srcs.get(sz - 1);
+            vals.add(sz - depth, v2); vals.add(sz - depth, v1);
+            srcs.add(sz - depth, s2); srcs.add(sz - depth, s1);
             return 0;
         }
         if (sz < 2) return -1;
@@ -163,16 +161,27 @@ final class UnreachableNonNullOps {
                 Integer slot = UnreachableFreshInstanceProofs.aloadSlot(ins);
                 return slot != null && slot == targetSlot;
             }
+            if (k >= 5 && insns.get(k - 1).op() == 167 && insns.get(k - 3).op() >= 153
+                    && insns.get(k - 3).op() <= 166
+                    && UnreachableHierarchy.intConstOf(ins) != null
+                    && UnreachableHierarchy.intConstOf(insns.get(k - 2)) != null) {
+                needed += insns.get(k - 3).op() <= 158 ? 0 : 1;
+                k -= 3;
+                continue;
+            }
             int d = simplePushPop(ins);
             if (d == Integer.MIN_VALUE || (needed -= d) < 0) return false;
         }
         return false;
     }
 
-    private static int simplePushPop(UnreachableClassFile.Insn ins) {
+    static int simplePushPop(UnreachableClassFile.Insn ins) {
         int op = ins.op();
         if (op == 0 || op == 192 || (op >= 116 && op <= 119)
-                || (op >= 133 && op <= 147) || op == 188 || op == 189 || op == 190) return 0;
+                || op == 134 || op == 138 || op == 139 || op == 143 || (op >= 145 && op <= 147)
+                || op == 188 || op == 189 || op == 190) return 0;
+        if (op == 133 || op == 135 || op == 140 || op == 141) return 1;
+        if (op == 136 || op == 137 || op == 142 || op == 144) return -1;
         if (op == 89 || op == 187) return 1;
         if (op >= 79 && op <= 86) return (op == 80 || op == 82) ? -4 : -3;
         if ((op >= 1 && op <= 45) || op == 178) {
@@ -196,5 +205,96 @@ final class UnreachableNonNullOps {
             return push - pops;
         }
         return Integer.MIN_VALUE;
+    }
+
+    static boolean setsOnNormalPaths(String owner, UnreachableClassFile.Mth m, String fk,
+            Map<String, UnreachableClassFile.Cls> classes, UnreachableCfg.CfgResult cfg) {
+        if (!m.handlers().isEmpty()) return false;
+        List<UnreachableClassFile.Insn> insns = m.insns();
+        int n = insns.size();
+        Map<Integer, Integer> pcToIdx = UnreachableLocalNullProofs.indexPcs(insns);
+        boolean[] reached = new boolean[n], mustIn = new boolean[n];
+        java.util.Arrays.fill(mustIn, true);
+        reached[0] = true; mustIn[0] = false;
+        boolean seenSuper = false;
+        for (int i = 0; i < n; i++) {
+            if (!reached[i] || !cfg.live().get(i)) continue;
+            boolean wr = mustIn[i];
+            UnreachableClassFile.Insn ins = insns.get(i);
+            int op = ins.op();
+            if (!seenSuper && op == 183 && "<init>".equals(ins.name())) {
+                if (owner.equals(ins.owner())) {
+                    UnreachableClassFile.Mth deleg = classes.get(owner).bySig().get(ins.name() + ins.desc());
+                    UnreachableCfg.CfgResult dCfg = null;
+                    if (deleg == null || deleg == m) return false;
+                    if (UnreachableNonNullInit.setsUnconditionally(
+                            owner, deleg, fk, false, classes, new java.util.HashSet<>())) {
+                        return true;
+                    }
+                    dCfg = UnreachableCfg.analyzeMethod(
+                            owner + "#" + deleg.sig(), deleg, classes, Map.of(), Set.of(), Map.of());
+                    if (setsOnNormalPaths(owner, deleg, fk, classes, dCfg)) return true;
+                    seenSuper = true;
+                } else seenSuper = true;
+            } else if (op == 181 && fk.equals(UnreachableHierarchy.resolveField(
+                    ins.owner(), ins.name(), ins.desc(), classes))) {
+                if (!wr && !isSlotPutField(insns, i, 0, Set.of())) return false;
+                wr = true;
+            } else if (!wr) {
+                if (op == 180 && fk.equals(UnreachableHierarchy.resolveField(
+                        ins.owner(), ins.name(), ins.desc(), classes))) return false;
+                if (seenSuper && unsafeBeforeWrite(ins, owner, fk, classes)) return false;
+            }
+            if (op == 177) { if (!wr) return false; continue; }
+            if (op == 191 || op == 169) continue;
+            if (op == 167 || op == 200) {
+                if (!propFwd(pcToIdx.get(ins.branchTargets()[0]), i, wr, reached, mustIn)) return false;
+                continue;
+            }
+            if (op == 170 || op == 171) return false;
+            if ((op >= 153 && op <= 166) || op == 198 || op == 199) {
+                if (!propFwd(pcToIdx.get(ins.branchTargets()[0]), i, wr, reached, mustIn)) return false;
+            }
+            if (i + 1 < n) { reached[i + 1] = true; mustIn[i + 1] &= wr; }
+        }
+        return true;
+    }
+
+    private static boolean propFwd(Integer ti, int from, boolean wr, boolean[] reached, boolean[] mustIn) {
+        if (ti == null || ti <= from) return false;
+        reached[ti] = true; mustIn[ti] &= wr; return true;
+    }
+
+    private static boolean unsafeBeforeWrite(UnreachableClassFile.Insn ins, String owner, String fk,
+            Map<String, UnreachableClassFile.Cls> classes) {
+        int op = ins.op();
+        if (op == 183 && "<init>".equals(ins.name()) && !owner.equals(ins.owner())) {
+            if (!ins.desc().contains("L" + owner + ";") && !ins.desc().contains("Ljava/lang/Object;")) {
+                return false;
+            }
+            UnreachableClassFile.Mth cm = UnreachableFreshInstanceProofs.methodOf(
+                    ins.owner() + "#" + ins.name() + ins.desc(), classes);
+            return cm == null || !ctorIsFieldSafe(cm, fk, classes);
+        }
+        if (op == 182 || op == 185 || op == 183 || op == 184) {
+            if (ins.owner().startsWith("java/lang/StringBuilder")
+                    || ins.owner().startsWith("java/lang/IllegalArgumentException")) return false;
+            return true;
+        }
+        return op == 179;
+    }
+
+    private static boolean ctorIsFieldSafe(UnreachableClassFile.Mth cm, String fk,
+            Map<String, UnreachableClassFile.Cls> classes) {
+        for (UnreachableClassFile.Insn ins : cm.insns()) {
+            int op = ins.op();
+            if (op == 182 || op == 185 || op == 184 || op == 179) return false;
+            if (op == 183 && (!"<init>".equals(ins.name()) || !"java/lang/Object".equals(ins.owner()))) {
+                return false;
+            }
+            if (op == 180 && fk.equals(UnreachableHierarchy.resolveField(
+                    ins.owner(), ins.name(), ins.desc(), classes))) return false;
+        }
+        return true;
     }
 }
