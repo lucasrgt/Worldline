@@ -3,7 +3,7 @@ package worldline.b173server;
 import worldline.api.RemoteItemStack;
 import worldline.api.BlockFace;
 import worldline.api.BlockState;
-import worldline.test.TestRuntimeRequest;
+import org.lazuria.playtest.TestRuntimeRequest;
 import worldline.testapi.BlockLifecyclePlan;
 
 /** Validated neutral lifecycle slot options translated to an official player loadout. */

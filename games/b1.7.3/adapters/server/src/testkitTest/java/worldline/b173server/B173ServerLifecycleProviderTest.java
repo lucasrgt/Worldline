@@ -4,8 +4,8 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.List;
-import worldline.test.TestRuntimeProviders;
-import worldline.test.TestRuntimeRequest;
+import org.lazuria.playtest.TestRuntimeProviders;
+import org.lazuria.playtest.TestRuntimeRequest;
 import worldline.testapi.BlockLifecycleScenario;
 import worldline.testapi.ConformanceLayer;
 

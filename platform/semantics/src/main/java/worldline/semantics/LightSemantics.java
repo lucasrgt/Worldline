@@ -21,7 +21,7 @@ final class LightSemantics {
                 SemanticMapping.of("light", "LIGHT_STATIC_FAMILY_TESTKIT",
                         "worldline/testkit/BlockLightFamilyCycle", "method", "run",
                         "([Ljava/lang/String;Ljava/lang/String;JLjava/lang/String;"
-                                + "Lworldline/test/TestRuntimeProvider;Ljava/util/List;)"
+                                + "Lorg/lazuria/playtest/TestRuntimeProvider;Ljava/util/List;)"
                                 + "Ljava/lang/String;",
                         "LIGHT", "LIGHT", "LIGHT",
                         "b173-static-light-transport-cycle", "", 9998),

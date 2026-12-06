@@ -114,7 +114,7 @@ public final class SemanticCatalogTest {
                 "mod test result boundary");
         require(first.sha256().equals(second.sha256())
                 && first.sha256().equals(
-                "13e523731851cd56f5aa64adeb43569f5d6da2c0bc0f1a7407efb2c85eb79a2d"),
+                "f40b67e853156370507bbae3cd87d17484a860644c86ffd44960efba9f507d8e"),
                 "catalog hash drifted to " + first.sha256());
         require(first.canonical().equals(second.canonical()), "catalog canonical drifted");
         require(first.render().contains("complete=true"), "render completeness");

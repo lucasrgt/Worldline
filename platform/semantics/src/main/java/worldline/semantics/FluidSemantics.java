@@ -33,7 +33,7 @@ final class FluidSemantics {
                 SemanticMapping.of("fluid", "FLUID_SOURCE_PHYSICAL_ENVELOPE_TESTKIT",
                         "worldline/testkit/BlockStateDomainFamilyCycle", "method", "run",
                         "([Ljava/lang/String;Ljava/lang/String;JLjava/lang/String;"
-                                + "Lworldline/test/TestRuntimeProvider;Ljava/util/List;)V",
+                                + "Lorg/lazuria/playtest/TestRuntimeProvider;Ljava/util/List;)V",
                         "FLUID", "FLUID", "FLUID",
                         "b173-source-fluid-physical-envelope-cycle", "", 9998)));
     }

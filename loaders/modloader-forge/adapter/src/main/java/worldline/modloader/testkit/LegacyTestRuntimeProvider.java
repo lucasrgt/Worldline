@@ -9,9 +9,9 @@ import java.nio.file.Path;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.TimeUnit;
 import worldline.api.AutomatedMinecraftRuntime;
-import worldline.test.TestRuntimeProvider;
-import worldline.test.TestRuntimeRequest;
-import worldline.test.TestRuntimeSession;
+import org.lazuria.playtest.TestRuntimeProvider;
+import org.lazuria.playtest.TestRuntimeRequest;
+import org.lazuria.playtest.TestRuntimeSession;
 
 /** Shared factory implementation for fresh ModLoader and Forge client sessions. */
 abstract class LegacyTestRuntimeProvider implements TestRuntimeProvider {

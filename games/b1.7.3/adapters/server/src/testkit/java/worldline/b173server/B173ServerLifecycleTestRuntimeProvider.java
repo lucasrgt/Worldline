@@ -5,9 +5,9 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.function.Supplier;
 import worldline.api.BlockLifecycleDriver;
-import worldline.test.TestRuntimeProvider;
-import worldline.test.TestRuntimeRequest;
-import worldline.test.TestRuntimeSession;
+import org.lazuria.playtest.TestRuntimeProvider;
+import org.lazuria.playtest.TestRuntimeRequest;
+import org.lazuria.playtest.TestRuntimeSession;
 
 /** Optional TestKit provider backed by an unmodified official Beta 1.7.3 server. */
 public final class B173ServerLifecycleTestRuntimeProvider implements TestRuntimeProvider {

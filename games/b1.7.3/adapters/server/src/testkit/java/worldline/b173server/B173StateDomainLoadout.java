@@ -1,7 +1,7 @@
 package worldline.b173server;
 
 import worldline.api.RemoteItemStack;
-import worldline.test.TestRuntimeRequest;
+import org.lazuria.playtest.TestRuntimeRequest;
 import worldline.testapi.BlockStateDomainPlan;
 
 /** Validated neutral state-domain slot option translated to an official loadout. */

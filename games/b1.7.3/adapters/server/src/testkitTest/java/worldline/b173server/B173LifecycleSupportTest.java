@@ -6,7 +6,7 @@ import java.util.Map;
 import worldline.api.BlockState;
 import worldline.api.BlockFace;
 import worldline.api.RemoteItemStack;
-import worldline.test.TestRuntimeRequest;
+import org.lazuria.playtest.TestRuntimeRequest;
 import worldline.testapi.BlockLifecyclePlan;
 import worldline.testapi.BlockLifecycleNeighbor;
 import worldline.testapi.BlockLifecycleSlot;

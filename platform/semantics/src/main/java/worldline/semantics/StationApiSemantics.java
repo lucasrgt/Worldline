@@ -12,7 +12,7 @@ final class StationApiSemantics {
     static List<SemanticMapping> mappings() {
         return Collections.unmodifiableList(Arrays.asList(
                 mapping("STATIONAPI_PROVIDER_OPEN", "StationApiTestRuntimeProvider", "open",
-                        "(Lworldline/test/TestRuntimeRequest;)Lworldline/test/TestRuntimeSession;",
+                        "(Lorg/lazuria/playtest/TestRuntimeRequest;)Lorg/lazuria/playtest/TestRuntimeSession;",
                         "", "STATIONAPI"),
                 mapping("STATIONAPI_RUNTIME_TICK", "StationApiRuntime", "tick", "()V",
                         "STATIONAPI", "STATIONAPI"),

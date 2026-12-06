@@ -5,9 +5,9 @@ import worldline.api.AutomatedMinecraftRuntime;
 import worldline.api.WorldSource;
 import worldline.mods.LoadedMod;
 import worldline.mods.ModLoader;
-import worldline.test.TestRuntimeProvider;
-import worldline.test.TestRuntimeRequest;
-import worldline.test.TestRuntimeSession;
+import org.lazuria.playtest.TestRuntimeProvider;
+import org.lazuria.playtest.TestRuntimeRequest;
+import org.lazuria.playtest.TestRuntimeSession;
 
 /** Fresh controlled b1.7.3 client session for the neutral TestKit runner. */
 public final class B173TestRuntimeProvider implements TestRuntimeProvider {

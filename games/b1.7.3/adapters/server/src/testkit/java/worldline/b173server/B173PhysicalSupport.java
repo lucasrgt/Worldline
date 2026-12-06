@@ -2,7 +2,7 @@ package worldline.b173server;
 
 import worldline.api.BlockState;
 import worldline.api.RemoteItemStack;
-import worldline.test.TestRuntimeRequest;
+import org.lazuria.playtest.TestRuntimeRequest;
 
 /** Optional non-stone support item for physical-envelope arenas. */
 final class B173PhysicalSupport {
