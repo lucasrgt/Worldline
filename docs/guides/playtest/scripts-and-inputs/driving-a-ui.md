@@ -110,7 +110,7 @@ line per node with its index, role, name, slot index, item and count. Attach it 
 ## Drive a mod's own screens
 
 A mod that draws its screens with a UI library can be driven the same way when the library exposes a test surface.
-Playtest binds any screen that implements a host type named in the client JVM's `worldline.ui.hosts` system property
+Playtest binds any screen that implements a host type named in the client JVM's `playtest.ui.hosts` system property
 (comma-separated class names). The host type is read by method name:
 
 | Method | Gives |
