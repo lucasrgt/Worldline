@@ -1,0 +1,23 @@
+# The Playtest capability matrix: one row per Worldline engine capability, the Playtest surface (spec API,
+# playtest.toml key, CLI command or Gradle task) that reaches it, its status and the test that proves it.
+# Hand-edited; PlaytestParityCheck validates it against evidence/manifest.properties and generates the
+# reference page's table from it. Columns are tab-separated, so a row is one rest-of-line field here:
+# capability, engine, sdk_surface, status, proof, doc. proof and doc hold comma-separated repository paths
+# and may be empty.
+format playtest-parity
+status stable
+versions 1
+kind lines
+header capability	engine	sdk_surface	status	proof	doc
+fixed-version 1
+hand-edited
+doc docs/reference/playtest/capability-parity.md#the-matrix-file
+evidence contracts/playtest/parity.tsv
+reader tools/harness/PlaytestParityCheck.java subset HEADER = "(capability\\tengine\\tsdk_surface\\tstatus\\tproof\\tdoc)"
+
+# CAPABILITY<TAB>ENGINE<TAB>SDK_SURFACE<TAB>STATUS<TAB>PROOF<TAB>DOC: a slug, an evidence domain, variant or
+# tool, the surface items separated by "; ", exists, partial or planned, then the paths.
+type row /[a-z0-9][a-z0-9.-]*\t[a-z0-9.+-]+\t[^\t`|]+\t(?:exists|partial|planned)\t[^\t\s]*\t[^\t\s]*/
+
+line - row noscan
+  row row ...

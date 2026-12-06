@@ -109,7 +109,7 @@ segment, and a `{param}` segment matches any name.
 
 ## Formats
 
-Worldline tracks <!-- worldline:value repo.contracts.formats -->37<!-- /worldline:value --> format schemas under `contracts/formats/`:
+Worldline tracks <!-- worldline:value repo.contracts.formats -->38<!-- /worldline:value --> format schemas under `contracts/formats/`:
 
 | Schema | Versions | Status | Writers and evidence |
 | --- | --- | --- | --- |
@@ -137,6 +137,7 @@ Worldline tracks <!-- worldline:value repo.contracts.formats -->37<!-- /worldlin
 | `backport-surface` | 1 | stable | `ModScan backport-surface`; 1.2.5-to-b1.7.3 bridge classification of called vanilla members |
 | `era-correspondence` | 1 | stable | `ModScan era-delta --correspondence-out`; built from the official JARs, so no committed evidence |
 | `playtest-project`, `playtest-contract` | 1 | draft | none yet |
+| `playtest-parity` | 1 | stable, hand-edited | the Playtest capability matrix, `contracts/playtest/parity.tsv` |
 | `neutrality` | 1 | draft | none yet |
 | `pack-doctor-report` | 1 | stable | `tools/packdoctor`; the fixture pack's `report.json` |
 | `pack-doctor-idmap`, `pack-doctor-heal` | 1 | stable | `tools/packdoctor`; the fixture `idmap.json` and `heal.json` |
@@ -148,6 +149,13 @@ Worldline tracks <!-- worldline:value repo.contracts.formats -->37<!-- /worldlin
 `playtest-contract` one `playtest/contracts/<id>.contract`. Both are drafts: they follow the
 Playtest spec and no code reads or writes them yet. Their version is the `v<n>` suffix of
 `schema=worldline.playtest.project.v1` and `schema=worldline.playtest.contract.v1`.
+
+### Playtest capability matrix
+
+`playtest-parity` describes `contracts/playtest/parity.tsv`: one tab-separated row per engine capability,
+naming the Playtest surface that reaches it, its status and the test that proves it. The gate step
+`playtest-parity` checks it against the evidence manifest and generates the
+[capability matrix page](playtest/capability-parity.md) from it.
 
 ### Neutrality proof
 
