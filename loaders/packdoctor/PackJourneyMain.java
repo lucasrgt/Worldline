@@ -6,7 +6,6 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
-import java.security.MessageDigest;
 import java.util.ArrayList;
 import java.util.List;
 import org.lwjgl.BufferUtils;
@@ -66,7 +65,6 @@ public final class PackJourneyMain {
       Object mc = game.client();
       ByteBuffer pixels = BufferUtils.createByteBuffer(RenderGame.WIDTH * RenderGame.HEIGHT * 4);
       byte[] raw = new byte[pixels.capacity()];
-      MessageDigest sha = MessageDigest.getInstance("SHA-256");
       for (String[] pose : poses) {
         int tick = Integer.parseInt(pose[1]);
         step(tick);
@@ -90,7 +88,7 @@ public final class PackJourneyMain {
         GL11.glReadBuffer(GL11.GL_FRONT); // where RenderDriver reads its frames on the offscreen surface
         GL11.glReadPixels(0, 0, RenderGame.WIDTH, RenderGame.HEIGHT, GL11.GL_RGBA, GL11.GL_UNSIGNED_BYTE, pixels);
         pixels.get(raw);
-        trace.append("frame ").append(tick).append(' ').append(pose[2]).append(' ').append(hex(sha.digest(raw)))
+        trace.append("frame ").append(tick).append(' ').append(pose[2]).append(' ').append(HexDigest.sha256Hex(raw))
             .append('\n');
       }
       RenderNoWindow.Proof proof = RenderNoWindow.verify();
@@ -161,13 +159,5 @@ public final class PackJourneyMain {
       throw new IllegalArgumentException(file + ": no poses");
     }
     return out;
-  }
-
-  private static String hex(byte[] bytes) {
-    StringBuilder out = new StringBuilder();
-    for (byte b : bytes) {
-      out.append(Character.forDigit((b >> 4) & 15, 16)).append(Character.forDigit(b & 15, 16));
-    }
-    return out.toString();
   }
 }

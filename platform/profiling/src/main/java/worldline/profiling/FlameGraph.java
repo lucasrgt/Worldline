@@ -1,8 +1,5 @@
 package worldline.profiling;
 
-import java.nio.charset.StandardCharsets;
-import java.security.MessageDigest;
-import java.security.NoSuchAlgorithmException;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
@@ -91,13 +88,7 @@ public final class FlameGraph {
             return "#b8b0d8";
         if (owner.equals("loader"))
             return "#d9c27a";
-        try {
-            byte[] digest = MessageDigest.getInstance("SHA-256").digest(owner.getBytes(StandardCharsets.UTF_8));
-            int hue = (((digest[0] & 0xff) << 8) | (digest[1] & 0xff)) % 40;
-            return "hsl(" + hue + ", 78%, 62%)";
-        } catch (NoSuchAlgorithmException impossible) {
-            throw new IllegalStateException(impossible);
-        }
+        return "hsl(" + Math.floorMod(owner.hashCode(), 40) + ", 78%, 62%)"; // String.hashCode is specified
     }
 
     private static String label(String name, double width) {
