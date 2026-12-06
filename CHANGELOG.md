@@ -53,7 +53,7 @@ reproducible outputs as evidence.
 
 ### Toolchains and Tooling
 
-- **Default gate and CI:** `java tools/harness/Gate.java` validates consumer contracts, <!-- worldline:value manifest.entries -->51<!-- /worldline:value --> PIN
+- **Default gate and CI:** `java gate/Gate.java` validates consumer contracts, <!-- worldline:value manifest.entries -->51<!-- /worldline:value --> PIN
   hashes, front-mattered doc indexing (`DocsCheck`), synchronized doc values (`DocValues`), package owners (`responsibilities`),
   commit history (`CommitPolicy`), ratchets (`617` frozen smokes, `7` suppressions, `45` duplicated
   bodies), collection-swap checks, contract formats, `CrossCheck`, `UnreachableLedgerCheck`,

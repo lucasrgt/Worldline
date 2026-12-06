@@ -27,7 +27,7 @@ locally and never distributed. The default gate fails on any tracked `.jar`, `.z
   legacy loaders can load them. The legacy loaders run on a local Java 8 runtime, which is never
   committed.
 - The harness, host tests and CI use JDK 21; CI pins Temurin `21.0.12+8.0.LTS`.
-- `quality/jdk-pins.properties` holds this closed set, and the gate fails when CI drifts from it.
+- `gate/quality/jdk-pins.properties` holds this closed set, and the gate fails when CI drifts from it.
 
 ## Reporting a vulnerability
 
@@ -36,7 +36,7 @@ issue for undisclosed oracle, credential, or supply-chain defects.
 
 ## Supply chain
 
-- `tokei` is pinned by version in `quality/tokei-pins.properties`.
+- `tokei` is pinned by version in `gate/quality/tokei-pins.properties`.
 - Every third-party component, its license and how it is fetched is listed in
   `THIRD_PARTY_NOTICES.md`.
 - The only workflow, `.github/workflows/gate.yml`, runs the static gate and never downloads game

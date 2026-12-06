@@ -15,7 +15,7 @@ import java.util.regex.Pattern;
 /**
  * Verifies frozen wire-transcript packet-direction coverage against the official Beta 1.7.3 and
  * Minecraft 1.2.5 {@code Packet.<clinit>} bytecode tables, the domain PINs, and the grow-only
- * {@code docs/architecture/ratchets.properties} floors.
+ * {@code gate/architecture/ratchets.properties} floors.
  */
 public final class WireCensusCheck {
     private static final Pattern TRACE_LINE =

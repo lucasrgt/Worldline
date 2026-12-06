@@ -180,7 +180,7 @@ The defect comes from the same Atlas agent and hooks as `run.py`. The runner com
 code reads a switch: a run without these JVM options can't apply the defect.
 
 ```text
-java -Xmx1g tools/harness/Gate.java
+java -Xmx1g gate/Gate.java
 java -Xmx1g testkit/acceptance/PlaytestAcceptance.java
 ```
 

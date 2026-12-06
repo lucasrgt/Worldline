@@ -13,12 +13,12 @@ import java.util.regex.Pattern;
  * and {@code history} audits every first-parent commit after the recorded baseline.
  */
 final class CommitPolicy {
-    static final String POLICY = "docs/architecture/commit-policy.properties";
+    static final String POLICY = "gate/architecture/commit-policy.properties";
     private static final Pattern SUBJECT = Pattern.compile(
             "(feat|fix|refactor|docs|test|chore|ci|perf|build)(\\([a-z0-9.-]+\\))?!?: [a-z0-9`].*");
     private static final List<String> HYPE = List.of("100%", "complete", "full", "zero", "all",
             "perfect", "exact", "identical", "parity", "massive", "huge", "ultimate");
-    private static final List<String> ARCHITECTURE = List.of("docs/architecture/", "tools/harness/",
+    private static final List<String> ARCHITECTURE = List.of("gate/architecture/", "tools/harness/",
             ".githooks/", ".github/", "AGENTS.md");
     private static final List<String> EVIDENCE = List.of("evidence/");
 

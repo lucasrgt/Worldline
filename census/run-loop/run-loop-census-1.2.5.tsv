@@ -4,7 +4,7 @@
 # RetroMCP 1.2.5 names, plus every vanilla method a 1.2.5 client lockstep boundary overrides.
 # Columns: count = call sites in the method; clientstep = the 1.2.5 client lockstep driver (driver125).
 # Status: replayed, replayed(via CALL), skipped(reason), reimplemented(PATH: proof).
-# Checked by tools/harness/RunLoopCensusCheck.java; see docs/reference/client-simulation.md, section Minecraft 1.2.5.
+# Checked by gate/RunLoopCensusCheck.java; see docs/reference/client-simulation.md, section Minecraft 1.2.5.
 loop	call	count	clientstep
 EntityRenderer.renderWorld	ActiveRenderInfo.updateRenderInfo(LEntityPlayer;Z)V	1	replayed(via EntityRenderer.renderWorld(FJ)V)
 EntityRenderer.renderWorld	ChunkProviderLoadOrGenerate.setCurrentChunkOver(II)V	1	replayed(via EntityRenderer.renderWorld(FJ)V)

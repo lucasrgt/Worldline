@@ -7,7 +7,7 @@ import java.util.Properties;
 import java.util.Set;
 import java.util.regex.Pattern;
 
-/** Validates the canonical behavior/TestKit identity and explicit runner descriptor schema. */
+/** Validates the canonical gate/quality/behavior/TestKit identity and explicit runner descriptor schema. */
 final class SmokeDescriptorSchemaCheck {
     private static final Pattern TOKEN = Pattern.compile("[a-z][a-z0-9-]{0,62}");
     private SmokeDescriptorSchemaCheck() { }

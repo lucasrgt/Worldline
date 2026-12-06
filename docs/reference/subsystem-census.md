@@ -12,7 +12,7 @@ bytecode-derived ledger at `census/subsystems/census.tsv`. A pure-Java JVMS clas
 reader (`census/subsystems/SubsystemClassFile.java`) reads the untouched official client and
 dedicated-server JARs directly, resolves obfuscated symbols to readable RetroMCP names through
 `local/workspaces/b1.7.3/conf/mappings.tiny`, and checks 1-to-1 completeness against `census.tsv`
-on every `java tools/harness/Gate.java` run.
+on every `java gate/Gate.java` run.
 
 ## Methodology
 
@@ -49,7 +49,7 @@ on every `java tools/harness/Gate.java` run.
 4. **Gate enforcement and shrink-only ratchet:**
    - `SubsystemCensusCheck` validates `census.tsv` schema, deterministic ordering, existence of every
      cited evidence path, 1-to-1 completeness against official JAR bytecode when local inputs are
-     present, and exact agreement with `quality/subsystem-uncovered-baseline.properties`.
+     present, and exact agreement with `gate/quality/subsystem-uncovered-baseline.properties`.
    - `uncovered.total` and every per-kind `uncovered.<kind>` count may only shrink. Adding new
      frozen evidence lowers the baseline in the same change; leaving a bytecode item unlisted or
      raising any uncovered count fails the gate.

@@ -110,7 +110,7 @@ public final class ChangedOracles {
   static String entrySource(List<String> command) {
     String file = command.stream().filter(word -> word.endsWith(".java")).findFirst()
         .orElseThrow(() -> new IllegalStateException("no Java entry point in " + command));
-    if (!file.equals("tools/harness/Gate.java"))
+    if (!file.equals("gate/Gate.java"))
       return file;
     if (command.contains("--server-lockstep"))
       return "oracles/server-simulation/ServerLockstep.java";

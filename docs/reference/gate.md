@@ -11,15 +11,15 @@ Run every command from the repository root on JDK 21.
 
 | Command | What it does | Needs the official JARs |
 | --- | --- | --- |
-| `java tools/harness/Gate.java` | Default static gate: consumer contract, PINs, budgets, ratchets, builds, tests | No |
-| `java tools/harness/Gate.java --changed [BASE]` | Default gate, then verify-fast of each oracle whose inputs changed since `BASE`; see [verifying changes quickly](../guides/verifying-changes-quickly.md) | Yes, when an oracle is selected |
-| `java tools/harness/Gate.java --runtime` | Static gate plus local JAR, mapping and toolchain verification | Yes |
-| `java tools/harness/Gate.java --qualify DOMAIN [--variant ID]` | Replays a domain's evidence against the official JAR and writes a receipt; `protocol` on `vanilla` today | Yes |
-| `java tools/harness/Gate.java --qualify-changed` | Runs the `qualify` command of each domain whose `producers` changed since its PIN's `qualified.commit`; see below | Yes |
-| `java tools/harness/Gate.java --server-lockstep SELECTOR` | Server lockstep recorder; see [server lockstep](server-simulation.md); `verify[-VARIANT] --fast` runs the official JAR once per case | Yes |
-| `java tools/harness/Gate.java --external-conformance SELECTOR` | Replays server scenarios against `WORLDLINE_EXTERNAL_SERVER`; see [external conformance](external-conformance.md) | Yes |
-| `java tools/harness/Gate.java --reseal-jdk [--plan\|--local\|--seal\|STEP...]` | Freezes every domain again on the canonical game JDK and seals the finished entries; see [game JDK](game-jdk.md#reseal) | Yes |
-| `java tools/harness/Gate.java install-hooks` | Points `core.hooksPath` at `.githooks/` | No |
+| `java gate/Gate.java` | Default static gate: consumer contract, PINs, budgets, ratchets, builds, tests | No |
+| `java gate/Gate.java --changed [BASE]` | Default gate, then verify-fast of each oracle whose inputs changed since `BASE`; see [verifying changes quickly](../guides/verifying-changes-quickly.md) | Yes, when an oracle is selected |
+| `java gate/Gate.java --runtime` | Static gate plus local JAR, mapping and toolchain verification | Yes |
+| `java gate/Gate.java --qualify DOMAIN [--variant ID]` | Replays a domain's evidence against the official JAR and writes a receipt; `protocol` on `vanilla` today | Yes |
+| `java gate/Gate.java --qualify-changed` | Runs the `qualify` command of each domain whose `producers` changed since its PIN's `qualified.commit`; see below | Yes |
+| `java gate/Gate.java --server-lockstep SELECTOR` | Server lockstep recorder; see [server lockstep](server-simulation.md); `verify[-VARIANT] --fast` runs the official JAR once per case | Yes |
+| `java gate/Gate.java --external-conformance SELECTOR` | Replays server scenarios against `WORLDLINE_EXTERNAL_SERVER`; see [external conformance](external-conformance.md) | Yes |
+| `java gate/Gate.java --reseal-jdk [--plan\|--local\|--seal\|STEP...]` | Freezes every domain again on the canonical game JDK and seals the finished entries; see [game JDK](game-jdk.md#reseal) | Yes |
+| `java gate/Gate.java install-hooks` | Points `core.hooksPath` at `.githooks/` | No |
 | `java oracles/worldgen/TerrainOracle.java verify` | World generation twins; see [terrain oracle](worldgen.md) | Yes |
 | `java oracles/saves/SavesOracle.java verify` | Save-format twins; see [saves oracle](saves.md) | Yes |
 | `java oracles/realtime/RealtimeOracle.java verify [--server EXE]` | Wall-clock timing against the frozen tolerance bands; see [real-time](realtime.md) | Yes |
@@ -108,10 +108,10 @@ traces, and census TSVs and bound inside inline HTML comment markers:
 <!-- worldline:value KEY -->VALUE<!-- /worldline:value -->
 ```
 
-- `java tools/harness/DocValues.java --check` verifies every marker across maintained Markdown
+- `java gate/DocValues.java --check` verifies every marker across maintained Markdown
   files (`--list` prints all computed keys and values); the default gate runs this check as the
   `doc-values` step.
-- `java tools/harness/DocValues.java --write` updates every marker value in place from the live
+- `java gate/DocValues.java --write` updates every marker value in place from the live
   repository sources.
 - Unknown keys, mismatched values, malformed tags, unclosed markers, nested markers, and
   unmatched closing tags fail `--check` and the default gate with file, line, key, expected value,

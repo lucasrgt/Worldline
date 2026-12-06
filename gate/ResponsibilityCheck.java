@@ -11,7 +11,7 @@ import java.util.stream.Stream;
 
 /** Every Java package and tool directory has exactly one registered owner with a real name. */
 final class ResponsibilityCheck {
-    static final String POLICY = "docs/architecture/responsibilities.properties";
+    static final String POLICY = "gate/architecture/responsibilities.properties";
     private static final Set<String> FILLER = Set.of("util", "utils", "misc", "helper", "helpers",
             "extra", "common", "stuff", "tmp", "other", "shared");
 

@@ -37,7 +37,7 @@ public final class DuplicatePatternCheck {
 
     static void execute(Path root) throws Exception {
         Properties policy = StrictProperties.load(
-                root.resolve("quality/duplication-ratchet.properties"));
+                root.resolve("gate/quality/duplication-ratchet.properties"));
         require("1".equals(policy.getProperty("schema")), "invalid duplication ratchet schema");
         Census census = census(root);
         check(policy, "sha256.direct.sites", census.sha256);
@@ -173,7 +173,7 @@ public final class DuplicatePatternCheck {
         require(actual <= baseline, key + " grew: " + actual + " > " + baseline
                 + "; use the shared helper and lower the ratchet");
         require(actual == baseline, key + " changed: " + actual + " != " + baseline
-                + "; update quality/duplication-ratchet.properties in the same change");
+                + "; update gate/quality/duplication-ratchet.properties in the same change");
     }
 
     private static String required(Properties values, String key) {

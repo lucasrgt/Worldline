@@ -18,9 +18,9 @@ case.
 
 | Command | What it runs |
 | --- | --- |
-| `java tools/harness/Gate.java --changed [BASE]` | The default gate, then verify-fast for every oracle whose inputs changed since `BASE` |
+| `java gate/Gate.java --changed [BASE]` | The default gate, then verify-fast for every oracle whose inputs changed since `BASE` |
 | `ORACLE verify --fast` | One oracle in fast mode, for example `java -Xmx1g oracles/worldgen/TerrainOracle.java verify --fast` |
-| `java tools/harness/Gate.java --server-lockstep verify --fast` | Server lockstep in fast mode; `verify-VARIANT --fast` for a variant |
+| `java gate/Gate.java --server-lockstep verify --fast` | Server lockstep in fast mode; `verify-VARIANT --fast` for a variant |
 | `WORLDLINE_VERIFY=fast` | The same as `--fast`, for every oracle started below it; `full` or unset is the default |
 
 `BASE` defaults to the merge base with the integration branch (`ChangedOracles.DEFAULT_BASE`).
@@ -134,7 +134,7 @@ seal, therefore run everything in full. The render oracle freezes single scenes 
 ## Waiting for a batch
 
 Start each verification batch as one background command that reports once when it ends, for
-example `java tools/harness/Gate.java --changed > .worldline/changed.log 2>&1`. Do not poll its
+example `java gate/Gate.java --changed > .worldline/changed.log 2>&1`. Do not poll its
 output or watch it case by case. Game JVMs queue for the host-wide slots (see the
 [Gate CLI](../reference/gate.md#game-jvm-slots)) and log one line when they wait.
 

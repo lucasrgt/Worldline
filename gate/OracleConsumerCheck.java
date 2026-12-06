@@ -11,7 +11,7 @@ import java.util.Properties;
 
 /** Fails when a path, smoke, key, or binary rule that an external oracle consumer relies on breaks. */
 final class OracleConsumerCheck {
-    static final String CONTRACT = "docs/architecture/oracle-consumers.properties";
+    static final String CONTRACT = "gate/architecture/oracle-consumers.properties";
     /** Official or mod archives, compiled classes, and AppCDS archives (they embed game classes). */
     static final List<String> BINARY = List.of(".jar", ".zip", ".class", ".litemod", ".jsa");
 

@@ -142,7 +142,7 @@ writes a script that exercises every block, item and entity your mod registers. 
 
 ```bash
 WORLDLINE_LOCKSTEP_COLLECT=1 WORLDLINE_LOCKSTEP_CASE=place \
-  java -Xmx1g tools/harness/Gate.java --server-lockstep verify-stationapi+my-mod
+  java -Xmx1g gate/Gate.java --server-lockstep verify-stationapi+my-mod
 ```
 
 `WORLDLINE_LOCKSTEP_COLLECT=1` lists every hazard the case meets without failing on it, so you
@@ -151,8 +151,8 @@ can write the PIN's `hazard.N` lines. Run again without it: both runs must agree
 ## 6. Freeze, then verify every build
 
 ```bash
-java -Xmx1g tools/harness/Gate.java --server-lockstep freeze-stationapi+my-mod
-WORLDLINE_VERIFY=fast java -Xmx1g tools/harness/Gate.java --server-lockstep verify-stationapi+my-mod
+java -Xmx1g gate/Gate.java --server-lockstep freeze-stationapi+my-mod
+WORLDLINE_VERIFY=fast java -Xmx1g gate/Gate.java --server-lockstep verify-stationapi+my-mod
 ```
 
 `freeze` writes `traces.sha256` and seals `evidence.sha256` in the local PIN. `verify --fast`
@@ -162,7 +162,7 @@ block, an entity or a packet fails at the first tick it shows.
 ## 7. Compare with vanilla
 
 ```bash
-java -Xmx1g tools/harness/Gate.java --server-lockstep baseline-stationapi+my-mod
+java -Xmx1g gate/Gate.java --server-lockstep baseline-stationapi+my-mod
 ```
 
 `baseline` runs the vanilla cases on your variant and reports each as a byte-for-byte match, a

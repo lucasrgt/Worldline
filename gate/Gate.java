@@ -73,7 +73,7 @@ public final class Gate {
     /** {@code --changed [BASE]}: the default gate, then verify-fast of the oracles whose inputs changed. */
     private void changed(String[] arguments) throws Exception {
         if (arguments.length > 2 || arguments.length == 2 && !arguments[1].matches("[A-Za-z0-9._/~^@-]+"))
-            throw new IllegalArgumentException("usage: java tools/harness/Gate.java --changed [BASE-REF]");
+            throw new IllegalArgumentException("usage: java gate/Gate.java --changed [BASE-REF]");
         Files.createDirectories(control);
         executePhase(new String[0], false, true, false);
         List<String> command = new ArrayList<>(List.of(javaTool("java"), "-Xmx1g", "-cp",
@@ -87,7 +87,7 @@ public final class Gate {
             throws Exception {
         int slots = useSlot ? verifySlots() : 0;
         List<String> command = new ArrayList<>(List.of(javaTool("java"),
-                root.resolve("tools/harness/FairLeaseCommand.java").toString(), root.toString(),
+                root.resolve("gate/FairLeaseCommand.java").toString(), root.toString(),
                 control.toString(), Long.toString(waitMillis), Integer.toString(slots),
                 Boolean.toString(runtime), Boolean.toString(runtimeLease)));
         command.addAll(Arrays.asList(arguments));
@@ -122,7 +122,7 @@ public final class Gate {
     private static void validate(String[] arguments) {
         boolean valid = arguments.length == 0 || Arrays.equals(arguments, new String[] {"--runtime"})
                 || directTool(arguments) != null;
-        if (!valid) throw new IllegalArgumentException("usage: java tools/harness/Gate.java [--runtime"
+        if (!valid) throw new IllegalArgumentException("usage: java gate/Gate.java [--runtime"
                 + " | --qualify DOMAIN [--variant ID] | --qualify-changed"
                 + " | --server-lockstep NAME [--game ID] [--fast] | --changed [BASE-REF]"
                 + " | --external-conformance SELECTOR | --reseal-jdk [--plan|--local|--seal|STEP...]]");
@@ -210,7 +210,7 @@ public final class Gate {
     private static void selfTest() throws Exception {
         Path directory = Files.createTempDirectory("worldline-gate-");
         Path lock = directory.resolve("exclusive.lock");
-        Path source = Path.of("tools/harness/Gate.java").toAbsolutePath().normalize();
+        Path source = Path.of("gate/Gate.java").toAbsolutePath().normalize();
         String java = javaTool("java");
         String classpath = System.getenv("WORLDLINE_HARNESS_CP");
         List<String> command = classpath == null || classpath.isBlank()

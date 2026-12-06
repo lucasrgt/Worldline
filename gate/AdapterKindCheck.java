@@ -21,7 +21,7 @@ public final class AdapterKindCheck {
 
     public static void main(String[] arguments) {
         if (arguments.length > 1) {
-            System.err.println("usage: java tools/harness/AdapterKindCheck.java [repository-root]");
+            System.err.println("usage: java gate/AdapterKindCheck.java [repository-root]");
             System.exit(2);
         }
         Path root = arguments.length == 0 ? Paths.get("") : Paths.get(arguments[0]);
@@ -37,7 +37,7 @@ public final class AdapterKindCheck {
         Set<String> extensions = new LinkedHashSet<String>();
         scan(root.resolve("adapters"), "semantics", drivers, extensions);
         scan(root.resolve("worldline").resolve("extensions"), null, drivers, extensions);
-        Path harness = root.resolve("docs/architecture/layers.properties");
+        Path harness = root.resolve("gate/architecture/layers.properties");
         if (Files.isRegularFile(harness)) {
             Properties fields = load(harness);
             if (fields.containsKey("adapter.drivers"))

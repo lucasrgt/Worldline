@@ -37,7 +37,7 @@ public final class OptimizationCatalogCheck {
 
     public static void main(String[] arguments) {
         if (arguments.length > 1) {
-            System.err.println("usage: java tools/harness/OptimizationCatalogCheck.java [repository-root]");
+            System.err.println("usage: java gate/OptimizationCatalogCheck.java [repository-root]");
             System.exit(2);
         }
         Path root = arguments.length == 0 ? Paths.get("") : Paths.get(arguments[0]);
@@ -70,8 +70,8 @@ public final class OptimizationCatalogCheck {
     }
 
     private Map<String, Record> loadCatalog() throws IOException {
-        Path directory = root.resolve("quality/optimizations/catalog");
-        require(Files.isDirectory(directory), "missing quality/optimizations/catalog");
+        Path directory = root.resolve("gate/quality/optimizations/catalog");
+        require(Files.isDirectory(directory), "missing gate/quality/optimizations/catalog");
         Map<String, Record> result = new LinkedHashMap<String, Record>();
         for (Path path : files(directory, ".properties")) {
             Properties fields = new Properties();

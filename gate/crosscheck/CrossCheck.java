@@ -7,7 +7,7 @@ import java.util.concurrent.TimeUnit;
 /**
  * Cross-domain consistency checker for the Worldline gate. Runs strictly over committed frozen
  * evidence (zero game processes) across all six consistency axes, failing closed on any new
- * cross-oracle disagreement or any stale entry in {@code quality/cross-oracle-findings.properties}.
+ * cross-oracle disagreement or any stale entry in {@code gate/quality/cross-oracle-findings.properties}.
  */
 public final class CrossCheck {
     private CrossCheck() {

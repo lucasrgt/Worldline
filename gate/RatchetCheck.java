@@ -15,7 +15,7 @@ import java.util.stream.Stream;
  * coverage floors. A count that falls must be lowered in the same change; one that grows fails.
  */
 final class RatchetCheck {
-    static final String POLICY = "docs/architecture/ratchets.properties";
+    static final String POLICY = "gate/architecture/ratchets.properties";
     private static final Pattern METHOD = Pattern.compile(
             "\\n    (?:(?:public|private|protected|static|final|synchronized) )+[\\w<>\\[\\], ?]+ \\w+\\([^)]*\\)"
                     + "(?: throws [\\w., ]+)? \\{\\n");

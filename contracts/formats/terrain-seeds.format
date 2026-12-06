@@ -19,7 +19,7 @@ evidence evidence/*/vanilla/worldgen/real-start-seeds.txt
 # TerrainSeeds.readSeeds trims every line, skips blank and # lines, takes "region" as the only tag
 # and every other line as a seed.
 reader oracles/worldgen/runner/TerrainSeeds.java subset "([a-z]+)"\.equals\(parts\[0\]\)
-# Also read: tools/harness/crosscheck/CrossCheckSpawn.java reads real-start-seeds.txt as bare
+# Also read: gate/crosscheck/CrossCheckSpawn.java reads real-start-seeds.txt as bare
 # "name seed" lines and names no tag (a region line would be taken as a seed named "region").
 
 type case-name /[a-z0-9][a-z0-9-]*/

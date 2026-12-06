@@ -29,7 +29,7 @@ def _ensure_gate_classes(root):
     products = root / ".worldline/build/classes"
     if (classes / "ExternalConformance.class").is_file() and products.is_dir():
         return classes
-    proc = subprocess.run(["java", "-Xmx1g", "tools/harness/Gate.java"], cwd=root,
+    proc = subprocess.run(["java", "-Xmx1g", "gate/Gate.java"], cwd=root,
                           stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
     if proc.returncode != 0:
         raise RuntimeError(f"Gate build failed:\n{proc.stdout}")

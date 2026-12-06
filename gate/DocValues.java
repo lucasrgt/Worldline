@@ -27,7 +27,7 @@ public final class DocValues {
                     root = Path.of(arguments[++i]).toAbsolutePath().normalize();
                 }
                 default -> throw new IllegalArgumentException(
-                        "usage: java tools/harness/DocValues.java [--check|--write|--list] [--root DIR]");
+                        "usage: java gate/DocValues.java [--check|--write|--list] [--root DIR]");
             }
         }
         runWithCompiledClasses(root, mode);
@@ -82,7 +82,7 @@ public final class DocValues {
                 root.resolve("oracles/harness/StrictProperties.java").toString(),
                 root.resolve("oracles/harness/SafeTreeDelete.java").toString(),
                 root.resolve("oracles/server-simulation/ServerLockstepSubsystems.java").toString()));
-        try (Stream<Path> stream = Files.list(root.resolve("tools/harness/docvalues"))) {
+        try (Stream<Path> stream = Files.list(root.resolve("gate/docvalues"))) {
             stream.filter(p -> p.toString().endsWith(".java"))
                     .sorted()
                     .map(Path::toString)

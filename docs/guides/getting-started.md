@@ -18,7 +18,7 @@ Install Worldline and run your first check.
 ```bash
 git clone https://github.com/lazuria-org/worldline.git
 cd worldline
-java -Xmx1g tools/harness/Gate.java
+java -Xmx1g gate/Gate.java
 ```
 
 ## System requirements
@@ -45,14 +45,14 @@ Mods, sounds, coverage tools and the 1.2.5 bridge files are optional. See
 ## Check your setup
 
 ```bash
-java -Xmx1g tools/harness/Gate.java --runtime
+java -Xmx1g gate/Gate.java --runtime
 ```
 
 ## Run your first verify
 
 ```bash
 WORLDLINE_VERIFY=fast WORLDLINE_LOCKSTEP_CASE=world-only \
-  java -Xmx1g tools/harness/Gate.java --server-lockstep verify
+  java -Xmx1g gate/Gate.java --server-lockstep verify
 ```
 
 This runs the official server on one case and checks the result against its frozen evidence.

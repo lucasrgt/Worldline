@@ -17,7 +17,7 @@ final class MilestoneIdUniquenessCheck {
     private MilestoneIdUniquenessCheck() { }
 
     static void execute(Path root) throws Exception {
-        Properties reviewed = load(root.resolve("quality/milestone-id-collisions.properties"));
+        Properties reviewed = load(root.resolve("gate/quality/milestone-id-collisions.properties"));
         require("1".equals(reviewed.getProperty("schema")), "invalid milestone collision policy");
         Map<String, List<String>> smokes = new TreeMap<>();
         try (var paths = Files.list(root.resolve("evidence/b1.7.3/vanilla/protocol/smokes"))) {
@@ -70,7 +70,7 @@ final class MilestoneIdUniquenessCheck {
         try {
             Files.createDirectories(root.resolve("docs"));
             Files.createDirectories(root.resolve("quality"));
-            Files.writeString(root.resolve("quality/milestone-id-collisions.properties"),
+            Files.writeString(root.resolve("gate/quality/milestone-id-collisions.properties"),
                     "schema=1\n", StandardCharsets.UTF_8);
             Path claimed = root.resolve("evidence/b1.7.3/vanilla/protocol/smokes/m1-alpha");
             Files.createDirectories(claimed);

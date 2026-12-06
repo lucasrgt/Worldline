@@ -17,15 +17,15 @@ hand-edited
 version-key schema
 doc docs/reference/evidence.md#manifest
 evidence evidence/manifest.properties
-reader tools/harness/pins/EvidencePin.java subset (?:value\(manifest, |list\(manifest, |manifest\.getProperty\()(?:[a-zA-Z.]+ \+ )?"([a-z.]+)"
-reader tools/harness/ChangedOracles.java subset (?:value\(manifest, |list\(manifest, |manifest\.getProperty\()(?:[a-zA-Z.]+ \+ )?"([a-z.]+)"
-reader tools/harness/pins/ChangedDomains.java subset (?:value\(manifest, |list\(manifest, |manifest\.getProperty\()(?:[a-zA-Z.]+ \+ )?"([a-z.]+)"
+reader gate/pins/EvidencePin.java subset (?:value\(manifest, |list\(manifest, |manifest\.getProperty\()(?:[a-zA-Z.]+ \+ )?"([a-z.]+)"
+reader gate/ChangedOracles.java subset (?:value\(manifest, |list\(manifest, |manifest\.getProperty\()(?:[a-zA-Z.]+ \+ )?"([a-z.]+)"
+reader gate/pins/ChangedDomains.java subset (?:value\(manifest, |list\(manifest, |manifest\.getProperty\()(?:[a-zA-Z.]+ \+ )?"([a-z.]+)"
 reader oracles/harness/VerifyReceipt.java subset (?:value\(manifest, |list\(manifest, |manifest\.getProperty\()(?:[a-zA-Z.]+ \+ )?"([a-z.]+)"
-reader tools/harness/RatchetCheck.java subset (?:value\(manifest, |list\(manifest, |manifest\.getProperty\()(?:[a-zA-Z.]+ \+ )?"([a-z.]+)"
+reader gate/RatchetCheck.java subset (?:value\(manifest, |list\(manifest, |manifest\.getProperty\()(?:[a-zA-Z.]+ \+ )?"([a-z.]+)"
 # Also reads <variant>/server-simulation.cases through a computed key, which this does not see.
 reader oracles/server-simulation/ServerLockstepVariants.java subset (?:value\(manifest, |list\(manifest, |manifest\.getProperty\()(?:[a-zA-Z.]+ \+ )?"([a-z.]+)"
 # checkPinConsistencyAcrossDomains walks every key and keeps the .pin ones.
-reader tools/harness/crosscheck/CrossCheckTileTicks.java subset manifest\.stringPropertyNames\(\)\)\) \{\s*if \(!key\.endsWith\("([a-z.]+)"\)
+reader gate/crosscheck/CrossCheckTileTicks.java subset manifest\.stringPropertyNames\(\)\)\) \{\s*if \(!key\.endsWith\("([a-z.]+)"\)
 
 param game /[a-z0-9]+(?:\.[a-z0-9]+)*/
 param entry /(?:[a-z0-9]+(?:\.[a-z0-9]+)*\x2f)?[a-z0-9+.-]+\x2f[a-z-]+/

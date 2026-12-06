@@ -4,7 +4,7 @@
 
 ## Workflow
 
-1. Install the hooks once: `java tools/harness/Gate.java install-hooks`. `commit-msg` checks the
+1. Install the hooks once: `java gate/Gate.java install-hooks`. `commit-msg` checks the
    subject and trailers, `pre-commit` the change size, and `pre-push` runs the default gate.
 2. Keep each commit to one topic:
    - subject `type(scope): summary`, at most 72 characters, where `type` is one of `feat`, `fix`,
@@ -14,16 +14,16 @@
    - at most 30 files with five or more new lines and 1,200 new lines; moves and deletions are
      free.
 3. Add the trailers the paths need:
-   - `Architecture-Change: <why>` for changes under `docs/architecture/`, `tools/harness/`,
+   - `Architecture-Change: <why>` for changes under `gate/architecture/`, `tools/harness/`,
      `.githooks/`, `.github/` or to `AGENTS.md`;
    - `Evidence-Change: <why>` for changes under `evidence/` or `evidence/b1.7.3/vanilla/protocol/smokes/`.
-4. Run `java tools/harness/Gate.java` before pushing. When a change can touch recorded behavior,
-   also run `java tools/harness/Gate.java --changed`, which verify-fasts the affected oracles
+4. Run `java gate/Gate.java` before pushing. When a change can touch recorded behavior,
+   also run `java gate/Gate.java --changed`, which verify-fasts the affected oracles
    ([verifying changes quickly](docs/guides/verifying-changes-quickly.md)).
 5. Freezing or resealing evidence needs the official JARs locally and the full verify; verify-fast
    cannot write evidence.
 
-The gate audits every commit after the baseline in `docs/architecture/commit-policy.properties`.
+The gate audits every commit after the baseline in `gate/architecture/commit-policy.properties`.
 
 ## JDK set
 
@@ -34,7 +34,7 @@ The gate audits every commit after the baseline in `docs/architecture/commit-pol
 | CI | Temurin `21.0.12+8.0.LTS` |
 | TestKit Gradle plugin | JDK 17 |
 
-`quality/jdk-pins.properties` holds these pins; the gate fails when CI drifts from them.
+`gate/quality/jdk-pins.properties` holds these pins; the gate fails when CI drifts from them.
 
 ## Shared helpers
 

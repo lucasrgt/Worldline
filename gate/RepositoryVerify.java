@@ -23,7 +23,7 @@ final class RepositoryVerify {
     public static void main(String[] arguments) {
         boolean runtime = Arrays.equals(arguments, new String[] {"--runtime"});
         if (arguments.length > 0 && !runtime) {
-            System.err.println("usage: java tools/harness/Gate.java [--runtime]");
+            System.err.println("usage: java gate/Gate.java [--runtime]");
             System.exit(2);
         }
         RepositoryVerify verify = new RepositoryVerify(runtime);

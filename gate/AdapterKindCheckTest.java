@@ -9,7 +9,7 @@ import java.util.stream.Stream;
 
 /** Isolated positive and fail-closed checks for AdapterKindCheck. */
 public final class AdapterKindCheckTest {
-    private final Path checker = Paths.get("tools/harness/AdapterKindCheck.java")
+    private final Path checker = Paths.get("gate/AdapterKindCheck.java")
             .toAbsolutePath().normalize();
 
     public static void main(String[] arguments) throws Exception {
@@ -22,8 +22,8 @@ public final class AdapterKindCheckTest {
         Path root = Files.createTempDirectory("worldline-adapter-kind-").toAbsolutePath();
         try {
             write(root, "sample-mod", "extension");
-            Files.createDirectories(root.resolve("docs/architecture"));
-            Files.write(root.resolve("docs/architecture/layers.properties"),
+            Files.createDirectories(root.resolve("gate/architecture"));
+            Files.write(root.resolve("gate/architecture/layers.properties"),
                     "adapter.extensions=sample-mod\n".getBytes(StandardCharsets.UTF_8));
             Outcome valid = run(root);
             require(valid.code == 0, "valid extension failed: " + valid.text);

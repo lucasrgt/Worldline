@@ -23,7 +23,7 @@ set -eu
 unset DISPLAY WAYLAND_DISPLAY XAUTHORITY
 DIST="$WORLDLINE/.worldline/dist/testkit"
 if [ ! -f "$DIST/worldline-test-runner-0.3.1.jar" ]; then
-  (cd "$WORLDLINE" && java -Xmx1g tools/harness/Gate.java && java -Xmx1g testkit/packaging/TestKitPackage.java)
+  (cd "$WORLDLINE" && java -Xmx1g gate/Gate.java && java -Xmx1g testkit/packaging/TestKitPackage.java)
 fi
 cd "$(dirname "$0")/.."
 rm -rf build/spec-classes
@@ -130,7 +130,7 @@ If you change Worldline itself (a new probe, a new recorder option), run its gat
 push. It never starts the game:
 
 ```bash
-java -Xmx1g tools/harness/Gate.java
+java -Xmx1g gate/Gate.java
 ```
 
 The gate checks, among much else, that every smoke descriptor names the Playtest contract it

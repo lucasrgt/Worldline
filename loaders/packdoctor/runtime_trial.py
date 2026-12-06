@@ -64,7 +64,7 @@ def driver():
     """PackOfficialTrial compiled once per source and gate classes."""
     classes = ROOT / ".worldline/gate/classes"
     if not classes.is_dir():
-        raise RuntimeError("run java tools/harness/Gate.java once so .worldline/gate/classes exists")
+        raise RuntimeError("run java gate/Gate.java once so .worldline/gate/classes exists")
     source = HERE / "PackOfficialTrial.java"
     key = sha256(source.read_bytes() + str(classes.stat().st_mtime_ns).encode()).hexdigest()[:16]
     out = DRIVER / key

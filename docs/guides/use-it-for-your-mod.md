@@ -100,7 +100,7 @@ and mod-surface tiers. Exits `1` when any finding has severity `broken`.
 
 ### Official-server runtime checks and author reports (`--runtime`, `report`)
 
-Run `java tools/harness/Gate.java` once so `.worldline/gate/classes` exists, then add `--runtime`
+Run `java gate/Gate.java` once so `.worldline/gate/classes` exists, then add `--runtime`
 on any Beta 1.7.3 base variant (`modloadermp`, `stationapi`, `ornithe`, or `+probe` forms):
 
 ```bash
@@ -151,7 +151,7 @@ Worldline provides two ways to author and verify deterministic mod scenarios: **
 Package the Playtest runner JAR after running `Gate.java`:
 
 ```bash
-java -Xmx1g tools/harness/Gate.java
+java -Xmx1g gate/Gate.java
 java -Xmx1g testkit/packaging/TestKitPackage.java
 ```
 
@@ -233,15 +233,15 @@ and re-verify:
 ```bash
 # Audit hazards on one case (never checks or seals; used while drafting PIN hazard justifications)
 WORLDLINE_LOCKSTEP_COLLECT=1 WORLDLINE_LOCKSTEP_CASE=my-case \
-  java -Xmx1g tools/harness/Gate.java --server-lockstep verify-myvariant --game b1.7.3
+  java -Xmx1g gate/Gate.java --server-lockstep verify-myvariant --game b1.7.3
 
 # Freeze agreed two-process official traces under local/evidence/
 WORLDLINE_LOCKSTEP_PARALLEL=2 \
-  java -Xmx1g tools/harness/Gate.java --server-lockstep freeze-myvariant --game b1.7.3
+  java -Xmx1g gate/Gate.java --server-lockstep freeze-myvariant --game b1.7.3
 
 # Fast verify against the local frozen trace hashes
 WORLDLINE_VERIFY=fast WORLDLINE_LOCKSTEP_PARALLEL=2 \
-  java -Xmx1g tools/harness/Gate.java --server-lockstep verify-myvariant --game b1.7.3
+  java -Xmx1g gate/Gate.java --server-lockstep verify-myvariant --game b1.7.3
 ```
 
 First-party client mod scripts (`client-script 2`) follow the schema in

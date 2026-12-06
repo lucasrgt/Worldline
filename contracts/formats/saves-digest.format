@@ -15,7 +15,7 @@ reader modules/testkit/src/main/java/worldline/testkit/DomainTraceFields.java su
 reader modules/testkit/src/main/java/worldline/testkit/DomainTraceDiff.java subset Mode\.SAVES && a\.startsWith\("([a-z]+) "\)
 # parseSavesChunks: the file line sets the region context, the chunk line is read inside it. The
 # same file reads lockstep trace lines (spawn, c+, h) with other spellings.
-reader tools/harness/crosscheck/CrossCheckSpawn.java subset (?:inRegion && line|line(?=\.startsWith\("[a-z]+ "\)\) \{\s*String path))\.startsWith\("([a-z]+) "\)
+reader gate/crosscheck/CrossCheckSpawn.java subset (?:inRegion && line|line(?=\.startsWith\("[a-z]+ "\)\) \{\s*String path))\.startsWith\("([a-z]+) "\)
 
 type case-name /[a-z0-9][a-z0-9-]*/
 type rel-path /[A-Za-z0-9._-]+(?:\x2f[A-Za-z0-9._-]+)*/

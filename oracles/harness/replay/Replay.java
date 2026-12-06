@@ -105,7 +105,7 @@ public final class Replay {
                 workspace.resolve("minecraft/bin"), workspace.resolve("jars/minecraft.jar")));
         for (Path path : paths) if (!Files.exists(path)) throw new IllegalStateException(
                 "prepared runtime is missing " + root.relativize(path)
-                        + "; run java tools/harness/Gate.java" + (game ? " --smoke" : ""));
+                        + "; run java gate/Gate.java" + (game ? " --smoke" : ""));
         if (game) try (Stream<Path> libraries = Files.walk(workspace.resolve("libraries"))) {
             paths.addAll(libraries.filter(path -> path.toString().endsWith(".jar"))
                     .sorted().collect(Collectors.toList()));
@@ -119,7 +119,7 @@ public final class Replay {
 
     private List<Path> productPaths(Path classes) throws Exception {
         Properties config = new Properties();
-        try (java.io.Reader reader = Files.newBufferedReader(root.resolve("docs/architecture/layers.properties"))) {
+        try (java.io.Reader reader = Files.newBufferedReader(root.resolve("gate/architecture/layers.properties"))) {
             config.load(reader);
         }
         Set<String> modules = new LinkedHashSet<>();

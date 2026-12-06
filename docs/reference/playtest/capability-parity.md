@@ -78,7 +78,7 @@ The table above is generated from `contracts/playtest/parity.tsv`, one tab-separ
 columns `capability`, `engine`, `sdk_surface`, `status`, `proof` and `doc`. `sdk_surface` items are separated by
 `; `, and `proof` and `doc` hold repository paths separated by commas.
 
-The gate step `playtest-parity` runs `tools/harness/PlaytestParityCheck.java` and fails when:
+The gate step `playtest-parity` runs `gate/PlaytestParityCheck.java` and fails when:
 
 - an evidence domain or variant in `evidence/manifest.properties` has no row;
 - a row names an unknown engine, an invalid status or a capability slug used twice;
@@ -89,5 +89,5 @@ The gate step `playtest-parity` runs `tools/harness/PlaytestParityCheck.java` an
 After editing the file, regenerate the table:
 
 ```sh
-java tools/harness/PlaytestParityCheck.java --write   # rewrites the table on this page
+java gate/PlaytestParityCheck.java --write   # rewrites the table on this page
 ```

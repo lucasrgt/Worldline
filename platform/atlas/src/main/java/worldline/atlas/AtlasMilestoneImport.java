@@ -19,7 +19,7 @@ import java.util.regex.Pattern;
 /** Indexes explicitly scoped smoke evidence, 1.x review pages, and tracked symbols maps. */
 final class AtlasMilestoneImport {
     private static final Pattern MILESTONE = Pattern.compile("^m(\\d+)(?:-.*)?$");
-    static final String REVIEWS = "behavior/legacy-cycle-reviews.txt";
+    static final String REVIEWS = "gate/quality/behavior/legacy-cycle-reviews.txt";
 
     private AtlasMilestoneImport() {}
 

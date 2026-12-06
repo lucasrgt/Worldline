@@ -29,8 +29,8 @@ reader oracles/server-simulation/ServerLockstepBaseline.java subset startsWith\(
 reader oracles/server-simulation/ServerLockstepVariants.java subset startsWith\("([a-z][a-z0-9+-]*)\x20"\)
 reader oracles/server-simulation/ServerLockstepScripts.java subset line\.startsWith\("([a-z][a-z0-9+-]*)\x20"\)
 reader oracles/server-simulation/ServerLockstepSpawn.java subset \.filter\(line\x20->\x20line\.startsWith\("([a-z][a-z0-9+-]*)\x20"\)\)
-reader tools/harness/crosscheck/CrossCheckSpawn.java subset line\.startsWith\("(?!file\x20|chunk\x20)([a-z][a-z0-9+-]*)\x20"\)
-reader tools/harness/crosscheck/CrossCheckTraceOverlay.java subset line\.startsWith\("(?!seed\x20)([a-z][a-z0-9+-]*)\x20
+reader gate/crosscheck/CrossCheckSpawn.java subset line\.startsWith\("(?!file\x20|chunk\x20)([a-z][a-z0-9+-]*)\x20"\)
+reader gate/crosscheck/CrossCheckTraceOverlay.java subset line\.startsWith\("(?!seed\x20)([a-z][a-z0-9+-]*)\x20
 
 # ---- value types
 type lightlevel /[0-9]|1[0-5]/

@@ -19,6 +19,6 @@ Every Lazuli test that claims Beta 1.7.3 behavior cites its evidence as
 `Evidence: worldline:<smoke-id>`, and Lazuli's provenance check fails if the cited file is missing.
 
 Before removing or renaming anything a consumer may read, check
-`docs/architecture/oracle-consumers.properties`. The gate fails when a listed item disappears.
+`gate/architecture/oracle-consumers.properties`. The gate fails when a listed item disappears.
 A change to that file needs a paired change in Lazuli; see the
 [oracle interface](../reference/oracle-interface.md).

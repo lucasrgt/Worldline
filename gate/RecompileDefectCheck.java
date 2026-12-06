@@ -23,7 +23,7 @@ import java.util.jar.JarFile;
  * introduced during decompilation and recompilation.
  */
 public final class RecompileDefectCheck {
-    static final String BASELINE = "quality/recompile-fp-nan-defects.properties";
+    static final String BASELINE = "gate/quality/recompile-fp-nan-defects.properties";
     private static final String MAPPINGS = "local/workspaces/b1.7.3/conf/mappings.tiny";
     private static final Side[] SIDES = {
             new Side("server", "games/b1.7.3/artifacts/minecraft-b1.7.3-server.properties",
@@ -43,7 +43,7 @@ public final class RecompileDefectCheck {
         boolean strict = arguments.length == 1 && "--strict".equals(arguments[0]);
         boolean report = arguments.length == 1 && "--report".equals(arguments[0]);
         if (arguments.length > 1 || (arguments.length == 1 && !strict && !report)) {
-            System.err.println("usage: java tools/harness/RecompileDefectCheck.java [--strict|--report]");
+            System.err.println("usage: java gate/RecompileDefectCheck.java [--strict|--report]");
             System.exit(2);
         }
         try {

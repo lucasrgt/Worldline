@@ -122,11 +122,11 @@ fails before the oracle starts. Each target prints its game JDK. A direct oracle
 ## Reseal
 
 ```text
-java tools/harness/Gate.java --reseal-jdk --plan     # the steps and which are done
-java tools/harness/Gate.java --reseal-jdk            # every step that runs headless on any host
-java tools/harness/Gate.java --reseal-jdk --local    # on the owner's PC: those plus window and render
-java tools/harness/Gate.java --reseal-jdk STEP...    # named steps only
-java tools/harness/Gate.java --reseal-jdk --seal     # EvidencePin seal of each finished entry
+java gate/Gate.java --reseal-jdk --plan     # the steps and which are done
+java gate/Gate.java --reseal-jdk            # every step that runs headless on any host
+java gate/Gate.java --reseal-jdk --local    # on the owner's PC: those plus window and render
+java gate/Gate.java --reseal-jdk STEP...    # named steps only
+java gate/Gate.java --reseal-jdk --seal     # EvidencePin seal of each finished entry
 ```
 
 Each step runs one freeze with `WORLDLINE_TWIN_JAVA` on the canonical JDK (checked against

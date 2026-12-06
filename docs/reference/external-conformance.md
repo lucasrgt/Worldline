@@ -14,7 +14,7 @@ equal the frozen official values.
 
 ```text
 WORLDLINE_EXTERNAL_SERVER=/path/to/server-executable \
-  java tools/harness/Gate.java --external-conformance <smoke-id|server>
+  java gate/Gate.java --external-conformance <smoke-id|server>
 ```
 
 `server` selects every declarative (`oracles/protocol/runners/DataDrivenCycle.java`) smoke whose

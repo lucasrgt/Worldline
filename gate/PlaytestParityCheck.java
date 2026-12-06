@@ -26,7 +26,7 @@ public final class PlaytestParityCheck {
     static final List<String> TOOLS = List.of("rendering", "mod-variants", "doctor", "optimization-lab",
             "sensitivity-atlas", "coverage", "scenarios");
     static final List<String> STATUSES = List.of("exists", "partial", "planned");
-    private static final String REGENERATE = "run java tools/harness/PlaytestParityCheck.java --write";
+    private static final String REGENERATE = "run java gate/PlaytestParityCheck.java --write";
 
     record Row(int line, String capability, String engine, String surface, String status, String proof,
             String doc) { }
@@ -37,7 +37,7 @@ public final class PlaytestParityCheck {
         boolean write = arguments.length > 0 && arguments[0].equals("--write");
         int rest = write ? 1 : 0;
         if (arguments.length - rest > 1) {
-            System.err.println("usage: java tools/harness/PlaytestParityCheck.java [--write] [repository-root]");
+            System.err.println("usage: java gate/PlaytestParityCheck.java [--write] [repository-root]");
             System.exit(2);
         }
         Path root = Path.of(arguments.length > rest ? arguments[rest] : "").toAbsolutePath().normalize();

@@ -5,7 +5,7 @@
 # oracle twin; window = the real-window driver, which runs the vanilla Minecraft.run in a private X display.
 # Status: replayed, replayed(via CALL), skipped(reason), reimplemented(PATH: proof); "-" on a boundary row:
 # that column keeps the vanilla object.
-# Checked by tools/harness/RunLoopCensusCheck.java; see docs/reference/client-simulation.md, section Run loop.
+# Checked by gate/RunLoopCensusCheck.java; see docs/reference/client-simulation.md, section Run loop.
 loop	call	count	clientstep	render	window
 EntityRenderer.renderWorld	ChunkProviderLoadOrGenerate.setCurrentChunkOver(II)V	1	replayed(via EntityRenderer.renderWorld(FJ)V)	replayed(via EntityRenderer.renderWorld(FJ)V)	replayed(via EntityRenderer.renderWorld(FJ)V)
 EntityRenderer.renderWorld	ClippingHelperImpl.getInstance()LClippingHelper;	1	replayed(via EntityRenderer.renderWorld(FJ)V)	replayed(via EntityRenderer.renderWorld(FJ)V)	replayed(via EntityRenderer.renderWorld(FJ)V)

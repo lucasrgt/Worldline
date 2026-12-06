@@ -35,7 +35,7 @@ list) in `games/b1.7.3/adapters/client/src/main/java/worldline/b173/`.
 
 ## The check
 
-Gate step `foreign-ui-contract` (`tools/harness/ForeignUiContractCheck.java`) compiles the bridge
+Gate step `foreign-ui-contract` (`gate/ForeignUiContractCheck.java`) compiles the bridge
 against `worldline.api` only, then runs `B173ForeignUiContract` twice: with the default host list,
 where an unlisted host must stay unbound, and with a test host
 (`games/b1.7.3/adapters/client/contract-src/foreignui/testing/`) registered in `worldline.ui.hosts`, where

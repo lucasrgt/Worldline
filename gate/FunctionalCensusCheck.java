@@ -29,7 +29,7 @@ public final class FunctionalCensusCheck {
 
     public static void main(String[] arguments) {
         if (arguments.length != 0) {
-            System.err.println("usage: java tools/harness/FunctionalCensusCheck.java");
+            System.err.println("usage: java gate/FunctionalCensusCheck.java");
             System.exit(2);
         }
         try {

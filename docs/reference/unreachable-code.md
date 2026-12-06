@@ -15,7 +15,7 @@ JAR.
 
 Worldline records those provably dead sites in `census/unreachable/unreachable.tsv` across
 all four official archives (`b1.7.3` server, `b1.7.3` client, `1.2.5` server, `1.2.5` client).
-`census/subsystems/UnreachableLedgerCheck.java` runs on every `java tools/harness/Gate.java`
+`census/subsystems/UnreachableLedgerCheck.java` runs on every `java gate/Gate.java`
 invocation, validates the ledger's schema, uniqueness, and sort order unconditionally, and—when
 `local/artifacts/` JARs are present—mechanically re-proves every single row directly from
 official bytecode without trusting RetroMCP source or mappings.

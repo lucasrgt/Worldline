@@ -73,7 +73,7 @@ public final class Mc125Smoke {
     sources.add(root.resolve("oracles/harness/BytecodeFpStack.java"));
     sources.add(root.resolve("oracles/harness/BytecodeFpArithmetic.java"));
     sources.add(root.resolve("oracles/harness/RecompileFpArithAudit.java"));
-    sources.add(root.resolve("tools/harness/RecompileDefectCheck.java"));
+    sources.add(root.resolve("gate/RecompileDefectCheck.java"));
     Path out = root.resolve(".worldline/mc125/classes/runner");
     Files.createDirectories(out);
     List<String> cmd = new ArrayList<>(List.of(

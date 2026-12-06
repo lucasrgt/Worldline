@@ -12,10 +12,10 @@ import java.util.Set;
 /**
  * Scans official Minecraft Beta 1.7.3 and 1.2.5 client and server JARs against RetroMCP-recompiled
  * classes for float/double constant-folding, reassociation, and literal precision defects, enforced
- * against {@code quality/recompile-fp-arith-defects.tsv}.
+ * against {@code gate/quality/recompile-fp-arith-defects.tsv}.
  */
 final class RecompileFpArithAudit {
-    static final String BASELINE = "quality/recompile-fp-arith-defects.tsv";
+    static final String BASELINE = "gate/quality/recompile-fp-arith-defects.tsv";
     static final String HEADER = "game\tside\tobf_class\tmapped_class\tmethod\tkind\tofficial_expr\trecompiled_expr";
     private static final Set<String> GAMES = Set.of("b1.7.3", "1.2.5");
     private static final Set<String> SIDES = Set.of("client", "server");

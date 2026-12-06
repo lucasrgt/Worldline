@@ -263,7 +263,7 @@ final class ProtocolQualifyRunner {
 
   private String cliClasspath(Path adapterOut) throws Exception {
     Properties cfg = new Properties();
-    DataDrivenSupport.load(host.root.resolve("docs/architecture/layers.properties"), cfg);
+    DataDrivenSupport.load(host.root.resolve("gate/architecture/layers.properties"), cfg);
     Set<String> modules = new LinkedHashSet<>();
     addModule(cfg, "cli", modules, new LinkedHashSet<>());
     return host.classpath(List.copyOf(modules), adapterOut, null);

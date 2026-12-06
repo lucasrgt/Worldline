@@ -9,7 +9,7 @@ since: 2.0
 
 Consumers such as Lazuli read Worldline's evidence directly from a checkout. Everything on this
 page is a contract: it changes only with a version bump of the format concerned and a paired change
-in every known consumer. `docs/architecture/oracle-consumers.properties` lists the parts Lazuli uses
+in every known consumer. `gate/architecture/oracle-consumers.properties` lists the parts Lazuli uses
 today, and the gate fails when any of them disappears.
 
 ## Repository root

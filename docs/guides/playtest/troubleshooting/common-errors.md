@@ -232,7 +232,7 @@ the `{output}` path the runner gives you.
 
 The official recorder failed. The message ends with the last 1,600 characters of its log; the
 full log is `<work>/<scenario>/recorder.log` when you pass `--keep-scratch`. Run
-`java tools/harness/Gate.java --runtime` to check the JARs and the toolchain.
+`java gate/Gate.java --runtime` to check the JARs and the toolchain.
 
 ### expected recorder trace not found
 

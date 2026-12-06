@@ -28,7 +28,7 @@ final class SourceQualityCheck {
     SourceQualityCheck(Path root) { this.root = root; }
 
     void execute() throws IOException {
-        try (Reader reader = Files.newBufferedReader(root.resolve("quality/source-policy.properties"),
+        try (Reader reader = Files.newBufferedReader(root.resolve("gate/quality/source-policy.properties"),
                 StandardCharsets.UTF_8)) { policy.load(reader); }
         int width = integer("line.width");
         for (Map.Entry<String, List<String>> scope : SCOPES.entrySet())

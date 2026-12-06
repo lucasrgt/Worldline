@@ -165,7 +165,7 @@ public final class PlaytestAcceptance {
 
   Path module(String name) {
     Path value = classes.resolve(name);
-    require(Files.isDirectory(value), "missing " + value + "; run java tools/harness/Gate.java first");
+    require(Files.isDirectory(value), "missing " + value + "; run java gate/Gate.java first");
     return value;
   }
 

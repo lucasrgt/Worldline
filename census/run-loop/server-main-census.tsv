@@ -5,7 +5,7 @@
 # the server exists; StationAPI binds its block and item tags only when that happened first.
 # Columns: the mapped twin of each oracle that replaces MinecraftServer.main (lockstep, saves, terrain, census).
 # Status: replayed, replayed(via CALL), skipped(reason), reimplemented(PATH: proof).
-# Checked by tools/harness/ServerMainCensusCheck.java; see docs/reference/server-simulation.md, section Fidelity to a real server.
+# Checked by gate/ServerMainCensusCheck.java; see docs/reference/server-simulation.md, section Fidelity to a real server.
 loop	call	count	lockstep	saves	terrain	census
 MinecraftServer.main	MinecraftServer.<init>()V	1	replayed	replayed	replayed	replayed
 MinecraftServer.main	ServerGUI.initGui(LMinecraftServer;)V	1	skipped(GUI check: the oracle runs headless with no ServerGUI)	skipped(GUI check: the oracle runs headless with no ServerGUI)	skipped(GUI check: the oracle runs headless with no ServerGUI)	skipped(GUI check: the oracle runs headless with no ServerGUI)

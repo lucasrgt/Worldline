@@ -33,11 +33,11 @@ the evidence hash to the official JAR hashes, and the default gate checks it on 
 | `oracles/protocol/runners/` | Scenario runners for the frozen smokes |
 | `loaders/tools/` | Legacy loader workspace builders for the ModLoader and Forge TestKit providers |
 | `adapters/` | Game drivers: `b173-client`, `b173-server`, `modloader-forge`, `stationapi` |
-| `modules/` | Worldline's own Java libraries, built in the order of `docs/architecture/layers.properties` |
+| `modules/` | Worldline's own Java libraries, built in the order of `gate/architecture/layers.properties` |
 | `testkit/` | The TestKit product: release descriptors, packaging, Gradle plugin, examples |
 | `artifacts/` | Hash descriptors of the official JARs and toolchains |
 | `mappings/` | Mapping descriptors and semantic mapping sets |
-| `quality/` | Shrink-only ratchets and reviewed allowances |
+| `gate/quality/` | Shrink-only ratchets and reviewed allowances |
 | `docs/` | Reference, concepts, guides, status and the 1.x archive |
 
 ## Rules the gate enforces
@@ -48,8 +48,8 @@ the evidence hash to the official JAR hashes, and the default gate checks it on 
 - Per-file size limits: 250 code lines for products, 300 for harness and verification, 150 for
   adapters.
 - Modules depend only on modules declared before them in `layers.properties`.
-- Each package has one owner in `docs/architecture/responsibilities.properties`.
-- Ratchets in `quality/` never grow.
+- Each package has one owner in `gate/architecture/responsibilities.properties`.
+- Ratchets in `gate/quality/` never grow.
 - No tracked binaries.
 
 ## TestKit

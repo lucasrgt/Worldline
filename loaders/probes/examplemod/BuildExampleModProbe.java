@@ -106,7 +106,7 @@ public final class BuildExampleModProbe {
   }
 
   static Path require(Path path) {
-    if (!Files.exists(path)) throw new IllegalStateException("missing " + path + "; run java tools/harness/Gate.java");
+    if (!Files.exists(path)) throw new IllegalStateException("missing " + path + "; run java gate/Gate.java");
     return path;
   }
 

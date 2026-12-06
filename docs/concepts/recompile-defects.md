@@ -286,22 +286,22 @@ The client JAR shares 24 of the 25 server methods above (every server method exc
 ## Automated gate check
 
 `oracles/harness/BytecodeFpComparisons.java`, `oracles/harness/BytecodeFpArithmetic.java`, and
-`tools/harness/RecompileDefectCheck.java` decode `Code` attributes directly (pure Java, no
+`gate/RecompileDefectCheck.java` decode `Code` attributes directly (pure Java, no
 internal ASM) and compare official JARs against RetroMCP's recompiled `bin/` directories:
 
 - Ordered floating-point comparison NaN-bias inversions are enforced by the shrink-only ratchet
-  in `quality/recompile-fp-nan-defects.properties` (cleared to **0** entries for Beta 1.7.3).
+  in `gate/quality/recompile-fp-nan-defects.properties` (cleared to **0** entries for Beta 1.7.3).
 - Float/double constant-unfolding, reassociation, and literal-precision divergences across both
   Beta 1.7.3 and 1.2.5 are enforced by the strict baseline in
-  `quality/recompile-fp-arith-defects.tsv` (cleared from 13 sites to **0** across 21,905 methods by
+  `gate/quality/recompile-fp-arith-defects.tsv` (cleared from 13 sites to **0** across 21,905 methods by
   the reassociation patch below) and documented in
   [Float and double arithmetic recompile defects](../reference/recompile-fp-arithmetic.md).
 
-- `java tools/harness/Gate.java` runs `RecompileDefectCheckTest` in `harness-self-tests` and runs
+- `java gate/Gate.java` runs `RecompileDefectCheckTest` in `harness-self-tests` and runs
   `RecompileDefectCheck` against local JARs when present.
 - Any new FP NaN-flip regression, comparison count mismatch, or cut change fails closed.
-- `java tools/harness/RecompileDefectCheck.java --strict` fails if any FP NaN-flip site exists.
-- `java tools/harness/RecompileDefectCheck.java --report` prints every flipped method and its
+- `java gate/RecompileDefectCheck.java --strict` fails if any FP NaN-flip site exists.
+- `java gate/RecompileDefectCheck.java --report` prints every flipped method and its
   opcode transitions.
 
 ## Resolution on Worldline's side
@@ -425,7 +425,7 @@ frames). The 1.2.5 bare-arrow explosion now matches as well (see
 
 - **`RecompileDefectCheck --strict`** on re-decompiled `local/workspaces/b1.7.3`:
   `2 side(s), 8472 methods checked, 0 recorded FP NaN-flip sites matched baseline`.
-  `quality/recompile-fp-nan-defects.properties` was lowered to 0 entries.
+  `gate/quality/recompile-fp-nan-defects.properties` was lowered to 0 entries.
 - **Recompiled `AxisAlignedBB.intersectsWith`**: emits `!(var1.maxX <= this.minX) && !(var1.minX >= this.maxX) ...`
   and compiles to `dcmpg/ifle` + `dcmpl/ifge` (returns `true` when any bound is `NaN`).
 - **Bare-arrow explosion reproduction**: mapped and official twins now agree byte-for-byte across

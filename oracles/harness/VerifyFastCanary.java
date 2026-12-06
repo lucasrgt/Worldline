@@ -31,7 +31,7 @@ final class VerifyFastCanary {
         StandardCharsets.UTF_8);
     Path log = root.resolve(".worldline/verify-fast-canary.log");
     ProcessBuilder builder = new ProcessBuilder(Path.of(System.getProperty("java.home"), "bin", "java").toString(),
-        "-Xmx1g", "tools/harness/Gate.java", "--server-lockstep", "verify", "--fast").directory(root.toFile())
+        "-Xmx1g", "gate/Gate.java", "--server-lockstep", "verify", "--fast").directory(root.toFile())
         .redirectErrorStream(true).redirectOutput(log.toFile());
     builder.environment().put(VerifyMode.ENV, "fast");
     builder.environment().put(VerifyMode.EVIDENCE_ENV, copy.toString());

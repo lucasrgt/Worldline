@@ -116,7 +116,7 @@ runner requires `minecraft/bin` for mapped processes and `jars/minecraft.jar!` f
 | `runner/ClientstepConnectRun.java`, `server/ClientstepServer.java`, `server/ClientstepServerFaults.java` | Connect mode: the official server process of each run, its main (`level.dat`, server ops) and fault/edge-packet ops (`drop`, `kick-login`, `access`, `s2c-edge`) |
 | `evidence/connect/` | Frozen connect-mode scripts and hashes, the published `mp-wire-login.net` |
 | `evidence/` | Frozen scripts, SHA-256 files and the published `basics.trace` |
-| `census/run-loop/run-loop-census.tsv`, `census/run-loop/run-loop-census-1.2.5.tsv`, `tools/harness/RunLoopCensusCheck.java` | Run-loop censuses (b1.7.3, 1.2.5) and their gate check (Run loop) |
+| `census/run-loop/run-loop-census.tsv`, `census/run-loop/run-loop-census-1.2.5.tsv`, `gate/RunLoopCensusCheck.java` | Run-loop censuses (b1.7.3, 1.2.5) and their gate check (Run loop) |
 
 ## Headless
 
@@ -248,7 +248,7 @@ driver or twin sources), `replayed(via CALL)` (reached inside another replayed c
 `skipped(reason)` or `reimplemented(PATH: proof)`. The render twin's frame and tick are described
 in [the render oracle](rendering.md#run-loop).
 
-`tools/harness/RunLoopCensusCheck.java` runs in the default gate (step `run-loop-census`), over this
+`gate/RunLoopCensusCheck.java` runs in the default gate (step `run-loop-census`), over this
 census and the 1.2.5 one (section Minecraft 1.2.5). With
 the official JAR and the RetroMCP mappings present it fails when a vanilla call site is missing
 from the census, when a site count changed, or when a row names a call the JAR does not make.

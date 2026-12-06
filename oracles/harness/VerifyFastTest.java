@@ -64,7 +64,7 @@ public final class VerifyFastTest {
     expect(oracles, targets, "oracles/client-simulation/runner/ClientstepRunner.java", "client-seams",
         "client-simulation");
     expect(oracles, targets, "docs/STATUS.md");
-    expect(oracles, targets, "tools/harness/Gate.java");
+    expect(oracles, targets, "gate/Gate.java");
     List<String> every = new ArrayList<>(FAST);
     every.add("protocol"); // --qualify refuses fast mode through VerifyMode too
     every.add("realtime"); // the real-time runner reads the mode for its run count

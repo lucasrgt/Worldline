@@ -24,7 +24,7 @@ import java.util.regex.Pattern;
  * matches no site fails as well.
  */
 public final class CollectionSwapCheck {
-    static final String ALLOWLIST = "quality/collection-swaps.properties";
+    static final String ALLOWLIST = "gate/quality/collection-swaps.properties";
     private static final Pattern ORDERED = Pattern.compile(
             "\\bnew\\s+(?:java\\.util\\.)?(?:LinkedHashSet|LinkedHashMap|TreeMap|TreeSet)\\b");
     private static final Pattern WRITE = Pattern.compile(

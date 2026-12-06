@@ -8,11 +8,11 @@ since: 2.0
 # Cross-oracle consistency checks
 
 Twin comparison (`official` versus `mapped`) confirms that two builds of the same recorder agree,
-but cannot detect a harness intervention shared by both twins. `tools/harness/crosscheck/CrossCheck.java`
+but cannot detect a harness intervention shared by both twins. `gate/crosscheck/CrossCheck.java`
 compares overlapping observations across independent oracles using only committed frozen artifacts.
 
 The gate runs `CrossCheckTest` (fail-closed self-tests over synthetic injected disagreements) and
-`CrossCheck` on every `java -Xmx1g tools/harness/Gate.java` invocation with zero game processes and
+`CrossCheck` on every `java -Xmx1g gate/Gate.java` invocation with zero game processes and
 no `local/` dependency.
 
 ## CLI and ratchet semantics
@@ -22,11 +22,11 @@ java -Xmx1g -cp .worldline/gate/classes CrossCheck [--strict] [--verbose] [--tra
 ```
 
 - **Default (gate) mode:** every check runs against committed frozen evidence. Any `AGREE` check
-  that fails or any **new** `FINDING` not listed in `quality/cross-oracle-findings.properties`
-  fails closed. Any entry in `quality/cross-oracle-findings.properties` that stops triggering
+  that fails or any **new** `FINDING` not listed in `gate/quality/cross-oracle-findings.properties`
+  fails closed. Any entry in `gate/quality/cross-oracle-findings.properties` that stops triggering
   (because its underlying defect was fixed and refrozen) also fails closed so the list only shrinks.
 - **`--strict`:** fails on every `FINDING`, including audited findings currently recorded in
-  `quality/cross-oracle-findings.properties`.
+  `gate/quality/cross-oracle-findings.properties`.
 - **`--verbose`:** prints every check ID, axis, oracle pair, status (`AGREE`, `FINDING`, or
   `HASH_ONLY_GAP`), and detail string.
 - **`--traces-dir DIR`:** adds optional trace-body checks over locally generated `.trace` files
@@ -102,7 +102,7 @@ rather than approximated.
 
 ## Current audited findings
 
-The active findings are tracked in `quality/cross-oracle-findings.properties` without altering any
+The active findings are tracked in `gate/quality/cross-oracle-findings.properties` without altering any
 oracle's frozen evidence:
 
 1. **`pr03-difficulty-labels` (PR-03):** Beta 1.7.3 dedicated server ignores `difficulty=N` in

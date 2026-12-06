@@ -101,7 +101,7 @@ public final class DomainScenarioRunner {
             env.put("WORLDLINE_LOCKSTEP_SCRIPT", compiledFile.toAbsolutePath().toString());
             env.put("WORLDLINE_LOCKSTEP_PROCESSES", "2");
             execRecorder(root, List.of(javaBin(), "-Xmx1g",
-                    root.resolve("tools/harness/Gate.java").toString(),
+                    root.resolve("gate/Gate.java").toString(),
                     "--server-lockstep", "run"), env, runDir.resolve("recorder.log"),
                     options.timeoutSeconds());
             return readProduced(root.resolve(".worldline/lockstep/" + scenario.name() + ".trace"));

@@ -42,8 +42,8 @@ variants (`modloadermp`, `forge-1.0.6`, `forge-1.2.5`, `stationapi`, `ornithe`, 
 
 ```text
 java -Xmx1g tools/contracts/Contracts.java check
-java -Xmx1g tools/harness/Gate.java
-java tools/harness/Gate.java install-hooks
+java -Xmx1g gate/Gate.java
+java gate/Gate.java install-hooks
 ```
 
 2. Supply official JARs, toolchain checkouts, mappings and loader archives in gitignored `local/`,
@@ -54,7 +54,7 @@ then verify runtime descriptors (full `local/` inventory in
 java tools/artifacts/Acquire.java b1.7.3 all
 java tools/artifacts/Acquire.java 1.2.5 all
 java tools/toolchains/Bootstrap.java workspace
-java -Xmx1g tools/harness/Gate.java --runtime
+java -Xmx1g gate/Gate.java --runtime
 ```
 
 3. Run `verify-fast` (official JAR once per case against frozen SHA-256 hashes, preceded by a
@@ -62,9 +62,9 @@ fail-closed canary; see [verifying changes quickly](docs/guides/verifying-change
 
 ```text
 WORLDLINE_LOCKSTEP_PARALLEL=2 WORLDLINE_EXTERNAL_JOBS=2 \
-  java -Xmx1g tools/harness/Gate.java --changed
+  java -Xmx1g gate/Gate.java --changed
 WORLDLINE_VERIFY=fast WORLDLINE_LOCKSTEP_CASE=world-only \
-  java -Xmx1g tools/harness/Gate.java --server-lockstep verify
+  java -Xmx1g gate/Gate.java --server-lockstep verify
 ```
 
 Mod and pack authors can start with [using Worldline for your mod](docs/guides/use-it-for-your-mod.md).

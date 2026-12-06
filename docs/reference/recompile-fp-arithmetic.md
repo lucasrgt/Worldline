@@ -21,8 +21,8 @@ the four workspaces rebuilt by it, the audit finds **0 sites**.
 
 `oracles/harness/BytecodeFpArithmetic.java`, `oracles/harness/BytecodeFpStack.java`, and
 `oracles/harness/RecompileFpArithAudit.java` (invoked by `RecompileDefectCheck` on every
-`java tools/harness/Gate.java` run) still detect, classify, and enforce a strict 1-to-1 baseline in
-`quality/recompile-fp-arith-defects.tsv`, which is now empty. Any new arithmetic divergence fails
+`java gate/Gate.java` run) still detect, classify, and enforce a strict 1-to-1 baseline in
+`gate/quality/recompile-fp-arith-defects.tsv`, which is now empty. Any new arithmetic divergence fails
 the gate.
 
 ## Detection methodology and filtered benign patterns
@@ -77,7 +77,7 @@ and all class-level `final` float/double field constants, before and after the p
 
 ## Catalog of the 13 fixed sites
 
-These sites were in `quality/recompile-fp-arith-defects.tsv` before the patch. They are kept
+These sites were in `gate/quality/recompile-fp-arith-defects.tsv` before the patch. They are kept
 here as the record of what the patch fixed.
 
 | # | Game | Side | Obf | Mapped class & method | Kind | Official -> Recompiled expression |
@@ -278,7 +278,7 @@ unless it reads `var0 + (var2 + var4)` and `var0 * (var2 * var4)` for `double`,
 ## Running and enforcing
 
 ```bash
-# Runs inside java tools/harness/Gate.java (both NaN-flip and FP arithmetic checks)
+# Runs inside java gate/Gate.java (both NaN-flip and FP arithmetic checks)
 java -Xmx1g -cp .worldline/gate/classes RecompileDefectCheck
 
 # Print every detected site with canonical official vs recompiled expression trees

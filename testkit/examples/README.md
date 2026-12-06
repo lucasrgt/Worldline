@@ -34,7 +34,7 @@ See [`docs/reference/testkit.md`](../../docs/reference/testkit.md) for the full 
 The 1.x Java 8 specs in `src/test/java/example/` and [`ci/worldline-test.yml`](ci/worldline-test.yml) remain supported for backward compatibility:
 
 ```text
-java -Xmx1g tools/harness/Gate.java
+java -Xmx1g gate/Gate.java
 javac --release 8 -Xlint:all,-options -Werror \
   -classpath ".worldline/build/classes/api:.worldline/build/classes/testmodel:.worldline/build/classes/testapi" \
   -d .worldline/testkit/examples-classes testkit/examples/src/test/java/example/*.java

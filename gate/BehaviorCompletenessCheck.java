@@ -32,7 +32,7 @@ public final class BehaviorCompletenessCheck {
 
     public static void main(String[] arguments) {
         if (arguments.length != 0) {
-            System.err.println("usage: java tools/harness/BehaviorCompletenessCheck.java");
+            System.err.println("usage: java gate/BehaviorCompletenessCheck.java");
             System.exit(2);
         }
         try { new BehaviorCompletenessCheck().execute(); }
@@ -72,7 +72,7 @@ public final class BehaviorCompletenessCheck {
     }
 
     private void loadPolicy() throws IOException {
-        Properties policy = load(root.resolve("behavior/coverage.properties"));
+        Properties policy = load(root.resolve("gate/quality/behavior/coverage.properties"));
         require("1".equals(required(policy, "schema")), "unsupported behavior coverage schema");
         pendingMax = Integer.parseInt(required(policy, "pending.max.milestone"));
         pendingExpected = Integer.parseInt(required(policy, "pending.expected"));

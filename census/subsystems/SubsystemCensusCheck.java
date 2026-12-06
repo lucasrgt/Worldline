@@ -13,7 +13,7 @@ import java.util.Properties;
  * references, live official-JAR bytecode completeness, and the shrink-only uncovered ratchet.
  */
 public final class SubsystemCensusCheck {
-    static final String BASELINE = "quality/subsystem-uncovered-baseline.properties";
+    static final String BASELINE = "gate/quality/subsystem-uncovered-baseline.properties";
     private static final Comparator<SubsystemCensus.Row> ROW_ORDER = Comparator
             .comparingInt((SubsystemCensus.Row r) -> SubsystemExtractor.KINDS.indexOf(r.kind()))
             .thenComparing(SubsystemCensus.Row::subsystem);

@@ -82,7 +82,7 @@ script, and `evidence.sha256` seals them.
 ### 1. Freeze
 
 ```bash
-java -Xmx1g tools/harness/Gate.java --server-lockstep freeze-stationapi+my-mod
+java -Xmx1g gate/Gate.java --server-lockstep freeze-stationapi+my-mod
 ```
 
 Freezing runs every case on the twins; a case whose runs disagree is not frozen.
@@ -90,8 +90,8 @@ Freezing runs every case on the twins; a case whose runs disagree is not frozen.
 ### 2. Verify
 
 ```bash
-java -Xmx1g tools/harness/Gate.java --server-lockstep verify-stationapi+my-mod
-WORLDLINE_VERIFY=fast java -Xmx1g tools/harness/Gate.java --server-lockstep verify-stationapi+my-mod
+java -Xmx1g gate/Gate.java --server-lockstep verify-stationapi+my-mod
+WORLDLINE_VERIFY=fast java -Xmx1g gate/Gate.java --server-lockstep verify-stationapi+my-mod
 ```
 
 `verify` replays every case on the twins. `--fast` (or `WORLDLINE_VERIFY=fast`) runs the official

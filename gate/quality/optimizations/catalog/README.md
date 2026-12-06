@@ -4,7 +4,7 @@ Each record is one UTF-8 `.properties` file named after its stable ID. It descri
 optimization in Worldline's own code: what it changes, its risks, how to roll it back and the
 evidence behind it. `../TEMPLATE.properties` lists every required field.
 
-`tools/harness/OptimizationCatalogCheck.java` (gate step `optimization`) fails when:
+`gate/OptimizationCatalogCheck.java` (gate step `optimization`) fails when:
 
 - a field is missing, the schema is not `worldline.optimization.v1`, or the file name differs
   from the ID;

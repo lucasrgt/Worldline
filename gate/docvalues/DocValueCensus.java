@@ -247,7 +247,7 @@ final class DocValueCensus {
         DocValueFormat.put(out, "repo.contracts.formats", DocValueFormat.plain(formats));
 
         Properties ratchets = DocValueFormat.loadProps(
-                root.resolve("docs/architecture/ratchets.properties"));
+                root.resolve("gate/architecture/ratchets.properties"));
         DocValueFormat.put(out, "repo.ratchets.frozen_smokes",
                 ratchets.getProperty("frozen.smokes").trim());
         DocValueFormat.put(out, "repo.ratchets.lint_suppressions",
@@ -256,7 +256,7 @@ final class DocValueCensus {
                 ratchets.getProperty("duplicate.method.bodies").trim());
 
         Properties findings = DocValueFormat.loadProps(
-                root.resolve("quality/cross-oracle-findings.properties"));
+                root.resolve("gate/quality/cross-oracle-findings.properties"));
         long findingCount = findings.stringPropertyNames().stream()
                 .filter(k -> k.startsWith("finding.") && k.endsWith(".summary")).count();
         DocValueFormat.put(out, "repo.findings.count", DocValueFormat.plain(findingCount));
@@ -266,7 +266,7 @@ final class DocValueCensus {
         DocValueFormat.put(out, "repo.flaky.rows", DocValueFormat.plain(flakyRows));
 
         Properties dup = DocValueFormat.loadProps(
-                root.resolve("quality/duplication-ratchet.properties"));
+                root.resolve("gate/quality/duplication-ratchet.properties"));
         for (String key : dup.stringPropertyNames()) {
             DocValueFormat.put(out, "repo.duplication." + key.replace('-', '_'),
                     dup.getProperty(key).trim());

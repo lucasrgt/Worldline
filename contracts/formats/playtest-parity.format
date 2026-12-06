@@ -13,7 +13,7 @@ fixed-version 1
 hand-edited
 doc docs/reference/playtest/capability-parity.md#the-matrix-file
 evidence contracts/playtest/parity.tsv
-reader tools/harness/PlaytestParityCheck.java subset HEADER = "(capability\\tengine\\tsdk_surface\\tstatus\\tproof\\tdoc)"
+reader gate/PlaytestParityCheck.java subset HEADER = "(capability\\tengine\\tsdk_surface\\tstatus\\tproof\\tdoc)"
 
 # CAPABILITY<TAB>ENGINE<TAB>SDK_SURFACE<TAB>STATUS<TAB>PROOF<TAB>DOC: a slug, an evidence domain, variant or
 # tool, the surface items separated by "; ", exists, partial or planned, then the paths.

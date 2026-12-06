@@ -21,9 +21,9 @@ final class SmokeStatementBudget {
 
     SmokeStatementBudget(Path root) throws IOException {
         this.root = root;
-        load(root.resolve("docs/architecture/layers.properties"), config);
-        load(root.resolve("quality/source-policy.properties"), policy);
-        load(root.resolve("quality/smoke-statement-debt.properties"), debt);
+        load(root.resolve("gate/architecture/layers.properties"), config);
+        load(root.resolve("gate/quality/source-policy.properties"), policy);
+        load(root.resolve("gate/quality/smoke-statement-debt.properties"), debt);
     }
 
     public static void main(String[] arguments) throws Exception {

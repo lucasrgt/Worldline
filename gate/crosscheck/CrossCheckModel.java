@@ -15,7 +15,7 @@ import java.util.TreeSet;
  * Shared result model, finding-ratchet evaluator, and file/TSV helpers for cross-oracle checks.
  */
 final class CrossCheckModel {
-    static final String FINDINGS_FILE = "quality/cross-oracle-findings.properties";
+    static final String FINDINGS_FILE = "gate/quality/cross-oracle-findings.properties";
 
     enum Status {
         AGREE,

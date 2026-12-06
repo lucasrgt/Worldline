@@ -25,7 +25,7 @@ final class FilesWalkPolicy {
     }
 
     static void execute(Path root) throws Exception {
-        Path policyPath = root.resolve("quality/files-walk-allowlist.properties");
+        Path policyPath = root.resolve("gate/quality/files-walk-allowlist.properties");
         Properties policy = StrictProperties.load(policyPath);
         require("2".equals(policy.remove("schema")), "invalid Files traversal allowlist schema");
         Map<String, Integer> actual = census(root);
@@ -60,7 +60,7 @@ final class FilesWalkPolicy {
                 .append("schema=2\n");
         new TreeMap<>(actual).forEach((path, count) -> output.append(path).append('=')
                 .append(count).append('\n'));
-        Files.writeString(root.resolve("quality/files-walk-allowlist.properties"), output,
+        Files.writeString(root.resolve("gate/quality/files-walk-allowlist.properties"), output,
                 StandardCharsets.UTF_8);
         System.out.println("Files traversal allowlist written: " + actual.size() + " files");
     }

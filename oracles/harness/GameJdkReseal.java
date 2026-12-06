@@ -9,7 +9,7 @@ import java.util.Set;
 import java.util.concurrent.TimeUnit;
 
 /**
- * {@code java tools/harness/Gate.java --reseal-jdk [--plan | --local | --seal | STEP...]}: freezes every domain
+ * {@code java gate/Gate.java --reseal-jdk [--plan | --local | --seal | STEP...]}: freezes every domain
  * again on the canonical game JDK of {@link GameJdk}, then seals each entry whose steps all finished.
  *
  * <p>Each step is one freeze (or the protocol qualify) run with {@code WORLDLINE_TWIN_JAVA} on the canonical JDK

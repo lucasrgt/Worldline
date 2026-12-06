@@ -152,7 +152,7 @@ def save(directory, rows):
 def batch(out, cases, env, rows, keep_worlds):
     (out / "selection.txt").write_text("".join(c["case"] + "\n" for c in cases))
     selected = {r["case"]: r for r in cases}
-    cmd = ["java", "-Xmx1g", "tools/harness/Gate.java", "--external-conformance", "selection"]
+    cmd = ["java", "-Xmx1g", "gate/Gate.java", "--external-conformance", "selection"]
     with (out / "gate.log").open("a") as log, subprocess.Popen(
             cmd, env=env, cwd=ROOT, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True) as proc:
         for line in proc.stdout:

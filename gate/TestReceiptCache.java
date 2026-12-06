@@ -34,8 +34,8 @@ final class TestReceiptCache {
         update(digest, System.getProperty("os.name"));
         update(digest, System.getProperty("os.arch"));
         update(digest, "assertions=enabled");
-        digest.update(Files.readAllBytes(root.resolve("tools/harness/TestBuild.java")));
-        digest.update(Files.readAllBytes(root.resolve("tools/harness/TestReceiptCache.java")));
+        digest.update(Files.readAllBytes(root.resolve("gate/TestBuild.java")));
+        digest.update(Files.readAllBytes(root.resolve("gate/TestReceiptCache.java")));
         return HexFormat.of().formatHex(digest.digest());
     }
 

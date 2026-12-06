@@ -145,7 +145,7 @@ final class ServerLockstepCoverage {
     String lastCol = mappedTwin ? "lines" : "instructions";
     StringBuilder text = new StringBuilder(
         "# Aggregate JaCoCo coverage (" + game.id + " " + targetTwin() + ") over every lockstep script.\n"
-            + "# Regenerate: WORLDLINE_LOCKSTEP_COVERAGE=1 java tools/harness/Gate.java"
+            + "# Regenerate: WORLDLINE_LOCKSTEP_COVERAGE=1 java gate/Gate.java"
             + " --server-lockstep verify" + (game.is125() ? " --game 1.2.5" : "") + "\n"
             + "class\tofficial\tsubsystem\tmethods\tbranches\t" + lastCol + "\n");
     for (String[] row : rows)

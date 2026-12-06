@@ -48,7 +48,7 @@ public final class FairLeaseCommand {
             }
             if (runtime) acquireRuntime(root, control, waitMillis, leases);
             List<String> command = new ArrayList<>(List.of(javaTool("java"),
-                    root.resolve("tools/harness/Gate.java").toString(), "--internal"));
+                    root.resolve("gate/Gate.java").toString(), "--internal"));
             for (int index = 6; index < arguments.length; index++) command.add(arguments[index]);
             ProcessBuilder builder = new ProcessBuilder(command).directory(root.toFile()).inheritIO();
             builder.environment().put("WORLDLINE_GATE_INTERNAL", "true");

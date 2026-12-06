@@ -57,7 +57,7 @@ JARs, which Worldline checks by hash. Use of the game is governed by the
 - **[LaunchWrapper](https://github.com/MCPHackers/LaunchWrapper)** `1.3.0` by MCPHackers (MIT).
   Starts the client in mapped and legacy loader runs.
 - **[Eclipse Temurin](https://adoptium.net/)** by Eclipse Adoptium (GPL-2.0 with Classpath
-  Exception). JDK 21 (`21.0.12+8` in `quality/jdk-pins.properties`) runs the harness and CI; JDK 8
+  Exception). JDK 21 (`21.0.12+8` in `gate/quality/jdk-pins.properties`) runs the harness and CI; JDK 8
   (`1.8.0_514-b01`, canonical game JDK in `artifacts/toolchains/game-jdk.properties`) and JRE 8 run
   2011-2012 twins.
 
@@ -127,7 +127,7 @@ mappings downloaded into `local/mappings/`.
 - **[JaCoCo](https://github.com/jacoco/jacoco)** `0.8.12` by Mountainminds and contributors (EPL-2.0).
   Measures how much of each game or mod archive the recorders reach.
 - **[tokei](https://github.com/XAMPPRocky/tokei)** `14.0.0` by Erin Power and contributors
-  (MIT OR Apache-2.0). Counts code lines for the gate's size budgets (`quality/tokei-pins.properties`).
+  (MIT OR Apache-2.0). Counts code lines for the gate's size budgets (`gate/quality/tokei-pins.properties`).
 - **[JUnit Jupiter](https://github.com/junit-team/junit-framework)** `5.12.2` (EPL-2.0). Tests the
   TestKit Gradle plugin (`testkit/gradle-plugin/`).
 - **[Vitest](https://github.com/vitest-dev/vitest)** (MIT). The TestKit console reporter and spec

@@ -14,14 +14,14 @@ import java.util.stream.Stream;
  * byte-identical per-tick traces. See docs/reference/server-simulation.md.
  *
  * <pre>
- * java tools/harness/Gate.java --server-lockstep verify          # every frozen evidence script
- * java tools/harness/Gate.java --server-lockstep freeze          # rewrite the frozen evidence
- * java tools/harness/Gate.java --server-lockstep NAME            # one evidence script, unfrozen
- * java tools/harness/Gate.java --server-lockstep generate-SEED[-TICKS] # generated (200 ticks)
- * java tools/harness/Gate.java --server-lockstep world-SEED[-TICKS]    # version-2 generator (400)
- * java tools/harness/Gate.java --server-lockstep suite-SEED-N-TICKS    # write N generated evidence scripts
- * WORLDLINE_LOCKSTEP_SCRIPT=PATH java tools/harness/Gate.java --server-lockstep run
- * java tools/harness/Gate.java --server-lockstep verify-VARIANT  # a mod variant (freeze-VARIANT)
+ * java gate/Gate.java --server-lockstep verify          # every frozen evidence script
+ * java gate/Gate.java --server-lockstep freeze          # rewrite the frozen evidence
+ * java gate/Gate.java --server-lockstep NAME            # one evidence script, unfrozen
+ * java gate/Gate.java --server-lockstep generate-SEED[-TICKS] # generated (200 ticks)
+ * java gate/Gate.java --server-lockstep world-SEED[-TICKS]    # version-2 generator (400)
+ * java gate/Gate.java --server-lockstep suite-SEED-N-TICKS    # write N generated evidence scripts
+ * WORLDLINE_LOCKSTEP_SCRIPT=PATH java gate/Gate.java --server-lockstep run
+ * java gate/Gate.java --server-lockstep verify-VARIANT  # a mod variant (freeze-VARIANT)
  * WORLDLINE_LOCKSTEP_COVERAGE=1 ...                               # plus JaCoCo of the official JAR
  * </pre>
  */

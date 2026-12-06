@@ -15,13 +15,13 @@ and player state after every tick. A reimplementation replays the same script an
 state against the trace, so the first divergent tick and field are found directly.
 
 ```text
-java tools/harness/Gate.java --server-lockstep verify [--game b1.7.3|1.2.5]  # frozen evidence, 4 processes each
-java tools/harness/Gate.java --server-lockstep freeze [--game b1.7.3|1.2.5]  # rewrite the frozen evidence
-java tools/harness/Gate.java --server-lockstep NAME [--game b1.7.3|1.2.5]    # one evidence script, unchecked
-java tools/harness/Gate.java --server-lockstep generate-SEED[-TICKS]         # version-1 inputs (200 ticks)
-java tools/harness/Gate.java --server-lockstep world-SEED[-TICKS] [--game G] # generator (v2 b1.7.3 / v4 1.2.5)
-java tools/harness/Gate.java --server-lockstep suite-SEED-N-TICKS [--game G] # write generated-SEED.. evidence
-WORLDLINE_LOCKSTEP_SCRIPT=path java tools/harness/Gate.java --server-lockstep run [--game b1.7.3|1.2.5]
+java gate/Gate.java --server-lockstep verify [--game b1.7.3|1.2.5]  # frozen evidence, 4 processes each
+java gate/Gate.java --server-lockstep freeze [--game b1.7.3|1.2.5]  # rewrite the frozen evidence
+java gate/Gate.java --server-lockstep NAME [--game b1.7.3|1.2.5]    # one evidence script, unchecked
+java gate/Gate.java --server-lockstep generate-SEED[-TICKS]         # version-1 inputs (200 ticks)
+java gate/Gate.java --server-lockstep world-SEED[-TICKS] [--game G] # generator (v2 b1.7.3 / v4 1.2.5)
+java gate/Gate.java --server-lockstep suite-SEED-N-TICKS [--game G] # write generated-SEED.. evidence
+WORLDLINE_LOCKSTEP_SCRIPT=path java gate/Gate.java --server-lockstep run [--game b1.7.3|1.2.5]
 ```
 
 | Variable | Default | Effect |
@@ -450,16 +450,16 @@ first-party directory copied into the run's `config/`, or `-`) or `mod.config.pi
 each.
 
 ```text
-java tools/harness/Gate.java --server-lockstep verify-modloadermp        # loader-neutral
-java tools/harness/Gate.java --server-lockstep verify-modloadermp+probe  # the probe mod
-java tools/harness/Gate.java --server-lockstep verify-stationapi         # Knot, loader-neutral
-java tools/harness/Gate.java --server-lockstep verify-stationapi+probe   # the StationAPI probe
-java tools/harness/Gate.java --server-lockstep verify-ornithe            # Knot (Calamus gen2), loader-neutral
-java tools/harness/Gate.java --server-lockstep verify-ornithe+probe      # the Ornithe probe
-java tools/harness/Gate.java --server-lockstep verify-ornithe --game 1.2.5 # Knot (Calamus gen2 1.2.5), loader-neutral
-java tools/harness/Gate.java --server-lockstep freeze-VARIANT            # rewrite traces.sha256
-java tools/harness/Gate.java --server-lockstep baseline-VARIANT          # diff against loader-neutral
-java tools/harness/Gate.java --server-lockstep modgen-VARIANT-SEED-TICKS # generate v3 mod script
+java gate/Gate.java --server-lockstep verify-modloadermp        # loader-neutral
+java gate/Gate.java --server-lockstep verify-modloadermp+probe  # the probe mod
+java gate/Gate.java --server-lockstep verify-stationapi         # Knot, loader-neutral
+java gate/Gate.java --server-lockstep verify-stationapi+probe   # the StationAPI probe
+java gate/Gate.java --server-lockstep verify-ornithe            # Knot (Calamus gen2), loader-neutral
+java gate/Gate.java --server-lockstep verify-ornithe+probe      # the Ornithe probe
+java gate/Gate.java --server-lockstep verify-ornithe --game 1.2.5 # Knot (Calamus gen2 1.2.5), loader-neutral
+java gate/Gate.java --server-lockstep freeze-VARIANT            # rewrite traces.sha256
+java gate/Gate.java --server-lockstep baseline-VARIANT          # diff against loader-neutral
+java gate/Gate.java --server-lockstep modgen-VARIANT-SEED-TICKS # generate v3 mod script
 WORLDLINE_LOCKSTEP_CASE=NAME ... verify-VARIANT                           # one case, unchecked
 ```
 
@@ -846,7 +846,7 @@ the official `main` remapped, and no StationAPI or Ornithe mixin targets it, so 
 twin, which LockstepRemap generates from the official twin, makes the same call first.
 `census/run-loop/server-main-census.tsv` and `census/run-loop/server-main-census-1.2.5.tsv` list every call and
 field write of the official `main` and `startServer` with what each mapped twin does with it;
-`tools/harness/ServerMainCensusCheck.java` (gate step `server-main-census`) checks them against
+`gate/ServerMainCensusCheck.java` (gate step `server-main-census`) checks them against
 the server JARs and fails when a harness source constructs `MinecraftServer` before StatList init.
 
 ## Determinism
@@ -1714,7 +1714,7 @@ all 4 processes (2 official JAR + 2 RetroMCP-recompiled mapped):
 
 ### Minecraft 1.2.5 coverage (JaCoCo 0.8.12, official server JAR)
 
-Measured with `WORLDLINE_LOCKSTEP_COVERAGE=1 WORLDLINE_LOCKSTEP_PARALLEL=1 java -Xmx1g tools/harness/Gate.java --server-lockstep verify --game 1.2.5`
+Measured with `WORLDLINE_LOCKSTEP_COVERAGE=1 WORLDLINE_LOCKSTEP_PARALLEL=1 java -Xmx1g gate/Gate.java --server-lockstep verify --game 1.2.5`
 using `ServerLockstepSubsystems` (`excluded` adds `Anvil*`, `RCon*`, `PlayerUsageSnooper*`,
 `Profiler*`, `IThreadedFileIO`, `IServer`, `PostHttp`, `IProgressUpdate`). Per-class results are
 frozen in `evidence/1.2.5/vanilla/server-simulation/coverage.tsv`.

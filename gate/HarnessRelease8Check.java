@@ -34,8 +34,8 @@ import javax.tools.ToolProvider;
  */
 final class HarnessRelease8Check {
   private static final List<String> HOST_ONLY_PREFIXES = List.of(
-      "tools/harness/pins/", "tools/harness/crosscheck/", "census/subsystems/",
-      "tools/harness/docvalues/", "census/mod-surface/modscan/", "oracles/protocol/audit/",
+      "gate/pins/", "gate/crosscheck/", "census/subsystems/",
+      "gate/docvalues/", "census/mod-surface/modscan/", "oracles/protocol/audit/",
       "loaders/stationapi/headless/", "oracles/server-simulation/remap/", "oracles/rendering/runner/",
       "oracles/client-simulation/runner/", "oracles/worldgen/runner/",
       "oracles/saves/inspector/", "oracles/wire/proxy/",

@@ -11,7 +11,7 @@ evidence evidence/b1.7.3/vanilla/saves/index.txt
 evidence evidence/*/vanilla/saves/index.txt
 writer oracles/saves/inspector/SavesEvidence.java lines\.add\("([a-z-]+) " \+
 # verifyIndex: "case" lines name <case>.digest, every other line is a diff.
-reader tools/harness/crosscheck/CrossCheckNbt.java subset "([a-z]+)"\.equals\(p\[0\]\)
+reader gate/crosscheck/CrossCheckNbt.java subset "([a-z]+)"\.equals\(p\[0\]\)
 
 type case-name /[a-z0-9][a-z0-9-]*/
 type diff-file /roundtrip-diff(?:-stop)?\.txt/
