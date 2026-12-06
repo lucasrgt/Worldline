@@ -143,7 +143,7 @@ A failed test leaves its files in `build/playtest/artifacts/<test id>/`:
 | File | Holds | Open it with |
 | --- | --- | --- |
 | `failure.txt` | The failure as printed | Any editor |
-| `failure.scenario` | The named steps the test ran, as a [scenario](../scripts-and-inputs/scenario-inputs.md) | Any editor |
+| `failure.scenario` | The named steps the test ran, with the tick of each | Any editor |
 | `failure.gui.txt` | The screen that was open, as a tree | Any editor |
 | `failure.trace` | What the game did, tick by tick | `report.html` |
 | `failure.state` | The game at the failure: world, player, inventories | `report.html` |
