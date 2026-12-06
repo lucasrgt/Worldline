@@ -13,7 +13,13 @@ public final class BlockCheck {
         this.subject = subject; this.expected = expected; this.origin = origin;
     }
 
-    /** Ticks until the test is at tick {@code tick}, counted from the start of the body, then checks. */
+    /**
+     * Ticks until the test is at tick {@code tick}, then checks.
+     *
+     * @deprecated an assertion that moves time hides a side effect; call
+     *     {@link GameContext#tickTo(int)} in the act step and assert after it.
+     */
+    @Deprecated
     public void atTick(int tick) {
         GameContext context = subject.context();
         context.claim(this);

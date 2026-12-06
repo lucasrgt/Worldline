@@ -20,6 +20,7 @@ import worldline.api.RemoteItemStack;
 import worldline.api.RuntimeState;
 import worldline.api.WorldSource;
 import worldline.test.BlockAt;
+import worldline.test.BlockCheck;
 import worldline.test.GameBody;
 import worldline.test.Pos;
 import worldline.test.Stack;
@@ -33,7 +34,7 @@ import static worldline.test.Expect.given;
 import static worldline.test.Worldline.game;
 import static worldline.test.Worldline.pos;
 
-/** Pos, vanilla types, block handles, containers and atTick against a scripted furnace world. */
+/** Pos, vanilla types, block handles, containers, tickTo and atTick against a scripted furnace world. */
 public final class GameContextTest {
     private GameContextTest() {}
 
@@ -52,8 +53,12 @@ public final class GameContextTest {
             given(furnace).is(Blocks.FURNACE);
             expect(furnace).toBe(Blocks.FURNACE);
             ctx.tick();
-            expect(furnace).toBe(Blocks.LIT_FURNACE).atTick(100);
-            expect(ctx.at(spot)).toBe(Blocks.FURNACE).atTick(101);
+            ctx.tickTo(100);
+            ctx.tickTo(100);
+            require(ctx.ticks() == 100, "tickTo the current tick does not tick");
+            expect(furnace).toBe(Blocks.LIT_FURNACE);
+            ctx.tick();
+            expect(ctx.at(spot)).toBe(Blocks.FURNACE);
             require(ctx.ticks() == 101 && furnace.container().get(Furnace.FUEL) == null, "ticks and fuel");
             require(furnace.north().pos().equals(pos(8, 65, 7)) && furnace.east().pos().equals(pos(9, 65, 8))
                     && furnace.below().offset(0, 2, 0).pos().equals(pos(8, 66, 8))
@@ -68,7 +73,8 @@ public final class GameContextTest {
         WorldlineAssertionError late = fails(WorldlineAssertionError.class, ctx -> {
             BlockAt furnace = ctx.block(spot);
             furnace.set(Blocks.FURNACE).container().put(Furnace.FUEL, Items.STICK);
-            expect(furnace).toBe(Blocks.FURNACE).atTick(101);
+            ctx.tickTo(101);
+            expect(furnace).toBe(Blocks.FURNACE);
         }, 101);
         require(late.getMessage().equals("block at (8, 65, 8) is not b1.7.3:furnace at tick 101")
                 && late.expected().equals("b1.7.3:furnace")
@@ -78,9 +84,10 @@ public final class GameContextTest {
         require(late.getStackTrace()[0].getFileName().equals("GameContextTest.java"), "failure source");
         IllegalStateException past = fails(IllegalStateException.class, ctx -> {
             ctx.tick(10);
-            expect(ctx.block(spot)).toBe(Blocks.AIR).atTick(5);
+            ctx.tickTo(5);
         }, 100);
         require(past.getMessage().equals("tick 5 is in the past; the test is at tick 10"), "past tick");
+        deprecatedAtTick(spot);
         WorldlineAssertionError deferred = fails(WorldlineAssertionError.class,
                 ctx -> expect(ctx.block(spot)).toBe(Blocks.STONE), 100);
         require(deferred.getMessage().endsWith("is not b1.7.3:stone at tick 0"), "check at body end");
@@ -100,6 +107,29 @@ public final class GameContextTest {
         require(range.getMessage().equals(
                 "slot 3 is outside b1.7.3:furnace at (8, 65, 8), which has 3 slots"), range.getMessage());
         System.out.println("GameContextTest passed");
+    }
+
+    /** The deprecated atTick still works; reflection keeps the deprecation lint out of this test. */
+    private static void deprecatedAtTick(Pos spot) throws Exception {
+        run(ctx -> {
+            ctx.place(Blocks.FURNACE).at(spot).container().put(Furnace.FUEL, Items.STICK);
+            atTick(expect(ctx.block(spot)).toBe(Blocks.LIT_FURNACE), 100);
+            atTick(expect(ctx.block(spot)).toBe(Blocks.FURNACE), 101);
+        }, 100);
+        IllegalStateException past = fails(IllegalStateException.class, ctx -> {
+            ctx.tick(10);
+            atTick(expect(ctx.block(spot)).toBe(Blocks.AIR), 5);
+        }, 100);
+        require(past.getMessage().equals("tick 5 is in the past; the test is at tick 10")
+                && past.getStackTrace()[0].getFileName().equals("GameContextTest.java"), "atTick past tick");
+    }
+
+    private static void atTick(BlockCheck check, int tick) throws Exception {
+        try { BlockCheck.class.getMethod("atTick", int.class).invoke(check, tick); }
+        catch (java.lang.reflect.InvocationTargetException failure) {
+            if (failure.getCause() instanceof RuntimeException) throw (RuntimeException) failure.getCause();
+            throw failure;
+        }
     }
 
     private static void names() {

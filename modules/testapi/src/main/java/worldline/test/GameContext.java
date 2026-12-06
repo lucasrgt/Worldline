@@ -38,6 +38,13 @@ public final class GameContext {
     /** Ticks this test has run; 0 when the body starts. */
     public int ticks() { return ticks; }
     public void tick() { flush(); context.tick(); ticks++; }
+    /** Ticks until {@link #ticks()} is {@code tick}; fails when that tick has already passed. */
+    public void tickTo(int tick) {
+        flush();
+        if (tick < ticks)
+            throw new IllegalStateException("tick " + tick + " is in the past; the test is at tick " + ticks);
+        while (ticks < tick) tick();
+    }
     public void tick(int count) {
         if (count < 0) throw new IllegalArgumentException("tick count must not be negative");
         for (int index = 0; index < count; index++) tick();
@@ -63,13 +70,8 @@ public final class GameContext {
     }
 
     void advanceTo(int tick, StackTraceElement[] origin) {
-        if (tick < ticks) {
-            IllegalStateException failure = new IllegalStateException(
-                    "tick " + tick + " is in the past; the test is at tick " + ticks);
-            failure.setStackTrace(origin);
-            throw failure;
-        }
-        while (ticks < tick) tick();
+        try { tickTo(tick); }
+        catch (IllegalStateException failure) { failure.setStackTrace(origin); throw failure; }
     }
 
     /** Runs a check left without atTick at the current tick. */
