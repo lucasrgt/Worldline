@@ -203,6 +203,9 @@ python3 tools/harness/sensitivity/atlas_probes.py --out local/reports/sensitivit
 
 See [Sensitivity Atlas](../reference/sensitivity-atlas.md) for the per-domain detection table,
 blind-spot closures, and written reasons for surviving activations.
+To run each defect over every frozen case of its domain, use `tools/harness/sensitivity/sweep.py`
+(`--out DIR`, optional `--domain`, `--game`, `--mutant`, `--shard K/N`, `--limit N`; a rerun of the
+same `--out` resumes). See [Sensitivity sweep](../reference/sensitivity-sweep.md).
 
 The run directory holds both raw observations. `sensitivity-survivors.tsv` lists each
 exercised-equal case, its activation witness, what stayed equal and the next observation

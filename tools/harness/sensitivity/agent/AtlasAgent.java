@@ -27,17 +27,23 @@ public final class AtlasAgent implements ClassFileTransformer {
     Map<String, List<AtlasOps.Site>> map = new HashMap<String, List<AtlasOps.Site>>();
     AtlasCatalogA.register(map);
     AtlasCatalogB.register(map);
+    AtlasCatalogC.register(map);
     return map;
   }
 
   public static void premain(String arguments, Instrumentation instrumentation) throws Exception {
     if (arguments != null && arguments.startsWith("sensitivity:")) {
       String name = arguments.substring("sensitivity:".length());
-      List<AtlasOps.Site> target = CATALOG.get(name);
+      String alias = AtlasCatalogC.alias(name);
+      List<AtlasOps.Site> target = CATALOG.get(alias);
       if (target != null) {
-        instrumentation.addTransformer(new AtlasAgent(name, target));
+        instrumentation.addTransformer(new AtlasAgent(alias, target));
         System.out.println("SENSITIVITY_ARMED " + name);
         return;
+      }
+      if (!alias.equals(name)) {
+        System.out.println("SENSITIVITY_ARMED " + name);
+        arguments = "sensitivity:" + alias;
       }
     }
     LockstepAgent.premain(arguments, instrumentation);

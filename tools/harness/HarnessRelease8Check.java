@@ -267,8 +267,8 @@ final class HarnessRelease8Check {
             "tools/harness/mc125/probe"),
         u("protocol125", sh, none, "tools/harness/protocol125"),
         new Unit("sensitivity-agent", none, List.of("tools/harness/lockstep/agent", sn + "agent"), none, true),
-        u("sensitivity", none, none, sn + "AtlasHooks.java", sn + "AtlasOrderHooks.java",
-            sn + "CatalogHooks.java", sn + "DomainHooks.java", sn + "MutationHooks.java"));
+        u("sensitivity", none, none, sn + "AtlasHooks.java", sn + "AtlasOrderHooks.java", sn + "CatalogHooks.java",
+            sn + "AtlasLazuliHooks.java", sn + "DomainHooks.java", sn + "MutationHooks.java"));
   }
 
   private static Unit u(String n, List<String> d, List<String> cp, String... s) {

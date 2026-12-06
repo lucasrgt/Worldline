@@ -140,6 +140,12 @@ def _pin_and_command(game, domain, case):
         if game == "1.2.5":
             cmd.extend(["--game", "1.2.5"])
         return pinned, pinned.read_text().strip(), cmd
+    if domain == "seams":
+        pinned = ROOT / "evidence" / game / "vanilla/client-seams" / f"{case}.sha256"
+        cmd = ["java", "-Xmx1g", *ENTRY["clientstep"], "sensitivity-" + case]
+        if game == "1.2.5":
+            cmd.extend(["--game", "1.2.5"])
+        return pinned, pinned.read_text().strip(), cmd
     if domain == "wire":
         if case not in ("single", "multi"):
             raise ValueError("wire cases are single and multi")
@@ -188,13 +194,17 @@ def _pin_and_command(game, domain, case):
     raise ValueError(f"unsupported target {game}/{domain}")
 
 
-def run(mutant, case, folder, game=None, domain=None):
+def run(mutant, case, folder, game=None, domain=None, control=None):
     if game is None or domain is None:
         if mutant in CASES:
             domain, _ = CASES[mutant]
             game = "b1.7.3"
         else:
             game, domain, _, _, _ = atlas_catalog.ATLAS_EXTRA[mutant]
+    if control:
+        os.environ["WORLDLINE_SENSITIVITY_CONTROL"] = str(control)
+    else:
+        os.environ.pop("WORLDLINE_SENSITIVITY_CONTROL", None)
     if domain == "protocol" and game == "b1.7.3":
         pinned, expected, exit_code = protocol_b173.run_b173(ROOT, mutant, case, folder)
         result = dict(game=game, domain=domain, case=case, mutant=mutant, status="inconclusive",
@@ -230,12 +240,13 @@ def classify(folder, result, exit_code):
     sites = [s for s in logs if s.startswith("SENSITIVITY_INSTALLED ")]
     activations = [s for s in logs if s.startswith("SENSITIVITY_EXERCISED ")]
     witness = activations[0] if activations else None
-    armed = ("SENSITIVITY_ARMED " + result["mutant"]) in logs
+    starts = logs.count("SENSITIVITY_ARMED " + result["mutant"])
+    armed = starts > 0
     result.update(armed=armed, installed=sites, activation=witness)
     if not armed:
         result["reason"] = "candidate agent startup was not observed"
         return result
-    if len(activations) > 1:
+    if len(activations) > starts:  # a scenario that restarts its server arms one agent per JVM
         result["reason"] = f"expected one intervention, saw {len(activations)}"
         return result
     if exit_code:

@@ -73,7 +73,7 @@ public final class ClientstepRunner {
     }
     Path evidence = w.game.evidence(w.root);
     if (selector.startsWith("sensitivity-")) {
-      Path script = evidence.resolve(SensitivityRun.caseName(selector) + ".script");
+      Path script = SensitivityRun.script(selector, evidence, w.root, w.game.id);
       SensitivityRun.pair(w.workspace.resolve("minecraft/bin"), (directory, options) -> {
         Path trace = directory.resolve("observation");
         Path world = Files.createDirectory(directory.resolve("world"));
