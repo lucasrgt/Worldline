@@ -1,20 +1,73 @@
 ---
 title: Scenario and trace formats
-description: The worldline-scenario 2 grammar, its options and observations per domain, the compiled recorder inputs, and the probe-trace and worldline-diff formats.
-status: stable
+description: The playtest-scenario 1 file you write in src/playtest/scenarios, and today's worldline-scenario 2 grammar with its options, observations, compiled inputs and diff format.
+status: draft
 since: 2.0
 order: 4
 ---
 
 # Scenario and trace formats
 
-Look up a scenario line, a domain option, an observation or a diff field. Every file here is UTF-8
-text with LF line endings. Project, snapshot, artifact and report files are in
-[project files](project-files.md).
+Look up a line of a scenario file, an input or an observation. Every file here is UTF-8 text with LF line endings.
+Project, snapshot, artifact and report files are in [project files](project-files.md).
 
-## worldline-scenario 2
+## Scenario files
 
-A scenario file (`.wlscenario`) describes one run of one evidence domain.
+A scenario file is one test: its start state, its inputs on fixed ticks and its checks. It lives in
+`src/playtest/scenarios/` and ends in `.scenario`. Scenario files are planned for 2.0; today the format is
+[worldline-scenario 2](#today-worldline-scenario-2).
+
+```text title="src/playtest/scenarios/pump-line.scenario"
+playtest-scenario 1
+# A lever starts the pump line; the tank is full after 200 ticks.
+name pump-line
+seed 173
+fixture pump_line
+environment night_rain
+ticks 200
+@ 1 use 0 2 1 1 none 0 0
+observe block 8 1 2 examplemod:tank 15
+observe snapshot
+```
+
+### Lines
+
+| Line | Required | Meaning | Default |
+| --- | --- | --- | --- |
+| `playtest-scenario 1` | yes | The format; first line that isn't a comment | |
+| `name <id>` | yes | The test's name in the report | |
+| `ticks <n>` | yes | How many ticks the scenario runs | |
+| `seed <n>` | no | The world seed | `[runtime] seed` in playtest.toml, else `173` |
+| `fixture <name>` | no | A [fixture](../../../guides/playtest/learn/worlds-and-fixtures.md) to place before the first tick | the generated world |
+| `environment <name>` | no | A named [environment](../../../guides/playtest/learn/environments-and-batches.md) | daytime, clear weather |
+| `time <t>`, `rain`, `thunder`, `difficulty <n>`, `spawn <x> <y> <z>` | no | One environment setting | |
+| `players <n>` | no | Players `player0` to `player(n-1)` | `1` |
+| `@ <tick> <op> [args...]` | no | One input on one tick | |
+| `observe <kind> [args...]` | no | One check after the last tick | |
+
+`#` starts a comment, at the start of a line or after a space. Header lines come once each, in any order. An unknown
+line fails with `line N: unknown scenario directive: <word>`.
+
+### Inputs
+
+`<tick>` is a whole number from 1 to `ticks`. Lines are sorted by tick and keep the file order within a tick. With a
+`fixture`, positions count from the fixture's lowest corner. Every op and its arguments are in
+[inputs](../../../guides/playtest/scripts-and-inputs/scenario-inputs.md).
+
+### Checks
+
+| Line | Passes when |
+| --- | --- |
+| `observe block <x> <y> <z> <block> <meta>` | The block at that position has that id and metadata |
+| `observe slot player<P> <slot> <item> <count>` | That slot of the player's inventory holds that stack |
+| `observe snapshot` | The run matches `__snapshots__/<name>.snap` next to the scenario; `-u` writes it |
+
+A failed check points at its line, as `pump-line.scenario:9`.
+
+## Today: worldline-scenario 2
+
+Today a scenario file (`.wlscenario`) describes one run of one evidence domain, a part of the game the run records,
+such as the server simulation.
 
 ```text title="scenario.wlscenario"
 worldline-scenario 2
