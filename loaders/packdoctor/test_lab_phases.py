@@ -51,6 +51,32 @@ class PhaseClockAgent(unittest.TestCase):
             self.assertAlmostEqual(summary["total"]["meanMs"], 5.0, delta=1.0)
 
 
+class PhaseClockMarks(unittest.TestCase):
+    def test_marks_tie_records_to_ticks(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp = Path(tmp)
+            agent, runtime = phases.build(tmp / "build")
+            subprocess.run(["javac", "-d", str(tmp / "cls"), str(HERE / "fixtures/phaseclock/LabRoot.java")], check=True)
+            conf = tmp / "clock.conf"
+            conf.write_text("\n".join([
+                "phaseclock 1", f"runtime {runtime}", f"out {tmp / 'phases.txt'}",
+                "root LabRoot tickWorld ()V open", "root LabRoot tickTail ()V close",
+                "mark LabRoot tickWorld ()V"]) + "\n")
+            subprocess.run(["java", "-Xmx256m", f"-javaagent:{agent}={conf}", "-cp", str(tmp / "cls"), "LabRoot"],
+                           capture_output=True, text=True, check=True)
+            parsed = phases.parse((tmp / "phases.txt").read_text(), skip=2)
+            self.assertEqual(parsed["marked"], 1)
+            self.assertEqual(parsed["marks"], list(range(3, 26)))
+            self.assertEqual(len(parsed["records"][0]), 4)  # alloc, gc, gc ms, other
+            self.assertEqual(phases.tick_of_records(parsed, 24)[:2], [2, 3])
+
+    def test_side_configs_name_their_marks(self):
+        self.assertIn("mark net/minecraft/client/Minecraft k ()V", phases.config("client", "o", "r"))
+        self.assertIn("mark PackJourneyMain step (I)V", phases.config("render", "o", "r"))
+        self.assertNotIn("mark ", phases.config("server", "o", "r"))
+        self.assertEqual(phases.tick_of_records({"marks": []}, 9), [])
+
+
 class PhaseRecords(unittest.TestCase):
     def test_parse_and_summarize(self):
         records = [[2048, 0, 0, 1_000_000, 2_000_000, 500_000]] * 9 + [[1024, 1, 4, 1_000_000, 9_000_000, 500_000]]

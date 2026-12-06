@@ -28,6 +28,7 @@ import jdk.internal.org.objectweb.asm.Opcodes;
  * root CLASS NAME DESC open|close         a tick or frame root; a record closes when a close root exits
  * method CLASS NAME DESC PHASE            the method's own body runs in PHASE
  * call CLASS NAME DESC OWNER ONAME ODESC PHASE   one call site inside CLASS.NAME runs in PHASE
+ * mark CLASS NAME DESC                    every entry counts one mark; each record carries the count at its close
  * </pre>
  *
  * It only adds static calls into PhaseClock around the named methods and call sites; it never changes what the
@@ -50,6 +51,10 @@ public final class PhaseClockAgent implements ClassFileTransformer {
                 case "out" -> out = Path.of(p[1]);
                 case "phase" -> phases.putIfAbsent(p[1], phases.size());
                 case "root", "method", "call" -> rules.computeIfAbsent(p[1], k -> new ArrayList<>()).add(p);
+                case "mark" -> {
+                    rules.computeIfAbsent(p[1], k -> new ArrayList<>()).add(p);
+                    worldline.lab.PhaseClock.useMarks();
+                }
                 default -> throw new IllegalArgumentException("phaseclock: unknown line " + line);
             }
         }
@@ -123,7 +128,9 @@ public final class PhaseClockAgent implements ClassFileTransformer {
             super(Opcodes.ASM9, next);
             this.body = body;
             this.calls = calls;
-            if (body != null)
+            if (body != null && body[0].equals("mark"))
+                worldline.lab.PhaseClock.markMatched();
+            else if (body != null)
                 worldline.lab.PhaseClock.matched(body[0].equals("root") ? 0 : phase(body[4]));
         }
 
@@ -136,7 +143,8 @@ public final class PhaseClockAgent implements ClassFileTransformer {
 
         @Override
         public void visitInsn(int opcode) {
-            if (body != null && (opcode >= Opcodes.IRETURN && opcode <= Opcodes.RETURN || opcode == Opcodes.ATHROW))
+            boolean leaves = opcode >= Opcodes.IRETURN && opcode <= Opcodes.RETURN || opcode == Opcodes.ATHROW;
+            if (body != null && !body[0].equals("mark") && leaves)
                 exit(body);
             super.visitInsn(opcode);
         }
@@ -159,7 +167,9 @@ public final class PhaseClockAgent implements ClassFileTransformer {
         }
 
         private void enter(String[] rule) {
-            if (rule[0].equals("root"))
+            if (rule[0].equals("mark"))
+                super.visitMethodInsn(Opcodes.INVOKESTATIC, CLOCK, "mark", "()V", false);
+            else if (rule[0].equals("root"))
                 super.visitMethodInsn(Opcodes.INVOKESTATIC, CLOCK, "rootEnter", "()V", false);
             else
                 clock("enter", phase(rule[4]));

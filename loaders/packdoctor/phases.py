@@ -50,14 +50,31 @@ CLIENT = {
 }
 
 
+# Marks tie records to ticks: the client lockstep counts Minecraft.runTick (official `Minecraft.k`), the Mesa
+# journey driver counts its own journey steps.
+MARKS = {"server": [], "client": [("net/minecraft/client/Minecraft", "k", "()V")],
+         "render": [("PackJourneyMain", "step", "(I)V")]}
+
+
 def phase_names(side):
     return ["other"] + list(SERVER if side == "server" else CLIENT)
 
 
+def tick_of_records(parsed, last_tick):
+    """The tick of each record from its mark count, aligned so the last record falls on LAST_TICK (the client
+    lockstep's boot may run ticks of its own before the script's first). [] without marks."""
+    marks = parsed.get("marks") or []
+    if not marks:
+        return []
+    offset = last_tick - marks[-1]
+    return [m + offset for m in marks]
+
+
 def config(side, out, runtime):
-    """The agent's `phaseclock 1` file for SIDE ("server" or "client")."""
+    """The agent's `phaseclock 1` file for SIDE ("server", "client" or "render", the Mesa journey)."""
     roots, table = (SERVER_ROOTS, SERVER) if side == "server" else (CLIENT_ROOTS, CLIENT)
     lines = ["phaseclock 1", f"runtime {runtime}", f"out {out}"]
+    lines += [f"mark {c} {n} {d}" for c, n, d in MARKS[side]]
     lines += [f"phase {name}" for name in table]
     lines += [f"root {c} {n} {d} {kind}" for c, n, d, kind in roots]
     for name, rules in table.items():
@@ -97,12 +114,13 @@ def agent_option(side, directory):
 
 
 def parse(text, skip=5):
-    """{'phases': [...], 'matched': {phase: n}, 'records': [[alloc, gcCount, gcMs, ns...], ...]} from a
-    phases.txt; the first SKIP records (warm-up) are dropped."""
+    """{'phases': [...], 'matched': {phase: n}, 'records': [[alloc, gcCount, gcMs, ns...], ...], 'marks': [...]}
+    from a phases.txt; the first SKIP records (warm-up) are dropped. With mark rules ('marked N' line, N rules
+    that matched a method), 'marks' holds each record's mark count, else it is empty."""
     lines = text.splitlines()
     if not lines or lines[0] != "phaseclock-out 1":
         raise ValueError("not a phaseclock-out 1 file")
-    phases, matched, records = [], {}, []
+    phases, matched, records, marks, marked = [], {}, [], [], None
     for line in lines[1:]:
         kind, _, rest = line.partition(" ")
         if kind == "phases":
@@ -110,12 +128,17 @@ def parse(text, skip=5):
         elif kind == "matched":
             name, count = rest.split()
             matched[name] = int(count)
+        elif kind == "marked":
+            marked = int(rest)
         elif kind == "r":
             values = [int(v) for v in rest.split()]
-            if len(values) != len(phases) + 3:
+            if len(values) != len(phases) + (3 if marked is None else 4):
                 raise ValueError("record width does not match the phases line")
+            if marked is not None:
+                marks.append(values.pop())
             records.append(values)
-    return {"phases": phases, "matched": matched, "records": records[skip:]}
+    return {"phases": phases, "matched": matched, "records": records[skip:], "marks": marks[skip:],
+            "marked": marked}
 
 
 def p99(values):
