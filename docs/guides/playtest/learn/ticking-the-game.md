@@ -1,6 +1,6 @@
 ---
 title: Ticking the game
-description: Move the game forward tick by tick, assert on values that change over time with within, atTick and throughout, check at the end or on every tick, and chain waits with sequences.
+description: Move the game forward tick by tick, assert on values that change over time with within, atTick and throughout, check a sequence of block states, check at the end or on every tick, and chain waits with sequences.
 status: draft
 since: 2.0
 order: 2
@@ -111,6 +111,42 @@ test("the reactor never melts its casing", game().run(ctx -> {
  ❯ ReactorSpec.java:7
 
  Seed  173    Tick  731
+```
+
+## Check a sequence of states
+
+In Beta 1.7.3, some blocks change their id when their state changes: a furnace is block 61 when cold and 62 while it
+burns, and goes back to 61 when the fuel runs out. Redstone ore, redstone torches and repeaters work the same way.
+`toPassThrough` checks that a block shows each state in order:
+
+```java
+test("a stick burns out", game().run(ctx -> {
+    // Arrange
+    BlockAt furnace = ctx.place(Blocks.FURNACE).at(8, 65, 8);
+
+    // Act
+    furnace.container().put(Furnace.FUEL, Items.STICK).put(Furnace.INPUT, Items.IRON_ORE);
+
+    // Assert
+    expect(furnace).toPassThrough(Blocks.FURNACE, Blocks.LIT_FURNACE, Blocks.FURNACE).within(200);
+}));
+```
+
+A state may last any number of ticks, and the check passes on the tick the last state appears. A block that is none
+of the listed states in between fails at once. When the block gets stuck, the failure lists the tick each state was
+reached and where it stopped:
+
+```playtest-output
+ FAIL FurnaceSpec > a stick burns out
+ did not pass through every state within 200 ticks
+
+   b1.7.3:furnace [61:0]      tick 0
+   b1.7.3:lit_furnace [62:0]  tick 1
+   b1.7.3:furnace [61:0]      stayed b1.7.3:lit_furnace from tick 1 to 200, expected b1.7.3:furnace
+
+ ❯ FurnaceSpec.java:10
+
+ Seed  173    Tick  200
 ```
 
 ## Check at the end or on every tick
