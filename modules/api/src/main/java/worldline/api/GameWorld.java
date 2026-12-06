@@ -62,4 +62,29 @@ public interface GameWorld {
     default ItemCensus itemsAt(BlockPosition position) {
         throw new UnsupportedOperationException("container reads are not supported by this runtime");
     }
+
+    /** Slot count of the container block entity at {@code position}, or -1 when it has none. */
+    default int containerSize(BlockPosition position) {
+        throw new UnsupportedOperationException("container slots are not supported by this runtime");
+    }
+
+    /** The stack in one container slot, or null when the slot is empty. */
+    default RemoteItemStack containerSlot(BlockPosition position, int slot) {
+        throw new UnsupportedOperationException("container slots are not supported by this runtime");
+    }
+
+    /** Replaces one container slot; a null stack empties it. */
+    default void setContainerSlot(BlockPosition position, int slot, RemoteItemStack stack) {
+        throw new UnsupportedOperationException("container slots are not supported by this runtime");
+    }
+
+    /** The saved id of the block entity at {@code position}, such as {@code Furnace}, or null. */
+    default String tileEntityId(BlockPosition position) {
+        throw new UnsupportedOperationException("block entity reads are not supported by this runtime");
+    }
+
+    /** Writes only the metadata of the block at {@code position}; the block is not placed again. */
+    default boolean setMetadata(BlockPosition position, int metadata) {
+        throw new UnsupportedOperationException("metadata writes are not supported by this runtime");
+    }
 }
