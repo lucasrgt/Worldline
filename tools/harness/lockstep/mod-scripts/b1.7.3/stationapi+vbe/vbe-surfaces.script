@@ -1,0 +1,281 @@
+lockstep-script 3
+# First-party surface script: every registered mod block placed on a support, activated and dug,
+# every mod item given and used, every mod entity spawned and hit, player save and /save-all.
+seed 17320161000
+rand-seed 17320161001
+dist-seed 17320161002
+math-seed 17320161003
+entity-seed 17320161004
+container-seed 17320161005
+nether-rand-seed 17320161006
+nether-dist-seed 17320161007
+mobs 0
+preload 196
+anchor client
+nether 0
+pvp 1
+time 0
+ticks 318
+digest-every 50
+loader fabric-loader-0.19.3 73eed8c34bbad0320a2a3cba5346351e822f74f82b3f3c060574068474132958
+loader babric-intermediary-b1.7.3 c042865157f4c6adb957b7b191b757419542d8cabbf5b1971125cc19d4566d15
+loader stationapi-2.0.0-alpha.6.5 2f398b25df588026bc9a53d3fcca7e55a449e5aeda670023f3ccd6acab2a1978
+loader asm-9.10.1 ed825d10ab1399c8c0cb669e688cf0c8c82629b4c8399b58352b68e92ca10fcb
+loader asm-analysis-9.10.1 dede75a21306b65974ecd8f87114ff6970f09fb794157a4ca09ab25c888c2bfc
+loader asm-commons-9.10.1 6d0abefb7cbf972ea16edb37ec14835372505063a45f976ab7ea889ed9497895
+loader asm-tree-9.10.1 3dfb0d5b6a106cd40b5b250e39935fbf2f927f4477546a5369a3ac609cf0506b
+loader asm-util-9.10.1 1bb99d091fba2597dc6d51193e9bbcf0d8447e7ed96bd8f0198b18152f09655c
+loader sponge-mixin-0.17.3 9e90efec71d2bad5b96c9089f019d14a8603227d3c5f408d12f53fae89d99d41
+loader log4j-api-2.17.2 09351b5a03828f369cdcff76f4ed39e6a6fc20f24f046935d0b28ef5152f8ce4
+loader log4j-core-2.17.2 5adb34ff4197cd16a8d24f63035856a933cb59562a6888dde86e9450fcfef646
+loader log4j-slf4j18-impl-2.17.2 1696ef4dd26a6c2b8a11646882e5210ccb9887600f317b153f9963b629f23c06
+loader slf4j-api-2.0.9 0818930dc8d7debb403204611691da58e49d42c50b6ffcfdce02dadb7c3c2b6c
+loader guava-33.2.1 452b2d9787b7d366fa8cf5ed9a1c40404542d05effa7a598da03bbbbb76d9f31
+loader failureaccess-1.0.2 8a8f81cf9b359e3f6dfa691a1e776985c061ef2f223c9b2c80753e1b458e8064
+loader gson-2.10.1 4241c14a7727c34feea6507ec801318a3d4a90f070e4525681079fb94ee4c593
+loader commons-lang3-3.12.0 d919d904486c037f8d193412da0c92e22a9fa24230b9d67a57855c5c31c7e94e
+loader commons-io-2.11.0 961b2f6d87dbacc5d54abf45ab7a6e2495f89b75598962d8c723cea9bc210908
+mod vbe-0.2.19-b1.7.3 3b25cbf593ebafd0307c59cb43dc492b472f8f597b09c5de73ce10693bb7e438
+mod-config e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+mod-seed 17320161008
+@ 4 login 1 alice 1
+@ 7 login 2 bob 0
+@ 10 pitem 1 0 0 0 278 1 0
+@ 10 pitem 2 0 0 0 279 1 0
+@ 10 set -8 ~0 3 3 0
+@ 11 set -8 ~1 3 vbe-0.2.19-b1.7.3:vbe.stone_slab_half 0
+@ 11 set -6 ~0 3 3 0
+@ 12 set -6 ~1 3 vbe-0.2.19-b1.7.3:vbe.stone_slab_full 0
+@ 12 set -4 ~0 3 3 0
+@ 13 set -7 ~1 3 4 0
+@ 13 set -4 ~1 3 vbe-0.2.19-b1.7.3:vbe.sandstone_slab_half 0
+@ 13 set -2 ~0 3 3 0
+@ 14 set -5 ~1 3 4 0
+@ 14 set -2 ~1 3 vbe-0.2.19-b1.7.3:vbe.sandstone_slab_full 0
+@ 14 set 0 ~0 3 3 0
+@ 15 set -3 ~1 3 4 0
+@ 15 set 0 ~1 3 vbe-0.2.19-b1.7.3:vbe.oak_slab_half 0
+@ 15 set 2 ~0 3 3 0
+@ 16 set -1 ~1 3 4 0
+@ 16 set 2 ~1 3 vbe-0.2.19-b1.7.3:vbe.oak_slab_full 0
+@ 16 set 4 ~0 3 3 0
+@ 17 set 1 ~1 3 4 0
+@ 17 set 4 ~1 3 vbe-0.2.19-b1.7.3:vbe.cobblestone_slab_half 0
+@ 17 set 6 ~0 3 3 0
+@ 18 set 3 ~1 3 4 0
+@ 18 set 6 ~1 3 vbe-0.2.19-b1.7.3:vbe.cobblestone_slab_full 0
+@ 18 set -8 ~0 5 3 0
+@ 19 set 5 ~1 3 4 0
+@ 19 set -8 ~1 5 vbe-0.2.19-b1.7.3:vbe.oak_log 0
+@ 19 set -6 ~0 5 3 0
+@ 20 set 7 ~1 3 4 0
+@ 20 set -6 ~1 5 vbe-0.2.19-b1.7.3:vbe.spruce_log 0
+@ 20 set -4 ~0 5 3 0
+@ 21 set -7 ~1 5 4 0
+@ 21 set -4 ~1 5 vbe-0.2.19-b1.7.3:vbe.birch_log 0
+@ 21 set -2 ~0 5 3 0
+@ 22 set -5 ~1 5 4 0
+@ 22 set -2 ~1 5 vbe-0.2.19-b1.7.3:vbe.oak_leaves 0
+@ 22 set 0 ~0 5 3 0
+@ 23 set -3 ~1 5 4 0
+@ 23 set 0 ~1 5 vbe-0.2.19-b1.7.3:vbe.spruce_leaves 0
+@ 23 set 2 ~0 5 3 0
+@ 24 set -1 ~1 5 4 0
+@ 24 set 2 ~1 5 vbe-0.2.19-b1.7.3:vbe.birch_leaves 0
+@ 25 set 1 ~1 5 4 0
+@ 26 set 3 ~1 5 4 0
+@ 30 pset 2 1 1 0 0 0
+@ 30 pset 2 1 0 0 vbe-0.2.19-b1.7.3:vbe.stone_slab_half 0
+@ 32 place 2 1 0 0 1
+@ 34 click 2 0 0 0
+@ 35 close 2
+@ 37 pset 2 1 1 0 0 0
+@ 37 pset 2 1 0 0 vbe-0.2.19-b1.7.3:vbe.stone_slab_full 0
+@ 39 place 2 1 0 0 1
+@ 41 click 2 0 0 0
+@ 42 close 2
+@ 44 pset 2 1 1 0 0 0
+@ 44 pset 2 1 0 0 vbe-0.2.19-b1.7.3:vbe.sandstone_slab_half 0
+@ 46 place 2 1 0 0 1
+@ 48 click 2 0 0 0
+@ 49 close 2
+@ 51 pset 2 1 1 0 0 0
+@ 51 pset 2 1 0 0 vbe-0.2.19-b1.7.3:vbe.sandstone_slab_full 0
+@ 53 place 2 1 0 0 1
+@ 55 click 2 0 0 0
+@ 56 close 2
+@ 58 pset 2 1 1 0 0 0
+@ 58 pset 2 1 0 0 vbe-0.2.19-b1.7.3:vbe.oak_slab_half 0
+@ 60 place 2 1 0 0 1
+@ 62 click 2 0 0 0
+@ 63 close 2
+@ 65 pset 2 1 1 0 0 0
+@ 65 pset 2 1 0 0 vbe-0.2.19-b1.7.3:vbe.oak_slab_full 0
+@ 67 place 2 1 0 0 1
+@ 69 click 2 0 0 0
+@ 70 close 2
+@ 72 pset 2 1 1 0 0 0
+@ 72 pset 2 1 0 0 vbe-0.2.19-b1.7.3:vbe.cobblestone_slab_half 0
+@ 74 place 2 1 0 0 1
+@ 76 click 2 0 0 0
+@ 77 close 2
+@ 79 pset 2 1 1 0 0 0
+@ 79 pset 2 1 0 0 vbe-0.2.19-b1.7.3:vbe.cobblestone_slab_full 0
+@ 81 place 2 1 0 0 1
+@ 83 click 2 0 0 0
+@ 84 close 2
+@ 86 pset 2 1 1 0 0 0
+@ 86 pset 2 1 0 0 vbe-0.2.19-b1.7.3:vbe.oak_log 0
+@ 88 place 2 1 0 0 1
+@ 90 click 2 0 0 0
+@ 91 close 2
+@ 93 pset 2 1 1 0 0 0
+@ 93 pset 2 1 0 0 vbe-0.2.19-b1.7.3:vbe.spruce_log 0
+@ 95 place 2 1 0 0 1
+@ 97 click 2 0 0 0
+@ 98 close 2
+@ 100 pset 2 1 1 0 0 0
+@ 100 pset 2 1 0 0 vbe-0.2.19-b1.7.3:vbe.birch_log 0
+@ 102 place 2 1 0 0 1
+@ 104 click 2 0 0 0
+@ 105 close 2
+@ 107 pset 2 1 1 0 0 0
+@ 107 pset 2 1 0 0 vbe-0.2.19-b1.7.3:vbe.oak_leaves 0
+@ 109 place 2 1 0 0 1
+@ 111 click 2 0 0 0
+@ 112 close 2
+@ 114 pset 2 1 1 0 0 0
+@ 114 pset 2 1 0 0 vbe-0.2.19-b1.7.3:vbe.spruce_leaves 0
+@ 116 place 2 1 0 0 1
+@ 118 click 2 0 0 0
+@ 119 close 2
+@ 121 pset 2 1 1 0 0 0
+@ 121 pset 2 1 0 0 vbe-0.2.19-b1.7.3:vbe.birch_leaves 0
+@ 123 place 2 1 0 0 1
+@ 125 click 2 0 0 0
+@ 126 close 2
+@ 128 slot 1 0
+@ 130 pset 1 1 0 0 vbe-0.2.19-b1.7.3:vbe.stone_slab_half 0
+@ 131 dig-start 1 1 0 0 1
+@ 135 dig-finish 1 1 0 0 1
+@ 137 pset 1 1 0 0 vbe-0.2.19-b1.7.3:vbe.stone_slab_full 0
+@ 138 dig-start 1 1 0 0 1
+@ 142 dig-finish 1 1 0 0 1
+@ 144 pset 1 1 0 0 vbe-0.2.19-b1.7.3:vbe.sandstone_slab_half 0
+@ 145 dig-start 1 1 0 0 1
+@ 149 dig-finish 1 1 0 0 1
+@ 151 pset 1 1 0 0 vbe-0.2.19-b1.7.3:vbe.sandstone_slab_full 0
+@ 152 dig-start 1 1 0 0 1
+@ 156 dig-finish 1 1 0 0 1
+@ 158 pset 1 1 0 0 vbe-0.2.19-b1.7.3:vbe.oak_slab_half 0
+@ 159 dig-start 1 1 0 0 1
+@ 163 dig-finish 1 1 0 0 1
+@ 165 pset 1 1 0 0 vbe-0.2.19-b1.7.3:vbe.oak_slab_full 0
+@ 166 dig-start 1 1 0 0 1
+@ 170 dig-finish 1 1 0 0 1
+@ 172 pset 1 1 0 0 vbe-0.2.19-b1.7.3:vbe.cobblestone_slab_half 0
+@ 173 dig-start 1 1 0 0 1
+@ 177 dig-finish 1 1 0 0 1
+@ 179 pset 1 1 0 0 vbe-0.2.19-b1.7.3:vbe.cobblestone_slab_full 0
+@ 180 dig-start 1 1 0 0 1
+@ 184 dig-finish 1 1 0 0 1
+@ 186 pset 1 1 0 0 vbe-0.2.19-b1.7.3:vbe.oak_log 0
+@ 187 dig-start 1 1 0 0 1
+@ 191 dig-finish 1 1 0 0 1
+@ 193 pset 1 1 0 0 vbe-0.2.19-b1.7.3:vbe.spruce_log 0
+@ 194 dig-start 1 1 0 0 1
+@ 198 dig-finish 1 1 0 0 1
+@ 200 pset 1 1 0 0 vbe-0.2.19-b1.7.3:vbe.birch_log 0
+@ 201 dig-start 1 1 0 0 1
+@ 205 dig-finish 1 1 0 0 1
+@ 207 pset 1 1 0 0 vbe-0.2.19-b1.7.3:vbe.oak_leaves 0
+@ 208 dig-start 1 1 0 0 1
+@ 212 dig-finish 1 1 0 0 1
+@ 214 pset 1 1 0 0 vbe-0.2.19-b1.7.3:vbe.spruce_leaves 0
+@ 215 dig-start 1 1 0 0 1
+@ 219 dig-finish 1 1 0 0 1
+@ 221 pset 1 1 0 0 vbe-0.2.19-b1.7.3:vbe.birch_leaves 0
+@ 222 dig-start 1 1 0 0 1
+@ 226 dig-finish 1 1 0 0 1
+@ 228 pitem 2 0 0 0 vbe-0.2.19-b1.7.3:vbe.oak_door 4 0
+@ 229 slot 2 1
+@ 230 use-air 2
+@ 231 use -4 ~0 -3 1 vbe-0.2.19-b1.7.3:vbe.oak_door 1 0
+@ 231 pitem 2 0 0 0 vbe-0.2.19-b1.7.3:vbe.iron_door 4 0
+@ 232 item -4 ~1 -3 vbe-0.2.19-b1.7.3:vbe.oak_door 1 0
+@ 232 slot 2 1
+@ 233 use-air 2
+@ 234 use -3 ~0 -3 1 vbe-0.2.19-b1.7.3:vbe.iron_door 1 0
+@ 234 pitem 2 0 0 0 minecraft:tile.vbe.stone_slab_half 4 0
+@ 235 item -3 ~1 -3 vbe-0.2.19-b1.7.3:vbe.iron_door 1 0
+@ 235 slot 2 1
+@ 236 use-air 2
+@ 237 use -2 ~0 -3 1 minecraft:tile.vbe.stone_slab_half 1 0
+@ 237 pitem 2 0 0 0 minecraft:tile.vbe.stone_slab_full 4 0
+@ 238 item -2 ~1 -3 minecraft:tile.vbe.stone_slab_half 1 0
+@ 238 slot 2 1
+@ 239 use-air 2
+@ 240 use -1 ~0 -3 1 minecraft:tile.vbe.stone_slab_full 1 0
+@ 240 pitem 2 0 0 0 minecraft:tile.vbe.sandstone_slab_half 4 0
+@ 241 item -1 ~1 -3 minecraft:tile.vbe.stone_slab_full 1 0
+@ 241 slot 2 1
+@ 242 use-air 2
+@ 243 use 0 ~0 -3 1 minecraft:tile.vbe.sandstone_slab_half 1 0
+@ 243 pitem 2 0 0 0 minecraft:tile.vbe.sandstone_slab_full 4 0
+@ 244 item 0 ~1 -3 minecraft:tile.vbe.sandstone_slab_half 1 0
+@ 244 slot 2 1
+@ 245 use-air 2
+@ 246 use 1 ~0 -3 1 minecraft:tile.vbe.sandstone_slab_full 1 0
+@ 246 pitem 2 0 0 0 minecraft:tile.vbe.oak_slab_half 4 0
+@ 247 item 1 ~1 -3 minecraft:tile.vbe.sandstone_slab_full 1 0
+@ 247 slot 2 1
+@ 248 use-air 2
+@ 249 use 2 ~0 -3 1 minecraft:tile.vbe.oak_slab_half 1 0
+@ 249 pitem 2 0 0 0 minecraft:tile.vbe.oak_slab_full 4 0
+@ 250 item 2 ~1 -3 minecraft:tile.vbe.oak_slab_half 1 0
+@ 250 slot 2 1
+@ 251 use-air 2
+@ 252 use 3 ~0 -3 1 minecraft:tile.vbe.oak_slab_full 1 0
+@ 252 pitem 2 0 0 0 minecraft:tile.vbe.cobblestone_slab_half 4 0
+@ 253 item 3 ~1 -3 minecraft:tile.vbe.oak_slab_full 1 0
+@ 253 slot 2 1
+@ 254 use-air 2
+@ 255 use -4 ~0 -4 1 minecraft:tile.vbe.cobblestone_slab_half 1 0
+@ 255 pitem 2 0 0 0 minecraft:tile.vbe.cobblestone_slab_full 4 0
+@ 256 item -4 ~1 -4 minecraft:tile.vbe.cobblestone_slab_half 1 0
+@ 256 slot 2 1
+@ 257 use-air 2
+@ 258 use -3 ~0 -4 1 minecraft:tile.vbe.cobblestone_slab_full 1 0
+@ 258 pitem 2 0 0 0 minecraft:tile.vbe.oak_log 4 0
+@ 259 item -3 ~1 -4 minecraft:tile.vbe.cobblestone_slab_full 1 0
+@ 259 slot 2 1
+@ 260 use-air 2
+@ 261 use -2 ~0 -4 1 minecraft:tile.vbe.oak_log 1 0
+@ 261 pitem 2 0 0 0 minecraft:tile.vbe.spruce_log 4 0
+@ 262 item -2 ~1 -4 minecraft:tile.vbe.oak_log 1 0
+@ 262 slot 2 1
+@ 263 use-air 2
+@ 264 use -1 ~0 -4 1 minecraft:tile.vbe.spruce_log 1 0
+@ 264 pitem 2 0 0 0 minecraft:tile.vbe.birch_log 4 0
+@ 265 item -1 ~1 -4 minecraft:tile.vbe.spruce_log 1 0
+@ 265 slot 2 1
+@ 266 use-air 2
+@ 267 use 0 ~0 -4 1 minecraft:tile.vbe.birch_log 1 0
+@ 267 pitem 2 0 0 0 minecraft:tile.vbe.oak_leaves 4 0
+@ 268 item 0 ~1 -4 minecraft:tile.vbe.birch_log 1 0
+@ 268 slot 2 1
+@ 269 use-air 2
+@ 270 use 1 ~0 -4 1 minecraft:tile.vbe.oak_leaves 1 0
+@ 270 pitem 2 0 0 0 minecraft:tile.vbe.spruce_leaves 4 0
+@ 271 item 1 ~1 -4 minecraft:tile.vbe.oak_leaves 1 0
+@ 271 slot 2 1
+@ 272 use-air 2
+@ 273 use 2 ~0 -4 1 minecraft:tile.vbe.spruce_leaves 1 0
+@ 273 pitem 2 0 0 0 minecraft:tile.vbe.birch_leaves 4 0
+@ 274 item 2 ~1 -4 minecraft:tile.vbe.spruce_leaves 1 0
+@ 274 slot 2 1
+@ 275 use-air 2
+@ 276 use 3 ~0 -4 1 minecraft:tile.vbe.birch_leaves 1 0
+@ 277 item 3 ~1 -4 minecraft:tile.vbe.birch_leaves 1 0
+@ 298 logout 2
+@ 302 chat 1 /save-all

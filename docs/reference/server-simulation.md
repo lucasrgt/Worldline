@@ -838,12 +838,15 @@ each class's code source:
 | twin classes, JDK proxies | defined unchanged |
 | official JAR or mapped classes | seeded-Random rewrite |
 | pinned loader or mod archive | hazard scan, then the rewrite: `create` (vanilla roles) for a class that replaces an official class of the same name, `createMod` for every other class |
+| no code source on a Knot launch, Mixin-generated (`org/spongepowered/asm/synthetic/...` argument holders, `...$Anonymous$...` copies of a mixin's anonymous classes) | treated as a mod class (`mixin-synthetic`): hazard scan, then `createMod` |
 | anything else | the process halts with `LOCKSTEP_AGENT_REFUSED` and status 70 |
 
 `createMod` gives the `mod` role: `new Random(mod-seed + fnv64(declaringClass) + ordinal)` (FNV-1a
 64 over the internal class name's UTF-8 bytes; `ordinal` counts the sites in the method, as for
 every role). A mod generator therefore depends on where it is created, not on load order. A script
-without `mod-seed` refuses to create one.
+without `mod-seed` refuses to create one. A loader can run mod initializers before the twin reads the
+script (StationAPI's `preLaunch` event bus); a generator created then takes the PIN's
+`loader.mod-seed` as its base, and a run whose PIN names none still refuses.
 
 The hazard scan (`LockstepHazards`) covers the categories of [the mod scanner](mod-scan.md) that the
 oracle does not neutralize itself: `clock` (`System.currentTimeMillis`, `nanoTime`, `new Date()`,

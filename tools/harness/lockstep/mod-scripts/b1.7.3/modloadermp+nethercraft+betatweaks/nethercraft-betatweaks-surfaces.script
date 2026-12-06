@@ -1,0 +1,199 @@
+lockstep-script 3
+# Combination: the ModLoaderMP server overlays of two verified mods together on one server.
+# Comprehensive server-side coverage of nethercraft-server-1.9b-b1.7.3 on ModLoaderMP (jar-mod overlay):
+# Nether worldgen (ChunkProviderHell ka + BiomeGenHell m + WorldGenNetherMinable/Reed/Trees + GenerateNether),
+# EntityLiving hl / EntityPlayer em / EntityPlayerMP dl / EntityGhast aw overrides,
+# Custom containers: BlockNetherCrafter (em.displayNCraftingGUI -> ContainerNetherCrafter),
+# BlockNChest (TileEntityNChest -> ContainerNChest), BlockNFurnace (TileEntityNFurnace -> ContainerNFurnace
+# + mod_Nether.AddFuel smelting fouliteItem -> activefurnace transition),
+# Custom blocks: netherdirt, netherglass, netherlog, glowleaves, fouliteore, netherwood, glowsapling,
+# nethersand (falling EntityFallingNethersand), greenshroom, purpleshroom, slowglass, netherfence,
+# ghastbomb (ignition -> EntityGhastBomb explosion), w, nethercrops, netherreed, netherbook, gloladder, door,
+# Custom items: ItemCustomPickaxe/Axe/Spade/Sword, ItemNetherHoe, ItemGhastMarrow (growNTree + fertilize),
+# ItemFandn, ItemNBucket (empty + lava), ItemLavaBoat, ItemSlimeEggs, ItemNetherSeeds/Reed/Apple/Bread/Soup,
+# ItemNDoor, ItemPaperPainting (EntityNPainting), 4 custom bows (ItemNbow/Netherbow/Pbow/Lbow + arrows),
+# All 10 custom mobs (Tribal, TribalTrainee, TribalArcher, NetherSpider, BlackZombie, NetherSlime,
+# Imp, ImpRed, ImpOrange, PigZombieArcher) + EntityGhast drop override, and /save-all NBT persistence.
+seed 17320122100
+rand-seed 17320122101
+dist-seed 17320122102
+math-seed 17320122103
+entity-seed 17320122104
+container-seed 17320122105
+nether-rand-seed 17320122106
+nether-dist-seed 17320122107
+mobs 0
+preload 196
+anchor client
+nether 1
+pvp 1
+spawn -307 64 148
+time 1000
+rain 120 0
+thunder 150 0
+ticks 290
+digest-every 50
+loader modloadermp-server-b1.7.3 238f220f994819d8ea6a6a9bc2f5dae2edf43169c9038aa59b728dade8b966e8
+mod betatweaks-server-1.0-b1.7.3 c5089f28e2c4dc7443015e17724e9f557de33f62b8722f8f3655e072a32582c9
+mod nethercraft-server-1.9b-b1.7.3 2a46a85c3bfb8dd859658e2023c158fc8e50b5111d6b9b30d4e824171652fa42
+mod-config c42396967dbd5332a5fb5156417c162139fd2e6da80f2f5fca4e7ff6f7e24cb0
+mod-seed 17320122108
+@ 4 login 1 explorer 1
+@ 7 login 2 smith 0
+# Give explorer custom tools, marrow, seeds, door, painting, lava boat, slime eggs, bucket, fandn
+@ 14 pitem 1 0 0 0 nethercraft-server-1.9b-b1.7.3:neridiumPick 1 0
+@ 15 pitem 1 0 0 0 nethercraft-server-1.9b-b1.7.3:neridiumHoe 1 0
+@ 16 pitem 1 0 0 0 nethercraft-server-1.9b-b1.7.3:ghastmarrow 8 0
+@ 17 pitem 1 0 0 0 nethercraft-server-1.9b-b1.7.3:netherseeds 4 0
+@ 18 pitem 1 0 0 0 nethercraft-server-1.9b-b1.7.3:fandn 1 0
+@ 19 pitem 1 0 0 0 nethercraft-server-1.9b-b1.7.3:neridiumlava 1 0
+@ 20 pitem 1 0 0 0 nethercraft-server-1.9b-b1.7.3:lavaboatItem 1 0
+@ 21 pitem 1 0 0 0 nethercraft-server-1.9b-b1.7.3:ballsItem 4 0
+@ 22 pitem 1 0 0 0 nethercraft-server-1.9b-b1.7.3:doorItem 1 0
+# Give smith bows, arrows, food, furnace fuel, ores, logs, and painting
+@ 24 pitem 2 0 0 0 nethercraft-server-1.9b-b1.7.3:nbowItem 1 0
+@ 25 pitem 2 0 0 0 nethercraft-server-1.9b-b1.7.3:netherbowItem 1 0
+@ 26 pitem 2 0 0 0 nethercraft-server-1.9b-b1.7.3:pbowItem 1 0
+@ 27 pitem 2 0 0 0 nethercraft-server-1.9b-b1.7.3:lbowItem 1 0
+@ 28 pitem 2 0 0 0 nethercraft-server-1.9b-b1.7.3:netherapple 2 0
+@ 29 pitem 2 0 0 0 nethercraft-server-1.9b-b1.7.3:netherbread 2 0
+@ 30 pitem 2 0 0 0 nethercraft-server-1.9b-b1.7.3:glowstewItem 1 0
+@ 31 pitem 2 0 0 0 minecraft:fouliteItem 4 0
+@ 32 pitem 2 0 0 0 nethercraft-server-1.9b-b1.7.3:netherlog 8 0
+# Give smith ammo for all 4 bows + smeltable nethersand + painting
+@ 34 pitem 2 0 0 0 minecraft:narrowItem 8 0
+@ 35 pitem 2 0 0 0 minecraft:netherarrowItem 8 0
+@ 36 pitem 2 0 0 0 minecraft:parrowItem 8 0
+@ 37 pitem 2 0 0 0 minecraft:larrowItem 8 0
+@ 38 pitem 2 0 0 0 nethercraft-server-1.9b-b1.7.3:nethersand 4 0
+@ 39 pitem 2 0 0 0 nethercraft-server-1.9b-b1.7.3:npainting 2 0
+# Build stone platform for NetherCraft blocks & test falling nethersand + sapling/crop growth
+@ 42 set 0 89 0 1 0
+@ 42 set 1 89 0 1 0
+@ 42 set 2 89 0 1 0
+@ 42 set 3 89 0 1 0
+@ 42 set 4 89 0 1 0
+@ 42 set 5 89 0 1 0
+@ 42 set 6 89 0 1 0
+@ 42 set 0 89 2 1 0
+@ 42 set 1 89 2 1 0
+@ 42 set 2 89 2 1 0
+@ 42 set 3 89 2 1 0
+@ 42 set 4 89 2 1 0
+@ 42 set 5 89 2 1 0
+@ 42 set 6 89 2 1 0
+# Place custom blocks on platform
+@ 45 set 0 90 0 nethercraft-server-1.9b-b1.7.3:netherdirt 0
+@ 45 set 1 90 0 nethercraft-server-1.9b-b1.7.3:netherglass 0
+@ 45 set 2 90 0 nethercraft-server-1.9b-b1.7.3:netherlog 0
+@ 45 set 3 90 0 nethercraft-server-1.9b-b1.7.3:glowleaves 0
+@ 45 set 4 90 0 nethercraft-server-1.9b-b1.7.3:fouliteore 0
+@ 45 set 5 90 0 nethercraft-server-1.9b-b1.7.3:netherwood 0
+@ 45 set 6 90 0 nethercraft-server-1.9b-b1.7.3:slowglass 0
+@ 47 set 0 90 2 nethercraft-server-1.9b-b1.7.3:netherfence 0
+@ 47 set 1 90 2 nethercraft-server-1.9b-b1.7.3:w 0
+@ 47 set 2 90 2 nethercraft-server-1.9b-b1.7.3:netherbook 0
+@ 47 set 3 90 2 nethercraft-server-1.9b-b1.7.3:greenshroom 0
+@ 47 set 4 90 2 nethercraft-server-1.9b-b1.7.3:purpleshroom 0
+@ 47 set 5 90 2 nethercraft-server-1.9b-b1.7.3:gloladder 2
+# Falling BlockNethersand -> EntityFallingNethersand
+@ 49 set 6 93 2 nethercraft-server-1.9b-b1.7.3:nethersand 0
+@ 49 set 6 92 2 0 0
+@ 49 set 6 91 2 0 0
+@ 49 set 6 90 2 0 0
+# Nether farming: hoe netherdirt, plant netherseeds, fertilize with ghastmarrow; plant & grow glowsapling
+@ 54 pset 1 1 -1 0 nethercraft-server-1.9b-b1.7.3:netherdirt 0
+@ 54 pset 1 2 -1 0 nethercraft-server-1.9b-b1.7.3:netherdirt 0
+@ 54 pset 1 1 0 0 0 0
+@ 54 pset 1 2 0 0 0 0
+@ 56 slot 1 1
+@ 58 place 1 1 -1 0 1
+@ 62 slot 1 3
+@ 64 place 1 1 -1 0 1
+@ 66 pset 1 2 0 0 nethercraft-server-1.9b-b1.7.3:glowsapling 0
+@ 68 slot 1 2
+@ 70 place 1 1 0 0 1
+@ 74 place 1 2 0 0 1
+# Place BlockNDoor via doorItem, ignite BlockGhastBomb via ItemFandn -> EntityGhastBomb
+@ 80 pset 1 -2 -1 0 1 0
+@ 80 pset 1 -2 0 0 0 0
+@ 80 pset 1 -2 1 0 0 0
+@ 82 slot 1 8
+@ 85 place 1 -2 -1 0 1
+@ 89 pset 1 -2 0 0 nethercraft-server-1.9b-b1.7.3:door 0
+@ 91 place 1 -2 0 0 1
+@ 95 set -6 90 6 nethercraft-server-1.9b-b1.7.3:ghastbomb 0
+@ 97 set -5 90 6 76 5
+# Use ItemNBucket (lava), ItemLavaBoat, ItemSlimeEggs, ItemFandn
+@ 102 pset 1 0 -1 -2 1 0
+@ 104 slot 1 4
+@ 106 place 1 0 -1 -2 1
+@ 110 slot 1 5
+@ 112 look 1 180 45 1
+@ 114 use-air 1
+@ 118 slot 1 6
+@ 120 use-air 1
+@ 124 slot 1 7
+@ 126 look 1 0 -10 1
+@ 128 use-air 1
+# Custom TileEntities & Containers via player 2: BlockNChest, BlockNFurnace (AddFuel smelting), BlockNetherCrafter
+@ 133 pset 2 2 1 0 0 0
+@ 134 pset 2 2 0 0 nethercraft-server-1.9b-b1.7.3:netherchest 0
+@ 134 pset 2 -2 0 0 nethercraft-server-1.9b-b1.7.3:inactivefurnace 0
+@ 134 pset 2 0 0 2 nethercraft-server-1.9b-b1.7.3:nethercrafter 0
+# Open NChest -> store fouliteItem & netherlog -> close
+@ 138 place 2 2 0 0 1
+@ 144 click 2 61 0 0
+@ 147 click 2 0 1 0
+@ 150 click 2 61 0 0
+@ 153 close 2
+# Open NFurnace -> put nethersand (slot 0) + fouliteItem (slot 1) -> triggers AddFuel + activefurnace!
+@ 159 place 2 -2 0 0 1
+@ 165 click 2 37 0 0
+@ 168 click 2 1 0 0
+@ 171 click 2 12 0 0
+@ 174 click 2 0 0 0
+@ 177 close 2
+# Open NetherCrafter (em.displayNCraftingGUI -> ContainerNetherCrafter) -> craft netherwood from netherlog
+@ 183 place 2 0 0 2 1
+@ 189 click 2 45 0 0
+@ 192 click 2 1 1 0
+@ 195 click 2 45 0 0
+@ 198 click 2 0 0 1
+@ 202 close 2
+# Player 2 fires all 4 custom bows (ItemNbow, ItemNetherbow, ItemPbow, ItemLbow -> EntityNarrow/NetherArrow/Parrow/Larrow) + eats custom food
+@ 208 slot 2 0
+@ 210 look 2 90 -5 1
+@ 212 use-air 2
+@ 216 slot 2 1
+@ 218 use-air 2
+@ 222 slot 2 2
+@ 224 use-air 2
+@ 228 slot 2 3
+@ 230 use-air 2
+@ 234 slot 2 4
+@ 236 use-air 2
+@ 240 slot 2 5
+@ 242 use-air 2
+@ 246 slot 2 6
+@ 248 use-air 2
+# Spawn all 10 custom NetherCraft mobs + EntityGhast (override aw) and test combat with ItemCustomSword/Pickaxe
+@ 252 spawn 4 91 4 nethercraft-server-1.9b-b1.7.3:Tribal 0
+@ 253 spawn 5 91 4 nethercraft-server-1.9b-b1.7.3:TribalTrainee 45
+@ 254 spawn 6 91 4 nethercraft-server-1.9b-b1.7.3:TribalArcher 90
+@ 255 spawn 4 91 5 nethercraft-server-1.9b-b1.7.3:NetherSpider 135
+@ 256 spawn 5 91 5 nethercraft-server-1.9b-b1.7.3:BlackZombie 180
+@ 257 spawn 6 91 5 nethercraft-server-1.9b-b1.7.3:NetherSlime 225
+@ 258 spawn 4 91 6 nethercraft-server-1.9b-b1.7.3:Imp 270
+@ 259 spawn 5 91 6 nethercraft-server-1.9b-b1.7.3:ImpRed 315
+@ 260 spawn 6 91 6 nethercraft-server-1.9b-b1.7.3:ImpOrange 0
+@ 261 spawn 3 91 6 nethercraft-server-1.9b-b1.7.3:PigZombieArcher 90
+@ 262 spawn 2 94 6 Ghast 0
+@ 264 pspawn 1 1 0 1 nethercraft-server-1.9b-b1.7.3:Imp 0
+@ 266 slot 1 0
+@ 268 attack 1 Imp
+# Dig custom ore block with ItemCustomPickaxe (exercises custom tool mining speed & drops)
+@ 270 pset 1 1 0 -1 nethercraft-server-1.9b-b1.7.3:fouliteore 0
+@ 272 dig-start 1 1 0 -1 1
+@ 277 dig-finish 1 1 0 -1 1
+@ 282 chat 1 /save-all

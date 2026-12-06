@@ -62,6 +62,7 @@ Every page under `docs/` outside `docs/history/` is listed here; the gate fails 
 - [Mod scan](reference/mod-scan.md): `modscan-report 1`, `mod-inventory 1` and `mod-conflicts 1`
 - [Doctor](reference/pack-doctor.md): `worldline doctor` commands, checks, the optimization lab, and the report, manifest and heal formats
 - [Minecraft 1.2.5 mod variants](reference/mods-1.2.5.md): Forge 3.3.8.152 loader-neutral and 1.2.5 server mod variants
+- [Mod tiers](reference/mod-tiers.md): verified, surface-covered and unverified, the machine behaviour a verified mod covers, and name-free counts
 - [Probe mods](reference/probe-mods.md): first-party ModLoader and StationAPI probe mods and loader descriptors
 - [Rendering](reference/rendering.md): the render recorder, `render-scene 1`, frame hashes and tolerance statistics
 - [Wire](reference/wire.md): the wire-transcript recorder, `wire-trace` and the crossplay modes
