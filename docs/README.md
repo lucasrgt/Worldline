@@ -148,7 +148,7 @@ Every page under `docs/` outside `docs/history/` is listed here; the gate fails 
 - [Playtest common errors](guides/playtest/troubleshooting/common-errors.md)
 - [Checking a mod or pack](guides/pack-doctor.md): Doctor checkups, private author reports, world healing and the optimization lab
 - [Protocol determinism audit](guides/protocol-determinism.md)
-- [Driving a mod's own UI](guides/foreign-ui.md): the foreign UI contract, with Butter as the reference consumer
+- [Foreign UI contract](guides/foreign-ui.md): make a UI library's screens drivable from Playtest specs
 
 ## Archive
 
