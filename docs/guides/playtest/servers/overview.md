@@ -93,7 +93,8 @@ When a client disagrees with the server, the failure names the side that holds e
 ## Plugin servers
 
 Plugin servers, which load Bukkit and Poseidon plugins on top of Beta 1.7.3, are planned through
-`lazuli-plugin-loader`, on the Iron, Lapis and Gold servers.
+`lazuli-plugin-loader`, on [Iron, Lapis and Gold](https://lazuria.org/docs/lazuli/getting-started/choose-a-server):
+Lazuli's vanilla server and its two modded hosts.
 
 ## Next
 
