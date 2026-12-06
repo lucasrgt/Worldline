@@ -61,12 +61,14 @@ public final class ChangedOracles {
   }
 
   public static void main(String[] arguments) throws Exception {
-    if (arguments.length < 1 || arguments.length > 2 || !arguments[0].equals("run"))
-      throw new IllegalArgumentException("usage: ChangedOracles run [BASE-REF]");
+    if (arguments.length < 1 || arguments.length > 2
+        || (!arguments[0].equals("run") && !arguments[0].equals("plan")))
+      throw new IllegalArgumentException("usage: ChangedOracles run|plan [BASE-REF]");
     Path root = Path.of("").toAbsolutePath().normalize();
     ChangedOracles oracles = new ChangedOracles(root);
     String base = arguments.length == 2 ? arguments[1] : oracles.mergeBase();
-    System.exit(oracles.run(base, !"1".equals(System.getenv("WORLDLINE_CHANGED_PLAN"))));
+    boolean execute = arguments[0].equals("run") && !"1".equals(System.getenv("WORLDLINE_CHANGED_PLAN"));
+    System.exit(oracles.run(base, execute));
   }
 
   /** Every target, manifest entries first, in manifest order. */

@@ -70,15 +70,19 @@ public final class Gate {
         executePhase(arguments, Arrays.equals(arguments, new String[] {"--runtime"}), true, false);
     }
 
-    /** {@code --changed [BASE]}: the default gate, then verify-fast of the oracles whose inputs changed. */
+    /** {@code --changed [BASE] [--plan]}: the default gate, then verify-fast of changed oracles. */
     private void changed(String[] arguments) throws Exception {
-        if (arguments.length > 2 || arguments.length == 2 && !arguments[1].matches("[A-Za-z0-9._/~^@-]+"))
-            throw new IllegalArgumentException("usage: java gate/Gate.java --changed [BASE-REF]");
-        Files.createDirectories(control);
-        executePhase(new String[0], false, true, false);
+        List<String> args = new ArrayList<>(Arrays.asList(arguments).subList(1, arguments.length));
+        boolean plan = args.remove("--plan");
+        if (args.size() > 1 || args.size() == 1 && !args.get(0).matches("[A-Za-z0-9._/~^@-]+"))
+            throw new IllegalArgumentException("usage: java gate/Gate.java --changed [BASE-REF] [--plan]");
+        if (!plan) {
+            Files.createDirectories(control);
+            executePhase(new String[0], false, true, false);
+        }
         List<String> command = new ArrayList<>(List.of(javaTool("java"), "-Xmx1g", "-cp",
-                compileHarness().toString(), "ChangedOracles", "run"));
-        command.addAll(Arrays.asList(arguments).subList(1, arguments.length));
+                compileHarness().toString(), "ChangedOracles", plan ? "plan" : "run"));
+        command.addAll(args);
         int exit = waitFor(new ProcessBuilder(command).directory(root.toFile()).inheritIO().start(), 0);
         if (exit != 0) System.exit(exit);
     }
@@ -125,7 +129,7 @@ public final class Gate {
         if (!valid) throw new IllegalArgumentException("usage: java gate/Gate.java [--runtime"
                 + " | --qualify DOMAIN [--variant ID] | --qualify protocol --preflight | --qualify-changed"
                 + " | --qualify-import REPORT COMMIT GAME-JDK"
-                + " | --server-lockstep NAME [--game ID] [--fast] | --changed [BASE-REF]"
+                + " | --server-lockstep NAME [--game ID] [--fast] | --changed [BASE-REF] [--plan]"
                 + " | --external-conformance SELECTOR | --reseal-jdk [--plan|--local|--seal|STEP...]]");
         for (int index = 1; index < arguments.length && !"--reseal-jdk".equals(arguments[0])
                 && !"--qualify-import".equals(arguments[0]); index += 2)
