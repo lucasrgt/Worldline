@@ -1,6 +1,6 @@
 ---
 title: Test in the game
-description: Place a furnace in the real Beta 1.7.3, fuel it, and check the exact tick it goes out.
+description: Load your mod into the real Beta 1.7.3, place its block, break it and pick up what drops.
 status: draft
 since: 2.0
 order: 2
@@ -8,69 +8,83 @@ order: 2
 
 # Test in the game
 
-Place a furnace in the real Beta 1.7.3, give it fuel, and check the exact tick it goes out. Playtest starts the game
-for you and moves it one tick at a time.
+Load your mod into the real Beta 1.7.3, place its block, break it and pick up what it drops. Playtest starts the
+game with your mod for you and moves it one tick at a time.
 
 ## Quick start
 
-1. Write a spec that places a block and checks it over time.
+1. Write a spec that uses your mod's block and item.
 2. Run `./gradlew playtest`.
-3. Read which tick passed or failed.
+3. Read which test passed or failed.
 
 ## Write the spec
 
-```java title="src/playtest/java/example/FurnaceSpec.java"
+This example mod adds a ruby block that drops a ruby when you break it:
+
+```java title="src/playtest/java/example/RubyBlockSpec.java"
 package example;
 
 import org.lazuria.playtest.BlockAt;
 import org.lazuria.playtest.PlaytestSpec;
 import org.lazuria.playtest.vanilla.Blocks;
-import org.lazuria.playtest.vanilla.Furnace;
 import org.lazuria.playtest.vanilla.Items;
 import static org.lazuria.playtest.Expect.expect;
 import static org.lazuria.playtest.Playtest.*;
 
-public final class FurnaceSpec extends PlaytestSpec {
+public final class RubyBlockSpec extends PlaytestSpec {
     @Override protected void define() {
-        test("a stick burns for 100 ticks", game().run(ctx -> {
-            // Arrange
-            BlockAt furnace = ctx.place(Blocks.FURNACE).at(8, 65, 8);
-            furnace.container()
-                .put(Furnace.FUEL, Items.STICK)
-                .put(Furnace.INPUT, Items.IRON_ORE);
+        describe("ruby block", () -> {
+            test("places a ruby block", game().run(ctx -> {
+                // Arrange
+                BlockAt ruby = ctx.place(block("examplemod:ruby_block")).at(8, 65, 8);
 
-            // Act
-            ctx.tickTo(100);
+                // Act
+                ctx.tick();
 
-            // Assert
-            expect(furnace).toBe(Blocks.LIT_FURNACE);
+                // Assert
+                expect(ruby).toBe(block("examplemod:ruby_block"));
+            }));
 
-            // Act
-            ctx.tick();
+            test("drops a ruby when broken", game().run(ctx -> {
+                // Arrange
+                BlockAt ruby = ctx.place(block("examplemod:ruby_block")).at(8, 65, 8);
 
-            // Assert
-            expect(furnace).toBe(Blocks.FURNACE);
-        }));
+                // Act
+                ruby.breakWith(Items.IRON_PICKAXE);
+
+                // Assert
+                expect(ruby).toBe(Blocks.AIR);
+                expect(ctx.droppedItems()).toContainItem(item("examplemod:ruby"));
+            }));
+
+            test("the player picks up a ruby", game().run(ctx -> {
+                // Arrange
+                ctx.player().moveTo(8, 65, 10);
+                ctx.spawnItem(item("examplemod:ruby")).at(8, 65, 10);
+
+                // Act
+                ctx.tick(20);
+
+                // Assert
+                expect(ctx.player().inventory()).contains(item("examplemod:ruby"));
+            }));
+        });
     }
 }
 ```
 
-`game()` starts the game, and `ctx` is the [test context](../authoring/test-context.md): your handle to that running
-game. `ctx.place(...).at(...)` puts a block in the world and gives you a handle to it. `ctx.tickTo(100)` moves the game
-to tick 100 and `ctx.tick()` moves it one more; `expect` only checks. The game never moves on its own, so every run
-is the same.
+`game()` starts the game with your mod loaded, and `ctx` is the [test context](../authoring/test-context.md): your
+handle to that running game. `block("examplemod:ruby_block")` and `item("examplemod:ruby")` find your mod's block
+and item by name, the way `Blocks` and `Items` find vanilla ones.
 
-## What happens, tick by tick
+## What happens, step by step
 
-<!-- walkthrough: furnace -->
-| Tick | In the game | |
+<!-- walkthrough: ruby -->
+| Step | In the game | |
 | --- | --- | --- |
-| 0 | The furnace is placed, with a stick as fuel and iron ore to smelt. | ![Idle furnace at tick 0](/media/playtest/furnace-step-placed.webp) ![Furnace screen with a stick and iron ore](/media/playtest/furnace-step-filled.webp) |
-| 1 | The stick catches, and the furnace becomes a lit furnace. | ![Lit furnace at tick 1](/media/playtest/furnace-step-lit.webp) |
-| 100 | Still burning. | ![Lit furnace at tick 100](/media/playtest/furnace-step-burning.webp) |
-| 101 | The stick is spent and the furnace goes out. The ore isn't done: smelting takes 200 ticks. | ![Idle furnace at tick 101](/media/playtest/furnace-step-out.webp) |
-
-In Beta 1.7.3 a lit furnace is a different block from an idle one, so the test checks which block is there.
+| Place | The ruby block is placed on an empty spot. | ![An empty spot](/media/playtest/ruby-step-empty.webp) ![The ruby block placed](/media/playtest/ruby-step-placed.webp) |
+| Break | Broken with an iron pickaxe, it drops one ruby. | ![A ruby on the ground](/media/playtest/ruby-step-broken.webp) |
+| Pick up | A ruby at the player's feet ends up in the hotbar. | ![The ruby in the hotbar](/media/playtest/ruby-step-picked-up.webp) |
 
 ## Run it
 
@@ -81,33 +95,36 @@ In Beta 1.7.3 a lit furnace is a different block from an idle one, so the test c
 ```text
  PLAYTEST  v2.0.0 · b1.7.3 · modloader
 
- ✓ FurnaceSpec (1 test) 372ms
-   ✓ a stick burns for 100 ticks 372ms
+ ✓ RubyBlockSpec (3 tests) 406ms
+   ✓ ruby block
+     ✓ places a ruby block 302ms
+     ✓ drops a ruby when broken 9ms
+     ✓ the player picks up a ruby 95ms
 
- Tests  1 passed
+ Tests  3 passed
 ```
 
-Each test gets a fresh world. No window opens; the game runs inside the test.
+Playtest builds your mod, loads it the way its loader would, and gives each test a fresh world. No window opens;
+the game runs inside the test.
 
 ## When it fails
 
-If something makes the furnace burn one tick too long, the test names the tick, the block and the line:
+If the block drops itself instead of a ruby, the test names what it got and the line:
 
 ```text
- FAIL FurnaceSpec > a stick burns for 100 ticks
- block at (8, 65, 8) is not b1.7.3:furnace at tick 101
+ FAIL RubyBlockSpec > ruby block > drops a ruby when broken
+ dropped items do not contain examplemod:ruby
 
- - Expected  b1.7.3:furnace
- + Received  b1.7.3:lit_furnace
+ - Expected  at least 1 examplemod:ruby
+ + Received  1 examplemod:ruby_block
 
- ❯ FurnaceSpec.java:29
+ ❯ RubyBlockSpec.java:33
 ```
 
 ## How it runs
 
 Playtest runs the official Beta 1.7.3 client, mapped so your mod's names resolve, and checks on every tick that it
-behaves exactly like the official JAR. Your mod is loaded the way its loader would load it, so a test that passes
-here passes in the real game.
+behaves exactly like the official JAR. A test that passes here passes in the real game.
 
 ## Next
 
