@@ -37,7 +37,25 @@ you mean, and the failure tells you what went wrong without a debugger.
 Negative checks start with `notTo`: `notToEqual`, `notToBeNull`, `notToContain`. The number bounds also come in
 `OrEqual` forms, such as `toBeGreaterThanOrEqual(n)`.
 
-Blocks, items, players and regions have their own assertions; see [game assertions](game-assertions.md).
+## Find a game matcher
+
+| Matcher | Passes when the value |
+| --- | --- |
+| `toContainItem(item)` | is a list of items or a container that holds that item |
+| `toPassThrough(a, b, …)` | is a block that shows those states in order; see [waiting for the game](ticking-the-game.md#check-a-sequence-of-states) |
+| `toMatchVanilla(scene)` | behaves like the official game in this recorded scene; see [snapshots and vanilla](snapshots-and-vanilla.md#check-that-vanilla-is-untouched) |
+| `hasHealth(n)` | is a player with `n` health |
+| `holds(item)` | is a player holding that item |
+| `contains(item, count)` | is an inventory that holds at least `count` of that item |
+| `isAll(block)` | is a region made only of that block |
+| `isAt(block)` | is a player or entity standing at that block |
+| `toHaveItem(item, count)` | is a UI slot holding that stack; see [driving a UI](../scripts-and-inputs/driving-a-ui.md) |
+
+The scenes `toMatchVanilla` can compare with are listed in [vanilla behaviours](../../../reference/playtest/vanilla-behaviours/index.md).
+The other player, inventory, region and entity checks are in [game assertions](game-assertions.md#find-an-assertion).
+
+`.within(n)` and `.throughout(n)` can follow most matchers, to wait for the value or to check it on every tick; see
+[waiting for the game](ticking-the-game.md#wait-for-a-condition).
 
 ## Compare values with toEqual and toBe
 
