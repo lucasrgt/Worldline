@@ -54,7 +54,7 @@ def judged(directory, table):
     for name, label in (("health.txt", "Probe agent"), ("journey.health", "Frame probe")):
         path = Path(directory) / name
         if path.is_file():
-            out.append(dict(health_verdict.judge(render_health.parse(path.read_text()), table), label=label))
+            out.append({**health_verdict.judge(render_health.parse(path.read_text()), table), "label": label})
     if not out:
         raise RuntimeError(f"no render health records in {directory}")
     return out
@@ -146,7 +146,7 @@ def report(directory, runs, name, base, proof=None):
     import profile_report
     import report_page
     data = profile_report.minimal(SimpleNamespace(name=name, b=name, base=base))
-    data["health"] = {"runs": runs, "proof": proof}
+    data.update({"health": {"runs": runs, "proof": proof}})
     return report_page.write(Path(directory), data)
 
 
