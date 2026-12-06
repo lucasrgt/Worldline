@@ -1,6 +1,6 @@
 ---
 title: Test context
-description: What the ctx parameter of a game test gives you: block handles and positions, the world, time, the player, input and UI, the server and saves, extensions and run information.
+description: Everything the ctx of a game test gives you, grouped by what you reach with it.
 status: draft
 since: 2.0
 order: 0
@@ -28,7 +28,8 @@ test("glass can be placed", game().run(ctx -> {
 ```
 
 `beforeEach`, `afterEach`, `onTestFailed` and `onTestFinished` receive the same `ctx` as the test; see
-[setup and teardown](../learn/setup-and-teardown.md).
+[setup and teardown](../learn/setup-and-teardown.md). To give tests named positions in a shared structure, use a
+[fixture](../learn/worlds-and-fixtures.md) and `ctx.rel`.
 
 ## Blocks: handles and positions
 
@@ -36,29 +37,19 @@ A block handle, `BlockAt`, is one position in the test's world. You get one in t
 
 | Verb | Does | Use it for |
 | --- | --- | --- |
-| `ctx.place(block).at(x, y, z)` | Places the block and returns its handle | Every block your Arrange step puts in the world |
+| `ctx.place(block).at(x, y, z)` | Places the block and returns its handle | Every block the test puts in the world |
 | `ctx.block(x, y, z)` | Returns the handle and changes nothing | A block you will check, or one your mod fills |
 | `handle.set(block)` | Changes the block you already hold | A change in the middle of the test |
 
 Name a handle after its role in the test, `furnace` or `door`, so assertions read like the rule they check:
 
 ```java
-// Arrange
 BlockAt furnace = ctx.place(Blocks.FURNACE).facing(Facing.SOUTH).at(8, 65, 8);
 BlockAt below = ctx.block(8, 64, 8);
 given(below).is(Blocks.STONE);
-furnace.container().put(Furnace.FUEL, Items.STICK).put(Furnace.INPUT, Items.IRON_ORE);
 
-// Act
-ctx.tickTo(100);
+below.set(Blocks.AIR);
 
-// Assert
-expect(furnace).toBe(Blocks.LIT_FURNACE);
-
-// Act
-ctx.tick();
-
-// Assert
 expect(furnace).toBe(Blocks.FURNACE);
 ```
 
@@ -182,6 +173,8 @@ An unknown type fails with `no extension provides Energy; add it to extensions i
 | `seed()` | The world seed of this attempt |
 | `skip(reason)` | Ends the attempt as skipped, with the reason in the report |
 | `attach(name, bytes)`, `attach(name, text)` | Saves a file with the test's report |
+| `onFailed(hook)`, `onFinished(hook)` | Runs a hook when this attempt fails, or when it ends; for this test only |
+| `step(name, action)` | Runs part of the test as a named step; a failure names the step |
 
 ```java
 if (ctx.player().position().y() < 63) ctx.skip("this seed spawns the player under sea level");
