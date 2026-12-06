@@ -188,5 +188,5 @@ A setup failure still fails the run. It tells you to fix the scenario, often the
 
 ## Next
 
-- [Ticking the game](ticking-the-game.md)
+- [Machines: slots, tanks and energy](machines.md)
 - [Custom matchers](../authoring/custom-matchers.md)

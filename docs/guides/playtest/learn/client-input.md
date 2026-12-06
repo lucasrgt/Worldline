@@ -3,7 +3,7 @@ title: Client input
 description: Drive the client like a player at a keyboard and mouse: hold keys for a number of ticks, type text, move the cursor, scroll, wait for a screen and click a button by its label.
 status: draft
 since: 2.0
-order: 7
+order: 9
 ---
 
 # Client input

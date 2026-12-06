@@ -3,7 +3,7 @@ title: Worlds and fixtures
 description: Choose the seed, build the test world from a captured structure or from code, address blocks relative to it, run it in four rotations, seal it off and let it settle before the test.
 status: draft
 since: 2.0
-order: 4
+order: 6
 ---
 
 # Worlds and fixtures

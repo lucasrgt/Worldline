@@ -3,7 +3,7 @@ title: World actions
 description: Use blocks, press buttons, flip levers, pulse redstone, break blocks with a tool, force random and scheduled ticks, and spawn mobs and items from a test.
 status: draft
 since: 2.0
-order: 6
+order: 8
 ---
 
 # World actions

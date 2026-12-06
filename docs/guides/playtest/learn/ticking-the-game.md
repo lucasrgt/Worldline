@@ -3,7 +3,7 @@ title: Ticking the game
 description: Move the game forward tick by tick, assert on values that change over time with within, atTick and throughout, check a sequence of block states, check at the end or on every tick, and chain waits with sequences.
 status: draft
 since: 2.0
-order: 2
+order: 3
 ---
 
 # Ticking the game
@@ -214,5 +214,5 @@ Each step runs as soon as you chain it. When one fails, the failure names it:
 
 ## Next
 
-- [Setup and teardown](setup-and-teardown.md)
+- [State machines and model testing](state-machines.md)
 - [Determinism](../workflow/determinism.md)

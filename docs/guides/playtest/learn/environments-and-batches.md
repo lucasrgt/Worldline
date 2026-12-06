@@ -3,7 +3,7 @@ title: Environments and batches
 description: Start tests at night, in rain or on hard difficulty with named environments, and run a group of tests on one shared world with a batch.
 status: draft
 since: 2.0
-order: 5
+order: 7
 ---
 
 # Environments and batches

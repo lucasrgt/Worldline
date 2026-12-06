@@ -3,7 +3,7 @@ title: Setup and teardown
 description: Run code before and after tests with the six hooks, know which scope each covers and in which order they run, and save evidence when a test fails.
 status: draft
 since: 2.0
-order: 3
+order: 5
 ---
 
 # Setup and teardown

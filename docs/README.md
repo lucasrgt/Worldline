@@ -34,6 +34,7 @@ Every page under `docs/` outside `docs/history/` is listed here; the gate fails 
 - [Cross-JDK verification matrix](reference/cross-jdk-matrix.md): Temurin 8 versus JDK 21 full-mode hash comparison and root-cause ledger
 - [Playtest API](reference/testkit.md): index of the Playtest reference
 - [Playtest config file reference](reference/playtest/config-reference.md): every key of `playtest.toml` and the user config
+- [Playtest machine map](reference/playtest/machine-map.md): the TOML file that names a mod machine's slots, tanks and energy
 - [Playtest Java spec API](reference/playtest/api-reference/java-api.md): specs, `TestContext`, assertions, selectors, UI and providers
 - [Playtest UI, providers and runner](reference/playtest/api-reference/ui-and-runtime-api.md): the UI tree, waits, runtime providers and `TestRunner`
 - [Playtest CLI](reference/playtest/api-reference/cli.md): `worldline test`, `worldline testkit` and project commands
@@ -92,6 +93,7 @@ Every page under `docs/` outside `docs/history/` is listed here; the gate fails 
 - [Your first scenario](guides/playtest/getting-started/first-scenario.md)
 - [Using matchers](guides/playtest/learn/using-matchers.md): the matcher catalogue, `softly` and `because`
 - [Game assertions](guides/playtest/learn/game-assertions.md): the player, inventories, regions, entities and `given`
+- [Machines: slots, tanks and energy](guides/playtest/learn/machines.md): slot roles, machine maps, tanks, energy and adapters
 - [Ticking the game](guides/playtest/learn/ticking-the-game.md): ticks, time-aware assertions and sequences
 - [Setup and teardown](guides/playtest/learn/setup-and-teardown.md): hooks by scope, their order and saving evidence on failure
 - [Worlds and fixtures](guides/playtest/learn/worlds-and-fixtures.md): seeds, structure and code fixtures, rotations, sealed areas

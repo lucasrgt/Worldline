@@ -3,7 +3,7 @@ title: Servers and players
 description: Run a test in singleplayer, on the official dedicated server, or on a server with several connected clients, and save and reopen the world in the middle of a test.
 status: draft
 since: 2.0
-order: 8
+order: 10
 ---
 
 # Servers and players
