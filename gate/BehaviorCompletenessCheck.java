@@ -83,12 +83,12 @@ public final class BehaviorCompletenessCheck {
     }
 
     private void loadCatalog(String file, Set<String> target) throws IOException {
-        loadCatalog(root.resolve("platform/api/src/main/java/worldline/api").resolve(file), target);
+        loadCatalog(root.resolve("platform/engine-api/src/main/java/worldline/api").resolve(file), target);
         require(!target.isEmpty(), "empty contract catalog " + file);
     }
 
     private void loadBehaviorCatalog() throws IOException {
-        Path directory = root.resolve("platform/api/src/main/java/worldline/api");
+        Path directory = root.resolve("platform/engine-api/src/main/java/worldline/api");
         try (Stream<Path> paths = Files.list(directory)) {
             List<Path> sources = paths.filter(path -> {
                 String name = path.getFileName().toString();

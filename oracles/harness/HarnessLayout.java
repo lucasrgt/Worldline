@@ -33,6 +33,8 @@ final class HarnessLayout {
     /** Game drivers. */
     static final List<String> ADAPTERS = List.of("games/b1.7.3/adapters/client", "games/b1.7.3/adapters/server",
             "loaders/modloader-forge/adapter", "loaders/stationapi/adapter");
+    /** Modules whose platform/ folder differs from the module name. */
+    static final Map<String, String> PLATFORM = Map.of("api", "engine-api");
     /** Modules that live outside platform/, by module name. */
     static final Map<String, String> PLAYTEST = Map.of("testapi", "playtest/api", "testmodel", "playtest/model",
             "testkit", "playtest/runner", "smoketest", "playtest/await");
@@ -62,9 +64,9 @@ final class HarnessLayout {
         return relative.endsWith(".java") && slash > 0 && TOP_LEVEL.contains(relative.substring(0, slash));
     }
 
-    /** A module's folder: platform/NAME, its playtest folder, or the pre-restructure modules/NAME. */
+    /** A module's folder: platform/NAME (or its PLATFORM folder), its playtest folder, or modules/NAME. */
     static Path module(Path root, String name) {
-        Path platform = root.resolve("platform").resolve(name);
+        Path platform = root.resolve("platform").resolve(PLATFORM.getOrDefault(name, name));
         if (Files.isDirectory(platform)) return platform;
         String playtest = PLAYTEST.get(name);
         if (playtest != null && Files.isDirectory(root.resolve(playtest))) return root.resolve(playtest);

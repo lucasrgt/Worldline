@@ -20,7 +20,7 @@ saves-scenario	saves	worldline-scenario 2 domain saves; worldline playtest diff 
 saves-reopen-and-nbt	saves	ctx.save().reopen(); expect(nbt)	planned		docs/guides/playtest/learn/servers-and-players.md
 realtime-timing	realtime	playtest realtime	planned		docs/reference/realtime.md
 render-scenario	rendering	worldline-scenario 2 domain rendering; worldline playtest diff rendering	exists	playtest/runner/src/test/java/worldline/testkit/PlaytestRunnerTest.java	docs/reference/playtest/api-reference/file-formats.md
-render-screenshot-diff	rendering	ctx.screenshot(name); GameUiImage.difference(expected).within(pixels, delta)	partial	platform/api/src/test/java/worldline/api/GameUiImageTest.java	docs/guides/playtest/screenshots-and-renders/renders.md
+render-screenshot-diff	rendering	ctx.screenshot(name); GameUiImage.difference(expected).within(pixels, delta)	partial	platform/engine-api/src/test/java/worldline/api/GameUiImageTest.java	docs/guides/playtest/screenshots-and-renders/renders.md
 render-visual-criteria	rendering	expectRender(); toMatchScreenshot(name); contains(template)	planned		docs/guides/playtest/screenshots-and-renders/renders.md
 loader-modloader	modloadermp	loader = "modloader"; runtime.provider = "modloader-b1.7.3"; variant modloadermp+worldline-probe	exists	evidence/b1.7.3/vanilla/protocol/smokes/m767-modloader-forge-testkit-provider/smoke.properties	docs/guides/loader-variants.md
 loader-stationapi	stationapi	loader = "stationapi"; runtime.provider = "stationapi-b1.7.3"; variant stationapi+worldline-probe	exists	evidence/b1.7.3/vanilla/protocol/smokes/m620-stationapi-testkit-driver/smoke.properties	docs/guides/loader-variants.md
