@@ -174,13 +174,35 @@ class LabKeysAndJourney(unittest.TestCase):
             with self.assertRaises(ValueError):
                 load_lab(self.write(f"worldline-lab 1\nbase m\na v1\nb v2\n{bad}\n"))
 
-    def test_journey_has_ten_phases_with_turns(self):
+    def test_render_keys(self):
+        lab = load_lab(self.write("worldline-lab 1\nbase m\na v1\nb v2\njourney render\nscene my.scene\n"
+                                  "focus 0.5 70 4.5\n"))
+        self.assertEqual(lab["journey"], "render")
+        self.assertTrue(lab["scene"].endswith("/my.scene"))
+        with self.assertRaises(ValueError):
+            load_lab(self.write("worldline-lab 1\nbase m\na v1\nb v2\nfocus 1 2\n"))
+
+    def test_lockstep_journey_poses_every_tick(self):
         lines = journey.inputs()
-        self.assertEqual(len(journey.PHASES), 10)
         self.assertTrue(all(line.startswith("@ ") for line in lines))
-        self.assertEqual(sum(" turn 40 0" in line for line in lines), journey.PHASE_TICKS)
-        last = max(int(line.split()[1]) for line in lines)
-        self.assertLess(last, journey.ticks())
+        first = journey.SETUP_TICKS + 1
+        self.assertEqual(sum(f"@ {first} " in line for line in lines), 2)
+        self.assertEqual(sum(" tp " in line and int(line.split()[1]) >= first for line in lines), 400)
+        self.assertEqual(sum(" look " in line and int(line.split()[1]) >= first for line in lines), 400)
+        self.assertIn("@ 1 weather rain", lines)
+        self.assertIn("@ 1 " + journey.wall(), lines)
+        self.assertLess(max(int(line.split()[1]) for line in lines), journey.ticks())
+
+    def test_render_scene_matches_the_journey(self):
+        scene = journey.scene().splitlines()
+        first = journey.render_poses().splitlines()[2].split()
+        self.assertEqual(scene[0], "render-scene 1")
+        self.assertIn("camera " + " ".join(first[3:8]), scene)
+        self.assertIn("spawner -3 64 4 Pig", scene)
+        self.assertIn("mob Cow 3.5 64.0 11.5 200", scene)
+        self.assertIn("fill -24 63 -16 24 63 32 1 0", scene)
+        self.assertEqual(first[1:3], ["0", "static"])
+        self.assertEqual(len([l for l in journey.render_poses().splitlines() if l.startswith("pose ")]), 400)
 
 
 if __name__ == "__main__":

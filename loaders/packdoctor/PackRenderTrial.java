@@ -81,10 +81,19 @@ final class PackRenderTrial {
     } else {
       cmd.add("-Dworldline.render.prerewritten=true");
     }
+    // The optimization lab's phase clock and JFR options, one per line; absent for every other run.
+    Path extra = outDir.resolve("jvm.options");
+    if (Files.isRegularFile(extra)) {
+      Files.readAllLines(extra).stream().filter(line -> !line.isBlank()).forEach(cmd::add);
+    }
+    String entry = props.getProperty("driver.main", "OfficialPackRenderMain");
+    if (!List.of("OfficialPackRenderMain", "PackJourneyMain").contains(entry)) {
+      throw new IllegalArgumentException("unknown render driver: " + entry);
+    }
     cmd.addAll(List.of(
         "-cp", parentCp, "RenderLauncher",
         build.nativeLib().toString(), String.join(File.pathSeparator, sceneCp),
-        "OfficialPackRenderMain", outDir.toString(), "-", build.officialJarSha()));
+        entry, outDir.toString(), "-", build.officialJarSha()));
     cmd.addAll(Arrays.asList(args).subList(2, args.length));
 
     ProcessBuilder pb = new ProcessBuilder(JvmThroughput.command(cmd)).directory(root.toFile());
@@ -188,8 +197,10 @@ final class PackRenderTrial {
     Path srcMain = root.resolve("loaders/packdoctor/OfficialPackRenderMain.java");
     Path srcGame = root.resolve("loaders/packdoctor/OfficialPackRenderGame.java");
     Path srcRefl = root.resolve("loaders/packdoctor/OfficialPackRenderReflect.java");
-    CompileStamp stamp = new CompileStamp(driverDir, List.of(srcMain, srcGame, srcRefl, build.officialDir()));
-    if (stamp.current() && Files.isRegularFile(driverDir.resolve("OfficialPackRenderMain.class"))) {
+    Path srcJourney = root.resolve("loaders/packdoctor/PackJourneyMain.java");
+    CompileStamp stamp = new CompileStamp(driverDir,
+        List.of(srcMain, srcGame, srcRefl, srcJourney, build.officialDir()));
+    if (stamp.current() && Files.isRegularFile(driverDir.resolve("PackJourneyMain.class"))) {
       return driverDir;
     }
     stamp.invalidate();
@@ -201,7 +212,8 @@ final class PackRenderTrial {
     List<String> javac = List.of(
         Path.of(System.getProperty("java.home"), "bin/javac").toString(),
         "-J-Xmx1g", "-encoding", "UTF-8", "--release", "8", "-nowarn",
-        "-cp", cp, "-d", driverDir.toString(), srcMain.toString(), srcGame.toString(), srcRefl.toString());
+        "-cp", cp, "-d", driverDir.toString(), srcMain.toString(), srcGame.toString(), srcRefl.toString(),
+        srcJourney.toString());
     Process p = new ProcessBuilder(javac).directory(root.toFile()).inheritIO().start();
     if (!p.waitFor(120, TimeUnit.SECONDS) || p.exitValue() != 0) {
       throw new IllegalStateException("failed to compile OfficialPackRender*");
