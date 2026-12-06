@@ -98,6 +98,7 @@ Every page under `docs/` outside `docs/history/` is listed here; the gate fails 
 - [World actions](guides/playtest/learn/world-actions.md): use blocks, redstone, breaking with tools, forced ticks and spawning
 - [Client input](guides/playtest/learn/client-input.md): keys, typing, cursor, scroll, screens and buttons
 - [Servers and players](guides/playtest/learn/servers-and-players.md): singleplayer, the dedicated server, several clients and `save().reopen()`
+- [Test context](guides/playtest/authoring/test-context.md): everything `ctx` gives a game test
 - [Configure Playtest](guides/playtest/configuration/configure-playtest.md): `playtest.toml` recipes
 - [Playtest user config](guides/playtest/configuration/user-config.md): machine settings and which setting wins
 - [Move to playtest.toml](guides/playtest/configuration/migrate.md): from `worldline-test.properties` and `worldline.toml`
