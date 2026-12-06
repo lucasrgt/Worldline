@@ -39,7 +39,8 @@ final class HarnessRelease8Check {
       "tools/harness/stationapi/", "tools/harness/lockstep/remap/", "tools/harness/render/runner/",
       "tools/harness/clientstep/runner/", "tools/harness/terrain/runner/",
       "tools/harness/saves/inspector/", "tools/harness/wire/proxy/",
-      "tools/harness/census/runner/", "tools/harness/mc125/runner/", "tools/harness/realtime/");
+      "tools/harness/census/runner/", "tools/harness/mc125/runner/", "tools/harness/realtime/",
+      "tools/harness/lockstep/projection/");
 
   private static final Set<String> HOST_ONLY_FILES = Set.of(
       "tools/harness/render/RenderOracle.java", "tools/harness/render/launcher/RenderRewriter.java",

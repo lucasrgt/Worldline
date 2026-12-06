@@ -102,7 +102,7 @@ public final class VerifyFastTest {
       if (domains.selection(manifest, entry, List.of("tools/harness/ServerLockstepGame.java")) != null)
         qualify.add(entry);
     require(qualify.equals(Set.of("1.2.5/vanilla/server-simulation", "1.2.5/forge-1.2.5/server-simulation",
-        "1.2.5/forge-1.2.5+packdoctor/server-simulation",
+        "1.2.5/forge-1.2.5+packdoctor/server-simulation", "1.2.5/forge-1.2.5+bridgeprobe/server-simulation",
         "1.2.5/ornithe/server-simulation", "1.2.5/ornithe+probe/server-simulation")),
         "a 1.2.5-only producer change makes --qualify-changed replay " + qualify);
   }

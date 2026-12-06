@@ -25,8 +25,8 @@ final class ServerLockstepVariants {
   static void run(ServerLockstep lockstep, Path root, Path classes, ServerLockstepGame game,
       String id, boolean freeze) throws Exception {
     ServerLockstepVariant variant = ServerLockstepVariant.load(root, game, id);
-    boolean java17 = variant.hooks.equals("stationapi") || id.equals("ornithe+probe")
-        || id.equals("lazuli-loader+probe");
+    boolean java17 = variant.hooks.equals("stationapi") || variant.hooks.equals("lazuli")
+        || id.equals("ornithe+probe") || id.equals("lazuli-loader+probe");
     int minJdk = java17 ? 17 : 8;
     if (lockstep.twin().declareIfBelow("server-simulation/" + id, minJdk, freeze,
         id + "_ships_java17_bytecode"))

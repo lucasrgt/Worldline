@@ -73,6 +73,15 @@ final class MappedLockstepPlayers {
     return (EntityPlayerMP) LockstepSeeds.read(handler, NetServerHandler.class, "playerEntity");
   }
 
+  boolean teleport(LockstepConnection connection, double x, double y, double z) {
+    EntityPlayerMP player = playerOf(connection);
+    if (player == null)
+      return false;
+    ((NetServerHandler) connections.get(connection).handler()).teleportTo(x, y, z,
+        player.rotationYaw, player.rotationPitch);
+    return true;
+  }
+
   LockstepGame.PlayerView player(LockstepConnection connection) {
     EntityPlayerMP player = playerOf(connection);
     if (player == null)
