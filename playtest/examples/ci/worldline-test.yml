@@ -1,4 +1,4 @@
-name: Worldline TestKit
+name: Worldline Playtest
 on: [push, pull_request]
 
 jobs:

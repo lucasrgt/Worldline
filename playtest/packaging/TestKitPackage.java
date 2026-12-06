@@ -113,7 +113,7 @@ public final class TestKitPackage {
         }
     }
     private static byte[] manifest(String main) {
-        String value = "Manifest-Version: 1.0\r\nImplementation-Title: Worldline TestKit\r\n"
+        String value = "Manifest-Version: 1.0\r\nImplementation-Title: Worldline Playtest\r\n"
                 + "Implementation-Version: " + VERSION + "\r\n"
                 + (main == null ? "" : "Main-Class: " + main + "\r\n") + "\r\n";
         return value.getBytes(StandardCharsets.US_ASCII);
@@ -134,7 +134,7 @@ public final class TestKitPackage {
                 + "https://maven.apache.org/xsd/maven-4.0.0.xsd\">\n"
                 + "  <modelVersion>4.0.0</modelVersion>\n  <groupId>" + GROUP + "</groupId>\n"
                 + "  <artifactId>" + artifact + "</artifactId>\n  <version>" + VERSION + "</version>\n"
-                + "  <name>Worldline TestKit</name>\n  <licenses><license><name>MIT</name>"
+                + "  <name>Worldline Playtest</name>\n  <licenses><license><name>MIT</name>"
                 + "<url>https://opensource.org/license/mit</url></license></licenses>\n"
                 + (dependsOnApi ? "  <dependencies><dependency><groupId>" + GROUP
                         + "</groupId><artifactId>worldline-test-api</artifactId><version>"

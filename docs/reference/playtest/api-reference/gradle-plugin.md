@@ -1,6 +1,6 @@
 ---
 title: Gradle plugin
-description: Tasks, extension properties, Gradle properties and discovery rules of the io.github.lucasrgt.worldline.test plugin.
+description: Tasks, extension properties, Gradle properties and discovery rules of the io.github.lucasrgt.worldline-playtest plugin.
 status: stable
 since: 2.0
 order: 7
@@ -8,13 +8,13 @@ order: 7
 
 # Gradle plugin
 
-The plugin `io.github.lucasrgt.worldline.test` runs Java specs and scenarios from a Gradle build.
+The plugin `io.github.lucasrgt.worldline-playtest` runs Java specs and scenarios from a Gradle build.
 It starts the same `worldline.cli.WorldlineCli` the command line uses, in a separate JVM. Its
 source is `playtest/gradle-plugin/`; this tree builds version
 <!-- worldline:value playtest.release.version -->0.3.1<!-- /worldline:value -->.
 
 ```kotlin title="tests/worldline/build.gradle.kts"
-plugins { id("io.github.lucasrgt.worldline.test") version "0.3.1" }
+plugins { id("io.github.lucasrgt.worldline-playtest") version "0.3.1" }
 ```
 
 The plugin reads `playtest.toml` next to the build file, and the user config, through the same

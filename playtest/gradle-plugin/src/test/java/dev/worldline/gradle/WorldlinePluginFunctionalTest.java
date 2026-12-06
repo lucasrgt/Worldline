@@ -16,7 +16,7 @@ final class WorldlinePluginFunctionalTest {
     @Test void configuresAnIsolatedConsumerBuild() throws Exception {
         Files.writeString(project.resolve("settings.gradle.kts"), "rootProject.name = \"consumer\"\n");
         Files.writeString(project.resolve("build.gradle.kts"),
-                "plugins { id(\"io.github.lucasrgt.worldline.test\") }\n"
+                "plugins { id(\"io.github.lucasrgt.worldline-playtest\") }\n"
                 + "worldline {\n    noRuntime.set(true)\n    loader = stationApi()\n"
                 + "    matrix { loader(modLoader(), lazuliLoader()) }\n}\n");
         Files.createDirectories(project.resolve("src/test/java"));
@@ -46,7 +46,7 @@ final class WorldlinePluginFunctionalTest {
         Files.writeString(project.resolve("playtest.toml"), "game_jdk = "
                 + "\"" + System.getProperty("java.home").replace("\\", "/") + "\"\n");
         Files.writeString(project.resolve("build.gradle.kts"),
-                "plugins { id(\"io.github.lucasrgt.worldline.test\") }\n"
+                "plugins { id(\"io.github.lucasrgt.worldline-playtest\") }\n"
                 + "worldline {\n"
                 + "    noRuntime.set(true)\n"
                 + "    scenarioFile.set(layout.projectDirectory.file(\"scenario.wlscenario\"))\n"

@@ -28,10 +28,10 @@ gradlePlugin {
     website.set("https://github.com/lucasrgt/Worldline")
     vcsUrl.set("https://github.com/lucasrgt/Worldline.git")
     plugins {
-        create("worldlineTest") {
-            id = "io.github.lucasrgt.worldline.test"
+        create("worldlinePlaytest") {
+            id = "io.github.lucasrgt.worldline-playtest"
             implementationClass = "dev.worldline.gradle.WorldlinePlugin"
-            displayName = "Worldline TestKit"
+            displayName = "Worldline Playtest"
             description = "Deterministic Java 8 mod tests with serialized official Minecraft runtimes."
             tags.set(listOf("minecraft", "testing", "modding", "beta"))
             compatibility {

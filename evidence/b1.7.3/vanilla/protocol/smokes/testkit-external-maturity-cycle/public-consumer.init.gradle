@@ -1,6 +1,6 @@
 settingsEvaluated { settings ->
     settings.pluginManagement.resolutionStrategy.eachPlugin {
-        if (requested.id.id == 'io.github.lucasrgt.worldline.test') {
+        if (requested.id.id == 'io.github.lucasrgt.worldline-playtest') {
             useVersion('0.3.0')
         }
     }
@@ -16,7 +16,7 @@ allprojects { project ->
             throw new GradleException('External maturity qualification requires noRuntime=true')
         }
         def distribution = new File(project.property('worldline.distributionDir')).canonicalFile.toPath()
-        def plugin = project.plugins.findPlugin('io.github.lucasrgt.worldline.test')
+        def plugin = project.plugins.findPlugin('io.github.lucasrgt.worldline-playtest')
         def pluginType = Class.forName('dev.worldline.gradle.WorldlinePlugin', false, plugin.class.classLoader)
         def pluginOrigin = new File(pluginType.protectionDomain.codeSource.location.toURI()).canonicalFile.toPath()
         if (!pluginOrigin.startsWith(gradle.gradleUserHomeDir.canonicalFile.toPath())) {

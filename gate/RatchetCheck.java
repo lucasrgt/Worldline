@@ -23,7 +23,7 @@ final class RatchetCheck {
     private static final List<String> SOURCES = sources();
 
     private static List<String> sources() {
-        List<String> trees = new ArrayList<>(List.of("platform", "modules", "testkit"));
+        List<String> trees = new ArrayList<>(List.of("platform", "modules", "playtest"));
         trees.addAll(HarnessLayout.ADAPTERS);
         trees.addAll(HarnessLayout.HARNESS);
         return trees;

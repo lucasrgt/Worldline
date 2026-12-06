@@ -66,7 +66,7 @@ final class WorldlineProjectInit {
                 + "rootProject.name = \"" + safe(name) + "-worldline-tests\"\n";
     }
     private static String build() {
-        return "plugins { id(\"io.github.lucasrgt.worldline.test\") version \"0.3.1\" }\n\n"
+        return "plugins { id(\"io.github.lucasrgt.worldline-playtest\") version \"0.3.1\" }\n\n"
                 + "// Settings live in playtest.toml. A worldline { } block here overrides them.\n";
     }
     private static String readme(Options options) {

@@ -67,7 +67,7 @@ as they are so every example runs. Each row gives the proposed name for the rena
 | smoke descriptor keys `testkit.contract`, `testkit.fixture`, `testkit.actions`, `testkit.observations`, `testkit.binding`, `testkit.evidence` | `playtest.*` | read by the gate's surface check |
 | `qualification.testkit`, `qualification.testkit.reason` | `qualification.playtest...` | |
 | GitHub release tag `testkit-v<version>` | keep | the published plugin resolves this URL |
-| Gradle plugin display name `Worldline TestKit` | `Worldline Playtest` | plugin id `io.github.lucasrgt.worldline.test` stays |
+| Gradle plugin display name `Worldline TestKit` | `Worldline Playtest` | plugin id `io.github.lucasrgt.worldline-playtest` stays |
 | JAR manifest `Implementation-Title: Worldline TestKit` | `Worldline Playtest` | changes the release lock |
 | POM `<name>Worldline TestKit</name>` | `Worldline Playtest` | changes the release lock |
 
@@ -111,6 +111,6 @@ Implemented under the current names: the CLI command is `worldline migrate`, the
 | static entry `worldline.test.Worldline.*` (`block`, `item`, `pos`, `describe`, `test`, `each`) | `org.lazuria.playtest.Playtest.*` |
 | `worldline()` test-case builder | `game()` |
 | `worldline.test.Expect` | `org.lazuria.playtest.Expect` |
-| plugin id `io.github.lucasrgt.worldline.test` | `org.lazuria.playtest` (Maven group `org.lazuria`) |
+| plugin id `io.github.lucasrgt.worldline-playtest` | `org.lazuria.playtest` (Maven group `org.lazuria`) |
 
 The engine keeps the Worldline name where users meet the evidence (`toMatchVanilla`, evidence ids).

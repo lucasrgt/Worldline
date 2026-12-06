@@ -39,7 +39,7 @@ final class ResponsibilityCheck {
             String last = name.substring(Math.max(name.lastIndexOf('.'), name.lastIndexOf('/')) + 1);
             if (FILLER.contains(last)) problems.add("filler name " + name);
         }
-        for (String parent : List.of("gate", "oracles", "census", "games", "loaders", "toolchains", "testkit"))
+        for (String parent : List.of("gate", "oracles", "census", "games", "loaders", "toolchains", "playtest"))
             try (Stream<Path> children = Files.list(root.resolve(parent))) {
                 for (Path child : children.filter(Files::isDirectory).toList()) {
                     String relative = root.relativize(child).toString().replace('\\', '/');
