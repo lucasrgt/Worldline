@@ -1,148 +1,111 @@
 ---
 title: Inputs
-description: Schedule world edits, player packets, key presses and several clients on exact ticks, in scenarios, lockstep scripts and Java specs.
-status: stable
+description: Schedule block edits, items, mobs and player actions on exact ticks in a scenario file, with several players, and find the matching call in a Java spec.
+status: draft
 since: 2.0
 order: 1
 ---
 
 # Inputs
 
-An input is one thing that happens to the game on one tick. Scenarios and scripts list inputs as
-`@ TICK OP ARGS` lines; Java specs call methods between `context.tick()` calls. This page covers
-both, then several players at once.
+An input is one thing that happens to the game on one tick: a block placed, an item dropped, a player digging. A
+[scenario](../getting-started/first-scenario.md) lists its inputs as `@` lines; a Java spec makes the same calls on
+`ctx` between ticks.
 
 ## The @ line
 
 ```text
-@ 20 set 4 ~0 4 20 0
-│ │  │   │    └──── op arguments
-│ │  │   └───────── y: absolute, or ~K for the surface height plus K
-│ │  └───────────── op
-│ └──────────────── tick
-└────────────────── tick-scheduled input
+@ 20 set 4 ~0 4 b1.7.3:glass 0
+│ │  │   │      └──────────── op arguments
+│ │  │   └─────────────────── x y z; y may be ~K, the surface height plus K
+│ │  └─────────────────────── op
+│ └────────────────────────── tick
+└──────────────────────────── input
 ```
 
-- Ticks are whole numbers. Server scripts accept 1 to `ticks`; client scripts 0 to `ticks`.
-- Lines may come in any order; the compiler sorts them by tick, keeping the file order within a
-  tick.
-- `x` and `z` are relative to the world spawn; `y` is absolute unless it starts with `~`.
-- Block ids, item ids and entity names are the game's numbers and `EntityList` names. Version 3
-  and 4 scripts also accept a namespaced id from the registry snapshot, such as
-  `my-mod:my_block`.
+- Ticks are whole numbers from 1 to the scenario's `ticks`.
+- Lines may come in any order. Playtest sorts them by tick and keeps the file order within a tick.
+- Positions are world coordinates, as in `ctx.block(x, y, z)`. With a `fixture`, they count from the fixture's
+  lowest corner, as `ctx.rel` does.
+- Blocks and items are names: vanilla as `b1.7.3:glass`, yours as `examplemod:pump`. Numeric ids work too.
 
-## Server inputs
-
-### World edits
+## World inputs
 
 | Op | Arguments | Effect |
 | --- | --- | --- |
-| `set` | `x y z id meta` | Writes a block with neighbor notification |
-| `fluid` | `x y z water\|lava` | Places a source block, as a bucket does |
-| `use` | `x y z side item count damage` | Uses a held stack on a block face |
-| `ignite` | `x y z side` | `use` with flint and steel |
-| `break` | `x y z` | Finishes digging with an empty hand |
-| `spawn` | `x y z Name yaw` | Spawns an entity at the cell center |
-| `item` | `x y z id count damage` | Drops an item entity |
+| `set` | `x y z block meta` | Places a block and updates its neighbours |
+| `fluid` | `x y z water\|lava` | Pours a source block, as a bucket does |
+| `use` | `x y z side item count damage` | Uses a held stack on a block face; `none` for an empty hand |
+| `ignite` | `x y z side` | Uses flint and steel on a block face |
+| `break` | `x y z` | Breaks a block with an empty hand |
+| `spawn` | `x y z Mob yaw` | Spawns a mob at the block's center, such as `Creeper` or `Pig` |
+| `item` | `x y z item count damage` | Drops an item stack |
 
-These seven are lockstep version 1. A scenario that uses only them compiles to
-`lockstep-script 1`.
+`side` is the block face: 0 bottom, 1 top, 2 north, 3 south, 4 west, 5 east.
 
-### Players
+## Player inputs
 
-Players are scripted clients without a socket. Each has an index `P`, starting at 0.
+A scenario starts with one player, `player0`, standing at the world spawn. Player inputs name the player by its
+number `P`:
 
-| Op | Arguments | Packet or effect |
+| Op | Arguments | Effect |
 | --- | --- | --- |
-| `login` | `P name op` | Connects; `op 1` makes the player an operator |
-| `logout` | `P` | Disconnects |
-| `move`, `look`, `movelook`, `flying` | `P ...` | Position and look packets |
-| `slot` | `P n` | Selects hotbar slot `n` |
-| `dig-start`, `dig-finish`, `dig-status` | `P dx dy dz face` | Digging, relative to the player's feet |
-| `place`, `use-air` | `P dx dy dz face`, `P` | Uses the held stack |
-| `attack`, `interact` | `P type` | Hits or uses the nearest entity of that type |
-| `click`, `close` | `P slot button shift`, `P` | Window clicks |
-| `chat` | `P text...` | Chat, including slash commands |
-| `sign` | `P dx dy dz l1 l2 l3 l4` | Sign text, `-` for an empty line |
-| `pset`, `pitem`, `pspawn` | `P dx dy dz ...` | `set`, `item`, `spawn` at the player's feet |
-| `respawn`, `swing`, `sneak`, `wake` | `P ...` | The matching packets |
-
-Any player op makes the scenario `lockstep-script 2`. The full argument rules are in
-[server simulation](../../../reference/server-simulation.md#script-format-lockstep-script-2).
+| `move`, `look`, `movelook` | `P x y z`, `P yaw pitch`, both | Moves the player or turns the head |
+| `slot` | `P n` | Selects hotbar slot `n`, 0 to 8 |
+| `dig-start`, `dig-finish` | `P dx dy dz face` | Starts or finishes digging, relative to the player's feet |
+| `place` | `P dx dy dz face` | Uses the held stack on a block, relative to the player's feet |
+| `use-air` | `P` | Uses the held stack in the air |
+| `attack`, `interact` | `P Mob` | Hits or uses the nearest mob of that kind |
+| `click`, `close` | `P slot button shift`, `P` | Clicks a slot of the open window, or closes it |
+| `chat` | `P text...` | Sends chat, including commands such as `/give` |
+| `sign` | `P dx dy dz l1 l2 l3 l4` | Writes a sign's four lines; `-` for an empty line |
+| `respawn`, `swing`, `sneak` | `P ...` | Respawns, swings the arm, sneaks or stands |
+| `logout`, `login` | `P`, `P name` | Leaves the game, or joins again |
 
 ## Several players
 
-Give each player its own index. They act in the same tick in file order:
+`players N` in the header starts `N` players, `player0` to `player(N-1)`. They act in the same tick in file order:
 
-```text title="cases/two-players.wlscenario"
-worldline-scenario 2
+```text title="src/playtest/scenarios/two-players.scenario"
+playtest-scenario 1
 name two-players
-domain server-simulation
-seed 17320110707
-script-version 2
-preload 196
-anchor none
+seed 173
 ticks 60
-@ 1 login 0 alice 1
-@ 1 login 1 bob 0
-@ 5 chat 0 /give alice 4 8
-@ 10 pset 0 1 0 0 4 0
-@ 12 dig-start 1 -1 0 0 1
+players 2
+@ 5 chat 0 /give player0 4 8
+@ 10 place 0 1 -1 0 1
+@ 12 dig-start 1 -1 -1 0 1
 @ 30 logout 1
-observe min-ticks 60
+observe slot player0 36 b1.7.3:cobblestone 7
 ```
 
-Running it on the official twins passes (`WORLDLINE_TESTKIT_RUN=PASS`). Every client receives
-the server's packets, and the trace's `p` lines summarize them per player and tick:
+Both players connect to the same server, as two clients would. To drive two clients from Java, see
+[servers and players](../learn/servers-and-players.md#connect-several-players).
 
-```text
-p 0 alice handshake cdim=0 cwin=0 chp=20 - pk=0:e3b0c44298fc1c14
-p 1 bob handshake cdim=0 cwin=0 chp=20 - pk=0:e3b0c44298fc1c14
-p 0 alice login cdim=0 cwin=0 chp=20 - pk=1:c96e3a714b555fab
-```
+## The same inputs in a Java spec
 
-## Client inputs
+A Java spec has no `@` lines. It makes the call, then ticks:
 
-Client scenarios (`domain client-simulation`) drive one player on the controlled client:
+| Scenario | Java |
+| --- | --- |
+| `@ 1 set 8 64 8 examplemod:pump 0` | `ctx.place(block("examplemod:pump")).at(8, 64, 8)` |
+| `@ 1 break 8 64 8` | `ctx.block(8, 64, 8).breakByHand()` |
+| `@ 1 item 8 65 8 b1.7.3:coal 3 0` | `ctx.spawnItem(Items.COAL).count(3).at(ctx.block(8, 65, 8))` |
+| `@ 1 use 8 64 8 1 none 0 0` | `ctx.useBlock(ctx.block(8, 64, 8))` |
+| `@ 1 move 0 8 65 8` | `ctx.player().moveTo(8, 65, 8)` |
+| the tick number | `ctx.tick(n)` or `ctx.tickTo(t)` between calls |
 
-| Op | Example | Effect |
-| --- | --- | --- |
-| `key` | `@ 2 key forward down` | Presses or releases a key: `forward back left right jump sneak inventory drop escape`, `h1` to `h9`, or an LWJGL key code |
-| `mouse` | `@ 44 mouse 0 down` | Presses or releases a mouse button: 0 attack, 1 use, 2 pick |
-| `wheel` | `@ 50 wheel 1` | Scrolls the mouse wheel |
-| `turn`, `look` | `@ 0 look 0 60` | Turns the camera by window pixels, or sets yaw and pitch |
-| `slot`, `outside`, `button` | `@ 30 slot 9 0` | Clicks a container slot, outside the window, or a screen button |
-| `respawn` | `@ 90 respawn` | The death screen's Respawn button |
-| `set`, `fill` | `@ 0 set 2 64 0 20 0` | Writes a block or a box |
-| `give`, `clear`, `tp`, `time`, `health` | `@ 0 give 0 278 1 0` | Test setup |
-| `spawn`, `item`, `kill` | `@ 0 item 1 65 1 4 8 0` | Entities |
+Keys, the mouse and screens are Java only; see [client input](../learn/client-input.md) and
+[driving a UI](driving-a-ui.md).
 
-The argument rules are in [client simulation](../../../reference/client-simulation.md).
-
-## Inputs in a Java spec
-
-A spec has no `@` lines. It changes the game between ticks:
+Wrap a group of calls in a named step, so a failure lists it and `playtestMinimize` can leave it out:
 
 ```java
-context.setBlock(pos(8, 65, 8), block("b1.7.3:glass"));   // promoted selector
-context.runtime().world().setBlock(pos(9, 65, 8), new worldline.api.BlockState(1, 0));
-context.player().selectHotbarSlot(3);
-context.player().give(4, 16);
-context.tick(20);
+ctx.step("build the line", () -> ctx.place(block("examplemod:pump")).at(8, 64, 8));
+ctx.step("let it fill", () -> ctx.tick(200));
 ```
 
-Wrap groups of inputs in named steps so a failing test can be minimized:
+## Next
 
-```java
-context.step("build the platform", step -> step.setBlock(pos(8, 64, 8), block("b1.7.3:glass")));
-context.step("let it settle", step -> step.tick(20));
-```
-
-A mod under test schedules its own work with `B173ModContext.at(tick, action)`.
-
-## Declarative steps
-
-Domains without ticks take `step OP ARGS` lines. Rendering scenes accept the scene directives
-`armor`, `hotbar`, `inv`, `chest-item`, `furnace-item`, `craft-item`, `furnace-state`, `fill`,
-`block`, `sign`, `spawner`, `mob`, `drop`, `minecart`, `boat`, `arrow` and `painting`; see
-[rendering](../../../reference/rendering.md#scene-script-formats-render-scene-1-and-render-scene-2).
+- [Driving a UI](driving-a-ui.md)
+- [Case anatomy](../cases-and-fixtures/case-anatomy.md)
