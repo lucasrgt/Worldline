@@ -51,7 +51,9 @@ public final class PortalSearchRadiusSetSmoke {
       PortalSearchRadiusKit.light(actor, first, portalTicks);
       PortalSearchRadiusKit.require(actor.dimension() == 0, "source portal traveled during activation");
       pose = PortalSearchRadiusScan.enter(actor, pose, first.enterX(), first.enterY(), first.enterZ(), travelTicks, -1);
-      RemoteWorldView nether = worldline.test.WorldlineSmokeAwait.observe(actor, 20);
+      PortalSearchRadiusScan.Arrival exit = PortalSearchRadiusScan.arrive(actor, pose, 20);
+      pose = exit.pose;
+      RemoteWorldView nether = exit.view;
       Portal existing = PortalSearchRadiusScan.find(nether, pose, -1);
       RemoteChunkSnapshot netherChunk =
           nether.chunkAt(((int) Math.floor(pose.x())) >> 4, ((int) Math.floor(pose.z())) >> 4);
@@ -75,7 +77,9 @@ public final class PortalSearchRadiusSetSmoke {
       PortalSearchRadiusKit.require(actor.dimension() == 0, "offset portal traveled during activation");
       pose =
           PortalSearchRadiusScan.enter(actor, pose, source.enterX(), source.enterY(), source.enterZ(), travelTicks, -1);
-      RemoteWorldView searched = worldline.test.WorldlineSmokeAwait.observe(actor, 20);
+      PortalSearchRadiusScan.Arrival trip = PortalSearchRadiusScan.arrive(actor, pose, 20);
+      pose = trip.pose;
+      RemoteWorldView searched = trip.view;
       String evidence = PortalSearchRadiusScan.prove(existing, pose, searched, shift);
       actor.close();
       PortalSearchRadiusScan.awaitPlayers(server, 0);

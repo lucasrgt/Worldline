@@ -10,6 +10,8 @@ import worldline.b173server.B173WireClient;
 
 /** Discovers portal 90 geometry and walks with an 8-block Packet13 cap. */
 final class PortalSearchRadiusScan {
+  private static final int ARRIVAL_TICKS = 600;
+
   private PortalSearchRadiusScan() {}
 
   static PlayerPose enter(
@@ -38,6 +40,40 @@ final class PortalSearchRadiusScan {
       pose = next;
     }
     return pose;
+  }
+
+  /**
+   * Observes the arrival for {@code settle} ticks, then keeps observing until the arrival chunk
+   * and all six portal 90 blocks near the pose have arrived. A loaded server sends the Nether
+   * chunks and the arrival position later than a fixed window allows, so a fixed wait can see
+   * no portal at all.
+   */
+  static Arrival arrive(B173WireClient actor, PlayerPose pose, int settle) {
+    RemoteWorldView view = worldline.test.WorldlineSmokeAwait.observe(actor, settle);
+    for (int tick = 0; tick < ARRIVAL_TICKS && !arrived(view, pose); tick++) {
+      pose = actor.moveAndObserve(0D, 0D, 0D, 1).resulting();
+      view = worldline.test.WorldlineSmokeAwait.observe(actor, 1);
+    }
+    return new Arrival(pose, view);
+  }
+
+  private static boolean arrived(RemoteWorldView view, PlayerPose pose) {
+    return view.containsChunk(((int) Math.floor(pose.x())) >> 4, ((int) Math.floor(pose.z())) >> 4)
+        && nearPose(view, pose) == 6;
+  }
+
+  private static int nearPose(RemoteWorldView view, PlayerPose pose) {
+    int count = 0;
+    for (RemoteChunkSnapshot chunk : view.chunks()) {
+      int baseX = chunk.observation().x(), baseZ = chunk.observation().z();
+      for (int x = 0; x < 16; x++)
+        for (int z = 0; z < 16; z++)
+          for (int y = 0; y < 128; y++)
+            if (chunk.blockAt(x, y, z).legacyId() == 90 && Math.abs(baseX + x - pose.x()) < 16D
+                && Math.abs(y - pose.y()) < 16D && Math.abs(baseZ + z - pose.z()) < 16D)
+              count++;
+    }
+    return count;
   }
 
   static Portal find(RemoteWorldView view, PlayerPose pose, int stayDimension) {
@@ -128,6 +164,15 @@ final class PortalSearchRadiusScan {
     StringBuilder hex = new StringBuilder();
     for (byte item : digest) hex.append(String.format("%02x", item & 255));
     return hex.toString();
+  }
+
+  static final class Arrival {
+    final PlayerPose pose;
+    final RemoteWorldView view;
+    Arrival(PlayerPose pose, RemoteWorldView view) {
+      this.pose = pose;
+      this.view = view;
+    }
   }
 
   static final class Portal {
