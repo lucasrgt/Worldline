@@ -44,7 +44,8 @@ Run `java gate/Gate.java install-hooks` once per clone.
 - At most 30 files with five or more new lines and 1,200 new lines; moves and deletions are free.
 - Changes under `gate/`, `oracles/`, `census/`, `.githooks/`, `.github/` or to this file
   need an `Architecture-Change: <why>` trailer.
-- Changes under `evidence/` or `evidence/b1.7.3/vanilla/protocol/smokes/` need an `Evidence-Change: <why>` trailer.
+- Changes under `evidence/` need an `Evidence-Change: <why>` trailer. Scenario sources live under
+  `oracles/protocol/scenarios/`, so they need `Architecture-Change:`.
 - The gate audits every commit after the baseline in `gate/architecture/commit-policy.properties`.
 
 ## Docs

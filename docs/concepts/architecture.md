@@ -26,9 +26,10 @@ the evidence hash to the official JAR hashes, and the default gate checks it on 
 | Path | Owns |
 | --- | --- |
 | `evidence/` | The manifest, one PIN per (game, variant, domain) and every frozen evidence file, under `evidence/<game>/<variant>/<domain>/` |
-| `evidence/b1.7.3/vanilla/protocol/smokes/` | Frozen scenario descriptors and their sources, read by Lazuli and the census |
+| `evidence/b1.7.3/vanilla/protocol/smokes/` | Frozen scenario descriptors and recorded data (`smoke.properties`, `MAP.md`, traces), read by Lazuli and the census |
 | `oracles/` | The recorders, one folder per domain slug, and `oracles/harness/` (shared twin, slot and receipt support) |
 | `oracles/protocol/runners/` | Scenario runners for the frozen smokes |
+| `oracles/protocol/scenarios/<id>/` | Java sources and build inputs of each smoke scenario (`src/`, `oracle-src/`, `mod-src/` ...) |
 | `games/<game>/` | Official JAR and RetroMCP descriptors (`artifacts/`), mappings and game drivers (`adapters/`) |
 | `loaders/` | Loader descriptors, the ModLoader/Forge and StationAPI drivers, probe mods and loader tools |
 | `census/` | Functional, subsystem, run-loop, unreachable, mod-surface and era-delta census tables and tools |

@@ -119,7 +119,8 @@ ordering instead.
 - Lazuli passes `m156`, so it sends a farmland-hydration BlockChange the official server never
   sends (`requiresSelfNotify[60]` is false); a scenario that pins the absent Packet53 is unwritten.
 - `--qualify-changed` replays only what changed: with the PIN at HEAD the plan reads `unchanged`, and
-  a file under `evidence/b1.7.3/vanilla/protocol/smokes/m31-incremental-world/` selects only that row. The protocol PIN's
+  a file under `evidence/b1.7.3/vanilla/protocol/smokes/m31-incremental-world/` or
+  `oracles/protocol/scenarios/m31-incremental-world/` selects only that row. The protocol PIN's
   `qualified.commit` stays at `f5d92df4b` until a receipt passes.
 
 ## Other open items

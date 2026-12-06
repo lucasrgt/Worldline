@@ -36,7 +36,7 @@ vanilla/protocol.evidence=evidence/b1.7.3/vanilla/protocol/suite.tsv
 | `<entry>.evidence.legacy-prefix` | Optional `NEW\|OLD` pairs for files moved since the seal (see [Moving evidence without a reseal](#moving-evidence-without-a-reseal)) |
 | `<entry>.producers` | Comma-separated path prefixes whose content decides the evidence; a change under one selects the entry in `--qualify-changed` and `--changed` |
 | `<entry>.qualify` | The command that replays the entry (`--qualify-changed` runs it; `--changed` runs it with `--fast`) |
-| `<entry>.scoped` | Optional prefix, such as `evidence/b1.7.3/vanilla/protocol/smokes/`, whose next path segment names one scenario; a change only under it replays those scenarios (`WORLDLINE_QUALIFY_ONLY`) |
+| `<entry>.scoped` | Optional comma-separated prefixes, such as `evidence/b1.7.3/vanilla/protocol/smokes/` and `oracles/protocol/scenarios/`, whose next path segment names one scenario; a change only under it replays those scenarios (`WORLDLINE_QUALIFY_ONLY`) |
 | `<entry>.cases`, `<entry>.case.<name>` | Named cases and the path stem of their files |
 
 Case names are semantic. Until Lazuli reads the manifest, `server-simulation` maps its cases to
@@ -141,7 +141,7 @@ after two `#` comment lines and a header line. It is committed but sits outside 
 never changes a frozen hash.
 
 - **Input key.** A row's key is a SHA-256 over its `evidence/b1.7.3/vanilla/protocol/smokes/<id>/`
-  files, the shared inputs, the official server JAR hash from
+  and `oracles/protocol/scenarios/<id>/` files, the shared inputs, the official server JAR hash from
   `games/b1.7.3/artifacts/minecraft-b1.7.3-server.properties` and the game JDK. The shared inputs
   are the entry's `producers` without `suite.tsv`, `oracles/protocol/runners/`, `toolchains/`,
   `oracles/protocol/adapters/`, the b1.7.3 client and RetroMCP descriptors in
