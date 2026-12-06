@@ -8,8 +8,8 @@ order: 1
 
 # Common errors
 
-Each entry quotes the message as the runner prints it, says why it happens and how to fix it.
-Coded errors (`WLTEST E2101`, `E2302`) are also listed in
+Find the message your run printed, then its cause and its fix. Messages are quoted as Playtest prints them today.
+Coded errors, such as `WLTEST E2101`, are also listed in
 [error codes](../../../reference/playtest/api-reference/error-codes.md).
 
 ## Starting a run
@@ -62,7 +62,8 @@ Add `--no-runtime` for specs that do not need the game.
 
 ### no WorldlineSpec classes discovered
 
-The spec source holds no concrete class that extends `WorldlineSpec`. Check the `-d` folder of
+The spec source holds no concrete class that extends the spec base class (`PlaytestSpec` in 2.0, `WorldlineSpec`
+today). Check the `-d` folder of
 your `javac` call, and that spec classes are not abstract or nested.
 
 ### worldline command failed: example.Nope
@@ -118,12 +119,12 @@ The test called `context.tick()`, `context.block(...)` or another game method in
 
 ### WLTEST E2201: test requires a runtime provider for b1.7.3
 
-The test set `worldline().runtime(...)`, `.mod(...)` or `.world(...)`, and the run has no
-provider. Drop `--no-runtime`.
+The test asks for the game (`game()` in 2.0, `worldline()` today), and the run has no provider. Drop
+`--no-runtime`.
 
 ### WLTEST E2202: test requires runtime ... but provider is ...
 
-`worldline().runtime(id)` names a different runtime than `--provider` started. Run the test with
+The test's `runtime(id)` names a different runtime than `--provider` started. Run the test with
 that provider, or filter it out with `--tag` or `--name`.
 
 ### WLTEST E2101: no promoted mapping for b1.7.3:stone
@@ -190,58 +191,29 @@ that runtime.
 
 ### line 3: unknown scenario directive: tick
 
-The scenario has a keyword the format does not know. Options outside the shorthand list need
-`option <key> <value>`; inputs need `@ <tick>` or `step`.
+The scenario has a keyword the format doesn't know. Inputs need `@ <tick>`; the lines a scenario accepts are in
+[file formats](../../../reference/playtest/api-reference/file-formats.md).
 
 ### unsupported game version: 1.2.5
 
-`worldline-scenario 2` accepts only `game b1.7.3`. Use a `lockstep-script 4` with the server
-recorder for 1.2.5.
+Scenarios run Beta 1.7.3 only. Remove the `game` line, or set it to `b1.7.3`.
 
 ### only first-party probe mods are supported in probe-spec 1
 
-A scenario variant other than `vanilla` may name only the loaders `modloadermp` and `stationapi`
-and the mods `worldline-probe` or `worldline`. To test your own mod on its loader, see
-[mods in Java specs](../testing-your-mod/java-specs.md#know-what-each-loader-can-do-today).
+Today a scenario runs on a loader other than vanilla only with Playtest's own probe mod. To test your own mod on its
+loader, see [mods in Java specs](../testing-your-mod/java-specs.md#know-what-each-loader-can-do-today).
 
 ### unsupported step op: tp
 
-The op is not allowed for that domain or script version. The allowed ops are in
-[file formats](../../../reference/playtest/api-reference/file-formats.md#options-by-domain).
+The input isn't one a scenario can schedule. The inputs are in [inputs](../scripts-and-inputs/scenario-inputs.md).
 
 ### unsupported observation kind: ...
 
-`validate` does not check observation kinds; the run does. Fix the spelling; the kinds are in
-[file formats](../../../reference/playtest/api-reference/file-formats.md#observations).
-
-### Cannot run program "./candidate.sh"
-
-```text
-worldline command failed: Cannot run program "./candidate.sh" (in directory "/path/to/Worldline"): Exec failed, error: 2 (No such file or directory)
-```
-
-The candidate runs with `--root` as its working directory, so a relative path is looked up there.
-Pass an absolute path: `--candidate="$PWD/candidate.sh {input} {output}"`.
-
-### external candidate produced no trace
-
-The candidate exited `0` but wrote nothing to `{output}` or standard output. Write the trace to
-the `{output}` path the runner gives you.
+The scenario parses, and the run fails on the `observe` line. Fix the spelling; the kinds are in
+[file formats](../../../reference/playtest/api-reference/file-formats.md).
 
 ### domain recorder failed (exit N)
 
-The official recorder failed. The message ends with the last 1,600 characters of its log; the
-full log is `<work>/<scenario>/recorder.log` when you pass `--keep-scratch`. Run
-`java tools/harness/Gate.java --runtime` to check the JARs and the toolchain.
-
-### expected recorder trace not found
-
-The recorder exited `0` but its trace was not where the runner reads it. Run the recorder alone
-with the compiled input to see where it wrote.
-
-### scene(s) not found
-
-A `rendering` scenario renders a committed scene, named by `scene` (or the scenario name).
-The render recorder fails with `scene(s) not found: <name>` inside `domain recorder failed`
-when no `tools/harness/render/scenes/<name>.scene` exists. List the scenes with
-`java -Xmx1g tools/harness/render/RenderOracle.java scenes`.
+The game run behind the scenario failed. The message ends with the last 1,600 characters of the game's log; run again
+with `--keep-scratch` to keep the whole log. Check that the official game files are in place; see
+[user config](../configuration/user-config.md).
