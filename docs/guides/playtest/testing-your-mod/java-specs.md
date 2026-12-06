@@ -66,7 +66,7 @@ Assert on what a player or another mod can observe, not on your mod's private fi
 | Entities | `context.runtime().world().entities()` |
 | A screen | the UI tree; see [driving a UI](../scripts-and-inputs/driving-a-ui.md) |
 | A large value that rarely changes | `expect(value).toMatchSnapshot("name")` |
-| That vanilla behavior is untouched | `expect(evidence).toMatchVanilla(behavior, signal, signature)` |
+| That vanilla behavior is untouched | `expect(context.replay(Behaviors.X)).toMatchVanilla()`; see [vanilla behaviours](../../../reference/playtest/vanilla-behaviours/index.md) |
 
 Read the game through `context` rather than `context.runtime()` where both work: `context.block`,
 `context.health` and the others record the tick and field that a failing assertion reports as its
