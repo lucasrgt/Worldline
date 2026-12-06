@@ -21,7 +21,7 @@ final class Mc125Paths {
   }
 
   static VerifiedJar verifyOfficialJar(Path root, String side) throws Exception {
-    Path descriptor = root.resolve("artifacts/minecraft-1.2.5-" + side + ".properties");
+    Path descriptor = root.resolve("games/1.2.5/artifacts/minecraft-1.2.5-" + side + ".properties");
     Properties props = StrictProperties.load(descriptor);
     Path jar = root.resolve(required(props, "local.path")).normalize();
     require(Files.isRegularFile(jar),

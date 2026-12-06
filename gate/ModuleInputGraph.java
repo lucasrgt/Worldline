@@ -25,7 +25,7 @@ final class ModuleInputGraph {
     }
 
     static List<Path> sources(Path root, String module) throws Exception {
-        Path directory = root.resolve("modules").resolve(module).resolve("src/main/java");
+        Path directory = HarnessLayout.module(root, module).resolve("src/main/java");
         try (Stream<Path> paths = Files.walk(directory)) {
             List<Path> files = paths.filter(path -> path.toString().endsWith(".java"))
                     .sorted().collect(Collectors.toList());
@@ -119,7 +119,7 @@ final class ModuleInputGraph {
         digest.update(value.getBytes(StandardCharsets.UTF_8)); digest.update((byte) 0);
     }
     private static Path source(Path root, String module, String name) throws Exception {
-        Path directory = root.resolve("modules").resolve(module).resolve("src/main/java");
+        Path directory = HarnessLayout.module(root, module).resolve("src/main/java");
         Files.createDirectories(directory); return directory.resolve(name);
     }
     private static List<String> list(String raw) {

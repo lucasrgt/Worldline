@@ -101,10 +101,14 @@ public final class RealtimeOracle {
     }
   }
 
-  /** The official JAR of {@code artifacts/minecraft-b1.7.3-ROLE.properties}; the runner checks its SHA-256. */
+  /**
+   * The official JAR of {@code games/b1.7.3/artifacts/minecraft-b1.7.3-ROLE.properties}; the runner checks its
+   * SHA-256.
+   */
   private static Path jar(Path root, String role) throws IOException {
     Properties descriptor = new Properties();
-    try (var in = Files.newInputStream(root.resolve("artifacts/minecraft-b1.7.3-" + role + ".properties"))) {
+    try (var in = Files.newInputStream(root.resolve("games/b1.7.3/artifacts/minecraft-b1.7.3-" + role
+        + ".properties"))) {
       descriptor.load(in);
     }
     Path jar = root.resolve(descriptor.getProperty("local.path")).toAbsolutePath().normalize();

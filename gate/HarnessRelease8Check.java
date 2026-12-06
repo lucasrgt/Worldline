@@ -81,7 +81,7 @@ final class HarnessRelease8Check {
       if (sources.isEmpty()) throw new IllegalStateException("empty release-8 unit: " + unit.name);
       for (Path source : sources) {
         String relPath = rel(root, source);
-        if (relPath.startsWith("tools/harness/")) checked.add(relPath);
+        if (HarnessLayout.harness(relPath)) checked.add(relPath);
       }
       if (unit.syntaxOnly) { parseRelease8(compiler, root, unit.name, sources); twinParsed++; // and, with the
         GameJdk.compileOnCanonical(root, unit.name, sources, outRoot.resolve(unit.name)); continue; } // JDK 8 API
@@ -170,7 +170,8 @@ final class HarnessRelease8Check {
 
   private static int verifyClosedCoverage(Path root, Set<String> checked) throws IOException {
     List<Path> all = new ArrayList<>();
-    walkJavaNoFollow(root.resolve("tools/harness"), all);
+    for (String tree : HarnessLayout.HARNESS) walkJavaNoFollow(root.resolve(tree), all);
+    all.removeIf(file -> !HarnessLayout.harness(rel(root, file)));
     Set<String> existing = new LinkedHashSet<>();
     int hostOnly = 0;
     for (Path file : all) {
@@ -189,7 +190,7 @@ final class HarnessRelease8Check {
   private static boolean isHostOnly(String relPath) {
     if (HOST_ONLY_FILES.contains(relPath)) return true;
     for (String prefix : HOST_ONLY_PREFIXES) if (relPath.startsWith(prefix)) return true;
-    return relPath.startsWith("tools/harness/") && relPath.indexOf('/', "tools/harness/".length()) < 0;
+    return HarnessLayout.topLevel(relPath);
   }
 
   private static List<Unit> units() {

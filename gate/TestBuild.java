@@ -247,7 +247,7 @@ final class TestBuild {
         return "\"" + value.replace("\\", "/") + "\"";
     }
 
-    private Path moduleRoot(String module) { return root.resolve("modules").resolve(module); }
+    private Path moduleRoot(String module) { return HarnessLayout.module(root, module); }
     private int workers() { return integerEnvironment("WORLDLINE_TEST_WORKERS", 4, 1, 16); }
     private int timeout() { return integerEnvironment("WORLDLINE_TEST_TIMEOUT_SECONDS", 180, 1, 3600); }
 

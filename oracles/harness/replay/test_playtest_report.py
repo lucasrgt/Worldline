@@ -11,7 +11,7 @@ import zlib
 from playtest_report import main
 from report_inputs import receipt
 
-ROOT = Path(__file__).resolve().parents[2]
+ROOT = Path(__file__).resolve().parents[3]
 RECEIPT = ROOT / "evidence/1.2.5/vanilla/protocol/receipts/verify.properties"
 CLIENT = ROOT / "evidence/b1.7.3/vanilla/client-simulation/basics.trace"
 

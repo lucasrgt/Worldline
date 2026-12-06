@@ -105,8 +105,8 @@ public final class ServerMainCensusCheck {
     static void prefixes(Path root) throws Exception {
         List<String> missing = new ArrayList<>();
         int checked = 0;
-        String tracked = ProcessCapture.require(root, List.of("git", "ls-files", "tools/harness"), 60);
-        for (String relative : tracked.lines().filter(line -> line.endsWith(".java")).sorted().toList()) {
+        String tracked = ProcessCapture.require(root, List.of("git", "ls-files", "*.java"), 60);
+        for (String relative : tracked.lines().filter(HarnessLayout::harness).sorted().toList()) {
             Path file = root.resolve(relative);
             if (!Files.isRegularFile(file)) continue;
             String text = Files.readString(file, StandardCharsets.UTF_8);

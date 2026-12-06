@@ -183,7 +183,7 @@ public final class SavesOracle {
   private Path officialJar(String game) throws Exception {
     Properties props = new Properties();
     try (InputStream in = Files.newInputStream(
-        root.resolve("artifacts/minecraft-" + game + "-server.properties"))) {
+        root.resolve("games/" + game + "/artifacts/minecraft-" + game + "-server.properties"))) {
       props.load(in);
     }
     Path jar = root.resolve(props.getProperty("local.path"));

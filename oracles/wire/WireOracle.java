@@ -67,8 +67,8 @@ public final class WireOracle {
     Files.createDirectories(out);
     String mode = arguments[0];
     String game = parseGame(arguments);
-    Path clientJar = jarPath("artifacts/minecraft-" + game + "-client.properties");
-    Path serverJar = jarPath("artifacts/minecraft-" + game + "-server.properties");
+    Path clientJar = jarPath("games/" + game + "/artifacts/minecraft-" + game + "-client.properties");
+    Path serverJar = jarPath("games/" + game + "/artifacts/minecraft-" + game + "-server.properties");
     int clientWait = clientTimeout(arguments);
     Path classes = build(clientJar, serverJar, game,
         "selftest".equals(mode) || "compare".equals(mode));

@@ -15,7 +15,7 @@ final class RepositorySourcePolicy {
     void execute() throws Exception {
         budget("product", config.productionRoots(modules));
         budget("harness", VerificationRoots.read(root));
-        budget("adapter", Collections.singletonList(root.resolve("adapters")));
+        budget("adapter", HarnessLayout.ADAPTERS.stream().map(root::resolve).toList());
         FilesWalkPolicy.execute(root);
         SmokeDescriptorSchemaCheck.execute(root); MilestoneIdUniquenessCheck.execute(root);
         BehaviorMapSchemaCheck.execute(root); new SourceQualityCheck(root).execute();

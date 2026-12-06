@@ -215,7 +215,11 @@ public final class BehaviorCompletenessCheck {
         require(matcher.matches(), "invalid TestKit binding in " + relative(manifest));
         String suffix = matcher.group(1).replace('.', '/') + ".java";
         List<Path> matches = new ArrayList<Path>();
-        for (String tree : new String[] {"modules", "adapters"}) {
+        List<String> trees = new ArrayList<>(List.of("platform", "modules"));
+        trees.addAll(HarnessLayout.PLAYTEST.values());
+        trees.addAll(HarnessLayout.ADAPTERS);
+        for (String tree : trees) {
+            if (!Files.isDirectory(root.resolve(tree))) continue;
             try (Stream<Path> paths = Files.walk(root.resolve(tree))) {
                 paths.filter(path -> path.toString().replace('\\', '/').endsWith(suffix)).forEach(matches::add);
             }

@@ -54,7 +54,7 @@ final class DocValueCensus {
     }
 
     private static void collectModSurfaces(Path root, Map<String, String> out) throws IOException {
-        Path base = root.resolve("census/subsystems");
+        Path base = root.resolve("census/mod-surface");
         long bLocal = emitLedger(base.resolve("mod-surface-b1.7.3.tsv"), "modsurface.b173.local", out);
         long bComm = emitLedger(base.resolve("mod-surface-b1.7.3-community.tsv"),
                 "modsurface.b173.community", out);

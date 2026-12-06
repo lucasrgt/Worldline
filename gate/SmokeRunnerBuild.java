@@ -117,7 +117,7 @@ final class SmokeRunnerBuild {
     }
 
     private void addSupport(MessageDigest digest, String name) throws Exception {
-        Path path = root.resolve("tools/harness").resolve(name);
+        Path path = root.resolve("oracles/protocol").resolve(name);
         update(digest, root.relativize(path).toString().replace('\\', '/'));
         digest.update(Files.readAllBytes(path));
     }

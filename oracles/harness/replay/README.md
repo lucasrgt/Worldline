@@ -7,9 +7,9 @@ python3 oracles/harness/replay/trace_diff.py expected.trace observed.trace --con
 python3 oracles/harness/replay/trace_diff.py expected.trace observed.trace --format json --output diff.json
 ```
 
-The command reads the recorder formats documented in [the server](../../docs/reference/server-simulation.md),
-[client](../../docs/reference/client-simulation.md), [wire](../../docs/reference/wire.md),
-[terrain](../../docs/reference/worldgen.md) and [saves](../../docs/reference/saves.md) references.
+The command reads the recorder formats documented in [the server](../../../docs/reference/server-simulation.md),
+[client](../../../docs/reference/client-simulation.md), [wire](../../../docs/reference/wire.md),
+[terrain](../../../docs/reference/worldgen.md) and [saves](../../../docs/reference/saves.md) references.
 Both inputs must have the same format and version. Exit codes are 0 for a match, 3 for a difference,
 and 2 for an input or command error.
 

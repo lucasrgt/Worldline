@@ -19,7 +19,15 @@ final class RatchetCheck {
     private static final Pattern METHOD = Pattern.compile(
             "\\n    (?:(?:public|private|protected|static|final|synchronized) )+[\\w<>\\[\\], ?]+ \\w+\\([^)]*\\)"
                     + "(?: throws [\\w., ]+)? \\{\\n");
-    private static final List<String> SOURCES = List.of("modules", "adapters", "tools/harness", "testkit");
+    /** Products, drivers, the harness and TestKit: the trees the duplicate and suppression counts cover. */
+    private static final List<String> SOURCES = sources();
+
+    private static List<String> sources() {
+        List<String> trees = new ArrayList<>(List.of("platform", "modules", "testkit"));
+        trees.addAll(HarnessLayout.ADAPTERS);
+        trees.addAll(HarnessLayout.HARNESS);
+        return trees;
+    }
 
     private RatchetCheck() { }
 
@@ -30,8 +38,12 @@ final class RatchetCheck {
         int suppressions = 0, duplicates = 0;
         Map<String, Integer> bodies = new HashMap<>();
         for (String base : SOURCES)
-            try (Stream<Path> paths = Files.walk(root.resolve(base))) {
-                for (Path file : paths.filter(path -> path.toString().endsWith(".java")).toList()) {
+            try (Stream<Path> paths = Files.isDirectory(root.resolve(base)) ? Files.walk(root.resolve(base))
+                    : Stream.empty()) {
+                for (Path file : paths.filter(path -> path.toString().endsWith(".java"))
+                        .filter(path -> !HarnessLayout.tool(root.relativize(path).toString().replace('\\', '/'))
+                                || HarnessLayout.harness(root.relativize(path).toString().replace('\\', '/')))
+                        .toList()) {
                     String text = Files.readString(file, StandardCharsets.UTF_8);
                     suppressions += count(text, "@SuppressWarnings");
                     for (String body : bodies(text)) if (bodies.merge(body, 1, Integer::sum) > 1) duplicates++;

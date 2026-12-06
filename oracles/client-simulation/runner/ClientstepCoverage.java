@@ -207,7 +207,7 @@ final class ClientstepCoverage {
   private Set<String> loadModUsedClasses() throws IOException {
     Set<String> set = new HashSet<String>();
     String file = w.game.is125() ? "mod-surface-1.2.5.tsv" : "mod-surface-b1.7.3.tsv";
-    Path census = w.root.resolve("census/subsystems/" + file);
+    Path census = w.root.resolve("census/mod-surface/" + file);
     if (!Files.isRegularFile(census)) {
       return set;
     }

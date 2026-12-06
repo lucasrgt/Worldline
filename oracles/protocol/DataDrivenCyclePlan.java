@@ -59,7 +59,7 @@ public final class DataDrivenCyclePlan {
         require(mainClass.matches("worldline\\.smoke\\.[A-Za-z0-9_.]+")
                 || (adapterMain && mainClass.matches("worldline\\.b173server\\.[A-Za-z0-9_.]+")),
                 "unsafe cycle main: " + id);
-        require(artifact.matches("artifacts/[a-z0-9.-]+\\.properties"), "unsafe artifact: " + id);
+        require(artifact.matches("games/[a-z0-9.]+/artifacts/[a-z0-9.-]+\\.properties"), "unsafe artifact: " + id);
         require(!arguments.isEmpty() && arguments.stream().allMatch(DataDrivenCyclePlan::propertyName),
                 "invalid cycle arguments: " + id);
         require(!inputs.isEmpty() && inputs.stream().allMatch(value ->

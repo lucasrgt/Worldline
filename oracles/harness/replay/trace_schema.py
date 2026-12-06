@@ -3,7 +3,7 @@ from functools import lru_cache
 from pathlib import Path
 import re
 
-FORMATS = Path(__file__).resolve().parents[2] / "contracts/formats"
+FORMATS = Path(__file__).resolve().parents[3] / "contracts/formats"
 FAMILIES = {"lockstep-trace", "client-trace", "wire-trace", "terrain-trace", "saves-digest"}
 VER = re.compile(r"v(\d+)(?:-(\d+))?$")
 

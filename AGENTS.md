@@ -42,7 +42,7 @@ Run `java gate/Gate.java install-hooks` once per clone.
 - Subject `type(scope): summary`, at most 72 characters, one topic (no `,` `;` `&` `+` lists),
   no claims such as `complete`, `full`, `all`, `exact`, `identical` or `parity`.
 - At most 30 files with five or more new lines and 1,200 new lines; moves and deletions are free.
-- Changes under `gate/architecture/`, `tools/harness/`, `.githooks/`, `.github/` or to this file
+- Changes under `gate/`, `oracles/`, `census/`, `.githooks/`, `.github/` or to this file
   need an `Architecture-Change: <why>` trailer.
 - Changes under `evidence/` or `evidence/b1.7.3/vanilla/protocol/smokes/` need an `Evidence-Change: <why>` trailer.
 - The gate audits every commit after the baseline in `gate/architecture/commit-policy.properties`.

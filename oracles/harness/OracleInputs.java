@@ -6,6 +6,8 @@ import java.util.ArrayDeque;
 import java.util.Deque;
 import java.util.List;
 import java.util.Set;
+import java.util.Map;
+import java.util.TreeMap;
 import java.util.TreeSet;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -22,18 +24,20 @@ import java.util.stream.Stream;
  */
 final class OracleInputs {
   private static final Pattern PATH = Pattern.compile(
-      "(?:tools|adapters|smokes|modules|behavior|evidence|artifacts|mods|mappings|testkit|quality)/[^\\s\"*]+");
+      "(?:tools|gate|oracles|census|games|loaders|platform|modules|playtest|toolchains|contracts|evidence|testkit)"
+      + "/[^\\s\"*]+");
   private static final Pattern WORD = Pattern.compile("[A-Za-z_][A-Za-z0-9_]*");
-  private static final String HARNESS = "tools/harness/";
   private final Path root;
-  private final Set<String> topLevel = new TreeSet<>();
+  /** Gate class-path sources by class name. */
+  private final Map<String, String> topLevel = new TreeMap<>();
 
   OracleInputs(Path root) throws IOException {
     this.root = root;
-    try (Stream<Path> files = Files.list(root.resolve(HARNESS))) {
-      files.map(path -> path.getFileName().toString()).filter(name -> name.endsWith(".java"))
-          .forEach(name -> topLevel.add(name.substring(0, name.length() - 5)));
-    }
+    for (String folder : HarnessLayout.TOP_LEVEL)
+      try (Stream<Path> files = Files.list(root.resolve(folder))) {
+        files.map(path -> path.getFileName().toString()).filter(name -> name.endsWith(".java"))
+            .forEach(name -> topLevel.put(name.substring(0, name.length() - 5), folder + "/" + name));
+      }
   }
 
   /** Input prefixes of the oracle started by {@code entry}, a repository-relative Java source. */
@@ -41,7 +45,7 @@ final class OracleInputs {
     Set<String> inputs = new TreeSet<>(), scanned = new TreeSet<>();
     Deque<String> work = new ArrayDeque<>();
     String parent = entry.substring(0, entry.lastIndexOf('/') + 1);
-    if (parent.equals(HARNESS)) {
+    if (HarnessLayout.topLevel(entry)) {
       inputs.add(entry);
       work.add(entry);
     } else {
@@ -50,24 +54,24 @@ final class OracleInputs {
     }
     while (!work.isEmpty()) {
       String file = work.poll();
-      if (!scanned.add(file))
-        continue;
+      if (!scanned.add(file) || file.endsWith("/HarnessLayout.java"))
+        continue; // the layout table names whole trees; it is not an oracle input
       Code code = code(root.resolve(file));
       for (String literal : code.literals) {
-        if (!PATH.matcher(literal).matches() || (literal + "/").equals(HARNESS))
-          continue; // the harness root itself is only a base that code resolves further
+        if (!PATH.matcher(literal).matches() || HarnessLayout.HARNESS.contains(literal + "/"))
+          continue; // a harness root itself is only a base that code resolves further
         for (String input : narrow(literal, parent, code.literals)) {
           inputs.add(input);
-          if (input.startsWith(HARNESS) && input.endsWith(".java") && Files.isRegularFile(root.resolve(input)))
+          if (HarnessLayout.harness(input) && input.endsWith(".java") && Files.isRegularFile(root.resolve(input)))
             work.add(input);
-          else if (input.startsWith(HARNESS) && Files.isDirectory(root.resolve(input)))
+          else if (HarnessLayout.harness(input + "/") && Files.isDirectory(root.resolve(input)))
             work.addAll(sources(input));
         }
       }
-      if (file.lastIndexOf('/') + 1 == HARNESS.length()) // compiled with the gate: names are references
+      if (HarnessLayout.topLevel(file)) // compiled with the gate: names are references
         for (Matcher word = WORD.matcher(code.text); word.find();)
-          if (topLevel.contains(word.group())) {
-            String source = HARNESS + word.group() + ".java";
+          if (topLevel.containsKey(word.group())) {
+            String source = topLevel.get(word.group());
             inputs.add(source);
             work.add(source);
           }
@@ -82,7 +86,7 @@ final class OracleInputs {
    */
   private List<String> narrow(String literal, String own, List<String> literals) throws IOException {
     Path directory = root.resolve(literal);
-    if (!literal.startsWith(HARNESS) || (literal + "/").equals(own) || !Files.isDirectory(directory))
+    if (!HarnessLayout.harness(literal + "/") || (literal + "/").equals(own) || !Files.isDirectory(directory))
       return List.of(literal);
     try (Stream<Path> files = Files.list(directory)) {
       if (files.noneMatch(path -> path.toString().endsWith(".java")))

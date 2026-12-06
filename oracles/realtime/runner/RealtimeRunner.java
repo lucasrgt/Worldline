@@ -59,10 +59,11 @@ public final class RealtimeRunner {
     }
   }
 
-  /** Fails unless {@code jar} has the SHA-256 of {@code artifacts/minecraft-b1.7.3-ROLE.properties}. */
+  /** Fails unless {@code jar} has the SHA-256 of {@code games/b1.7.3/artifacts/minecraft-b1.7.3-ROLE.properties}. */
   private void official(Path jar, String role) throws Exception {
     java.util.Properties descriptor = new java.util.Properties();
-    try (var in = Files.newInputStream(root.resolve("artifacts/minecraft-b1.7.3-" + role + ".properties"))) {
+    try (var in = Files.newInputStream(root.resolve("games/b1.7.3/artifacts/minecraft-b1.7.3-" + role
+        + ".properties"))) {
       descriptor.load(in);
     }
     String actual = HexDigest.sha256Hex(Files.readAllBytes(jar));

@@ -26,7 +26,7 @@ vanilla/protocol.evidence=evidence/b1.7.3/vanilla/protocol/suite.tsv
 | Key | Meaning |
 | --- | --- |
 | `schema` | Manifest format version, `2` (multi-game; `1` remains accepted for single-game manifests) |
-| `games` | Comma-separated registered game versions; each must have `artifacts/minecraft-<game>-*.properties` |
+| `games` | Comma-separated registered game versions; each must have `games/<game>/artifacts/minecraft-<game>-*.properties` |
 | `game` | Default game version for unqualified `<variant>/<domain>` entries |
 | `entries` | Comma-separated `<variant>/<domain>` (default game) or `<game>/<variant>/<domain>` keys |
 | `<game>.entries` | Optional comma-separated `<variant>/<domain>` keys belonging to `<game>` (keyed `<game>/<variant>/<domain>.*`) |
@@ -51,7 +51,7 @@ A PIN is a `.properties` file: `schema=2` for the `vanilla` variant, `schema=3` 
 | Field | Meaning |
 | --- | --- |
 | `game`, `variant`, `domain` | The entry this PIN belongs to; must match the manifest key |
-| `official.server.sha256`, `official.client.sha256` | Must equal `expected.sha256` in `artifacts/minecraft-<game>-*.properties` |
+| `official.server.sha256`, `official.client.sha256` | Must equal `expected.sha256` in `games/<game>/artifacts/minecraft-<game>-*.properties` |
 | `mapped.twin` | The mapped twin used, or `none` |
 | `jdk` | The game JDK the twins of the evidence ran on, `temurin-VERSION`: the canonical Temurin 8 or JDK 21 ([game JDK](game-jdk.md)) |
 | `jdk.secondary` | Only on an entry that stays on JDK 21: why |

@@ -87,9 +87,9 @@ public final class WireRunner {
     WireCodecSelfTest.run();
     WireCodec29SelfTest.run();
     if ("selftest".equals(mode)) return;
-    WireEvidence.verifyOfficialJar(root, "artifacts/minecraft-" + game + "-client.properties",
+    WireEvidence.verifyOfficialJar(root, "games/" + game + "/artifacts/minecraft-" + game + "-client.properties",
         clientJar);
-    WireEvidence.verifyOfficialJar(root, "artifacts/minecraft-" + game + "-server.properties",
+    WireEvidence.verifyOfficialJar(root, "games/" + game + "/artifacts/minecraft-" + game + "-server.properties",
         serverJar);
     twin = TwinJava.resolve();
     if ("freeze".equals(mode) && !twin.recordsEvidence()) throw new IllegalStateException(GameJdk.FREEZE);

@@ -48,7 +48,7 @@ public final class Acquire {
     }
 
     private void acquire(String game, String name) throws Exception {
-        Properties descriptor = load("artifacts/minecraft-" + game + "-" + name + ".properties");
+        Properties descriptor = load("games/" + game + "/artifacts/minecraft-" + game + "-" + name + ".properties");
         Path destination = localPath(descriptor);
         if (Files.isRegularFile(destination) && valid(descriptor, destination)) {
             ready(game, name, destination, "already present");

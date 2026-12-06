@@ -13,7 +13,7 @@ import java.util.regex.Pattern;
  * (LinkedHashSet, LinkedHashMap, TreeMap, TreeSet) iterates in an order the game's own HashSet or
  * HashMap never produces, so frozen evidence would show behaviour the real game does not have.
  *
- * <p>Two shapes are rejected in tracked {@code tools/harness} sources, comments and string
+ * <p>Two shapes are rejected in tracked harness sources, comments and string
  * contents aside: a reflective write call (a method named {@code write*} or {@code set*}, such as
  * {@code LockstepSeeds.write} or {@code Field.set}) whose statement constructs an ordered
  * collection, and, in code that emits class files (a ClassWriter, ClassFileTransformer or
@@ -54,7 +54,7 @@ public final class CollectionSwapCheck {
             List<Site> sites = new ArrayList<>();
             for (Path path : new TreeSet<>(SmokeTrackedFiles.read(root))) {
                 String file = root.relativize(path).toString().replace('\\', '/');
-                if (file.startsWith("tools/harness/") && file.endsWith(".java") && Files.isRegularFile(path))
+                if (HarnessLayout.harness(file) && file.endsWith(".java") && Files.isRegularFile(path))
                     sites.addAll(scan(file, Files.readString(path, StandardCharsets.UTF_8)));
             }
             List<Entry> entries = entries(root.resolve(ALLOWLIST));

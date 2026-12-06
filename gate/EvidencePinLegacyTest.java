@@ -119,7 +119,7 @@ public final class EvidencePinLegacyTest {
         Map<String, String> sealed = new LinkedHashMap<>();
         for (String game : List.of("b1.7.3"))
             for (String side : List.of("server", "client"))
-                copy(repo, root, "artifacts/minecraft-" + game + "-" + side + ".properties");
+                copy(repo, root, "games/" + game + "/artifacts/minecraft-" + game + "-" + side + ".properties");
         copy(repo, root, GameJdk.FILE);
         for (String key : List.of("vanilla/worldgen", "vanilla/wire")) {
             for (String field : List.of("title", "pin", "producers", "qualify"))

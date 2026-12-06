@@ -43,7 +43,7 @@ final class RepositoryConfiguration {
         String raw = required(key).trim(); if (raw.isEmpty()) return Collections.emptyList();
         return Arrays.stream(raw.split(",")).map(String::trim).filter(value -> !value.isEmpty()).toList();
     }
-    private Path moduleRoot(String module) { return root.resolve("modules").resolve(module); }
+    private Path moduleRoot(String module) { return HarnessLayout.module(root, module); }
     private static void require(boolean value, String message) {
         if (!value) throw new IllegalStateException(message);
     }

@@ -10,8 +10,7 @@ public final class AdapterManifestTest {
 
     public static void main(String[] arguments) throws Exception {
         SemanticCatalog catalog = SemanticCatalog.standard();
-        Path root = Paths.get("adapters");
-        java.util.List<AdapterManifest> manifests = AdapterManifest.loadAll(root, catalog);
+        java.util.List<AdapterManifest> manifests = AdapterManifest.loadAdapters(Paths.get(""), catalog);
         require(manifests.size() == 4,
                 "expected b173-client, b173-server, ModLoader/Forge and StationAPI manifests");
         require(AdapterManifest.loadRepository(Paths.get(""), catalog).size() == 4,

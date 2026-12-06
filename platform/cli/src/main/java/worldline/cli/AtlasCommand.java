@@ -95,7 +95,7 @@ final class AtlasCommand {
 
     private static Path serverJar() throws IOException {
         Properties artifact = new Properties();
-        Path properties = Paths.get("artifacts", "minecraft-b1.7.3-server.properties");
+        Path properties = Paths.get("games", "b1.7.3", "artifacts", "minecraft-b1.7.3-server.properties");
         try (java.io.Reader reader = Files.newBufferedReader(properties)) {
             artifact.load(reader);
         }

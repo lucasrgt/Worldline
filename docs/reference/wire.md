@@ -34,7 +34,7 @@ java -Xmx1g oracles/wire/WireOracle.java selftest
 ```
 
 All commands require JDK 21 (matching Worldline's pinned toolchain), verify the SHA-256 digests of
-both untouched Mojang JARs declared in `artifacts/minecraft-{b1.7.3,1.2.5}-{client,server}.properties`,
+both untouched Mojang JARs declared in `games/{b1.7.3,1.2.5}/artifacts/minecraft-*-{client,server}.properties`,
 unset `DISPLAY`, `WAYLAND_DISPLAY`, and `XAUTHORITY` on all child processes, pass
 `-Djava.awt.headless=true` and `-Xmx1g` to every child JVM, cap concurrent game JVMs to at most 2
 (even in 2-client `--multi` mode via `WireMultiHost`), and never create an OS window.

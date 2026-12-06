@@ -60,7 +60,7 @@ public final class CompositeCyclePlan {
         require("1".equals(required("cycle.composite.schema")), "unsupported composite schema: " + id);
         require(mainClass.matches("worldline\\.(?:smoke|b173server)\\.[A-Za-z0-9_.]+"),
                 "unsafe cycle main: " + id);
-        require(artifact.matches("artifacts/[a-z0-9.-]+\\.properties"), "unsafe artifact: " + id);
+        require(artifact.matches("games/[a-z0-9.]+/artifacts/[a-z0-9.-]+\\.properties"), "unsafe artifact: " + id);
         require(!arguments.isEmpty() && arguments.stream().allMatch(CompositeCyclePlan::propertyName),
                 "invalid cycle arguments: " + id);
         require(!inputs.isEmpty() && inputs.stream().allMatch(value ->

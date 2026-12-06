@@ -35,7 +35,8 @@ public final class AdapterKindCheck {
     private void execute() throws Exception {
         Set<String> drivers = new LinkedHashSet<String>();
         Set<String> extensions = new LinkedHashSet<String>();
-        scan(root.resolve("adapters"), "semantics", drivers, extensions);
+        scan(root.resolve("games/b1.7.3/adapters"), "semantics", drivers, extensions);
+        scan(root.resolve("loaders"), "adapter/semantics", drivers, extensions);
         scan(root.resolve("worldline").resolve("extensions"), null, drivers, extensions);
         Path harness = root.resolve("gate/architecture/layers.properties");
         if (Files.isRegularFile(harness)) {
@@ -58,7 +59,7 @@ public final class AdapterKindCheck {
                 Path manifest = nested == null ? extensionSemantics(child)
                         : child.resolve(nested).resolve("manifest.properties");
                 if (manifest == null || !Files.isRegularFile(manifest)) continue;
-                classify(manifest, child.getFileName().toString(), drivers, extensions);
+                classify(manifest, adapterName(child, nested), drivers, extensions);
             }
         }
     }
@@ -70,6 +71,13 @@ public final class AdapterKindCheck {
         if (!Files.isRegularFile(legacy)) return null;
         Properties fields = load(legacy);
         return "worldline.adapter.semantics.v1".equals(fields.getProperty("schema")) ? legacy : null;
+    }
+
+    /** A driver's name: b173-SIDE for games/b1.7.3/adapters/SIDE, else the loader folder name. */
+    private static String adapterName(Path child, String nested) {
+        String name = child.getFileName().toString();
+        if (nested == null || nested.contains("/")) return name;
+        return "b173-" + name;
     }
 
     private void classify(Path manifest, String adapter, Set<String> drivers,

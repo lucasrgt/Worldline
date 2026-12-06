@@ -27,8 +27,7 @@ final class AtlasSources {
             throw new NullPointerException("extension discovery");
         try {
             SemanticCatalog catalog = SemanticCatalog.standard();
-            List<AdapterManifest> adapters = AdapterManifest.loadAll(root.resolve("adapters"),
-                    catalog);
+            List<AdapterManifest> adapters = AdapterManifest.loadAdapters(root, catalog);
             List<AtlasRecord> records = new ArrayList<AtlasRecord>();
             records.addAll(AtlasCoverage.subsystems());
             records.addAll(AtlasCatalogImport.load(catalog));

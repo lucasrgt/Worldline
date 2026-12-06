@@ -1,5 +1,6 @@
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
@@ -38,7 +39,7 @@ final class ResponsibilityCheck {
             String last = name.substring(Math.max(name.lastIndexOf('.'), name.lastIndexOf('/')) + 1);
             if (FILLER.contains(last)) problems.add("filler name " + name);
         }
-        for (String parent : List.of("tools", "testkit", "tools/harness"))
+        for (String parent : List.of("gate", "oracles", "census", "games", "loaders", "toolchains", "testkit"))
             try (Stream<Path> children = Files.list(root.resolve(parent))) {
                 for (Path child : children.filter(Files::isDirectory).toList()) {
                     String relative = root.relativize(child).toString().replace('\\', '/');
@@ -51,14 +52,19 @@ final class ResponsibilityCheck {
 
     private static Map<String, Set<String>> packages(Path root) throws Exception {
         Map<String, Set<String>> owners = new HashMap<>();
-        for (String base : List.of("modules", "adapters"))
+        List<String> bases = new ArrayList<>(List.of("platform", "modules"));
+        bases.addAll(HarnessLayout.PLAYTEST.values());
+        bases.addAll(HarnessLayout.ADAPTERS);
+        for (String base : bases)
+            if (Files.isDirectory(root.resolve(base)))
             try (Stream<Path> paths = Files.walk(root.resolve(base))) {
                 for (Path file : paths.filter(path -> path.toString().endsWith(".java")).toList()) {
                     List<String> parts = List.of(root.relativize(file).toString().replace('\\', '/').split("/"));
                     int java = parts.lastIndexOf("java");
                     if (java < 0 || java < 2 || !parts.get(java - 2).equals("src")) continue;
                     String name = String.join(".", parts.subList(java + 1, parts.size() - 1));
-                    owners.computeIfAbsent(name, key -> new HashSet<>()).add(parts.get(0) + "/" + parts.get(1));
+                    String owner = String.join("/", parts.subList(0, java - 2));
+                    owners.computeIfAbsent(name, key -> new HashSet<>()).add(owner);
                 }
             }
         return owners;

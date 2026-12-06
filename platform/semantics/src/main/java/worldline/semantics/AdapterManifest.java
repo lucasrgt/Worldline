@@ -126,9 +126,23 @@ public final class AdapterManifest {
             throws IOException {
         if (root == null || catalog == null) throw new NullPointerException("adapters");
         List<AdapterManifest> manifests = new ArrayList<AdapterManifest>();
-        collect(root.resolve("adapters"), "semantics", catalog, manifests);
+        collectAdapters(root, catalog, manifests);
         collect(root.resolve("worldline").resolve("extensions"), null, catalog, manifests);
         return finish(manifests);
+    }
+
+    /** The repository's drivers: games/b1.7.3/adapters/SIDE and loaders/LOADER/adapter. */
+    public static List<AdapterManifest> loadAdapters(Path root, SemanticCatalog catalog) throws IOException {
+        if (root == null || catalog == null) throw new NullPointerException("adapters");
+        List<AdapterManifest> manifests = new ArrayList<AdapterManifest>();
+        collectAdapters(root, catalog, manifests);
+        return finish(manifests);
+    }
+
+    private static void collectAdapters(Path root, SemanticCatalog catalog, List<AdapterManifest> manifests)
+            throws IOException {
+        collect(root.resolve("games").resolve("b1.7.3").resolve("adapters"), "semantics", catalog, manifests);
+        collect(root.resolve("loaders"), "adapter/semantics", catalog, manifests);
     }
 
     private static void collect(Path directory, String nested, SemanticCatalog catalog,
@@ -165,13 +179,29 @@ public final class AdapterManifest {
         return Collections.unmodifiableList(manifests);
     }
 
+    /**
+     * A driver folder's adapter name: loaders/LOADER/adapter is LOADER, and games/VERSION/adapters/SIDE
+     * is VERSION without dots, a dash and SIDE (games/b1.7.3/adapters/client is b173-client).
+     */
+    private static String adapterName(Path owner) {
+        String name = owner.getFileName().toString();
+        Path above = owner.getParent();
+        if (name.equals("adapter") && above != null && above.getFileName() != null)
+            return above.getFileName().toString();
+        Path game = above == null ? null : above.getParent();
+        if (above != null && "adapters".equals(String.valueOf(above.getFileName())) && game != null
+                && game.getFileName() != null && !name.contains("-"))
+            return game.getFileName().toString().replace(".", "") + "-" + name;
+        return name;
+    }
+
     private static String ownerDirectory(Path manifest) {
         Path parent = manifest.getParent();
         if (parent == null) throw new IllegalArgumentException("adapter directory mismatch");
         if ("semantics".equals(parent.getFileName().toString())) {
             Path owner = parent.getParent();
             if (owner == null) throw new IllegalArgumentException("adapter directory mismatch");
-            return owner.getFileName().toString();
+            return adapterName(owner);
         }
         return parent.getFileName().toString();
     }

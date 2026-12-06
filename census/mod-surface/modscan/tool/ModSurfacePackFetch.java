@@ -67,7 +67,7 @@ final class ModSurfacePackFetch {
     Files.createDirectories(out.resolve("packs"));
     List<Path> vanilla = new ArrayList<>();
     for (String side : List.of("client", "server")) {
-      Path jar = ModScanMain.discoverArtifact(root, "artifacts/minecraft-" + era + "-" + side
+      Path jar = ModScanMain.discoverArtifact(root, "games/" + era + "/artifacts/minecraft-" + era + "-" + side
           + ".properties");
       if (jar == null || !Files.isRegularFile(jar)) {
         throw new IllegalStateException("missing official " + era + " " + side + " JAR");

@@ -7,7 +7,7 @@ import unittest
 
 from trace_diff import compare, render
 
-ROOT = Path(__file__).resolve().parents[2]
+ROOT = Path(__file__).resolve().parents[3]
 LOCK = ROOT / "evidence/b1.7.3/vanilla/server-simulation/m1-world.trace"
 CLIENT = ROOT / "evidence/b1.7.3/vanilla/client-simulation/basics.trace"
 WIRE = ROOT / "evidence/b1.7.3/vanilla/wire/session.trace"

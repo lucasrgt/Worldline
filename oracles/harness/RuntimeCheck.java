@@ -99,7 +99,8 @@ public final class RuntimeCheck {
     private int verifyOptionalGame(String game) throws Exception {
         int verified = 0;
         for (String side : new String[] {"client", "server"}) {
-            Properties descriptor = load("artifacts/minecraft-" + game + "-" + side + ".properties");
+            Properties descriptor = load("games/" + game + "/artifacts/minecraft-" + game + "-" + side
+                    + ".properties");
             Path jar = localPath(descriptor, "local.path");
             if (Files.isRegularFile(jar)) {
                 verifyArtifact(descriptor, jar);

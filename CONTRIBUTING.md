@@ -14,7 +14,7 @@
    - at most 30 files with five or more new lines and 1,200 new lines; moves and deletions are
      free.
 3. Add the trailers the paths need:
-   - `Architecture-Change: <why>` for changes under `gate/architecture/`, `tools/harness/`,
+   - `Architecture-Change: <why>` for changes under `gate/`, `oracles/`, `census/`,
      `.githooks/`, `.github/` or to `AGENTS.md`;
    - `Evidence-Change: <why>` for changes under `evidence/` or `evidence/b1.7.3/vanilla/protocol/smokes/`.
 4. Run `java gate/Gate.java` before pushing. When a change can touch recorded behavior,

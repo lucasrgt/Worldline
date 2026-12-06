@@ -3,7 +3,7 @@ from dataclasses import asdict
 from pathlib import Path
 import sys
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "replay"))
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "oracles" / "harness" / "replay"))
 from playtest_report import write_report
 from report_inputs import check
 

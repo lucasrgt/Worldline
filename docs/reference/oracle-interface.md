@@ -54,7 +54,7 @@ should compare `official.*.sha256` with their local JARs and refuse to compare o
 
 The JARs stay at `local/artifacts/minecraft-b1.7.3-client.jar` and
 `local/artifacts/minecraft-b1.7.3-server.jar`, verified against
-`artifacts/minecraft-b1.7.3-{client,server}.properties`. They are never committed.
+`games/b1.7.3/artifacts/minecraft-b1.7.3-{client,server}.properties`. They are never committed.
 
 ## Provenance tokens
 

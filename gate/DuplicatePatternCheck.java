@@ -58,7 +58,7 @@ public final class DuplicatePatternCheck {
 
     static void selfTest() throws Exception {
         Map<String, String> clean = new LinkedHashMap<>();
-        clean.put("tools/harness/Ok.java", "final class Ok {}\n");
+        clean.put("gate/Ok.java", "final class Ok {}\n");
         require(scan(clean).total() == 0, "clean fixture reported copies");
         Map<String, String> planted = new LinkedHashMap<>();
         planted.put("evidence/b1.7.3/vanilla/protocol/smokes/new/Bad.java",
@@ -156,7 +156,7 @@ public final class DuplicatePatternCheck {
     }
 
     private static int sleepCount(String relative, String source) {
-        if (!relative.startsWith("tools/")
+        if (!HarnessLayout.tool(relative)
                 && !relative.startsWith("evidence/b1.7.3/vanilla/protocol/smokes/")) return 0;
         return count(SLEEP, source);
     }

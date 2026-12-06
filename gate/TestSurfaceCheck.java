@@ -42,7 +42,8 @@ final class TestSurfaceCheck {
                 values.load(reader);
             }
             String sourceName = required(values, "test.source");
-            require(sourceName.matches("modules/[a-z0-9-]+/src/test/java/[A-Za-z0-9_./-]+Test[.]java"),
+            require(sourceName.matches("(?:platform|modules|playtest)/[a-z0-9-]+"
+                    + "/src/test/java/[A-Za-z0-9_./-]+Test[.]java"),
                     "unsafe snapshot owner source: " + sourceName);
             Path source = root.resolve(sourceName).normalize();
             require(tracked.contains(source), "snapshot owner source is not tracked: " + sourceName);

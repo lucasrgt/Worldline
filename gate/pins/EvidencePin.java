@@ -312,8 +312,10 @@ final class EvidencePin {
     }
 
     private static GameArtifacts loadGameArtifacts(Path root, String game) throws IOException {
-        Properties server = load(root.resolve("artifacts/minecraft-" + game + "-server.properties"));
-        Properties client = load(root.resolve("artifacts/minecraft-" + game + "-client.properties"));
+        Properties server = load(root.resolve("games/" + game + "/artifacts/minecraft-" + game
+                + "-server.properties"));
+        Properties client = load(root.resolve("games/" + game + "/artifacts/minecraft-" + game
+                + "-client.properties"));
         String serverSha = server.getProperty("expected.sha256", "").trim();
         String clientSha = client.getProperty("expected.sha256", "").trim();
         require(serverSha.matches(HEX), "invalid server expected.sha256 for game " + game);

@@ -113,9 +113,20 @@ public final class OptimizationCatalogCheck {
         return result;
     }
 
+    /**
+     * Products, drivers, smokes and the host tools (never the probe mods or the TestKit examples).
+     * This check also runs as a single-file program, so the list is spelled out (HarnessLayout).
+     */
+    private static final List<String> SCANNED = List.of("platform", "modules", "playtest/api", "playtest/model",
+            "playtest/runner", "playtest/await", "games/b1.7.3/adapters/client", "games/b1.7.3/adapters/server",
+            "loaders/modloader-forge/adapter", "loaders/stationapi/adapter",
+            "evidence/b1.7.3/vanilla/protocol/smokes", "gate", "oracles", "census", "games/1.2.5/adapters/boot",
+            "loaders/stationapi/headless", "loaders/tools", "loaders/packdoctor", "toolchains", "contracts/tools",
+            "tools");
+
     private void validateSymbols(Record record) throws IOException {
         List<Path> sources = new ArrayList<Path>();
-        for (String name : Arrays.asList("modules", "adapters", "evidence/b1.7.3/vanilla/protocol/smokes", "tools")) {
+        for (String name : SCANNED) {
             Path directory = root.resolve(name);
             if (Files.isDirectory(directory)) sources.addAll(files(directory, ".java"));
         }

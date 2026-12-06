@@ -57,9 +57,9 @@ Options:
 - The three outputs above need the pinned Calamus gen2 (`1.2.5`, `b1.7.3`) and Feather gen2
   (`1.2.5+build.2`, `b1.7.3+build.2`) JARs in `local/mappings/` and stop when one is missing.
 - `--mc125-client PATH`, `--mc125-server PATH`: override official 1.2.5 JARs (auto-discovered from
-  `artifacts/minecraft-1.2.5-{client,server}.properties`).
+  `games/1.2.5/artifacts/minecraft-1.2.5-{client,server}.properties`).
 - `--b173-client PATH`, `--b173-server PATH`: override official Beta 1.7.3 JARs (auto-discovered
-  from `artifacts/minecraft-b1.7.3-{client,server}.properties`).
+  from `games/b1.7.3/artifacts/minecraft-b1.7.3-{client,server}.properties`).
 - `--mc125-mappings PATH`, `--b173-mappings PATH`: override RetroMCP `mappings.tiny` paths
   (defaults: `local/workspaces/{1.2.5,b1.7.3}/conf/mappings.tiny`).
 - `--b173-extra-mappings DIR`: optional directory containing Calamus, Nostalgia, and Feather Beta

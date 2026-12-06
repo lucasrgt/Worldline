@@ -44,15 +44,20 @@ final class FilesWalkPolicy {
 
     private static Map<String, Integer> census(Path root) throws Exception {
         Map<String, Integer> actual = new HashMap<>();
-        String tracked = ProcessCapture.require(root,
-                List.of("git", "ls-files", "tools/harness/*.java", "loaders/tools/*.java",
-                        "testkit/packaging/*.java", "oracles/protocol/runners/*.java"), 60);
-        for (String relative : tracked.lines().filter(value -> !value.isBlank()).toList()) {
+        String tracked = ProcessCapture.require(root, List.of("git", "ls-files", "*.java"), 60);
+        for (String relative : tracked.lines().filter(value -> !value.isBlank())
+                .filter(FilesWalkPolicy::scoped).toList()) {
             Matcher matcher = CALL.matcher(Files.readString(root.resolve(relative), StandardCharsets.UTF_8));
             int count = 0; while (matcher.find()) count++;
             if (count > 0) actual.put(relative.replace('\\', '/'), count);
         }
         return actual;
+    }
+
+    /** The harness, smoke runners, loader tools and TestKit packaging. */
+    private static boolean scoped(String relative) {
+        return HarnessLayout.harness(relative) || relative.startsWith(HarnessLayout.RUNNERS + "/")
+                || relative.startsWith("loaders/tools/") || relative.startsWith("testkit/packaging/");
     }
 
     private static void write(Path root, Map<String, Integer> actual) throws Exception {

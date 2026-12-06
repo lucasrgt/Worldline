@@ -67,11 +67,11 @@ final class ServerLockstepGame {
 
   /** Every file ServerLockstep's build reads for this game: the stamp that lets a run reuse it. */
   List<Path> buildInputs(Path root) throws IOException {
-    Path harness = root.resolve("tools/harness"), lockstep = harness.resolve("lockstep");
-    List<Path> inputs = new ArrayList<>(List.of(harness.resolve("ServerLockstep.java"),
-        harness.resolve("ServerLockstepBuild.java"),
-        harness.resolve("ServerLockstepAgent.java"), harness.resolve("HexDigest.java"),
-        harness.resolve("wire/sync/NetworkWriterSchedule.java"), mappedBin(root), officialJar(root)));
+    Path lockstep = root.resolve("oracles/server-simulation");
+    List<Path> inputs = new ArrayList<>(List.of(lockstep.resolve("ServerLockstep.java"),
+        lockstep.resolve("ServerLockstepBuild.java"),
+        lockstep.resolve("ServerLockstepAgent.java"), root.resolve("oracles/harness/HexDigest.java"),
+        root.resolve("oracles/wire/sync/NetworkWriterSchedule.java"), mappedBin(root), officialJar(root)));
     for (String part : List.of("common", "launcher", "agent", "generator", mappedSources, officialSources))
       inputs.add(lockstep.resolve(part));
     return inputs;

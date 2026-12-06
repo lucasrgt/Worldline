@@ -131,26 +131,31 @@ public final class VerifyFastTest {
     String classpath = System.getenv("WORLDLINE_HARNESS_CP");
     require(classpath != null && !classpath.isBlank(), "WORLDLINE_HARNESS_CP is not set");
     List<List<String>> commands = new ArrayList<>();
-    for (String[] entry : new String[][] {{"terrain/TerrainOracle", "freeze"}, {"saves/SavesOracle", "freeze"},
-        {"saves/SavesOracle", "coverage"}, {"wire/WireOracle", "freeze"}, {"wire/WireOracle", "replay-freeze"},
-        {"wire/WireOracle", "record"}, {"render/RenderOracle", "freeze"}, {"render/RenderOracle", "options-freeze"},
-        {"census/EntityItemCensus", "freeze"}, {"clientstep/ClientLockstep", "freeze"},
-        {"clientstep/ClientLockstep", "seams-freeze"},
-        {"clientstep/ClientLockstep", "connect-freeze"}, {"clientstep/ClientLockstep", "window-freeze"},
-        {"clientstep/ClientLockstep", "freeze-ornithe"}, {"realtime/RealtimeOracle", "freeze"},
-        {"Gate", "--server-lockstep", "freeze"}, {"Gate", "--server-lockstep", "freeze-lighting"},
-        {"Gate", "--server-lockstep", "freeze-ornithe"},
-        {"Gate", "--qualify", "protocol"}, {"Gate", "--qualify-changed"}})
+    for (String[] entry : new String[][] {{"oracles/worldgen/TerrainOracle", "freeze"},
+        {"oracles/saves/SavesOracle", "freeze"}, {"oracles/saves/SavesOracle", "coverage"},
+        {"oracles/wire/WireOracle", "freeze"}, {"oracles/wire/WireOracle", "replay-freeze"},
+        {"oracles/wire/WireOracle", "record"},
+        {"oracles/rendering/RenderOracle", "freeze"}, {"oracles/rendering/RenderOracle", "options-freeze"},
+        {"census/functional/recorder/EntityItemCensus", "freeze"},
+        {"oracles/client-simulation/ClientLockstep", "freeze"},
+        {"oracles/client-simulation/ClientLockstep", "seams-freeze"},
+        {"oracles/client-simulation/ClientLockstep", "connect-freeze"},
+        {"oracles/client-simulation/ClientLockstep", "window-freeze"},
+        {"oracles/client-simulation/ClientLockstep", "freeze-ornithe"},
+        {"oracles/realtime/RealtimeOracle", "freeze"},
+        {"gate/Gate", "--server-lockstep", "freeze"}, {"gate/Gate", "--server-lockstep", "freeze-lighting"},
+        {"gate/Gate", "--server-lockstep", "freeze-ornithe"},
+        {"gate/Gate", "--qualify", "protocol"}, {"gate/Gate", "--qualify-changed"}})
       commands.add(source(entry));
     commands.add(List.of(java(), "-cp", classpath, "EvidencePin", "seal", "vanilla/saves"));
     commands.add(List.of(java(), "-cp", classpath, "ChangedDomains", "run"));
     commands.add(List.of(java(), "-cp", classpath, "ExternalConformance", "--qualify=vanilla/protocol"));
     for (List<String> command : commands)
       refused(command, empty, "fast");
-    List<String> flagged = new ArrayList<>(source(new String[] {"terrain/TerrainOracle", "freeze"}));
+    List<String> flagged = new ArrayList<>(source(new String[] {"oracles/worldgen/TerrainOracle", "freeze"}));
     flagged.add("--fast");
     refused(flagged, empty, null);
-    List<String> gate = new ArrayList<>(source(new String[] {"Gate", "--server-lockstep", "freeze"}));
+    List<String> gate = new ArrayList<>(source(new String[] {"gate/Gate", "--server-lockstep", "freeze"}));
     gate.add("--fast");
     refused(gate, empty, null);
     String invalid = run(List.of(java(), "-cp", classpath, "EvidencePin", "seal", "vanilla/saves"), empty, "quick");
@@ -160,7 +165,7 @@ public final class VerifyFastTest {
 
   private static List<String> source(String[] entry) {
     List<String> command = new ArrayList<>(List.of(java(), "-Xmx256m",
-        ROOT.resolve("tools/harness/" + entry[0] + ".java").toString()));
+        ROOT.resolve(entry[0] + ".java").toString()));
     command.addAll(List.of(entry).subList(1, entry.length));
     return command;
   }

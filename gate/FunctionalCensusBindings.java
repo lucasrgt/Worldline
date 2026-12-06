@@ -78,7 +78,7 @@ final class FunctionalCensusBindings {
     private static Path publicSource(Path root, String bindingClass) {
         String relative = bindingClass.replace('.', '/') + ".java";
         for (String module : PUBLIC_MODULES) {
-            Path source = root.resolve("modules").resolve(module).resolve("src/main/java")
+            Path source = HarnessLayout.module(root, module).resolve("src/main/java")
                     .resolve(relative);
             if (Files.isRegularFile(source)) return source;
         }

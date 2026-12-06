@@ -139,7 +139,8 @@ public final class NativeInventoryRenderCycle {
                 "games/b1.7.3/adapters/client/src/main/java/worldline/b173/B173HeadlessClientResources.java",
                 "games/b1.7.3/adapters/client/src/main/java/worldline/b173/B173TileWorld.java",
                 "games/b1.7.3/adapters/client/src/main/java/worldline/b173/B173TileEntityRuntime.java",
-                "games/b1.7.3/adapters/client/src/main/java/worldline/b173/B173TileEntityRender.java") : world ? List.of(
+                "games/b1.7.3/adapters/client/src/main/java/worldline/b173/B173TileEntityRender.java")
+                : world ? List.of(
                 "modules/testapi/src/main/java/worldline/testapi/NativeBlockRenderSubject.java",
                 "modules/testapi/src/main/java/worldline/testapi/NativeWorldBlockRenderSubject.java",
                 "modules/testapi/src/main/java/worldline/testapi/NativeWorldBlockRenderObservation.java",

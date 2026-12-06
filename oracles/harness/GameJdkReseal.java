@@ -27,32 +27,32 @@ final class GameJdkReseal {
   record Step(String id, boolean local, String command, List<String> entries) { }
 
   static final List<Step> STEPS = List.of(
-      step("gate", "Gate.java"), // the static gate: checks the tree and builds the modules the protocol replays
-      step("server-b173", "Gate.java --server-lockstep freeze", "vanilla/server-simulation"),
-      step("server-b173-lighting", "Gate.java --server-lockstep freeze-lighting", "vanilla/lighting"),
-      step("server-b173-modloadermp", "Gate.java --server-lockstep freeze-modloadermp",
+      step("gate", "gate/Gate.java"), // the static gate: checks the tree and builds the modules the protocol replays
+      step("server-b173", "gate/Gate.java --server-lockstep freeze", "vanilla/server-simulation"),
+      step("server-b173-lighting", "gate/Gate.java --server-lockstep freeze-lighting", "vanilla/lighting"),
+      step("server-b173-modloadermp", "gate/Gate.java --server-lockstep freeze-modloadermp",
           "modloadermp/server-simulation"),
-      step("server-b173-modloadermp+probe", "Gate.java --server-lockstep freeze-modloadermp+probe",
+      step("server-b173-modloadermp+probe", "gate/Gate.java --server-lockstep freeze-modloadermp+probe",
           "modloadermp+probe/server-simulation"),
-      step("server-b173-ornithe", "Gate.java --server-lockstep freeze-ornithe", "ornithe/server-simulation"),
-      step("server-125", "Gate.java --server-lockstep freeze --game 1.2.5", "1.2.5/vanilla/server-simulation"),
-      step("server-125-forge", "Gate.java --server-lockstep freeze-forge-1.2.5 --game 1.2.5",
+      step("server-b173-ornithe", "gate/Gate.java --server-lockstep freeze-ornithe", "ornithe/server-simulation"),
+      step("server-125", "gate/Gate.java --server-lockstep freeze --game 1.2.5", "1.2.5/vanilla/server-simulation"),
+      step("server-125-forge", "gate/Gate.java --server-lockstep freeze-forge-1.2.5 --game 1.2.5",
           "1.2.5/forge-1.2.5/server-simulation"),
       step("client-b173", L + " freeze", "vanilla/client-simulation"),
       step("client-b173-connect", L + " connect-freeze", "vanilla/client-simulation"),
       local(step("client-b173-window", L + " window-freeze", "vanilla/client-simulation")),
       step("client-125", L + " freeze --game 1.2.5", "1.2.5/vanilla/client-simulation"),
-      step("wire-b173", "wire/WireOracle.java freeze --all", "vanilla/wire"),
-      step("wire-125", "wire/WireOracle.java freeze --game 1.2.5 --all", "1.2.5/vanilla/wire"),
-      step("saves-b173", "saves/SavesOracle.java freeze", "vanilla/saves"),
-      step("saves-125", "saves/SavesOracle.java freeze --game 1.2.5", "1.2.5/vanilla/saves"),
-      step("worldgen-b173", "terrain/TerrainOracle.java freeze", "vanilla/worldgen"),
-      step("worldgen-125", "terrain/TerrainOracle.java freeze --game 1.2.5", "1.2.5/vanilla/worldgen"),
-      step("protocol-b173", "Gate.java --qualify protocol", "vanilla/protocol"),
-      step("protocol-125", "protocol125/Protocol29Oracle.java freeze", "1.2.5/vanilla/protocol"),
-      step("census", "census/EntityItemCensus.java freeze"),
-      local(step("render", "render/RenderOracle.java freeze")),
-      local(step("render-options", "render/RenderOracle.java options-freeze")));
+      step("wire-b173", "oracles/wire/WireOracle.java freeze --all", "vanilla/wire"),
+      step("wire-125", "oracles/wire/WireOracle.java freeze --game 1.2.5 --all", "1.2.5/vanilla/wire"),
+      step("saves-b173", "oracles/saves/SavesOracle.java freeze", "vanilla/saves"),
+      step("saves-125", "oracles/saves/SavesOracle.java freeze --game 1.2.5", "1.2.5/vanilla/saves"),
+      step("worldgen-b173", "oracles/worldgen/TerrainOracle.java freeze", "vanilla/worldgen"),
+      step("worldgen-125", "oracles/worldgen/TerrainOracle.java freeze --game 1.2.5", "1.2.5/vanilla/worldgen"),
+      step("protocol-b173", "gate/Gate.java --qualify protocol", "vanilla/protocol"),
+      step("protocol-125", "oracles/protocol/protocol125/Protocol29Oracle.java freeze", "1.2.5/vanilla/protocol"),
+      step("census", "census/functional/recorder/EntityItemCensus.java freeze"),
+      local(step("render", "oracles/rendering/RenderOracle.java freeze")),
+      local(step("render-options", "oracles/rendering/RenderOracle.java options-freeze")));
 
   private GameJdkReseal() {
   }
