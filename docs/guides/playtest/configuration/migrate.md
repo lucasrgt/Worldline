@@ -84,4 +84,4 @@ warning: playtest.toml wins; worldline-test.properties and worldline.toml in ~/m
 
 When the folder also has the older `worldline-tests/` layout, `worldline playtest migrate` first moves it
 to `tests/worldline/`, which then gets a new `playtest.toml`. See the
-[CLI reference](../../../reference/playtest/api-reference/cli.md#worldline-playtest-migrate).
+[CLI reference](../../../reference/playtest/api-reference/cli.md#playtest-migrate).

@@ -1,115 +1,114 @@
 ---
 title: Freezing and verifying
-description: Turn a passing run into a stored expectation, check every later run against it, and accept a change on purpose.
-status: stable
+description: Store what a run produced as a snapshot, check every later run against it, accept a change on purpose, and pick between a snapshot, an assertion and the vanilla record.
+status: draft
 since: 2.0
 order: 2
 ---
 
 # Freezing and verifying
 
-Freezing stores what a run produced. Verifying runs the case again and compares. Each case form
-has its own store, but the loop is the same:
+Freezing stores what a run produced. Verifying runs the case again and fails at the first difference. In Playtest
+both are snapshots, for Java tests and scenarios alike:
 
 ```text
-run ──▶ review ──▶ freeze ──▶ commit or keep in local/ ──▶ verify on every change ──▶ accept a change on purpose
+run ──▶ review ──▶ freeze with -u ──▶ commit ──▶ every run verifies ──▶ accept a change with -u
 ```
 
 ## Snapshots in specs
 
 `toMatchSnapshot(name)` stores the value the first time and compares afterwards.
 
-### 1. Write the snapshot
+### 1. Freeze
+
+```java
+expect(ctx.droppedItems()).toMatchSnapshot("ruby-ore-drops");
+```
 
 ```bash
 ./gradlew playtest -u
 ```
 
-```text
- Tests  0 failed | 1 passed | 0 flaky | 0 skipped | 0 todo
-```
-
-`-u` (short for `--update-snapshots`) writes `__snapshots__/<SpecName>.snap` next to the spec. Review it and commit
-it with the spec.
+`-u` (short for `--update-snapshots`) writes `__snapshots__/<SpecName>.snap` next to the spec. Open it, check that it
+holds what you expect, and commit it with the spec.
 
 ### 2. Verify
 
-Without `-u`, a changed value fails:
+Every run without `-u` compares. A changed value fails:
 
-```text
- × snapshot 15ms
-   org.lazuria.playtest.WorldlineAssertionError: snapshot does not match
-   Expected  "hello"
-   Received  "hello world"
-   Seed  173
+```playtest-output
+ FAIL RubyOreSpec > ruby ore drops stay the same
+ snapshot ruby-ore-drops does not match
+
+ - Expected  2 examplemod:ruby
+ + Received  1 examplemod:ruby
+
+ ❯ RubyOreSpec.java:7
+
+ Seed  173    Tick  1
 ```
 
-A missing file fails with `snapshot is missing; rerun with --update-snapshots`; a run never
-writes a snapshot unless you ask.
+A missing file fails with `snapshot is missing; rerun with --update-snapshots`. A run never writes a snapshot unless
+you ask.
 
 ### 3. Accept a change
 
-Rerun with `-u`, then review the snapshot diff in Git before you commit it. In `worldline test
-watch`, press `u`.
-
-## Traces of scenarios
-
-A scenario's evidence is its trace. Keep the trace, or only its hash.
-
-### Keep the trace
+If the change is on purpose, rerun with `-u` on that spec only, then read the snapshot's diff in Git before you
+commit:
 
 ```bash
-worldline playtest run cases/world-idle.wlscenario --root=/path/to/Worldline --out=build/world-idle.trace
-worldline playtest run cases/world-idle.wlscenario --root=/path/to/Worldline \
-  --baseline=build/world-idle.trace --candidate="$PWD/candidate.sh {input} {output}"
+./gradlew playtest -u --file=RubyOreSpec
 ```
 
-The second command never starts the official server: the saved trace is the expected side.
+## Snapshots of scenarios
 
-### Keep the hash
-
-```text title="cases/world-idle.wlscenario"
-observe sha256 0a47d6d9e1a5997ec4e03d26c9249f85e402637196b2bcf0b0011b3a4ac20cb4
-```
-
-The run fails with `sha256 mismatch: expected=... actual=...` when the trace changes. Use it for
-cases where only "same or not" matters.
-
-## Lockstep variants
-
-Mod variants freeze into the PIN directory: `traces.sha256` holds one `case sha256` line per
-script, and `evidence.sha256` seals them.
+A scenario freezes its whole run: the world after every tick, the players and their inventories.
 
 ### 1. Freeze
 
-```bash
-java -Xmx1g gate/Gate.java --server-lockstep freeze-stationapi+my-mod
+Add one line to the scenario:
+
+```text title="src/playtest/scenarios/pump-fill.scenario"
+observe snapshot
 ```
 
-Freezing runs every case on the twins; a case whose runs disagree is not frozen.
+```bash
+./gradlew playtest -u --file=pump-fill
+```
+
+This writes `__snapshots__/pump-fill.snap` next to the scenario. Commit it.
 
 ### 2. Verify
 
-```bash
-java -Xmx1g gate/Gate.java --server-lockstep verify-stationapi+my-mod
-WORLDLINE_VERIFY=fast java -Xmx1g gate/Gate.java --server-lockstep verify-stationapi+my-mod
-```
+A later run that does anything differently fails at the first tick that differs:
 
-`verify` replays every case on the twins. `--fast` (or `WORLDLINE_VERIFY=fast`) runs the official
-JAR once per case and only compares with the frozen hash; it never freezes or reseals.
+```playtest-output
+ FAIL scenarios/pump-fill.scenario > pump-fill
+ run differs from snapshot at tick 57
+
+ - Expected  block (9, 64, 8) examplemod:tank [meta 3]
+ + Received  block (9, 64, 8) examplemod:tank [meta 2]
+
+ ❯ pump-fill.scenario:10
+
+ Seed  173    Tick  57
+```
 
 ### 3. Accept a change
 
-Freeze again. For committed evidence (first-party probes, vanilla cases), the commit that changes
-anything under `evidence/` or `evidence/b1.7.3/vanilla/protocol/smokes/` needs an `Evidence-Change: <why>` trailer, and the gate
-checks every PIN hash.
+The same as for a spec: `-u` on that scenario, then review the diff in Git.
 
 ## Which store to use
 
 | You want | Use |
 | --- | --- |
-| A value from your own logic stays the same | snapshot |
-| Your mod keeps a vanilla behavior | `expect(ctx.replay(Behaviors.X)).toMatchVanilla()` |
-| An implementation reproduces the official server | saved trace and `--baseline` |
-| A case never changes, cheaply | `observe sha256` |
-| Your real mod archive keeps its behavior | variant `freeze` and `verify --fast` |
+| One value the test name promises | An assertion: `expect(...)` or `observe block` |
+| A value from your mod's logic stays the same | `toMatchSnapshot(name)` |
+| A whole run stays the same | `observe snapshot` in a scenario |
+| Your mod leaves a vanilla behaviour alone | `expect(ctx.replay(Behaviors.X)).toMatchVanilla()`, nothing to freeze |
+
+[Snapshots and vanilla](../learn/snapshots-and-vanilla.md) covers when a snapshot beats an assertion.
+
+## Next
+
+- [Determinism](determinism.md): why a snapshot never drifts, and what breaks that.

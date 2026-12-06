@@ -143,8 +143,8 @@ public final class RunScenario {
 ```
 
 Run from a folder that holds the scenario, a saved trace and a candidate script, with the
-Worldline checkout as the argument, it prints `false tick 1 block(-95,3,53)` for the candidate of
-[reading results](../../../guides/playtest/reports/reading-results.md#scenario-results).
+Worldline checkout as the argument, it prints `false tick 1 block(-95,3,53)` for a candidate whose trace first differs at
+tick 1.
 The runner classes need Java 21.
 
 | `ScenarioRunnerOptions` method | Default | CLI option |
