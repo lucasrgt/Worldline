@@ -193,6 +193,7 @@ final class ProtocolRowKeys {
       ProcessBuilder builder = new ProcessBuilder(command).directory(root.toFile())
           .redirectOutput(output.toFile()).redirectError(ProcessBuilder.Redirect.DISCARD);
       if (input != null) builder.redirectInput(input.toFile());
+      builder.environment().keySet().removeIf(key -> key.startsWith("GIT_")); // a hook's GIT_DIR is not the root's
       Process process = builder.start();
       if (!process.waitFor(300, TimeUnit.SECONDS)) {
         process.destroyForcibly();

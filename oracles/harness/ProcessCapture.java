@@ -24,8 +24,11 @@ final class ProcessCapture {
         Path log = Files.createTempFile("worldline-process-", ".log");
         Process process;
         try {
-            process = new ProcessBuilder(new ArrayList<>(command)).directory(directory.toFile())
-                    .redirectErrorStream(true).redirectOutput(log.toFile()).start();
+            ProcessBuilder builder = new ProcessBuilder(new ArrayList<>(command)).directory(directory.toFile())
+                    .redirectErrorStream(true).redirectOutput(log.toFile());
+            // A hook exports GIT_DIR and GIT_INDEX_FILE: git must find its repository from the directory.
+            if (command.get(0).equals("git")) builder.environment().keySet().removeIf(key -> key.startsWith("GIT_"));
+            process = builder.start();
         } catch (IOException error) {
             Files.deleteIfExists(log);
             throw new IllegalStateException("could not start " + command.get(0), error);
