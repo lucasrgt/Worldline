@@ -15,7 +15,7 @@ import java.util.stream.Stream;
 public final class GuiCycle {
   private final Path root = Paths.get("").toAbsolutePath().normalize();
   private final Path client = root.resolve(".worldline/smokes/controlled-client-tick");
-  private final Path smoke = root.resolve("smokes/gui-tree");
+  private final Path smoke = root.resolve("evidence/b1.7.3/vanilla/protocol/smokes/gui-tree");
   private final Path build = root.resolve(".worldline/smokes/gui-tree");
 
   public static void main(String[] arguments) {

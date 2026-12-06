@@ -36,7 +36,8 @@ public final class TestKitCycle {
     SmokeSupport.recreate(root, build);
     Path classes = SmokeSupport.product(root, "api").getParent();
     Path client = root.resolve(".worldline/smokes/controlled-client-tick");
-    Properties smoke = properties(root.resolve("smokes/controlled-client-tick/smoke.properties"));
+    Properties smoke = properties(root
+            .resolve("evidence/b1.7.3/vanilla/protocol/smokes/controlled-client-tick/smoke.properties"));
     Path workspace = root.resolve(smoke.getProperty("workspace")).normalize();
     List<Path> libraries = jarFiles(workspace.resolve("libraries"));
     Path adapter = build.resolve("adapter-classes");
@@ -81,7 +82,8 @@ public final class TestKitCycle {
     String output = run(command, true);
     require(output.contains("WORLDLINE_TEST=PASS") && output.contains("tests=31"),
         "external example suite did not pass all 31 collected tests");
-    Properties descriptor = properties(root.resolve("smokes/testkit-cycle/smoke.properties"));
+    Properties descriptor = properties(root
+            .resolve("evidence/b1.7.3/vanilla/protocol/smokes/testkit-cycle/smoke.properties"));
     String signature = HexFormat.of().formatHex(
         HexDigest.sha256().digest(SIGNAL.getBytes(StandardCharsets.UTF_8)));
     require(SIGNAL.equals(descriptor.getProperty("expected.signal")), "TestKit signal drifted");

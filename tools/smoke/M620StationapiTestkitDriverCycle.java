@@ -20,7 +20,7 @@ public final class M620StationapiTestkitDriverCycle {
     private static final String GRADLE_REL =
             "local/toolchains/gradle-9.5.1/gradle-9.5.1/bin/gradle";
     private final Path root = Paths.get("").toAbsolutePath().normalize();
-    private final Path smoke = root.resolve("smokes").resolve(ID);
+    private final Path smoke = root.resolve("evidence/b1.7.3/vanilla/protocol/smokes").resolve(ID);
     private final Path build = root.resolve(".worldline/smokes").resolve(ID);
     private final Properties descriptor = new Properties(), serverArtifact = new Properties();
     private final Properties clientArtifact = new Properties(), probeArtifact = new Properties();

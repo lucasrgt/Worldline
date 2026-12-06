@@ -13,7 +13,7 @@ from report_inputs import receipt
 
 ROOT = Path(__file__).resolve().parents[2]
 RECEIPT = ROOT / "evidence/1.2.5/vanilla/protocol/receipts/verify.properties"
-CLIENT = ROOT / "tools/harness/clientstep/evidence/basics.trace"
+CLIENT = ROOT / "evidence/b1.7.3/vanilla/client-simulation/basics.trace"
 
 
 def png(path, width, rgba):

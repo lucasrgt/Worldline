@@ -38,7 +38,7 @@ public final class ClientCycle {
   }
 
   private void execute() throws Exception {
-    Path smoke = root.resolve("smokes").resolve(ID);
+    Path smoke = root.resolve("evidence/b1.7.3/vanilla/protocol/smokes").resolve(ID);
     load(smoke.resolve("smoke.properties"), config);
     require(ID.equals(required("id")), "smoke descriptor id mismatch");
     Path workspace = local(required("workspace"));

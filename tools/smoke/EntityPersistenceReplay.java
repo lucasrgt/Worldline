@@ -39,7 +39,7 @@ public final class EntityPersistenceReplay {
     String signal = outcome.signal, trace = outcome.trace, signature = outcome.signature;
     Properties descriptor = new Properties();
     try (java.io.Reader reader = Files.newBufferedReader(
-            root.resolve("smokes").resolve(ID).resolve("smoke.properties"))) {
+            root.resolve("evidence/b1.7.3/vanilla/protocol/smokes").resolve(ID).resolve("smoke.properties"))) {
       descriptor.load(reader);
     }
     require(signal.equals(descriptor.getProperty("expected.signal")), "frozen signal drifted");
@@ -75,7 +75,7 @@ public final class EntityPersistenceReplay {
     Path classes = build.resolve("smoke-classes");
     Files.createDirectories(classes);
     List<Path> runtime = runtime(headless);
-    Path source = root.resolve("smokes").resolve(ID).resolve(
+    Path source = root.resolve("evidence/b1.7.3/vanilla/protocol/smokes").resolve(ID).resolve(
         "src/worldline/smoke/b173entitypersistence/B173EntityPersistenceSmoke.java");
     String dependencies = join(runtime);
     run(Arrays.asList("javac", "--release", "8", "-encoding", "UTF-8",

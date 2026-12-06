@@ -15,7 +15,7 @@ import java.util.stream.Stream;
 public final class BundleCycle {
   private final Path root = Paths.get("").toAbsolutePath().normalize();
   private final Path client = root.resolve(".worldline/smokes/controlled-client-tick");
-  private final Path smoke = root.resolve("smokes/m5-reproduction-bundle");
+  private final Path smoke = root.resolve("evidence/b1.7.3/vanilla/protocol/smokes/m5-reproduction-bundle");
   private final Path build = root.resolve(".worldline/smokes/m5-reproduction-bundle");
   private final Path snapshot = root.resolve(".worldline/smokes/m4-durable-snapshot/first.wls");
 

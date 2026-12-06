@@ -59,7 +59,7 @@ public final class DebugCycle {
     String signature = sha256(report);
     Properties expected = new Properties();
     try (java.io.Reader reader = Files.newBufferedReader(
-             root.resolve("smokes").resolve(ID).resolve("smoke.properties"))) {
+             root.resolve("evidence/b1.7.3/vanilla/protocol/smokes").resolve(ID).resolve("smoke.properties"))) {
       expected.load(reader);
     }
     require(signature.equals(expected.getProperty("expected.signature")),

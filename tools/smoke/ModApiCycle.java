@@ -34,7 +34,7 @@ public final class ModApiCycle {
     recreate(build);
     Path adapter = client.resolve("adapter-classes");
     require(Files.isDirectory(adapter), "run ClientCycle before ModApiCycle");
-    Path smoke = root.resolve("smokes").resolve(ID);
+    Path smoke = root.resolve("evidence/b1.7.3/vanilla/protocol/smokes").resolve(ID);
     Path classes = compile(smoke.resolve("src"), build.resolve("classes"),
         Arrays.asList(adapter, product("api"), product("trace"), product("mods")));
     Path modClasses = compile(smoke.resolve("mod-src"), build.resolve("mod-classes"),
@@ -78,7 +78,8 @@ public final class ModApiCycle {
     Path jarPath = build.resolve(name + ".jar");
     run(Arrays.asList("jar", "--create", "--file", jarPath.toString(), "-C", classes.toString(),
         ".", "-C",
-        root.resolve("smokes").resolve(ID).resolve("descriptors").resolve(name).toString(),
+        root.resolve("evidence/b1.7.3/vanilla/protocol/smokes").resolve(ID).resolve("descriptors").resolve(name)
+                .toString(),
         "META-INF/worldline-mod.properties"));
     return jarPath;
   }

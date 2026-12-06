@@ -9,7 +9,7 @@ import java.util.stream.Stream;
 
 /**
  * Reads and writes frozen {@code wire-trace 2} evidence and client-state checkpoints under
- * {@code tools/harness/wire/evidence/}. Never stores raw chunk payloads.
+ * {@code evidence/b1.7.3/vanilla/wire/}. Never stores raw chunk payloads.
  */
 final class WireEvidence {
   private final Path evidenceDir;
@@ -32,7 +32,7 @@ final class WireEvidence {
   }
 
   WireEvidence(Path root, String game, String session) {
-    Path base = root.resolve("tools/harness/wire/evidence");
+    Path base = root.resolve("evidence/b1.7.3/vanilla/wire");
     if ("b1.7.3".equals(game) && "base".equals(session)) {
       this.evidenceDir = base;
     } else if ("1.2.5".equals(game) && "base".equals(session)) {

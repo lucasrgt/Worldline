@@ -9,7 +9,7 @@ import java.util.stream.*;
 public final class PistonPushLimitCycle {
   private static final String ID = "m147-piston-push-limit";
   private final Path root = Paths.get("").toAbsolutePath().normalize(),
-                     smoke = root.resolve("smokes").resolve(ID),
+                     smoke = root.resolve("evidence/b1.7.3/vanilla/protocol/smokes").resolve(ID),
                      build = root.resolve(".worldline/smokes").resolve(ID);
   private final Properties config = new Properties(), artifact = new Properties();
   public static void main(String[] a) {

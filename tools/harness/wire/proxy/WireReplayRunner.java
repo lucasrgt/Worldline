@@ -9,7 +9,7 @@ import java.util.TreeMap;
 
 /**
  * Deterministic 4/4 lockstep replay of a recorded Beta 1.7.3 Protocol 14 single-client wire
- * session ({@code tools/harness/wire/evidence/session.trace}). Feeds the recorded C2S packets
+ * session ({@code evidence/b1.7.3/vanilla/wire/session.trace}). Feeds the recorded C2S packets
  * directly into the lockstep server (2 official + 2 mapped processes, or 1 official in fast
  * verify mode) on the exact recorded tick schedule and verifies that both the outgoing S2C stream
  * and the stopped server's final saved world state match byte-for-byte.

@@ -19,7 +19,7 @@ public final class M767ModloaderForgeTestkitProviderCycle {
             + "sessions=4,testkit=4-pass,ticks=4,isolation=fresh-singleplayer-client,"
             + "profiler=4-sealed-wlpr,shutdown=clean";
     private final Path root = Paths.get("").toAbsolutePath().normalize();
-    private final Path smoke = root.resolve("smokes").resolve(ID);
+    private final Path smoke = root.resolve("evidence/b1.7.3/vanilla/protocol/smokes").resolve(ID);
     private final Path build = root.resolve(".worldline/smokes").resolve(ID);
     private final Properties descriptor = new Properties(), qualification = new Properties();
 

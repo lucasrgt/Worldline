@@ -19,7 +19,7 @@ import java.util.stream.Stream;
 public final class VersionCycle {
   private static final String ID = "m8-mod-version-diff";
   private final Path root = Paths.get("").toAbsolutePath().normalize();
-  private final Path smoke = root.resolve("smokes").resolve(ID);
+  private final Path smoke = root.resolve("evidence/b1.7.3/vanilla/protocol/smokes").resolve(ID);
   private final Path build = root.resolve(".worldline/smokes").resolve(ID);
   private final Path client = root.resolve(".worldline/smokes/controlled-client-tick");
 

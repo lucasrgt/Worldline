@@ -35,7 +35,7 @@ public final class NativeInventoryRenderCycle {
     }
 
     private void execute() throws Exception {
-        Path smoke = root.resolve("smokes").resolve(id);
+        Path smoke = root.resolve("evidence/b1.7.3/vanilla/protocol/smokes").resolve(id);
         load(smoke.resolve("smoke.properties"));
         require(id.equals(value("id")), "smoke descriptor id mismatch");
         if (config.containsKey("native.capture.schema")) {

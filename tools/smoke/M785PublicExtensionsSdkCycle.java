@@ -32,7 +32,7 @@ public final class M785PublicExtensionsSdkCycle {
     }
 
     private void execute() throws Exception {
-        Path project = root.resolve("smokes/" + ID + "/external-project");
+        Path project = root.resolve("evidence/b1.7.3/vanilla/protocol/smokes/" + ID + "/external-project");
         Path build = root.resolve(".worldline/smokes/" + ID);
         SmokeSupport.recreate(root, build);
         List<Path> sources = javaFiles(project);
@@ -65,7 +65,8 @@ public final class M785PublicExtensionsSdkCycle {
                 && cli.contains("extensions=1") && cli.contains("extension_records=8")
                 && cli.contains("extension=example.sdk-fixture"),
                 "Atlas CLI did not import the external extension");
-        Properties descriptor = properties(root.resolve("smokes/" + ID + "/smoke.properties"));
+        Properties descriptor = properties(root.resolve("evidence/b1.7.3/vanilla/protocol/smokes/" + ID
+                + "/smoke.properties"));
         String signature = HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256")
                 .digest(SIGNAL.getBytes(StandardCharsets.UTF_8)));
         require(SIGNAL.equals(descriptor.getProperty("expected.signal")), "SDK signal drifted");

@@ -8,10 +8,10 @@ import unittest
 from trace_diff import compare, render
 
 ROOT = Path(__file__).resolve().parents[2]
-LOCK = ROOT / "tools/harness/lockstep/evidence/m1-world.trace"
-CLIENT = ROOT / "tools/harness/clientstep/evidence/basics.trace"
-WIRE = ROOT / "tools/harness/wire/evidence/session.trace"
-SAVE = ROOT / "tools/harness/saves/evidence/fresh-world.digest"
+LOCK = ROOT / "evidence/b1.7.3/vanilla/server-simulation/m1-world.trace"
+CLIENT = ROOT / "evidence/b1.7.3/vanilla/client-simulation/basics.trace"
+WIRE = ROOT / "evidence/b1.7.3/vanilla/wire/session.trace"
+SAVE = ROOT / "evidence/b1.7.3/vanilla/saves/fresh-world.digest"
 
 
 class TraceDiffTest(unittest.TestCase):
@@ -79,7 +79,7 @@ class TraceDiffTest(unittest.TestCase):
     @unittest.skipUnless(os.environ.get("WORLDLINE_DIFF_TERRAIN"), "local m111 overworld trace not supplied")
     def test_frozen_terrain_column(self):
         p = Path(os.environ["WORLDLINE_DIFF_TERRAIN"])
-        pins = (ROOT / "tools/harness/terrain/evidence/digests.sha256").read_text().splitlines()
+        pins = (ROOT / "evidence/b1.7.3/vanilla/worldgen/digests.sha256").read_text().splitlines()
         expected = next(row.split()[2] for row in pins if row.startswith("m111 0 "))
         self.assertEqual(hashlib.sha256(p.read_bytes()).hexdigest(), expected)
 

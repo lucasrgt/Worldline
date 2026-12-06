@@ -15,7 +15,7 @@ import java.util.stream.Stream;
 public final class ApiCycle {
   private final Path root = Paths.get("").toAbsolutePath().normalize();
   private final Path client = root.resolve(".worldline/smokes/controlled-client-tick");
-  private final Path smoke = root.resolve("smokes/m3-domain-api");
+  private final Path smoke = root.resolve("evidence/b1.7.3/vanilla/protocol/smokes/m3-domain-api");
   private final Path build = root.resolve(".worldline/smokes/m3-domain-api");
 
   public static void main(String[] arguments) {

@@ -116,7 +116,7 @@ public final class Run {
   }
 
   private void loadSmoke() throws IOException {
-    Path path = root.resolve("smokes").resolve(id).resolve("smoke.properties");
+    Path path = root.resolve("evidence/b1.7.3/vanilla/protocol/smokes").resolve(id).resolve("smoke.properties");
     try (java.io.Reader reader = Files.newBufferedReader(path, StandardCharsets.UTF_8)) {
       smoke.load(reader);
     }
@@ -157,7 +157,7 @@ public final class Run {
 
   private void verifySymbolMap(Path mappingsPath) throws IOException {
     List<String> mappings = Files.readAllLines(mappingsPath, StandardCharsets.UTF_8);
-    Path symbolsPath = root.resolve("smokes").resolve(id).resolve("symbols.map");
+    Path symbolsPath = root.resolve("evidence/b1.7.3/vanilla/protocol/smokes").resolve(id).resolve("symbols.map");
     List<String> symbols = Files.readAllLines(symbolsPath, StandardCharsets.UTF_8);
     int verified = 0;
     for (String row : symbols) {
@@ -200,7 +200,8 @@ public final class Run {
       String sourceName, String outputName, String dependencies, String label) throws Exception {
     Path output = root.resolve(".worldline/smokes").resolve(id).resolve(outputName).normalize();
     recreate(output, root.resolve(".worldline").normalize());
-    List<Path> sources = javaFiles(root.resolve("smokes").resolve(id).resolve(sourceName));
+    List<Path> sources = javaFiles(root.resolve("evidence/b1.7.3/vanilla/protocol/smokes").resolve(id)
+            .resolve(sourceName));
     List<String> command =
         new ArrayList<>(Arrays.asList("javac", "-encoding", "UTF-8", "--release", "8",
             "-Xlint:all,-options", "-Werror", "-classpath", dependencies, "-d", output.toString()));

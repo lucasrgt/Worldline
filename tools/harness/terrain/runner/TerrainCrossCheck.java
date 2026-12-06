@@ -28,7 +28,8 @@ final class TerrainCrossCheck {
   }
 
   private static void checkM111(Path root, String actual) throws IOException {
-    Properties props = loadProps(root.resolve("smokes/m111-fixed-seed-terrain/smoke.properties"));
+    Properties props = loadProps(root
+            .resolve("evidence/b1.7.3/vanilla/protocol/smokes/m111-fixed-seed-terrain/smoke.properties"));
     String expected = "nonair=" + props.getProperty("expected.nonair")
         + ",solid=" + props.getProperty("expected.solid")
         + ",terrain=" + props.getProperty("expected.terrain.sha256")
@@ -41,7 +42,8 @@ final class TerrainCrossCheck {
   }
 
   private static void checkM121(Path root, String actual) throws IOException {
-    Properties props = loadProps(root.resolve("smokes/m121-fixed-seed-region/smoke.properties"));
+    Properties props = loadProps(root
+            .resolve("evidence/b1.7.3/vanilla/protocol/smokes/m121-fixed-seed-region/smoke.properties"));
     String region = props.getProperty("expected.region");
     String expected = region.substring(region.indexOf("solid="));
     boolean match = expected.equals(actual);

@@ -16,7 +16,7 @@ import java.util.stream.Stream;
 public final class TraceCycle {
   private final Path root = Paths.get("").toAbsolutePath().normalize();
   private final Path client = root.resolve(".worldline/smokes/controlled-client-tick");
-  private final Path smoke = root.resolve("smokes/m6-trace-explorer");
+  private final Path smoke = root.resolve("evidence/b1.7.3/vanilla/protocol/smokes/m6-trace-explorer");
   private final Path build = root.resolve(".worldline/smokes/m6-trace-explorer");
 
   public static void main(String[] arguments) {

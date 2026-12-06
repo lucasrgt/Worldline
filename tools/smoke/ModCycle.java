@@ -16,7 +16,7 @@ import java.util.stream.Stream;
 public final class ModCycle {
   private static final String ID = "m7-mod-loading";
   private final Path root = Paths.get("").toAbsolutePath().normalize();
-  private final Path smoke = root.resolve("smokes").resolve(ID);
+  private final Path smoke = root.resolve("evidence/b1.7.3/vanilla/protocol/smokes").resolve(ID);
   private final Path build = root.resolve(".worldline/smokes").resolve(ID);
   private final Path client = root.resolve(".worldline/smokes/controlled-client-tick");
 

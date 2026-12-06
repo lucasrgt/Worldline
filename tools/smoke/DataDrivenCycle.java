@@ -17,7 +17,7 @@ public final class DataDrivenCycle {
 
   private DataDrivenCycle(String id) {
     this.id = id;
-    smoke = root.resolve("smokes").resolve(id);
+    smoke = root.resolve("evidence/b1.7.3/vanilla/protocol/smokes").resolve(id);
     build = root.resolve(".worldline/smokes").resolve(id);
   }
 

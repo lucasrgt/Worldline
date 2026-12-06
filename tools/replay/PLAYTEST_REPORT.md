@@ -9,7 +9,7 @@ python3 -B tools/replay/playtest_report.py --out .worldline/playtest \
   --verify .worldline/reports/verify.json \
   --receipt evidence/1.2.5/vanilla/protocol/receipts/verify.properties \
   --trace b1.7.3 vanilla server-simulation my-case 'Mapped control' 'Mutated mapped' control.trace candidate.trace \
-  --baseline-pin b1.7.3 vanilla server-simulation my-case tools/harness/lockstep/evidence/my-case.sha256
+  --baseline-pin b1.7.3 vanilla server-simulation my-case evidence/b1.7.3/vanilla/server-simulation/my-case.sha256
 ```
 
 Each option can repeat. A baseline pin checks the SHA-256 of the supplied control trace. The receipt

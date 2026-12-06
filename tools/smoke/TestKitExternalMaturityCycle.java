@@ -16,7 +16,8 @@ public final class TestKitExternalMaturityCycle {
             throw new IllegalArgumentException("unexpected maturity milestone");
         }
         Path root = Path.of("").toAbsolutePath().normalize();
-        Path smoke = root.resolve("smokes/" + ID), build = root.resolve(".worldline/smokes/" + ID);
+        Path smoke = root.resolve("evidence/b1.7.3/vanilla/protocol/smokes/" + ID), build = root
+                .resolve(".worldline/smokes/" + ID);
         Files.createDirectories(build);
         Properties config = new Properties();
         SmokeSupport.load(smoke.resolve("smoke.properties"), config);

@@ -20,7 +20,7 @@ import java.util.stream.Stream;
 public final class RemainingFurnaceSmeltsCycle {
   private static final String ID = "m370-remaining-furnace-smelts";
   private final Path root = Paths.get("").toAbsolutePath().normalize();
-  private final Path smoke = root.resolve("smokes").resolve(ID);
+  private final Path smoke = root.resolve("evidence/b1.7.3/vanilla/protocol/smokes").resolve(ID);
   private final Path build = root.resolve(".worldline/smokes").resolve(ID);
   private final Properties config = new Properties(), artifact = new Properties();
 

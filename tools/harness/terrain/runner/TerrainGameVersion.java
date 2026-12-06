@@ -37,7 +37,7 @@ final class TerrainGameVersion {
 
   static TerrainGameVersion of(String id) {
     if ("b1.7.3".equals(id)) {
-      return new TerrainGameVersion("b1.7.3", "tools/harness/terrain/evidence",
+      return new TerrainGameVersion("b1.7.3", "evidence/b1.7.3/vanilla/worldgen",
           "local/workspaces/b1.7.3/minecraft_server/bin",
           "local/workspaces/b1.7.3/minecraft_server/src",
           "artifacts/minecraft-b1.7.3-server.properties",
