@@ -14,9 +14,9 @@ loader.launch=jar-mod
 loader.hooks=modloadermp
 loader.1=modloadermp-server-b1.7.3@238f220f994819d8ea6a6a9bc2f5dae2edf43169c9038aa59b728dade8b966e8
 mod.1=worldline-probe-modloader-server@d45c274f4e00133c963e09587cbaa07defba9bfaf0d5e91a156bd4a45094154e
-mod.config.dir=mods/probes/modloader/config
+mod.config.dir=loaders/probes/modloader/config
 mod.config.sha256=a2e7a2e5b2f825f757018e41a698f4cff63465189030b89543296c16d07bf64c
-build.reproducible=mods/probes/modloader/BuildModLoaderProbe.java --verify-reproducible
+build.reproducible=loaders/probes/modloader/BuildModLoaderProbe.java --verify-reproducible
 inputs=version-3 probe scripts in this directory
 # Hazards in the overlay's classes (LockstepHazards), each with why it cannot change a trace.
 hazard.1=ff#a(Lgt;)V hash-iteration:java/util/Set.iterator

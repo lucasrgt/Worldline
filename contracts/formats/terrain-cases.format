@@ -9,9 +9,9 @@ hand-edited
 fixed-version 1
 comments
 doc docs/reference/worldgen.md#targeted-coverage-cases-evidencetargeted-casestxt-evidencetargeted-digestssha256
-evidence tools/harness/terrain/evidence/targeted-cases.txt
+evidence evidence/b1.7.3/vanilla/worldgen/targeted-cases.txt
 evidence evidence/*/vanilla/worldgen/targeted-cases.txt
-# Read by tools/harness/terrain/runner/TerrainSeeds.java (readTargetedCases: trims, skips blank
+# Read by oracles/worldgen/runner/TerrainSeeds.java (readTargetedCases: trims, skips blank
 # and # lines, splits on whitespace). It names no tag, so it is not a reader statement.
 
 type case-name /[a-z0-9][a-z0-9-]*/

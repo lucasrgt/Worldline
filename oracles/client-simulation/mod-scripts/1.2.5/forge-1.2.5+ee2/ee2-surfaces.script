@@ -1,0 +1,607 @@
+client-script 2
+seed 12582500
+world flat
+render frames
+rand-seed 12582501
+dist-seed 12582502
+math-seed 12582503
+entity-seed 12582504
+container-seed 12582505
+display-seed 12582506
+mod-seed 12582000
+difficulty 2
+ticks 561
+digest-every 40
+entity-radius 48
+trace 2
+loader forge-3.3.8.152-client-1.2.5 606e7e860725a3beac211c8814377be05fce2f0d4d31e6591a08a56124883e68
+mod ee2-client-1.4.6.7-1.2.5 29e39dac91c7753bfc67a49741a96b827f2e38edbcf84de49195c57630c70695
+mod-config e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+# First-party surface scenario: every mod block set, activated and dug, every mod item given
+# and used, every mod entity spawned and hit, then two save and reload cycles.
+@ 0 time 1000
+@ 0 weather clear
+@ 0 fill -14 -1 -14 14 -1 14 1 0
+@ 0 fill -14 0 -14 14 6 14 0 0
+@ 0 tp 0.5 0 0.5
+@ 0 gamemode 0
+@ 2 set -12 0 2 ee2-client-1.4.6.7-1.2.5:eeStone 0
+@ 2 set -10 0 2 ee2-client-1.4.6.7-1.2.5:eePedestal 0
+@ 2 set -8 0 2 ee2-client-1.4.6.7-1.2.5:eeChest 0
+@ 2 set -6 0 2 ee2-client-1.4.6.7-1.2.5:eeTorch 0
+@ 3 set -4 0 2 ee2-client-1.4.6.7-1.2.5:eeDevice 0
+@ 9 fill -1 0 -3 1 2 -1 0 0
+@ 9 tp 0.5 0 0.5
+@ 9 look 180 30
+@ 10 set 0 0 -2 ee2-client-1.4.6.7-1.2.5:eeStone 0
+@ 11 give 0 0 1 0
+@ 12 mouse 1 down
+@ 13 mouse 1 up
+@ 15 key escape down
+@ 16 key escape up
+@ 17 button 4
+@ 17 give 0 278 1 0
+@ 18 mouse 0 down
+@ 24 mouse 0 up
+@ 26 fill -1 0 -3 1 2 -1 0 0
+@ 26 tp 0.5 0 0.5
+@ 26 look 180 30
+@ 27 set 0 0 -2 ee2-client-1.4.6.7-1.2.5:eePedestal 0
+@ 28 give 0 0 1 0
+@ 29 mouse 1 down
+@ 30 mouse 1 up
+@ 32 key escape down
+@ 33 key escape up
+@ 34 button 4
+@ 34 give 0 278 1 0
+@ 35 mouse 0 down
+@ 41 mouse 0 up
+@ 43 fill -1 0 -3 1 2 -1 0 0
+@ 43 tp 0.5 0 0.5
+@ 43 look 180 30
+@ 44 set 0 0 -2 ee2-client-1.4.6.7-1.2.5:eeChest 0
+@ 45 give 0 0 1 0
+@ 46 mouse 1 down
+@ 47 mouse 1 up
+@ 49 key escape down
+@ 50 key escape up
+@ 51 button 4
+@ 51 give 0 278 1 0
+@ 52 mouse 0 down
+@ 58 mouse 0 up
+@ 60 fill -1 0 -3 1 2 -1 0 0
+@ 60 tp 0.5 0 0.5
+@ 60 look 180 30
+@ 61 set 0 0 -2 ee2-client-1.4.6.7-1.2.5:eeTorch 0
+@ 62 give 0 0 1 0
+@ 63 mouse 1 down
+@ 64 mouse 1 up
+@ 66 key escape down
+@ 67 key escape up
+@ 68 button 4
+@ 68 give 0 278 1 0
+@ 69 mouse 0 down
+@ 75 mouse 0 up
+@ 77 fill -1 0 -3 1 2 -1 0 0
+@ 77 tp 0.5 0 0.5
+@ 77 look 180 30
+@ 78 set 0 0 -2 ee2-client-1.4.6.7-1.2.5:eeDevice 0
+@ 79 give 0 0 1 0
+@ 80 mouse 1 down
+@ 81 mouse 1 up
+@ 83 key escape down
+@ 84 key escape up
+@ 85 button 4
+@ 85 give 0 278 1 0
+@ 86 mouse 0 down
+@ 92 mouse 0 up
+@ 98 tp 0.5 0 0.5
+@ 98 look 0 60
+@ 98 give 0 ee2-client-1.4.6.7-1.2.5:philStone 4 0
+@ 99 mouse 1 down
+@ 100 mouse 1 up
+@ 101 key escape down
+@ 102 key escape up
+@ 103 button 4
+@ 104 tp 0.5 0 0.5
+@ 104 look 0 60
+@ 104 give 0 ee2-client-1.4.6.7-1.2.5:catalystStone 4 0
+@ 105 mouse 1 down
+@ 106 mouse 1 up
+@ 107 key escape down
+@ 108 key escape up
+@ 109 button 4
+@ 110 tp 0.5 0 0.5
+@ 110 look 0 60
+@ 110 give 0 ee2-client-1.4.6.7-1.2.5:baseRing 4 0
+@ 111 mouse 1 down
+@ 112 mouse 1 up
+@ 113 key escape down
+@ 114 key escape up
+@ 115 button 4
+@ 116 tp 0.5 0 0.5
+@ 116 look 0 60
+@ 116 give 0 ee2-client-1.4.6.7-1.2.5:soulStone 4 0
+@ 117 mouse 1 down
+@ 118 mouse 1 up
+@ 119 key escape down
+@ 120 key escape up
+@ 121 button 4
+@ 122 tp 0.5 0 0.5
+@ 122 look 0 60
+@ 122 give 0 ee2-client-1.4.6.7-1.2.5:evertide 4 0
+@ 123 mouse 1 down
+@ 124 mouse 1 up
+@ 125 key escape down
+@ 126 key escape up
+@ 127 button 4
+@ 128 tp 0.5 0 0.5
+@ 128 look 0 60
+@ 128 give 0 ee2-client-1.4.6.7-1.2.5:volcanite 4 0
+@ 129 mouse 1 down
+@ 130 mouse 1 up
+@ 131 key escape down
+@ 132 key escape up
+@ 133 button 4
+@ 134 tp 0.5 0 0.5
+@ 134 look 0 60
+@ 134 give 0 ee2-client-1.4.6.7-1.2.5:attractionRing 4 0
+@ 135 mouse 1 down
+@ 136 mouse 1 up
+@ 137 key escape down
+@ 138 key escape up
+@ 139 button 4
+@ 140 tp 0.5 0 0.5
+@ 140 look 0 60
+@ 140 give 0 ee2-client-1.4.6.7-1.2.5:ignitionRing 4 0
+@ 141 mouse 1 down
+@ 142 mouse 1 up
+@ 143 key escape down
+@ 144 key escape up
+@ 145 button 4
+@ 146 tp 0.5 0 0.5
+@ 146 look 0 60
+@ 146 give 0 ee2-client-1.4.6.7-1.2.5:grimarchRing 4 0
+@ 147 mouse 1 down
+@ 148 mouse 1 up
+@ 149 key escape down
+@ 150 key escape up
+@ 151 button 4
+@ 152 tp 0.5 0 0.5
+@ 152 look 0 60
+@ 152 give 0 ee2-client-1.4.6.7-1.2.5:hyperkineticLens 4 0
+@ 153 mouse 1 down
+@ 154 mouse 1 up
+@ 155 key escape down
+@ 156 key escape up
+@ 157 button 4
+@ 158 tp 0.5 0 0.5
+@ 158 look 0 60
+@ 158 give 0 ee2-client-1.4.6.7-1.2.5:swiftWolfRing 4 0
+@ 159 mouse 1 down
+@ 160 mouse 1 up
+@ 161 key escape down
+@ 162 key escape up
+@ 163 button 4
+@ 164 tp 0.5 0 0.5
+@ 164 look 0 60
+@ 164 give 0 ee2-client-1.4.6.7-1.2.5:harvestRing 4 0
+@ 165 mouse 1 down
+@ 166 mouse 1 up
+@ 167 key escape down
+@ 168 key escape up
+@ 169 button 4
+@ 170 tp 0.5 0 0.5
+@ 170 look 0 60
+@ 170 give 0 ee2-client-1.4.6.7-1.2.5:watchOfTime 4 0
+@ 171 mouse 1 down
+@ 172 mouse 1 up
+@ 173 key escape down
+@ 174 key escape up
+@ 175 button 4
+@ 176 tp 0.5 0 0.5
+@ 176 look 0 60
+@ 176 give 0 ee2-client-1.4.6.7-1.2.5:alchemicalCoal 4 0
+@ 177 mouse 1 down
+@ 178 mouse 1 up
+@ 179 key escape down
+@ 180 key escape up
+@ 181 button 4
+@ 182 tp 0.5 0 0.5
+@ 182 look 0 60
+@ 182 give 0 ee2-client-1.4.6.7-1.2.5:mobiusFuel 4 0
+@ 183 mouse 1 down
+@ 184 mouse 1 up
+@ 185 key escape down
+@ 186 key escape up
+@ 187 button 4
+@ 188 tp 0.5 0 0.5
+@ 188 look 0 60
+@ 188 give 0 ee2-client-1.4.6.7-1.2.5:darkMatter 4 0
+@ 189 mouse 1 down
+@ 190 mouse 1 up
+@ 191 key escape down
+@ 192 key escape up
+@ 193 button 4
+@ 194 tp 0.5 0 0.5
+@ 194 look 0 60
+@ 194 give 0 ee2-client-1.4.6.7-1.2.5:covalenceDust 4 0
+@ 195 mouse 1 down
+@ 196 mouse 1 up
+@ 197 key escape down
+@ 198 key escape up
+@ 199 button 4
+@ 200 tp 0.5 0 0.5
+@ 200 look 0 60
+@ 200 give 0 ee2-client-1.4.6.7-1.2.5:darkPickaxe 4 0
+@ 201 mouse 1 down
+@ 202 mouse 1 up
+@ 203 key escape down
+@ 204 key escape up
+@ 205 button 4
+@ 206 tp 0.5 0 0.5
+@ 206 look 0 60
+@ 206 give 0 ee2-client-1.4.6.7-1.2.5:darkSpade 4 0
+@ 207 mouse 1 down
+@ 208 mouse 1 up
+@ 209 key escape down
+@ 210 key escape up
+@ 211 button 4
+@ 212 tp 0.5 0 0.5
+@ 212 look 0 60
+@ 212 give 0 ee2-client-1.4.6.7-1.2.5:darkHoe 4 0
+@ 213 mouse 1 down
+@ 214 mouse 1 up
+@ 215 key escape down
+@ 216 key escape up
+@ 217 button 4
+@ 218 tp 0.5 0 0.5
+@ 218 look 0 60
+@ 218 give 0 ee2-client-1.4.6.7-1.2.5:darkSword 4 0
+@ 219 mouse 1 down
+@ 220 mouse 1 up
+@ 221 key escape down
+@ 222 key escape up
+@ 223 button 4
+@ 224 tp 0.5 0 0.5
+@ 224 look 0 60
+@ 224 give 0 ee2-client-1.4.6.7-1.2.5:darkAxe 4 0
+@ 225 mouse 1 down
+@ 226 mouse 1 up
+@ 227 key escape down
+@ 228 key escape up
+@ 229 button 4
+@ 230 tp 0.5 0 0.5
+@ 230 look 0 60
+@ 230 give 0 ee2-client-1.4.6.7-1.2.5:darkShears 4 0
+@ 231 mouse 1 down
+@ 232 mouse 1 up
+@ 233 key escape down
+@ 234 key escape up
+@ 235 button 4
+@ 236 tp 0.5 0 0.5
+@ 236 look 0 60
+@ 236 give 0 ee2-client-1.4.6.7-1.2.5:darkMatterArmor 4 0
+@ 237 mouse 1 down
+@ 238 mouse 1 up
+@ 239 key escape down
+@ 240 key escape up
+@ 241 button 4
+@ 242 tp 0.5 0 0.5
+@ 242 look 0 60
+@ 242 give 0 ee2-client-1.4.6.7-1.2.5:darkMatterHelmet 4 0
+@ 243 mouse 1 down
+@ 244 mouse 1 up
+@ 245 key escape down
+@ 246 key escape up
+@ 247 button 4
+@ 248 tp 0.5 0 0.5
+@ 248 look 0 60
+@ 248 give 0 ee2-client-1.4.6.7-1.2.5:darkMatterGreaves 4 0
+@ 249 mouse 1 down
+@ 250 mouse 1 up
+@ 251 key escape down
+@ 252 key escape up
+@ 253 button 4
+@ 254 tp 0.5 0 0.5
+@ 254 look 0 60
+@ 254 give 0 ee2-client-1.4.6.7-1.2.5:darkMatterBoots 4 0
+@ 255 mouse 1 down
+@ 256 mouse 1 up
+@ 257 key escape down
+@ 258 key escape up
+@ 259 button 4
+@ 260 tp 0.5 0 0.5
+@ 260 look 0 60
+@ 260 give 0 ee2-client-1.4.6.7-1.2.5:eternalDensity 4 0
+@ 261 mouse 1 down
+@ 262 mouse 1 up
+@ 263 key escape down
+@ 264 key escape up
+@ 265 button 4
+@ 266 tp 0.5 0 0.5
+@ 266 look 0 60
+@ 266 give 0 ee2-client-1.4.6.7-1.2.5:repairCharm 4 0
+@ 267 mouse 1 down
+@ 268 mouse 1 up
+@ 269 key escape down
+@ 270 key escape up
+@ 271 button 4
+@ 272 tp 0.5 0 0.5
+@ 272 look 0 60
+@ 272 give 0 ee2-client-1.4.6.7-1.2.5:darkHammer 4 0
+@ 273 mouse 1 down
+@ 274 mouse 1 up
+@ 275 key escape down
+@ 276 key escape up
+@ 277 button 4
+@ 278 tp 0.5 0 0.5
+@ 278 look 0 60
+@ 278 give 0 ee2-client-1.4.6.7-1.2.5:hyperCatalyst 4 0
+@ 279 mouse 1 down
+@ 280 mouse 1 up
+@ 281 key escape down
+@ 282 key escape up
+@ 283 button 4
+@ 284 tp 0.5 0 0.5
+@ 284 look 0 60
+@ 284 give 0 ee2-client-1.4.6.7-1.2.5:kleinStar1 4 0
+@ 285 mouse 1 down
+@ 286 mouse 1 up
+@ 287 key escape down
+@ 288 key escape up
+@ 289 button 4
+@ 290 tp 0.5 0 0.5
+@ 290 look 0 60
+@ 290 give 0 ee2-client-1.4.6.7-1.2.5:kleinStar2 4 0
+@ 291 mouse 1 down
+@ 292 mouse 1 up
+@ 293 key escape down
+@ 294 key escape up
+@ 295 button 4
+@ 296 tp 0.5 0 0.5
+@ 296 look 0 60
+@ 296 give 0 ee2-client-1.4.6.7-1.2.5:kleinStar3 4 0
+@ 297 mouse 1 down
+@ 298 mouse 1 up
+@ 299 key escape down
+@ 300 key escape up
+@ 301 button 4
+@ 302 tp 0.5 0 0.5
+@ 302 look 0 60
+@ 302 give 0 ee2-client-1.4.6.7-1.2.5:kleinStar4 4 0
+@ 303 mouse 1 down
+@ 304 mouse 1 up
+@ 305 key escape down
+@ 306 key escape up
+@ 307 button 4
+@ 308 tp 0.5 0 0.5
+@ 308 look 0 60
+@ 308 give 0 ee2-client-1.4.6.7-1.2.5:kleinStar5 4 0
+@ 309 mouse 1 down
+@ 310 mouse 1 up
+@ 311 key escape down
+@ 312 key escape up
+@ 313 button 4
+@ 314 tp 0.5 0 0.5
+@ 314 look 0 60
+@ 314 give 0 ee2-client-1.4.6.7-1.2.5:alchemyBag 4 0
+@ 315 mouse 1 down
+@ 316 mouse 1 up
+@ 317 key escape down
+@ 318 key escape up
+@ 319 button 4
+@ 320 tp 0.5 0 0.5
+@ 320 look 0 60
+@ 320 give 0 ee2-client-1.4.6.7-1.2.5:redMatter 4 0
+@ 321 mouse 1 down
+@ 322 mouse 1 up
+@ 323 key escape down
+@ 324 key escape up
+@ 325 button 4
+@ 326 tp 0.5 0 0.5
+@ 326 look 0 60
+@ 326 give 0 ee2-client-1.4.6.7-1.2.5:redPickaxe 4 0
+@ 327 mouse 1 down
+@ 328 mouse 1 up
+@ 329 key escape down
+@ 330 key escape up
+@ 331 button 4
+@ 332 tp 0.5 0 0.5
+@ 332 look 0 60
+@ 332 give 0 ee2-client-1.4.6.7-1.2.5:redSpade 4 0
+@ 333 mouse 1 down
+@ 334 mouse 1 up
+@ 335 key escape down
+@ 336 key escape up
+@ 337 button 4
+@ 338 tp 0.5 0 0.5
+@ 338 look 0 60
+@ 338 give 0 ee2-client-1.4.6.7-1.2.5:redHoe 4 0
+@ 339 mouse 1 down
+@ 340 mouse 1 up
+@ 341 key escape down
+@ 342 key escape up
+@ 343 button 4
+@ 344 tp 0.5 0 0.5
+@ 344 look 0 60
+@ 344 give 0 ee2-client-1.4.6.7-1.2.5:redSword 4 0
+@ 345 mouse 1 down
+@ 346 mouse 1 up
+@ 347 key escape down
+@ 348 key escape up
+@ 349 button 4
+@ 350 tp 0.5 0 0.5
+@ 350 look 0 60
+@ 350 give 0 ee2-client-1.4.6.7-1.2.5:redAxe 4 0
+@ 351 mouse 1 down
+@ 352 mouse 1 up
+@ 353 key escape down
+@ 354 key escape up
+@ 355 button 4
+@ 356 tp 0.5 0 0.5
+@ 356 look 0 60
+@ 356 give 0 ee2-client-1.4.6.7-1.2.5:redShears 4 0
+@ 357 mouse 1 down
+@ 358 mouse 1 up
+@ 359 key escape down
+@ 360 key escape up
+@ 361 button 4
+@ 362 tp 0.5 0 0.5
+@ 362 look 0 60
+@ 362 give 0 ee2-client-1.4.6.7-1.2.5:redHammer 4 0
+@ 363 mouse 1 down
+@ 364 mouse 1 up
+@ 365 key escape down
+@ 366 key escape up
+@ 367 button 4
+@ 368 tp 0.5 0 0.5
+@ 368 look 0 60
+@ 368 give 0 ee2-client-1.4.6.7-1.2.5:aeternalisFuel 4 0
+@ 369 mouse 1 down
+@ 370 mouse 1 up
+@ 371 key escape down
+@ 372 key escape up
+@ 373 button 4
+@ 374 tp 0.5 0 0.5
+@ 374 look 0 60
+@ 374 give 0 ee2-client-1.4.6.7-1.2.5:redKatar 4 0
+@ 375 mouse 1 down
+@ 376 mouse 1 up
+@ 377 key escape down
+@ 378 key escape up
+@ 379 button 4
+@ 380 tp 0.5 0 0.5
+@ 380 look 0 60
+@ 380 give 0 ee2-client-1.4.6.7-1.2.5:redMace 4 0
+@ 381 mouse 1 down
+@ 382 mouse 1 up
+@ 383 key escape down
+@ 384 key escape up
+@ 385 button 4
+@ 386 tp 0.5 0 0.5
+@ 386 look 0 60
+@ 386 give 0 ee2-client-1.4.6.7-1.2.5:zeroRing 4 0
+@ 387 mouse 1 down
+@ 388 mouse 1 up
+@ 389 key escape down
+@ 390 key escape up
+@ 391 button 4
+@ 392 tp 0.5 0 0.5
+@ 392 look 0 60
+@ 392 give 0 ee2-client-1.4.6.7-1.2.5:redMatterArmor 4 0
+@ 393 mouse 1 down
+@ 394 mouse 1 up
+@ 395 key escape down
+@ 396 key escape up
+@ 397 button 4
+@ 398 tp 0.5 0 0.5
+@ 398 look 0 60
+@ 398 give 0 ee2-client-1.4.6.7-1.2.5:redMatterHelmet 4 0
+@ 399 mouse 1 down
+@ 400 mouse 1 up
+@ 401 key escape down
+@ 402 key escape up
+@ 403 button 4
+@ 404 tp 0.5 0 0.5
+@ 404 look 0 60
+@ 404 give 0 ee2-client-1.4.6.7-1.2.5:redMatterGreaves 4 0
+@ 405 mouse 1 down
+@ 406 mouse 1 up
+@ 407 key escape down
+@ 408 key escape up
+@ 409 button 4
+@ 410 tp 0.5 0 0.5
+@ 410 look 0 60
+@ 410 give 0 ee2-client-1.4.6.7-1.2.5:redMatterBoots 4 0
+@ 411 mouse 1 down
+@ 412 mouse 1 up
+@ 413 key escape down
+@ 414 key escape up
+@ 415 button 4
+@ 416 tp 0.5 0 0.5
+@ 416 look 0 60
+@ 416 give 0 ee2-client-1.4.6.7-1.2.5:redMatterArmorP 4 0
+@ 417 mouse 1 down
+@ 418 mouse 1 up
+@ 419 key escape down
+@ 420 key escape up
+@ 421 button 4
+@ 422 tp 0.5 0 0.5
+@ 422 look 0 60
+@ 422 give 0 ee2-client-1.4.6.7-1.2.5:redMatterHelmetP 4 0
+@ 423 mouse 1 down
+@ 424 mouse 1 up
+@ 425 key escape down
+@ 426 key escape up
+@ 427 button 4
+@ 428 tp 0.5 0 0.5
+@ 428 look 0 60
+@ 428 give 0 ee2-client-1.4.6.7-1.2.5:redMatterGreavesP 4 0
+@ 429 mouse 1 down
+@ 430 mouse 1 up
+@ 431 key escape down
+@ 432 key escape up
+@ 433 button 4
+@ 434 tp 0.5 0 0.5
+@ 434 look 0 60
+@ 434 give 0 ee2-client-1.4.6.7-1.2.5:redMatterBootsP 4 0
+@ 435 mouse 1 down
+@ 436 mouse 1 up
+@ 437 key escape down
+@ 438 key escape up
+@ 439 button 4
+@ 440 tp 0.5 0 0.5
+@ 440 look 0 60
+@ 440 give 0 ee2-client-1.4.6.7-1.2.5:mercurialEye 4 0
+@ 441 mouse 1 down
+@ 442 mouse 1 up
+@ 443 key escape down
+@ 444 key escape up
+@ 445 button 4
+@ 446 tp 0.5 0 0.5
+@ 446 look 0 60
+@ 446 give 0 ee2-client-1.4.6.7-1.2.5:arcaneRing 4 0
+@ 447 mouse 1 down
+@ 448 mouse 1 up
+@ 449 key escape down
+@ 450 key escape up
+@ 451 button 4
+@ 452 tp 0.5 0 0.5
+@ 452 look 0 60
+@ 452 give 0 ee2-client-1.4.6.7-1.2.5:diviningRod 4 0
+@ 453 mouse 1 down
+@ 454 mouse 1 up
+@ 455 key escape down
+@ 456 key escape up
+@ 457 button 4
+@ 458 fill -14 0 -14 14 6 14 0 0
+@ 458 tp 0.5 0 0.5
+@ 458 time 14000
+@ 470 health 20
+@ 470 give 0 276 1 0
+@ 470 look 180 10
+@ 472 mouse 0 down
+@ 473 mouse 0 up
+@ 476 mouse 0 down
+@ 477 mouse 0 up
+@ 480 mouse 0 down
+@ 481 mouse 0 up
+@ 484 mouse 0 down
+@ 485 mouse 0 up
+@ 488 mouse 0 down
+@ 489 mouse 0 up
+@ 492 mouse 0 down
+@ 493 mouse 0 up
+@ 500 key escape down
+@ 501 key escape up
+@ 502 button 4
+@ 503 key escape down
+@ 504 key escape up
+@ 508 rejoin
+@ 528 key escape down
+@ 529 key escape up
+@ 530 button 4
+@ 531 key escape down
+@ 532 key escape up
+@ 536 rejoin

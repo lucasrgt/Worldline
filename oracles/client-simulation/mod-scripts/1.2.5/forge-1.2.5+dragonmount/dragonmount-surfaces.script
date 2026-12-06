@@ -1,0 +1,73 @@
+client-script 2
+seed 12588500
+world flat
+render frames
+rand-seed 12588501
+dist-seed 12588502
+math-seed 12588503
+entity-seed 12588504
+container-seed 12588505
+display-seed 12588506
+mod-seed 12588000
+difficulty 2
+ticks 132
+digest-every 40
+entity-radius 48
+trace 2
+loader forge-3.3.8.152-client-1.2.5 606e7e860725a3beac211c8814377be05fce2f0d4d31e6591a08a56124883e68
+mod dragonmount-client-0.83-1.2.5 e5af66b95e8f7d36d65c3101f82f166087b3729784f8d4737c7732fba67ed4e9
+mod-config e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+# First-party surface scenario: every mod block set, activated and dug, every mod item given
+# and used, every mod entity spawned and hit, then two save and reload cycles.
+@ 0 time 1000
+@ 0 weather clear
+@ 0 fill -14 -1 -14 14 -1 14 1 0
+@ 0 fill -14 0 -14 14 6 14 0 0
+@ 0 tp 0.5 0 0.5
+@ 0 gamemode 0
+@ 2 set -12 0 2 dragonmount-client-0.83-1.2.5:dragonEgg 0
+@ 8 fill -1 0 -3 1 2 -1 0 0
+@ 8 tp 0.5 0 0.5
+@ 8 look 180 30
+@ 9 set 0 0 -2 dragonmount-client-0.83-1.2.5:dragonEgg 0
+@ 10 give 0 0 1 0
+@ 11 mouse 1 down
+@ 12 mouse 1 up
+@ 14 key escape down
+@ 15 key escape up
+@ 16 button 4
+@ 16 give 0 278 1 0
+@ 17 mouse 0 down
+@ 23 mouse 0 up
+@ 29 fill -14 0 -14 14 6 14 0 0
+@ 29 tp 0.5 0 0.5
+@ 29 time 14000
+@ 31 spawn dragonmount-client-0.83-1.2.5:DragonMount -8 0 -4
+@ 31 spawn dragonmount-client-0.83-1.2.5:DragonEgg -5 0 -4
+@ 41 health 20
+@ 41 give 0 276 1 0
+@ 41 look 180 10
+@ 43 mouse 0 down
+@ 44 mouse 0 up
+@ 47 mouse 0 down
+@ 48 mouse 0 up
+@ 51 mouse 0 down
+@ 52 mouse 0 up
+@ 55 mouse 0 down
+@ 56 mouse 0 up
+@ 59 mouse 0 down
+@ 60 mouse 0 up
+@ 63 mouse 0 down
+@ 64 mouse 0 up
+@ 71 key escape down
+@ 72 key escape up
+@ 73 button 4
+@ 74 key escape down
+@ 75 key escape up
+@ 79 rejoin
+@ 99 key escape down
+@ 100 key escape up
+@ 101 button 4
+@ 102 key escape down
+@ 103 key escape up
+@ 107 rejoin

@@ -1,0 +1,59 @@
+package worldline.b173;
+
+import net.minecraft.src.EntityPlayerSP;
+import net.minecraft.src.ItemStack;
+import worldline.api.GamePlayer;
+import worldline.api.ItemCensus;
+
+/** Neutral live player handle over the controlled local player. */
+final class B173Player extends B173Entity implements GamePlayer {
+    private final B173ClientBackend owner;
+    private final EntityPlayerSP player;
+
+    B173Player(B173ClientBackend owner, EntityPlayerSP player) {
+        super(owner, player); this.owner = owner; this.player = player;
+    }
+
+    @Override public String username() { return value().username; }
+
+    @Override public int health() { return value().health; }
+
+    @Override public double eyeHeight() { return value().yOffset; }
+
+    @Override public int selectedHotbarSlot() { return value().inventory.currentItem; }
+
+    @Override public void selectHotbarSlot(int slot) {
+        if (slot < 0 || slot > 8) throw new IllegalArgumentException("hotbar slot must be 0..8");
+        value().inventory.currentItem = slot;
+    }
+
+    @Override public void give(int itemId, int count) {
+        if (itemId < 0 || count < 1 || count > 64 * 36) {
+            throw new IllegalArgumentException("invalid give request");
+        }
+        int remaining = count;
+        while (remaining > 0) {
+            int chunk = Math.min(remaining, value().inventory.getInventoryStackLimit());
+            ItemStack stack = new ItemStack(itemId, chunk, 0);
+            value().inventory.addItemStackToInventory(stack);
+            int added = chunk - stack.stackSize;
+            if (added == 0) throw new IllegalStateException("inventory is full");
+            remaining -= added;
+        }
+        value().inventory.onInventoryChanged();
+    }
+
+    @Override public ItemCensus items() {
+        ItemCensus census = B173Items.add(ItemCensus.empty(), value().inventory.mainInventory);
+        census = B173Items.add(census, value().inventory.armorInventory);
+        return B173Items.add(census, value().inventory.getItemStack());
+    }
+
+    @Override public worldline.api.WearCensus wear() {
+        return B173Items.wear(value().inventory.mainInventory)
+                .plus(B173Items.wear(value().inventory.armorInventory))
+                .plus(B173Items.wear(value().inventory.getItemStack()));
+    }
+
+    private EntityPlayerSP value() { owner.client(); return player; }
+}

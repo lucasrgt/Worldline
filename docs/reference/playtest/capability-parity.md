@@ -1,0 +1,93 @@
+---
+title: Playtest capability matrix
+description: Every Worldline engine capability, the Playtest API, config key or command that reaches it, and the test that proves it.
+status: draft
+since: 2.0
+---
+
+# Playtest capability matrix
+
+Find out whether a Worldline engine capability can be reached from Playtest today, through which API, config key or
+command, and which test proves it. Every capability is meant to be reachable from Playtest; a `planned` row is a gap.
+
+## Status values
+
+| Status | Meaning | Proof column |
+| --- | --- | --- |
+| `exists` | The surface works and a test, spec or smoke exercises it | Required |
+| `partial` | Some of the surface works; the rest of the named surface does not exist yet | Required |
+| `planned` | No Playtest surface reaches the capability yet; the surface named is the intended one | Empty |
+
+The engine column names an [evidence domain](../domains.md), a loader variant from
+`evidence/manifest.properties`, or a tool: `rendering`, `mod-variants`, `doctor`, `optimization-lab`,
+`sensitivity-atlas`, `coverage` or `scenarios`.
+
+## Matrix
+
+<!-- worldline:parity-table -->
+41 capabilities: 15 `exists`, 8 `partial`, 18 `planned`.
+
+| Capability | Engine | SDK surface | Status | Proof | Docs |
+| --- | --- | --- | --- | --- | --- |
+| `server-scenario-lockstep` | `server-simulation` | `worldline-scenario 2 domain server-simulation`, `worldline playtest run`, `gradle worldlineScenario` | exists | [`platform/cli/src/test/java/worldline/cli/PlaytestCliTest.java`](../../../platform/cli/src/test/java/worldline/cli/PlaytestCliTest.java) | [`docs/reference/playtest/api-reference/file-formats.md`](api-reference/file-formats.md) |
+| `server-spec-runtime` | `server-simulation` | `runtime.provider = "b1.7.3-server-lifecycle"`, `ctx.runtime()`, `ctx.tick()` | partial | [`evidence/b1.7.3/vanilla/protocol/smokes/b173-lifecycle-provider-cycle/smoke.properties`](../../../evidence/b1.7.3/vanilla/protocol/smokes/b173-lifecycle-provider-cycle/smoke.properties) | [`docs/reference/playtest/api-reference/ui-and-runtime-api.md`](api-reference/ui-and-runtime-api.md) |
+| `server-multiplayer-lockstep` | `server-simulation` | `game().server().players(n)`, `ctx.player(i)` | planned |  | [`docs/guides/playtest/learn/servers-and-players.md`](../../guides/playtest/learn/servers-and-players.md) |
+| `vanilla-first-divergence` | `server-simulation` | `expect(evidence).toMatchVanilla(behavior, signal, signature)`, `worldline playtest diff` | partial | [`playtest/api/src/test/java/worldline/testapi/WorldlineDslTest.java`](../../../playtest/api/src/test/java/worldline/testapi/WorldlineDslTest.java) | [`docs/reference/playtest/api-reference/java-api.md`](api-reference/java-api.md) |
+| `per-tick-expectations` | `server-simulation` | `expectAtTick(tick, check)` | planned |  | [`docs/guides/playtest/learn/ticking-the-game.md`](../../guides/playtest/learn/ticking-the-game.md) |
+| `client-scenario-lockstep` | `client-simulation` | `worldline-scenario 2 domain client-simulation`, `worldline playtest run` | exists | [`playtest/runner/src/test/java/worldline/testkit/PlaytestRunnerTest.java`](../../../playtest/runner/src/test/java/worldline/testkit/PlaytestRunnerTest.java) | [`docs/reference/playtest/api-reference/file-formats.md`](api-reference/file-formats.md) |
+| `client-spec-runtime` | `client-simulation` | `runtime.provider = "b1.7.3"`, `ctx.player()`, `ctx.block(pos)`, `ctx.setBlock(pos, state)` | exists | [`evidence/b1.7.3/vanilla/protocol/smokes/testkit-cycle/smoke.properties`](../../../evidence/b1.7.3/vanilla/protocol/smokes/testkit-cycle/smoke.properties) | [`docs/reference/playtest/api-reference/java-api.md`](api-reference/java-api.md) |
+| `client-ui-actions` | `client-simulation` | `ctx.ui()`, `GameUiQuery.click()`, `GameUiQuery.dragTo(target)`, `GameUiQuery.press(key)`, `ctx.awaitUi(query, ticks)` | exists | [`evidence/b1.7.3/vanilla/protocol/smokes/gui-actions/smoke.properties`](../../../evidence/b1.7.3/vanilla/protocol/smokes/gui-actions/smoke.properties) | [`docs/reference/playtest/api-reference/ui-and-runtime-api.md`](api-reference/ui-and-runtime-api.md) |
+| `client-input-and-clients` | `client-simulation` | `game().client()`, `ctx.input()`, `ctx.player(i).client()` | planned |  | [`docs/guides/playtest/learn/client-input.md`](../../guides/playtest/learn/client-input.md) |
+| `client-seams-observation` | `client-seams` | `ctx.sounds()`, `expect(sounds).toInclude(event)` | planned |  |  |
+| `lighting-spec-runtime` | `lighting` | `runtime.provider = "b1.7.3-server-light"`, `ctx.runtime()` | partial | [`evidence/b1.7.3/vanilla/protocol/smokes/b173-static-light-transport-cycle/smoke.properties`](../../../evidence/b1.7.3/vanilla/protocol/smokes/b173-static-light-transport-cycle/smoke.properties) | [`docs/reference/playtest/api-reference/ui-and-runtime-api.md`](api-reference/ui-and-runtime-api.md) |
+| `lighting-scenario` | `lighting` | `worldline-scenario 2 domain lighting` | planned |  |  |
+| `wire-session-transcript` | `wire` | `worldline-scenario 2 domain protocol`, `wire/session.trace`, `worldline playtest diff protocol` | partial | [`playtest/runner/src/test/java/worldline/testkit/PlaytestRunnerTest.java`](../../../playtest/runner/src/test/java/worldline/testkit/PlaytestRunnerTest.java) | [`docs/reference/playtest/api-reference/file-formats.md`](api-reference/file-formats.md) |
+| `wire-packet-assertions` | `wire` | `ctx.packets()`, `expect(packets).toInclude(packet(key))` | planned |  |  |
+| `protocol-scenario` | `protocol` | `worldline-scenario 2 domain protocol`, `worldline playtest run` | exists | [`playtest/api/src/test/java/worldline/testapi/ScenarioApiTest.java`](../../../playtest/api/src/test/java/worldline/testapi/ScenarioApiTest.java) | [`docs/reference/playtest/api-reference/file-formats.md`](api-reference/file-formats.md) |
+| `worldgen-scenario` | `worldgen` | `worldline-scenario 2 domain worldgen`, `observe chunk-count`, `observe sha256` | exists | [`playtest/api/src/test/java/worldline/testapi/ScenarioApiTest.java`](../../../playtest/api/src/test/java/worldline/testapi/ScenarioApiTest.java) | [`docs/reference/playtest/api-reference/file-formats.md`](api-reference/file-formats.md) |
+| `worldgen-spec-assertions` | `worldgen` | `game().seed(n).worldgen()`, `expect(ctx.chunk(x, z))` | planned |  | [`docs/guides/playtest/learn/worlds-and-fixtures.md`](../../guides/playtest/learn/worlds-and-fixtures.md) |
+| `saves-scenario` | `saves` | `worldline-scenario 2 domain saves`, `worldline playtest diff saves` | exists | [`playtest/runner/src/test/java/worldline/testkit/PlaytestRunnerTest.java`](../../../playtest/runner/src/test/java/worldline/testkit/PlaytestRunnerTest.java) | [`docs/reference/playtest/api-reference/file-formats.md`](api-reference/file-formats.md) |
+| `saves-reopen-and-nbt` | `saves` | `ctx.save().reopen()`, `expect(nbt)` | planned |  | [`docs/guides/playtest/learn/servers-and-players.md`](../../guides/playtest/learn/servers-and-players.md) |
+| `realtime-timing` | `realtime` | `playtest realtime` | planned |  | [`docs/reference/realtime.md`](../realtime.md) |
+| `render-scenario` | `rendering` | `worldline-scenario 2 domain rendering`, `worldline playtest diff rendering` | exists | [`playtest/runner/src/test/java/worldline/testkit/PlaytestRunnerTest.java`](../../../playtest/runner/src/test/java/worldline/testkit/PlaytestRunnerTest.java) | [`docs/reference/playtest/api-reference/file-formats.md`](api-reference/file-formats.md) |
+| `render-screenshot-diff` | `rendering` | `ctx.screenshot(name)`, `GameUiImage.difference(expected).within(pixels, delta)` | partial | [`platform/api/src/test/java/worldline/api/GameUiImageTest.java`](../../../platform/api/src/test/java/worldline/api/GameUiImageTest.java) | [`docs/guides/playtest/screenshots-and-renders/renders.md`](../../guides/playtest/screenshots-and-renders/renders.md) |
+| `render-visual-criteria` | `rendering` | `expectRender()`, `toMatchScreenshot(name)`, `contains(template)` | planned |  | [`docs/guides/playtest/screenshots-and-renders/renders.md`](../../guides/playtest/screenshots-and-renders/renders.md) |
+| `loader-modloader` | `modloadermp` | `loader = "modloader"`, `runtime.provider = "modloader-b1.7.3"`, `variant modloadermp+worldline-probe` | exists | [`evidence/b1.7.3/vanilla/protocol/smokes/m767-modloader-forge-testkit-provider/smoke.properties`](../../../evidence/b1.7.3/vanilla/protocol/smokes/m767-modloader-forge-testkit-provider/smoke.properties) | [`docs/guides/playtest/testing-your-mod/loader-variants.md`](../../guides/playtest/testing-your-mod/loader-variants.md) |
+| `loader-stationapi` | `stationapi` | `loader = "stationapi"`, `runtime.provider = "stationapi-b1.7.3"`, `variant stationapi+worldline-probe` | exists | [`evidence/b1.7.3/vanilla/protocol/smokes/m620-stationapi-testkit-driver/smoke.properties`](../../../evidence/b1.7.3/vanilla/protocol/smokes/m620-stationapi-testkit-driver/smoke.properties) | [`docs/guides/playtest/testing-your-mod/loader-variants.md`](../../guides/playtest/testing-your-mod/loader-variants.md) |
+| `loader-forge-b1.7.3` | `forge-1.0.6` | `runtime.provider = "forge-b1.7.3"`, `loader = "forge"` | partial | [`evidence/b1.7.3/vanilla/protocol/smokes/m767-modloader-forge-testkit-provider/smoke.properties`](../../../evidence/b1.7.3/vanilla/protocol/smokes/m767-modloader-forge-testkit-provider/smoke.properties) | [`docs/reference/playtest/api-reference/ui-and-runtime-api.md`](api-reference/ui-and-runtime-api.md) |
+| `loader-ornithe` | `ornithe` | `loader = "ornithe"` | planned |  |  |
+| `game-1.2.5-forge` | `forge-1.2.5` | `game = "1.2.5"`, `loader = "forge"` | planned |  | [`docs/reference/playtest/config-reference.md`](config-reference.md) |
+| `loader-detection` | `mod-variants` | `loader = "auto"`, `mods = [archives]` | exists | [`platform/projectconfig/src/test/java/worldline/projectconfig/LoaderHostsTest.java`](../../../platform/projectconfig/src/test/java/worldline/projectconfig/LoaderHostsTest.java) | [`docs/reference/playtest/config-reference.md`](config-reference.md) |
+| `loader-matrix` | `mod-variants` | `[matrix] loader = [hosts]` | planned |  | [`docs/reference/playtest/config-reference.md`](config-reference.md) |
+| `loader-lazuli` | `lazuli-loader` | `loader = "lazuli"` | planned |  | [`docs/reference/playtest/config-reference.md`](config-reference.md) |
+| `doctor-pack-checks` | `doctor` | `worldline doctor check`, `worldline doctor diff`, `worldline doctor triage`, `[doctor] base`, `[doctor] suppressions`, `gradle worldlineDoctor` | exists | [`platform/cli/src/test/java/worldline/cli/TestProjectConfigTest.java`](../../../platform/cli/src/test/java/worldline/cli/TestProjectConfigTest.java) | [`docs/reference/playtest/config-reference.md`](config-reference.md) |
+| `doctor-integrity-heal` | `doctor` | `worldline doctor integrity`, `worldline doctor heal` | exists | [`loaders/packdoctor/test_heal.py`](../../../loaders/packdoctor/test_heal.py)<br>[`loaders/packdoctor/test_runtime.py`](../../../loaders/packdoctor/test_runtime.py) | [`docs/reference/pack-doctor.md`](../pack-doctor.md) |
+| `optimization-lab-ab` | `optimization-lab` | `worldline doctor profile A B --base V`, `worldline doctor profile --lab FILE` | partial | [`loaders/packdoctor/test_lab_profiling.py`](../../../loaders/packdoctor/test_lab_profiling.py) | [`docs/reference/pack-doctor.md`](../pack-doctor.md) |
+| `optimization-bench-spec` | `optimization-lab` | `playtest bench` | planned |  |  |
+| `sensitivity-mutation` | `sensitivity-atlas` | `playtest mutate` | planned |  | [`docs/reference/sensitivity-atlas.md`](../sensitivity-atlas.md) |
+| `scenario-semantic-coverage` | `coverage` | `worldline coverage <scenario> [trace] [min-percent]` | partial | [`platform/coverage/src/test/java/worldline/coverage/CoverageTest.java`](../../../platform/coverage/src/test/java/worldline/coverage/CoverageTest.java) |  |
+| `game-code-coverage` | `coverage` | `playtest coverage` | planned |  | [`docs/reference/unreachable-code.md`](../unreachable-code.md) |
+| `scenario-files` | `scenarios` | `worldline playtest validate`, `worldline playtest compile`, `worldline playtest run`, `worldline playtest diff`, `gradle worldlineScenarioValidate` | exists | [`platform/cli/src/test/java/worldline/cli/PlaytestCliTest.java`](../../../platform/cli/src/test/java/worldline/cli/PlaytestCliTest.java) | [`docs/reference/playtest/api-reference/cli.md`](api-reference/cli.md) |
+| `scenario-java-builder` | `scenarios` | `EvidenceScenario builder`, `DomainScenarioRunner` | exists | [`playtest/api/src/test/java/worldline/testapi/ScenarioApiTest.java`](../../../playtest/api/src/test/java/worldline/testapi/ScenarioApiTest.java) | [`docs/reference/playtest/api-reference/scenario-api.md`](api-reference/scenario-api.md) |
+| `declarative-checks` | `scenarios` | `src/playtest/checks/*.toml [[check]]` | planned |  | [`docs/guides/playtest/authoring/declarative-checks.md`](../../guides/playtest/authoring/declarative-checks.md) |
+<!-- /worldline:parity-table -->
+
+## The matrix file
+
+The table above is generated from `contracts/playtest/parity.tsv`, one tab-separated row per capability with the
+columns `capability`, `engine`, `sdk_surface`, `status`, `proof` and `doc`. `sdk_surface` items are separated by
+`; `, and `proof` and `doc` hold repository paths separated by commas.
+
+The gate step `playtest-parity` runs `gate/PlaytestParityCheck.java` and fails when:
+
+- an evidence domain or variant in `evidence/manifest.properties` has no row;
+- a row names an unknown engine, an invalid status or a capability slug used twice;
+- an `exists` or `partial` row has no proof, or a `planned` row has one;
+- a proof or doc path does not exist;
+- this page's table differs from the file.
+
+After editing the file, regenerate the table:
+
+```sh
+java gate/PlaytestParityCheck.java --write   # rewrites the table on this page
+```

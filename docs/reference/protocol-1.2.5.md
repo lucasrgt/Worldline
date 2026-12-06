@@ -9,12 +9,12 @@ since: 2.0
 
 Worldline pins a dedicated Protocol 29 (`1.2.5/vanilla/protocol`) wire suite under
 [`evidence/1.2.5/vanilla/protocol/`](../../evidence/1.2.5/vanilla/protocol/suite.tsv) executed by
-[`tools/harness/protocol125/Protocol29Oracle.java`](../../tools/harness/protocol125/Protocol29Oracle.java).
+[`oracles/protocol/protocol125/Protocol29Oracle.java`](../../oracles/protocol/protocol125/Protocol29Oracle.java).
 Unlike Beta 1.7.3's <!-- worldline:value protocol.b173.total -->577<!-- /worldline:value -->-row general server suite (kept unchanged under
 `evidence/b1.7.3/vanilla/protocol/`), this <!-- worldline:value protocol.125.total -->33<!-- /worldline:value -->-scenario suite targets every Protocol 29 packet,
 container, tile-entity, entity-metadata, world-event, explosion, weather, creative/abilities,
 kick, and dimension-respawn surface exercised by Minecraft 1.2.5 mods and mapped in
-[`tools/harness/subsystems/mod-surface-1.2.5.tsv`](../../tools/harness/subsystems/mod-surface-1.2.5.tsv).
+[`census/mod-surface/mod-surface-1.2.5.tsv`](../../census/mod-surface/mod-surface-1.2.5.tsv).
 
 Every scenario launches the **untouched** official `minecraft-1.2.5-server.jar` (`-Xmx1g`,
 `-XX:+UnlockExperimentalVMOptions -XX:hashCode=2`, default `JvmThroughput` one-core flags,
@@ -28,11 +28,11 @@ PIN via `VerifyReceipt`. All <!-- worldline:value protocol.125.total -->33<!-- /
 ## Usage
 
 ```text
-WORLDLINE_TWIN_JAVA=local/toolchains/jdk8 java -Xmx1g tools/harness/protocol125/Protocol29Oracle.java verify [--variant vanilla|forge-1.2.5] [--fast] [--scenario <id>]
-WORLDLINE_TWIN_JAVA=local/toolchains/jdk8 java -Xmx1g tools/harness/protocol125/Protocol29Oracle.java dry-run [--variant vanilla|forge-1.2.5] [--scenario <id>]
-WORLDLINE_TWIN_JAVA=local/toolchains/jdk8 java -Xmx1g tools/harness/protocol125/Protocol29Oracle.java freeze [--variant vanilla|forge-1.2.5]
-WORLDLINE_TWIN_JAVA=local/toolchains/jdk8 java -Xmx1g tools/harness/protocol125/Protocol29Oracle.java coverage [--variant vanilla|forge-1.2.5] [--scenario <id>]
-java -Xmx1g tools/harness/protocol125/Protocol29Oracle.java selftest
+WORLDLINE_TWIN_JAVA=local/toolchains/jdk8 java -Xmx1g oracles/protocol/protocol125/Protocol29Oracle.java verify [--variant vanilla|forge-1.2.5] [--fast] [--scenario <id>]
+WORLDLINE_TWIN_JAVA=local/toolchains/jdk8 java -Xmx1g oracles/protocol/protocol125/Protocol29Oracle.java dry-run [--variant vanilla|forge-1.2.5] [--scenario <id>]
+WORLDLINE_TWIN_JAVA=local/toolchains/jdk8 java -Xmx1g oracles/protocol/protocol125/Protocol29Oracle.java freeze [--variant vanilla|forge-1.2.5]
+WORLDLINE_TWIN_JAVA=local/toolchains/jdk8 java -Xmx1g oracles/protocol/protocol125/Protocol29Oracle.java coverage [--variant vanilla|forge-1.2.5] [--scenario <id>]
+java -Xmx1g oracles/protocol/protocol125/Protocol29Oracle.java selftest
 ```
 
 Fast mode (`--fast` or `WORLDLINE_VERIFY=fast`) runs one official server pass per scenario against
@@ -259,13 +259,13 @@ Worldline pins a dedicated Protocol 29 Forge variant (`1.2.5/forge-1.2.5/protoco
 leaving `1.2.5/vanilla/protocol` unchanged. Each scenario overlays
 `forge-3.3.8.152-server-1.2.5` (`1642ef6d...`) onto the official `minecraft-1.2.5-server.jar`
 with the reproducible first-party probe mod `worldline-probe-forge-125`
-(`639198ec...`, source under [`mods/probes/forge125/`](../../mods/probes/forge125/)) on canonical
+(`639198ec...`, source under [`loaders/probes/forge125/`](../../loaders/probes/forge125/)) on canonical
 Temurin 8 (`temurin-1.8.0_514-b01`, `-XX:+UnlockExperimentalVMOptions -XX:hashCode=2`), running
 twice sequentially per scenario (`evidence.sha256=24005e19bebe9232e15468cc8217546cde84f8c06176223aed14279b29ef62e8`).
 
 ```text
-WORLDLINE_TWIN_JAVA=local/toolchains/jdk8 java -Xmx1g tools/harness/protocol125/Protocol29Oracle.java verify --variant forge-1.2.5 [--fast]
-WORLDLINE_TWIN_JAVA=local/toolchains/jdk8 java -Xmx1g tools/harness/protocol125/Protocol29Oracle.java coverage --variant forge-1.2.5
+WORLDLINE_TWIN_JAVA=local/toolchains/jdk8 java -Xmx1g oracles/protocol/protocol125/Protocol29Oracle.java verify --variant forge-1.2.5 [--fast]
+WORLDLINE_TWIN_JAVA=local/toolchains/jdk8 java -Xmx1g oracles/protocol/protocol125/Protocol29Oracle.java coverage --variant forge-1.2.5
 ```
 
 ### Frozen Forge scenarios (5 scenarios, 2/2 runs each)

@@ -5,8 +5,8 @@
 # call it. Keys not listed by EvidencePin.REQUIRED are optional unless noted.
 #
 # Hand-authored: no code writes a whole PIN, so there is no writer statement. Two code paths
-# rewrite only evidence.sha256: EvidencePin.seal (tools/harness/pins/EvidencePin.java) and
-# ServerLockstepBaseline.sealLocalPin (tools/harness/ServerLockstepBaseline.java, local-only
+# rewrite only evidence.sha256: EvidencePin.seal (gate/pins/EvidencePin.java) and
+# ServerLockstepBaseline.sealLocalPin (oracles/server-simulation/ServerLockstepBaseline.java, local-only
 # PINs). EvidencePinTest writes schema-2 fixtures with the REQUIRED keys only.
 #
 # Reader captures are key names. A capture ending or starting with "." (for example "hazard.",
@@ -21,15 +21,16 @@ doc docs/reference/evidence.md#pin
 evidence evidence/**/PIN
 # verifyEntry, modSet and coverage read pin.getProperty literals; "coverage." + metric is the
 # coverage.{metric} key.
-reader tools/harness/pins/EvidencePin.java subset pin\.(?:getProperty|containsKey)\("([a-z0-9.+-]+)"
+reader gate/pins/EvidencePin.java subset pin\.(?:getProperty|containsKey)\("([a-z0-9.+-]+)"
 # Reads a schema-3 server-simulation PIN. The same file reads artifact descriptors (id,
 # expected.sha256, expected.bytes, source.url, loader, overlay) through a local of the same name;
 # those are excluded.
-reader tools/harness/ServerLockstepVariant.java subset (?:value|properties\.(?:getProperty|containsKey))\("((?!id"|expected\.|source\.url"|loader"|overlay")[a-z0-9.+-]+)"
-reader tools/harness/ServerLockstepVariants.java subset variant\.(?:value|properties\.getProperty)\("([a-z0-9.+-]+)"
-reader tools/harness/RatchetCheck.java subset pin\.getProperty\("([a-z0-9.+-]+)"
-reader tools/harness/pins/ChangedDomains.java subset pin\.getProperty\("([a-z0-9.+-]+)"
-reader tools/harness/crosscheck/CrossCheckTileTicks.java subset (?:(?:[pP]in|getValue\(\))\.getProperty\(|key\.startsWith\()"([a-z0-9.+-]+)"
+reader oracles/server-simulation/ServerLockstepVariant.java subset (?:value|properties\.(?:getProperty|containsKey))\("((?!id"|expected\.|source\.url"|loader"|overlay")[a-z0-9.+-]+)"
+reader oracles/server-simulation/ServerLockstepVariants.java subset variant\.(?:value|properties\.getProperty)\("([a-z0-9.+-]+)"
+reader oracles/server-simulation/ServerLockstepBridge.java subset (?:value\(pin, |pin\.(?:getProperty|containsKey)\()"([a-z0-9.+-]+)"
+reader gate/RatchetCheck.java subset pin\.getProperty\("([a-z0-9.+-]+)"
+reader gate/pins/ChangedDomains.java subset pin\.getProperty\("([a-z0-9.+-]+)"
+reader gate/crosscheck/CrossCheckTileTicks.java subset (?:(?:[pP]in|getValue\(\))\.getProperty\(|key\.startsWith\()"([a-z0-9.+-]+)"
 
 param n /[1-9][0-9]*/
 param n2 /[2-9]|[1-9][0-9]+/
@@ -46,6 +47,8 @@ type percent /[0-9]+(?:\.[0-9]+)?/
 type descriptor-ref /[a-z0-9][a-z0-9.+_-]*@[0-9a-f]{64}/
 type jvm-property /-D[^ ]+/
 type path-or-dash /[^ ]+/
+# loader.file.N: DEST|SOURCE|SHA256, a run-relative destination, a repo-relative source and its hash.
+type run-file /[^ |/][^ |]*\|[^ |]+\|[0-9a-f]{64}/
 enum schema 2 3
 enum claim loader-neutral native-era
 enum launch jar-mod knot
@@ -62,7 +65,7 @@ key official.client.sha256 sha256 required
 # The mapped twin used, or none.
 key mapped.twin token required
 # The game JDK of the evidence, temurin-VERSION: the canonical build or the secondary JDK 21 of
-# artifacts/toolchains/game-jdk.properties (GameJdk.checkPin; EvidencePin.seal takes it from receipts).
+# toolchains/artifacts/game-jdk.properties (GameJdk.checkPin; EvidencePin.seal takes it from receipts).
 key jdk token required
 # Why an entry of secondary.entries stays on the secondary JDK; present exactly for those entries.
 key jdk.secondary text optional
@@ -88,7 +91,7 @@ key hazard.archive.{n}.reason text optional
 key claim claim required v3
 # The two launch kinds EvidencePin.modSetKeys accepts.
 key loader.launch launch required v3
-# The agent's loader hook family (none, modloadermp, stationapi, forge125).
+# The agent's loader hook family (none, modloadermp, stationapi, forge125, lazuli-loader or its alias lazuli).
 key loader.hooks token required v3
 key loader.1 descriptor-ref required v3
 key loader.{n2} descriptor-ref optional v3
@@ -102,7 +105,21 @@ key loader.main token optional v3
 key loader.mappings token optional v3
 key loader.remapped path optional v3
 key loader.remapped.sha256 sha256 optional v3
+key loader.derived.{n} text optional v3
 key loader.mod-seed long optional v3
+# Knot launches of the lazuli-loader: local inputs copied into the run directory after their hash
+# is checked, and the run-relative directory of archives the loader derives (cross-era-bridge.md);
+# loader.derived.N above pins one derived archive by content hash instead.
+key loader.file.{n} run-file optional v3
+key loader.derived path optional v3
+# A knot variant that runs Babric-built mods on the Ornithe host through the Lazuli loader's
+# StationAPI bridge (ServerLockstepBridge): the bridge archive, the Babric mappings it reads (kept
+# off the class path), the bytes it must write for each bridged mod (id@sha256 of the output), and
+# the native Babric variant whose frozen traces every case must equal in Babric names.
+key loader.bridge token optional v3
+key loader.bridge.mappings token optional v3
+key loader.bridged.{n} descriptor-ref optional v3
+key bridge.native variant-id optional v3
 # Exactly one of mod.config.dir (a directory or -) and mod.config.pins. No committed PIN has
 # mod.config.pins; the local-only third-party PINs under local/evidence use it (mods-1.2.5.md).
 key mod.config.dir path-or-dash optional v3
@@ -114,6 +131,10 @@ key mod.scripts.dir path optional v3
 # Reserved for local-only PINs (server-simulation.md, local-only mod variants): no committed PIN
 # has it; ServerLockstepVariant.baselineId falls back to the id before "+".
 key baseline.variant token optional v3
+# Cross-loader equivalence (ServerLockstepEquivalence): the reference variant and, per case, the
+# SHA-256 of its trace without loader, mod and mod-config lines.
+key equivalent.variant token optional v3
+key equivalent.{case}.sha256 sha256 optional v3
 # Informational: the command that rebuilds a first-party mod reproducibly, or -. No code reads it.
 key build.reproducible text optional v3
 key neutral.mask mask optional v3

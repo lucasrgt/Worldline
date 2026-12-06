@@ -8,13 +8,13 @@ versions 1
 kind lines
 header saves-roundtrip-diff-summary {version}
 doc docs/reference/saves.md#large-round-trip-diffs
-evidence evidence/*/vanilla/saves/roundtrip-diff*.txt
-writer tools/harness/saves/inspector/RoundTripDiffSummary.java append\(" *([a-z-]+)[ ]
+evidence evidence/1.2.5/vanilla/saves/roundtrip-diff*.txt
+writer oracles/saves/inspector/RoundTripDiffSummary.java append\(" *([a-z-]+)[ ]
 # fullSha256: the second line names the whole diff's hash (SavesEvidence verify and freeze).
-reader tools/harness/saves/inspector/RoundTripDiffSummary.java subset startsWith\("([a-z-]+) [a-z0-9_]+="\)
+reader oracles/saves/inspector/RoundTripDiffSummary.java subset startsWith\("([a-z-]+) [a-z0-9_]+="\)
 # committedSha256: the hash index.txt names for a committed summary.
-reader tools/harness/crosscheck/CrossCheckNbt.java subset startsWith\("([a-z-]+) [a-z0-9_]+="\)
-# Also read, by header only: tools/harness/crosscheck/CrossCheckTileTicks.java (wholeDiff picks
+reader gate/crosscheck/CrossCheckNbt.java subset startsWith\("([a-z-]+) [a-z0-9_]+="\)
+# Also read, by header only: gate/crosscheck/CrossCheckTileTicks.java (wholeDiff picks
 # the local whole diff when the committed file is a summary).
 
 type case-name /[a-z0-9][a-z0-9-]*/

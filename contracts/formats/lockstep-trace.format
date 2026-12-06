@@ -7,30 +7,30 @@ versions 1 2 3 4
 kind lines
 header lockstep-trace {version}
 doc docs/reference/server-simulation.md#trace-format-lockstep-trace-1
-evidence tools/harness/lockstep/evidence/*.trace
+evidence evidence/b1.7.3/vanilla/server-simulation/*.trace
 evidence evidence/b1.7.3/vanilla/lighting/*.trace
 
-writer tools/harness/lockstep/common/LockstepTrace.java (?<![a-zA-Z.])line\("([a-z][a-z0-9+-]*)\x20"
-writer tools/harness/lockstep/common/LockstepLightSteps.java snapshot\.add\("([a-z][a-z0-9+-]*)\x20"
-writer tools/harness/lockstep/common/LockstepDriver.java trace\.line\("([a-z][a-z0-9+-]*)\x20
-writer tools/harness/lockstep/common/LockstepObserver.java (?:trace\.line\(\s*|events\.add\()"([a-z][a-z0-9+-]*)\x20"
-writer tools/harness/lockstep/common/LockstepAnvil.java (?:trace\.line\(\s*|events\.add\()"([a-z][a-z0-9+-]*)\x20"
-writer tools/harness/lockstep/common/LockstepTiles.java lines\.put\(cell,\x20"([a-z][a-z0-9+-]*)\x20"
-writer tools/harness/lockstep/common/LockstepRegistry.java trace\.line\("([a-z][a-z0-9+-]*)\x20"
-writer tools/harness/lockstep/common/LockstepModPackets.java lines\.add\("([a-z][a-z0-9+-]*)\x20"
-writer tools/harness/lockstep/common/LockstepPlayerLine.java new\x20StringBuilder\("([a-z][a-z0-9+-]*)\x20"\)
-writer tools/harness/lockstep/common/LockstepWorldInputs.java return\x20"([a-z][a-z0-9+-]*)\x20"\x20\+
-writer tools/harness/lockstep/common/LockstepFaults.java (?:return\x20|add\()"([a-z][a-z0-9+-]*)\x20"
-writer tools/harness/lockstep/common/LockstepPlayerInputs.java (?:new\x20StringBuilder\(|return\x20)"([a-z][a-z0-9+-]*)\x20"
+writer oracles/server-simulation/common/LockstepTrace.java (?<![a-zA-Z.])line\("([a-z][a-z0-9+-]*)\x20"
+writer oracles/server-simulation/common/LockstepLightSteps.java snapshot\.add\("([a-z][a-z0-9+-]*)\x20"
+writer oracles/server-simulation/common/LockstepDriver.java trace\.line\("([a-z][a-z0-9+-]*)\x20
+writer oracles/server-simulation/common/LockstepObserver.java (?:trace\.line\(\s*|events\.add\()"([a-z][a-z0-9+-]*)\x20"
+writer oracles/server-simulation/common/LockstepAnvil.java (?:trace\.line\(\s*|events\.add\()"([a-z][a-z0-9+-]*)\x20"
+writer oracles/server-simulation/common/LockstepTiles.java lines\.put\(cell,\x20"([a-z][a-z0-9+-]*)\x20"
+writer oracles/server-simulation/common/LockstepRegistry.java trace\.line\("([a-z][a-z0-9+-]*)\x20"
+writer oracles/server-simulation/common/LockstepModPackets.java lines\.add\("([a-z][a-z0-9+-]*)\x20"
+writer oracles/server-simulation/common/LockstepPlayerLine.java new\x20StringBuilder\("([a-z][a-z0-9+-]*)\x20"\)
+writer oracles/server-simulation/common/LockstepWorldInputs.java return\x20"([a-z][a-z0-9+-]*)\x20"\x20\+
+writer oracles/server-simulation/common/LockstepFaults.java (?:return\x20|add\()"([a-z][a-z0-9+-]*)\x20"
+writer oracles/server-simulation/common/LockstepPlayerInputs.java (?:new\x20StringBuilder\(|return\x20)"([a-z][a-z0-9+-]*)\x20"
 
-reader modules/testkit/src/main/java/worldline/testkit/DomainTraceDiff.java subset probe\.startsWith\("([a-z][a-z0-9+-]*)\x20"\)
-reader modules/testkit/src/main/java/worldline/testkit/ObservationEvaluator.java subset line\.startsWith\("([a-z][a-z0-9+-]*)\x20"\)
-reader tools/harness/ServerLockstepBaseline.java subset startsWith\("([a-z][a-z0-9+-]*)\x20"\)
-reader tools/harness/ServerLockstepVariants.java subset startsWith\("([a-z][a-z0-9+-]*)\x20"\)
-reader tools/harness/ServerLockstepScripts.java subset line\.startsWith\("([a-z][a-z0-9+-]*)\x20"\)
-reader tools/harness/ServerLockstepSpawn.java subset \.filter\(line\x20->\x20line\.startsWith\("([a-z][a-z0-9+-]*)\x20"\)\)
-reader tools/harness/crosscheck/CrossCheckSpawn.java subset line\.startsWith\("(?!file\x20|chunk\x20)([a-z][a-z0-9+-]*)\x20"\)
-reader tools/harness/crosscheck/CrossCheckTraceOverlay.java subset line\.startsWith\("(?!seed\x20)([a-z][a-z0-9+-]*)\x20
+reader playtest/runner/src/main/java/worldline/testkit/DomainTraceDiff.java subset probe\.startsWith\("([a-z][a-z0-9+-]*)\x20"\)
+reader playtest/runner/src/main/java/worldline/testkit/ObservationEvaluator.java subset line\.startsWith\("([a-z][a-z0-9+-]*)\x20"\)
+reader oracles/server-simulation/ServerLockstepBaseline.java subset startsWith\("([a-z][a-z0-9+-]*)\x20"\)
+reader oracles/server-simulation/ServerLockstepVariants.java subset startsWith\("([a-z][a-z0-9+-]*)\x20"\)
+reader oracles/server-simulation/ServerLockstepScripts.java subset line\.startsWith\("([a-z][a-z0-9+-]*)\x20"\)
+reader oracles/server-simulation/ServerLockstepSpawn.java subset \.filter\(line\x20->\x20line\.startsWith\("([a-z][a-z0-9+-]*)\x20"\)\)
+reader gate/crosscheck/CrossCheckSpawn.java subset line\.startsWith\("(?!file\x20|chunk\x20)([a-z][a-z0-9+-]*)\x20"\)
+reader gate/crosscheck/CrossCheckTraceOverlay.java subset line\.startsWith\("(?!seed\x20)([a-z][a-z0-9+-]*)\x20
 
 # ---- value types
 type lightlevel /[0-9]|1[0-5]/
@@ -69,11 +69,11 @@ enum otherdim -1 1
 enum fluidid 8 10
 enum badflag bad
 enum leveltype default flat default_1_1
-enum simpleop logout look flying steer drop use-air close respawn wake swing abilities stop-use
+enum simpleop logout look flying steer drop use-air close respawn wake swing abilities stop-use eof
 enum moveop move movelook
 enum digop dig-start dig-finish dig-status
 enum targetop attack interact
-enum playerop tp logout move look movelook flying steer slot dig-start dig-finish dig-status drop place use-air attack interact click close respawn chat sneak wake swing sign pset pitem pspawn enchant stop-use sprint creative-slot abilities
+enum playerop tp logout eof move look movelook flying steer slot dig-start dig-finish dig-status drop place use-air attack interact click close respawn chat sneak wake swing sign pset pitem pspawn enchant stop-use sprint creative-slot abilities
 enum flagop sneak sprint
 enum difficulty 0 1 2 3
 type savefile /level|level-new|ops|banned-players|banned-ips|white-list|player-tmp|player:[A-Za-z0-9_]+/
@@ -111,6 +111,7 @@ line config2 v2-3 once
   time= longs
   rain= longs
   thunder= longs
+  max-players= uint ?
 line config2 v4 once
   nether= bool01
   end= bool01
@@ -122,6 +123,7 @@ line config2 v4 once
   time= longs
   rain= longs
   thunder= longs
+  max-players= uint ?
 line loader v3-4
   id descriptor
   sha sha256
@@ -216,6 +218,21 @@ line i set
   z int
   id int
   meta int
+  dim= nether ? v2-3
+  dim= otherdim ? v4
+  ok bool01
+# fill: the absolute box, the block, and how many cells changed; ok when any did
+line i fill noscan
+  'fill'
+  x1 int
+  y1 int
+  z1 int
+  x2 int
+  y2 int
+  z2 int
+  id int
+  meta int
+  changed uint
   dim= nether ? v2-3
   dim= otherdim ? v4
   ok bool01

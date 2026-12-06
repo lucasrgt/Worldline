@@ -1,7 +1,9 @@
 # A mod-surface census ledger: one row per vanilla class or member that mods call, override,
 # reflect into or Mixin into, with the number of distinct mods touching it and its evidence
 # status. One ledger per game and corpus: mod-surface-<game>.tsv for the local corpus,
-# -community.tsv for the community corpus and -union.tsv for both. Counts only, no mod names.
+# -community.tsv for the community corpus, -union.tsv for both, -launcherpacks.tsv for the
+# launcher-pack corpus, -union-launcherpacks.tsv for all three and -mcarchive.tsv for the
+# MCArchive corpus. Counts only, no mod names.
 # Columns are tab-separated, so a row is one token here: surface, kind, calling_mods, status.
 format mod-surface
 status stable
@@ -11,18 +13,24 @@ header surface	kind	calling_mods	evidence_status
 fixed-version 1
 doc docs/reference/mod-surface-b1.7.3.md#corpora
 doc docs/reference/mod-surface-1.2.5.md#corpora
-evidence tools/harness/subsystems/mod-surface-b1.7.3.tsv
-evidence tools/harness/subsystems/mod-surface-b1.7.3-community.tsv
-evidence tools/harness/subsystems/mod-surface-b1.7.3-union.tsv
-evidence tools/harness/subsystems/mod-surface-1.2.5.tsv
-evidence tools/harness/subsystems/mod-surface-1.2.5-community.tsv
-evidence tools/harness/subsystems/mod-surface-1.2.5-union.tsv
-writer tools/harness/modscan/tool/ModSurfaceB173Reports.java sb\.append\("(surface\\tkind\\tcalling_mods\\tevidence_status)\\n"\)
-writer tools/harness/modscan/tool/ModSurface125Runner.java sb\.append\("(surface\\tkind\\tcalling_mods\\tevidence_status)\\n"\)
+evidence census/mod-surface/mod-surface-b1.7.3.tsv
+evidence census/mod-surface/mod-surface-b1.7.3-community.tsv
+evidence census/mod-surface/mod-surface-b1.7.3-union.tsv
+evidence census/mod-surface/mod-surface-b1.7.3-launcherpacks.tsv
+evidence census/mod-surface/mod-surface-b1.7.3-union-launcherpacks.tsv
+evidence census/mod-surface/mod-surface-1.2.5.tsv
+evidence census/mod-surface/mod-surface-1.2.5-community.tsv
+evidence census/mod-surface/mod-surface-1.2.5-union.tsv
+evidence census/mod-surface/mod-surface-1.2.5-launcherpacks.tsv
+evidence census/mod-surface/mod-surface-1.2.5-union-launcherpacks.tsv
+evidence census/mod-surface/mod-surface-b1.7.3-mcarchive.tsv
+evidence census/mod-surface/mod-surface-1.2.5-mcarchive.tsv
+writer census/mod-surface/modscan/tool/ModSurfaceB173Reports.java sb\.append\("(surface\\tkind\\tcalling_mods\\tevidence_status)\\n"\)
+writer census/mod-surface/modscan/tool/ModSurface125Runner.java sb\.append\("(surface\\tkind\\tcalling_mods\\tevidence_status)\\n"\)
 # HookCensus imports the two local ledgers named in contracts/hooks/surface.idl; ModSurfaceGaps
 # compares two ledgers. Both check the header and split each row on tabs.
-reader tools/contracts/HookCensus.java subset equals\("(surface\\tkind\\tcalling_mods\\tevidence_status)"\)
-reader tools/harness/modscan/tool/ModSurfaceGaps.java subset LEDGER = "(surface\\tkind\\tcalling_mods\\tevidence_status)"
+reader contracts/tools/HookCensus.java subset equals\("(surface\\tkind\\tcalling_mods\\tevidence_status)"\)
+reader census/mod-surface/modscan/tool/ModSurfaceGaps.java subset LEDGER = "(surface\\tkind\\tcalling_mods\\tevidence_status)"
 
 # SURFACE<TAB>KIND<TAB>CALLING_MODS<TAB>STATUS: a RetroMCP class or class#member:descriptor, the
 # surface kind, a count of at least 1 and a covered- or uncovered- evidence status.

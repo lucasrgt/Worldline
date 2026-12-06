@@ -8,9 +8,9 @@ since: 2.0
 # Doctor
 
 The Doctor checks one mod or a whole pack before players meet its problems, and compares two builds
-of a mod in its optimization lab. It lives in `tools/packdoctor/` and runs with Python 3.11 or later
+of a mod in its optimization lab. It lives in `loaders/packdoctor/` and runs with Python 3.11 or later
 and JDK 21. `worldline doctor SUBCOMMAND` runs it from a Worldline checkout (or the checkout named by
-`WORLDLINE_HOME`); `tools/packdoctor/pack-doctor` is the older alias with the same subcommands. The
+`WORLDLINE_HOME`); `loaders/packdoctor/pack-doctor` is the older alias with the same subcommands. The
 target decides the scope: one mod archive (`.jar`, `.zip`, `.litemod`), a folder of archives or an
 instance, or a pack manifest. Every input, run directory and report stays in the ignored
 `local/pack-doctor/` tree. The [guide](../guides/pack-doctor.md) walks through a checkup and a
@@ -36,7 +36,7 @@ replacement.
 
 ## Static checks
 
-The static checks read the archives with `ModScan pack-facts` (`tools/harness/modscan/tool/PackFacts*.java`),
+The static checks read the archives with `ModScan pack-facts` (`census/mod-surface/modscan/tool/PackFacts*.java`),
 which reuses ModScan's archive walker and inventory and adds call sites, class file majors and Mixin
 injectors. Facts are cached under `local/pack-doctor/cache/` by archive digest.
 
@@ -112,7 +112,7 @@ ids of registrations the new pack lacks are counted and left as they are.
 
 `worldline doctor check` and `worldline doctor profile` write `report.json` and a `report.html` that embeds it with its stylesheet and script.
 The schema is [`contracts/formats/pack-doctor-report.format`](../../contracts/formats/pack-doctor-report.format);
-its evidence is the report of the first-party fixture pack, `tools/packdoctor/fixtures/report.json`.
+its evidence is the report of the first-party fixture pack, `loaders/packdoctor/fixtures/report.json`.
 
 | Member | Content |
 | --- | --- |
@@ -222,7 +222,7 @@ the `healed` folder.
 
 [`contracts/formats/pack-doctor-pack.format`](../../contracts/formats/pack-doctor-pack.format): `name`,
 `base`, `agent` (`jarmod-agent` or `none`), `loaders` (id and archive), `mods` (id, an archive or the
-`descriptor` under `artifacts/mods/` that pins one in `local/mods/`, optional `sha256`, `requires`,
+`descriptor` under `loaders/mods/` that pins one in `local/mods/`, optional `sha256`, `requires`,
 `author`, `side` and `install`), `order`, and `config` (a relative file name to `properties` or a `file`).
 The minimizer reads the same manifest; it ignores `author`, `side` and `install`, and its packs carry
 their loaders in the observer.

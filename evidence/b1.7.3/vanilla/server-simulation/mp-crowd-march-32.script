@@ -1,0 +1,67 @@
+lockstep-script 2
+# 32 players in two squads of 16 march together across chunk borders on sky roads at y 100.
+# Squad A (0-15) goes 210 blocks east, squad B (16-31) 210 blocks north, 1.4 blocks a tick;
+# they pause, then march back. Their views overlap at the plaza, separate on the way out
+# and meet again on the way back: PlayerManager adds and drops PlayerInstances every tick,
+# chunks past the 128-block spawn keep are unloaded and saved once no player watches them,
+# and each player is sent one MapChunk per tick while fewer than 4 wait.
+seed 17320110707
+rand-seed 17321610001
+dist-seed 17321610002
+math-seed 17321610003
+entity-seed 17321610004
+container-seed 17321610005
+nether-rand-seed 17321610011
+nether-dist-seed 17321610012
+mobs 1
+preload 196
+anchor none
+nether 0
+pvp 1
+spawn 60 64 66
+time 6000
+max-players 64
+ticks 380
+digest-every 76
+@ 1 login 0..31 m 0
+@ 2 fill 0 100 -27 27 100 0 1 0
+@ 2 fill 28 100 -11 267 100 -4 1 0
+@ 2 fill 4 100 -267 11 100 -28 1 0
+@ 8 tp 0 88.5 101 56.5
+@ 8 tp 1 90.5 101 56.5
+@ 8 tp 2 92.5 101 56.5
+@ 8 tp 3 94.5 101 56.5
+@ 8 tp 4 96.5 101 56.5
+@ 8 tp 5 98.5 101 56.5
+@ 8 tp 6 100.5 101 56.5
+@ 8 tp 7 102.5 101 56.5
+@ 8 tp 8 88.5 101 60.5
+@ 8 tp 9 90.5 101 60.5
+@ 8 tp 10 92.5 101 60.5
+@ 8 tp 11 94.5 101 60.5
+@ 8 tp 12 96.5 101 60.5
+@ 8 tp 13 98.5 101 60.5
+@ 8 tp 14 100.5 101 60.5
+@ 8 tp 15 102.5 101 60.5
+@ 8 tp 16 65.5 101 38.5
+@ 8 tp 17 65.5 101 36.5
+@ 8 tp 18 65.5 101 34.5
+@ 8 tp 19 65.5 101 32.5
+@ 8 tp 20 65.5 101 30.5
+@ 8 tp 21 65.5 101 28.5
+@ 8 tp 22 65.5 101 26.5
+@ 8 tp 23 65.5 101 24.5
+@ 8 tp 24 69.5 101 38.5
+@ 8 tp 25 69.5 101 36.5
+@ 8 tp 26 69.5 101 34.5
+@ 8 tp 27 69.5 101 32.5
+@ 8 tp 28 69.5 101 30.5
+@ 8 tp 29 69.5 101 28.5
+@ 8 tp 30 69.5 101 26.5
+@ 8 tp 31 69.5 101 24.5
+@ 20..169 move 0..15 1.4 0 0 1
+@ 20..169 move 16..31 0 0 -1.4 1
+@ 180 swing 0..31
+@ 200..349 move 0..15 -1.4 0 0 1
+@ 200..349 move 16..31 0 0 1.4 1
+@ 10 flying 0..31 1

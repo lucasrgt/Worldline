@@ -47,7 +47,7 @@ mod.6=worldline-probe-pd-stationapi-slow-tick@5e8af9e393fca38956028644d122a48e3b
 mod.7=worldline-probe-pd-stationapi-worldgen@422972d50cd2305d2a5e8d4638af0f4c62c5a8da3daeb7983e81530f0bfb0474
 mod.config.dir=-
 mod.config.sha256=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
-build.reproducible=mods/probes/packdoctor/BuildPackDoctorProbes.java --loader stationapi --verify-reproducible
+build.reproducible=loaders/probes/packdoctor/BuildPackDoctorProbes.java --loader stationapi --verify-reproducible
 inputs=version-3 outcomes script in this directory
 # Hazards the agent met (LockstepHazards): whole archives first, then single call sites.
 hazard.archive.1=datafixerupper-9.1.20.jar

@@ -4,7 +4,7 @@
 
 Worldline never redistributes the official Minecraft Beta 1.7.3 or 1.2.5 client or dedicated-server
 JARs, original assets, or decompiled game sources. Each user acquires the hash-pinned JARs locally
-with `java tools/artifacts/Acquire.java [b1.7.3|1.2.5] client|server|all`, into the ignored
+with `java toolchains/acquire/Acquire.java [b1.7.3|1.2.5] client|server|all`, into the ignored
 `local/` tree. Public GitHub-hosted workflows must not run `Acquire.java` or copy any official JAR.
 
 ## Third-party mods
@@ -12,7 +12,7 @@ with `java tools/artifacts/Acquire.java [b1.7.3|1.2.5] client|server|all`, into 
 Third-party mod JARs (for example BetaTweaks, IronChests, EnderStorage, Railcraft and
 CodeChickenCore) stay on the user's machine. Their JARs and the evidence recorded with them live
 only in the ignored `local/` tree and are never committed or redistributed. The tree tracks only
-their hash descriptors in `artifacts/mods/`, which name a file and its SHA-256 and contain no mod
+their hash descriptors in `loaders/mods/`, which name a file and its SHA-256 and contain no mod
 code.
 
 ## Built archives
@@ -27,7 +27,7 @@ locally and never distributed. The default gate fails on any tracked `.jar`, `.z
   legacy loaders can load them. The legacy loaders run on a local Java 8 runtime, which is never
   committed.
 - The harness, host tests and CI use JDK 21; CI pins Temurin `21.0.12+8.0.LTS`.
-- `quality/jdk-pins.properties` holds this closed set, and the gate fails when CI drifts from it.
+- `gate/quality/jdk-pins.properties` holds this closed set, and the gate fails when CI drifts from it.
 
 ## Reporting a vulnerability
 
@@ -36,7 +36,7 @@ issue for undisclosed oracle, credential, or supply-chain defects.
 
 ## Supply chain
 
-- `tokei` is pinned by version in `quality/tokei-pins.properties`.
+- `tokei` is pinned by version in `gate/quality/tokei-pins.properties`.
 - Every third-party component, its license and how it is fetched is listed in
   `THIRD_PARTY_NOTICES.md`.
 - The only workflow, `.github/workflows/gate.yml`, runs the static gate and never downloads game

@@ -16,7 +16,7 @@ IDL that the Java lazuli-loader and Lazuli's lazuli-hooks both implement.
 contracts/
   formats/<format>.format   one versioned schema per format
   hooks/surface.idl         the versioned mod hook surface
-tools/contracts/            schema reader, drift check and generator
+contracts/tools/            schema reader, drift check and generator
 ```
 
 The schemas are written from what the current writers actually emit and what the frozen evidence
@@ -109,37 +109,39 @@ segment, and a `{param}` segment matches any name.
 
 ## Formats
 
-Worldline tracks <!-- worldline:value repo.contracts.formats -->37<!-- /worldline:value --> format schemas under `contracts/formats/`:
+Worldline tracks <!-- worldline:value repo.contracts.formats -->39<!-- /worldline:value --> format schemas under `contracts/formats/`:
 
 | Schema | Versions | Status | Writers and evidence |
 | --- | --- | --- | --- |
-| `lockstep-script` | 1–4 | stable | lockstep script generators; `tools/harness/lockstep/evidence/*.script`, variant and mod scripts |
-| `lockstep-trace` | 1–4 | stable | `tools/harness/lockstep/common`; `m1-world.trace` (version 1 only is frozen) |
-| `client-script` | 1–5 | stable | client script generators; `tools/harness/clientstep/evidence`, 1.2.5 client cases |
-| `client-trace` | 1–5 | stable | `tools/harness/clientstep`; `basics.trace` |
+| `lockstep-script` | 1–4 | stable | lockstep script generators; `evidence/b1.7.3/vanilla/server-simulation/*.script`, variant and mod scripts |
+| `lockstep-trace` | 1–4 | stable | `oracles/server-simulation/common`; `m1-world.trace` (version 1 only is frozen) |
+| `client-script` | 1–5 | stable | client script generators; `evidence/b1.7.3/vanilla/client-simulation`, 1.2.5 client cases |
+| `client-trace` | 1–5 | stable | `oracles/client-simulation`; `basics.trace` |
 | `client-net` | 1 | stable | the connect-mode transcript; `clientstep/evidence/connect/*.net` |
-| `wire-trace` | 2 | stable | `tools/harness/wire`; the four `session.trace` files |
+| `wire-trace` | 2 | stable | `oracles/wire`; every `session.trace` file |
 | `wire-client-state` | 1 | stable | the wire client stage lines; `client-state.txt` |
-| `terrain-trace` | 1–2 | stable | `tools/harness/terrain`; no frozen body, only hashes |
+| `terrain-trace` | 1–2 | stable | `oracles/worldgen`; no frozen body, only hashes |
 | `terrain-seeds`, `terrain-cases` | 1 | stable | the worldgen seed and targeted-case lists |
-| `saves-digest`, `saves-index` | 1 | stable | `tools/harness/saves`; every `.digest` and `index.txt` |
+| `saves-digest`, `saves-index` | 1 | stable | `oracles/saves`; every `.digest` and `index.txt` |
 | `saves-roundtrip-diff` | 1 | stable | the b1.7.3 round-trip diff |
 | `saves-roundtrip-diff-summary` | 1 | stable | the 1.2.5 round-trip diff summary |
-| `saves-schema` | 1 | stable | `tools/harness/saves`; value-free `saves-schema 1` files across b1.7.3 (36) and 1.2.5 (57) |
+| `saves-schema` | 1 | stable | `oracles/saves`; value-free `saves-schema 1` files across b1.7.3 (36) and 1.2.5 (57) |
 | `anvil-chunk-nbt`, `anvil-entity-nbt`, `anvil-tile-entity-nbt` | 1 | stable, hand-edited | 1.2.5 Anvil chunk, 41 entity, and 11 TileEntity NBT schemas read by mods (`evidence/1.2.5/vanilla/saves/schemas/`) |
 | `anvil-level-dat-nbt`, `anvil-player-dat-nbt`, `anvil-map-data-nbt` | 1 | stable, hand-edited | 1.2.5 Anvil `level.dat`, `players/*.dat`, and `data/{idcounts,map_*}.dat` schemas |
 | `anvil-itemstack-nbt` | 1 | draft | 1.2.5 ItemStack `id`/`Count`/`Damage`/`Slot` + `tag`/`tag.ench[]` + custom mod keys |
 | `evidence-pin` | 2–3 | stable, hand-edited | every `PIN` |
 | `evidence-manifest` | 1–2 | stable, hand-edited | `evidence/manifest.properties` |
 | `protocol-receipt`, `verify-receipt` | 1 | stable | the protocol suite receipt and the verify receipts |
-| `mod-surface` | 1 | stable | `tools/harness/modscan`; the six mod-surface ledgers (two games, three corpora) |
-| `mod-surface-gaps` | 1 | stable | `ModScan mod-surface-gaps`; the two community gap lists |
+| `mod-surface` | 1 | stable | `census/mod-surface/modscan`; the eight mod-surface ledgers (two games; local, community, union and MCArchive) |
+| `mod-surface-gaps` | 1 | stable | `ModScan mod-surface-gaps`; the two community and two MCArchive gap lists |
 | `backport-surface` | 1 | stable | `ModScan backport-surface`; 1.2.5-to-b1.7.3 bridge classification of called vanilla members |
 | `era-correspondence` | 1 | stable | `ModScan era-delta --correspondence-out`; built from the official JARs, so no committed evidence |
 | `playtest-project`, `playtest-contract` | 1 | draft | none yet |
+| `playtest-parity` | 1 | stable, hand-edited | the Playtest capability matrix, `contracts/playtest/parity.tsv` |
 | `neutrality` | 1 | draft | none yet |
-| `pack-doctor-report` | 1 | stable | `tools/packdoctor`; the fixture pack's `report.json` |
-| `pack-doctor-idmap`, `pack-doctor-heal` | 1 | stable | `tools/packdoctor`; the fixture `idmap.json` and `heal.json` |
+| `pack-doctor-report` | 1 | stable | `loaders/packdoctor`; the fixture pack's `report.json` |
+| `pack-doctor-idmap`, `pack-doctor-heal` | 1 | stable | `loaders/packdoctor`; the fixture `idmap.json` and `heal.json` |
+| `realtime-bands` | 1 | stable | `oracles/realtime`; the real-time tolerance bands `bands.txt` |
 | `pack-doctor-pack` | 1 | stable, hand-edited | Doctor and minimizer manifests; the fixture `pack.json` |
 
 ### Playtest project and contract
@@ -148,6 +150,13 @@ Worldline tracks <!-- worldline:value repo.contracts.formats -->37<!-- /worldlin
 `playtest-contract` one `playtest/contracts/<id>.contract`. Both are drafts: they follow the
 Playtest spec and no code reads or writes them yet. Their version is the `v<n>` suffix of
 `schema=worldline.playtest.project.v1` and `schema=worldline.playtest.contract.v1`.
+
+### Playtest capability matrix
+
+`playtest-parity` describes `contracts/playtest/parity.tsv`: one tab-separated row per engine capability,
+naming the Playtest surface that reaches it, its status and the test that proves it. The gate step
+`playtest-parity` checks it against the evidence manifest and generates the
+[capability matrix page](playtest/capability-parity.md) from it.
 
 ### Neutrality proof
 
@@ -197,7 +206,7 @@ can prove that both implementations implement every member.
 
 ## Generator
 
-`java tools/contracts/Contracts.java generate` writes, under the ignored `.worldline/contracts/`:
+`java contracts/tools/Contracts.java generate` writes, under the ignored `.worldline/contracts/`:
 
 | Output | Consumer |
 | --- | --- |
@@ -212,7 +221,7 @@ line regex of every block in every version, a `parse(line, version)` that return
 block and its field values, and one typed class per block. Properties formats get the key table and
 `validate(properties, version)`. The Java targets Java 8, so the same source runs in the game JVM.
 Each Rust module holds the same constants, the block or key spec tables, one struct per block, a
-`Line` enum and `parse_line(line, version)`. The Rust runtime (`tools/contracts/rust/runtime.rs`)
+`Line` enum and `parse_line(line, version)`. The Rust runtime (`contracts/tools/rust/runtime.rs`)
 matches tokens with backtracking and checks built-in types exactly; named regex types only
 require a non-empty token, since Lazuli links no regex engine. The hook surface becomes a Java
 class with `Events`, `Host` and one interface per behaviour, and Rust `Events`, `Host` and
@@ -223,13 +232,13 @@ behaviour traits.
 1. Bump the version in the writer and add it to `versions`. A change that an old reader would
    misread always needs a new version.
 2. Update the schema: new lines and fields carry `v<new>`, removed ones stop at the old version.
-3. Regenerate both sides with `java tools/contracts/Contracts.java generate`.
+3. Regenerate both sides with `java contracts/tools/Contracts.java generate`.
 4. Update the hand-written writer and readers (Worldline and Lazuli) in the same change, then run
    the gate. The drift check fails while either side still disagrees with the schema.
 
 ## Drift check
 
-The gate step `contracts` runs `java tools/contracts/Contracts.java check`:
+The gate step `contracts` runs `java contracts/tools/Contracts.java check`:
 
 - every schema parses, and every `doc`, `writer` and `reader` path exists;
 - every line of every frozen evidence file of a format must match a block of that format and
@@ -246,5 +255,5 @@ The gate step `contracts` runs `java tools/contracts/Contracts.java check`:
   array element, an undescribed JSON member) and expects each to fail;
 - the generator runs and its Java output compiles with `--release 8`.
 
-`java tools/contracts/Contracts.java drift <format>...` runs the drift check on some formats only.
+`java contracts/tools/Contracts.java drift <format>...` runs the drift check on some formats only.
 A one-sided change to a writer, a reader, the evidence or the schema therefore fails the gate.

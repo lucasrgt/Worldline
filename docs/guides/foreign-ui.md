@@ -31,14 +31,14 @@ attributes; a `focused()` getter turns on focus. A missing optional method only 
 capability, and an action that needs it fails with `E2302 UI capability unavailable`.
 
 The adapter code is `B173ForeignUi.java` (the bridge) and `B173ForeignUiHosts.java` (the host
-list) in `adapters/b173-client/src/main/java/worldline/b173/`.
+list) in `games/b1.7.3/adapters/client/src/main/java/worldline/b173/`.
 
 ## The check
 
-Gate step `foreign-ui-contract` (`tools/harness/ForeignUiContractCheck.java`) compiles the bridge
+Gate step `foreign-ui-contract` (`gate/ForeignUiContractCheck.java`) compiles the bridge
 against `worldline.api` only, then runs `B173ForeignUiContract` twice: with the default host list,
 where an unlisted host must stay unbound, and with a test host
-(`adapters/b173-client/contract-src/foreignui/testing/`) registered in `worldline.ui.hosts`, where
+(`games/b1.7.3/adapters/client/contract-src/foreignui/testing/`) registered in `worldline.ui.hosts`, where
 text, focus, secondary click, value, keyboard and provider attributes must all work.
 
 ## Reference consumer: Butter

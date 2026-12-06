@@ -16,13 +16,13 @@ All 13 sites came from one Fernflower bug: it dropped the parentheses of a right
 `*` of the same type, so `a + (b + c)` came out as `a + b + c`. IEEE-754 addition and
 multiplication are not associative, so `javac` compiled a different evaluation order. Worldline's
 patched decompiler now keeps those parentheses for `float` and `double`
-(`tools/toolchains/fernflower-fp-assoc.patch`, see [Decompiler patch](#decompiler-patch)). With
+(`toolchains/fernflower-fp-assoc.patch`, see [Decompiler patch](#decompiler-patch)). With
 the four workspaces rebuilt by it, the audit finds **0 sites**.
 
-`tools/harness/BytecodeFpArithmetic.java`, `tools/harness/BytecodeFpStack.java`, and
-`tools/harness/RecompileFpArithAudit.java` (invoked by `RecompileDefectCheck` on every
-`java tools/harness/Gate.java` run) still detect, classify, and enforce a strict 1-to-1 baseline in
-`quality/recompile-fp-arith-defects.tsv`, which is now empty. Any new arithmetic divergence fails
+`oracles/harness/BytecodeFpArithmetic.java`, `oracles/harness/BytecodeFpStack.java`, and
+`oracles/harness/RecompileFpArithAudit.java` (invoked by `RecompileDefectCheck` on every
+`java gate/Gate.java` run) still detect, classify, and enforce a strict 1-to-1 baseline in
+`gate/quality/recompile-fp-arith-defects.tsv`, which is now empty. Any new arithmetic divergence fails
 the gate.
 
 ## Detection methodology and filtered benign patterns
@@ -77,7 +77,7 @@ and all class-level `final` float/double field constants, before and after the p
 
 ## Catalog of the 13 fixed sites
 
-These sites were in `quality/recompile-fp-arith-defects.tsv` before the patch. They are kept
+These sites were in `gate/quality/recompile-fp-arith-defects.tsv` before the patch. They are kept
 here as the record of what the patch fixed.
 
 | # | Game | Side | Obf | Mapped class & method | Kind | Official -> Recompiled expression |
@@ -253,7 +253,7 @@ class loads `1.0600001F` again, and the site is gone. RetroMCP is not modified.
 
 ## Decompiler patch
 
-`tools/toolchains/fernflower-fp-assoc.patch` changes one condition in
+`toolchains/fernflower-fp-assoc.patch` changes one condition in
 `de.fernflower.modules.decompiler.exps.FunctionExprent.wrapOperandString`. When the right operand
 is the same associative operator as its parent, Fernflower used to drop the parentheses. It now
 keeps them when the parent expression type is `float` or `double`:
@@ -269,7 +269,7 @@ The parent type is the widest operand type, so a `double` parent also keeps `d +
 Integer, long, boolean, bitwise and string-concatenation nesting still prints without
 parentheses. Left nesting `(a + b) + c` still prints as `a + b + c`.
 
-`java tools/toolchains/FernflowerOutputCheck.java` (also run by `Bootstrap.java fernflower`,
+`java toolchains/FernflowerOutputCheck.java` (also run by `Bootstrap.java fernflower`,
 `retromcp` and `workspace`) compiles a small fixture, decompiles it with the pinned JAR, and fails
 unless it reads `var0 + (var2 + var4)` and `var0 * (var2 * var4)` for `double`,
 `var0 + (var1 + var2)` and `var0 * (var1 * var2)` for `float`, `var0 + var1 + var2` and
@@ -278,7 +278,7 @@ unless it reads `var0 + (var2 + var4)` and `var0 * (var2 * var4)` for `double`,
 ## Running and enforcing
 
 ```bash
-# Runs inside java tools/harness/Gate.java (both NaN-flip and FP arithmetic checks)
+# Runs inside java gate/Gate.java (both NaN-flip and FP arithmetic checks)
 java -Xmx1g -cp .worldline/gate/classes RecompileDefectCheck
 
 # Print every detected site with canonical official vs recompiled expression trees
@@ -288,5 +288,5 @@ java -Xmx1g -cp .worldline/gate/classes RecompileDefectCheck --report
 java -Xmx1g -cp .worldline/gate/classes RecompileDefectCheck --strict
 
 # Check the patched decompiler's output on the fixture
-java -Xmx1g tools/toolchains/FernflowerOutputCheck.java
+java -Xmx1g toolchains/FernflowerOutputCheck.java
 ```

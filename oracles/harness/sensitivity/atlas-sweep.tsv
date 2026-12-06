@@ -1,0 +1,295 @@
+game	domain	mutant	defect_class	status	case	note
+1.2.5	clientstep	cli125-extra-rng	rng-draw	detected	basics-125	-
+1.2.5	clientstep	cli125-food-exhaust	food-stat	detected	basics-125	-
+1.2.5	clientstep	cli125-jump	swapped-field	detected	basics-125	-
+1.2.5	clientstep	cli125-late-sound	sound-delay	detected	basics-125	-
+1.2.5	clientstep	cli125-light-order	light-order	survived	blocks-tesr-fx-125	commutes-or-settled: 1.2.5 updates Sky and Block light synchronously and the two planes commute; Beta traces outside lighting hash settled light. Beta mid-drain order is detected by lighting (light-pair) and the opt-in observe-light-updates key.
+1.2.5	clientstep	cli125-lz-clinit	class-init-order	survived	basics-125	single-read: One stale MathHelper sine read (1.2.5, terrain, render, census) is overwritten on the next call; Beta ChunkBlockMap early init is detected by saves and lighting.
+1.2.5	clientstep	cli125-lz-entity-order	entity-list-order	detected	basics-125	-
+1.2.5	clientstep	cli125-lz-fma	float-fma	survived	basics-125	below-observation: Entity.moveEntity fuses x*x+z*z for the step-up test and distanceWalked; a last-bit change moves a decision only on an exact boundary, and no frozen state records the values.
+1.2.5	clientstep	cli125-lz-gc-ref	gc-reference-timing	survived	basics-125	commutes: A cleared RegionFileCache soft reference reopens the region file, which re-reads the same header; nothing in the run differs. Beta saves still sees the reopened file's size (all-entities-roundtrip).
+1.2.5	clientstep	cli125-lz-hash-iter	hash-iteration-order	detected	cov-world-dimensions-125	-
+1.2.5	clientstep	cli125-lz-identity-hash	identity-hash	survived	cov-entities-ai-125	normalized-or-commutes: Stats files are rewritten in stat-id order by ClientstepStatsFile; RenderManager map order commutes. 1.2.5 TileTicks ties are detected by server-simulation (nether) and saves (roundtrip-reload).
+1.2.5	clientstep	cli125-lz-overflow	integer-overflow	detected	basics-125	-
+1.2.5	clientstep	cli125-lz-resize	collection-resize	detected	generated-world-125	-
+1.2.5	clientstep	cli125-lz-string-hash	string-hashcode	survived	basics-125	covered-elsewhere: Traces hold in-memory state, not NBT write order; saves detects it (save-key-order, save125-key-order, save*-lz-string-hash).
+1.2.5	clientstep	cli125-lz-tick-tie	scheduled-tick-tie	detected	blocks-tesr-fx-125	-
+1.2.5	clientstep	cli125-lz-widen	float-strictfp	detected	entities-anim-render-125	-
+1.2.5	clientstep	cli125-pitch	sound-param	detected	sound-wheel-125	-
+1.2.5	clientstep	cli125-swap-motion	swapped-field	detected	basics-125	-
+1.2.5	clientstep	cli125-swing	swapped-field	detected	sound-wheel-125	-
+1.2.5	clientstep	cli125-wheel	swapped-field	detected	sound-wheel-125	-
+1.2.5	lockstep	srv125-drop-block-meta	dropped-packet-field	detected	players-actions	-
+1.2.5	lockstep	srv125-entity-id	swapped-field	detected	world-only	-
+1.2.5	lockstep	srv125-extra-rng	rng-draw	detected	world-only	-
+1.2.5	lockstep	srv125-light-order	light-order	survived	players-actions	commutes-or-settled: 1.2.5 updates Sky and Block light synchronously and the two planes commute; Beta traces outside lighting hash settled light. Beta mid-drain order is detected by lighting (light-pair) and the opt-in observe-light-updates key.
+1.2.5	lockstep	srv125-lz-clinit	class-init-order	detected	mp-world-border-tail	-
+1.2.5	lockstep	srv125-lz-entity-order	entity-list-order	detected	players-actions	-
+1.2.5	lockstep	srv125-lz-exc-text	exception-text	not-activated	players-actions	unreached-or-unrecorded: Exception text reaches play only through the kick reason sent to the failing connection; no case of this domain records it.
+1.2.5	lockstep	srv125-lz-fma	float-fma	survived	players-actions	below-observation: Entity.moveEntity fuses x*x+z*z for the step-up test and distanceWalked; a last-bit change moves a decision only on an exact boundary, and no frozen state records the values.
+1.2.5	lockstep	srv125-lz-gc-ref	gc-reference-timing	survived	players-actions	commutes: A cleared RegionFileCache soft reference reopens the region file, which re-reads the same header; nothing in the run differs. Beta saves still sees the reopened file's size (all-entities-roundtrip).
+1.2.5	lockstep	srv125-lz-hash-iter	hash-iteration-order	detected	players-actions	-
+1.2.5	lockstep	srv125-lz-identity-hash	identity-hash	detected	nether	-
+1.2.5	lockstep	srv125-lz-overflow	integer-overflow	detected	players-actions	-
+1.2.5	lockstep	srv125-lz-resize	collection-resize	detected	players-actions	-
+1.2.5	lockstep	srv125-lz-string-hash	string-hashcode	survived	players-actions	covered-elsewhere: Traces hold in-memory state, not NBT write order; saves detects it (save-key-order, save125-key-order, save*-lz-string-hash).
+1.2.5	lockstep	srv125-lz-tick-tie	scheduled-tick-tie	detected	players-actions	-
+1.2.5	lockstep	srv125-lz-widen	float-strictfp	detected	mp-boats-fishing-animals-edges-tail	-
+1.2.5	lockstep	srv125-nbt-key-order	nbt-key-order	survived	players-actions	covered-elsewhere: Traces hold in-memory state, not NBT write order; saves detects it (save-key-order, save125-key-order, save*-lz-string-hash).
+1.2.5	lockstep	srv125-scheduled-delay	off-by-one-tick	detected	players-actions	-
+1.2.5	lockstep	srv125-scheduled-order	scheduled-order	detected	repeater-piston-race	-
+1.2.5	lockstep	srv125-swap-motion	swapped-field	detected	players-actions	-
+1.2.5	protocol	proto125-extra-rng	rng-draw	survived	p29-entity-mob-spawn-metadata	black-box: Protocol and wire assert observable outcomes; server-simulation detects the same defect.
+1.2.5	protocol	proto125-furnace-bar	off-by-one-tick	detected	p29-window-furnace-progressbar	-
+1.2.5	protocol	proto125-login-mode	dropped-packet-field	detected	p29-login-handshake-sequence	-
+1.2.5	protocol	proto125-lz-clinit	class-init-order	detected	p29-entity-mobs-hostile-metadata	-
+1.2.5	protocol	proto125-lz-entity-order	entity-list-order	survived	p29-entity-mob-spawn-metadata	covered-elsewhere: One swapped update order; these traces keep final saved state or normalize tracker motion (N6). server-simulation, lighting, render detect it.
+1.2.5	protocol	proto125-lz-exc-text	exception-text	survived	p29-custom-payload-bounds	unreached-or-unrecorded: Exception text reaches play only through the kick reason sent to the failing connection; no case of this domain records it.
+1.2.5	protocol	proto125-lz-fma	float-fma	survived	p29-entity-mob-spawn-metadata	below-observation: Entity.moveEntity fuses x*x+z*z for the step-up test and distanceWalked; a last-bit change moves a decision only on an exact boundary, and no frozen state records the values.
+1.2.5	protocol	proto125-lz-gc-ref	gc-reference-timing	survived	p29-entity-mob-spawn-metadata	commutes: A cleared RegionFileCache soft reference reopens the region file, which re-reads the same header; nothing in the run differs. Beta saves still sees the reopened file's size (all-entities-roundtrip).
+1.2.5	protocol	proto125-lz-identity-hash	identity-hash	survived	p29-entity-eye-of-ender-signal	covered-elsewhere: TileTicks tie order is not on the wire; server-simulation and saves detect it.
+1.2.5	protocol	proto125-lz-overflow	integer-overflow	detected	p29-entity-mobs-hostile-metadata	-
+1.2.5	protocol	proto125-lz-resize	collection-resize	survived	p29-entity-mobs-hostile-metadata	not-reached-or-unrecorded: Mob spawning walks the eligible-chunk set only with mobs on; server-simulation and 1.2.5 saves detect it.
+1.2.5	protocol	proto125-lz-string-hash	string-hashcode	detected	p29-tile-entity-update-sign	-
+1.2.5	protocol	proto125-lz-tick-tie	scheduled-tick-tie	detected	p29-entity-mobs-hostile-metadata	-
+1.2.5	protocol	proto125-lz-tracker-iter	hash-iteration-order	survived	p29-entity-mob-spawn-metadata	unrecorded: Protocol traces assert per-entity outcomes, not cross-entity packet order.
+1.2.5	protocol	proto125-mob-meta	dropped-packet-field	detected	p29-entity-mob-spawn-metadata	-
+1.2.5	protocol	proto125-payload-len	dropped-packet-field	detected	p29-custom-payload-channels	-
+1.2.5	protocol	proto125-ping-swap	swapped-field	detected	p29-server-list-ping	-
+1.2.5	protocol	proto125-sign-line	dropped-packet-field	detected	p29-tile-entity-update-sign	-
+1.2.5	protocol	proto125-slot-nbt	nbt-tag	detected	p29-window-chest-click-nbt	-
+1.2.5	protocol	proto125-spawner-param	dropped-packet-field	detected	p29-tile-entity-mob-spawner	-
+1.2.5	saves	save125-anvil-biome	nbt-tag	detected	fresh-world	-
+1.2.5	saves	save125-extra-rng	rng-draw	detected	scripted-world	-
+1.2.5	saves	save125-key-order	nbt-key-order	detected	fresh-world	-
+1.2.5	saves	save125-last-played	nbt-tag	survived	fresh-world	normalized: Data.LastPlayed is wall clock; WorldDigest normalizes it by design.
+1.2.5	saves	save125-lz-clinit	class-init-order	survived	scripted-world	single-read: One stale MathHelper sine read (1.2.5, terrain, render, census) is overwritten on the next call; Beta ChunkBlockMap early init is detected by saves and lighting.
+1.2.5	saves	save125-lz-entity-order	entity-list-order	survived	scripted-world	covered-elsewhere: One swapped update order; these traces keep final saved state or normalize tracker motion (N6). server-simulation, lighting, render detect it.
+1.2.5	saves	save125-lz-fma	float-fma	survived	autosave-unload-reload	below-observation: Entity.moveEntity fuses x*x+z*z for the step-up test and distanceWalked; a last-bit change moves a decision only on an exact boundary, and no frozen state records the values.
+1.2.5	saves	save125-lz-gc-ref	gc-reference-timing	survived	scripted-world	commutes: A cleared RegionFileCache soft reference reopens the region file, which re-reads the same header; nothing in the run differs. Beta saves still sees the reopened file's size (all-entities-roundtrip).
+1.2.5	saves	save125-lz-hash-iter	hash-iteration-order	detected	scripted-world	-
+1.2.5	saves	save125-lz-identity-hash	identity-hash	detected	roundtrip-reload	-
+1.2.5	saves	save125-lz-overflow	integer-overflow	detected	scripted-world	-
+1.2.5	saves	save125-lz-resize	collection-resize	detected	scripted-world	-
+1.2.5	saves	save125-lz-string-hash	string-hashcode	detected	scripted-world	-
+1.2.5	saves	save125-lz-tick-tie	scheduled-tick-tie	detected	autosave-unload-reload	-
+1.2.5	saves	save125-lz-widen	float-strictfp	not-activated	scripted-world	not-reached-or-below: Widened float strafe input; activated only where traces keep no float bits of the result.
+1.2.5	saves	save125-rounded-nbt	nbt-tag	detected	roundtrip-reload	-
+1.2.5	saves	save125-skip-chunk	dropped-write	detected	scripted-world	-
+1.2.5	saves	save125-stack-count	nbt-tag	detected	scripted-world	-
+1.2.5	saves	save125-swap-spawn-xy	swapped-field	detected	fresh-world	-
+1.2.5	saves	save125-time	off-by-one-tick	detected	fresh-world	-
+1.2.5	seams	seams125-extra-rng	rng-draw	detected	sound-seams-125	-
+1.2.5	seams	seams125-late-sound	sound-delay	detected	sound-seams-125	-
+1.2.5	seams	seams125-lz-clinit	class-init-order	survived	awt-text-seams-125	single-read: One stale MathHelper sine read (1.2.5, terrain, render, census) is overwritten on the next call; Beta ChunkBlockMap early init is detected by saves and lighting.
+1.2.5	seams	seams125-lz-crash-text	exception-text	detected	awt-text-seams-125	-
+1.2.5	seams	seams125-lz-entity-order	entity-list-order	survived	awt-text-seams-125	covered-elsewhere: One swapped update order; these traces keep final saved state or normalize tracker motion (N6). server-simulation, lighting, render detect it.
+1.2.5	seams	seams125-lz-fma	float-fma	survived	awt-text-seams-125	below-observation: Entity.moveEntity fuses x*x+z*z for the step-up test and distanceWalked; a last-bit change moves a decision only on an exact boundary, and no frozen state records the values.
+1.2.5	seams	seams125-lz-hash-iter	hash-iteration-order	detected	sound-seams-125	-
+1.2.5	seams	seams125-lz-identity-hash	identity-hash	not-activated	awt-text-seams-125	normalized-or-commutes: Stats files are rewritten in stat-id order by ClientstepStatsFile; RenderManager map order commutes. 1.2.5 TileTicks ties are detected by server-simulation (nether) and saves (roundtrip-reload).
+1.2.5	seams	seams125-lz-overflow	integer-overflow	detected	awt-text-seams-125	-
+1.2.5	seams	seams125-lz-widen	float-strictfp	not-activated	awt-text-seams-125	not-reached-or-below: Widened float strafe input; activated only where traces keep no float bits of the result.
+1.2.5	seams	seams125-pitch	sound-param	detected	sound-seams-125	-
+1.2.5	seams	seams125-swap-motion	swapped-field	detected	sound-seams-125	-
+1.2.5	terrain	terrain125-cave-seed	worldgen-feature	detected	real-start-m111-o	-
+1.2.5	terrain	terrain125-deco-order	chunk-decoration-order	detected	real-start-m111-o	-
+1.2.5	terrain	terrain125-decoration-rng	rng-draw	detected	real-start-m111-o	-
+1.2.5	terrain	terrain125-lake-material	worldgen-feature	detected	real-start-m111-o	-
+1.2.5	terrain	terrain125-light-order	light-order	survived	real-start-m111-o	commutes-or-settled: 1.2.5 updates Sky and Block light synchronously and the two planes commute; Beta traces outside lighting hash settled light. Beta mid-drain order is detected by lighting (light-pair) and the opt-in observe-light-updates key.
+1.2.5	terrain	terrain125-lz-clinit	class-init-order	survived	real-start-m111-o	single-read: One stale MathHelper sine read (1.2.5, terrain, render, census) is overwritten on the next call; Beta ChunkBlockMap early init is detected by saves and lighting.
+1.2.5	terrain	terrain125-lz-fma	float-fma	closed	real-start-m111-o	opt-in WORLDLINE_TERRAIN_NOISE=1 on real-start-m111-o (noise= tokens differ; stripped trace = frozen pin)
+1.2.5	terrain	terrain125-lz-hash-iter	hash-iteration-order	detected	desert-well-o	-
+1.2.5	terrain	terrain125-lz-overflow	integer-overflow	detected	real-start-m111-o	-
+1.2.5	terrain	terrain125-lz-widen	float-strictfp	detected	gl-far-nw-o	-
+1.2.5	terrain	terrain125-ore-size	worldgen-feature	detected	real-start-m111-o	-
+1.2.5	terrain	terrain125-surface	worldgen-feature	detected	real-start-m111-o	-
+1.2.5	terrain	terrain125-tree-height	worldgen-feature	detected	real-start-m111-o	-
+1.2.5	terrain	terrain125-worldgen-mobs	worldgen-entities	survived	real-start-m111-o	opt-in-closed-before: Closed by WORLDLINE_TERRAIN_ENTITIES=1 (first Atlas).
+1.2.5	wire	wire125-drop-block-type	dropped-packet-field	detected	single	-
+1.2.5	wire	wire125-extra-rng	rng-draw	survived	single	black-box: Protocol and wire assert observable outcomes; server-simulation detects the same defect.
+1.2.5	wire	wire125-health	dropped-packet-field	detected	single	-
+1.2.5	wire	wire125-lz-clinit	class-init-order	survived	single	single-read: One stale MathHelper sine read (1.2.5, terrain, render, census) is overwritten on the next call; Beta ChunkBlockMap early init is detected by saves and lighting.
+1.2.5	wire	wire125-lz-entity-order	entity-list-order	survived	single	covered-elsewhere: One swapped update order; these traces keep final saved state or normalize tracker motion (N6). server-simulation, lighting, render detect it.
+1.2.5	wire	wire125-lz-exc-text	exception-text	not-activated	single	unreached-or-unrecorded: Exception text reaches play only through the kick reason sent to the failing connection; no case of this domain records it.
+1.2.5	wire	wire125-lz-fma	float-fma	survived	single	below-observation: Entity.moveEntity fuses x*x+z*z for the step-up test and distanceWalked; a last-bit change moves a decision only on an exact boundary, and no frozen state records the values.
+1.2.5	wire	wire125-lz-gc-ref	gc-reference-timing	survived	single	commutes: A cleared RegionFileCache soft reference reopens the region file, which re-reads the same header; nothing in the run differs. Beta saves still sees the reopened file's size (all-entities-roundtrip).
+1.2.5	wire	wire125-lz-identity-hash	identity-hash	survived	single	covered-elsewhere: TileTicks tie order is not on the wire; server-simulation and saves detect it.
+1.2.5	wire	wire125-lz-overflow	integer-overflow	detected	multi	-
+1.2.5	wire	wire125-lz-resize	collection-resize	not-activated	single	not-reached-or-unrecorded: Mob spawning walks the eligible-chunk set only with mobs on; server-simulation and 1.2.5 saves detect it.
+1.2.5	wire	wire125-lz-tick-tie	scheduled-tick-tie	detected	single	-
+1.2.5	wire	wire125-lz-tracker-iter	hash-iteration-order	survived	single	normalized: WireNormalizer N6 drops non-player tracker motion, so tracker update order leaves no trace; 1.2.5 protocol traces still miss it.
+1.2.5	wire	wire125-lz-widen	float-strictfp	not-activated	single	not-reached-or-below: Widened float strafe input; activated only where traces keep no float bits of the result.
+1.2.5	wire	wire125-player-ping	dropped-packet-field	survived	single	normalized: 0xC9 PlayerInfo ping is wall clock; WireNormalizer N7.
+1.2.5	wire	wire125-prechunk-z	dropped-packet-field	detected	single	-
+1.2.5	wire	wire125-spawn-y	dropped-packet-field	detected	single	-
+1.2.5	wire	wire125-swap-spawn-xy	swapped-field	detected	single	-
+1.2.5	wire	wire125-time	off-by-one-tick	detected	single	-
+1.2.5	wire	wire125-writer-order	packet-order	detected	single	-
+b1.7.3	census	census-burn-tick	off-by-one-tick	detected	all	-
+b1.7.3	census	census-combat-dmg	swapped-field	detected	all	-
+b1.7.3	census	census-craft-count	swapped-field	detected	all	-
+b1.7.3	census	census-drop-rng	rng-draw	detected	all	-
+b1.7.3	census	census-entity-health	swapped-field	detected	all	-
+b1.7.3	census	census-knockback	swapped-field	detected	all	-
+b1.7.3	census	census-lz-clinit	class-init-order	survived	all	single-read: One stale MathHelper sine read (1.2.5, terrain, render, census) is overwritten on the next call; Beta ChunkBlockMap early init is detected by saves and lighting.
+b1.7.3	census	census-lz-fma	float-fma	not-activated	all	not-reached: Knockback fusion never changed a bit for the census inputs.
+b1.7.3	census	census-lz-string-hash	string-hashcode	survived	all	covered-elsewhere: Traces hold in-memory state, not NBT write order; saves detects it (save-key-order, save125-key-order, save*-lz-string-hash).
+b1.7.3	census	census-lz-widen	float-strictfp	survived	all	not-reached-or-below: Widened float strafe input; activated only where traces keep no float bits of the result.
+b1.7.3	census	census-sound-pitch	sound-param	survived	all	out-of-scope: Census is server-side tables; client-simulation detects pitch.
+b1.7.3	census	census-swap-dims	swapped-field	detected	all	-
+b1.7.3	census	census-tool-speed	swapped-field	detected	all	-
+b1.7.3	clientstep	cli-b173-extra-rng	rng-draw	detected	basics	-
+b1.7.3	clientstep	cli-b173-light-order	light-order	detected	cov-blocks-placement-tail	-
+b1.7.3	clientstep	cli-b173-lz-clinit	class-init-order	detected	cov-entities-world-tail	-
+b1.7.3	clientstep	cli-b173-lz-entity-order	entity-list-order	detected	cov-mobs-anim	-
+b1.7.3	clientstep	cli-b173-lz-fma	float-fma	survived	basics	below-observation: Entity.moveEntity fuses x*x+z*z for the step-up test and distanceWalked; a last-bit change moves a decision only on an exact boundary, and no frozen state records the values.
+b1.7.3	clientstep	cli-b173-lz-gc-ref	gc-reference-timing	survived	basics	commutes: A cleared RegionFileCache soft reference reopens the region file, which re-reads the same header; nothing in the run differs. Beta saves still sees the reopened file's size (all-entities-roundtrip).
+b1.7.3	clientstep	cli-b173-lz-hash-iter	hash-iteration-order	detected	basics	-
+b1.7.3	clientstep	cli-b173-lz-identity-hash	identity-hash	survived	cov-entities-world-tail	normalized-or-commutes: Stats files are rewritten in stat-id order by ClientstepStatsFile; RenderManager map order commutes. 1.2.5 TileTicks ties are detected by server-simulation (nether) and saves (roundtrip-reload).
+b1.7.3	clientstep	cli-b173-lz-overflow	integer-overflow	detected	basics	-
+b1.7.3	clientstep	cli-b173-lz-resize	collection-resize	not-activated	basics	not-reached-or-unrecorded: Mob spawning walks the eligible-chunk set only with mobs on; server-simulation and 1.2.5 saves detect it.
+b1.7.3	clientstep	cli-b173-lz-string-hash	string-hashcode	survived	basics	covered-elsewhere: Traces hold in-memory state, not NBT write order; saves detects it (save-key-order, save125-key-order, save*-lz-string-hash).
+b1.7.3	clientstep	cli-b173-lz-tick-tie	scheduled-tick-tie	detected	cov-blocks-redstone-tail	-
+b1.7.3	clientstep	cli-b173-lz-widen	float-strictfp	detected	combat	-
+b1.7.3	clientstep	cli-b173-swap-motion	swapped-field	detected	basics	-
+b1.7.3	clientstep	client-damage	swapped-field	detected	combat	-
+b1.7.3	clientstep	client-jump	swapped-field	detected	basics	-
+b1.7.3	clientstep	client-pitch	sound-param	detected	perc-mobs	-
+b1.7.3	clientstep	client-swing	swapped-field	detected	feel-steps	-
+b1.7.3	clientstep	client-wheel	swapped-field	detected	basics	-
+b1.7.3	clientstep	late-sound	sound-delay	detected	feel-steps	-
+b1.7.3	lighting	light-attenuation	light-value	detected	light-pair	-
+b1.7.3	lighting	light-block-decay	light-decay	detected	light-sky-decay	-
+b1.7.3	lighting	light-block-emit	light-value	detected	light-pair	-
+b1.7.3	lighting	light-delay-tick	off-by-one-tick	detected	light-pair	-
+b1.7.3	lighting	light-extra-rng	rng-draw	detected	light-pair	-
+b1.7.3	lighting	light-lz-clinit	class-init-order	detected	light-reload-cascade	-
+b1.7.3	lighting	light-lz-entity-order	entity-list-order	detected	light-reload-cascade	-
+b1.7.3	lighting	light-lz-fma	float-fma	survived	light-chunk-edges	below-observation: Entity.moveEntity fuses x*x+z*z for the step-up test and distanceWalked; a last-bit change moves a decision only on an exact boundary, and no frozen state records the values.
+b1.7.3	lighting	light-lz-gc-ref	gc-reference-timing	survived	light-reload-cascade	commutes: A cleared RegionFileCache soft reference reopens the region file, which re-reads the same header; nothing in the run differs. Beta saves still sees the reopened file's size (all-entities-roundtrip).
+b1.7.3	lighting	light-lz-hash-iter	hash-iteration-order	detected	light-reload-cascade	-
+b1.7.3	lighting	light-lz-overflow	integer-overflow	detected	light-reload-cascade	-
+b1.7.3	lighting	light-lz-string-hash	string-hashcode	survived	light-reload-cascade	covered-elsewhere: Traces hold in-memory state, not NBT write order; saves detects it (save-key-order, save125-key-order, save*-lz-string-hash).
+b1.7.3	lighting	light-lz-tick-tie	scheduled-tick-tie	detected	light-reload-cascade	-
+b1.7.3	lighting	light-lz-widen	float-strictfp	not-activated	light-reload-cascade	not-reached-or-below: Widened float strafe input; activated only where traces keep no float bits of the result.
+b1.7.3	lighting	light-order	light-order	detected	light-pair	-
+b1.7.3	lighting	light-sky-shadow	light-sky-shadow	detected	light-sky-decay	-
+b1.7.3	lighting	light-swap-bounds	swapped-field	detected	light-pair	-
+b1.7.3	lockstep	entity-id	swapped-field	detected	m1-world	-
+b1.7.3	lockstep	extra-rng	rng-draw	detected	block-physics	-
+b1.7.3	lockstep	light-order	light-order	survived	block-physics	commutes-or-settled: 1.2.5 updates Sky and Block light synchronously and the two planes commute; Beta traces outside lighting hash settled light. Beta mid-drain order is detected by lighting (light-pair) and the opt-in observe-light-updates key.
+b1.7.3	lockstep	scheduled-delay	off-by-one-tick	detected	block-physics	-
+b1.7.3	lockstep	scheduled-order	scheduled-order	detected	repeater-piston-race	-
+b1.7.3	lockstep	spawn-math	rng-draw	detected	players-actions	-
+b1.7.3	lockstep	srv-b173-drop-block-meta	dropped-packet-field	detected	mp-blocks-containers-world	-
+b1.7.3	lockstep	srv-b173-furnace-tick	off-by-one-tick	detected	mp-blocks-containers-world	-
+b1.7.3	lockstep	srv-b173-lz-clinit	class-init-order	detected	mp-chunk-reload	-
+b1.7.3	lockstep	srv-b173-lz-entity-order	entity-list-order	detected	players-actions	-
+b1.7.3	lockstep	srv-b173-lz-exc-text	exception-text	not-activated	players-actions	unreached-or-unrecorded: Exception text reaches play only through the kick reason sent to the failing connection; no case of this domain records it.
+b1.7.3	lockstep	srv-b173-lz-fma	float-fma	survived	players-actions	below-observation: Entity.moveEntity fuses x*x+z*z for the step-up test and distanceWalked; a last-bit change moves a decision only on an exact boundary, and no frozen state records the values.
+b1.7.3	lockstep	srv-b173-lz-gc-ref	gc-reference-timing	survived	players-actions	commutes: A cleared RegionFileCache soft reference reopens the region file, which re-reads the same header; nothing in the run differs. Beta saves still sees the reopened file's size (all-entities-roundtrip).
+b1.7.3	lockstep	srv-b173-lz-hash-iter	hash-iteration-order	detected	players-actions	-
+b1.7.3	lockstep	srv-b173-lz-overflow	integer-overflow	detected	players-actions	-
+b1.7.3	lockstep	srv-b173-lz-resize	collection-resize	detected	generated-17320110801	-
+b1.7.3	lockstep	srv-b173-lz-string-hash	string-hashcode	survived	players-actions	covered-elsewhere: Traces hold in-memory state, not NBT write order; saves detects it (save-key-order, save125-key-order, save*-lz-string-hash).
+b1.7.3	lockstep	srv-b173-lz-tick-tie	scheduled-tick-tie	detected	players-actions	-
+b1.7.3	lockstep	srv-b173-lz-widen	float-strictfp	detected	mp-entities-vehicles-tail4	-
+b1.7.3	lockstep	srv-b173-nbt-key-order	nbt-key-order	survived	save-cycles	covered-elsewhere: Traces hold in-memory state, not NBT write order; saves detects it (save-key-order, save125-key-order, save*-lz-string-hash).
+b1.7.3	lockstep	srv-b173-swap-motion	swapped-field	detected	players-actions	-
+b1.7.3	protocol	proto-b173-chunk-nibble	dropped-packet-field	detected	m112-fixed-seed-lighting	-
+b1.7.3	protocol	proto-b173-drop-block-meta	dropped-packet-field	detected	m115-lever-activation	-
+b1.7.3	protocol	proto-b173-extra-rng	rng-draw	survived	m153-dispenser-eject	black-box: Protocol and wire assert observable outcomes; server-simulation detects the same defect.
+b1.7.3	protocol	proto-b173-health-field	dropped-packet-field	detected	m258-bread-eat	-
+b1.7.3	protocol	proto-b173-light-order	light-order	survived	m112-fixed-seed-lighting	commutes-or-settled: 1.2.5 updates Sky and Block light synchronously and the two planes commute; Beta traces outside lighting hash settled light. Beta mid-drain order is detected by lighting (light-pair) and the opt-in observe-light-updates key.
+b1.7.3	protocol	proto-b173-lz-clinit	class-init-order	survived	m127-cross-chunk-redstone-recovery	non-reproducing: The one failing smoke (m115, m127) passed again on rerun; data-driven smokes assert outcomes, and server simulation, saves and lighting detect the same defect where it applies.
+b1.7.3	protocol	proto-b173-lz-entity-order	entity-list-order	survived	m115-lever-activation	covered-elsewhere: One swapped update order; these traces keep final saved state or normalize tracker motion (N6). server-simulation, lighting, render detect it.
+b1.7.3	protocol	proto-b173-lz-exc-text	exception-text	not-activated	m115-lever-activation	unreached-or-unrecorded: Exception text reaches play only through the kick reason sent to the failing connection; no case of this domain records it.
+b1.7.3	protocol	proto-b173-lz-fma	float-fma	survived	m444-remaining-mob-drops-rest	below-observation: Entity.moveEntity fuses x*x+z*z for the step-up test and distanceWalked; a last-bit change moves a decision only on an exact boundary, and no frozen state records the values.
+b1.7.3	protocol	proto-b173-lz-gc-ref	gc-reference-timing	survived	m115-lever-activation	commutes: A cleared RegionFileCache soft reference reopens the region file, which re-reads the same header; nothing in the run differs. Beta saves still sees the reopened file's size (all-entities-roundtrip).
+b1.7.3	protocol	proto-b173-lz-overflow	integer-overflow	survived	m115-lever-activation	black-box: Protocol and wire assert observable outcomes; server-simulation detects the same defect.
+b1.7.3	protocol	proto-b173-lz-resize	collection-resize	not-activated	m115-lever-activation	not-reached-or-unrecorded: Mob spawning walks the eligible-chunk set only with mobs on; server-simulation and 1.2.5 saves detect it.
+b1.7.3	protocol	proto-b173-lz-tick-tie	scheduled-tick-tie	survived	m115-lever-activation	black-box: Protocol and wire assert observable outcomes; server-simulation detects the same defect.
+b1.7.3	protocol	proto-b173-lz-tracker-iter	hash-iteration-order	survived	m115-lever-activation	non-reproducing: The one failing smoke (m115, m127) passed again on rerun; data-driven smokes assert outcomes, and server simulation, saves and lighting detect the same defect where it applies.
+b1.7.3	protocol	proto-b173-slot-count	dropped-packet-field	detected	m67-chest-retrieval	-
+b1.7.3	protocol	proto-b173-swap-block-xz	swapped-field	detected	m115-lever-activation	-
+b1.7.3	protocol	proto-b173-tick-delay	off-by-one-tick	survived	m116-redstone-wire-power	black-box: Protocol and wire assert observable outcomes; server-simulation detects the same defect.
+b1.7.3	render	render-ao-shade	render-shading	detected	opt-cave-ao-on	-
+b1.7.3	render	render-entity-limb	render-animation	detected	anim-pig-walk	-
+b1.7.3	render	render-extra-rng	rng-draw	detected	terrain-night	-
+b1.7.3	render	render-fog-color	swapped-field	detected	terrain-day-fancy	-
+b1.7.3	render	render-fov	render-camera	detected	terrain-day-fancy	-
+b1.7.3	render	render-hud-color	render-hud	detected	gui-inventory	-
+b1.7.3	render	render-light-curve	light-value	detected	opt-cave-ao-on	-
+b1.7.3	render	render-lz-clinit	class-init-order	survived	terrain-day-fancy	single-read: One stale MathHelper sine read (1.2.5, terrain, render, census) is overwritten on the next call; Beta ChunkBlockMap early init is detected by saves and lighting.
+b1.7.3	render	render-lz-entity-order	entity-list-order	detected	anim-entity-death	-
+b1.7.3	render	render-lz-fma	float-fma	survived	terrain-night	below-observation: The fused star-field vertices move by one ulp, below one pixel.
+b1.7.3	render	render-lz-hash-iter	hash-iteration-order	detected	anim-creeper-fuse	-
+b1.7.3	render	render-lz-identity-hash	identity-hash	survived	terrain-day-fancy	normalized-or-commutes: Stats files are rewritten in stat-id order by ClientstepStatsFile; RenderManager map order commutes. 1.2.5 TileTicks ties are detected by server-simulation (nether) and saves (roundtrip-reload).
+b1.7.3	render	render-lz-overflow	integer-overflow	survived	anim-rain-snow-edge	single-read: One saturated rain-splash position hash moves one splash particle in one frame of one scene.
+b1.7.3	render	render-lz-widen	float-strictfp	detected	anim-lightning-strike	-
+b1.7.3	render	render-options-fancy	swapped-field	detected	options	-
+b1.7.3	render	render-sky-angle	off-by-one-tick	detected	terrain-day-fancy	-
+b1.7.3	saves	rounded-nbt	nbt-tag	detected	roundtrip-reload	-
+b1.7.3	saves	save-b173-extra-rng	rng-draw	detected	scripted-world	-
+b1.7.3	saves	save-b173-last-played	nbt-tag	survived	fresh-world	normalized: Data.LastPlayed is wall clock; WorldDigest normalizes it by design.
+b1.7.3	saves	save-b173-lz-clinit	class-init-order	detected	autosave-unload-reload	-
+b1.7.3	saves	save-b173-lz-entity-order	entity-list-order	survived	scripted-world	covered-elsewhere: One swapped update order; these traces keep final saved state or normalize tracker motion (N6). server-simulation, lighting, render detect it.
+b1.7.3	saves	save-b173-lz-fma	float-fma	survived	autosave-unload-reload	below-observation: Entity.moveEntity fuses x*x+z*z for the step-up test and distanceWalked; a last-bit change moves a decision only on an exact boundary, and no frozen state records the values.
+b1.7.3	saves	save-b173-lz-gc-ref	gc-reference-timing	detected	all-entities-roundtrip	-
+b1.7.3	saves	save-b173-lz-hash-iter	hash-iteration-order	detected	scripted-world	-
+b1.7.3	saves	save-b173-lz-overflow	integer-overflow	detected	scripted-world	-
+b1.7.3	saves	save-b173-lz-resize	collection-resize	not-activated	scripted-world	not-reached-or-unrecorded: Mob spawning walks the eligible-chunk set only with mobs on; server-simulation and 1.2.5 saves detect it.
+b1.7.3	saves	save-b173-lz-string-hash	string-hashcode	detected	scripted-world	-
+b1.7.3	saves	save-b173-lz-tick-tie	scheduled-tick-tie	detected	autosave-unload-reload	-
+b1.7.3	saves	save-b173-lz-widen	float-strictfp	not-activated	scripted-world	not-reached-or-below: Widened float strafe input; activated only where traces keep no float bits of the result.
+b1.7.3	saves	save-b173-swap-spawn-xz	swapped-field	detected	fresh-world	-
+b1.7.3	saves	save-key-order	nbt-key-order	detected	fresh-world	-
+b1.7.3	saves	save-stack-count	nbt-tag	detected	scripted-world	-
+b1.7.3	saves	save-time	off-by-one-tick	detected	fresh-world	-
+b1.7.3	saves	skip-chunk-save	dropped-write	detected	scripted-world	-
+b1.7.3	saves	wool-metadata	nbt-tag	detected	roundtrip-reload	-
+b1.7.3	seams	seams-b173-extra-rng	rng-draw	detected	sound-above-and-below	-
+b1.7.3	seams	seams-b173-late-sound	sound-delay	detected	sound-above-and-below	-
+b1.7.3	seams	seams-b173-lz-clinit	class-init-order	not-activated	awt-text-seams	single-read: One stale MathHelper sine read (1.2.5, terrain, render, census) is overwritten on the next call; Beta ChunkBlockMap early init is detected by saves and lighting.
+b1.7.3	seams	seams-b173-lz-crash-text	exception-text	detected	awt-text-seams	-
+b1.7.3	seams	seams-b173-lz-entity-order	entity-list-order	survived	awt-text-seams	covered-elsewhere: One swapped update order; these traces keep final saved state or normalize tracker motion (N6). server-simulation, lighting, render detect it.
+b1.7.3	seams	seams-b173-lz-fma	float-fma	survived	awt-text-seams	below-observation: Entity.moveEntity fuses x*x+z*z for the step-up test and distanceWalked; a last-bit change moves a decision only on an exact boundary, and no frozen state records the values.
+b1.7.3	seams	seams-b173-lz-hash-iter	hash-iteration-order	detected	awt-text-seams	-
+b1.7.3	seams	seams-b173-lz-identity-hash	identity-hash	not-activated	awt-text-seams	normalized-or-commutes: Stats files are rewritten in stat-id order by ClientstepStatsFile; RenderManager map order commutes. 1.2.5 TileTicks ties are detected by server-simulation (nether) and saves (roundtrip-reload).
+b1.7.3	seams	seams-b173-lz-overflow	integer-overflow	detected	awt-text-seams	-
+b1.7.3	seams	seams-b173-lz-widen	float-strictfp	not-activated	awt-text-seams	not-reached-or-below: Widened float strafe input; activated only where traces keep no float bits of the result.
+b1.7.3	seams	seams-b173-pitch	sound-param	detected	sound-above-only	-
+b1.7.3	seams	seams-b173-swap-motion	swapped-field	detected	sound-above-and-below	-
+b1.7.3	terrain	terrain-b173-deco-order	chunk-decoration-order	detected	real-start-m111-o	-
+b1.7.3	terrain	terrain-b173-light-order	light-order	survived	real-start-m111-o	commutes-or-settled: 1.2.5 updates Sky and Block light synchronously and the two planes commute; Beta traces outside lighting hash settled light. Beta mid-drain order is detected by lighting (light-pair) and the opt-in observe-light-updates key.
+b1.7.3	terrain	terrain-b173-lz-clinit	class-init-order	survived	real-start-m111-o	single-read: One stale MathHelper sine read (1.2.5, terrain, render, census) is overwritten on the next call; Beta ChunkBlockMap early init is detected by saves and lighting.
+b1.7.3	terrain	terrain-b173-lz-fma	float-fma	closed	real-start-m111-o	opt-in WORLDLINE_TERRAIN_NOISE=1 on real-start-m111-o (noise= tokens differ; stripped trace = frozen pin)
+b1.7.3	terrain	terrain-b173-lz-overflow	integer-overflow	detected	real-start-m111-o	-
+b1.7.3	terrain	terrain-b173-lz-widen	float-strictfp	detected	real-start-m111-o	-
+b1.7.3	terrain	terrain-b173-swap-height	swapped-field	detected	real-start-m111-o	-
+b1.7.3	terrain	terrain-cave-seed	worldgen-feature	detected	real-start-gen-1-o	-
+b1.7.3	terrain	terrain-decoration-rng	rng-draw	detected	real-start-m111-o	-
+b1.7.3	terrain	terrain-lake-material	worldgen-feature	detected	real-start-gen-1-o	-
+b1.7.3	terrain	terrain-ore-size	worldgen-feature	detected	real-start-m111-o	-
+b1.7.3	terrain	terrain-surface	worldgen-feature	detected	real-start-gen-2-o	-
+b1.7.3	terrain	terrain-tree-height	worldgen-feature	detected	real-start-gen-1-o	-
+b1.7.3	wire	chunk-nibble	dropped-packet-field	detected	single	-
+b1.7.3	wire	wire-b173-drop-block-type	dropped-packet-field	detected	single	-
+b1.7.3	wire	wire-b173-extra-rng	rng-draw	detected	multi	-
+b1.7.3	wire	wire-b173-lz-clinit	class-init-order	detected	single	-
+b1.7.3	wire	wire-b173-lz-entity-order	entity-list-order	survived	single	covered-elsewhere: One swapped update order; these traces keep final saved state or normalize tracker motion (N6). server-simulation, lighting, render detect it.
+b1.7.3	wire	wire-b173-lz-exc-text	exception-text	not-activated	single	unreached-or-unrecorded: Exception text reaches play only through the kick reason sent to the failing connection; no case of this domain records it.
+b1.7.3	wire	wire-b173-lz-fma	float-fma	survived	single	below-observation: Entity.moveEntity fuses x*x+z*z for the step-up test and distanceWalked; a last-bit change moves a decision only on an exact boundary, and no frozen state records the values.
+b1.7.3	wire	wire-b173-lz-gc-ref	gc-reference-timing	survived	single	commutes: A cleared RegionFileCache soft reference reopens the region file, which re-reads the same header; nothing in the run differs. Beta saves still sees the reopened file's size (all-entities-roundtrip).
+b1.7.3	wire	wire-b173-lz-overflow	integer-overflow	detected	multi	-
+b1.7.3	wire	wire-b173-lz-resize	collection-resize	not-activated	single	not-reached-or-unrecorded: Mob spawning walks the eligible-chunk set only with mobs on; server-simulation and 1.2.5 saves detect it.
+b1.7.3	wire	wire-b173-lz-tick-tie	scheduled-tick-tie	detected	multi	-
+b1.7.3	wire	wire-b173-lz-tracker-iter	hash-iteration-order	survived	single	normalized: WireNormalizer N6 drops non-player tracker motion, so tracker update order leaves no trace; 1.2.5 protocol traces still miss it.
+b1.7.3	wire	wire-b173-lz-widen	float-strictfp	not-activated	single	not-reached-or-below: Widened float strafe input; activated only where traces keep no float bits of the result.
+b1.7.3	wire	wire-b173-mob-rot	dropped-packet-field	survived	single	normalized: 0x18 MobSpawn rot is normalized by WireNormalizer N6.
+b1.7.3	wire	wire-b173-swap-spawn-xy	swapped-field	detected	single	-
+b1.7.3	wire	wire-health	dropped-packet-field	detected	single	-
+b1.7.3	wire	wire-prechunk-z	dropped-packet-field	detected	single	-
+b1.7.3	wire	wire-spawn-y	dropped-packet-field	detected	single	-
+b1.7.3	wire	wire-time	off-by-one-tick	detected	single	-
+b1.7.3	wire	writer-order	packet-order	detected	single	-

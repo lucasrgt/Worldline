@@ -1,0 +1,69 @@
+schema=3
+game=b1.7.3
+domain=server-simulation
+variant=lazuli-loader+modloadermp+packdoctor
+claim=native-era
+official.server.sha256=033a127e4a25a60b038f15369c89305a3d53752242a1cff11ae964954e79ba4d
+official.client.sha256=af1fa04b8006d3ef78c7e24f8de4aa56f439a74d7f314827529062d5bab6db4c
+# The seven first-party Pack Doctor ModLoaderMP probes of modloadermp+packdoctor under Knot (Calamus
+# gen2) with the lazuli-loader in place of the ModLoaderMP jar-mod; the modloader adapter loads them in
+# mods/ name order. Each case runs twice on the intermediary twin; without its loader/mod lines each
+# trace must equal modloadermp+packdoctor's (equivalent.CASE.sha256).
+mapped.twin=none
+twins=intermediary,intermediary
+jdk=temurin-21.0.13+9
+loader.launch=knot
+loader.hooks=lazuli-loader
+loader.main=IntermediaryLockstepMain
+loader.mappings=calamus-intermediary-gen2-b1.7.3
+loader.jvm.1=-Dfabric.fixPackageAccess=true
+loader.jvm.2=-Dfabric.gameVersion=b1.7.3
+loader.remapped=.fabric/remappedJars/minecraft-1.0.0-beta.7.3-0.19.3/server-intermediary.jar
+loader.remapped.sha256=c880ab2034649a484f0c0f3b5618b2929fcebf700896fb5ee126593457f5737e
+loader.derived.1=worldline-probe-pd-mlmp-bad-tile-server dc7a85755682c66ee174e65eec98279ef9aaee4ac08a808be5ee20bad9d56600 .lazuli/classpath/000-0b016a6199ccb4d8f032de5a9e7a42dde741f335bdc8394f83c921eb75135730.jar
+loader.derived.2=worldline-probe-pd-mlmp-mismatch-server badc0748a1c1981ba440fb61f185259f321e9fcd24826779d463222f3bcc5c12 .lazuli/classpath/001-05f66174827dfde5538a11554f57d386c9e9e2555054977d9239acc4483a0b31.jar
+loader.derived.3=worldline-probe-pd-mlmp-recipe-a-server 322bd856444c134490ecf237161a07bc036289532ed75d9ee95d21497054e264 .lazuli/classpath/002-1efaf6a434662afaa01c75d95452b27afaba7ae91b188d4a119a1600fc0a0fbe.jar
+loader.derived.4=worldline-probe-pd-mlmp-recipe-b-server 73529d4d4858429b4deb22c86870750b0bf47917851b8b1e42fe89dd0273ee99 .lazuli/classpath/003-ced4e83cfed9d6bcb6a287607d5a62ceaf185fda1779ae4962f96f23242f8de8.jar
+loader.derived.5=worldline-probe-pd-mlmp-shift-v1-server d5874453f28424d6241d7a2ce726c3a7139cb6c651e3077b4ba7662774e56002 .lazuli/classpath/004-b96d2efabf067e15b4d6de775a7dc92bac1e5a8d22cfdfbc5e9e5822e5211dd9.jar
+loader.derived.6=worldline-probe-pd-mlmp-slow-tick-server 9e261717d9b1da496ec4e493ddfa4cc60f0138964c209da41def883a4df13f40 .lazuli/classpath/005-4daa9f7eaf07823ba426fee41756fd22da5f6549d0a2177cc90ca90d0552809c.jar
+loader.derived.7=worldline-probe-pd-mlmp-worldgen-server aa1fb3f37418c19b403c2ac377d6ba637c134f4e0a27df172adad07523c597a4 .lazuli/classpath/006-16391dd29db9f62c80feda58a4abdfe45338cb39f328b4a823c6388bf3bebeff.jar
+loader.1=fabric-loader-0.19.3@73eed8c34bbad0320a2a3cba5346351e822f74f82b3f3c060574068474132958
+loader.2=calamus-intermediary-gen2-b1.7.3@534b5afd5e53f1cfb9cdd40265eccd18915b959cbb4495271b6243553a9c3dd7
+library.1=asm-9.10.1@ed825d10ab1399c8c0cb669e688cf0c8c82629b4c8399b58352b68e92ca10fcb
+library.2=asm-analysis-9.10.1@dede75a21306b65974ecd8f87114ff6970f09fb794157a4ca09ab25c888c2bfc
+library.3=asm-commons-9.10.1@6d0abefb7cbf972ea16edb37ec14835372505063a45f976ab7ea889ed9497895
+library.4=asm-tree-9.10.1@3dfb0d5b6a106cd40b5b250e39935fbf2f927f4477546a5369a3ac609cf0506b
+library.5=asm-util-9.10.1@1bb99d091fba2597dc6d51193e9bbcf0d8447e7ed96bd8f0198b18152f09655c
+library.6=sponge-mixin-0.17.3@9e90efec71d2bad5b96c9089f019d14a8603227d3c5f408d12f53fae89d99d41
+mod.1=lazuli-loader-server-b1.7.3@6796840ef602ba1d8a20e5517bf43689217a338530b9ef64bd458ef249736e52
+mod.2=worldline-probe-pd-mlmp-bad-tile-server@1db94b12c0eea0e6e99e5be8bdb4bb49dfff2936877d16e4c700f52beb631b26
+
+mod.3=worldline-probe-pd-mlmp-mismatch-server@3ef5452e7c6515937a0662151d40b972f85580b35024ce9260ac9583e91cb96a
+
+mod.4=worldline-probe-pd-mlmp-recipe-a-server@74ae69eb612659207f80a56375d59c254d75100c32a92862cf1ad3945c393cb8
+
+mod.5=worldline-probe-pd-mlmp-recipe-b-server@1470bbc3afd6ce958eea5282cdddfd7b59e9ed8c7985ddc798463b6dbf463ab8
+
+mod.6=worldline-probe-pd-mlmp-shift-v1-server@a1ed153657def05f7e789458c31e6383a09621815506dde74cda337cc526bec2
+
+mod.7=worldline-probe-pd-mlmp-slow-tick-server@1b935e4b70ad91e18c0b34e21ff063f8a299c25a99fe4c112b59a9279071d947
+
+mod.8=worldline-probe-pd-mlmp-worldgen-server@783588187081a8f4e0e4d3af2f8937be9fdd8ef63cc61341393a2ec02e692fb6
+
+mod.config.dir=-
+mod.config.sha256=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+build.reproducible=loaders/probes/packdoctor/BuildPackDoctorProbes.java --loader modloadermp --verify-reproducible
+inputs=modloadermp+packdoctor's version-3 script with the loader and mod lines of this run
+hazard.1=lazuli/loader/adapter/modloader/server/Stats#register()V hash-iteration:java/util/Set.iterator
+hazard.1.reason=ModLoader's statistics pass: a HashSet of Integer item ids, value-hashed, iterated in ModLoader's own order on the same JDK; statistics never reach the trace
+hazard.2=lazuli/loader/adapter/modloader/server/Stats#register()V hash-iteration:java/util/Map.values
+hazard.2.reason=reads the smelting results (the game's own map) only to collect their item ids into that set
+hazard.3=Pair#hashCode()I identity-hash:java/lang/Object.hashCode
+hazard.3.reason=Pair is a map value (tracker range and rate), never a key or a set member
+hazard.archive.1=mixinextras-fabric-0.5.4.jar
+hazard.archive.1.reason=Mixin extension nested in fabric-loader-0.19.3, run while the loader's bridge mixin is applied; never reaches simulation state
+equivalent.variant=modloadermp+packdoctor
+equivalent.outcomes.sha256=d7ea7006833c24a69e38935e0d5916baf932cf983e1137730dfa46898c5cee1b
+evidence.sha256=410d82014dc02a1cbe76670c7425d9bcbc20d729d6fe41bea5cd1c2cc6878052
+divergence=0
+qualified.commit=eb79776b2

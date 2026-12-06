@@ -1,0 +1,117 @@
+client-script 1
+# The world's edges: the four 32,000,000 borders (block, light and height guards in World,
+# Chunk and ChunkCache), torches and water beside a border, a fall past the border, the build
+# height (y 127 and above) and a hole through the bedrock into the void.
+seed 17320111002
+world flat
+render frames
+rand-seed 1021
+dist-seed 1022
+math-seed 1023
+entity-seed 1024
+container-seed 1025
+display-seed 1026
+difficulty 1
+ticks 520
+digest-every 40
+entity-radius 12
+@ 0 give 0 3 64 0           # dirt
+@ 0 give 1 50 16 0          # torches
+@ 0 give 2 326 1 0          # water bucket
+@ 0 give 3 278 1 0          # diamond pickaxe
+@ 0 give 4 327 1 0          # lava bucket
+@ 0 time 1000
+@ 0 fill 10 62 10 14 62 14 5 0   # planks at y 126 and two rows at y 127
+@ 0 fill 10 63 10 14 63 10 5 0
+@ 0 fill 10 63 14 14 63 14 5 0
+@ 0 set 12 63 12 51 0          # fire at y 127 between them
+# east border: x 31999999 is the last settable column
+@ 1 tp 31999997.5 0 0.5
+@ 1 look -90 30
+@ 2 set 31999999 0 3 8 0       # water source in the last column
+@ 2 set 31999999 0 -3 10 0     # lava source in the last column
+@ 2 fill 31999996 0 6 31999999 0 9 5 0
+@ 2 set 31999998 1 7 51 0      # fire on planks at the border
+@ 30 mouse 1 down           # dirt toward the border
+@ 31 mouse 1 up
+@ 34 key h2 down
+@ 35 key h2 up
+@ 36 mouse 1 down           # a torch at the border
+@ 37 mouse 1 up
+@ 40 look -90 60
+@ 41 mouse 0 down           # dig at the border
+@ 60 mouse 0 up
+@ 62 key h3 down
+@ 63 key h3 up
+@ 64 mouse 1 down           # water over the border
+@ 65 mouse 1 up
+@ 70 weather rain 400
+@ 72 key forward down       # walk east past the border and fall
+@ 110 key forward up
+@ 140 health 20
+# west border: x -32000001 and below refuse blocks
+@ 150 tp -31999999.5 0 0.5
+@ 150 look 90 30
+@ 151 set -32000000 0 3 8 0
+@ 151 set -32000000 0 -3 10 0
+@ 151 fill -32000000 0 6 -31999997 0 9 5 0
+@ 151 set -31999999 1 7 51 0
+@ 175 key h1 down
+@ 176 key h1 up
+@ 177 mouse 1 down
+@ 178 mouse 1 up
+@ 180 key h2 down
+@ 181 key h2 up
+@ 182 mouse 1 down
+@ 183 mouse 1 up
+@ 186 key forward down
+@ 220 key forward up
+@ 240 health 20
+# south border (z 32000000) and north border (z -32000001)
+@ 250 tp 0.5 0 31999997.5
+@ 250 look 0 30
+@ 251 set 3 0 31999999 8 0
+@ 251 set -3 0 31999999 10 0
+@ 251 fill 6 0 31999996 9 0 31999999 5 0
+@ 251 set 7 1 31999998 51 0
+@ 275 key h2 down
+@ 276 key h2 up
+@ 277 mouse 1 down
+@ 278 mouse 1 up
+@ 280 key forward down
+@ 310 key forward up
+@ 320 health 20
+@ 330 tp 0.5 0 -31999998.5
+@ 330 look 180 30
+@ 331 set 3 0 -32000000 8 0
+@ 331 set -3 0 -32000000 10 0
+@ 331 fill 6 0 -32000000 9 0 -31999997 5 0
+@ 331 set 7 1 -31999999 51 0
+@ 355 key h5 down
+@ 356 key h5 up
+@ 357 mouse 1 down          # lava over the border
+@ 358 mouse 1 up
+@ 360 key forward down
+@ 390 key forward up
+@ 400 health 20
+@ 401 weather clear
+# build height: a pillar to y 127 and a block placed on its top face
+@ 402 tp 8.5 64 8.5
+@ 402 fill 6 62 6 6 63 6 1 0
+@ 402 set 7 63 7 1 0
+@ 403 look 0 90
+@ 404 key h1 down
+@ 405 key h1 up
+@ 410 mouse 1 down
+@ 411 mouse 1 up
+@ 414 tp 6.5 64 6.5
+@ 416 mouse 1 down
+@ 417 mouse 1 up
+# the void: a hole through the bedrock
+@ 430 fill -20 -64 -20 -18 -1 -18 0 0
+@ 431 tp -18.5 0 -18.5
+@ 431 set -20 -64 -20 8 0   # water at y 0 over the void
+@ 432 key h3 down
+@ 433 key h3 up
+@ 440 look 0 90
+@ 500 health 20

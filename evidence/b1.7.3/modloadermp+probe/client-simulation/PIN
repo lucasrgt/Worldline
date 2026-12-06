@@ -16,9 +16,9 @@ loader.hooks=modloadermp
 loader.1=modloader-b1.7.3@78bc1107a2ae78334d1086c7f372601c141b53345f23ce73931ef318df5cf83e
 loader.2=modloadermp-client-b1.7.3@69dc20ce6cb578e0101471ea9a4e270a45f7f771cc46fcbab993bef7e9da4e23
 mod.1=worldline-probe-modloader-client@41a718f5427d77bdddf87647b7ac35780da096708be05f352ac3bf63719b0010
-mod.config.dir=mods/probes/modloader/config
+mod.config.dir=loaders/probes/modloader/config
 mod.config.sha256=a2e7a2e5b2f825f757018e41a698f4cff63465189030b89543296c16d07bf64c
-build.reproducible=mods/probes/modloader/BuildModLoaderProbe.java --side client --verify-reproducible
+build.reproducible=loaders/probes/modloader/BuildModLoaderProbe.java --side client --verify-reproducible
 inputs=version-2 probe script in this directory
 # Hazards in the overlay classes (ClientstepHazards), each with why it cannot change a trace.
 hazard.1=ModLoader#OnTick(Lnet/minecraft/client/Minecraft;)V hash-iteration:java/util/Map.entrySet

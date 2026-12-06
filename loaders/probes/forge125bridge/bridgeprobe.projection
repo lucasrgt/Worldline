@@ -1,0 +1,12 @@
+lockstep-projection 1
+# The bridge probe's own state, compared between its native era (Forge 1.2.5) and Beta 1.7.3
+# through the lazuli-loader bridge with oracles/server-simulation/projection/LockstepProjection.java.
+block 212
+item 4268
+entity WorldlineBridgeProbeEntity
+tile WorldlineBridgeProbeTE
+channel WL:BRIDGE
+# Era difference, not a bridge one: 1.2.5 defers a TileEntity's removal (World.removedBlockEntities),
+# so the TileEntity ticks once more after its block is broken; Beta 1.7.3 removes it at once. The
+# TileEntity's compared state ends when its block leaves the cell.
+tile-ends-with-block

@@ -1,0 +1,797 @@
+lockstep-script 3
+# First-party surface script: every registered mod block placed on a support, activated and dug,
+# every mod item given and used, every mod entity spawned and hit, player save and /save-all.
+seed 17320149000
+rand-seed 17320149001
+dist-seed 17320149002
+math-seed 17320149003
+entity-seed 17320149004
+container-seed 17320149005
+nether-rand-seed 17320149006
+nether-dist-seed 17320149007
+mobs 0
+preload 196
+anchor client
+nether 0
+pvp 1
+time 0
+ticks 810
+digest-every 50
+loader fabric-loader-0.19.3 73eed8c34bbad0320a2a3cba5346351e822f74f82b3f3c060574068474132958
+loader babric-intermediary-b1.7.3 c042865157f4c6adb957b7b191b757419542d8cabbf5b1971125cc19d4566d15
+loader stationapi-2.0.0-alpha.6.5 2f398b25df588026bc9a53d3fcca7e55a449e5aeda670023f3ccd6acab2a1978
+loader asm-9.10.1 ed825d10ab1399c8c0cb669e688cf0c8c82629b4c8399b58352b68e92ca10fcb
+loader asm-analysis-9.10.1 dede75a21306b65974ecd8f87114ff6970f09fb794157a4ca09ab25c888c2bfc
+loader asm-commons-9.10.1 6d0abefb7cbf972ea16edb37ec14835372505063a45f976ab7ea889ed9497895
+loader asm-tree-9.10.1 3dfb0d5b6a106cd40b5b250e39935fbf2f927f4477546a5369a3ac609cf0506b
+loader asm-util-9.10.1 1bb99d091fba2597dc6d51193e9bbcf0d8447e7ed96bd8f0198b18152f09655c
+loader sponge-mixin-0.17.3 9e90efec71d2bad5b96c9089f019d14a8603227d3c5f408d12f53fae89d99d41
+loader log4j-api-2.17.2 09351b5a03828f369cdcff76f4ed39e6a6fc20f24f046935d0b28ef5152f8ce4
+loader log4j-core-2.17.2 5adb34ff4197cd16a8d24f63035856a933cb59562a6888dde86e9450fcfef646
+loader log4j-slf4j18-impl-2.17.2 1696ef4dd26a6c2b8a11646882e5210ccb9887600f317b153f9963b629f23c06
+loader slf4j-api-2.0.9 0818930dc8d7debb403204611691da58e49d42c50b6ffcfdce02dadb7c3c2b6c
+loader guava-33.2.1 452b2d9787b7d366fa8cf5ed9a1c40404542d05effa7a598da03bbbbb76d9f31
+loader failureaccess-1.0.2 8a8f81cf9b359e3f6dfa691a1e776985c061ef2f223c9b2c80753e1b458e8064
+loader gson-2.10.1 4241c14a7727c34feea6507ec801318a3d4a90f070e4525681079fb94ee4c593
+loader commons-lang3-3.12.0 d919d904486c037f8d193412da0c92e22a9fa24230b9d67a57855c5c31c7e94e
+loader commons-io-2.11.0 961b2f6d87dbacc5d54abf45ab7a6e2495f89b75598962d8c723cea9bc210908
+mod tropicraft-0.13.4-b1.7.3 a402d02cab1e2d68f6bd5ecad9a7f67be47a8e5a504576f0865f1625fbd6cb26
+mod-config e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+mod-seed 17320149008
+@ 4 login 1 alice 1
+@ 7 login 2 bob 0
+@ 10 pitem 1 0 0 0 278 1 0
+@ 10 pitem 2 0 0 0 279 1 0
+@ 10 set -8 ~0 3 3 0
+@ 11 set -8 ~1 3 tropicraft-0.13.4-b1.7.3:tropicraft.bamboo_block 0
+@ 11 set -6 ~0 3 3 0
+@ 12 set -6 ~1 3 tropicraft-0.13.4-b1.7.3:tropicraft.bamboo_bundle 0
+@ 12 set -4 ~0 3 3 0
+@ 13 set -7 ~1 3 4 0
+@ 13 set -4 ~1 3 tropicraft-0.13.4-b1.7.3:tropicraft.bamboo_stairs 0
+@ 13 set -2 ~0 3 3 0
+@ 14 set -5 ~1 3 4 0
+@ 14 set -2 ~1 3 tropicraft-0.13.4-b1.7.3:tropicraft.bamboo_slab 0
+@ 14 set 0 ~0 3 3 0
+@ 15 set -3 ~1 3 4 0
+@ 15 set 0 ~1 3 tropicraft-0.13.4-b1.7.3:tropicraft.bamboo_fence 0
+@ 15 set 2 ~0 3 3 0
+@ 16 set -1 ~1 3 4 0
+@ 16 set 2 ~1 3 tropicraft-0.13.4-b1.7.3:tropicraft.bamboo_fence_gate 0
+@ 16 set 4 ~0 3 3 0
+@ 17 set 1 ~1 3 4 0
+@ 17 set 4 ~1 3 tropicraft-0.13.4-b1.7.3:tropicraft.bamboo_chest 0
+@ 17 set 6 ~0 3 3 0
+@ 18 set 3 ~1 3 4 0
+@ 18 set 6 ~1 3 tropicraft-0.13.4-b1.7.3:tropicraft.tiki_torch 0
+@ 18 set -8 ~0 5 3 0
+@ 19 set 5 ~1 3 4 0
+@ 19 set -8 ~1 5 tropicraft-0.13.4-b1.7.3:tropicraft.thatch_bundle 0
+@ 19 set -6 ~0 5 3 0
+@ 20 set 7 ~1 3 4 0
+@ 20 set -6 ~1 5 tropicraft-0.13.4-b1.7.3:tropicraft.thatch_stairs 0
+@ 20 set -4 ~0 5 3 0
+@ 21 set -7 ~1 5 4 0
+@ 21 set -4 ~1 5 tropicraft-0.13.4-b1.7.3:tropicraft.thatch_slab 0
+@ 21 set -2 ~0 5 3 0
+@ 22 set -5 ~1 5 4 0
+@ 22 set -2 ~1 5 tropicraft-0.13.4-b1.7.3:tropicraft.thatch_roof 0
+@ 22 set 0 ~0 5 3 0
+@ 23 set -3 ~1 5 4 0
+@ 23 set 0 ~1 5 tropicraft-0.13.4-b1.7.3:tropicraft.thatch_fence 0
+@ 23 set 2 ~0 5 3 0
+@ 24 set -1 ~1 5 4 0
+@ 24 set 2 ~1 5 tropicraft-0.13.4-b1.7.3:tropicraft.thatch_fence_gate 0
+@ 24 set 4 ~0 5 3 0
+@ 25 set 1 ~1 5 4 0
+@ 25 set 4 ~1 5 tropicraft-0.13.4-b1.7.3:tropicraft.palm_log 0
+@ 25 set 6 ~0 5 3 0
+@ 26 set 3 ~1 5 4 0
+@ 26 set 6 ~1 5 tropicraft-0.13.4-b1.7.3:tropicraft.palm_leaves 0
+@ 26 set -8 ~0 7 3 0
+@ 27 set 5 ~1 5 4 0
+@ 27 set -8 ~1 7 tropicraft-0.13.4-b1.7.3:tropicraft.palm_sapling 0
+@ 27 set -6 ~0 7 3 0
+@ 28 set 7 ~1 5 4 0
+@ 28 set -6 ~1 7 tropicraft-0.13.4-b1.7.3:tropicraft.palm_stairs 0
+@ 28 set -4 ~0 7 3 0
+@ 29 set -7 ~1 7 4 0
+@ 29 set -4 ~1 7 tropicraft-0.13.4-b1.7.3:tropicraft.palm_slab 0
+@ 29 set -2 ~0 7 3 0
+@ 30 set -5 ~1 7 4 0
+@ 30 set -2 ~1 7 tropicraft-0.13.4-b1.7.3:tropicraft.palm_fence 0
+@ 30 set 0 ~0 7 3 0
+@ 31 set -3 ~1 7 4 0
+@ 31 set 0 ~1 7 tropicraft-0.13.4-b1.7.3:tropicraft.palm_fence_gate 0
+@ 31 set 2 ~0 7 3 0
+@ 32 set -1 ~1 7 4 0
+@ 32 set 2 ~1 7 tropicraft-0.13.4-b1.7.3:tropicraft.coconut 0
+@ 32 set 4 ~0 7 3 0
+@ 33 set 1 ~1 7 4 0
+@ 33 set 4 ~1 7 tropicraft-0.13.4-b1.7.3:tropicraft.chunk_o_slab 0
+@ 33 set 6 ~0 7 3 0
+@ 34 set 3 ~1 7 4 0
+@ 34 set 6 ~1 7 tropicraft-0.13.4-b1.7.3:tropicraft.chunk_o_stairs 0
+@ 34 set -8 ~0 9 3 0
+@ 35 set 5 ~1 7 4 0
+@ 35 set -8 ~1 9 tropicraft-0.13.4-b1.7.3:tropicraft.commelina_diffusa 0
+@ 35 set -6 ~0 9 3 0
+@ 36 set 7 ~1 7 4 0
+@ 36 set -6 ~1 9 tropicraft-0.13.4-b1.7.3:tropicraft.crocosmia 0
+@ 36 set -4 ~0 9 3 0
+@ 37 set -7 ~1 9 4 0
+@ 37 set -4 ~1 9 tropicraft-0.13.4-b1.7.3:tropicraft.orchid 0
+@ 37 set -2 ~0 9 3 0
+@ 38 set -5 ~1 9 4 0
+@ 38 set -2 ~1 9 tropicraft-0.13.4-b1.7.3:tropicraft.canna 0
+@ 38 set 0 ~0 9 3 0
+@ 39 set -3 ~1 9 4 0
+@ 39 set 0 ~1 9 tropicraft-0.13.4-b1.7.3:tropicraft.anemone 0
+@ 39 set 2 ~0 9 3 0
+@ 40 set -1 ~1 9 4 0
+@ 40 set 2 ~1 9 tropicraft-0.13.4-b1.7.3:tropicraft.orange_anthurium 0
+@ 40 set 4 ~0 9 3 0
+@ 41 set 1 ~1 9 4 0
+@ 41 set 4 ~1 9 tropicraft-0.13.4-b1.7.3:tropicraft.red_anthurium 0
+@ 41 set 6 ~0 9 3 0
+@ 42 set 3 ~1 9 4 0
+@ 42 set 6 ~1 9 tropicraft-0.13.4-b1.7.3:tropicraft.magic_mushroom 0
+@ 42 set -8 ~0 11 3 0
+@ 43 set 5 ~1 9 4 0
+@ 43 set -8 ~1 11 tropicraft-0.13.4-b1.7.3:tropicraft.pathos 0
+@ 43 set -6 ~0 11 3 0
+@ 44 set 7 ~1 9 4 0
+@ 44 set -6 ~1 11 tropicraft-0.13.4-b1.7.3:tropicraft.acai_vine 0
+@ 44 set -4 ~0 11 3 0
+@ 45 set -7 ~1 11 4 0
+@ 45 set -4 ~1 11 tropicraft-0.13.4-b1.7.3:tropicraft.croton 0
+@ 45 set -2 ~0 11 3 0
+@ 46 set -5 ~1 11 4 0
+@ 46 set -2 ~1 11 tropicraft-0.13.4-b1.7.3:tropicraft.dracaena 0
+@ 46 set 0 ~0 11 3 0
+@ 47 set -3 ~1 11 4 0
+@ 47 set 0 ~1 11 tropicraft-0.13.4-b1.7.3:tropicraft.fern 0
+@ 47 set 2 ~0 11 3 0
+@ 48 set -1 ~1 11 4 0
+@ 48 set 2 ~1 11 tropicraft-0.13.4-b1.7.3:tropicraft.foliage 0
+@ 48 set 4 ~0 11 3 0
+@ 49 set 1 ~1 11 4 0
+@ 49 set 4 ~1 11 tropicraft-0.13.4-b1.7.3:tropicraft.bromeliad 0
+@ 49 set 6 ~0 11 3 0
+@ 50 set 3 ~1 11 4 0
+@ 50 set 6 ~1 11 tropicraft-0.13.4-b1.7.3:tropicraft.iris 0
+@ 50 set -8 ~0 13 3 0
+@ 51 set 5 ~1 11 4 0
+@ 51 set -8 ~1 13 tropicraft-0.13.4-b1.7.3:tropicraft.pineapple 0
+@ 51 set -6 ~0 13 3 0
+@ 52 set 7 ~1 11 4 0
+@ 52 set -6 ~1 13 tropicraft-0.13.4-b1.7.3:tropicraft.frog_block 0
+@ 52 set -4 ~0 13 3 0
+@ 53 set -7 ~1 13 4 0
+@ 53 set -4 ~1 13 tropicraft-0.13.4-b1.7.3:tropicraft.sifter 0
+@ 54 set -5 ~1 13 4 0
+@ 55 set -3 ~1 13 4 0
+@ 59 pset 2 1 1 0 0 0
+@ 59 pset 2 1 0 0 tropicraft-0.13.4-b1.7.3:tropicraft.bamboo_block 0
+@ 61 place 2 1 0 0 1
+@ 63 click 2 0 0 0
+@ 64 close 2
+@ 66 pset 2 1 1 0 0 0
+@ 66 pset 2 1 0 0 tropicraft-0.13.4-b1.7.3:tropicraft.bamboo_bundle 0
+@ 68 place 2 1 0 0 1
+@ 70 click 2 0 0 0
+@ 71 close 2
+@ 73 pset 2 1 1 0 0 0
+@ 73 pset 2 1 0 0 tropicraft-0.13.4-b1.7.3:tropicraft.bamboo_stairs 0
+@ 75 place 2 1 0 0 1
+@ 77 click 2 0 0 0
+@ 78 close 2
+@ 80 pset 2 1 1 0 0 0
+@ 80 pset 2 1 0 0 tropicraft-0.13.4-b1.7.3:tropicraft.bamboo_slab 0
+@ 82 place 2 1 0 0 1
+@ 84 click 2 0 0 0
+@ 85 close 2
+@ 87 pset 2 1 1 0 0 0
+@ 87 pset 2 1 0 0 tropicraft-0.13.4-b1.7.3:tropicraft.bamboo_fence 0
+@ 89 place 2 1 0 0 1
+@ 91 click 2 0 0 0
+@ 92 close 2
+@ 94 pset 2 1 1 0 0 0
+@ 94 pset 2 1 0 0 tropicraft-0.13.4-b1.7.3:tropicraft.bamboo_fence_gate 0
+@ 96 place 2 1 0 0 1
+@ 98 click 2 0 0 0
+@ 99 close 2
+@ 101 pset 2 1 1 0 0 0
+@ 101 pset 2 1 0 0 tropicraft-0.13.4-b1.7.3:tropicraft.bamboo_chest 0
+@ 103 place 2 1 0 0 1
+@ 105 click 2 0 0 0
+@ 106 close 2
+@ 108 pset 2 1 1 0 0 0
+@ 108 pset 2 1 0 0 tropicraft-0.13.4-b1.7.3:tropicraft.tiki_torch 0
+@ 110 place 2 1 0 0 1
+@ 112 click 2 0 0 0
+@ 113 close 2
+@ 115 pset 2 1 1 0 0 0
+@ 115 pset 2 1 0 0 tropicraft-0.13.4-b1.7.3:tropicraft.thatch_bundle 0
+@ 117 place 2 1 0 0 1
+@ 119 click 2 0 0 0
+@ 120 close 2
+@ 122 pset 2 1 1 0 0 0
+@ 122 pset 2 1 0 0 tropicraft-0.13.4-b1.7.3:tropicraft.thatch_stairs 0
+@ 124 place 2 1 0 0 1
+@ 126 click 2 0 0 0
+@ 127 close 2
+@ 129 pset 2 1 1 0 0 0
+@ 129 pset 2 1 0 0 tropicraft-0.13.4-b1.7.3:tropicraft.thatch_slab 0
+@ 131 place 2 1 0 0 1
+@ 133 click 2 0 0 0
+@ 134 close 2
+@ 136 pset 2 1 1 0 0 0
+@ 136 pset 2 1 0 0 tropicraft-0.13.4-b1.7.3:tropicraft.thatch_roof 0
+@ 138 place 2 1 0 0 1
+@ 140 click 2 0 0 0
+@ 141 close 2
+@ 143 pset 2 1 1 0 0 0
+@ 143 pset 2 1 0 0 tropicraft-0.13.4-b1.7.3:tropicraft.thatch_fence 0
+@ 145 place 2 1 0 0 1
+@ 147 click 2 0 0 0
+@ 148 close 2
+@ 150 pset 2 1 1 0 0 0
+@ 150 pset 2 1 0 0 tropicraft-0.13.4-b1.7.3:tropicraft.thatch_fence_gate 0
+@ 152 place 2 1 0 0 1
+@ 154 click 2 0 0 0
+@ 155 close 2
+@ 157 pset 2 1 1 0 0 0
+@ 157 pset 2 1 0 0 tropicraft-0.13.4-b1.7.3:tropicraft.palm_log 0
+@ 159 place 2 1 0 0 1
+@ 161 click 2 0 0 0
+@ 162 close 2
+@ 164 pset 2 1 1 0 0 0
+@ 164 pset 2 1 0 0 tropicraft-0.13.4-b1.7.3:tropicraft.palm_leaves 0
+@ 166 place 2 1 0 0 1
+@ 168 click 2 0 0 0
+@ 169 close 2
+@ 171 pset 2 1 1 0 0 0
+@ 171 pset 2 1 0 0 tropicraft-0.13.4-b1.7.3:tropicraft.palm_sapling 0
+@ 173 place 2 1 0 0 1
+@ 175 click 2 0 0 0
+@ 176 close 2
+@ 178 pset 2 1 1 0 0 0
+@ 178 pset 2 1 0 0 tropicraft-0.13.4-b1.7.3:tropicraft.palm_stairs 0
+@ 180 place 2 1 0 0 1
+@ 182 click 2 0 0 0
+@ 183 close 2
+@ 185 pset 2 1 1 0 0 0
+@ 185 pset 2 1 0 0 tropicraft-0.13.4-b1.7.3:tropicraft.palm_slab 0
+@ 187 place 2 1 0 0 1
+@ 189 click 2 0 0 0
+@ 190 close 2
+@ 192 pset 2 1 1 0 0 0
+@ 192 pset 2 1 0 0 tropicraft-0.13.4-b1.7.3:tropicraft.palm_fence 0
+@ 194 place 2 1 0 0 1
+@ 196 click 2 0 0 0
+@ 197 close 2
+@ 199 pset 2 1 1 0 0 0
+@ 199 pset 2 1 0 0 tropicraft-0.13.4-b1.7.3:tropicraft.palm_fence_gate 0
+@ 201 place 2 1 0 0 1
+@ 203 click 2 0 0 0
+@ 204 close 2
+@ 206 pset 2 1 1 0 0 0
+@ 206 pset 2 1 0 0 tropicraft-0.13.4-b1.7.3:tropicraft.coconut 0
+@ 208 place 2 1 0 0 1
+@ 210 click 2 0 0 0
+@ 211 close 2
+@ 213 pset 2 1 1 0 0 0
+@ 213 pset 2 1 0 0 tropicraft-0.13.4-b1.7.3:tropicraft.chunk_o_slab 0
+@ 215 place 2 1 0 0 1
+@ 217 click 2 0 0 0
+@ 218 close 2
+@ 220 pset 2 1 1 0 0 0
+@ 220 pset 2 1 0 0 tropicraft-0.13.4-b1.7.3:tropicraft.chunk_o_stairs 0
+@ 222 place 2 1 0 0 1
+@ 224 click 2 0 0 0
+@ 225 close 2
+@ 227 pset 2 1 1 0 0 0
+@ 227 pset 2 1 0 0 tropicraft-0.13.4-b1.7.3:tropicraft.commelina_diffusa 0
+@ 229 place 2 1 0 0 1
+@ 231 click 2 0 0 0
+@ 232 close 2
+@ 234 pset 2 1 1 0 0 0
+@ 234 pset 2 1 0 0 tropicraft-0.13.4-b1.7.3:tropicraft.crocosmia 0
+@ 236 place 2 1 0 0 1
+@ 238 click 2 0 0 0
+@ 239 close 2
+@ 241 pset 2 1 1 0 0 0
+@ 241 pset 2 1 0 0 tropicraft-0.13.4-b1.7.3:tropicraft.orchid 0
+@ 243 place 2 1 0 0 1
+@ 245 click 2 0 0 0
+@ 246 close 2
+@ 248 pset 2 1 1 0 0 0
+@ 248 pset 2 1 0 0 tropicraft-0.13.4-b1.7.3:tropicraft.canna 0
+@ 250 place 2 1 0 0 1
+@ 252 click 2 0 0 0
+@ 253 close 2
+@ 255 pset 2 1 1 0 0 0
+@ 255 pset 2 1 0 0 tropicraft-0.13.4-b1.7.3:tropicraft.anemone 0
+@ 257 place 2 1 0 0 1
+@ 259 click 2 0 0 0
+@ 260 close 2
+@ 262 pset 2 1 1 0 0 0
+@ 262 pset 2 1 0 0 tropicraft-0.13.4-b1.7.3:tropicraft.orange_anthurium 0
+@ 264 place 2 1 0 0 1
+@ 266 click 2 0 0 0
+@ 267 close 2
+@ 269 pset 2 1 1 0 0 0
+@ 269 pset 2 1 0 0 tropicraft-0.13.4-b1.7.3:tropicraft.red_anthurium 0
+@ 271 place 2 1 0 0 1
+@ 273 click 2 0 0 0
+@ 274 close 2
+@ 276 pset 2 1 1 0 0 0
+@ 276 pset 2 1 0 0 tropicraft-0.13.4-b1.7.3:tropicraft.magic_mushroom 0
+@ 278 place 2 1 0 0 1
+@ 280 click 2 0 0 0
+@ 281 close 2
+@ 283 pset 2 1 1 0 0 0
+@ 283 pset 2 1 0 0 tropicraft-0.13.4-b1.7.3:tropicraft.pathos 0
+@ 285 place 2 1 0 0 1
+@ 287 click 2 0 0 0
+@ 288 close 2
+@ 290 pset 2 1 1 0 0 0
+@ 290 pset 2 1 0 0 tropicraft-0.13.4-b1.7.3:tropicraft.acai_vine 0
+@ 292 place 2 1 0 0 1
+@ 294 click 2 0 0 0
+@ 295 close 2
+@ 297 pset 2 1 1 0 0 0
+@ 297 pset 2 1 0 0 tropicraft-0.13.4-b1.7.3:tropicraft.croton 0
+@ 299 place 2 1 0 0 1
+@ 301 click 2 0 0 0
+@ 302 close 2
+@ 304 pset 2 1 1 0 0 0
+@ 304 pset 2 1 0 0 tropicraft-0.13.4-b1.7.3:tropicraft.dracaena 0
+@ 306 place 2 1 0 0 1
+@ 308 click 2 0 0 0
+@ 309 close 2
+@ 311 pset 2 1 1 0 0 0
+@ 311 pset 2 1 0 0 tropicraft-0.13.4-b1.7.3:tropicraft.fern 0
+@ 313 place 2 1 0 0 1
+@ 315 click 2 0 0 0
+@ 316 close 2
+@ 318 pset 2 1 1 0 0 0
+@ 318 pset 2 1 0 0 tropicraft-0.13.4-b1.7.3:tropicraft.foliage 0
+@ 320 place 2 1 0 0 1
+@ 322 click 2 0 0 0
+@ 323 close 2
+@ 325 pset 2 1 1 0 0 0
+@ 325 pset 2 1 0 0 tropicraft-0.13.4-b1.7.3:tropicraft.bromeliad 0
+@ 327 place 2 1 0 0 1
+@ 329 click 2 0 0 0
+@ 330 close 2
+@ 332 pset 2 1 1 0 0 0
+@ 332 pset 2 1 0 0 tropicraft-0.13.4-b1.7.3:tropicraft.iris 0
+@ 334 place 2 1 0 0 1
+@ 336 click 2 0 0 0
+@ 337 close 2
+@ 339 pset 2 1 1 0 0 0
+@ 339 pset 2 1 0 0 tropicraft-0.13.4-b1.7.3:tropicraft.pineapple 0
+@ 341 place 2 1 0 0 1
+@ 343 click 2 0 0 0
+@ 344 close 2
+@ 346 pset 2 1 1 0 0 0
+@ 346 pset 2 1 0 0 tropicraft-0.13.4-b1.7.3:tropicraft.frog_block 0
+@ 348 place 2 1 0 0 1
+@ 350 click 2 0 0 0
+@ 351 close 2
+@ 353 pset 2 1 1 0 0 0
+@ 353 pset 2 1 0 0 tropicraft-0.13.4-b1.7.3:tropicraft.sifter 0
+@ 355 place 2 1 0 0 1
+@ 357 click 2 0 0 0
+@ 358 close 2
+@ 360 slot 1 0
+@ 362 pset 1 1 0 0 tropicraft-0.13.4-b1.7.3:tropicraft.bamboo_block 0
+@ 363 dig-start 1 1 0 0 1
+@ 367 dig-finish 1 1 0 0 1
+@ 369 pset 1 1 0 0 tropicraft-0.13.4-b1.7.3:tropicraft.bamboo_bundle 0
+@ 370 dig-start 1 1 0 0 1
+@ 374 dig-finish 1 1 0 0 1
+@ 376 pset 1 1 0 0 tropicraft-0.13.4-b1.7.3:tropicraft.bamboo_stairs 0
+@ 377 dig-start 1 1 0 0 1
+@ 381 dig-finish 1 1 0 0 1
+@ 383 pset 1 1 0 0 tropicraft-0.13.4-b1.7.3:tropicraft.bamboo_slab 0
+@ 384 dig-start 1 1 0 0 1
+@ 388 dig-finish 1 1 0 0 1
+@ 390 pset 1 1 0 0 tropicraft-0.13.4-b1.7.3:tropicraft.bamboo_fence 0
+@ 391 dig-start 1 1 0 0 1
+@ 395 dig-finish 1 1 0 0 1
+@ 397 pset 1 1 0 0 tropicraft-0.13.4-b1.7.3:tropicraft.bamboo_fence_gate 0
+@ 398 dig-start 1 1 0 0 1
+@ 402 dig-finish 1 1 0 0 1
+@ 404 pset 1 1 0 0 tropicraft-0.13.4-b1.7.3:tropicraft.bamboo_chest 0
+@ 405 dig-start 1 1 0 0 1
+@ 409 dig-finish 1 1 0 0 1
+@ 411 pset 1 1 0 0 tropicraft-0.13.4-b1.7.3:tropicraft.tiki_torch 0
+@ 412 dig-start 1 1 0 0 1
+@ 416 dig-finish 1 1 0 0 1
+@ 418 pset 1 1 0 0 tropicraft-0.13.4-b1.7.3:tropicraft.thatch_bundle 0
+@ 419 dig-start 1 1 0 0 1
+@ 423 dig-finish 1 1 0 0 1
+@ 425 pset 1 1 0 0 tropicraft-0.13.4-b1.7.3:tropicraft.thatch_stairs 0
+@ 426 dig-start 1 1 0 0 1
+@ 430 dig-finish 1 1 0 0 1
+@ 432 pset 1 1 0 0 tropicraft-0.13.4-b1.7.3:tropicraft.thatch_slab 0
+@ 433 dig-start 1 1 0 0 1
+@ 437 dig-finish 1 1 0 0 1
+@ 439 pset 1 1 0 0 tropicraft-0.13.4-b1.7.3:tropicraft.thatch_roof 0
+@ 440 dig-start 1 1 0 0 1
+@ 444 dig-finish 1 1 0 0 1
+@ 446 pset 1 1 0 0 tropicraft-0.13.4-b1.7.3:tropicraft.thatch_fence 0
+@ 447 dig-start 1 1 0 0 1
+@ 451 dig-finish 1 1 0 0 1
+@ 453 pset 1 1 0 0 tropicraft-0.13.4-b1.7.3:tropicraft.thatch_fence_gate 0
+@ 454 dig-start 1 1 0 0 1
+@ 458 dig-finish 1 1 0 0 1
+@ 460 pset 1 1 0 0 tropicraft-0.13.4-b1.7.3:tropicraft.palm_log 0
+@ 461 dig-start 1 1 0 0 1
+@ 465 dig-finish 1 1 0 0 1
+@ 467 pset 1 1 0 0 tropicraft-0.13.4-b1.7.3:tropicraft.palm_leaves 0
+@ 468 dig-start 1 1 0 0 1
+@ 472 dig-finish 1 1 0 0 1
+@ 474 pset 1 1 0 0 tropicraft-0.13.4-b1.7.3:tropicraft.palm_sapling 0
+@ 475 dig-start 1 1 0 0 1
+@ 479 dig-finish 1 1 0 0 1
+@ 481 pset 1 1 0 0 tropicraft-0.13.4-b1.7.3:tropicraft.palm_stairs 0
+@ 482 dig-start 1 1 0 0 1
+@ 486 dig-finish 1 1 0 0 1
+@ 488 pset 1 1 0 0 tropicraft-0.13.4-b1.7.3:tropicraft.palm_slab 0
+@ 489 dig-start 1 1 0 0 1
+@ 493 dig-finish 1 1 0 0 1
+@ 495 pset 1 1 0 0 tropicraft-0.13.4-b1.7.3:tropicraft.palm_fence 0
+@ 496 dig-start 1 1 0 0 1
+@ 500 dig-finish 1 1 0 0 1
+@ 502 pset 1 1 0 0 tropicraft-0.13.4-b1.7.3:tropicraft.palm_fence_gate 0
+@ 503 dig-start 1 1 0 0 1
+@ 507 dig-finish 1 1 0 0 1
+@ 509 pset 1 1 0 0 tropicraft-0.13.4-b1.7.3:tropicraft.coconut 0
+@ 510 dig-start 1 1 0 0 1
+@ 514 dig-finish 1 1 0 0 1
+@ 516 pset 1 1 0 0 tropicraft-0.13.4-b1.7.3:tropicraft.chunk_o_slab 0
+@ 517 dig-start 1 1 0 0 1
+@ 521 dig-finish 1 1 0 0 1
+@ 523 pset 1 1 0 0 tropicraft-0.13.4-b1.7.3:tropicraft.chunk_o_stairs 0
+@ 524 dig-start 1 1 0 0 1
+@ 528 dig-finish 1 1 0 0 1
+@ 530 pitem 2 0 0 0 tropicraft-0.13.4-b1.7.3:tropicraft.pina_colada 4 0
+@ 531 slot 2 1
+@ 532 use-air 2
+@ 533 use -4 ~0 -3 1 tropicraft-0.13.4-b1.7.3:tropicraft.pina_colada 1 0
+@ 533 pitem 2 0 0 0 tropicraft-0.13.4-b1.7.3:tropicraft.color_cloner 4 0
+@ 534 item -4 ~1 -3 tropicraft-0.13.4-b1.7.3:tropicraft.pina_colada 1 0
+@ 534 slot 2 1
+@ 535 use-air 2
+@ 536 use -3 ~0 -3 1 tropicraft-0.13.4-b1.7.3:tropicraft.color_cloner 1 0
+@ 536 pitem 2 0 0 0 tropicraft-0.13.4-b1.7.3:tropicraft.beach_chair 4 0
+@ 537 item -3 ~1 -3 tropicraft-0.13.4-b1.7.3:tropicraft.color_cloner 1 0
+@ 537 slot 2 1
+@ 538 use-air 2
+@ 539 use -2 ~0 -3 1 tropicraft-0.13.4-b1.7.3:tropicraft.beach_chair 1 0
+@ 539 pitem 2 0 0 0 tropicraft-0.13.4-b1.7.3:tropicraft.scale_helmet 4 0
+@ 540 item -2 ~1 -3 tropicraft-0.13.4-b1.7.3:tropicraft.beach_chair 1 0
+@ 540 slot 2 1
+@ 541 use-air 2
+@ 542 use -1 ~0 -3 1 tropicraft-0.13.4-b1.7.3:tropicraft.scale_helmet 1 0
+@ 542 pitem 2 0 0 0 tropicraft-0.13.4-b1.7.3:tropicraft.scale_chestplate 4 0
+@ 543 item -1 ~1 -3 tropicraft-0.13.4-b1.7.3:tropicraft.scale_helmet 1 0
+@ 543 slot 2 1
+@ 544 use-air 2
+@ 545 use 0 ~0 -3 1 tropicraft-0.13.4-b1.7.3:tropicraft.scale_chestplate 1 0
+@ 545 pitem 2 0 0 0 tropicraft-0.13.4-b1.7.3:tropicraft.scale_leggings 4 0
+@ 546 item 0 ~1 -3 tropicraft-0.13.4-b1.7.3:tropicraft.scale_chestplate 1 0
+@ 546 slot 2 1
+@ 547 use-air 2
+@ 548 use 1 ~0 -3 1 tropicraft-0.13.4-b1.7.3:tropicraft.scale_leggings 1 0
+@ 548 pitem 2 0 0 0 tropicraft-0.13.4-b1.7.3:tropicraft.scale_boots 4 0
+@ 549 item 1 ~1 -3 tropicraft-0.13.4-b1.7.3:tropicraft.scale_leggings 1 0
+@ 549 slot 2 1
+@ 550 use-air 2
+@ 551 use 2 ~0 -3 1 tropicraft-0.13.4-b1.7.3:tropicraft.scale_boots 1 0
+@ 551 pitem 2 0 0 0 tropicraft-0.13.4-b1.7.3:tropicraft.eastern_isles_record 4 0
+@ 552 item 2 ~1 -3 tropicraft-0.13.4-b1.7.3:tropicraft.scale_boots 1 0
+@ 552 slot 2 1
+@ 553 use-air 2
+@ 554 use 3 ~0 -3 1 tropicraft-0.13.4-b1.7.3:tropicraft.eastern_isles_record 1 0
+@ 554 pitem 2 0 0 0 tropicraft-0.13.4-b1.7.3:tropicraft.buried_treasure_record 4 0
+@ 555 item 3 ~1 -3 tropicraft-0.13.4-b1.7.3:tropicraft.eastern_isles_record 1 0
+@ 555 slot 2 1
+@ 556 use-air 2
+@ 557 use -4 ~0 -4 1 tropicraft-0.13.4-b1.7.3:tropicraft.buried_treasure_record 1 0
+@ 557 pitem 2 0 0 0 tropicraft-0.13.4-b1.7.3:tropicraft.low_tide_record 4 0
+@ 558 item -4 ~1 -4 tropicraft-0.13.4-b1.7.3:tropicraft.buried_treasure_record 1 0
+@ 558 slot 2 1
+@ 559 use-air 2
+@ 560 use -3 ~0 -4 1 tropicraft-0.13.4-b1.7.3:tropicraft.low_tide_record 1 0
+@ 560 pitem 2 0 0 0 tropicraft-0.13.4-b1.7.3:tropicraft.summering_record 4 0
+@ 561 item -3 ~1 -4 tropicraft-0.13.4-b1.7.3:tropicraft.low_tide_record 1 0
+@ 561 slot 2 1
+@ 562 use-air 2
+@ 563 use -2 ~0 -4 1 tropicraft-0.13.4-b1.7.3:tropicraft.summering_record 1 0
+@ 563 pitem 2 0 0 0 tropicraft-0.13.4-b1.7.3:tropicraft.the_tribe_record 4 0
+@ 564 item -2 ~1 -4 tropicraft-0.13.4-b1.7.3:tropicraft.summering_record 1 0
+@ 564 slot 2 1
+@ 565 use-air 2
+@ 566 use -1 ~0 -4 1 tropicraft-0.13.4-b1.7.3:tropicraft.the_tribe_record 1 0
+@ 566 pitem 2 0 0 0 tropicraft-0.13.4-b1.7.3:tropicraft.trade_winds_record 4 0
+@ 567 item -1 ~1 -4 tropicraft-0.13.4-b1.7.3:tropicraft.the_tribe_record 1 0
+@ 567 slot 2 1
+@ 568 use-air 2
+@ 569 use 0 ~0 -4 1 tropicraft-0.13.4-b1.7.3:tropicraft.trade_winds_record 1 0
+@ 569 pitem 2 0 0 0 tropicraft-0.13.4-b1.7.3:tropicraft.frox_shell 4 0
+@ 570 item 0 ~1 -4 tropicraft-0.13.4-b1.7.3:tropicraft.trade_winds_record 1 0
+@ 570 slot 2 1
+@ 571 use-air 2
+@ 572 use 1 ~0 -4 1 tropicraft-0.13.4-b1.7.3:tropicraft.frox_shell 1 0
+@ 572 pitem 2 0 0 0 tropicraft-0.13.4-b1.7.3:tropicraft.pab_shell 4 0
+@ 573 item 1 ~1 -4 tropicraft-0.13.4-b1.7.3:tropicraft.frox_shell 1 0
+@ 573 slot 2 1
+@ 574 use-air 2
+@ 575 use 2 ~0 -4 1 tropicraft-0.13.4-b1.7.3:tropicraft.pab_shell 1 0
+@ 575 pitem 2 0 0 0 tropicraft-0.13.4-b1.7.3:tropicraft.rube_shell 4 0
+@ 576 item 2 ~1 -4 tropicraft-0.13.4-b1.7.3:tropicraft.pab_shell 1 0
+@ 576 slot 2 1
+@ 577 use-air 2
+@ 578 use 3 ~0 -4 1 tropicraft-0.13.4-b1.7.3:tropicraft.rube_shell 1 0
+@ 578 pitem 2 0 0 0 tropicraft-0.13.4-b1.7.3:tropicraft.solonox_shell 4 0
+@ 579 item 3 ~1 -4 tropicraft-0.13.4-b1.7.3:tropicraft.rube_shell 1 0
+@ 579 slot 2 1
+@ 580 use-air 2
+@ 581 use -4 ~0 -5 1 tropicraft-0.13.4-b1.7.3:tropicraft.solonox_shell 1 0
+@ 581 pitem 2 0 0 0 tropicraft-0.13.4-b1.7.3:tropicraft.starfish_shell 4 0
+@ 582 item -4 ~1 -5 tropicraft-0.13.4-b1.7.3:tropicraft.solonox_shell 1 0
+@ 582 slot 2 1
+@ 583 use-air 2
+@ 584 use -3 ~0 -5 1 tropicraft-0.13.4-b1.7.3:tropicraft.starfish_shell 1 0
+@ 584 pitem 2 0 0 0 minecraft:tile.tropicraft.bamboo_bundle 4 0
+@ 585 item -3 ~1 -5 tropicraft-0.13.4-b1.7.3:tropicraft.starfish_shell 1 0
+@ 585 slot 2 1
+@ 586 use-air 2
+@ 587 use -2 ~0 -5 1 minecraft:tile.tropicraft.bamboo_bundle 1 0
+@ 587 pitem 2 0 0 0 minecraft:tile.tropicraft.bamboo_stairs 4 0
+@ 588 item -2 ~1 -5 minecraft:tile.tropicraft.bamboo_bundle 1 0
+@ 588 slot 2 1
+@ 589 use-air 2
+@ 590 use -1 ~0 -5 1 minecraft:tile.tropicraft.bamboo_stairs 1 0
+@ 590 pitem 2 0 0 0 minecraft:tile.tropicraft.bamboo_slab 4 0
+@ 591 item -1 ~1 -5 minecraft:tile.tropicraft.bamboo_stairs 1 0
+@ 591 slot 2 1
+@ 592 use-air 2
+@ 593 use 0 ~0 -5 1 minecraft:tile.tropicraft.bamboo_slab 1 0
+@ 593 pitem 2 0 0 0 minecraft:tile.tropicraft.bamboo_fence 4 0
+@ 594 item 0 ~1 -5 minecraft:tile.tropicraft.bamboo_slab 1 0
+@ 594 slot 2 1
+@ 595 use-air 2
+@ 596 use 1 ~0 -5 1 minecraft:tile.tropicraft.bamboo_fence 1 0
+@ 596 pitem 2 0 0 0 minecraft:tile.tropicraft.bamboo_fence_gate 4 0
+@ 597 item 1 ~1 -5 minecraft:tile.tropicraft.bamboo_fence 1 0
+@ 597 slot 2 1
+@ 598 use-air 2
+@ 599 use 2 ~0 -5 1 minecraft:tile.tropicraft.bamboo_fence_gate 1 0
+@ 599 pitem 2 0 0 0 minecraft:tile.tropicraft.bamboo_chest 4 0
+@ 600 item 2 ~1 -5 minecraft:tile.tropicraft.bamboo_fence_gate 1 0
+@ 600 slot 2 1
+@ 601 use-air 2
+@ 602 use 3 ~0 -5 1 minecraft:tile.tropicraft.bamboo_chest 1 0
+@ 602 pitem 2 0 0 0 minecraft:tile.tropicraft.tiki_torch 4 0
+@ 603 item 3 ~1 -5 minecraft:tile.tropicraft.bamboo_chest 1 0
+@ 603 slot 2 1
+@ 604 use-air 2
+@ 605 use -4 ~0 -6 1 minecraft:tile.tropicraft.tiki_torch 1 0
+@ 605 pitem 2 0 0 0 minecraft:tile.tropicraft.thatch_bundle 4 0
+@ 606 item -4 ~1 -6 minecraft:tile.tropicraft.tiki_torch 1 0
+@ 606 slot 2 1
+@ 607 use-air 2
+@ 608 use -3 ~0 -6 1 minecraft:tile.tropicraft.thatch_bundle 1 0
+@ 608 pitem 2 0 0 0 minecraft:tile.tropicraft.thatch_stairs 4 0
+@ 609 item -3 ~1 -6 minecraft:tile.tropicraft.thatch_bundle 1 0
+@ 609 slot 2 1
+@ 610 use-air 2
+@ 611 use -2 ~0 -6 1 minecraft:tile.tropicraft.thatch_stairs 1 0
+@ 611 pitem 2 0 0 0 minecraft:tile.tropicraft.thatch_slab 4 0
+@ 612 item -2 ~1 -6 minecraft:tile.tropicraft.thatch_stairs 1 0
+@ 612 slot 2 1
+@ 613 use-air 2
+@ 614 use -1 ~0 -6 1 minecraft:tile.tropicraft.thatch_slab 1 0
+@ 614 pitem 2 0 0 0 minecraft:tile.tropicraft.thatch_roof 4 0
+@ 615 item -1 ~1 -6 minecraft:tile.tropicraft.thatch_slab 1 0
+@ 615 slot 2 1
+@ 616 use-air 2
+@ 617 use 0 ~0 -6 1 minecraft:tile.tropicraft.thatch_roof 1 0
+@ 617 pitem 2 0 0 0 minecraft:tile.tropicraft.thatch_fence 4 0
+@ 618 item 0 ~1 -6 minecraft:tile.tropicraft.thatch_roof 1 0
+@ 618 slot 2 1
+@ 619 use-air 2
+@ 620 use 1 ~0 -6 1 minecraft:tile.tropicraft.thatch_fence 1 0
+@ 620 pitem 2 0 0 0 minecraft:tile.tropicraft.thatch_fence_gate 4 0
+@ 621 item 1 ~1 -6 minecraft:tile.tropicraft.thatch_fence 1 0
+@ 621 slot 2 1
+@ 622 use-air 2
+@ 623 use 2 ~0 -6 1 minecraft:tile.tropicraft.thatch_fence_gate 1 0
+@ 623 pitem 2 0 0 0 minecraft:tile.tropicraft.palm_log 4 0
+@ 624 item 2 ~1 -6 minecraft:tile.tropicraft.thatch_fence_gate 1 0
+@ 624 slot 2 1
+@ 625 use-air 2
+@ 626 use 3 ~0 -6 1 minecraft:tile.tropicraft.palm_log 1 0
+@ 626 pitem 2 0 0 0 minecraft:tile.tropicraft.palm_leaves 4 0
+@ 627 item 3 ~1 -6 minecraft:tile.tropicraft.palm_log 1 0
+@ 627 slot 2 1
+@ 628 use-air 2
+@ 629 use -4 ~0 -7 1 minecraft:tile.tropicraft.palm_leaves 1 0
+@ 629 pitem 2 0 0 0 minecraft:tile.tropicraft.palm_sapling 4 0
+@ 630 item -4 ~1 -7 minecraft:tile.tropicraft.palm_leaves 1 0
+@ 630 slot 2 1
+@ 631 use-air 2
+@ 632 use -3 ~0 -7 1 minecraft:tile.tropicraft.palm_sapling 1 0
+@ 632 pitem 2 0 0 0 minecraft:tile.tropicraft.palm_stairs 4 0
+@ 633 item -3 ~1 -7 minecraft:tile.tropicraft.palm_sapling 1 0
+@ 633 slot 2 1
+@ 634 use-air 2
+@ 635 use -2 ~0 -7 1 minecraft:tile.tropicraft.palm_stairs 1 0
+@ 635 pitem 2 0 0 0 minecraft:tile.tropicraft.palm_slab 4 0
+@ 636 item -2 ~1 -7 minecraft:tile.tropicraft.palm_stairs 1 0
+@ 636 slot 2 1
+@ 637 use-air 2
+@ 638 use -1 ~0 -7 1 minecraft:tile.tropicraft.palm_slab 1 0
+@ 638 pitem 2 0 0 0 minecraft:tile.tropicraft.palm_fence 4 0
+@ 639 item -1 ~1 -7 minecraft:tile.tropicraft.palm_slab 1 0
+@ 639 slot 2 1
+@ 640 use-air 2
+@ 641 use 0 ~0 -7 1 minecraft:tile.tropicraft.palm_fence 1 0
+@ 641 pitem 2 0 0 0 minecraft:tile.tropicraft.palm_fence_gate 4 0
+@ 642 item 0 ~1 -7 minecraft:tile.tropicraft.palm_fence 1 0
+@ 642 slot 2 1
+@ 643 use-air 2
+@ 644 use 1 ~0 -7 1 minecraft:tile.tropicraft.palm_fence_gate 1 0
+@ 644 pitem 2 0 0 0 minecraft:tile.tropicraft.coconut 4 0
+@ 645 item 1 ~1 -7 minecraft:tile.tropicraft.palm_fence_gate 1 0
+@ 645 slot 2 1
+@ 646 use-air 2
+@ 647 use 2 ~0 -7 1 minecraft:tile.tropicraft.coconut 1 0
+@ 647 pitem 2 0 0 0 minecraft:tile.tropicraft.chunk_o_slab 4 0
+@ 648 item 2 ~1 -7 minecraft:tile.tropicraft.coconut 1 0
+@ 648 slot 2 1
+@ 649 use-air 2
+@ 650 use 3 ~0 -7 1 minecraft:tile.tropicraft.chunk_o_slab 1 0
+@ 650 pitem 2 0 0 0 minecraft:tile.tropicraft.chunk_o_stairs 4 0
+@ 651 item 3 ~1 -7 minecraft:tile.tropicraft.chunk_o_slab 1 0
+@ 651 slot 2 1
+@ 652 use-air 2
+@ 653 use -4 ~0 -8 1 minecraft:tile.tropicraft.chunk_o_stairs 1 0
+@ 653 pitem 2 0 0 0 minecraft:tile.tropicraft.commelina_diffusa 4 0
+@ 654 item -4 ~1 -8 minecraft:tile.tropicraft.chunk_o_stairs 1 0
+@ 654 slot 2 1
+@ 655 use-air 2
+@ 656 use -3 ~0 -8 1 minecraft:tile.tropicraft.commelina_diffusa 1 0
+@ 656 pitem 2 0 0 0 minecraft:tile.tropicraft.crocosmia 4 0
+@ 657 item -3 ~1 -8 minecraft:tile.tropicraft.commelina_diffusa 1 0
+@ 657 slot 2 1
+@ 658 use-air 2
+@ 659 use -2 ~0 -8 1 minecraft:tile.tropicraft.crocosmia 1 0
+@ 659 pitem 2 0 0 0 minecraft:tile.tropicraft.orchid 4 0
+@ 660 item -2 ~1 -8 minecraft:tile.tropicraft.crocosmia 1 0
+@ 660 slot 2 1
+@ 661 use-air 2
+@ 662 use -1 ~0 -8 1 minecraft:tile.tropicraft.orchid 1 0
+@ 662 pitem 2 0 0 0 minecraft:tile.tropicraft.canna 4 0
+@ 663 item -1 ~1 -8 minecraft:tile.tropicraft.orchid 1 0
+@ 663 slot 2 1
+@ 664 use-air 2
+@ 665 use 0 ~0 -8 1 minecraft:tile.tropicraft.canna 1 0
+@ 665 pitem 2 0 0 0 minecraft:tile.tropicraft.anemone 4 0
+@ 666 item 0 ~1 -8 minecraft:tile.tropicraft.canna 1 0
+@ 666 slot 2 1
+@ 667 use-air 2
+@ 668 use 1 ~0 -8 1 minecraft:tile.tropicraft.anemone 1 0
+@ 668 pitem 2 0 0 0 minecraft:tile.tropicraft.orange_anthurium 4 0
+@ 669 item 1 ~1 -8 minecraft:tile.tropicraft.anemone 1 0
+@ 669 slot 2 1
+@ 670 use-air 2
+@ 671 use 2 ~0 -8 1 minecraft:tile.tropicraft.orange_anthurium 1 0
+@ 671 pitem 2 0 0 0 minecraft:tile.tropicraft.red_anthurium 4 0
+@ 672 item 2 ~1 -8 minecraft:tile.tropicraft.orange_anthurium 1 0
+@ 672 slot 2 1
+@ 673 use-air 2
+@ 674 use 3 ~0 -8 1 minecraft:tile.tropicraft.red_anthurium 1 0
+@ 674 pitem 2 0 0 0 minecraft:tile.tropicraft.magic_mushroom 4 0
+@ 675 item 3 ~1 -8 minecraft:tile.tropicraft.red_anthurium 1 0
+@ 675 slot 2 1
+@ 676 use-air 2
+@ 677 use -4 ~0 -9 1 minecraft:tile.tropicraft.magic_mushroom 1 0
+@ 677 pitem 2 0 0 0 minecraft:tile.tropicraft.pathos 4 0
+@ 678 item -4 ~1 -9 minecraft:tile.tropicraft.magic_mushroom 1 0
+@ 678 slot 2 1
+@ 679 use-air 2
+@ 680 use -3 ~0 -9 1 minecraft:tile.tropicraft.pathos 1 0
+@ 680 pitem 2 0 0 0 minecraft:tile.tropicraft.acai_vine 4 0
+@ 681 item -3 ~1 -9 minecraft:tile.tropicraft.pathos 1 0
+@ 681 slot 2 1
+@ 682 use-air 2
+@ 683 use -2 ~0 -9 1 minecraft:tile.tropicraft.acai_vine 1 0
+@ 683 pitem 2 0 0 0 minecraft:tile.tropicraft.croton 4 0
+@ 684 item -2 ~1 -9 minecraft:tile.tropicraft.acai_vine 1 0
+@ 684 slot 2 1
+@ 685 use-air 2
+@ 686 use -1 ~0 -9 1 minecraft:tile.tropicraft.croton 1 0
+@ 686 pitem 2 0 0 0 minecraft:tile.tropicraft.dracaena 4 0
+@ 687 item -1 ~1 -9 minecraft:tile.tropicraft.croton 1 0
+@ 687 slot 2 1
+@ 688 use-air 2
+@ 689 use 0 ~0 -9 1 minecraft:tile.tropicraft.dracaena 1 0
+@ 689 pitem 2 0 0 0 minecraft:tile.tropicraft.fern 4 0
+@ 690 item 0 ~1 -9 minecraft:tile.tropicraft.dracaena 1 0
+@ 690 slot 2 1
+@ 691 use-air 2
+@ 692 use 1 ~0 -9 1 minecraft:tile.tropicraft.fern 1 0
+@ 692 pitem 2 0 0 0 minecraft:tile.tropicraft.foliage 4 0
+@ 693 item 1 ~1 -9 minecraft:tile.tropicraft.fern 1 0
+@ 693 slot 2 1
+@ 694 use-air 2
+@ 695 use 2 ~0 -9 1 minecraft:tile.tropicraft.foliage 1 0
+@ 695 pitem 2 0 0 0 minecraft:tile.tropicraft.bromeliad 4 0
+@ 696 item 2 ~1 -9 minecraft:tile.tropicraft.foliage 1 0
+@ 696 slot 2 1
+@ 697 use-air 2
+@ 698 use 3 ~0 -9 1 minecraft:tile.tropicraft.bromeliad 1 0
+@ 698 pitem 2 0 0 0 minecraft:tile.tropicraft.iris 4 0
+@ 699 item 3 ~1 -9 minecraft:tile.tropicraft.bromeliad 1 0
+@ 699 slot 2 1
+@ 700 use-air 2
+@ 701 use -4 ~0 -10 1 minecraft:tile.tropicraft.iris 1 0
+@ 701 pitem 2 0 0 0 minecraft:tile.tropicraft.pineapple 4 0
+@ 702 item -4 ~1 -10 minecraft:tile.tropicraft.iris 1 0
+@ 702 slot 2 1
+@ 703 use-air 2
+@ 704 use -3 ~0 -10 1 minecraft:tile.tropicraft.pineapple 1 0
+@ 704 pitem 2 0 0 0 minecraft:tile.tropicraft.frog_block 4 0
+@ 705 item -3 ~1 -10 minecraft:tile.tropicraft.pineapple 1 0
+@ 705 slot 2 1
+@ 706 use-air 2
+@ 707 use -2 ~0 -10 1 minecraft:tile.tropicraft.frog_block 1 0
+@ 707 pitem 2 0 0 0 minecraft:tile.tropicraft.sifter 4 0
+@ 708 item -2 ~1 -10 minecraft:tile.tropicraft.frog_block 1 0
+@ 708 slot 2 1
+@ 709 use-air 2
+@ 710 use -1 ~0 -10 1 minecraft:tile.tropicraft.sifter 1 0
+@ 711 item -1 ~1 -10 minecraft:tile.tropicraft.sifter 1 0
+@ 718 spawn -8 ~1 -12 tropicraft-0.13.4-b1.7.3:tropicraft:beach_chair 0
+@ 719 spawn -5 ~1 -12 tropicraft-0.13.4-b1.7.3:tropicraft:blue_poison_frog 45
+@ 720 spawn -2 ~1 -12 tropicraft-0.13.4-b1.7.3:tropicraft:eih 90
+@ 721 spawn 1 ~1 -12 tropicraft-0.13.4-b1.7.3:tropicraft:frog 135
+@ 722 spawn 4 ~1 -12 tropicraft-0.13.4-b1.7.3:tropicraft:iguana 180
+@ 723 spawn 7 ~1 -12 tropicraft-0.13.4-b1.7.3:tropicraft:poison_blot 225
+@ 724 spawn -8 ~1 -15 tropicraft-0.13.4-b1.7.3:tropicraft:red_poison_frog 270
+@ 725 spawn -5 ~1 -15 tropicraft-0.13.4-b1.7.3:tropicraft:tropicreeper 315
+@ 726 spawn -2 ~1 -15 tropicraft-0.13.4-b1.7.3:tropicraft:tropiskeleton 0
+@ 727 spawn 1 ~1 -15 tropicraft-0.13.4-b1.7.3:tropicraft:yellow_poison_frog 45
+@ 732 pspawn 1 1 0 1 tropicraft-0.13.4-b1.7.3:tropicraft:beach_chair 0
+@ 734 attack 1 beach_chair
+@ 736 interact 2 beach_chair
+@ 738 pspawn 1 1 0 1 tropicraft-0.13.4-b1.7.3:tropicraft:blue_poison_frog 0
+@ 740 attack 1 blue_poison_frog
+@ 742 interact 2 blue_poison_frog
+@ 744 pspawn 1 1 0 1 tropicraft-0.13.4-b1.7.3:tropicraft:eih 0
+@ 746 attack 1 eih
+@ 748 interact 2 eih
+@ 750 pspawn 1 1 0 1 tropicraft-0.13.4-b1.7.3:tropicraft:frog 0
+@ 752 attack 1 frog
+@ 754 interact 2 frog
+@ 756 pspawn 1 1 0 1 tropicraft-0.13.4-b1.7.3:tropicraft:iguana 0
+@ 758 attack 1 iguana
+@ 760 interact 2 iguana
+@ 762 pspawn 1 1 0 1 tropicraft-0.13.4-b1.7.3:tropicraft:poison_blot 0
+@ 764 attack 1 poison_blot
+@ 766 interact 2 poison_blot
+@ 768 pspawn 1 1 0 1 tropicraft-0.13.4-b1.7.3:tropicraft:red_poison_frog 0
+@ 770 attack 1 red_poison_frog
+@ 772 interact 2 red_poison_frog
+@ 774 pspawn 1 1 0 1 tropicraft-0.13.4-b1.7.3:tropicraft:tropicreeper 0
+@ 776 attack 1 tropicreeper
+@ 778 interact 2 tropicreeper
+@ 790 logout 2
+@ 794 chat 1 /save-all

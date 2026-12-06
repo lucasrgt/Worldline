@@ -9,7 +9,7 @@ since: 2.0
 
 The Sensitivity Atlas measures which first-party bytecode defects each frozen evidence domain can
 detect. Every entry runs an unmodified control against the domain's frozen hash, then runs a fresh
-JVM carrying a targeted load-time bytecode intervention (`tools/harness/sensitivity/agent/`). Every
+JVM carrying a targeted load-time bytecode intervention (`oracles/harness/sensitivity/agent/`). Every
 mutant emits an independent activation witness (`SENSITIVITY_EXERCISED`) proving the fault
 executed; the witness never counts as detection.
 
@@ -150,7 +150,7 @@ closures falls into one of six explicit categories:
 | 14 | `1.2.5` | `wire` | `wire125-extra-rng` | `single` | **Black-box TCP scope:** same black-box boundary on Protocol 29 wire; covered by `1.2.5` `server-simulation`, `client-simulation`, and `saves`. |
 | 15 | `b1.7.3` | `protocol` | `proto-b173-extra-rng` | `m153-dispenser-eject` | **Black-box TCP scope:** protocol smokes assert observable wire behavior, not background weather RNG; covered by white-box `b1.7.3` simulation and saves domains. |
 | 16 | `1.2.5` | `protocol` | `proto125-extra-rng` | `p29-entity-mob-spawn-metadata` | **Black-box TCP scope:** Protocol 29 smokes assert observable wire traces, not background weather RNG; covered by white-box `1.2.5` simulation and saves domains. |
-| 17 | `b1.7.3` | `census` | `census-sound-pitch` | `all` | **Server-side tabular scope:** `behavior/functional-census/` records server attributes, drops, combat, knockback, mining, crafting, and fuel tables, not client audio; sound pitch is covered by `b1.7.3 clientstep` (`client-pitch`) and `1.2.5 clientstep` (`cli125-pitch`). |
+| 17 | `b1.7.3` | `census` | `census-sound-pitch` | `all` | **Server-side tabular scope:** `census/functional/` records server attributes, drops, combat, knockback, mining, crafting, and fuel tables, not client audio; sound pitch is covered by `b1.7.3 clientstep` (`client-pitch`) and `1.2.5 clientstep` (`cli125-pitch`). |
 
 ## Running the Atlas
 
@@ -158,11 +158,33 @@ From the repository root with JDK 21 on `PATH` and headless environment (`unset 
 WAYLAND_DISPLAY XAUTHORITY`):
 
 ```text
-python3 tools/harness/sensitivity/run.py atlas --out local/reports/sensitivity-atlas/run
-python3 tools/harness/sensitivity/run.py atlas --domain lighting --game b1.7.3
-python3 tools/harness/sensitivity/atlas_probes.py --out local/reports/sensitivity-atlas/optin-probes
-PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s tools/harness/sensitivity -v
+python3 oracles/harness/sensitivity/run.py atlas --out local/reports/sensitivity-atlas/run
+python3 oracles/harness/sensitivity/run.py atlas --domain lighting --game b1.7.3
+python3 oracles/harness/sensitivity/atlas_probes.py --out local/reports/sensitivity-atlas/optin-probes
+PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s oracles/harness/sensitivity -v
 ```
 
 See [Verifying changes quickly](../guides/verifying-changes-quickly.md#test-which-changes-a-frozen-case-can-detect)
 for single-mutant runs, output directory format, and status definitions.
+
+## Playtest acceptance: the furnace case
+
+`playtest/acceptance/PlaytestAcceptance.java` checks that a Playtest spec catches
+`srv-b173-furnace-tick`. It runs `playtest/acceptance/furnace/FurnaceSpec.java` on the controlled
+b1.7.3 client twice: unmodified, where the stick burns out at tick 101 and the spec passes, and
+with the defect, where the furnace stays lit one tick longer and the spec fails at tick 101.
+
+The defect comes from the same Atlas agent and hooks as `run.py`. The runner compiles them into
+`.worldline/acceptance/furnace/` and adds `-javaagent:agent.jar=sensitivity:srv-b173-furnace-tick`,
+`-Xbootclasspath/a:hooks.jar` and `-Dsensitivity.mapped` to the second run's JVM only. No product
+code reads a switch: a run without these JVM options can't apply the defect.
+
+```text
+java -Xmx1g gate/Gate.java
+java -Xmx1g playtest/acceptance/PlaytestAcceptance.java
+```
+
+It needs the official JARs and the `controlled-client-tick` smoke output, and starts one game JVM
+at a time. The outputs are written to `.worldline/acceptance/control.txt` and `defect.txt`. The
+same runner also runs `playtest/acceptance/ruby/RubyBlockSpec.java` with the `examplemod` probe
+(see [probe mods](probe-mods.md#examplemod)) and writes `ruby.txt`.

@@ -1,0 +1,71 @@
+lockstep-script 4
+# The cross-era bridge probe on its native era: Forge 3.3.8.152 on the Minecraft 1.2.5 server.
+# Everything happens on a stone platform at y 99 around a fixed spawn, so the same inputs replay
+# on Beta 1.7.3 through the lazuli-loader 1.2.5 bridge: a block with a TileEntity and scheduled
+# metadata pulses, a custom payload channel, a crafting check, the Forge pickup hook, the probe item
+# launching the probe entity, and the block broken by hand dropping two probe items.
+seed 12512599
+rand-seed 12512501
+dist-seed 12512502
+math-seed 12512503
+entity-seed 12512504
+container-seed 12512505
+nether-rand-seed 12512506
+nether-dist-seed 12512507
+end-rand-seed 12512508
+end-dist-seed 12512509
+mobs 0
+preload 196
+anchor none
+nether 0
+end 0
+pvp 1
+level-type default
+structures 1
+gamemode 0
+difficulty 1
+time 0
+spawn 0 100 0
+ticks 200
+digest-every 200
+loader forge-3.3.8.152-server-1.2.5 1642ef6da593daf4da6a9b4f7e63e075f8c07c1bcc9146b4da886b733a975558
+mod worldline-probe-forge-125-bridge ad26dd3b098c3b8509527460ce44ee89512f0266cdb54ed05bf80ac80eab3ae4
+mod-config e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+mod-seed 12512510
+@ 1 set -2 99 -2 1 0
+@ 1 set -2 99 -1 1 0
+@ 1 set -2 99 0 1 0
+@ 1 set -2 99 1 1 0
+@ 1 set -2 99 2 1 0
+@ 1 set -1 99 -2 1 0
+@ 1 set -1 99 -1 1 0
+@ 1 set -1 99 0 1 0
+@ 1 set -1 99 1 1 0
+@ 2 set -1 99 2 1 0
+@ 2 set 0 99 -2 1 0
+@ 2 set 0 99 -1 1 0
+@ 2 set 0 99 0 1 0
+@ 2 set 0 99 1 1 0
+@ 2 set 0 99 2 1 0
+@ 2 set 1 99 -2 1 0
+@ 2 set 1 99 -1 1 0
+@ 2 set 1 99 0 1 0
+@ 3 set 1 99 1 1 0
+@ 3 set 1 99 2 1 0
+@ 3 set 2 99 -2 1 0
+@ 3 set 2 99 -1 1 0
+@ 3 set 2 99 0 1 0
+@ 3 set 2 99 1 1 0
+@ 3 set 2 99 2 1 0
+@ 5 login 0 probe 1
+@ 12 tp 0 0.5 100 0.5
+@ 14 set 1 100 0 212 0
+@ 17 mpkt 0 custom:WL:BRIDGE 4352414654
+@ 20 mpkt 0 custom:WL:BRIDGE 4543484f3a68656c6c6f
+@ 23 place 0 1 0 0 1
+@ 26 pitem 0 0 0 0 3 2 0
+@ 29 pitem 0 0 0 0 4268 3 0
+@ 45 slot 0 1
+@ 48 place 0 -1 -1 0 1
+@ 52 place 0 1 0 0 1
+@ 100 dig-start 0 1 0 0 1

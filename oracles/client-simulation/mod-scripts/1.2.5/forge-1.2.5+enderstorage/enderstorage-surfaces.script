@@ -1,0 +1,80 @@
+client-script 2
+seed 12584500
+world flat
+render frames
+rand-seed 12584501
+dist-seed 12584502
+math-seed 12584503
+entity-seed 12584504
+container-seed 12584505
+display-seed 12584506
+mod-seed 12584000
+difficulty 2
+ticks 138
+digest-every 40
+entity-radius 48
+trace 2
+loader forge-3.3.8.152-client-1.2.5 606e7e860725a3beac211c8814377be05fce2f0d4d31e6591a08a56124883e68
+mod codechickencore-client-0.5.3-1.2.5 787bb483b61f07a438dcdfe79de007c2fd9094810d68861afbf193eed43f2a52
+mod enderstorage-client-1.1.5-1.2.5 fb91edd1e25831be5a60793770abf897ff093f3028dc9f146b8b89d1ffac6750
+mod-config e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+# First-party surface scenario: every mod block set, activated and dug, every mod item given
+# and used, every mod entity spawned and hit, then two save and reload cycles.
+@ 0 time 1000
+@ 0 weather clear
+@ 0 fill -14 -1 -14 14 -1 14 1 0
+@ 0 fill -14 0 -14 14 6 14 0 0
+@ 0 tp 0.5 0 0.5
+@ 0 gamemode 0
+@ 2 set -12 0 2 enderstorage-client-1.1.5-1.2.5:enderchest 0
+@ 8 fill -1 0 -3 1 2 -1 0 0
+@ 8 tp 0.5 0 0.5
+@ 8 look 180 30
+@ 9 set 0 0 -2 enderstorage-client-1.1.5-1.2.5:enderchest 0
+@ 10 give 0 0 1 0
+@ 11 mouse 1 down
+@ 12 mouse 1 up
+@ 14 key escape down
+@ 15 key escape up
+@ 16 button 4
+@ 16 give 0 278 1 0
+@ 17 mouse 0 down
+@ 23 mouse 0 up
+@ 29 tp 0.5 0 0.5
+@ 29 look 0 60
+@ 29 give 0 enderstorage-client-1.1.5-1.2.5:enderpouch 4 0
+@ 30 mouse 1 down
+@ 31 mouse 1 up
+@ 32 key escape down
+@ 33 key escape up
+@ 34 button 4
+@ 35 fill -14 0 -14 14 6 14 0 0
+@ 35 tp 0.5 0 0.5
+@ 35 time 14000
+@ 47 health 20
+@ 47 give 0 276 1 0
+@ 47 look 180 10
+@ 49 mouse 0 down
+@ 50 mouse 0 up
+@ 53 mouse 0 down
+@ 54 mouse 0 up
+@ 57 mouse 0 down
+@ 58 mouse 0 up
+@ 61 mouse 0 down
+@ 62 mouse 0 up
+@ 65 mouse 0 down
+@ 66 mouse 0 up
+@ 69 mouse 0 down
+@ 70 mouse 0 up
+@ 77 key escape down
+@ 78 key escape up
+@ 79 button 4
+@ 80 key escape down
+@ 81 key escape up
+@ 85 rejoin
+@ 105 key escape down
+@ 106 key escape up
+@ 107 button 4
+@ 108 key escape down
+@ 109 key escape up
+@ 113 rejoin
