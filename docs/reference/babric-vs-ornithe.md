@@ -260,3 +260,63 @@ add only its archive to `ornithe`'s, and its `+probe` variants add it to `ornith
 [server](server-simulation.md#lazuli-loader-knot-ornithe-host) and
 [client](client-simulation.md#loader-variants) references give the cases and the equivalence check.
 
+## 11. StationAPI on Ornithe through the Lazuli loader bridge
+
+The variants `lazuli-loader+stationapi` and `lazuli-loader+stationapi+probe` (server and client)
+run the Babric build of StationAPI on the Ornithe host. Fabric Loader `0.19.3` remaps the game to
+`calamus-intermediary-gen2-b1.7.3`, as in `ornithe`; before Fabric reads the mods folder, the Lazuli
+loader's StationAPI bridge (`lazuli-loader-stationapi`, PIN key `loader.bridge`) remaps every mod
+archive from `babric-intermediary-b1.7.3` to Calamus gen2 and Fabric reads the bridged folder
+(`fabric.modsFolder`). The Babric mappings archive stays off the class path.
+
+### 11.1 What the bridge rewrites
+
+- **The join.** Babric and Calamus gen2 classes join through their client or server official names:
+  719 classes pair one to one (Babric fills an absent side with the intermediary name, Calamus leaves
+  it empty). Members join on owner, official name and descriptor: every one of the 2,860 Babric
+  `field_N` and 2,171 `method_N` names names exactly one Calamus member, so a Babric member name can
+  be rewritten without its owner. Three Calamus methods (`compare`, `compareTo` and `m_27822537`)
+  and one field (`f_98282398`) carry two to five Babric names each, where Babric numbers members of
+  unrelated classes apart and Calamus gives them one name; a class that would declare two of them is
+  refused.
+- **Class files.** Only the constant pool's UTF-8 entries change, so names, descriptors, generic
+  signatures, string constants and annotation values (StationAPI writes Mixin targets inline, with no
+  refmap) are rewritten by one token rule and the rest of each class file is copied byte for byte.
+  The 49 classes of the `argo` JSON library keep unobfuscated member names in Babric that Calamus
+  renames; references to them are rewritten by owner (also through a subclass that declares nothing:
+  StationAPI calls `JsonRootNode.getFields`, which `JsonNode` declares), and a subclass of, or a Mixin into, an `argo`
+  class is refused.
+- **Metadata and nesting.** `fabric.mod.json` (injected interfaces), Mixin configs and refmaps,
+  access wideners and the 43 archives nested under `META-INF/jars/` are rewritten the same way. A
+  nested archive with nothing to rewrite (Caffeine, fastutil, DataFixerUpper) keeps its bytes; a
+  rewritten one is stored uncompressed with fixed timestamps, so the bridge output is deterministic
+  and the PIN pins it (`loader.bridged.N`): StationAPI `7bd83cbc9a4f77e5...`, the probe
+  `aa92a37c357fc443...`. The agents verify each bridged archive and its nested archives against
+  those hashes when a class first comes from them.
+
+### 11.2 Equality with native StationAPI
+
+Every case runs twice and both traces must agree. The harness then reads the trace in Babric names
+(each `net/minecraft/unmapped/C_N` replaced by its Babric class through the same official-name join,
+computed independently in `ServerLockstepBridge`) and requires its SHA-256 to equal the frozen trace
+of the native variant (`bridge.native`). A version-3 probe script names its loader archives, and the
+trace echoes them, so the bridged scripts differ from the native ones only in two `loader` lines; the
+comparison checks that and puts the native script's hash, archive lines and line count back first.
+
+| Variant | Domain | Cases equal to native StationAPI in Babric names | Raw trace equal to native |
+| --- | --- | --- | --- |
+| `lazuli-loader+stationapi` | `server-simulation` | 19 / 19 (`stationapi`) | 19 / 19 |
+| `lazuli-loader+stationapi+probe` | `server-simulation` | 2 / 2 (`stationapi+probe`) | 0 / 2 (the scripts name the bridge archives) |
+| `lazuli-loader+stationapi` | `client-simulation` | 35 / 35 (`stationapi`) | 35 / 35 |
+| `lazuli-loader+stationapi+probe` | `client-simulation` | 1 / 1 (`stationapi+probe`) | 0 / 1 (the scripts name the bridge archives) |
+
+The loader-neutral variants list the same `neutral.divergence` cases, ticks and causes as the native
+variants: the bridge adds none and removes none. The hazard lists are the native ones with Calamus
+class names. Locally verified third-party StationAPI mods run the same way under local-only PINs
+(`local/evidence`), each equal to its native local variant.
+
+One divergence came up while building the bridge, and its root cause was in the bridge:
+
+| Symptom | Root cause | Fix |
+| --- | --- | --- |
+| `client-simulation` `stat-achievements` stopped at its first stats checkpoint with `NoSuchMethodError: C_35971787.getFields()` | `station-flattening-v0` `PlayerStatsMixin` calls `argo/jdom/JsonRootNode.getFields`, which `JsonNode` declares. Only `argo` classes that declare a renamed member were bound by owner, so a reference through `JsonRootNode` kept its Babric name | Every class of a package with renamed library members is bound by owner (49 `argo` classes); the bridged StationAPI changed from `a671902a...` to `7bd83cbc...` and the case equals native |

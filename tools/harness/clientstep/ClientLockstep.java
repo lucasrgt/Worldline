@@ -94,6 +94,7 @@ public final class ClientLockstep {
     sources.add(root.resolve("tools/harness/ObservedHashes.java"));
     sources.add(root.resolve("tools/harness/FreezeProof.java"));
     sources.add(root.resolve("tools/harness/ServerLockstepModConfig.java"));
+    sources.add(root.resolve("tools/harness/ServerLockstepBridge.java"));
     Path output = root.resolve(".worldline/clientstep/runner");
     Path stamp = output.resolveSibling("runner.stamp");
     List<String> javac = new ArrayList<>(List.of(javaTool("javac"), "-J-Xmx1g", "-encoding", "UTF-8",

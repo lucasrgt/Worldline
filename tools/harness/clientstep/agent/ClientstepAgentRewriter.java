@@ -88,9 +88,11 @@ final class ClientstepAgentRewriter {
       replaced += rewriteMethod(node.name, method, prefix, factory, vanillaLimit, rewriteClock);
       if (reflection)
         replaced += reflection(method, prefix);
-      if (node.name.equals(FLATTENED_STORAGE)
-          && method.name.equals("method_1009")
-          && method.desc.equals("(Ljava/lang/String;Z)Lnet/minecraft/class_52;"))
+      if (node.name.equals(FLATTENED_STORAGE) // Babric or Calamus gen2 (the Lazuli loader bridge) names
+          && (method.name.equals("method_1009")
+              && method.desc.equals("(Ljava/lang/String;Z)Lnet/minecraft/class_52;")
+          || method.name.equals("m_46878601")
+              && method.desc.equals("(Ljava/lang/String;Z)Lnet/minecraft/unmapped/C_08489468;")))
         replaced += wrapSaveHandler(method, prefix);
     }
     if (replaced == 0)
@@ -218,12 +220,12 @@ final class ClientstepAgentRewriter {
 
   private static int wrapSaveHandler(MethodNode method, String prefix) {
     int replaced = 0;
+    String returned = method.desc.substring(method.desc.indexOf(')') + 1);
     for (AbstractInsnNode insn = method.instructions.getFirst();
         insn != null; insn = insn.getNext()) {
       if (insn.getOpcode() == Opcodes.ARETURN) {
         method.instructions.insertBefore(insn, new MethodInsnNode(Opcodes.INVOKESTATIC,
-            prefix + "ClientstepLoaderHooks", "wrapSaveHandler",
-            "(Lnet/minecraft/class_52;)Lnet/minecraft/class_52;", false));
+            prefix + "ClientstepLoaderHooks", "wrapSaveHandler", "(" + returned + ")" + returned, false));
         replaced++;
       }
     }

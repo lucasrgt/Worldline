@@ -100,8 +100,14 @@ final class ServerLockstepKnot {
     for (Path entry : variant.classpath())
       path.append(File.pathSeparator).append(entry);
     path.append(File.pathSeparator).append(official);
-    command.addAll(List.of("-cp", path.toString(), "net.fabricmc.loader.impl.launch.knot.KnotServer",
-        script.toString(), trace.toString(), world.toString()));
+    String host = "net.fabricmc.loader.impl.launch.knot.KnotServer";
+    command.add("-cp");
+    command.add(path.toString());
+    if (variant.bridge != null)
+      command.addAll(variant.bridge.launch(world, variant.archive(variant.bridge.mappings), host));
+    else
+      command.add(host);
+    command.addAll(List.of(script.toString(), trace.toString(), world.toString()));
     return command;
   }
 

@@ -81,6 +81,7 @@ the one rule for these keys: the PIN verify (`EvidencePin.modSet`) and the serve
 | `hazard.N`, `hazard.N.reason` | Each nondeterminism hazard the agent may meet, with its reason |
 | `loader.jvm.N`, `loader.main`, `loader.mappings`, `loader.remapped`, `loader.remapped.sha256`, `loader.mod-seed` | Launch details of a Knot or seeded run |
 | `loader.derived.N` | `ID CONTENT-SHA256 PATH`: an archive a loader writes at run time (the lazuli-loader's remapped mods), pinned by the content hash of its entries; `ID` owns its classes |
+| `loader.bridge`, `loader.bridge.mappings`, `loader.bridged.N`, `bridge.native` | A knot variant whose Babric-built mods reach the Ornithe host through the Lazuli loader's StationAPI bridge: the bridge archive, the Babric mappings it reads off the class path, the bytes it must write per mod, and the native variant whose traces each case must equal in Babric names ([the bridge](babric-vs-ornithe.md#11-stationapi-on-ornithe-through-the-lazuli-loader-bridge)) |
 | `neutral.mask`, `neutral.difference.<case>`, `neutral.divergence.<case>`, `neutral.divergence.<case>.tick` | How a loader-neutral case may differ from frozen vanilla |
 | `equivalent.variant`, `equivalent.<case>.sha256` | Cross-loader equivalence: the reference variant, and for a native-era case the masked hash of its trace ([equivalence](server-simulation.md#cross-loader-equivalence)) |
 | `mod.descriptors.dir`, `mod.scripts.dir`, `baseline.variant` | Optional, for local-only variants; no committed PIN has `baseline.variant` |

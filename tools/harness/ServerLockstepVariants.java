@@ -49,6 +49,12 @@ final class ServerLockstepVariants {
     List<String> completed = new java.util.ArrayList<>();
     Map<String, String> observed = new TreeMap<>(), differ = new TreeMap<>(); // ObservedHashes, even on failure
     String key = (game.id.equals("b1.7.3") ? "" : game.id + "/") + id + "/server-simulation";
+    ServerLockstepVariant nativeVariant = variant.bridge == null ? null
+        : ServerLockstepVariant.load(root, game, variant.bridge.nativeVariant);
+    Map<String, String> names = nativeVariant == null ? null : ServerLockstepBridge.calamusToBabric(
+        variant.mappings(), variant.archive(variant.bridge.mappings));
+    Map<String, String> nativeHashes = nativeVariant == null ? null
+        : read(nativeVariant.pin.resolveSibling("traces.sha256"));
     for (Map.Entry<String, Path> entry : cases.entrySet()) {
       require(!variant.claim.equals("native-era")
           || Files.readAllLines(entry.getValue()).contains("mod-config " + variant.configHash()),
@@ -57,6 +63,16 @@ final class ServerLockstepVariants {
           check ? expected.get(name) : null);
       completed.add(id + "-" + stem(entry.getValue()));
       observed.put(name, sha);
+      if (nativeVariant != null) { // the bridged run must be the native run, read in Babric names
+        Path nativeScript = nativeVariant.claim.equals("loader-neutral") ? entry.getValue()
+            : nativeVariant.scriptsDir.resolve(entry.getValue().getFileName());
+        String translated = ServerLockstepBridge.nativeHash(game.out(root).resolve(id + "-" + stem(entry.getValue())
+            + ".trace"), entry.getValue(), nativeScript, names);
+        System.out.println("  " + id + " " + name + ": " + (translated.equals(nativeHashes.get(name))
+            ? "equals " : "DIFFERS from ") + nativeVariant.id + " " + nativeHashes.get(name) + " in Babric names");
+        if (!translated.equals(nativeHashes.get(name)))
+          failures.add(id + " " + name + " differs from " + nativeVariant.id + " in Babric names: " + translated);
+      }
       if (check && !expected.get(name).equals(sha))
         differ.put(name, expected.get(name));
       if (variant.claim.equals("loader-neutral") && lockstep.twin().recordsEvidence())

@@ -37,6 +37,8 @@ final class ServerLockstepVariant {
   /** The baseline variant's mod seed, for a baseline run of a variant that names none. */
   Long fallbackModSeed;
   final Properties properties;
+  /** The Lazuli loader's StationAPI bridge, or null (see ServerLockstepBridge). */
+  final ServerLockstepBridge bridge;
   final List<Archive> archives = new ArrayList<>();
   final List<String> hazards = new ArrayList<>();
   final List<String> jvmArgs = new ArrayList<>();
@@ -66,6 +68,7 @@ final class ServerLockstepVariant {
         archives.add(archive(root, kind, properties.getProperty(kind + "." + index),
             properties.getProperty("mod.descriptors.dir")));
     require(archives.stream().anyMatch(archive -> archive.kind().equals("loader")), pin + " names no loader");
+    bridge = ServerLockstepBridge.load(properties);
     for (int index = 1; properties.containsKey("hazard." + index); index++) {
       require(!properties.getProperty("hazard." + index + ".reason", "").isBlank(),
           "hazard." + index + " has no reason");
@@ -192,6 +195,9 @@ final class ServerLockstepVariant {
       lines.add((archive.kind().equals("mod") ? "mod " : "loader ") + archive.id() + " " + archive.sha256() + " "
           + target);
     }
+    if (bridge != null)
+      lines.addAll(bridge.policy(world, archives.stream().collect(java.util.stream.Collectors.toMap(Archive::id,
+          Archive::file))));
     if (!jarMods.isEmpty())
       Files.write(world.resolve("jarmods.list"), jarMods, StandardCharsets.UTF_8);
     lines.add("remapped " + value("loader.remapped.sha256") + " " + world.resolve(value("loader.remapped")));
@@ -239,9 +245,16 @@ final class ServerLockstepVariant {
     return archives.stream().filter(archive -> archive.kind().equals("mod")).toList();
   }
 
-  /** Knot: the loader, the intermediary mappings and the libraries, in PIN order. */
+  /** Knot: the loader, the intermediary mappings and the libraries, in PIN order; never the bridge's mappings. */
   List<Path> classpath() {
-    return archives.stream().filter(archive -> !archive.fabricMod()).map(Archive::file).toList();
+    return archives.stream().filter(archive -> !archive.fabricMod())
+        .filter(archive -> bridge == null || !archive.id().equals(bridge.mappings)).map(Archive::file).toList();
+  }
+
+  /** The archive a PIN key names by id. */
+  Path archive(String id) {
+    return archives.stream().filter(archive -> archive.id().equals(id)).map(Archive::file).findFirst()
+        .orElseThrow(() -> new IllegalStateException(pin + " pins no archive " + id));
   }
 
   /** Knot: the archive named by {@code loader.mappings}, whose tiny file the twin is remapped with. */
