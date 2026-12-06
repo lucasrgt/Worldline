@@ -106,15 +106,15 @@ The innermost setting wins:
 
 | Level | How | Use |
 | --- | --- | --- |
-| Project | `auto_tick = 200` in `playtest.toml` | The default bound, in ticks, for every assertion |
+| Project | `auto_tick = 200` | In `playtest.toml`: the default bound, in ticks, for every assertion |
 | Group | `describe("…", game().autoTick(), …)` | One whole feature in auto mode |
-| Test | `game().autoTick()`, `game().manualTick()` | One test on or off; `autoTick(n)` sets its bound |
+| Test | `game().autoTick()` | One test; `autoTick(n)` sets its bound, `manualTick()` turns it off |
 | Block | `ctx.autoTick(() -> { … })` | Only part of a test |
 | Action | `ctx.settle()` | Ticks until the world stops changing |
-| Assertion | `.within(n)` to wait, `.now()` to check at once | One line |
+| Assertion | `.now()` | One line checks at once; `.within(n)` sets its own wait |
 
 ```java
-test("a sapling grows into a tree", game().seed(173).autoTick(2400).run(ctx -> {
+test("a sapling grows", game().seed(173).autoTick(2400).run(ctx -> {
     BlockAt sapling = ctx.place(Blocks.SAPLING).at(8, 65, 8);
 
     expect(sapling).toBe(Blocks.LOG);
@@ -124,7 +124,7 @@ test("a sapling grows into a tree", game().seed(173).autoTick(2400).run(ctx -> {
 A test that waited says how long in the output:
 
 ```playtest-output
- ✓ SaplingSpec > a sapling grows into a tree 1.9s  passed after 1903 ticks
+ ✓ SaplingSpec > a sapling grows 1.9s  passed after 1903 ticks
 ```
 
 The ticks are the same on every run, so the test stays deterministic. An assertion that never passes fails after the
