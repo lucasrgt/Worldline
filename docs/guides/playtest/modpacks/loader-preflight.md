@@ -1,6 +1,6 @@
 ---
 title: Checks before the game starts
-description: What the lazuli loader checks in a mixed modpack before the game starts, the message each conflict prints and its fix, and how to turn the checks into warnings when you play.
+description: What the lazuli loader checks in a mixed modpack before the game starts, the message each conflict prints and its fix, and how to turn the checks into warnings in the loader's config when you play.
 status: draft
 since: 2.0
 order: 2
@@ -91,20 +91,20 @@ so a bridge mod's block above it has no place in the world:
 
 ## Turn the checks into warnings
 
-When you play and accept the risk, make the loader print the findings and start anyway. Set it in the
-`playtest.toml` at the root of the pack:
+When you play and accept the risk, make the loader print the findings and start anyway. Set it in the loader's own
+config, `lazuli-loader.toml` in the game directory, next to `mods/` and `saves/`:
 
-```toml title="playtest.toml"
-[doctor]
-preflight = "warn"
+```toml title="lazuli-loader.toml"
+[preflight]
+mode = "warn"
 ```
 
-| Value | When you play |
+| `mode` | When you play |
 | --- | --- |
-| `"strict"` | A finding stops the game; the default |
+| `"strict"` | A finding stops the game; the default, also when the file is missing |
 | `"warn"` | Findings print as warnings and the game starts |
 
-Playtest runs ignore this key and are always strict: a test on a pack that can't load cleanly would test the
+Playtest runs ignore this file and are always strict: a test on a pack that can't load cleanly would test the
 wrong game. A Playtest run with a finding stops before any test, with the same message.
 
 ## Next
