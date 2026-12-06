@@ -77,6 +77,15 @@ public final class ConfigMigration {
             if (!key.table().equals(table) || !values.containsKey(key.name)) continue;
             Object value = values.get(key.name);
             if (value.equals(key.fallback)) continue;
+            if (key.isTableMap()) {
+                Map<?, ?> map = (Map<?, ?>) value;
+                if (map.isEmpty()) continue;
+                text.append("\n[").append(key.name).append("]\n");
+                for (Map.Entry<?, ?> entry : map.entrySet())
+                    text.append(quote(String.valueOf(entry.getKey()))).append(" = ")
+                            .append(format(entry.getValue())).append('\n');
+                continue;
+            }
             if (!header) { text.append("\n[").append(table).append("]\n"); header = true; }
             text.append(key.local()).append(" = ").append(format(value)).append('\n');
         }
@@ -85,6 +94,15 @@ public final class ConfigMigration {
     /** One value in TOML syntax. */
     public static String format(Object value) {
         if (value instanceof String) return quote((String) value);
+        if (value instanceof Map) {
+            StringBuilder text = new StringBuilder("{ ");
+            int count = 0;
+            for (Map.Entry<?, ?> entry : ((Map<?, ?>) value).entrySet()) {
+                if (count++ > 0) text.append(", ");
+                text.append(quote(String.valueOf(entry.getKey()))).append(" = ").append(format(entry.getValue()));
+            }
+            return text.append(count == 0 ? "}" : " }").toString();
+        }
         if (!(value instanceof List)) return String.valueOf(value);
         StringBuilder text = new StringBuilder("[");
         for (Object item : (List<?>) value) text.append(text.length() == 1 ? "" : ", ").append(format(item));

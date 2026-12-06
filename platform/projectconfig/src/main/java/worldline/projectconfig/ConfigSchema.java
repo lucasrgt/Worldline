@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
+import java.util.Map;
 
 /** Every key of playtest.toml and of the user config, with its type, default and summary. */
 public final class ConfigSchema {
@@ -16,7 +17,7 @@ public final class ConfigSchema {
             "default", "verbose", "dot", "json", "junit", "agent"));
 
     /** Value types; {@code STRINGS} is an array of strings. */
-    public enum Type { STRING, INTEGER, BOOLEAN, STRINGS }
+    public enum Type { STRING, INTEGER, SEED, BOOLEAN, STRINGS, STRING_MAP, ORDER_MAP }
 
     /** One key. {@code machine} keys may also appear in the user config. */
     public static final class Key {
@@ -28,10 +29,19 @@ public final class ConfigSchema {
             this.name = name; this.type = type; this.fallback = fallback; this.machine = machine;
             this.summary = summary; this.example = example;
         }
+        /** Whether this key defines its own {@code [table]} mapping keys to values. */
+        public boolean isTableMap() { return type == Type.STRING_MAP || type == Type.ORDER_MAP; }
         /** The table this key lives in, or the empty string for a top-level key. */
-        public String table() { int dot = name.indexOf('.'); return dot < 0 ? "" : name.substring(0, dot); }
+        public String table() {
+            if (isTableMap()) return name;
+            int dot = name.lastIndexOf('.');
+            return dot < 0 ? "" : name.substring(0, dot);
+        }
         /** The key name inside its table. */
-        public String local() { return name.substring(name.indexOf('.') + 1); }
+        public String local() {
+            int dot = name.lastIndexOf('.');
+            return dot < 0 ? name : name.substring(dot + 1);
+        }
     }
 
     public static final List<Key> KEYS = Collections.unmodifiableList(Arrays.asList(
@@ -40,8 +50,10 @@ public final class ConfigSchema {
                     "\"stationapi\""),
             key("mods", Type.STRINGS, list(), "Mod archives besides your build output; types are detected.",
                     "[\"libs/other-mod.jar\"]"),
-            key("specs", Type.STRING, "build/classes/java/worldlineTest",
-                    "Compiled specs for the CLI: a class directory or a JAR.", "\"build/spec-classes\""),
+            key("extensions", Type.STRINGS, list(), "Playtest extensions to load, as Maven coordinates.",
+                    "[\"org.example:playtest-ext:1.0.0\"]"),
+            key("specs", Type.STRING, "src/playtest/java",
+                    "Spec source directory, or compiled classes/JAR for the CLI.", "\"src/playtest/java\""),
             key("spec_class", Type.STRING, "*", "Spec class the CLI runs; `*` runs every spec.",
                     "\"example.ChestSpec\""),
             key("classpath", Type.STRINGS, list(), "Extra classes and JARs for specs and the game.",
@@ -52,32 +64,58 @@ public final class ConfigSchema {
                     "\"src/test/snapshots\""),
             machine("game_files", "Folder with `minecraft.jar` and `minecraft_server.jar`; "
                     + "empty means `.local/oracles/b1.7.3`.", "\"/home/me/minecraft/b1.7.3\""),
-            machine("cache", "Folder for downloaded Playtest JARs; empty means the Gradle cache.",
+            machine("cache", "Folder for downloaded Playtest JARs; empty means the user Playtest cache.",
                     "\"/home/me/.cache/playtest\""),
             machine("game_jdk", "JDK the Gradle plugin runs specs with; empty means Gradle's JDK.",
                     "\"/usr/lib/jvm/java-21\""),
             key("runtime.enabled", Type.BOOLEAN, Boolean.TRUE, "`false` runs specs without the game.", "false"),
             key("runtime.provider", Type.STRING, DEFAULT_PROVIDER, "Runtime provider class or runtime id.",
                     "\"stationapi-b1.7.3\""),
-            key("runtime.seed", Type.INTEGER, Long.valueOf(173), "World seed of each run.", "42"),
+            key("runtime.seed", Type.SEED, Long.valueOf(173), "World seed of each run, as integer or text.", "42"),
             key("runtime.lock", Type.STRING, ".local/official-runtime.lock",
                     "File lock that keeps one game open at a time.", "\".worldline/official-runtime.lock\""),
             key("runtime.overlay", Type.BOOLEAN, Boolean.FALSE,
                     "Asks the provider to draw a progress HUD in the game window.", "true"),
             key("report.reporters", Type.STRINGS, list("default", "agent", "junit"),
                     "Reporters of a run: default, verbose, dot, json, junit, agent.", "[\"dot\", \"junit\"]"),
-            key("report.artifacts", Type.STRING, "build/worldline/results", "Folder of per-test artifacts.",
+            key("report.artifacts", Type.STRING, "build/playtest/artifacts", "Folder of per-test artifacts.",
                     "\"build/playtest/artifacts\""),
-            key("report.junit", Type.STRING, "build/test-results/worldlineTest/TEST-worldline.xml",
+            key("report.junit", Type.STRING, "build/playtest/junit.xml",
                     "File the junit reporter writes.", "\"build/junit.xml\""),
-            key("report.json", Type.STRING, "build/worldline/report.json", "File the json reporter writes.",
+            key("report.json", Type.STRING, "build/playtest/report.json", "File the json reporter writes.",
                     "\"build/report.json\""),
+            key("report.html", Type.STRING, "build/playtest/report.html", "Offline HTML report written after each run.",
+                    "\"build/playtest/report.html\""),
+            key("modpack.name", Type.STRING, "", "Display name of the modpack shown in headers.",
+                    "\"Skyblock Classic\""),
+            key("modpack.loader", Type.STRING, "", "Host that loads the modpack; empty uses top-level loader.",
+                    "\"modloader\""),
+            key("modpack.mods", Type.STRINGS, list(), "Mod paths and globs that form the modpack.",
+                    "[\"pack/mods/*.jar\"]"),
+            key("modpack.exclude", Type.STRINGS, list(), "Paths and globs excluded from modpack.mods.",
+                    "[\"pack/mods/old-*.jar\"]"),
+            key("modpack.world", Type.STRING, "", "Save folder copied for modpack world checks and heal.",
+                    "\"pack/world\""),
+            key("modpack.side", Type.STRING_MAP, map(), "Mods restricted to `client` or `server` side.",
+                    "\"minimap\" = \"client\""),
+            key("modpack.order", Type.ORDER_MAP, map(), "Per-mod load order rules (`after`, `before`).",
+                    "\"better-arrows\" = { after = [\"arrow-fix\"] }"),
+            key("modpack.config", Type.STRING_MAP, map(), "Config files copied into the game `config/` folder.",
+                    "\"examplemod.cfg\" = \"pack/config/examplemod.cfg\""),
+            key("modpack.download", Type.STRING_MAP, map(), "Mod download URLs pinned into `playtest.lock`.",
+                    "\"better-arrows\" = \"https://example.com/better-arrows-1.2.zip\""),
             key("doctor.base", Type.STRING, "", "Worldline variant a pack runs on; the Doctor's `--base`.",
                     "\"stationapi\""),
             key("doctor.suppressions", Type.STRINGS, list(), "Suppression files the Doctor applies.",
                     "[\"doctor-suppressions.json\"]"),
+            key("doctor.allow", Type.STRING_MAP, map(), "Accepted Doctor finding keys mapped to reasons.",
+                    "\"class-overlap:EntityArrow\" = \"arrow-fix replaces the arrow on purpose\""),
+            key("doctor.budget.tick", Type.STRING, "", "Per-tick budget enforced by `playtestDoctor --run`.",
+                    "\"5ms\""),
+            key("doctor.budget.memory", Type.STRING, "", "Memory budget enforced by `playtestDoctor --run`.",
+                    "\"150MB\""),
             key("matrix.loader", Type.STRINGS, list(), "Hosts to run the same tests on, one run each.",
-                    "[\"modloader\", \"lazuli\"]")));
+                    "[\"modloader\", \"stationapi\"]")));
 
     private ConfigSchema() {}
 
@@ -129,4 +167,5 @@ public final class ConfigSchema {
     private static List<String> list(String... items) {
         return Collections.unmodifiableList(Arrays.asList(items));
     }
+    private static Map<String, Object> map() { return Collections.emptyMap(); }
 }

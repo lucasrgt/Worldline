@@ -30,6 +30,7 @@ public final class ProjectConfigTest {
             migrateFailsClosed(root);
             initialFileReadsBack(root);
             gameFilesFollowPrecedence(root);
+            seedAndModpackKeysParseAndValidate(root);
         } finally { delete(root); }
         System.out.println("ProjectConfigTest passed");
     }
@@ -47,8 +48,9 @@ public final class ProjectConfigTest {
         refuses(root, "mod = [\"a.jar\"]\n", "playtest.toml:1: unknown key mod; did you mean mods?");
         refuses(root, "[runtime]\nsed = 1\n", "playtest.toml:2: unknown key runtime.sed; did you mean runtime.seed?");
         refuses(root, "[reports]\n", "unknown table [reports]; did you mean [report]?");
-        refuses(root, "[runtime]\nseed = \"1\"\n", "runtime.seed in");
-        refuses(root, "loader = \"forge\"\n", "loader in");
+        refuses(root, "[runtime]\nseed = true\n", "runtime.seed in");
+        refuses(root, "[runtime]\nseed = \"  \"\n", "runtime.seed in");
+        refuses(root, "loader = \"custom_unknown\"\n", "loader in");
         refuses(root, "[matrix]\nloader = [\"auto\"]\n", "unknown loader auto");
         refuses(root, "[report]\nreporters = [\"html\"]\n", "unknown reporter html");
         refuses(root, "specs = \"\"\n", "specs in");
@@ -170,6 +172,39 @@ public final class ProjectConfigTest {
         require(files.client.equals(Paths.get("/env/client.jar")), "environment over game_files");
         files = GameFiles.resolve(config, withEnv, "/flag/client.jar", null, null);
         require(files.client.equals(Paths.get("/flag/client.jar")), "explicit over environment");
+    }
+
+    private static void seedAndModpackKeysParseAndValidate(Path root) throws Exception {
+        Path p1 = write(root.resolve("seed-num"), "playtest.toml", "[runtime]\nseed = \"42\"\n");
+        Path p2 = write(root.resolve("seed-txt"), "playtest.toml", "[runtime]\nseed = \"skyblock\"\n");
+        require(ConfigLoader.load(p1, locations(root, "linux")).integer("runtime.seed") == 42L, "numeric seed string");
+        require(ConfigLoader.load(p2, locations(root, "linux")).integer("runtime.seed")
+                == (long) "skyblock".hashCode(), "text seed hashes with String.hashCode");
+        Path pack = write(root.resolve("pack"), "playtest.toml",
+                "extensions = [\"org.example:ext:1.0\"]\n"
+                + "[modpack]\nname = \"Sky\"\nloader = \"modloader\"\nmods = [\"pack/*.jar\"]\n"
+                + "exclude = [\"pack/old-*.jar\"]\nworld = \"pack/world\"\n"
+                + "[modpack.side]\n\"minimap\" = \"client\"\n"
+                + "[modpack.order]\n\"better-arrows\" = { after = [\"arrow-fix\"] }\n"
+                + "[modpack.config]\n\"ex.cfg\" = \"pack/ex.cfg\"\n"
+                + "[modpack.download]\n\"better-arrows\" = \"https://example.com/a.jar\"\n"
+                + "[doctor.allow]\n\"class-overlap:EntityArrow\" = \"intentional\"\n"
+                + "[doctor.budget]\ntick = \"5ms\"\nmemory = \"150MB\"\n");
+        ProjectConfig cfg = ConfigLoader.load(pack, locations(root, "linux"));
+        require(cfg.strings("extensions").equals(Arrays.asList("org.example:ext:1.0")), "extensions");
+        require(cfg.string("modpack.name").equals("Sky"), "modpack.name");
+        require(cfg.stringMap("modpack.side").get("minimap").equals("client"), "modpack.side");
+        require(cfg.orderMap("modpack.order").get("better-arrows").get("after")
+                .equals(Arrays.asList("arrow-fix")), "modpack.order");
+        require(cfg.stringMap("modpack.config").get("ex.cfg").equals("pack/ex.cfg"), "modpack.config");
+        require(cfg.stringMap("doctor.allow").get("class-overlap:EntityArrow").equals("intentional"), "doctor.allow");
+        require(cfg.string("doctor.budget.tick").equals("5ms"), "doctor.budget.tick");
+        String rendered = ConfigMigration.render(cfg.values(), Collections.<Path>emptyList());
+        ProjectConfig reread = ProjectConfig.defaults(pack).with(
+                ConfigLoader.layer(TomlDocument.parse("r.toml", rendered), false, pack, locations(root, "linux")), "r");
+        require(reread.values().equals(cfg.values()), "modpack render round-trips");
+        refuses(root, "[modpack.side]\n\"x\" = \"both\"\n", "client");
+        refuses(root, "[doctor.budget]\ntick = \"bad\"\n", "5ms");
     }
 
     private static ConfigLocations locations(Path root, String os) {
