@@ -1,0 +1,86 @@
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+
+/**
+ * The case ledger of the client lockstep ({@link CaseSuiteRun}): {@code verify}, {@code connect-verify} and
+ * {@code verify-VARIANT} record each script as it finishes in {@code ledger.tsv} beside the entry's PIN, skip
+ * scripts that hold a PASS under their current key, and replay a failed script alone to tell FLAKY from FAIL.
+ * The verify receipt is written only when the whole case list is sealed, and then lists every case's frozen
+ * hash. Fast mode and coverage runs keep the plain loop.
+ *
+ * <p>A script's key covers its own files ({@code NAME.script}, {@code .sha256}, {@code .trace}, {@code .net}),
+ * the entry's producers and PIN, the runner and the harness sources it reaches, the game JDK, and for a
+ * variant its line of {@code traces.sha256}. Connect cases are named {@code connect/NAME}.
+ */
+final class ClientstepLedger {
+  /** Runs one script; returns null when it passed, else why it failed. */
+  interface Check {
+    String run(Path script) throws Exception;
+  }
+
+  private ClientstepLedger() {
+  }
+
+  static boolean applies(ClientstepWorkspace w) {
+    return !VerifyMode.fast() && !w.coverage;
+  }
+
+  /** The harness sources the client runner reaches, and the runner itself. */
+  static List<String> closure(Path root) throws Exception {
+    return ManifestCaseKeys.clientClosure(root);
+  }
+
+  /**
+   * Verifies {@code scripts} of manifest entry {@code entry} through the ledger. {@code frozen} names each
+   * case's frozen hash; with {@code keyed} it also enters each case's key (a variant's line of
+   * {@code traces.sha256}, which is no file of the case). Returns the outcome; the caller fails the run unless
+   * every selected case passed.
+   */
+  static CaseSuiteRun.Outcome verify(ClientstepWorkspace w, String entry, String prefix, List<Path> scripts,
+      Map<String, String> frozen, boolean keyed, Check check) throws Exception {
+    Map<String, Path> byId = new LinkedHashMap<>();
+    List<ManifestCaseKeys.Case> cases = new ArrayList<>();
+    Map<String, String> frozenById = new LinkedHashMap<>();
+    for (Path script : scripts) {
+      String name = ClientstepWorkspace.stem(script), id = prefix + name;
+      String relative = w.root.relativize(script).toString().replace('\\', '/');
+      byId.put(id, script);
+      Map<String, String> values = keyed && frozen.containsKey(name) ? Map.of("frozen", frozen.get(name)) : Map.of();
+      cases.add(new ManifestCaseKeys.Case(id, List.of(relative.substring(0, relative.length() - 7)), values));
+      if (frozen.containsKey(name)) frozenById.put(id, frozen.get(name));
+    }
+    CaseRun.Single single = id -> {
+      String failure = check.run(byId.get(id));
+      return new CaseRun.Attempt(id, failure == null ? CaseLedger.PASS : CaseLedger.FAIL,
+          failure == null ? "" : failure, -1);
+    };
+    return CaseSuiteRun.run(w.root, entry, cases, closure(w.root), frozenById, w.twin.version(),
+        w.twin.recordsEvidence(), 1, single);
+  }
+
+  /** Each script's frozen hash from its {@code NAME.sha256}. */
+  static Map<String, String> frozen(List<Path> scripts) throws Exception {
+    Map<String, String> frozen = new LinkedHashMap<>();
+    for (Path script : scripts) {
+      Path file = script.resolveSibling(ClientstepWorkspace.stem(script) + ".sha256");
+      if (Files.isRegularFile(file))
+        frozen.put(ClientstepWorkspace.stem(script), Files.readString(file, StandardCharsets.UTF_8).trim());
+    }
+    return frozen;
+  }
+
+  /** The failure message of an outcome's FLAKY and FAIL cases, or null when every selected case passed. */
+  static String failures(String label, CaseSuiteRun.Outcome outcome) {
+    List<String> bad = new ArrayList<>();
+    outcome.results().forEach((id, result) -> {
+      if (!result.equals(CaseLedger.PASS)) bad.add(id + " " + result);
+    });
+    return bad.isEmpty() ? null : label + ": " + bad.size() + " case(s) did not pass: " + bad
+        + "; the ledger keeps every other case, rerun only these";
+  }
+}

@@ -6,6 +6,7 @@ import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.Properties;
 import java.util.stream.Stream;
 
@@ -116,7 +117,26 @@ public final class ClientstepRunner {
       runOfficialCoverage(twins, isConnect ? connect : evidence, selector);
       return;
     }
-    if (selector.equals("verify") || selector.equals("freeze")) {
+    boolean sealed = true; // a ledger verify writes its receipt only when every case holds a current PASS
+    if ((selector.equals("verify") || selector.equals("connect-verify")) && ClientstepLedger.applies(w)) {
+      boolean isConnect = selector.startsWith("connect");
+      List<Path> scripts = evidenceScripts(isConnect ? connect : evidence);
+      Map<String, String> frozen = ClientstepLedger.frozen(scripts);
+      CaseSuiteRun.Outcome outcome = ClientstepLedger.verify(w, entry(), isConnect ? "connect/" : "", scripts,
+          frozen, false, script -> {
+            int before = customDiffs.size();
+            evidence(twins, script, false);
+            return customDiffs.size() == before ? null : "diverged from its frozen sha256";
+          });
+      customDiffs.clear();
+      outcome.results().forEach((id, result) -> {
+        if (!result.equals(CaseLedger.PASS)) customDiffs.add(id + " " + result);
+        else differ.remove(id.substring(id.indexOf('/') + 1));
+      });
+      sealed = outcome.seal().sealed();
+      if (sealed) // every case passed under its key, so its trace hash is its frozen hash
+        frozen.forEach(checked::putIfAbsent);
+    } else if (selector.equals("verify") || selector.equals("freeze")) {
       for (Path script : evidenceScripts(evidence))
         evidence(twins, script, selector.equals("freeze"));
     } else if (selector.equals("connect-verify") || selector.equals("connect-freeze")) {
@@ -164,7 +184,7 @@ public final class ClientstepRunner {
     if (!customDiffs.isEmpty())
       throw new IllegalStateException("client lockstep (" + w.game.id + ") jdk" + w.twin.major()
           + ": " + customDiffs.size() + " script(s) diverged from their frozen hashes: " + customDiffs);
-    if (w.twin.recordsEvidence()
+    if (w.twin.recordsEvidence() && sealed
         && List.of("verify", "freeze", "connect-verify", "connect-freeze").contains(selector))
       VerifyReceipt.write(w.root, entry(), selector, "4/4 MATCH" + (confirmed.isEmpty() ? "" : " ("
           + (checked.size() - confirmed.size()) + " run 4/4, " + confirmed.size() + " confirmed against their 4/4"
