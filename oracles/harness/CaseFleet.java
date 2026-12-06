@@ -72,7 +72,7 @@ final class CaseFleet {
         if (lease != null) held.add(lease);
       }
       if (held.isEmpty()) {
-        Thread.sleep(pollMillis);
+        BoundedSleep.millis(pollMillis);
         continue;
       }
       finished += run(held, executor, results, commit, gameJdk);
