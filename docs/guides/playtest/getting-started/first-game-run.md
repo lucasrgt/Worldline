@@ -30,7 +30,7 @@ public final class RubyBlockSpec extends PlaytestSpec {
         test("the ruby block stays after a tick", game().run(ctx -> {
             ctx.setBlock(pos(8, 65, 8), block("examplemod:ruby_block"));
             ctx.tick();
-            expect(ctx.block(pos(8, 65, 8))).toEqual(block("examplemod:ruby_block"));
+            expect(ctx.at(pos(8, 65, 8))).toBe(block("examplemod:ruby_block"));
         }));
     }
 }
