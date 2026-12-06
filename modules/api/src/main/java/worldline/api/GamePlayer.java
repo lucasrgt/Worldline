@@ -21,6 +21,11 @@ public interface GamePlayer extends GameEntity {
         throw new UnsupportedOperationException("give is not supported by this runtime");
     }
 
+    /** Height of {@link #position()} above the player's feet. */
+    default double eyeHeight() {
+        throw new UnsupportedOperationException("eye height is not supported by this runtime");
+    }
+
     default WearCensus wear() {
         return WearCensus.empty();
     }
