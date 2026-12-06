@@ -137,7 +137,7 @@ test("sapling grows", game().seed(173).run(ctx -> {
 ```
 
 With the same seed and the same calls, every run gives the same result, on any machine. A test that passes once
-always passes. To wait for a value instead of counting ticks, see [ticking the game](../learn/ticking-the-game.md).
+always passes. To wait for a value instead of counting ticks, see [waiting for the game](../learn/ticking-the-game.md).
 
 ## Check that something changes
 
@@ -162,13 +162,15 @@ lambda: `expect(() -> ctx.player().position().y()).toChange().when(…)`.
 
 ## Matching vanilla
 
-`toMatchVanilla` checks that a behaviour is still exactly what Beta 1.7.3 does, against Worldline's frozen
-evidence. Use it to prove your mod didn't change vanilla by accident:
+`toMatchVanilla` checks that a behaviour is still exactly what Beta 1.7.3 does. Use it to prove your mod didn't
+change vanilla by accident:
 
 ```java
 test("mob spawning is untouched", game().run(ctx ->
-    expect(ctx).toMatchVanilla("mob-spawning", "spawn-trace", "sha256")));
+    expect(ctx).toMatchVanilla("mob-spawning")));
 ```
+
+See [snapshots and vanilla](../learn/snapshots-and-vanilla.md#check-that-vanilla-is-untouched).
 
 ## Reading test output
 

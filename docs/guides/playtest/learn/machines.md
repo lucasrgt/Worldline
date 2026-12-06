@@ -179,5 +179,5 @@ When the steam never comes, the failure shows the tank and the tick it stopped a
 
 ## Next
 
-- [Ticking the game](ticking-the-game.md)
+- [Waiting for the game](ticking-the-game.md)
 - [Machine map reference](../../../reference/playtest/machine-map.md)

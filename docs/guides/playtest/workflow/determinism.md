@@ -104,5 +104,5 @@ With the contract kept, the same seed can't give two results, so a flaky test al
 
 ## Next
 
-- [Ticking the game](../learn/ticking-the-game.md)
+- [Waiting for the game](../learn/ticking-the-game.md)
 - [Determinism for cases](../cases-and-fixtures/determinism.md)

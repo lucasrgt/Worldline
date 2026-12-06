@@ -214,4 +214,4 @@ expect(pump.below())
 ## Next
 
 - [Game assertions](game-assertions.md)
-- [Ticking the game](ticking-the-game.md)
+- [Waiting for the game](ticking-the-game.md)

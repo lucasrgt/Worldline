@@ -1,12 +1,12 @@
 ---
-title: Ticking the game
+title: Waiting for the game
 description: Move the game forward with tick and tickTo, wait for values with within and throughout, check a sequence of block states, check at the end or on every tick, and chain waits with sequences.
 status: draft
 since: 2.0
 order: 3
 ---
 
-# Ticking the game
+# Waiting for the game
 
 Move the game forward one tick at a time and assert on things that take time: a sapling growing, a furnace
 finishing, a machine that must never overheat. A tick is one step of the game loop, 1/20 of a second in normal play.

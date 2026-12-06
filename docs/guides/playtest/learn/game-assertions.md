@@ -144,7 +144,7 @@ test("a stick burns for 100 ticks", game().run(ctx -> {
 }));
 ```
 
-`ctx.tickTo(100)` runs the game to tick 100; see [ticking the game](ticking-the-game.md). If there is no container
+`ctx.tickTo(100)` runs the game to tick 100; see [waiting for the game](ticking-the-game.md). If there is no container
 in that block, the test fails with `no container at (8, 65, 8): found b1.7.3:stone`.
 
 `ctx.entity(type)` returns the only entity of that type, and fails if there are none or more than one.
