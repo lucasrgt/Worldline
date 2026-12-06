@@ -13,7 +13,7 @@ import java.util.Properties;
 import java.util.concurrent.TimeUnit;
 
 /** Qualifies the SPI-discovered TestKit provider against two fresh headless StationAPI pairs. */
-public final class M620StationapiTestkitDriverCycle {
+public final class M620StationapiPlaytestDriverCycle {
     private static final String ID = "m620-stationapi-testkit-driver";
     private static final String SIGNAL = "provider=stationapi-b1.7.3,discovery=spi,sessions=2,"
             + "testkit=2-pass,ticks=2,isolation=fresh-client+server,profiler=2-sealed-wlpr";
@@ -27,10 +27,10 @@ public final class M620StationapiTestkitDriverCycle {
 
     public static void main(String[] arguments) {
         if (!Arrays.equals(arguments, new String[] {ID})) {
-            System.err.println("usage: M620StationapiTestkitDriverCycle " + ID);
+            System.err.println("usage: M620StationapiPlaytestDriverCycle " + ID);
             System.exit(2);
         }
-        try { new M620StationapiTestkitDriverCycle().execute(); }
+        try { new M620StationapiPlaytestDriverCycle().execute(); }
         catch (Exception error) {
             System.err.println("M620 StationAPI TestKit driver failed: " + error.getMessage());
             System.exit(1);
@@ -62,7 +62,7 @@ public final class M620StationapiTestkitDriverCycle {
                 classes.resolve("testapi"));
         compile(adapter, "21", testApi,
                 root.resolve("loaders/stationapi/adapter/src/main/java"));
-        Path service = adapter.resolve("META-INF/services/worldline.test.TestRuntimeProvider");
+        Path service = adapter.resolve("META-INF/services/org.lazuria.playtest.TestRuntimeProvider");
         Files.createDirectories(service.getParent());
         Files.writeString(service, "worldline.stationapi.StationApiTestRuntimeProvider\n",
                 StandardCharsets.UTF_8);

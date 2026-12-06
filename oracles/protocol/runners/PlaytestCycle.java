@@ -13,19 +13,19 @@ import java.util.Properties;
 import java.util.stream.Stream;
 
 /** Runs the external Java example suite through the verified b1.7.3 provider. */
-public final class TestKitCycle {
+public final class PlaytestCycle {
   private static final String ID = "testkit-cycle";
   private static final String SIGNAL = "specs=11,tests=31,runtime=fresh-serial";
   private final Path root = Paths.get("").toAbsolutePath().normalize();
-  private TestKitCycle() {
+  private PlaytestCycle() {
   }
   public static void main(String[] arguments) {
     if (!Arrays.equals(arguments, new String[] {ID})) {
-      System.err.println("usage: java oracles/protocol/runners/TestKitCycle.java " + ID);
+      System.err.println("usage: java oracles/protocol/runners/PlaytestCycle.java " + ID);
       System.exit(2);
     }
     try {
-      new TestKitCycle().execute();
+      new PlaytestCycle().execute();
     } catch (Exception failure) {
       System.err.println("TestKit cycle failed: " + failure.getMessage());
       System.exit(1);

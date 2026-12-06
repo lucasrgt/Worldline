@@ -21,10 +21,19 @@ final class SmokeDiscovery {
 
     private SmokeDiscovery() {}
 
+    /** Runners renamed after their descriptors froze: frozen runner.source name to current name. */
+    static final Map<String, String> RENAMED_RUNNERS = Map.of(
+            "TestKitCycle.java", "PlaytestCycle.java",
+            "M620StationapiTestkitDriverCycle.java", "M620StationapiPlaytestDriverCycle.java",
+            "M767ModloaderForgeTestkitProviderCycle.java", "M767ModloaderForgePlaytestProviderCycle.java");
+
     /** A runner.source in the current spelling. */
     static String normalizeRunner(String configured) {
-        return configured.startsWith(LEGACY_RUNNERS)
+        String runner = configured.startsWith(LEGACY_RUNNERS)
                 ? RUNNERS + configured.substring(LEGACY_RUNNERS.length()) : configured;
+        if (!runner.startsWith(RUNNERS)) return runner;
+        String name = runner.substring(RUNNERS.length());
+        return RUNNERS + RENAMED_RUNNERS.getOrDefault(name, name);
     }
 
     static List<Entry> discover(Path root) throws IOException {

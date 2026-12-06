@@ -60,7 +60,7 @@ public final class StationApiWorldControlsCycle {
                 classes.resolve("testapi"));
         compile(adapter, "21", testApi,
                 root.resolve("loaders/stationapi/adapter/src/main/java"));
-        Path service = adapter.resolve("META-INF/services/worldline.test.TestRuntimeProvider");
+        Path service = adapter.resolve("META-INF/services/org.lazuria.playtest.TestRuntimeProvider");
         Files.createDirectories(service.getParent());
         Files.writeString(service, "worldline.stationapi.StationApiTestRuntimeProvider\n",
                 StandardCharsets.UTF_8);

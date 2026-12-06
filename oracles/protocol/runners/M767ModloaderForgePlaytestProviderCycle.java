@@ -13,7 +13,7 @@ import java.util.Properties;
 import java.util.concurrent.TimeUnit;
 
 /** Qualifies SPI-discovered ModLoader and Forge providers against fresh real clients. */
-public final class M767ModloaderForgeTestkitProviderCycle {
+public final class M767ModloaderForgePlaytestProviderCycle {
     private static final String ID = "m767-modloader-forge-testkit-provider";
     private static final String SIGNAL = "providers=modloader-b1.7.3+forge-b1.7.3,discovery=spi,"
             + "sessions=4,testkit=4-pass,ticks=4,isolation=fresh-singleplayer-client,"
@@ -25,10 +25,10 @@ public final class M767ModloaderForgeTestkitProviderCycle {
 
     public static void main(String[] arguments) {
         if (!Arrays.equals(arguments, new String[] {ID})) {
-            System.err.println("usage: M767ModloaderForgeTestkitProviderCycle " + ID);
+            System.err.println("usage: M767ModloaderForgePlaytestProviderCycle " + ID);
             System.exit(2);
         }
-        try { new M767ModloaderForgeTestkitProviderCycle().execute(); }
+        try { new M767ModloaderForgePlaytestProviderCycle().execute(); }
         catch (Exception error) {
             System.err.println("M767 legacy TestKit provider failed: " + error.getMessage());
             System.exit(1);
@@ -45,7 +45,7 @@ public final class M767ModloaderForgeTestkitProviderCycle {
         Path java8 = input("WORLDLINE_JAVA8_HOME", null);
         String prepared = capture("prepare", Arrays.asList(javaTool(), root.resolve(
                 "loaders/tools/LegacyProfilerQualificationLauncher.java").toString(),
-                "--prepare-testkit-all", base.toString(), artifacts.toString(), java8.toString()), 900);
+                "--prepare-playtest-all", base.toString(), artifacts.toString(), java8.toString()), 900);
         for (String loader : Arrays.asList("modloader", "forge")) SmokeSupport.require(
                 prepared.contains("WORLDLINE_LEGACY_TESTKIT_PREPARED=" + loader),
                 "legacy client was not prepared: " + loader);
@@ -57,10 +57,10 @@ public final class M767ModloaderForgeTestkitProviderCycle {
         List<Path> api = Arrays.asList(classes.resolve("api"), classes.resolve("testmodel"),
                 classes.resolve("testapi"));
         compile(adapter, "21", api, root.resolve("loaders/modloader-forge/adapter/src/main/java"));
-        Path service = adapter.resolve("META-INF/services/worldline.test.TestRuntimeProvider");
+        Path service = adapter.resolve("META-INF/services/org.lazuria.playtest.TestRuntimeProvider");
         Files.createDirectories(service.getParent());
         Files.copy(root.resolve("loaders/modloader-forge/adapter/src/main/resources/META-INF/services/"
-                + "worldline.test.TestRuntimeProvider"), service);
+                + "org.lazuria.playtest.TestRuntimeProvider"), service);
         compile(specs, "8", api, smoke.resolve("spec-src"));
         for (String loader : Arrays.asList("modloader", "forge")) {
             String output = runTestKit(loader, java8, classes, adapter, specs);
@@ -89,7 +89,7 @@ public final class M767ModloaderForgeTestkitProviderCycle {
         List<String> command = new ArrayList<String>(Arrays.asList(javaTool(),
                 "-Dworldline.legacy." + loader + ".workspace=" + workspace,
                 "-Dworldline.legacy.java8Home=" + java8,
-                "-Dworldline.legacy.testkit.hud.capture=true",
+                "-Dworldline.legacy.playtest.hud.capture=true",
                 "-Dworldline.legacy.timeoutSeconds=" + SmokeSupport.value(descriptor,
                         "session.timeout.seconds"), "-classpath", join(runtime),
                 "worldline.cli.WorldlineCli", "test", "run", specs.toString(),
