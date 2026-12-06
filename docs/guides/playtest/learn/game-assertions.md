@@ -125,20 +125,27 @@ fills a slot and returns the container, so puts chain; `get(slot)` reads a slot.
 `Furnace.INPUT`, `Furnace.FUEL` and `Furnace.OUTPUT`.
 
 ```java
-test("a stick smelts iron ore", game().run(ctx -> {
+test("a stick burns for 100 ticks", game().run(ctx -> {
     // Arrange
     BlockAt furnace = ctx.place(Blocks.FURNACE).at(8, 65, 8);
-
-    // Act
     furnace.container().put(Furnace.FUEL, Items.STICK).put(Furnace.INPUT, Items.IRON_ORE);
 
+    // Act
+    ctx.tickTo(100);
+
     // Assert
-    expect(furnace).toBe(Blocks.LIT_FURNACE).atTick(100);
+    expect(furnace).toBe(Blocks.LIT_FURNACE);
+
+    // Act
+    ctx.tick();
+
+    // Assert
+    expect(furnace).toBe(Blocks.FURNACE);
 }));
 ```
 
-`atTick(100)` ticks the game to tick 100 and checks there; see [ticking the game](ticking-the-game.md). If there is
-no container in that block, the test fails with `no container at (8, 65, 8): found b1.7.3:stone`.
+`ctx.tickTo(100)` runs the game to tick 100; see [ticking the game](ticking-the-game.md). If there is no container
+in that block, the test fails with `no container at (8, 65, 8): found b1.7.3:stone`.
 
 `ctx.entity(type)` returns the only entity of that type, and fails if there are none or more than one.
 `ctx.entities(type)` returns them all as a list. `isAt(block)` passes when the entity stands in that block:

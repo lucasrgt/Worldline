@@ -141,16 +141,20 @@ always passes. To wait for a value instead of counting ticks, see [ticking the g
 
 ## Checking that a value changes
 
-`expect(...).toChangeFromTo(before, after, step)` checks a value before and after one step:
+Check the value before the step with `given`, run the step, then check it again:
 
 ```java
 test("fuel and ore light the furnace", game().run(ctx -> {
     // Arrange
     BlockAt furnace = ctx.place(Blocks.FURNACE).at(8, 65, 8);
-    furnace.container().put(Furnace.FUEL, Items.STICK).put(Furnace.INPUT, Items.IRON_ORE);
+    given(furnace).is(Blocks.FURNACE);
 
-    // Act and assert
-    expect(furnace).toChangeFromTo(Blocks.FURNACE, Blocks.LIT_FURNACE, () -> ctx.tick());
+    // Act
+    furnace.container().put(Furnace.FUEL, Items.STICK).put(Furnace.INPUT, Items.IRON_ORE);
+    ctx.tick();
+
+    // Assert
+    expect(furnace).toBe(Blocks.LIT_FURNACE);
 }));
 ```
 

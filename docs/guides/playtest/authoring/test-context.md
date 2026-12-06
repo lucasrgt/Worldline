@@ -45,14 +45,21 @@ Name a handle after its role in the test, `furnace` or `door`, so assertions rea
 ```java
 // Arrange
 BlockAt furnace = ctx.place(Blocks.FURNACE).facing(Facing.SOUTH).at(8, 65, 8);
-BlockAt output = ctx.block(8, 64, 8);
-given(output).is(Blocks.AIR);
-
-// Act
+BlockAt below = ctx.block(8, 64, 8);
+given(below).is(Blocks.STONE);
 furnace.container().put(Furnace.FUEL, Items.STICK).put(Furnace.INPUT, Items.IRON_ORE);
 
+// Act
+ctx.tickTo(100);
+
 // Assert
-expect(furnace).toBe(Blocks.LIT_FURNACE).atTick(100);
+expect(furnace).toBe(Blocks.LIT_FURNACE);
+
+// Act
+ctx.tick();
+
+// Assert
+expect(furnace).toBe(Blocks.FURNACE);
 ```
 
 Settings for `place` go before `at`: `facing(direction)` and `meta(n)`. `expect(handle)` and `given(handle)` read
@@ -98,6 +105,7 @@ methods of `ctx`, and take a handle or a position.
 | Method | Does |
 | --- | --- |
 | `tick()`, `tick(n)` | Runs one or `n` ticks |
+| `tickTo(t)` | Runs ticks until `ticks()` is `t`; fails if `t` has passed |
 | `ticks()` | How many ticks the test has run |
 | `sequence()` | Starts a [sequence](../learn/ticking-the-game.md#chain-waits-with-a-sequence) of waits and actions |
 | `onEachTick(check)` | Runs a check after every tick from now on |

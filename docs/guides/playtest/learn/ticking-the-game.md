@@ -1,6 +1,6 @@
 ---
 title: Ticking the game
-description: Move the game forward tick by tick, assert on values that change over time with within, atTick and throughout, check a sequence of block states, check at the end or on every tick, and chain waits with sequences.
+description: Move the game forward with tick and tickTo, wait for values with within and throughout, check a sequence of block states, check at the end or on every tick, and chain waits with sequences.
 status: draft
 since: 2.0
 order: 3
@@ -14,7 +14,7 @@ finishing, a machine that must never overheat. A tick is one step of the game lo
 ## The game moves only when you tick it
 
 `ctx` is the [test context](../authoring/test-context.md), your handle to the running game. Between your calls,
-the game is stopped. `ctx.tick()` runs one tick and `ctx.tick(n)` runs `n`:
+the game is stopped, and only the Act step moves it. `ctx.tick()` runs one tick and `ctx.tick(n)` runs `n`:
 
 ```java
 test("water flows one block in 5 ticks", game().run(ctx -> {
@@ -34,25 +34,57 @@ passes every time. What makes this hold, and what breaks it, is on [determinism]
 
 `ctx.ticks()` returns how many ticks the test has run. It starts at 0 when the body starts.
 
+## Go to an exact tick with tickTo
+
+`ctx.tickTo(t)` runs ticks until `ctx.ticks()` is `t`. Use it in the Act step when the exact tick is the behaviour,
+such as how long a fuel burns, then assert as usual:
+
+```java
+test("a stick burns for 100 ticks", game().run(ctx -> {
+    // Arrange
+    BlockAt furnace = ctx.place(Blocks.FURNACE).at(8, 65, 8);
+    furnace.container().put(Furnace.FUEL, Items.STICK).put(Furnace.INPUT, Items.IRON_ORE);
+
+    // Act
+    ctx.tickTo(100);
+
+    // Assert
+    expect(furnace).toBe(Blocks.LIT_FURNACE);
+
+    // Act
+    ctx.tick();
+
+    // Assert
+    expect(furnace).toBe(Blocks.FURNACE);
+}));
+```
+
+A tick that has already passed fails at the Act step with `tickTo(100): the test is already at tick 120`.
+Assertions never move time, so each check reads the game exactly where the Act step left it.
+
+**Deprecated:** `expect(…).toBe(…).atTick(t)` ticked inside the assertion. Write `ctx.tickTo(t)` followed by a plain
+`expect` instead.
+
 ## Wait for a value with within
 
-Exact tick counts make a test brittle: if a tree grows at tick 1,903 today, a change in your mod can move it to
-tick 1,950 without anything being wrong. Add `within(n)` after the matcher, and Playtest ticks until the assertion
-passes, up to `n` ticks:
+Exact tick counts make a test brittle when the tick isn't the point: if a tree grows at tick 1,903 today, a change in
+your mod can move it to tick 1,950 without anything being wrong. `within(n)` is an explicit, bounded wait: add it
+after the matcher, and Playtest ticks until the assertion passes, up to `n` ticks:
 
 ```java
 test("a sapling grows into a tree", game().seed(173).run(ctx -> {
     // Arrange
     BlockAt sapling = ctx.place(Blocks.SAPLING).at(8, 65, 8);
 
-    // Act and assert
+    // Assert
     expect(sapling).toBe(Blocks.LOG).within(2400);
 }));
 ```
 
 A block handle reads the world each time it is checked, so the same `sapling` is read again after every tick. The
-check runs before the first tick and after each one, and the test goes on from the tick where it passed. Without a
-time word after the matcher, the check happens once, at once. When it never passes, the failure shows the last value:
+check runs before the first tick and after each one, and the test goes on from the tick where it passed. `within`,
+`throughout` and `toPassThrough` are the only assertions that tick, and their names say so; every other assertion
+checks once, at once. When it never passes, the failure shows the last value:
 
 ```playtest-output
  FAIL SaplingSpec > a sapling grows into a tree
@@ -66,26 +98,6 @@ time word after the matcher, the check happens once, at once. When it never pass
  Seed  173    Tick  2400
 ```
 
-## Check one tick with atTick
-
-`atTick(t)` ticks until `ctx.ticks()` is `t`, then checks once. Use it when the exact tick is the behaviour, such as
-how long a fuel burns:
-
-```java
-test("a stick smelts iron ore", game().run(ctx -> {
-    // Arrange
-    BlockAt furnace = ctx.place(Blocks.FURNACE).at(8, 65, 8);
-
-    // Act
-    furnace.container().put(Furnace.FUEL, Items.STICK).put(Furnace.INPUT, Items.IRON_ORE);
-
-    // Assert
-    expect(furnace).toBe(Blocks.LIT_FURNACE).atTick(100);
-}));
-```
-
-A tick that has already passed fails with `tick 100 is in the past; the test is at tick 120`.
-
 ## Check every tick with throughout
 
 `throughout(n)` ticks `n` times and checks after every tick. The failure names the first tick that broke the rule,
@@ -96,7 +108,7 @@ test("the reactor never melts its casing", game().run(ctx -> {
     // Arrange
     BlockAt reactor = ctx.place(block("examplemod:reactor")).at(8, 65, 8);
 
-    // Act and assert
+    // Assert
     expect(reactor.above()).toBe(block("examplemod:casing")).throughout(1200);
 }));
 ```
@@ -163,7 +175,7 @@ test("the vacuum leaves no items on the ground", game().run(ctx -> {
 }));
 ```
 
-`ctx.onEachTick` runs a check after every tick from then on, including the ticks that `within`, `atTick` and
+`ctx.onEachTick` runs a check after every tick from then on, including the ticks that `tickTo`, `within` and
 `throughout` run. Use it for rules that hold for the whole test:
 
 ```java
@@ -183,7 +195,7 @@ test("the door opens and closes", game().run(ctx -> {
     BlockAt door = ctx.place(Blocks.IRON_DOOR).at(8, 65, 8);
     BlockAt lever = ctx.place(Blocks.LEVER).meta(1).at(7, 65, 8);
 
-    // Act and assert
+    // Act
     ctx.sequence()
         .run(() -> ctx.toggleLever(lever))
         .waitUntil(() -> expect(door).toBe(Blocks.IRON_DOOR.meta(4)), 5)
