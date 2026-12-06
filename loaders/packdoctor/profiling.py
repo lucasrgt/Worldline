@@ -106,6 +106,38 @@ def owner(frame, table, mod_ids=()):
     return "minecraft"
 
 
+def phase_rules(side):
+    """({frame: phase} for method rules, {caller frame: [(callee 'name:desc', phase)]} for call-site rules) from
+    the phase clock's tables. A call site matches on the callee's method alone: the frame shows the class that
+    ran it (a TileEntity subclass), not the owner the call names."""
+    import phases
+    table = phases.SERVER if side == "server" else phases.CLIENT
+    methods, calls = {}, defaultdict(list)
+    for phase, rules in table.items():
+        for rule in rules:
+            frame = f"{rule[0].replace('/', '.')}.{rule[1]}:{rule[2]}"
+            if len(rule) == 6:
+                calls[frame].append((f"{rule[4]}:{rule[5]}", phase))
+            else:
+                methods[frame] = phase
+    return methods, calls
+
+
+def phase_of(frames, rules):
+    """The innermost tick or frame phase on a stack (root first), as the phase clock would charge it."""
+    methods, calls = rules
+    found = "other"
+    for i, frame in enumerate(frames):
+        if frame in methods:
+            found = methods[frame]
+        if frame in calls and i + 1 < len(frames):
+            _, method, desc = split(frames[i + 1])
+            for callee, phase in calls[frame]:
+                if callee == f"{method}:{desc}":
+                    found = phase
+    return found
+
+
 def is_mod(label):
     return label not in ("minecraft", "jdk", "harness") and not label.startswith("loader:")
 
@@ -116,18 +148,24 @@ def in_roots(frames, side):
 
 
 def attribute(parsed, table, side, mod_ids=()):
-    """Per mod (innermost mod frame), the hook it was entered through, and per entity and TileEntity type,
-    over the samples inside tick or frame roots. Shares are fractions of those samples."""
+    """Per mod (innermost mod frame), the hook it was entered through, the tick or frame phase it ran in, and per
+    entity and TileEntity type, over the samples inside tick or frame roots. Shares are fractions of those
+    samples; allocation is a share of the in-root allocation and a rate over the recording."""
     total = 0
-    mods, hooks, types = Counter(), defaultdict(Counter), Counter()
+    mods, hooks, types, phase_total = Counter(), defaultdict(Counter), Counter(), Counter()
+    mod_phases = defaultdict(Counter)
+    rules = phase_rules(side)
     for count, _, frames in parsed["samples"]:
         if not in_roots(frames, side):
             continue
         total += count
+        phase = phase_of(frames, rules)
+        phase_total[phase] += count
         labels = [owner(f, table, mod_ids) for f in frames]
         mine = [i for i, label in enumerate(labels) if is_mod(label)]
         if mine:
             mod = labels[mine[-1]]
+            mod_phases[mod][phase] += count
             outer = next(i for i in mine if labels[i] == mod)
             via = frames[outer] if MIXIN.match(split(frames[outer])[1]) else frames[outer - 1] if outer else "-"
             mods[mod] += count
@@ -146,9 +184,13 @@ def attribute(parsed, table, side, mod_ids=()):
         mine = [label for label in labels if is_mod(label)]
         alloc[mine[-1] if mine else "minecraft"] += weight
     share = (lambda n: n / total) if total else (lambda n: 0.0)
+    seconds = parsed["durationMs"] / 1000 if parsed["durationMs"] else 0.0
     return {
         "samples": total,
-        "mods": {m: {"share": share(n), "hooks": dict(hooks[m].most_common(5))} for m, n in mods.items()},
+        "mods": {m: {"share": share(n), "hooks": dict(hooks[m].most_common(5)),
+                     "phases": {p: share(c) for p, c in mod_phases[m].items()}} for m, n in mods.items()},
+        "phases": {p: share(c) for p, c in phase_total.items()},
+        "allocMBpsByMod": {m: b / 1e6 / seconds for m, b in alloc.items()} if seconds else {},
         "types": [{"kind": k, "class": c, "owner": o, "share": share(n)}
                   for (k, c, o), n in types.most_common(40)],
         "allocByMod": {m: b / max(1, alloc_total) for m, b in alloc.items()},

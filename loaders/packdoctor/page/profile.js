@@ -1,6 +1,7 @@
 "use strict";
-// The optimization lab section of the Doctor report: verdict, per-metric table (with baseline marks), mod and type
-// attribution, GC pauses and the flame graphs. report.js calls window.profileSection(data, el).
+// The optimization lab section of the Doctor report: verdict, per-metric table (with baseline marks), mod attribution
+// by tick or frame phase, type attribution, GC pauses, the frame journey (journey.js) and the flame graphs.
+// report.js calls window.profileSection(data, el).
 window.profileSection = function (data, el) {
   const p = data.profile;
   if (!p) return null;
@@ -10,7 +11,8 @@ window.profileSection = function (data, el) {
     el("thead", {}, el("tr", {}, head.map((h) => el("th", {}, h)))), el("tbody", {}, rows)));
   const v = p.verdict;
   const verdict = el("div", { class: "stats" },
-    el("div", { class: "stat" }, el("strong", {}, v.behaviour), el("span", {}, "behaviour")),
+    el("div", { class: "stat" }, el("strong", {}, v.behaviour),
+      el("span", {}, p.lab.journey === "render" ? "behaviour (frame pixels)" : "behaviour (trace)")),
     el("div", { class: "stat" }, el("strong", {}, v.cost),
       el("span", {}, `tick ${pct(v.tickChange)}, noise ${pct(v.noise)}`)),
     el("div", { class: "stat" }, el("strong", {}, v.activation), el("span", {}, "activation")),
@@ -22,10 +24,22 @@ window.profileSection = function (data, el) {
       el("td", { class: "mono" }, num(r.b - r.a)), el("td", { class: "mono" }, pct(r.change)),
       el("td", { class: "mono" }, pct(r.noise)), el("td", {}, r.cost),
       marks ? el("td", {}, r.baseline || "-") : null)));
-  const mods = p.mods.length ? table(["Build", "Mod", "Share of samples", "Share of allocation", "Entered through"],
+  const mods = p.mods.length ? table(["Build", "Mod", "Share of samples", "Share of allocation", "MB/s allocated",
+    "Entered through"],
     p.mods.map((r) => el("tr", {}, el("td", {}, r.side.toUpperCase()), el("td", {}, r.mod),
       el("td", { class: "mono" }, pct(r.share)),
-      el("td", { class: "mono" }, pct(r.allocShare)), el("td", { class: "mono" }, r.hooks.join(", "))))) : null;
+      el("td", { class: "mono" }, pct(r.allocShare)), el("td", { class: "mono" }, num(r.allocMBps || 0)),
+      el("td", { class: "mono" }, r.hooks.join(", "))))) : null;
+  const byPhase = p.modPhases || [];
+  const phaseNames = [...new Set(byPhase.map((r) => r.phase))].sort();
+  const pairs = [...new Set(byPhase.map((r) => r.side + "\u0000" + r.mod))].sort();
+  const modPhases = byPhase.length ? table(["Build", "Mod"].concat(phaseNames), pairs.map((key) => {
+    const [side, mod] = key.split("\u0000");
+    return el("tr", {}, el("td", {}, side.toUpperCase()), el("td", {}, mod), phaseNames.map((name) => {
+      const row = byPhase.find((r) => r.side === side && r.mod === mod && r.phase === name);
+      return el("td", { class: "mono" }, row ? pct(row.share) : "-");
+    }));
+  })) : null;
   const types = p.types.length ? table(["Build", "Kind", "Class", "Owner", "Share of samples"],
     p.types.map((r) => el("tr", {}, el("td", {}, r.side.toUpperCase()), el("td", {}, r.kind),
       el("td", { class: "mono" }, r.class),
@@ -44,6 +58,9 @@ window.profileSection = function (data, el) {
     verdict, v.notes.length ? el("ul", {}, v.notes.map((n) => el("li", {}, n))) : null,
     el("h3", {}, "Per phase"), metrics,
     mods ? [el("h3", {}, "By mod"), mods] : null,
+    modPhases ? [el("h3", {}, "By mod and phase"), el("p", { class: "muted" }, "Share of all samples in the " +
+      "tick or frame, by the innermost phase each mod ran in."), modPhases] : null,
+    window.journeyCharts ? window.journeyCharts(p.journey, el, table) : null,
     types ? [el("h3", {}, "By entity and TileEntity type"), types] : null,
     gc ? [el("h3", {}, "Garbage collection"), gc] : null,
     flames.length ? [el("h3", {}, "Flame graphs"), flames] : null);

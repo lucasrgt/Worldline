@@ -85,3 +85,24 @@ pre { background: var(--soft); padding: .5rem; overflow: auto; font-size: .82rem
 .empty { padding: 1rem; color: var(--muted) }
 @media (max-width: 48rem) { .views { margin-left: 0 } .finding dl { grid-template-columns: 1fr } }
 @media print { .filters { position: static } header { background: none; color: var(--ink) } }
+.chart svg { display: block; width: 100%; height: auto; max-width: 1000px }
+.chart .axis { fill: var(--muted) }
+.chart .grid { stroke: var(--line); stroke-width: 1 }
+.chart .band { fill: var(--card) }
+.chart .band-alt { fill: var(--soft); opacity: .55 }
+.chart .trace { fill: none; stroke-width: 2; stroke-linejoin: round }
+.chart .range { stroke-width: 2; stroke-linecap: round }
+.chart .dot { stroke: var(--card); stroke-width: 2 }
+.chart .hit { fill: transparent }
+.chart .hit:hover { fill: var(--ink); opacity: .08 }
+.series-a { --series: #257de0 } .series-b { --series: #f47230 }
+:root[data-theme="dark"] .series-a { --series: #338ced } :root[data-theme="dark"] .series-b { --series: #e76624 }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .series-a { --series: #338ced }
+  :root:not([data-theme="light"]) .series-b { --series: #e76624 }
+}
+.trace.series-a, .trace.series-b, .range.series-a, .range.series-b { stroke: var(--series) }
+.dot.series-a, .dot.series-b { fill: var(--series) }
+.legend { display: flex; gap: 1rem; color: var(--muted); font-size: .9rem; margin: .4rem 0 }
+.legend span { display: inline-flex; align-items: center; gap: .35rem }
+.swatch { display: inline-block; width: 12px; height: 12px; border-radius: 2px; background: var(--series) }

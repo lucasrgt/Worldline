@@ -26,6 +26,7 @@ def html(report):
             "<div class=\"wrap\"><main id=\"main\"><noscript>This report needs JavaScript; report.json holds the same "
             "data.</noscript></main></div>"
             f"<script type=\"application/json\" id=\"report-data\">{data}</script>"
+            f"<script>{(PAGE / 'journey.js').read_text()}</script>"
             f"<script>{(PAGE / 'profile.js').read_text()}</script>"
             f"<script>{(PAGE / 'report.js').read_text()}</script></body></html>\n")
 
