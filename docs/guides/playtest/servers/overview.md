@@ -92,7 +92,7 @@ When a client disagrees with the server, the failure names the side that holds e
 
 ## Not covered yet
 
-Plugin servers (Bukkit and CraftBukkit plugins on Beta 1.7.3) are not covered yet.
+Plugin servers, which load server plugins on top of Beta 1.7.3, are not covered yet.
 
 ## Next
 
