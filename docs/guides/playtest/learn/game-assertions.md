@@ -1,6 +1,6 @@
 ---
 title: Game assertions
-description: Assert on the player, an inventory, a region of blocks, a furnace and an entity with assertions that read like the game, and check the setup with given.
+description: Check the player, inventories, regions, containers and entities in the words of the game.
 status: draft
 since: 2.0
 order: 1
@@ -20,10 +20,10 @@ assertion knows its object, so the failure names the field that was wrong.
 | A box of blocks | `ctx.region(from, to)` | `isAll(block)`, `contains(block)`, `doesNotContain(block)` |
 | A furnace, chest or dispenser | `furnace.container()` | `get(slot)`, then any matcher |
 | An entity | `ctx.entity(type)`, `ctx.entities(type)` | `isAt(block)`, `isBurning()`, `isAlive()` |
+| Items on the ground | `ctx.droppedItems()` | `toContainItem(item)`, `toBeEmpty()` |
 | A block | `ctx.block(x, y, z)` | `toBe(block)` and the other [matchers](using-matchers.md) |
 
-Every assertion returns
-the same subject, so you can chain them; the chain stops at the first one that fails.
+Every assertion returns the same subject, so you can chain them; the chain stops at the first one that fails.
 
 ## Check the player
 
@@ -116,31 +116,27 @@ fills a slot and returns the container, so puts chain; `get(slot)` reads a slot.
 `Furnace.INPUT`, `Furnace.FUEL` and `Furnace.OUTPUT`.
 
 ```java
-test("a stick burns for 100 ticks", game().run(ctx -> {
+test("coal smelts one iron ore", game().run(ctx -> {
     BlockAt furnace = ctx.place(Blocks.FURNACE).at(8, 65, 8);
-    furnace.container().put(Furnace.FUEL, Items.STICK).put(Furnace.INPUT, Items.IRON_ORE);
+    furnace.container().put(Furnace.FUEL, Items.COAL).put(Furnace.INPUT, Items.IRON_ORE);
 
-    ctx.tickTo(100);
-
-    expect(furnace).toBe(Blocks.LIT_FURNACE);
-
-    ctx.tick();
-
-    expect(furnace).toBe(Blocks.FURNACE);
+    expect(furnace.container().get(Furnace.OUTPUT)).toBe(Items.IRON_INGOT).within(220);
 }));
 ```
 
-`ctx.tickTo(100)` runs the game to tick 100; see [waiting for the game](ticking-the-game.md). If there is no container
-in that block, the test fails with `no container at (8, 65, 8): found b1.7.3:stone`.
+If there is no container in that block, the test fails with `no container at (8, 65, 8): found b1.7.3:stone`.
+Mod machines with their own slots, tanks and energy are on [machines](machines.md).
 
 `ctx.entity(type)` returns the only entity of that type, and fails if there are none or more than one.
 `ctx.entities(type)` returns them all as a list. `isAt(block)` passes when the entity stands in that block:
 
 ```java
-test("the pig stays in its pen", game().run(ctx -> {
-    BlockAt pen = ctx.block(8, 65, 8);
+test("the pig stays in its pen", game().fixture(empty(3, 3, 3).floor(Blocks.GRASS).walls(Blocks.FENCE)).run(ctx -> {
+    BlockAt pen = ctx.rel(1, 1, 1);
     ctx.spawn(Entities.PIG, pen);
+
     ctx.tick(200);
+
     expect(ctx.entity(Entities.PIG)).isAlive().isAt(pen);
 }));
 ```
