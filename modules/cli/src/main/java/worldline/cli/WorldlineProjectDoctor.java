@@ -7,6 +7,10 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.List;
+import worldline.projectconfig.ConfigLoader;
+import worldline.projectconfig.ConfigLocations;
+import worldline.projectconfig.GameFiles;
+import worldline.projectconfig.ProjectConfig;
 
 /** Standalone diagnosis used before Gradle can be configured successfully. */
 final class WorldlineProjectDoctor {
@@ -17,9 +21,12 @@ final class WorldlineProjectDoctor {
         if (arguments.length > 1) throw new IllegalArgumentException("usage: worldline doctor [tests/worldline]");
         Path root = Paths.get(arguments.length == 0 ? "tests/worldline" : arguments[0])
                 .toAbsolutePath().normalize();
-        WorldlineOracleSettings settings = WorldlineOracleSettings.resolve(root);
-        boolean hostOnly = settings.hostOnly; Path client = settings.client, server = settings.server;
+        ConfigLocations locations = ConfigLocations.current();
+        ProjectConfig config = ConfigLoader.load(root, locations);
+        GameFiles files = GameFiles.resolve(config, locations, null, null, null);
+        boolean hostOnly = !config.flag("runtime.enabled"); Path client = files.client, server = files.server;
         boolean failed = false; output.println("WORLDLINE DOCTOR  project=" + root);
+        for (String warning : config.warnings()) output.println("o " + warning);
         if (Runtime.version().feature() >= 21) pass(output, "JDK " + Runtime.version().feature() + " tooling");
         else { fail(output, "JDK 21 or newer is required"); failed = true; }
         if (Files.isDirectory(root.resolve("src/test/java"))) pass(output, "Java test source");

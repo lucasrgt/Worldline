@@ -18,8 +18,9 @@ split by area:
   `worldline init`, the project `doctor` and `migrate`, with every flag and exit code.
 - [Scenario and trace formats](playtest/api-reference/file-formats.md): `worldline-scenario 2`,
   compiled targets, `probe-trace 1` and `worldline-diff 2`.
-- [Project files](playtest/api-reference/project-files.md): project configuration, snapshots,
-  artifacts and reports.
+- [Config file reference](playtest/config-reference.md): every key of `playtest.toml` and the
+  user config.
+- [Project files](playtest/api-reference/project-files.md): snapshots, artifacts and reports.
 - [Scenario API](playtest/api-reference/scenario-api.md): `Scenarios`, `ScenarioFormat`,
   `ScenarioCompiler`, `DomainScenarioRunner` and the model classes.
 - [Gradle plugin](playtest/api-reference/gradle-plugin.md): tasks, extension and discovery.

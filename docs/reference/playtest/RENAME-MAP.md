@@ -91,6 +91,17 @@ and the plugin's `playtest {}` block only overrides it.
 
 Old files keep working for one release, with a warning pointing at `playtest migrate`.
 
+Implemented under the current names: the CLI command is `worldline migrate`, the Gradle block is
+`worldline {}`, and the reader is the `worldline.projectconfig` package. The
+[config file reference](config-reference.md) lists the keys.
+
+| Current | Proposed | Notes |
+| --- | --- | --- |
+| `worldline migrate` (writes `playtest.toml`) | `playtest migrate` | |
+| Gradle extension `worldline {}` | `playtest {}` | overrides `playtest.toml` |
+| `-PworldlineGameFiles` of `worldlineConfigure` | `-PplaytestGameFiles` | |
+| package `worldline.projectconfig` | keep | holds no TestKit name |
+
 ## Public Java API (owner decision, 2026-12-05)
 
 | Today | Becomes |

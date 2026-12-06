@@ -14,17 +14,33 @@ Coded errors (`WLTEST E2101`, `E2302`) are also listed in
 
 ## Starting a run
 
-### worldline-test.properties is required for shorthand 'worldline test'
+### loader lazuli is not available yet
 
 ```text
-worldline command failed: worldline-test.properties is required for shorthand 'worldline test'
+worldline command failed: loader lazuli is not available yet: it is the planned host, the lazuli-loader, which hosts ModLoader, ModLoaderMP, jar-mods, StationAPI and the 1.2.5 bridge together
 ```
 
-You ran `worldline test` or `worldline test run` with no spec source. Name the source:
-`worldline test run build/spec-classes`, or add a
-[`worldline-test.properties`](../../../reference/playtest/api-reference/project-files.md#worldline-testproperties)
-to the current directory. `worldline test run` alone is read as the shorthand with a spec named
-`run`.
+`playtest.toml` names a host the runtime does not have yet. The same applies to `[matrix] loader`
+and to more than one mod archive. Pick `vanilla`, `modloader` or `stationapi`, or remove the
+key; see [loader](../../../reference/playtest/config-reference.md#loader).
+
+### mods mix archive types
+
+```text
+worldline command failed: mods mix archive types (a.jar: modloader, b.jar: stationapi); mixing types needs loader = "lazuli"
+```
+
+Your mods need more than one host. Test each type in its own project until the lazuli host
+ships.
+
+### unknown key NAME; did you mean KEY?
+
+```text
+worldline command failed: /home/you/my-mod/playtest.toml:2: unknown key runtime.sed; did you mean runtime.seed?
+```
+
+`playtest.toml` or the user config has a key Playtest does not know. Fix the name at that line;
+every key is in the [config file reference](../../../reference/playtest/config-reference.md).
 
 ### no runtime provider for b1.7.3
 
