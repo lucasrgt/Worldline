@@ -8,7 +8,7 @@ import java.util.List;
 /** Isolated positive and fail-closed checks for PlaytestParityCheck. */
 public final class PlaytestParityCheckTest {
     private static final String GOOD = PlaytestParityCheck.HEADER + "\n"
-            + "server-scenario\tserver-simulation\tworldline testkit run\texists\tproof/Spec.java\tdocs/guide.md\n"
+            + "server-scenario\tserver-simulation\tworldline playtest run\texists\tproof/Spec.java\tdocs/guide.md\n"
             + "wire-packets\twire\tctx.packets()\tplanned\t\t\n"
             + "loader-stationapi\tstationapi\tloader = \"stationapi\"\tpartial\tproof/Spec.java,proof/Smoke.java\t\n"
             + "doctor-checks\tdoctor\tworldline doctor check\texists\tproof/Smoke.java\t\n";

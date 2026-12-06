@@ -10,7 +10,7 @@ import java.util.regex.Pattern;
 final class DocValuePlaytest {
     private static final String RELEASE = "playtest/release/playtest.properties";
     private static final String SELECTORS =
-            "playtest/api/src/main/java/worldline/test/SemanticSelectors.java";
+            "playtest/api/src/main/java/org/lazuria/playtest/SemanticSelectors.java";
     private static final Pattern VERSION = Pattern.compile("(?m)^version=([0-9][0-9A-Za-z.-]*)$");
     private static final Pattern SELECTOR = Pattern.compile("(?m)^\\s*add\\(values, \"");
 
