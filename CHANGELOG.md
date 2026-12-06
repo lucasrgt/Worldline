@@ -72,10 +72,15 @@ reproducible outputs as evidence.
   drift self-test (`11` rejected mutations).
 - **Pack Doctor:** `loaders/packdoctor/pack-doctor` (`check`, `--runtime`, `--baseline`,
   `report --author`, `diff`, `heal`, `integrity`, and `doctor.py` minimizer).
-- **TestKit `0.3.1`:** Java 8 scenario API, `worldline-scenario 2` plain-text DSL, twin runner,
-  external `--candidate` diffing (`worldline-diff 2`), Gradle plugin
-  (`io.github.lucasrgt.worldline-playtest`), project extensions (`worldline/extensions/`), and worked
-  examples in `playtest/examples/`.
+- **Playtest (formerly TestKit `0.3.1`):** Java 8 scenario API, `worldline-scenario 2` plain-text DSL,
+  twin runner, external `--candidate` diffing (`worldline-diff 2`), Gradle plugin
+  (`org.lazuria.playtest`), project extensions (`worldline/extensions/`), and worked examples in
+  `playtest/examples/`.
+- **Renamed in 2.0:** TestKit is now Playtest. The spec API moved from `worldline.test` to
+  `org.lazuria.playtest` (`WorldlineSpec` is `PlaytestSpec`, `Worldline.*` is `Playtest.*`), the
+  CLI command is `worldline playtest` (`worldline testkit` works for one release), output keys say
+  `WORLDLINE_PLAYTEST_`, and the Gradle plugin is `org.lazuria.playtest` with a `playtest {}` block.
+  The [rename map](docs/reference/playtest/RENAME-MAP.md) lists every name, alias and kept name.
 - **Foreign UI:** Generic foreign UI test contract under `games/b1.7.3/adapters/client/contract-src/foreignui/testing/`,
   with Butter as reference consumer ([guide](docs/guides/foreign-ui.md)).
 - **Release documentation:** Added [Getting started](docs/guides/getting-started.md) and
