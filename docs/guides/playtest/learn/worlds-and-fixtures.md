@@ -27,6 +27,15 @@ test("the world has a bedrock floor", game().seed(42).run(ctx -> {
 seed = 42
 ```
 
+A text seed works like the Create World screen in Beta 1.7.3: text that isn't a number becomes the seed through
+Java's `String.hashCode()`, so `"gargamel"` gives the same world as typing it in the game:
+
+```java
+test("the gargamel world has a bedrock floor", game().seed("gargamel").run(ctx -> {
+    expect(ctx.block(8, 0, 8)).toBe(Blocks.BEDROCK);
+}));
+```
+
 The default is 173. Write the seed into tests that read generated terrain: the project default can change, the test
 should not.
 
