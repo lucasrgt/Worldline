@@ -51,7 +51,8 @@ JAR, mapping and toolchain checks and `mapping-batches`.
    own tests, the cross-oracle checks, the [contracts drift check](contracts.md#drift-check), the
    [Doctor](pack-doctor.md) tests on first-party fixtures and the optimization catalog.
 3. `behavior-contracts`, `subsystem-census`, `run-loop-census`, `server-main-census`,
-   `unreachable-ledger`: the functional census and the bytecode-verified census tables.
+   `unreachable-ledger`, `playtest-parity`: the functional census, the bytecode-verified census
+   tables and the [Playtest capability matrix](playtest/capability-parity.md).
 4. `adapter-kinds`, `runtime-inputs`, `recompile-defects`, `collection-swaps`, `source-policy`:
    adapter manifests, runtime input descriptors, recompile defects, collection type swaps in
    harness code, and file budgets and source quality.

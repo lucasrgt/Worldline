@@ -52,7 +52,8 @@ final class RepositoryVerify {
                     "ConflictMarkerCheckTest", "CrossCheckTest",
                     "DocValueTest", "EvidencePinTest", "EvidencePinLegacyTest", "GameSlotsTest",
                     "HarnessRelease8CheckTest", "MiniJsonTest", "OracleConsumerCheckTest",
-                    "RecompileDefectCheckTest", "SmokeRetryTest", "SubsystemCensusCheckTest",
+                    "PlaytestParityCheckTest", "RecompileDefectCheckTest", "SmokeRetryTest",
+                    "SubsystemCensusCheckTest",
                     "TestReceiptCacheTest", "UnreachableLedgerCheckTest", "LockstepScriptTest",
                     "VerifyFastTest", "FreezeProofTest", "WireCensusCheckTest", "WireClientTimeoutTest"))
                 harness(test);
@@ -70,6 +71,7 @@ final class RepositoryVerify {
         report.step("run-loop-census", () -> harness("RunLoopCensusCheck"));
         report.step("server-main-census", () -> harness("ServerMainCensusCheck"));
         report.step("unreachable-ledger", () -> harness("UnreachableLedgerCheck"));
+        report.step("playtest-parity", () -> harness("PlaytestParityCheck"));
         report.step("adapter-kinds", () -> harness("AdapterKindCheck"));
         report.step("wire-census", () -> harness("WireCensusCheck"));
         if (runtime) {
