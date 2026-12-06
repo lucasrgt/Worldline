@@ -20,13 +20,13 @@ assertion fails, the test fails.
 ```java title="src/playtest/java/example/GlassSpec.java"
 package example;
 
-import worldline.test.WorldlineSpec;
-import static worldline.test.Expect.expect;
-import static worldline.test.Worldline.*;
+import org.lazuria.playtest.PlaytestSpec;
+import static org.lazuria.playtest.Expect.expect;
+import static org.lazuria.playtest.Playtest.*;
 
-public final class GlassSpec extends WorldlineSpec {
+public final class GlassSpec extends PlaytestSpec {
     @Override protected void define() {
-        test("glass can be placed", worldline().run(context -> {
+        test("glass can be placed", game().run(context -> {
             context.setBlock(pos(8, 65, 8), block("b1.7.3:glass"));
             expect(context.block(pos(8, 65, 8))).toEqual(block("b1.7.3:glass"));
         }));
@@ -34,7 +34,7 @@ public final class GlassSpec extends WorldlineSpec {
 }
 ```
 
-Every spec is a class that extends `WorldlineSpec`. Tests are declared inside `define()`, which runs once to
+Every spec is a class that extends `PlaytestSpec`. Tests are declared inside `define()`, which runs once to
 collect them; nothing runs while it is being read.
 
 ## Grouping tests with describe
@@ -43,12 +43,12 @@ As a spec grows, group related tests with `describe`:
 
 ```java
 describe("ruby block", () -> {
-    test("can be placed", worldline().run(context -> {
+    test("can be placed", game().run(context -> {
         context.setBlock(pos(8, 65, 8), block("examplemod:ruby_block"));
         expect(context.block(pos(8, 65, 8))).toEqual(block("examplemod:ruby_block"));
     }));
 
-    test("drops itself when broken", worldline().run(context -> {
+    test("drops itself when broken", game().run(context -> {
         context.setBlock(pos(8, 65, 8), block("examplemod:ruby_block"));
         context.breakBlock(pos(8, 65, 8));
         expect(context.droppedItems()).toContainItem(item("examplemod:ruby_block"));
@@ -60,7 +60,7 @@ You can nest `describe`, but keep it shallow. One level per feature of your mod 
 
 ## Test files
 
-Playtest runs every class in `src/playtest/java` that extends `WorldlineSpec`. Name them after what they test,
+Playtest runs every class in `src/playtest/java` that extends `PlaytestSpec`. Name them after what they test,
 ending in `Spec`:
 
 ```text
@@ -78,7 +78,7 @@ To change where Playtest looks, set `specs` in `playtest.toml`.
 The game never moves on its own. Each tick happens only when your test calls `context.tick()`:
 
 ```java
-test("sapling grows", worldline().seed(173).run(context -> {
+test("sapling grows", game().seed(173).run(context -> {
     context.setBlock(pos(8, 65, 8), block("b1.7.3:sapling"));
     context.tick(2400);
     expect(context.block(pos(8, 65, 8))).notToEqual(block("b1.7.3:sapling"));
@@ -93,7 +93,7 @@ always passes.
 `expect(...).toChangeFromTo(before, after, step)` checks a value before and after one step:
 
 ```java
-test("lighting the furnace starts it", worldline().run(context -> {
+test("lighting the furnace starts it", game().run(context -> {
     expect(() -> context.block(pos(8, 65, 8)))
         .toChangeFromTo(block("b1.7.3:furnace"), block("b1.7.3:lit_furnace"),
                         () -> context.tick(1));
@@ -106,7 +106,7 @@ test("lighting the furnace starts it", worldline().run(context -> {
 evidence. Use it to prove your mod didn't change vanilla by accident:
 
 ```java
-test("mob spawning is untouched", worldline().run(context ->
+test("mob spawning is untouched", game().run(context ->
     expect(context).toMatchVanilla("mob-spawning", "spawn-trace", "sha256")));
 ```
 
@@ -156,8 +156,8 @@ The seed and tick tell you exactly how to replay the failure.
 While you work, mark tests to run only some of them:
 
 ```java
-test("work on this one", worldline().run(context -> { /* ... */ })).only();
-test("not ready yet", worldline().run(context -> { /* ... */ })).skip();
+test("work on this one", game().run(context -> { /* ... */ })).only();
+test("not ready yet", game().run(context -> { /* ... */ })).skip();
 test("bed sets spawn").todo();
 ```
 

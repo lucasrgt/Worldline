@@ -23,11 +23,11 @@ Playtest looks for specs in `src/playtest/java`, next to your mod's own sources:
 ```java title="src/playtest/java/example/FirstSpec.java"
 package example;
 
-import worldline.test.WorldlineSpec;
-import static worldline.test.Expect.expect;
-import static worldline.test.Worldline.*;
+import org.lazuria.playtest.PlaytestSpec;
+import static org.lazuria.playtest.Expect.expect;
+import static org.lazuria.playtest.Playtest.*;
 
-public final class FirstSpec extends WorldlineSpec {
+public final class FirstSpec extends PlaytestSpec {
     @Override protected void define() {
         describe("blocks", () -> {
             test("glass is block 20", context ->
@@ -37,7 +37,7 @@ public final class FirstSpec extends WorldlineSpec {
 }
 ```
 
-`describe` groups tests and `test` declares one. Specs compile for Java 8, like your mod.
+`describe` groups tests and `test` declares one.
 
 ## Run it
 
@@ -60,16 +60,29 @@ This test only reads game data, so Playtest doesn't start the game. Tests that t
 Change `toEqual(20)` to `toEqual(21)` and run again:
 
 ```text
- × blocks > glass is block 20 10ms
-   values are not equal
-   Expected  21
-   Received  20
-   at FirstSpec.java:11
+ FAIL FirstSpec > blocks > glass is block 20
+ values are not equal
+
+ - Expected  21
+ + Received  20
+
+ ❯ FirstSpec.java:11
+   10|             test("glass is block 20", context ->
+   11|                     expect(block("b1.7.3:glass").legacyId()).toEqual(21));
+   12|         });
 
  Tests  1 failed
 ```
 
 The build fails, and the full report is in `build/playtest/`. Change the value back before you go on.
+
+<details>
+<summary>Why do specs compile for Java 8?</summary>
+
+Beta 1.7.3 and its mods run on Java 8, and your specs run inside the same game. Playtest compiles them with
+`--release 8`, so a spec can't use an API the game's Java doesn't have.
+
+</details>
 
 ## Next
 

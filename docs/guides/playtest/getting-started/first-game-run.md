@@ -21,13 +21,13 @@ Load your mod into the real Beta 1.7.3, change the world, tick the game and chec
 ```java title="src/playtest/java/example/RubyBlockSpec.java"
 package example;
 
-import worldline.test.WorldlineSpec;
-import static worldline.test.Expect.expect;
-import static worldline.test.Worldline.*;
+import org.lazuria.playtest.PlaytestSpec;
+import static org.lazuria.playtest.Expect.expect;
+import static org.lazuria.playtest.Playtest.*;
 
-public final class RubyBlockSpec extends WorldlineSpec {
+public final class RubyBlockSpec extends PlaytestSpec {
     @Override protected void define() {
-        test("the ruby block stays after a tick", worldline().run(context -> {
+        test("the ruby block stays after a tick", game().run(context -> {
             context.setBlock(pos(8, 65, 8), block("examplemod:ruby_block"));
             context.tick();
             expect(context.block(pos(8, 65, 8))).toEqual(block("examplemod:ruby_block"));
@@ -36,7 +36,7 @@ public final class RubyBlockSpec extends WorldlineSpec {
 }
 ```
 
-`worldline()` starts the game with your mod loaded. `context.tick()` advances it one tick; the game never moves
+`game()` starts the game with your mod loaded. `context.tick()` advances it one tick; the game never moves
 on its own, so every run is the same.
 
 ## Run it
