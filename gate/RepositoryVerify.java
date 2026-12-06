@@ -53,6 +53,7 @@ final class RepositoryVerify {
                     "DocValueTest", "EvidencePinTest", "EvidencePinLegacyTest", "GameSlotsTest",
                     "HarnessRelease8CheckTest", "MiniJsonTest", "OracleConsumerCheckTest",
                     "PlaytestParityCheckTest", "CaseLedgerTest", "CaseDependenciesTest", "ManifestCaseKeysTest",
+                    "GameJdkResealTest",
                     "ProtocolLedgerTest", "ProtocolPreflightTest",
                     "RecompileDefectCheckTest", "SmokeRetryTest",
                     "SubsystemCensusCheckTest",
