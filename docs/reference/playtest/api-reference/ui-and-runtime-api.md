@@ -10,7 +10,8 @@ order: 2
 
 Look up the UI tree a spec drives, the polling helper, the interface a runtime provider
 implements, and the runner classes. The spec DSL and assertions are in the
-[Java spec API](java-api.md).
+[Java spec API](java-api.md). Class and package names are today's; [names in 2.0](java-api.md#names-in-20) maps
+them.
 
 ## WorldlineAwait
 
