@@ -1,6 +1,6 @@
 ---
 title: Test in the game
-description: Load your own mod into Beta 1.7.3, change the world, tick the game and check the result.
+description: Place a furnace in the real Beta 1.7.3, fuel it, and check the exact tick it goes out.
 status: draft
 since: 2.0
 order: 2
@@ -8,38 +8,59 @@ order: 2
 
 # Test in the game
 
-Load your mod into the real Beta 1.7.3, change the world, tick the game and check the result.
+Place a furnace in the real Beta 1.7.3, give it fuel, and check the exact tick it goes out. Playtest starts the game
+for you and moves it one tick at a time.
 
 ## Quick start
 
-1. Write a spec that uses the world.
+1. Write a spec that places a block and checks it over time.
 2. Run `./gradlew playtest`.
-3. Playtest builds your mod, starts the game with it and runs the spec.
+3. Read which tick passed or failed.
 
 ## Write the spec
 
-```java title="src/playtest/java/example/RubyBlockSpec.java"
+```java title="src/playtest/java/example/FurnaceSpec.java"
 package example;
 
 import org.lazuria.playtest.BlockAt;
 import org.lazuria.playtest.PlaytestSpec;
+import org.lazuria.playtest.vanilla.Blocks;
+import org.lazuria.playtest.vanilla.Furnace;
+import org.lazuria.playtest.vanilla.Items;
 import static org.lazuria.playtest.Expect.expect;
 import static org.lazuria.playtest.Playtest.*;
 
-public final class RubyBlockSpec extends PlaytestSpec {
+public final class FurnaceSpec extends PlaytestSpec {
     @Override protected void define() {
-        test("the ruby block stays after a tick", game().run(ctx -> {
-            BlockAt ruby = ctx.place(block("examplemod:ruby_block")).at(8, 65, 8);
-            ctx.tick();
-            expect(ruby).toBe(block("examplemod:ruby_block"));
+        test("a stick burns for 100 ticks", game().run(ctx -> {
+            // Arrange
+            BlockAt furnace = ctx.place(Blocks.FURNACE).at(8, 65, 8);
+            furnace.container()
+                .put(Furnace.FUEL, Items.STICK)
+                .put(Furnace.INPUT, Items.IRON_ORE);
+
+            // Act + Assert
+            expect(furnace).toBe(Blocks.LIT_FURNACE).atTick(100);
+            expect(furnace).toBe(Blocks.FURNACE).atTick(101);
         }));
     }
 }
 ```
 
-`game()` starts the game with your mod loaded, and `ctx` is the [test context](../authoring/test-context.md): your handle to that running game. Through it you read and change the world, move the player and tick the game. `ctx.place(…).at(8, 65, 8)` places a block
-and returns a handle to it, and `expect` reads what is there now. `ctx.tick()` advances it one tick; the game never moves
-on its own, so every run is the same.
+`game()` starts the game, and `ctx` is the [test context](../authoring/test-context.md): your handle to that running
+game. `ctx.place(...).at(...)` puts a block in the world and gives you a handle to it. `atTick(t)` moves the game to
+tick `t` and checks there. The game never moves on its own, so every run is the same.
+
+## What happens, tick by tick
+
+| Tick | In the game |
+| --- | --- |
+| 0 | The furnace is placed, with a stick as fuel and iron ore to smelt. |
+| 1 | The stick catches, and the furnace becomes a lit furnace. |
+| 100 | Still burning. |
+| 101 | The stick is spent and the furnace goes out. The ore isn't done: smelting takes 200 ticks. |
+
+In Beta 1.7.3 a lit furnace is a different block from an idle one, so the test checks which block is there.
 
 ## Run it
 
@@ -48,15 +69,29 @@ on its own, so every run is the same.
 ```
 
 ```text
- PLAYTEST  2 files | 2 tests
+ PLAYTEST  1 file | 1 test
 
- ✓ blocks > glass is block 20 10ms
- ✓ the ruby block stays after a tick 640ms
+ ✓ FurnaceSpec (1 test) 372ms
+   ✓ a stick burns for 100 ticks 372ms
 
- Tests  2 passed
+ Tests  1 passed
 ```
 
 Each test gets a fresh world. No window opens; the game runs inside the test.
+
+## When it fails
+
+If something makes the furnace burn one tick too long, the test names the tick, the block and the line:
+
+```text
+ FAIL FurnaceSpec > a stick burns for 100 ticks
+ block at (8, 65, 8) is not b1.7.3:furnace at tick 101
+
+ - Expected  b1.7.3:furnace
+ + Received  b1.7.3:lit_furnace
+
+ ❯ FurnaceSpec.java:22
+```
 
 ## How it runs
 
@@ -66,5 +101,5 @@ here passes in the real game.
 
 ## Next
 
-- [What to test in your mod](../testing-your-mod/java-specs.md)
-- [Reading results](../reports/reading-results.md)
+- [Test a modpack](../testing-a-modpack/modpacks.md)
+- [Writing tests](../writing-tests/writing-tests.md)
