@@ -65,7 +65,7 @@ hazard.1.reason=log line timestamp; never stored in the world or sent to a clien
 | Lockstep run | The process stops with `LOCKSTEP_AGENT_REFUSED` and status 70, or the twin traces differ and the run reports the first divergent tick and line |
 | Probe scenario | `probe mod runs diverged:` followed by a `worldline-diff 2` report of run 1 against run N |
 | Spec with `retry` | The test passes on a later attempt and is reported `FLAKY`, which fails the run |
-| Spec timeout | `test timed out after <ms>ms`, plus `timeout.wltrace` and `timeout-inventory.txt` with the threads that were running |
+| Spec timeout | `test timed out after <ms>ms`, plus `timeout.trace` and `timeout-inventory.txt` with the threads that were running |
 | Spec runtime that will not stop | `timed-out runtime thread remained active; execution stopped`, and the whole run stops |
 
 ## Traps that are not hazards

@@ -101,7 +101,7 @@ when no mod names that author. Send it privately, with the pack maintainer's agr
 
 | Bug in | Attach |
 | --- | --- |
-| Your mod, found by a spec | the spec source, `failure.txt`, `failure.wltrace`, `failure.wlscenario`, `failure.wlmtest`, the seed and the command line |
+| Your mod, found by a spec | the spec source, `failure.txt`, `failure.trace`, `failure.wlscenario`, `failure.wlmtest`, the seed and the command line |
 | A reimplementation, found by a scenario | the `.wlscenario`, the compiled input (`worldline testkit compile --out`), both traces and the `worldline-diff 2` report from `--diff-out` |
 | A pack | the Doctor's per-author report, the variant PIN and the first divergent case from `verify` |
 | Anything | the Playtest report folder |
