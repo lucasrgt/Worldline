@@ -90,7 +90,7 @@ The loader is the game your mods run in. Playtest picks it from your mod:
 | ModLoader or ModLoaderMP mod | `modloader` |
 | StationAPI mod | `stationapi` |
 | Jar-mod | `vanilla` |
-| Forge 1.2.5 mod | `lazuli` |
+| A mod from another version, such as a Forge mod for 1.2.5 | `lazuli` |
 | Mods of different kinds together | `lazuli` |
 
 To choose it yourself:
@@ -99,7 +99,8 @@ To choose it yourself:
 loader = "stationapi"
 ```
 
-`lazuli` loads ModLoader, ModLoaderMP, StationAPI, jar-mods and Forge 1.2.5 mods in one game. List the mods to load with it:
+`lazuli` loads ModLoader, ModLoaderMP, Forge, StationAPI and jar-mods in one game. Mods made for another version of
+the game load through a cross-era bridge; today that bridge covers Forge mods for 1.2.5. List the mods to load with it:
 
 ```toml title="playtest.toml"
 loader = "lazuli"
