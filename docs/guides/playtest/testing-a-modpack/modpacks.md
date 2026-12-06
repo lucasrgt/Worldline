@@ -143,6 +143,21 @@ If a mod's file changes and the lock doesn't, the Doctor stops:
  Findings  1 broken
 ```
 
+## Download mods instead of committing them
+
+Many mods don't allow redistribution, so a modpack repository shouldn't hold their files. Say where each mod
+comes from instead:
+
+```toml title="playtest.toml"
+[modpack.download]
+"better-arrows" = "https://example.com/better-arrows-1.2.zip"
+"minimap" = "https://example.com/minimap-0.9.jar"
+```
+
+Playtest downloads each mod once into its cache and records its hash in `playtest.lock`. Everyone who clones
+the repository gets the same files. If a URL later serves a different file, the Doctor stops with
+`Download changed` instead of loading it.
+
 ## Accept a warning on purpose
 
 When you keep a warning by choice, write it down with the reason, and the Doctor stops reporting it:
@@ -153,6 +168,65 @@ When you keep a warning by choice, write it down with the reason, and the Doctor
 ```
 
 The reason shows in the report, so whoever reads it later knows why.
+
+## Set a performance budget
+
+Give the modpack a limit on what each mod may cost. A mod over the limit is a broken finding:
+
+```toml title="playtest.toml"
+[doctor.budget]
+tick = "5ms"
+memory = "150MB"
+```
+
+```text
+ DOCTOR  v2.0.0 · b1.7.3 · lazuli · 12 mods
+
+ ✗ Over budget: better-arrows
+   Adds 7.2 ms to every tick. The budget is 5 ms.
+
+ Findings  1 broken
+```
+
+The budget needs the game, so it is checked by `playtestDoctor --run`.
+
+## Test on your server's world
+
+Point Playtest at a copy of your server's save, and the checks that run the game use it instead of a new world:
+
+```toml title="playtest.toml"
+[modpack]
+world = "pack/world"
+```
+
+Bugs in old chunks, or in blocks placed before a mod changed, only show up in a real world. Playtest never
+writes to that folder; each run works on a copy.
+
+## Update a mod safely
+
+Before you update a mod on a live server, check that the worlds your players built survive it. Compare the
+modpack with another version of it, such as your `main` branch:
+
+```bash
+./gradlew playtestDoctor --against main
+```
+
+```text
+ DOCTOR  v2.0.0 · b1.7.3 · lazuli · 12 mods
+
+ ✗ ID moved: copper_ore 211 → 214
+   Worlds saved with main turn this block into another block.
+   Fix: run ./gradlew playtestHeal to move it in your saves.
+
+ ✗ Block removed: old_lamp 212
+   Worlds saved with main lose every old_lamp.
+
+ Findings  2 broken
+```
+
+`playtestHeal` moves the changed IDs in the world set by `world`. It writes a healed copy next to the original
+and never changes the original. It then loads both worlds and checks that every block, item and chest
+content made it across.
 
 ## Run your tests with the pack
 
@@ -172,6 +246,29 @@ A test that passed with your mod alone and fails with the pack shows you the mod
 
 This also starts the game with the whole pack, twice, and checks that both runs end in the same world. A pack that
 crashes at startup, or behaves differently each time, fails here.
+
+## Run it in CI
+
+Run the Doctor and your tests on every pull request, so a mod update is checked before it reaches your
+players:
+
+```yaml title=".github/workflows/modpack.yml"
+name: Modpack
+on: [pull_request]
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - run: ./gradlew playtestDoctor --run --against origin/main playtest
+```
+
+The findings show in the job summary on GitHub. Mods listed in `[modpack.download]` are cached between runs.
 
 ## Next
 
