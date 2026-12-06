@@ -95,7 +95,7 @@ Every page under `docs/` outside `docs/history/` is listed here; the gate fails 
 - [How Lazuli consumes the evidence](guides/lazuli.md)
 - [Testing a mod with Playtest](guides/testing-a-mod.md)
 - [Mods on their real loader](guides/loader-variants.md): run a real loader archive as a variant of the server recorder, freeze and verify it
-- [What Playtest is](guides/playtest/overview/what-is-playtest.md)
+- [How Playtest works](guides/playtest/overview/what-is-playtest.md): who it is for, specs and scenarios, from a test to a result
 - [Playtest runtimes](guides/playtest/overview/runtimes.md)
 - [Install Playtest](guides/playtest/getting-started/install.md)
 - [Write your first test](guides/playtest/getting-started/first-spec.md)

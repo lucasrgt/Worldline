@@ -1,65 +1,64 @@
 ---
-title: What Playtest is
-description: Playtest runs your tests against the official Minecraft Beta 1.7.3 game and tells you the first tick where your expectation and the game disagree.
-status: stable
+title: How Playtest works
+description: What happens between ./gradlew playtest and a pass or a failure, the two ways to write a test, and why the same test gives the same result on every machine.
+status: draft
 since: 2.0
 order: 1
 ---
 
-# What Playtest is
+# How Playtest works
 
-Playtest is the test kit of Worldline. You write a test once, Playtest runs it on a real,
-controlled Minecraft Beta 1.7.3, and it reports the first tick, block, packet or frame where the
-result differs from what you expected.
+Playtest runs your tests on the official Minecraft Beta 1.7.3 game, without a window, and moves the game one tick at
+a time. When a test fails, it reports the tick, the block or the value where the game disagreed with you.
 
-It is for three kinds of work:
+## Who it's for
 
-- **Mod authors** who want to check that a mod does what it should and leaves vanilla behavior
-  alone, on ModLoader, ModLoaderMP, Forge or StationAPI.
-- **Pack maintainers** who want to know whether a set of mods still behaves once combined.
-- **Reimplementers** (Lazuli and other servers or clients) who want to replay a recorded case on
-  their own code and see the first divergence from the official game.
+- **Mod authors** who want to check that a mod does what it should and leaves vanilla behaviour alone, on ModLoader,
+  ModLoaderMP, Forge or StationAPI.
+- **Modpack maintainers** who want to know whether a set of mods still works once combined.
+- **Server and client authors** who want their own game to behave like the official one, checked with
+  [vanilla behaviours](../../../reference/playtest/vanilla-behaviours/index.md).
 
 ## Two ways to write a test
 
-| | Java specs | Scenarios |
+| | Java spec | Scenario |
 | --- | --- | --- |
-| File | A class that extends `WorldlineSpec` | A `worldline-scenario 2` text file |
-| Runs with | `worldline test run` | `worldline testkit run` |
-| The game | One fresh runtime per test, driven tick by tick from Java | One recorder run of an evidence domain |
-| You assert | Any Java value: blocks, player, UI tree, snapshots | Observations on the recorded trace, or a diff against a candidate |
-| Best for | Unit-style checks of your mod's logic and UI | Comparing a whole run with the official game or another implementation |
+| File | A class in `src/playtest/java/` that extends `PlaytestSpec` | A `.scenario` text file in `src/playtest/scenarios/` |
+| Inputs | Calls on `ctx`, between ticks | `@` lines, each on a fixed tick |
+| Checks | `expect(...)`, with waits such as `.within(n)` | `observe` lines after the last tick, or a snapshot |
+| Best for | Logic, waits, screens and values only Java can compute | Short, fixed sequences anyone can read |
 
-Both run headless. Neither opens a window.
+Both run with `./gradlew playtest`, in the same run and the same report. Start with
+[your first test](../getting-started/first-spec.md) or [your first scenario](../getting-started/first-scenario.md).
 
-## The mental model
+## From a test to a result
 
 ```text
-case ──▶ fixture ──▶ inputs ──▶ game ticks ──▶ trace ──▶ assertion ──▶ report
-         seed, world   steps, @ lines   official or       per tick     expect / observe   console, JSON,
-         mod, variant                   controlled game                                  JUnit, artifacts
+test ──▶ fresh world ──▶ inputs ──▶ ticks ──▶ checks ──▶ report
+         seed, fixture,   ctx calls     the game     expect,       terminal,
+         environment      or @ lines    moves        observe       JUnit, HTML
 ```
 
-- A **case** is one test or one scenario. It names everything the run needs.
-- The **fixture** is the start state: seed, world directory, mod and loader variant.
-- **Inputs** are what happens to the game: block writes, player packets, key presses, UI clicks,
-  each on a known tick.
-- The **game** is real: the official JAR, or a controlled client that Worldline proves equal to
-  it. Time only moves when the case ticks it.
-- The **trace** records the state after each tick. Same case, same trace: a run is deterministic.
-- The **assertion** compares the trace, or values read from the game, with what you expect.
-- The **report** names the first divergent tick and field, the seed, and the files to attach to a
-  bug report.
+- **Fresh world.** Each test starts a new game from its [seed](../cases-and-fixtures/case-anatomy.md#seeds), with
+  its fixture placed and its environment applied. Nothing from the test before is left.
+- **Inputs.** What happens to the game: blocks placed, items dropped, players moving, keys pressed. Each one lands on a
+  known tick.
+- **Ticks.** The game moves only when the test ticks it. There is no clock running on its own.
+- **Checks.** Your expectations, read from the game between ticks.
+- **Report.** The first check that failed, with the tick, the seed and the files the test left in `build/playtest/`.
+  See [reading results](../reports/reading-results.md).
 
-## What makes a result trustworthy
+## Why a result can be trusted
 
-Worldline treats the official JARs as the oracle. A trace becomes evidence only when the
-untouched official JAR and a RetroMCP recompile of it agree on every run (see
-[twins](../../../concepts/twins.md)). Playtest uses the same machinery, so when a case passes,
-it passed on the game players actually run, and when two runs of a case differ, Playtest fails
-the case instead of picking one.
+The game is the official Beta 1.7.3, the one players run, with your mod loaded by its real loader. Playtest
+downloads it from Mojang and checks it by hash, so every machine runs the same files.
+
+The same test gives the same result on every run and every machine. Playtest seeds every random number, runs the game
+on the test's thread and gives each test a fresh game. When your mod breaks that, for example by reading the wall
+clock, Playtest stops the run and names the call instead of letting a test pass by luck. See
+[determinism](../workflow/determinism.md).
 
 ## Next
 
 - [Runtimes](runtimes.md): which game each runtime starts and what a test can do there.
-- [Getting started](../getting-started/first-spec.md): your first passing test.
+- [Write your first test](../getting-started/first-spec.md)
