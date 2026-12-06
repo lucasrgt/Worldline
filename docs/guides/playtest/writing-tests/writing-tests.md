@@ -38,6 +38,27 @@ public final class GlassSpec extends PlaytestSpec {
 Every spec is a class that extends `PlaytestSpec`. Tests are declared inside `define()`, which runs once to
 collect them; nothing runs while it is being read.
 
+## Arrange, act, assert
+
+Most game tests have three parts: set up the world, make one thing happen, then check the result. Keep them in
+that order, separated by a blank line:
+
+```java
+test("sapling grows into a tree", game().seed(173).run(ctx -> {
+    // Arrange
+    BlockPosition spot = pos(8, 65, 8);
+    ctx.setBlock(spot, Blocks.SAPLING);
+
+    // Act
+    ctx.tick(2400);
+
+    // Assert
+    expect(ctx.block(spot)).toEqual(Blocks.LOG);
+}));
+```
+
+When a test fails, this shape tells you at a glance whether the setup, the action or the expectation is wrong.
+
 ## Grouping tests with describe
 
 As a spec grows, group related tests with `describe`:
