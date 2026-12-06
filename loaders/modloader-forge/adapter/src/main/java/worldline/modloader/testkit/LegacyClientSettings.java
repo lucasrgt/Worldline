@@ -33,9 +33,11 @@ final class LegacyClientSettings {
         Path java = java8.resolve("bin").resolve(windows() ? "java.exe" : "java");
         require(Files.isRegularFile(java), "Java 8 executable is absent");
         Properties values = new Properties();
-        try (Reader reader = Files.newBufferedReader(workspace.resolve("worldline-testkit.properties"),
-                StandardCharsets.UTF_8)) { values.load(reader); }
-        require("worldline.legacy-testkit-client.v1".equals(values.getProperty("schema"))
+        Path prepared = workspace.resolve("worldline-playtest.properties");
+        require(Files.isRegularFile(prepared), "legacy client is not prepared for Playtest 2.0; run"
+                + " LegacyProfilerQualificationLauncher --prepare-playtest-all again");
+        try (Reader reader = Files.newBufferedReader(prepared, StandardCharsets.UTF_8)) { values.load(reader); }
+        require("worldline.legacy-playtest-client.v1".equals(values.getProperty("schema"))
                 && loader.equals(values.getProperty("loader")), "prepared legacy client drifted");
         int count = Integer.parseInt(values.getProperty("classpath.count", "0"));
         require(count >= 3 && count <= 128, "legacy classpath census drifted");

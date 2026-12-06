@@ -105,7 +105,7 @@ final class LegacyLoaderWorkspace {
                     .sorted().toList());
         }
         StringBuilder manifest = new StringBuilder("# Prepared Worldline legacy TestKit client\n")
-                .append("schema=worldline.legacy-testkit-client.v1\n"
+                .append("schema=worldline.legacy-playtest-client.v1\n"
                         + "progress.protocol=worldline.test-progress.v1\nloader=").append(loader)
                 .append("\nnatives=libraries/natives\nprobe.source=minecraft/game/mods/worldline/"
                         + "net/minecraft/src/mod_WorldlineTestKitProbe.class")
@@ -115,7 +115,7 @@ final class LegacyLoaderWorkspace {
         for (int index = 0; index < entries.size(); index++)
             manifest.append("classpath.").append(index + 1).append('=').append(workspace
                     .relativize(entries.get(index)).toString().replace('\\', '/')).append('\n');
-        Files.writeString(workspace.resolve("worldline-testkit.properties"), manifest,
+        Files.writeString(workspace.resolve("worldline-playtest.properties"), manifest,
                 StandardCharsets.UTF_8);
     }
 

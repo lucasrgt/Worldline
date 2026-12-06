@@ -14,7 +14,7 @@ public final class LegacyProfilerQualification {
                 LegacyProfilerQualificationSelfTest.execute(root); return;
             }
             boolean prepareTestKit = arguments.length == 4
-                    && "--prepare-testkit-all".equals(arguments[0]);
+                    && "--prepare-playtest-all".equals(arguments[0]);
             require((arguments.length == 4 && "--qualify-all".equals(arguments[0]))
                     || prepareTestKit
                     || (arguments.length == 5 && "--qualify".equals(arguments[0])), usage());
@@ -54,7 +54,7 @@ public final class LegacyProfilerQualification {
 
     private static String usage() {
         return "usage: LegacyProfilerQualification --qualify-all BASE_WORKSPACE ARTIFACT_DIR JAVA8_HOME"
-                + " or --prepare-testkit-all BASE_WORKSPACE ARTIFACT_DIR JAVA8_HOME"
+                + " or --prepare-playtest-all BASE_WORKSPACE ARTIFACT_DIR JAVA8_HOME"
                 + " or --qualify BASE_WORKSPACE ARTIFACT_DIR JAVA8_HOME modloader|forge";
     }
     private static void require(boolean value, String message) {

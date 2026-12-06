@@ -73,7 +73,7 @@ M767 adds the stable `modloader-b1.7.3` and `forge-b1.7.3` provider IDs. The
 preparation command builds the two reusable local clients:
 
 ```text
-java loaders/tools/LegacyProfilerQualificationLauncher.java --prepare-testkit-all local/workspaces/b1.7.3 C:\path\to\loader-zips "C:\path\to\java8"
+java loaders/tools/LegacyProfilerQualificationLauncher.java --prepare-playtest-all local/workspaces/b1.7.3 C:\path\to\loader-zips "C:\path\to\java8"
 ```
 
 Each TestKit attempt uses a fresh data directory and starts one prepared Java 8
@@ -104,4 +104,4 @@ before replacing text, without calling the world renderer or executing extra tic
 The M767 provider cycle runs both loaders with the HUD enabled, checks the native
 render marker for all four isolated clients, and retains the same controlled-tick
 and clean-shutdown checks. Diagnostic screenshots are written to each client's
-private game directory when `worldline.legacy.testkit.hud.capture=true` is set.
+private game directory when `worldline.legacy.playtest.hud.capture=true` is set.

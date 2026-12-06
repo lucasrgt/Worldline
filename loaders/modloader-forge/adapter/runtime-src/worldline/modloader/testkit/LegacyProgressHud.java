@@ -73,7 +73,7 @@ public final class LegacyProgressHud {
         // Present diagnostics while the game is waiting for a command; never call runTick or renderWorld.
         if (present) {
             if (!rendered) { System.out.println("WORLDLINE_TEST_HUD=rendered"); rendered = true; }
-            if (Boolean.getBoolean("worldline.legacy.testkit.hud.capture") && captures++ < 3) {
+            if (Boolean.getBoolean("worldline.legacy.playtest.hud.capture") && captures++ < 3) {
                 GL11.glPushClientAttrib(GL11.GL_CLIENT_PIXEL_STORE_BIT);
                 try { System.out.println(net.minecraft.src.ScreenShotHelper.saveScreenshot(
                         Minecraft.getMinecraftDir(), client.displayWidth, client.displayHeight)); }
