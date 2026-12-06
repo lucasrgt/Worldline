@@ -21,30 +21,30 @@ Or every behaviour in the family, one test each, with `vanilla(Behaviors.family(
 
 ## All behaviours
 
-| Behaviour | What it checks | Constant |
-| --- | --- | --- |
-| [Note block click](#note-block-click) | Right-clicking a note block with an empty hand tunes it and plays a note. | `NOTE_BLOCK_CLICK` |
-| [Note block instruments](#note-block-instruments) | The block under a note block chooses the instrument it plays. | `NOTE_BLOCK_INSTRUMENT` |
-| [Redstone wire power](#redstone-wire-power) | A lever powers adjacent redstone wire to full strength, and turning it off removes the power. | `REDSTONE_WIRE_POWER` |
-| [Lever-powered iron door](#lever-powered-iron-door) | A lever opens both halves of an iron door, and turning it off closes them. | `REDSTONE_IRON_DOOR` |
-| [Piston motion](#piston-motion) | Pistons extend and retract with a lever, and sticky pistons pull their block back. | `PISTON_MOTION` |
-| [Piston push limits](#piston-push-limits) | Pistons push at most 12 blocks and refuse to move obsidian, chests, furnaces and spawners. | `PISTON_PUSH_LIMITS` |
-| [Piston quasi-connectivity](#piston-quasi-connectivity) | A piston extends when the block above it is powered, with no power touching the piston itself. | `PISTON_QUASI_CONNECTIVITY` |
-| [Piston block update pulse](#piston-block-update-pulse) | Placing a redstone torch next to an unpowered piston starts one extension that leaves the pushed block behind. | `PISTON_BUD_UPDATE` |
-| [Breaking an extended piston](#breaking-an-extended-piston) | Breaking an extended piston base removes its head and drops one piston item. | `PISTON_HEAD_BREAK` |
-| [Wooden door toggle](#wooden-door-toggle) | Clicking a wooden door with an empty hand opens and closes both halves. | `WOODEN_DOOR_TOGGLE` |
-| [Trapdoor toggle](#trapdoor-toggle) | Clicking a trapdoor opens and closes it while keeping its facing. | `TRAPDOOR_TOGGLE` |
-| [Pressure plates](#pressure-plates) | Standing on a stone or wooden pressure plate powers it, and stepping off releases it. | `PRESSURE_PLATE` |
-| [Lever and button states](#lever-and-button-states) | A lever toggles on and off, and a stone button stays on for 20 ticks. | `REDSTONE_INPUT_STATE` |
-| [Repeater state](#repeater-state) | A repeater keeps its facing, steps its delay on each click, and switches state from a lever. | `REPEATER_STATE` |
-| [Powered and detector rails](#powered-and-detector-rails) | A redstone torch powers a powered rail, and a minecart on a detector rail turns it on. | `RAIL_POWER` |
-| [Redstone torch inversion](#redstone-torch-inversion) | Powering a redstone torch's block turns the torch off, and it relights once the power is gone. | `REDSTONE_TORCH_INVERSION` |
-| [Dispenser quasi-connectivity](#dispenser-quasi-connectivity) | A dispenser fires when the block above it is powered, with no power next to it. | `DISPENSER_QUASI_CONNECTIVITY` |
-| [TNT priming](#tnt-priming) | Flint and steel turns TNT into a primed entity that explodes with strength 4. | `TNT_PRIMING` |
-| [Dispenser projectiles](#dispenser-projectiles) | A powered dispenser shoots loaded snowballs and eggs as thrown projectiles. | `DISPENSER_PROJECTILE` |
-| [Door and trapdoor toggle](#door-and-trapdoor-toggle) | A wooden door and a trapdoor both open and close by hand and keep their closed state. | `CLOSABLE_BLOCK_TOGGLE` |
-| [Dispenser item eject](#dispenser-item-eject) | A powered dispenser throws out ordinary items as dropped items. | `DISPENSER_ITEM_EJECT` |
-| [RS-NOR latch](#rs-nor-latch) | Two cross-coupled redstone torches hold their set or reset state after the input turns off. | `REDSTONE_LATCH` |
+| Behaviour | What it checks |
+| --- | --- |
+| [Note block click](#note-block-click) | Right-clicking a note block with an empty hand tunes it and plays a note. |
+| [Note block instruments](#note-block-instruments) | The block under a note block chooses the instrument it plays. |
+| [Redstone wire power](#redstone-wire-power) | A lever powers adjacent redstone wire to full strength, and turning it off removes the power. |
+| [Lever-powered iron door](#lever-powered-iron-door) | A lever opens both halves of an iron door, and turning it off closes them. |
+| [Piston motion](#piston-motion) | Pistons extend and retract with a lever, and sticky pistons pull their block back. |
+| [Piston push limits](#piston-push-limits) | Pistons push at most 12 blocks and refuse to move obsidian, chests, furnaces and spawners. |
+| [Piston quasi-connectivity](#piston-quasi-connectivity) | A piston extends when the block above it is powered, with no power touching the piston itself. |
+| [Piston block update pulse](#piston-block-update-pulse) | Placing a redstone torch next to an unpowered piston starts one extension that leaves the pushed block behind. |
+| [Breaking an extended piston](#breaking-an-extended-piston) | Breaking an extended piston base removes its head and drops one piston item. |
+| [Wooden door toggle](#wooden-door-toggle) | Clicking a wooden door with an empty hand opens and closes both halves. |
+| [Trapdoor toggle](#trapdoor-toggle) | Clicking a trapdoor opens and closes it while keeping its facing. |
+| [Pressure plates](#pressure-plates) | Standing on a stone or wooden pressure plate powers it, and stepping off releases it. |
+| [Lever and button states](#lever-and-button-states) | A lever toggles on and off, and a stone button stays on for 20 ticks. |
+| [Repeater state](#repeater-state) | A repeater keeps its facing, steps its delay on each click, and switches state from a lever. |
+| [Powered and detector rails](#powered-and-detector-rails) | A redstone torch powers a powered rail, and a minecart on a detector rail turns it on. |
+| [Redstone torch inversion](#redstone-torch-inversion) | Powering a redstone torch's block turns the torch off, and it relights once the power is gone. |
+| [Dispenser quasi-connectivity](#dispenser-quasi-connectivity) | A dispenser fires when the block above it is powered, with no power next to it. |
+| [TNT priming](#tnt-priming) | Flint and steel turns TNT into a primed entity that explodes with strength 4. |
+| [Dispenser projectiles](#dispenser-projectiles) | A powered dispenser shoots loaded snowballs and eggs as thrown projectiles. |
+| [Door and trapdoor toggle](#door-and-trapdoor-toggle) | A wooden door and a trapdoor both open and close by hand and keep their closed state. |
+| [Dispenser item eject](#dispenser-item-eject) | A powered dispenser throws out ordinary items as dropped items. |
+| [RS-NOR latch](#rs-nor-latch) | Two cross-coupled redstone torches hold their set or reset state after the input turns off. |
 
 ## Note block click
 

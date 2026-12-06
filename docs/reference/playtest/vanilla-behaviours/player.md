@@ -21,24 +21,24 @@ Or every behaviour in the family, one test each, with `vanilla(Behaviors.family(
 
 ## All behaviours
 
-| Behaviour | What it checks | Constant |
-| --- | --- | --- |
-| [Monster interrupts sleep](#monster-interrupts-sleep) | A zombie that attacks a sleeping player wakes them without skipping the night. | `MONSTER_BED_INTERRUPT` |
-| [Void death](#void-death) | A player who walks below the world dies in the void and respawns in the Overworld. | `VOID_DEATH` |
-| [Player death drops](#player-death-drops) | A player who dies drops every item in their hotbar. | `PLAYER_DEATH_DROPS` |
-| [Bed sleep and night skip](#bed-sleep-and-night-skip) | A bed refuses sleep by day, accepts it at night, and the night skips to morning. | `BED_SLEEP_SKIP` |
-| [Multiplayer sleep quorum](#multiplayer-sleep-quorum) | Night holds while one of two players sleeps, and skips to morning once both are in bed. | `MULTIPLAYER_SLEEP_QUORUM` |
-| [Overworld respawn](#overworld-respawn) | A player who dies in the Overworld respawns there with full health and an empty inventory. | `SAME_DIMENSION_RESPAWN` |
-| [Nether death respawn](#nether-death-respawn) | A player who dies in the Nether respawns in the Overworld. | `CROSS_DIMENSION_RESPAWN` |
-| [Bed sets respawn](#bed-sets-respawn) | After sleeping in a bed, a player who dies respawns at the bed. | `BED_SPAWN_RESPAWN` |
-| [Eating food](#eating-food) | Eating a held food heals the player and uses up the item, or leaves a bowl for stew. | `FOOD_CONSUMPTION` |
-| [Eating cake](#eating-cake) | Each cake bite heals the player and advances the cake until the last slice removes it. | `CAKE_CONSUMPTION` |
-| [Equipping armor](#equipping-armor) | Armor clicked into its armor slot is worn and shown to other players. | `ARMOR_EQUIPMENT` |
-| [Armor damage reduction](#armor-damage-reduction) | Worn armor lowers the damage a zombie's hit deals to the player. | `ARMOR_REDUCTION` |
-| [Fall damage](#fall-damage) | A longer fall takes more health than a shorter one. | `FALL_DAMAGE` |
-| [Explosion damage to players](#explosion-damage-to-players) | TNT and creeper explosions near a player hurt them without killing them. | `EXPLOSION_PLAYER_DAMAGE` |
-| [Environmental damage](#environmental-damage) | Cactus, fire, water, sand and lava hurt a player by their official amounts. | `ENVIRONMENTAL_DAMAGE` |
-| [Picking up dropped items](#picking-up-dropped-items) | A player walks over a dropped item and it returns to their inventory. | `DROPPED_ITEM_COLLECTION` |
+| Behaviour | What it checks |
+| --- | --- |
+| [Monster interrupts sleep](#monster-interrupts-sleep) | A zombie that attacks a sleeping player wakes them without skipping the night. |
+| [Void death](#void-death) | A player who walks below the world dies in the void and respawns in the Overworld. |
+| [Player death drops](#player-death-drops) | A player who dies drops every item in their hotbar. |
+| [Bed sleep and night skip](#bed-sleep-and-night-skip) | A bed refuses sleep by day, accepts it at night, and the night skips to morning. |
+| [Multiplayer sleep quorum](#multiplayer-sleep-quorum) | Night holds while one of two players sleeps, and skips to morning once both are in bed. |
+| [Overworld respawn](#overworld-respawn) | A player who dies in the Overworld respawns there with full health and an empty inventory. |
+| [Nether death respawn](#nether-death-respawn) | A player who dies in the Nether respawns in the Overworld. |
+| [Bed sets respawn](#bed-sets-respawn) | After sleeping in a bed, a player who dies respawns at the bed. |
+| [Eating food](#eating-food) | Eating a held food heals the player and uses up the item, or leaves a bowl for stew. |
+| [Eating cake](#eating-cake) | Each cake bite heals the player and advances the cake until the last slice removes it. |
+| [Equipping armor](#equipping-armor) | Armor clicked into its armor slot is worn and shown to other players. |
+| [Armor damage reduction](#armor-damage-reduction) | Worn armor lowers the damage a zombie's hit deals to the player. |
+| [Fall damage](#fall-damage) | A longer fall takes more health than a shorter one. |
+| [Explosion damage to players](#explosion-damage-to-players) | TNT and creeper explosions near a player hurt them without killing them. |
+| [Environmental damage](#environmental-damage) | Cactus, fire, water, sand and lava hurt a player by their official amounts. |
+| [Picking up dropped items](#picking-up-dropped-items) | A player walks over a dropped item and it returns to their inventory. |
 
 ## Monster interrupts sleep
 

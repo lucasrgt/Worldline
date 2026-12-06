@@ -21,15 +21,15 @@ Or every behaviour in the family, one test each, with `vanilla(Behaviors.family(
 
 ## All behaviours
 
-| Behaviour | What it checks | Constant |
-| --- | --- | --- |
-| [Overworld and Nether at once](#overworld-and-nether-at-once) | One server hosts a player in the Overworld and another in the Nether at the same time. | `DUAL_DIMENSION_SESSION` |
-| [Bed explodes in the Nether](#bed-explodes-in-the-nether) | Using a bed in the Nether makes it explode instead of letting the player sleep. | `NETHER_BED_EXPLOSION` |
-| [Portal activation](#portal-activation) | Lighting a valid obsidian frame fills it with portal blocks. | `PORTAL_ACTIVATION` |
-| [Portal travel scale](#portal-travel-scale) | Portal travel to the Nether divides the player's position by 8. | `PORTAL_COORDINATE_SCALE` |
-| [Portal exit creation](#portal-exit-creation) | Portal travel builds a new portal when no portal is near the destination. | `PORTAL_EXIT_CREATION` |
-| [Nether login](#nether-login) | A player saved in the Nether logs in there and gets Nether terrain. | `NETHER_LOGIN` |
-| [Fixed seed terrain](#fixed-seed-terrain) | A fixed seed generates the same terrain as the official game. | `FIXED_SEED_TERRAIN` |
+| Behaviour | What it checks |
+| --- | --- |
+| [Overworld and Nether at once](#overworld-and-nether-at-once) | One server hosts a player in the Overworld and another in the Nether at the same time. |
+| [Bed explodes in the Nether](#bed-explodes-in-the-nether) | Using a bed in the Nether makes it explode instead of letting the player sleep. |
+| [Portal activation](#portal-activation) | Lighting a valid obsidian frame fills it with portal blocks. |
+| [Portal travel scale](#portal-travel-scale) | Portal travel to the Nether divides the player's position by 8. |
+| [Portal exit creation](#portal-exit-creation) | Portal travel builds a new portal when no portal is near the destination. |
+| [Nether login](#nether-login) | A player saved in the Nether logs in there and gets Nether terrain. |
+| [Fixed seed terrain](#fixed-seed-terrain) | A fixed seed generates the same terrain as the official game. |
 
 ## Overworld and Nether at once
 

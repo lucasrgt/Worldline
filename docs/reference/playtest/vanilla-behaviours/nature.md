@@ -21,22 +21,22 @@ Or every behaviour in the family, one test each, with `vanilla(Behaviors.family(
 
 ## All behaviours
 
-| Behaviour | What it checks | Constant |
-| --- | --- | --- |
-| [Fire ignition](#fire-ignition) | Flint and steel places fire in the air above the block it is used on. | `FIRE_IGNITION` |
-| [Fire propagation](#fire-propagation) | Fire keeps burning on netherrack and burns away a wool block next to it. | `FIRE_PROPAGATION` |
-| [Fluid flow](#fluid-flow) | Water and lava flow into an opened neighboring cell with the official flow metadata. | `FLUID_FLOW` |
-| [Water and lava solidification](#water-and-lava-solidification) | Water turns still lava into obsidian and flowing lava into cobblestone. | `WATER_LAVA_SOLIDIFICATION` |
-| [Farmland state](#farmland-state) | A hoe turns dirt into farmland, and jumping on it turns it back to dirt. | `FARMLAND_STATE` |
-| [Plant growth](#plant-growth) | Wheat, saplings, cactus and sugar cane grow under valid conditions. | `PLANT_GROWTH` |
-| [Crop planting](#crop-planting) | Seeds used on hydrated farmland plant a wheat crop. | `CROP_PLANTING` |
-| [Crop harvest](#crop-harvest) | Breaking mature wheat, sugar cane and cactus drops wheat, sugar cane and cactus items. | `CROP_HARVEST` |
-| [Leaf decay](#leaf-decay) | Leaves decay to air once no log supports them within 4 blocks. | `LEAF_DECAY` |
-| [Grass spread](#grass-spread) | Lit dirt next to grass turns into grass, while covered dirt stays dirt. | `GRASS_SPREAD` |
-| [Light opacity](#light-opacity) | Glass, ice and leaves each let through a different amount of skylight. | `LIGHT_OPACITY` |
-| [Light melting](#light-melting) | Torch light melts ice into water and a snow layer into air. | `LIGHT_MELTING` |
-| [Light propagation](#light-propagation) | Placing glowstone updates the saved block light around it. | `LIGHT_PROPAGATION` |
-| [Fixed-seed lighting](#fixed-seed-lighting) | A fresh world from a fixed seed has the exact block light and sky light in chunk (0, 0). | `FIXED_SEED_LIGHTING` |
+| Behaviour | What it checks |
+| --- | --- |
+| [Fire ignition](#fire-ignition) | Flint and steel places fire in the air above the block it is used on. |
+| [Fire propagation](#fire-propagation) | Fire keeps burning on netherrack and burns away a wool block next to it. |
+| [Fluid flow](#fluid-flow) | Water and lava flow into an opened neighboring cell with the official flow metadata. |
+| [Water and lava solidification](#water-and-lava-solidification) | Water turns still lava into obsidian and flowing lava into cobblestone. |
+| [Farmland state](#farmland-state) | A hoe turns dirt into farmland, and jumping on it turns it back to dirt. |
+| [Plant growth](#plant-growth) | Wheat, saplings, cactus and sugar cane grow under valid conditions. |
+| [Crop planting](#crop-planting) | Seeds used on hydrated farmland plant a wheat crop. |
+| [Crop harvest](#crop-harvest) | Breaking mature wheat, sugar cane and cactus drops wheat, sugar cane and cactus items. |
+| [Leaf decay](#leaf-decay) | Leaves decay to air once no log supports them within 4 blocks. |
+| [Grass spread](#grass-spread) | Lit dirt next to grass turns into grass, while covered dirt stays dirt. |
+| [Light opacity](#light-opacity) | Glass, ice and leaves each let through a different amount of skylight. |
+| [Light melting](#light-melting) | Torch light melts ice into water and a snow layer into air. |
+| [Light propagation](#light-propagation) | Placing glowstone updates the saved block light around it. |
+| [Fixed-seed lighting](#fixed-seed-lighting) | A fresh world from a fixed seed has the exact block light and sky light in chunk (0, 0). |
 
 ## Fire ignition
 

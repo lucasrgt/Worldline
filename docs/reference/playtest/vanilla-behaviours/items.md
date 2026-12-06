@@ -21,30 +21,30 @@ Or every behaviour in the family, one test each, with `vanilla(Behaviors.family(
 
 ## All behaviours
 
-| Behaviour | What it checks | Constant |
-| --- | --- | --- |
-| [Bow hits on mobs](#bow-hits-on-mobs) | Arrows fired from a bow hurt a pig and a zombie. | `BOW_MOB_HIT` |
-| [Pig drops porkchop](#pig-drops-porkchop) | Killing a pig drops raw porkchop that two players both see. | `PIG_PORK_DROP` |
-| [Painting placement](#painting-placement) | A painting placed on a wall appears the same way to two players. | `PAINTING_SPAWN` |
-| [Painting facing](#painting-facing) | Paintings on opposite wall faces get opposite facings, seen the same by two players. | `PAINTING_ORIENTATION` |
-| [Jukebox plays a record](#jukebox-plays-a-record) | Putting a record in a jukebox starts it playing and keeps the record inside. | `JUKEBOX_RECORD_PLAY` |
-| [Jukebox ejects record](#jukebox-ejects-record) | Breaking a playing jukebox drops the record inside as an item. | `JUKEBOX_EJECT` |
-| [Shears harvest](#shears-harvest) | Shears collect leaves as a block and take wool from a sheep without hurting it. | `SHEARS_HARVEST` |
-| [Sword damage](#sword-damage) | Wood, iron and diamond swords kill a pig in their official number of hits. | `SWORD_DAMAGE` |
-| [Milk bucket](#milk-bucket) | Using an empty bucket on a cow fills it with milk, and drinking empties it again. | `MILK_BUCKET_CYCLE` |
-| [Water and lava buckets](#water-and-lava-buckets) | Buckets place and pick up water and lava sources, swapping between full and empty buckets. | `BUCKET_FLUID_CYCLE` |
-| [Tool block breaking](#tool-block-breaking) | Breaking blocks with the right tool leaves air, drops the right item and wears the tool. | `TOOL_BLOCK_BREAK` |
-| [Vehicle placement](#vehicle-placement) | Boat and minecart items create vehicles that two players see the same way. | `VEHICLE_SPAWN` |
-| [Projectile launch](#projectile-launch) | Bows, snowballs, eggs and fishing rods each create their own projectile type. | `PROJECTILE_SPAWN` |
-| [Fishing catch](#fishing-catch) | Casting into water and reeling in at a bite yields a raw fish. | `FISHING_CATCH` |
-| [Sheep dye color](#sheep-dye-color) | A dyed sheep gives wool in the dye's color when sheared. | `SHEEP_DYE_COLOR` |
-| [Empty map use](#empty-map-use) | Using an empty map in the air leaves it as the same empty map. | `EMPTY_MAP_RETENTION` |
-| [Mob death drops](#mob-death-drops) | Killing each mob type drops its official item. | `MOB_DEATH_DROPS` |
-| [Vehicle break drops](#vehicle-break-drops) | Breaking boats and minecarts drops their official wreckage items. | `VEHICLE_BREAK_DROPS` |
-| [Crafting recipes](#crafting-recipes) | Official recipes turn their ingredients into the official result, in the 2x2 grid and at a workbench. | `CRAFTING_RECIPES` |
-| [Furnace recipes](#furnace-recipes) | Each furnace input smelts into its official output. | `FURNACE_RECIPES` |
-| [Furnace fuel burn](#furnace-fuel-burn) | Coal, planks and a lava bucket each burn for their own official time in a furnace. | `FURNACE_FUEL_BURN` |
-| [Double chest window](#double-chest-window) | Two adjacent chests open as one Large chest window with the combined slots. | `DOUBLE_CHEST_WINDOW` |
+| Behaviour | What it checks |
+| --- | --- |
+| [Bow hits on mobs](#bow-hits-on-mobs) | Arrows fired from a bow hurt a pig and a zombie. |
+| [Pig drops porkchop](#pig-drops-porkchop) | Killing a pig drops raw porkchop that two players both see. |
+| [Painting placement](#painting-placement) | A painting placed on a wall appears the same way to two players. |
+| [Painting facing](#painting-facing) | Paintings on opposite wall faces get opposite facings, seen the same by two players. |
+| [Jukebox plays a record](#jukebox-plays-a-record) | Putting a record in a jukebox starts it playing and keeps the record inside. |
+| [Jukebox ejects record](#jukebox-ejects-record) | Breaking a playing jukebox drops the record inside as an item. |
+| [Shears harvest](#shears-harvest) | Shears collect leaves as a block and take wool from a sheep without hurting it. |
+| [Sword damage](#sword-damage) | Wood, iron and diamond swords kill a pig in their official number of hits. |
+| [Milk bucket](#milk-bucket) | Using an empty bucket on a cow fills it with milk, and drinking empties it again. |
+| [Water and lava buckets](#water-and-lava-buckets) | Buckets place and pick up water and lava sources, swapping between full and empty buckets. |
+| [Tool block breaking](#tool-block-breaking) | Breaking blocks with the right tool leaves air, drops the right item and wears the tool. |
+| [Vehicle placement](#vehicle-placement) | Boat and minecart items create vehicles that two players see the same way. |
+| [Projectile launch](#projectile-launch) | Bows, snowballs, eggs and fishing rods each create their own projectile type. |
+| [Fishing catch](#fishing-catch) | Casting into water and reeling in at a bite yields a raw fish. |
+| [Sheep dye color](#sheep-dye-color) | A dyed sheep gives wool in the dye's color when sheared. |
+| [Empty map use](#empty-map-use) | Using an empty map in the air leaves it as the same empty map. |
+| [Mob death drops](#mob-death-drops) | Killing each mob type drops its official item. |
+| [Vehicle break drops](#vehicle-break-drops) | Breaking boats and minecarts drops their official wreckage items. |
+| [Crafting recipes](#crafting-recipes) | Official recipes turn their ingredients into the official result, in the 2x2 grid and at a workbench. |
+| [Furnace recipes](#furnace-recipes) | Each furnace input smelts into its official output. |
+| [Furnace fuel burn](#furnace-fuel-burn) | Coal, planks and a lava bucket each burn for their own official time in a furnace. |
+| [Double chest window](#double-chest-window) | Two adjacent chests open as one Large chest window with the combined slots. |
 
 ## Bow hits on mobs
 

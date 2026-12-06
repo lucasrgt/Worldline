@@ -21,32 +21,32 @@ Or every behaviour in the family, one test each, with `vanilla(Behaviors.family(
 
 ## All behaviours
 
-| Behaviour | What it checks | Constant |
-| --- | --- | --- |
-| [Creeper fuse](#creeper-fuse) | A creeper near a player lights its fuse and explodes. | `CREEPER_FUSE` |
-| [Creeper fuse cancel](#creeper-fuse-cancel) | A lit creeper stops its fuse and does not explode when the player walks away. | `CREEPER_CANCEL` |
-| [Zombie and skeleton pursuit](#zombie-and-skeleton-pursuit) | Zombies and skeletons move toward a nearby player at night. | `MELEE_PURSUIT` |
-| [Zombie hit knockback and cooldown](#zombie-hit-knockback-and-cooldown) | A zombie hit takes health, knocks the player back and starts a short hurt cooldown. | `KNOCKBACK_COOLDOWN` |
-| [Spider leap](#spider-leap) | A spider leaps at a nearby player and hurts them on touch. | `SPIDER_LEAP` |
-| [Slime contact damage](#slime-contact-damage) | Slimes spawn in several sizes and the larger ones hurt a player on contact. | `SLIME_TOUCH` |
-| [Ghast fireball hit](#ghast-fireball-hit) | A ghast's fireball explodes on impact and hurts the player or breaks blocks. | `GHAST_FIREBALL_HIT` |
-| [Zombie pigman group anger](#zombie-pigman-group-anger) | Hitting one zombie pigman makes the nearby pigmen hostile too. | `PIGMAN_ANGER` |
-| [Skeleton arrows](#skeleton-arrows) | A skeleton shoots arrows at a nearby player. | `SKELETON_RANGED_AI` |
-| [Pig spawner](#pig-spawner) | A default mob spawner spawns a pig that every player sees the same way. | `PIG_SPAWN` |
-| [Pig wandering](#pig-wandering) | A spawned pig moves on its own and every player sees the same move. | `PIG_AI_MOVEMENT` |
-| [Pig death](#pig-death) | A pig hit with a diamond sword dies and every player sees it. | `PIG_DEATH` |
-| [Hostile spawner mobs](#hostile-spawner-mobs) | Mob spawners set to hostile mobs spawn exactly those mobs. | `HOSTILE_SPAWNER_IDENTITY` |
-| [Natural hostile spawning](#natural-hostile-spawning) | Hostile mobs spawn on their own at night without a spawner. | `NATURAL_HOSTILE_SPAWN` |
-| [Ghast fireball](#ghast-fireball) | A ghast in the Nether shoots a fireball whose thrower is the ghast. | `GHAST_FIREBALL_SPAWN` |
-| [Slime split](#slime-split) | Killing a larger slime spawns smaller child slimes. | `SLIME_SPLIT` |
-| [Spider wall climb](#spider-wall-climb) | A spider climbs up walls of cobblestone and oak planks. | `SPIDER_CLIMB` |
-| [Wild wolf anger](#wild-wolf-anger) | A wild wolf hit by a player stays wild and fights back. | `WOLF_ANGER` |
-| [Squid on land](#squid-on-land) | A squid spawned on dry land can be killed there. | `SQUID_LAND_DEATH` |
-| [Tamed wolf assist](#tamed-wolf-assist) | A tamed wolf attacks a mob its owner hits. | `TAMED_WOLF_ASSIST` |
-| [Wolf taming](#wolf-taming) | Feeding bones to a wild wolf tames it with an owner and a collar. | `WOLF_TAME` |
-| [Spawner range and delay](#spawner-range-and-delay) | A mob spawner stays idle while the player is far and spawns once they come close. | `SPAWNER_DELAY` |
-| [Peaceful despawn](#peaceful-despawn) | Hostile mobs stay on Easy and are absent or removed on Peaceful. | `PEACEFUL_DESPAWN` |
-| [Difficulty and zombie damage](#difficulty-and-zombie-damage) | Zombie melee damage on a server set to Easy and then to Hard. | `DIFFICULTY_DAMAGE` |
+| Behaviour | What it checks |
+| --- | --- |
+| [Creeper fuse](#creeper-fuse) | A creeper near a player lights its fuse and explodes. |
+| [Creeper fuse cancel](#creeper-fuse-cancel) | A lit creeper stops its fuse and does not explode when the player walks away. |
+| [Zombie and skeleton pursuit](#zombie-and-skeleton-pursuit) | Zombies and skeletons move toward a nearby player at night. |
+| [Zombie hit knockback and cooldown](#zombie-hit-knockback-and-cooldown) | A zombie hit takes health, knocks the player back and starts a short hurt cooldown. |
+| [Spider leap](#spider-leap) | A spider leaps at a nearby player and hurts them on touch. |
+| [Slime contact damage](#slime-contact-damage) | Slimes spawn in several sizes and the larger ones hurt a player on contact. |
+| [Ghast fireball hit](#ghast-fireball-hit) | A ghast's fireball explodes on impact and hurts the player or breaks blocks. |
+| [Zombie pigman group anger](#zombie-pigman-group-anger) | Hitting one zombie pigman makes the nearby pigmen hostile too. |
+| [Skeleton arrows](#skeleton-arrows) | A skeleton shoots arrows at a nearby player. |
+| [Pig spawner](#pig-spawner) | A default mob spawner spawns a pig that every player sees the same way. |
+| [Pig wandering](#pig-wandering) | A spawned pig moves on its own and every player sees the same move. |
+| [Pig death](#pig-death) | A pig hit with a diamond sword dies and every player sees it. |
+| [Hostile spawner mobs](#hostile-spawner-mobs) | Mob spawners set to hostile mobs spawn exactly those mobs. |
+| [Natural hostile spawning](#natural-hostile-spawning) | Hostile mobs spawn on their own at night without a spawner. |
+| [Ghast fireball](#ghast-fireball) | A ghast in the Nether shoots a fireball whose thrower is the ghast. |
+| [Slime split](#slime-split) | Killing a larger slime spawns smaller child slimes. |
+| [Spider wall climb](#spider-wall-climb) | A spider climbs up walls of cobblestone and oak planks. |
+| [Wild wolf anger](#wild-wolf-anger) | A wild wolf hit by a player stays wild and fights back. |
+| [Squid on land](#squid-on-land) | A squid spawned on dry land can be killed there. |
+| [Tamed wolf assist](#tamed-wolf-assist) | A tamed wolf attacks a mob its owner hits. |
+| [Wolf taming](#wolf-taming) | Feeding bones to a wild wolf tames it with an owner and a collar. |
+| [Spawner range and delay](#spawner-range-and-delay) | A mob spawner stays idle while the player is far and spawns once they come close. |
+| [Peaceful despawn](#peaceful-despawn) | Hostile mobs stay on Easy and are absent or removed on Peaceful. |
+| [Difficulty and zombie damage](#difficulty-and-zombie-damage) | Zombie melee damage on a server set to Easy and then to Hard. |
 
 ## Creeper fuse
 

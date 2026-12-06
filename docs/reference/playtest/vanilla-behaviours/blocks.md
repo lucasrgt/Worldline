@@ -21,17 +21,17 @@ Or every behaviour in the family, one test each, with `vanilla(Behaviors.family(
 
 ## All behaviours
 
-| Behaviour | What it checks | Constant |
-| --- | --- | --- |
-| [Sign text persistence](#sign-text-persistence) | Text written on standing and wall signs survives a save and a fresh login. | `SIGN_TEXT_PERSISTENCE` |
-| [Block placement persistence](#block-placement-persistence) | A block placed from the player's hand keeps its exact ID and metadata after a save and fresh login. | `BLOCK_PLACEMENT_PERSISTENCE` |
-| [Block lifecycle](#block-lifecycle) | A block is placed, survives a reload, breaks with a tool, and drops exactly what the official game drops. | `BLOCK_LIFECYCLE_CONFORMANCE` |
-| [Block state domains](#block-state-domains) | Every metadata state a block reaches through normal play is produced and survives a fresh login. | `BLOCK_STATE_DOMAIN_CONFORMANCE` |
-| [Block collision shapes](#block-collision-shapes) | Player movement into stone, slabs, stairs, fences and torches is stopped or allowed as in the official game. | `BLOCK_COLLISION_CONFORMANCE` |
-| [Fence collision](#fence-collision) | The server pushes a player back when they walk into placed fences, but accepts the same walk through air. | `FENCE_COLLISION` |
-| [Fragile block break](#fragile-block-break) | Broken glass drops nothing, broken ice leaves water, and ice beside a torch melts. | `FRAGILE_BLOCK_BREAK` |
-| [Falling sand and gravel](#falling-sand-and-gravel) | Sand and gravel fall as entities when their support is removed and land one block lower. | `GRAVITY_BLOCK_FALL` |
-| [3D inventory block rendering](#3d-inventory-block-rendering) | The official client draws each block's 3D inventory icon with the exact textured pixels. | `NATIVE_3D_INVENTORY_RENDER` |
+| Behaviour | What it checks |
+| --- | --- |
+| [Sign text persistence](#sign-text-persistence) | Text written on standing and wall signs survives a save and a fresh login. |
+| [Block placement persistence](#block-placement-persistence) | A block placed from the player's hand keeps its exact ID and metadata after a save and fresh login. |
+| [Block lifecycle](#block-lifecycle) | A block is placed, survives a reload, breaks with a tool, and drops exactly what the official game drops. |
+| [Block state domains](#block-state-domains) | Every metadata state a block reaches through normal play is produced and survives a fresh login. |
+| [Block collision shapes](#block-collision-shapes) | Player movement into stone, slabs, stairs, fences and torches is stopped or allowed as in the official game. |
+| [Fence collision](#fence-collision) | The server pushes a player back when they walk into placed fences, but accepts the same walk through air. |
+| [Fragile block break](#fragile-block-break) | Broken glass drops nothing, broken ice leaves water, and ice beside a torch melts. |
+| [Falling sand and gravel](#falling-sand-and-gravel) | Sand and gravel fall as entities when their support is removed and land one block lower. |
+| [3D inventory block rendering](#3d-inventory-block-rendering) | The official client draws each block's 3D inventory icon with the exact textured pixels. |
 
 ## Sign text persistence
 
