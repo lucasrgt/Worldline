@@ -47,6 +47,9 @@ user config.
 A key written as `table.key` lives under a `[table]` header: `runtime.seed` is `seed` under
 `[runtime]`. Every key is optional, so an empty `playtest.toml` is valid.
 
+The table lists the keys Playtest reads today. The keys the 2.0 guides add, such as `[modpack]`, are under
+[planned keys](#planned-keys).
+
 ## File rules
 
 - The file is UTF-8 TOML. Playtest reads strings (`"..."` or `'...'`), integers, `true` and
@@ -277,8 +280,9 @@ json = "build/report.json"
 
 ## `[doctor]`
 
-`worldline doctor` reads this table from `playtest.toml` in the current folder. A flag on the
-command line wins over it.
+The Doctor reads this table from `playtest.toml` in the current folder. A flag on the command line
+wins over it. Today the Doctor runs as `worldline doctor`; in 2.0 it is
+`./gradlew playtestDoctor`.
 
 ### `doctor.base`
 
@@ -313,6 +317,26 @@ run with `[matrix] loader is not available yet`.
 [matrix]
 loader = ["modloader", "lazuli"]
 ```
+
+## Planned keys
+
+Planned for 2.0; today an unknown key fails, so these keys fail until they ship. Each one is described on the guide
+page that uses it.
+
+| Key or table | Type | Use | Guide |
+| --- | --- | --- | --- |
+| `extensions` | array of strings | Playtest extensions to load, as Maven coordinates | [Extensions](../../guides/playtest/authoring/extensions.md) |
+| `[modpack]` `name`, `loader`, `mods`, `exclude`, `world` | strings and arrays | The modpack's mods and the world its game checks use | [Test a modpack](../../guides/playtest/testing-a-modpack/modpacks.md#describe-the-modpack) |
+| `[modpack.side]` | table of strings | Mods that run only on `client` or `server` | [Test a modpack](../../guides/playtest/testing-a-modpack/modpacks.md#describe-the-modpack) |
+| `[modpack.order]` | table | Which mod loads after which | [Test a modpack](../../guides/playtest/testing-a-modpack/modpacks.md#describe-the-modpack) |
+| `[modpack.config]` | table of strings | Config files copied into the game's `config/` | [Test a modpack](../../guides/playtest/testing-a-modpack/modpacks.md#describe-the-modpack) |
+| `[modpack.download]` | table of strings | Where each mod is downloaded from | [Maintain a modpack](../../guides/playtest/modpacks/maintain-a-modpack.md#download-mods-instead-of-committing-them) |
+| `[doctor.allow]` | table of strings | Doctor findings kept on purpose, with the reason | [Maintain a modpack](../../guides/playtest/modpacks/maintain-a-modpack.md#accept-a-warning-on-purpose) |
+| `[doctor.budget]` `tick`, `memory` | strings | The cost each mod may add | [Maintain a modpack](../../guides/playtest/modpacks/maintain-a-modpack.md#set-a-performance-budget) |
+| `[determinism]` `allow` | array of strings | Calls the determinism scan may ignore | [Determinism hazards](../../guides/playtest/cases-and-fixtures/determinism.md#allow-a-safe-call) |
+| `[server]` | table | `server.properties` keys for server tests | [Server properties](../../guides/playtest/servers/server-properties.md) |
+
+`loader = "forge"` and a text `runtime.seed` are planned with them.
 
 ## Precedence
 

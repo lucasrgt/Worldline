@@ -33,7 +33,7 @@ Every page under `docs/` outside `docs/history/` is listed here; the gate fails 
 - [Game JDK](reference/game-jdk.md): the canonical Temurin 8 twin JDK, where PINs and receipts record it, and the reseal
 - [Cross-JDK verification matrix](reference/cross-jdk-matrix.md): Temurin 8 versus JDK 21 full-mode hash comparison and root-cause ledger
 - [Playtest API](reference/testkit.md): index of the Playtest reference
-- [Playtest config file reference](reference/playtest/config-reference.md): every key of `playtest.toml` and the user config
+- [Playtest config file reference](reference/playtest/config-reference.md): every key of `playtest.toml` and the user config, and the planned 2.0 keys
 - [Playtest machine map](reference/playtest/machine-map.md): the TOML file that names a mod machine's slots, tanks and energy
 - [Playtest Java spec API](reference/playtest/api-reference/java-api.md): specs, `TestContext`, assertions, selectors, UI and providers
 - [Playtest UI, providers and runner](reference/playtest/api-reference/ui-and-runtime-api.md): the UI tree, waits, runtime providers and `TestRunner`
