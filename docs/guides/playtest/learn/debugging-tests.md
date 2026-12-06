@@ -60,7 +60,8 @@ Or select it from the command line, without editing the spec:
 ./gradlew playtest --file=RubyBlockSpec
 ```
 
-A CI run fails when a test is marked `only()`, so it can't be committed by accident.
+A CI run fails when a test is marked `only()`, so it can't be committed by accident. Add the seed from the failure,
+`--seed=173`, to rerun it on the same world.
 
 ## Find which mod causes it
 
@@ -88,6 +89,11 @@ The block you placed went onto something you didn't expect, or the spot wasn't e
 BlockAt spot = ctx.block(8, 65, 8);
 given(spot).is(Blocks.AIR);
 ```
+
+### The check ran before any tick
+
+An action takes effect on the next tick, so a check right after it reads the world before anything happened. Add a
+tick or a `within`; see [tick before you check](ticking-the-game.md#tick-before-you-check).
 
 ### The result came later than the test looked
 
@@ -131,12 +137,23 @@ each file and how to open it.
 
 ### Shrink a failing test
 
-When a long test fails, `minimize` runs it again with fewer steps until it stops failing, and keeps the smallest set
-of steps that still fails:
+When a long test fails, `minimize` reruns it with one named step left out at a time, keeps every removal that still
+fails, and reports the smallest set of steps that fails. Name the steps with `ctx.step(name, action)`:
 
 ```bash
 ./gradlew playtestMinimize --name="drops a ruby"
 ```
+
+### Pause in your IDE
+
+`--debug-jvm` starts the test JVM and waits for a debugger on port 5005. Attach your IDE, set a breakpoint in the
+test or in your mod, and the game stops there:
+
+```bash
+./gradlew playtest --name="drops a ruby" --debug-jvm
+```
+
+The game doesn't tick while you're paused, so the test continues from the same tick when you resume.
 
 ### Print from the test
 
