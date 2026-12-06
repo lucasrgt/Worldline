@@ -1,5 +1,5 @@
 """Readable names for official Beta 1.7.3 frames in flame graphs and type tables: Calamus intermediary joined with
-Feather (CC0) from the pinned descriptors in mappings/b1.7.3, read from local/mappings. Without them the labels
+Feather (CC0) from the pinned descriptors in games/b1.7.3/mappings, read from local/mappings. Without them the labels
 stay obfuscated."""
 
 import re
@@ -12,7 +12,7 @@ SIDES = {"client": 1, "server": 2}
 
 
 def local_jar(descriptor):
-    props = dict(line.split("=", 1) for line in (ROOT / "mappings/b1.7.3" / f"{descriptor}.properties")
+    props = dict(line.split("=", 1) for line in (ROOT / "games/b1.7.3/mappings" / f"{descriptor}.properties")
                  .read_text().splitlines() if "=" in line and not line.startswith("#"))
     path = ROOT / "local/mappings" / props["output"]
     return path if path.is_file() else None

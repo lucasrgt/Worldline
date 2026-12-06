@@ -39,7 +39,7 @@ final class HarnessRelease8Check {
       "tools/harness/stationapi/", "oracles/server-simulation/remap/", "oracles/rendering/runner/",
       "oracles/client-simulation/runner/", "oracles/worldgen/runner/",
       "oracles/saves/inspector/", "oracles/wire/proxy/",
-      "tools/harness/census/runner/", "tools/harness/mc125/runner/", "oracles/realtime/",
+      "tools/harness/census/runner/", "games/1.2.5/adapters/boot/runner/", "oracles/realtime/",
       "oracles/server-simulation/projection/");
 
   private static final Set<String> HOST_ONLY_FILES = Set.of(
@@ -62,7 +62,7 @@ final class HarnessRelease8Check {
       "tools/harness/census/EntityItemCensus.java",
       "tools/harness/census/launcher/CensusLauncher.java",
       "tools/harness/census/launcher/CensusRewriter.java",
-      "tools/harness/mc125/Mc125Smoke.java", "oracles/harness/sensitivity/WireBudgetProbe.java");
+      "games/1.2.5/adapters/boot/Mc125Smoke.java", "oracles/harness/sensitivity/WireBudgetProbe.java");
 
   private HarnessRelease8Check() {
   }
@@ -208,8 +208,8 @@ final class HarnessRelease8Check {
     return List.of(
         u("shared", none, none, "oracles/harness/HexDigest.java", "oracles/harness/BoundedSleep.java"),
         u("wire-sync", sh, none, "oracles/wire/sync"),
-        u("wire-headless", none, none, "adapters/b173-client/headless-src/org/lwjgl/input",
-            "adapters/b173-client/headless-src/org/lwjgl/opengl", "oracles/wire/headless"),
+        u("wire-headless", none, none, "games/b1.7.3/adapters/client/headless-src/org/lwjgl/input",
+            "games/b1.7.3/adapters/client/headless-src/org/lwjgl/opengl", "oracles/wire/headless"),
         u("wire-multihost", List.of("wire-sync"), none,
             "oracles/wire/launcher/WireMultiHost.java",
             "oracles/wire/launcher/WireMultiRareHost.java",
@@ -263,9 +263,9 @@ final class HarnessRelease8Check {
         u("census-common", sh, none, "tools/harness/census/common"),
         u("census-mapped", List.of("shared", "census-common"), List.of(bMapS), "tools/harness/census/mapped"),
         u("census-official", List.of("shared", "census-common"), List.of(bSrv), "tools/harness/census/official"),
-        u("mc125-gl", List.of("render-bridge", "render-gl"), none, "tools/harness/mc125/gl"),
+        u("mc125-gl", List.of("render-bridge", "render-gl"), none, "games/1.2.5/adapters/boot/gl"),
         u("mc125-probe", List.of("mc125-gl", "render-gl", "render-bridge"), List.of(mCli),
-            "tools/harness/mc125/probe"),
+            "games/1.2.5/adapters/boot/probe"),
         u("protocol125", sh, none, "oracles/protocol/protocol125"),
         new Unit("sensitivity-agent", none, List.of("oracles/server-simulation/agent", sn + "agent"), none, true),
         u("sensitivity", none, none, sn + "AtlasHooks.java", sn + "AtlasOrderHooks.java", sn + "CatalogHooks.java",

@@ -74,7 +74,7 @@ public final class EvidencePinTest {
         Path root = Files.createTempDirectory("worldline-pin-desc-");
         try {
             seedFixture(root, M125_SRV, M125_CLI, "evidence/1.2.5/vanilla/protocol/PIN");
-            Files.delete(root.resolve("artifacts/minecraft-1.2.5-server.properties"));
+            Files.delete(root.resolve("games/1.2.5/artifacts/minecraft-1.2.5-server.properties"));
             expectFail(() -> EvidencePin.verify(root), "minecraft-1.2.5-server.properties");
         } finally {
             SafeTreeDelete.delete(root);
@@ -121,10 +121,12 @@ public final class EvidencePinTest {
             String pin125Path) throws Exception {
         write(root, GameJdk.FILE, Files.readString(Path.of("").toAbsolutePath().resolve(GameJdk.FILE),
                 StandardCharsets.UTF_8).replace("evidence=canonical", "evidence=pending"));
-        write(root, "artifacts/minecraft-b1.7.3-server.properties", "expected.sha256=" + B173_SRV + "\n");
-        write(root, "artifacts/minecraft-b1.7.3-client.properties", "expected.sha256=" + B173_CLI + "\n");
-        write(root, "artifacts/minecraft-1.2.5-server.properties", "expected.sha256=" + M125_SRV + "\n");
-        write(root, "artifacts/minecraft-1.2.5-client.properties", "expected.sha256=" + M125_CLI + "\n");
+        write(root, "games/b1.7.3/artifacts/minecraft-b1.7.3-server.properties", "expected.sha256=" + B173_SRV
+                + "\n");
+        write(root, "games/b1.7.3/artifacts/minecraft-b1.7.3-client.properties", "expected.sha256=" + B173_CLI
+                + "\n");
+        write(root, "games/1.2.5/artifacts/minecraft-1.2.5-server.properties", "expected.sha256=" + M125_SRV + "\n");
+        write(root, "games/1.2.5/artifacts/minecraft-1.2.5-client.properties", "expected.sha256=" + M125_CLI + "\n");
         write(root, "evidence/b1.7.3/vanilla/protocol/suite.tsv", "b173-suite\n");
         write(root, "evidence/1.2.5/vanilla/protocol/suite.tsv", "125-suite\n");
         String b173Hash = EvidencePin.evidenceHash(root,

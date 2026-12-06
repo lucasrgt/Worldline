@@ -89,10 +89,10 @@ final class Mc125ClientBootCheck {
     javac(root, bridgeOut, null, bridgeSrc, "javac bridge");
     List<Path> glSrc = new ArrayList<>(Mc125Paths.collectJavaFiles(
         root.resolve("oracles/rendering/gl"), "ContextCapabilities.java"));
-    glSrc.addAll(Mc125Paths.collectJavaFiles(root.resolve("tools/harness/mc125/gl"), null));
+    glSrc.addAll(Mc125Paths.collectJavaFiles(root.resolve("games/1.2.5/adapters/boot/gl"), null));
     javac(root, glOut, bridgeOut.toString(), glSrc, "javac gl stubs");
     List<Path> probeSrc = Mc125Paths.collectJavaFiles(
-        root.resolve("tools/harness/mc125/probe"), null);
+        root.resolve("games/1.2.5/adapters/boot/probe"), null);
     String probeCp = String.join(File.pathSeparator,
         bridgeOut.toString(), glOut.toString(), clientJar.toString());
     javac(root, probeOut, probeCp, probeSrc, "javac 1.2.5 probe");

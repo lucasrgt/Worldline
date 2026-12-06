@@ -35,7 +35,7 @@ public final class Mc125Runner {
   }
 
   private static void usage() {
-    System.err.println("usage: java -Xmx1g tools/harness/mc125/Mc125Smoke.java"
+    System.err.println("usage: java -Xmx1g games/1.2.5/adapters/boot/Mc125Smoke.java"
         + " server|client|audit|all [--report]");
     System.exit(2);
   }

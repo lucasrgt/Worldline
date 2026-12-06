@@ -75,7 +75,7 @@ final class ClientstepBuild {
         w.game.driver(w.root), w.root.resolve("oracles/harness/HexDigest.java"),
         w.root.resolve("oracles/harness/SafeTreeDelete.java"),
         w.root.resolve("oracles/harness/BoundedSleep.java"),
-        w.root.resolve("adapters/b173-client/headless-src/org/lwjgl"),
+        w.root.resolve("games/b1.7.3/adapters/client/headless-src/org/lwjgl"),
         w.workspace.resolve("minecraft/bin"),
         w.workspace.resolve("conf/mappings.tiny"), w.officialJar(), w.serverJar()));
     for (String part : List.of("sync", "launcher", "headless"))
@@ -101,7 +101,7 @@ final class ClientstepBuild {
     javac(classes.resolve("wire-launcher"), classes.resolve("wire-sync").toString(),
         sources(wire.resolve("launcher")),
         List.of("--add-exports", asm + "=ALL-UNNAMED", "--add-exports", asm + ".tree=ALL-UNNAMED"));
-    Path stubs = w.root.resolve("adapters/b173-client/headless-src/org/lwjgl");
+    Path stubs = w.root.resolve("games/b1.7.3/adapters/client/headless-src/org/lwjgl");
     List<Path> headless = sources(stubs.resolve("input"));
     headless.addAll(sources(stubs.resolve("opengl")));
     headless.addAll(sources(wire.resolve("headless")));

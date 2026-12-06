@@ -18,8 +18,8 @@ final class SubsystemExtractor {
     static final Set<String> DOMAINS = Set.of(
             "server-simulation", "client-simulation", "protocol", "worldgen", "saves", "rendering");
     static final Set<String> STATUSES = Set.of("COVERED", "PARTIAL", "UNCOVERED");
-    static final String CLIENT_DESC = "artifacts/minecraft-b1.7.3-client.properties";
-    static final String SERVER_DESC = "artifacts/minecraft-b1.7.3-server.properties";
+    static final String CLIENT_DESC = "games/b1.7.3/artifacts/minecraft-b1.7.3-client.properties";
+    static final String SERVER_DESC = "games/b1.7.3/artifacts/minecraft-b1.7.3-server.properties";
 
     private SubsystemExtractor() { }
 

@@ -138,7 +138,7 @@ public final class Run {
    * Worldline freezes the descriptor in artifacts/ so every host prepares the same workspace.
    */
   private void freezeVersionDescriptor(Path version) throws IOException {
-    Path frozen = root.resolve("artifacts/retromcp-b1.7.3-version.json");
+    Path frozen = root.resolve("games/b1.7.3/artifacts/retromcp-b1.7.3-version.json");
     if (!Files.isRegularFile(frozen)) {
       throw new IllegalStateException("frozen RetroMCP version descriptor is missing");
     }
@@ -151,7 +151,7 @@ public final class Run {
     verifyHash(workspace.resolve("conf/mappings.tiny"), required("mappings.tiny.sha256"));
     verifyHash(workspace.resolve("conf/exceptions.exc"), required("exceptions.exc.sha256"));
 
-    Properties artifact = load(root.resolve("artifacts/minecraft-b1.7.3-client.properties"));
+    Properties artifact = load(root.resolve("games/b1.7.3/artifacts/minecraft-b1.7.3-client.properties"));
     verifyHash(workspace.resolve("jars/minecraft.jar"), artifact.getProperty("expected.sha256"));
   }
 

@@ -70,7 +70,7 @@ public final class EntityPersistenceReplay {
     Files.createDirectories(headless);
     List<String> stubs = new ArrayList<>(Arrays.asList("javac", "--release", "8",
         "-encoding", "UTF-8", "-Xlint:all,-options", "-Werror", "-d", headless.toString()));
-    stubs.addAll(SmokeSupport.javaFiles(root.resolve("adapters/b173-client/headless-src")));
+    stubs.addAll(SmokeSupport.javaFiles(root.resolve("games/b1.7.3/adapters/client/headless-src")));
     run(stubs, "headless compilation");
     Path classes = build.resolve("smoke-classes");
     Files.createDirectories(classes);

@@ -11,12 +11,12 @@ LIMITS = {"block": (1, 255), "item": (256, 31999), "entity": (1, 255), "entity-m
 NUMERIC = ("block", "item", "entity", "entity-mp", "packet", "smelting")
 VANILLA = {
     "b1.7.3": {
-        "server": ("artifacts/minecraft-b1.7.3-server.properties", "server"),
-        "client": ("artifacts/minecraft-b1.7.3-client.properties", "client"),
+        "server": ("games/b1.7.3/artifacts/minecraft-b1.7.3-server.properties", "server"),
+        "client": ("games/b1.7.3/artifacts/minecraft-b1.7.3-client.properties", "client"),
     },
     "1.2.5": {
-        "client": ("artifacts/minecraft-1.2.5-client.properties", "1.2.5"),
-        "server": ("artifacts/minecraft-1.2.5-server.properties", "1.2.5"),
+        "client": ("games/1.2.5/artifacts/minecraft-1.2.5-client.properties", "1.2.5"),
+        "server": ("games/1.2.5/artifacts/minecraft-1.2.5-server.properties", "1.2.5"),
     },
 }
 IDR_LINE = re.compile(r"(?:Loading saved ID|User selected ID) (\d+) for (Block|Item) (\S+) from ([^.\s]+)\.")

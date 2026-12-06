@@ -38,8 +38,10 @@ final class PackFacts {
     }
     if (out == null || inputs.isEmpty())
       throw new IllegalArgumentException("pack-facts needs --out FILE and ID=ARCHIVE");
-    if (client == null) client = ModScanMain.discoverArtifact(root, "artifacts/minecraft-b1.7.3-client.properties");
-    if (server == null) server = ModScanMain.discoverArtifact(root, "artifacts/minecraft-b1.7.3-server.properties");
+    if (client == null) client = ModScanMain.discoverArtifact(root,
+            "games/b1.7.3/artifacts/minecraft-b1.7.3-client.properties");
+    if (server == null) server = ModScanMain.discoverArtifact(root,
+            "games/b1.7.3/artifacts/minecraft-b1.7.3-server.properties");
     VanillaBaseline baseline = VanillaBaseline.load(client, server);
     Map<String, String> clientSupers = supers(client), serverSupers = supers(server);
     List<Map<String, Object>> units = new ArrayList<>();

@@ -63,7 +63,8 @@ public final class BuildExampleModProbe {
       Path api = require(root.resolve(".worldline/build/classes/api"));
       List<String> javac = new ArrayList<>(List.of("javac", "-J-Xmx512m", "-encoding", "UTF-8", "--release", "8",
           "-Xlint:all,-options", "-Werror", "-implicit:none", "-classpath", mapped + java.io.File.pathSeparator + api,
-          "-sourcepath", root.resolve("adapters/b173-client/src/main/java").toString(), "-d", classes.toString()));
+          "-sourcepath", root.resolve("games/b1.7.3/adapters/client/src/main/java").toString(), "-d", classes
+                  .toString()));
       for (Path source : files(probe.resolve("src"), ".java")) javac.add(source.toString());
       Process process = new ProcessBuilder(javac).directory(root.toFile()).inheritIO().start();
       if (process.waitFor() != 0) throw new IllegalStateException("javac failed");

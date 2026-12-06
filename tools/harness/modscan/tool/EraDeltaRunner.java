@@ -66,10 +66,10 @@ final class EraDeltaRunner {
           "era-delta --out-dir requires at least one mod archive or directory");
     }
 
-    mc125Client = resolveArtifact(root, mc125Client, "artifacts/minecraft-1.2.5-client.properties");
-    mc125Server = resolveArtifact(root, mc125Server, "artifacts/minecraft-1.2.5-server.properties");
-    b173Client = resolveArtifact(root, b173Client, "artifacts/minecraft-b1.7.3-client.properties");
-    b173Server = resolveArtifact(root, b173Server, "artifacts/minecraft-b1.7.3-server.properties");
+    mc125Client = resolveArtifact(root, mc125Client, "games/1.2.5/artifacts/minecraft-1.2.5-client.properties");
+    mc125Server = resolveArtifact(root, mc125Server, "games/1.2.5/artifacts/minecraft-1.2.5-server.properties");
+    b173Client = resolveArtifact(root, b173Client, "games/b1.7.3/artifacts/minecraft-b1.7.3-client.properties");
+    b173Server = resolveArtifact(root, b173Server, "games/b1.7.3/artifacts/minecraft-b1.7.3-server.properties");
     mc125Mappings = resolvePath(root, mc125Mappings, "local/workspaces/1.2.5/conf/mappings.tiny");
     b173Mappings = resolvePath(root, b173Mappings, "local/workspaces/b1.7.3/conf/mappings.tiny");
     b173ExtraMappings = resolveOptionalDir(root, b173ExtraMappings, "local/mappings");
@@ -128,7 +128,7 @@ final class EraDeltaRunner {
     Path feaB173 = dir.resolve("feather-gen2-b1.7.3-build.2-v2.jar");
     for (Path jar : List.of(cal125, calB173, fea125, feaB173)) {
       requireFile(jar, "pinned Ornithe mapping (java tools/mappings/AcquireMappings.java "
-          + "mappings/1.2.5/*.properties mappings/b1.7.3/*.properties)");
+          + "games/1.2.5/mappings/*.properties games/b1.7.3/mappings/*.properties)");
     }
     EraCalamusIndex idx125 = EraCalamusIndex.load(mc125Client, mc125Server, cal125, fea125,
         map125);

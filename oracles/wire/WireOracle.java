@@ -156,8 +156,8 @@ public final class WireOracle {
       }
     }
     List<Path> headlessSrc = new ArrayList<>();
-    headlessSrc.addAll(sources(root.resolve("adapters/b173-client/headless-src/org/lwjgl/input")));
-    headlessSrc.addAll(sources(root.resolve("adapters/b173-client/headless-src/org/lwjgl/opengl")));
+    headlessSrc.addAll(sources(root.resolve("games/b1.7.3/adapters/client/headless-src/org/lwjgl/input")));
+    headlessSrc.addAll(sources(root.resolve("games/b1.7.3/adapters/client/headless-src/org/lwjgl/opengl")));
     headlessSrc.addAll(walkSources(wireDir.resolve("headless")));
     boolean is125 = "1.2.5".equals(game);
     String srvDir = is125 ? "server125" : "server";

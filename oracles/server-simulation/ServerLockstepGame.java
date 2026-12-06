@@ -38,11 +38,11 @@ final class ServerLockstepGame {
     return switch (id) {
       case "b1.7.3" -> new ServerLockstepGame("b1.7.3", "evidence/b1.7.3/vanilla/server-simulation",
           "local/workspaces/b1.7.3/minecraft_server/bin",
-          "artifacts/minecraft-b1.7.3-server.properties",
+          "games/b1.7.3/artifacts/minecraft-b1.7.3-server.properties",
           "local/workspaces/b1.7.3/conf/mappings.tiny", "mapped", "official", "");
       case "1.2.5" -> new ServerLockstepGame("1.2.5", "evidence/1.2.5/vanilla/server-simulation",
           "local/workspaces/1.2.5/minecraft_server/bin",
-          "artifacts/minecraft-1.2.5-server.properties",
+          "games/1.2.5/artifacts/minecraft-1.2.5-server.properties",
           "local/workspaces/1.2.5/conf/mappings.tiny", "mapped125", "official125", "1.2.5");
       default -> throw new IllegalArgumentException("unsupported lockstep game: " + id);
     };

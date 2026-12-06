@@ -37,8 +37,8 @@ public final class StationApiWorldControlsCycle {
 
     private void execute() throws Exception {
         SmokeSupport.load(smoke.resolve("smoke.properties"), descriptor);
-        SmokeSupport.load(root.resolve("artifacts/minecraft-b1.7.3-server.properties"), serverArtifact);
-        SmokeSupport.load(root.resolve("artifacts/minecraft-b1.7.3-client.properties"), clientArtifact);
+        SmokeSupport.load(root.resolve("games/b1.7.3/artifacts/minecraft-b1.7.3-server.properties"), serverArtifact);
+        SmokeSupport.load(root.resolve("games/b1.7.3/artifacts/minecraft-b1.7.3-client.properties"), clientArtifact);
         SmokeSupport.require(ID.equals(SmokeSupport.value(descriptor, "id")), "descriptor id drift");
         Path server = root.resolve(SmokeSupport.value(serverArtifact, "local.path")).normalize();
         SmokeSupport.verifyArtifact(server, serverArtifact);

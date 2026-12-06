@@ -33,8 +33,8 @@ public final class RuntimeCheck {
     }
 
     private void execute() throws Exception {
-        Properties client = load("artifacts/minecraft-b1.7.3-client.properties");
-        Properties server = load("artifacts/minecraft-b1.7.3-server.properties");
+        Properties client = load("games/b1.7.3/artifacts/minecraft-b1.7.3-client.properties");
+        Properties server = load("games/b1.7.3/artifacts/minecraft-b1.7.3-server.properties");
         Properties toolchain = load("artifacts/toolchains/retromcp.properties");
         Properties fernflower = load("artifacts/toolchains/fernflower.properties");
         verifyPatch(fernflower);

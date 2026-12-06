@@ -43,7 +43,8 @@ public final class PlaytestAcceptance {
   void execute() throws Exception {
     recreate(build);
     List<Path> libraries = files(workspace.resolve("libraries"), ".jar");
-    Path adapter = compile("adapter-classes", "8", files(root.resolve("adapters/b173-client/src/main/java"), ".java"),
+    Path adapter = compile("adapter-classes", "8", files(root.resolve("games/b1.7.3/adapters/client/src/main/java"),
+            ".java"),
         plus(libraries, client.resolve("headless-classes"), workspace.resolve("minecraft/bin"),
             module("api"), module("kernel"), module("reproduction"), module("trace"), module("mods"),
             module("modtest"), module("minimization"), module("fuzz"), module("profiling"),

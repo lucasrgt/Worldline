@@ -56,10 +56,10 @@ final class BackportSurfaceRunner {
       }
     }
 
-    Path mc125Client = requireArtifact(root, "artifacts/minecraft-1.2.5-client.properties");
-    Path mc125Server = requireArtifact(root, "artifacts/minecraft-1.2.5-server.properties");
-    Path b173Client = requireArtifact(root, "artifacts/minecraft-b1.7.3-client.properties");
-    Path b173Server = requireArtifact(root, "artifacts/minecraft-b1.7.3-server.properties");
+    Path mc125Client = requireArtifact(root, "games/1.2.5/artifacts/minecraft-1.2.5-client.properties");
+    Path mc125Server = requireArtifact(root, "games/1.2.5/artifacts/minecraft-1.2.5-server.properties");
+    Path b173Client = requireArtifact(root, "games/b1.7.3/artifacts/minecraft-b1.7.3-client.properties");
+    Path b173Server = requireArtifact(root, "games/b1.7.3/artifacts/minecraft-b1.7.3-server.properties");
 
     TinyMappings map125 = TinyMappings.loadRetroMcp(
         root.resolve("local/workspaces/1.2.5/conf/mappings.tiny"));

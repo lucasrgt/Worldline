@@ -196,7 +196,7 @@ public final class SmokeModLoaderProbe {
         String javac = Paths.get(System.getProperty("java.home"), "bin", "javac").toString();
         List<String> cmd = new ArrayList<>(List.of(javac, "--release", "8", "-cp",
                 patchedClient + File.pathSeparator + lwjgl, "-d", outDir.toString(), src.toString()));
-        try (Stream<Path> s = Files.walk(root.resolve("adapters/b173-client/headless-src"))) {
+        try (Stream<Path> s = Files.walk(root.resolve("games/b1.7.3/adapters/client/headless-src"))) {
             s.filter(p -> p.toString().endsWith(".java")).sorted().forEach(p -> cmd.add(p.toString()));
         }
         Process proc = new ProcessBuilder(cmd).redirectErrorStream(true).start();

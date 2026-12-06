@@ -13,10 +13,10 @@ import java.util.concurrent.TimeUnit;
  * recompile audit.
  *
  * <pre>
- * java -Xmx1g tools/harness/mc125/Mc125Smoke.java server
- * java -Xmx1g tools/harness/mc125/Mc125Smoke.java client
- * java -Xmx1g tools/harness/mc125/Mc125Smoke.java audit [--report]
- * java -Xmx1g tools/harness/mc125/Mc125Smoke.java all
+ * java -Xmx1g games/1.2.5/adapters/boot/Mc125Smoke.java server
+ * java -Xmx1g games/1.2.5/adapters/boot/Mc125Smoke.java client
+ * java -Xmx1g games/1.2.5/adapters/boot/Mc125Smoke.java audit [--report]
+ * java -Xmx1g games/1.2.5/adapters/boot/Mc125Smoke.java all
  * </pre>
  */
 public final class Mc125Smoke {
@@ -30,7 +30,7 @@ public final class Mc125Smoke {
             "mc125 smoke requires JDK 21 (found JDK " + Runtime.version().feature() + ")");
       }
       if (args.length == 0) {
-        System.err.println("usage: java -Xmx1g tools/harness/mc125/Mc125Smoke.java"
+        System.err.println("usage: java -Xmx1g games/1.2.5/adapters/boot/Mc125Smoke.java"
             + " server|client|audit|all [--report]");
         System.exit(2);
       }
@@ -56,7 +56,7 @@ public final class Mc125Smoke {
   }
 
   private static Path compileRunner(Path root) throws Exception {
-    Path runnerDir = root.resolve("tools/harness/mc125/runner");
+    Path runnerDir = root.resolve("games/1.2.5/adapters/boot/runner");
     List<Path> sources = new ArrayList<>();
     try (DirectoryStream<Path> stream = Files.newDirectoryStream(runnerDir)) {
       for (Path entry : stream) {

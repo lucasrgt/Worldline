@@ -39,7 +39,7 @@ public final class RemainingFurnaceSmeltsCycle {
 
   private void execute() throws Exception {
     load(smoke.resolve("smoke.properties"), config);
-    load(root.resolve("artifacts/minecraft-b1.7.3-server.properties"), artifact);
+    load(root.resolve("games/b1.7.3/artifacts/minecraft-b1.7.3-server.properties"), artifact);
     require(ID.equals(value(config, "id"))
             && value(config, "server.jar.sha256").equals(value(artifact, "expected.sha256"))
             && value(config, "username").equals("RestSmelt370")
@@ -111,7 +111,7 @@ public final class RemainingFurnaceSmeltsCycle {
         "8", "-Xlint:all,-options", "-Werror", "-classpath", classpath(output),
         "-d", output.toString()));
     command.addAll(javaFiles(root.resolve("modules/smoketest/src/main/java")));
-    command.addAll(javaFiles(root.resolve("adapters/b173-server/src/main/java")));
+    command.addAll(javaFiles(root.resolve("games/b1.7.3/adapters/server/src/main/java")));
     command.addAll(javaFiles(smoke.resolve("src")));
     CandidateCompiler.compile(root, command, 180);
     return output;

@@ -39,7 +39,8 @@ public final class ServerMainCensusCheck {
             Map.of("lockstep", List.of("oracles/server-simulation/mapped125"),
                     "saves", List.of("oracles/saves/mapped125"),
                     "terrain", List.of("oracles/worldgen/mapped125")),
-            List.of(), "artifacts/minecraft-1.2.5-server.properties", "local/workspaces/1.2.5/conf/mappings.tiny");
+            List.of(), "games/1.2.5/artifacts/minecraft-1.2.5-server.properties",
+                    "local/workspaces/1.2.5/conf/mappings.tiny");
     private static final Pattern CONSTRUCT = Pattern.compile("new\\s+MinecraftServer\\s*\\(\\s*\\)");
     private static final Pattern STAT_INIT =
             Pattern.compile("(?<![\\w.])(?:gg|ky)\\.a\\(\\)|StatList\\.func_27092_a\\(\\)");

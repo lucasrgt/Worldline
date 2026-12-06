@@ -37,7 +37,7 @@ final class ClientstepGame {
     if ("1.2.5".equals(id)) {
       return new ClientstepGame("1.2.5", "local/workspaces/1.2.5",
           "evidence/1.2.5/vanilla/client-simulation", "oracles/client-simulation/driver125",
-          "1.2.5", "artifacts/minecraft-1.2.5-client.properties",
+          "1.2.5", "games/1.2.5/artifacts/minecraft-1.2.5-client.properties",
           "/minecraft-1.2.5-client.jar!/net/minecraft/client/Minecraft.class");
     }
     throw new IllegalArgumentException("unsupported client lockstep game: " + id);

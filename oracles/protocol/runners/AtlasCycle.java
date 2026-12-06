@@ -93,13 +93,13 @@ public final class AtlasCycle {
         output.toString()));
     List<String> sources = new java.util.ArrayList<>();
     try (java.util.stream.Stream<Path> paths =
-             Files.walk(root.resolve("adapters/b173-server/src/main/java"))) {
+             Files.walk(root.resolve("games/b1.7.3/adapters/server/src/main/java"))) {
       paths.filter(path -> path.toString().endsWith(".java"))
           .sorted()
           .forEach(path -> sources.add(path.toString()));
     }
     try (java.util.stream.Stream<Path> paths =
-             Files.walk(root.resolve("adapters/b173-server/src/atlas/java"))) {
+             Files.walk(root.resolve("games/b1.7.3/adapters/server/src/atlas/java"))) {
       paths.filter(path -> path.toString().endsWith(".java"))
           .sorted()
           .forEach(path -> sources.add(path.toString()));

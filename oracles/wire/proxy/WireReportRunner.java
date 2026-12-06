@@ -32,8 +32,8 @@ public final class WireReportRunner {
       throw new IllegalArgumentException(mode + " supports Beta 1.7.3 (Protocol 14) only");
     }
     WireCodecSelfTest.run();
-    WireEvidence.verifyOfficialJar(root, "artifacts/minecraft-b1.7.3-client.properties", clientJar);
-    WireEvidence.verifyOfficialJar(root, "artifacts/minecraft-b1.7.3-server.properties", serverJar);
+    WireEvidence.verifyOfficialJar(root, "games/b1.7.3/artifacts/minecraft-b1.7.3-client.properties", clientJar);
+    WireEvidence.verifyOfficialJar(root, "games/b1.7.3/artifacts/minecraft-b1.7.3-server.properties", serverJar);
     TwinJava twin = TwinJava.resolve();
     Path[] jars = WireFixture.prepareJars(root, outDir, classesDir, serverJar, clientJar,
         game, twin);

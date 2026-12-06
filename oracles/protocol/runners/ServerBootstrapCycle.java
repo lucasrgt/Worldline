@@ -52,7 +52,7 @@ public final class ServerBootstrapCycle {
 
   private void execute(Path workspace, boolean qualify) throws Exception {
     load(root.resolve("evidence/b1.7.3/vanilla/protocol/smokes").resolve(ID).resolve("smoke.properties"), smoke);
-    load(root.resolve("artifacts/minecraft-b1.7.3-server.properties"), artifact);
+    load(root.resolve("games/b1.7.3/artifacts/minecraft-b1.7.3-server.properties"), artifact);
     require(ID.equals(value(smoke, "id")), "smoke descriptor id mismatch");
     if (workspace != null) {
       Path directory = workspace.toRealPath();

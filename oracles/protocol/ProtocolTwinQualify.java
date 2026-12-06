@@ -118,7 +118,7 @@ final class ProtocolTwinQualify {
       if (!Files.isRegularFile(version))
         DataDrivenSupport.capture(workspace, List.of("java", "-jar", "RetroMCP-CLI.jar",
             "setup", DataDrivenSupport.value(config, "version")));
-      Path frozen = root.resolve("artifacts/retromcp-b1.7.3-version.json");
+      Path frozen = root.resolve("games/b1.7.3/artifacts/retromcp-b1.7.3-version.json");
       Files.copy(frozen, version, StandardCopyOption.REPLACE_EXISTING);
       verifyWorkspaceInputs(workspace, config);
       Path worldClass = workspace.resolve("minecraft_server/bin/net/minecraft/src/World.class");
@@ -220,7 +220,7 @@ final class ProtocolTwinQualify {
     checkSha256(workspace.resolve("conf/exceptions.exc"),
         DataDrivenSupport.value(config, "exceptions.exc.sha256"));
     Properties client = new Properties();
-    DataDrivenSupport.load(root.resolve("artifacts/minecraft-b1.7.3-client.properties"), client);
+    DataDrivenSupport.load(root.resolve("games/b1.7.3/artifacts/minecraft-b1.7.3-client.properties"), client);
     checkSha256(workspace.resolve("jars/minecraft.jar"),
         DataDrivenSupport.value(client, "expected.sha256"));
   }

@@ -68,7 +68,7 @@ public final class Protocol29Oracle {
 
   private void execute(List<String> arguments, boolean fast) throws Exception {
     Files.createDirectories(workDir);
-    Properties serverMeta = loadProps(root.resolve("artifacts/minecraft-1.2.5-server.properties"));
+    Properties serverMeta = loadProps(root.resolve("games/1.2.5/artifacts/minecraft-1.2.5-server.properties"));
     Path serverJar = root.resolve(serverMeta.getProperty("local.path", "")).toAbsolutePath().normalize();
     String expectedSha = serverMeta.getProperty("expected.sha256", "").trim();
     if (!Files.isRegularFile(serverJar)) {

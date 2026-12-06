@@ -36,8 +36,8 @@ public final class WorkspaceBootstrap {
     private void execute(String target) throws Exception {
         Path fernflowerJar = verifyPatchedFernflower();
         Path retroMcpJar = verifyRetroMcp();
-        Path clientOfficial = verifyOfficialArtifact("artifacts/minecraft-b1.7.3-client.properties");
-        Path serverOfficial = verifyOfficialArtifact("artifacts/minecraft-b1.7.3-server.properties");
+        Path clientOfficial = verifyOfficialArtifact("games/b1.7.3/artifacts/minecraft-b1.7.3-client.properties");
+        Path serverOfficial = verifyOfficialArtifact("games/b1.7.3/artifacts/minecraft-b1.7.3-server.properties");
         Path workspace = root.resolve(WORKSPACE).normalize();
         Path localWorkspaces = root.resolve("local/workspaces").normalize();
         require(workspace.startsWith(localWorkspaces) && Files.isDirectory(workspace),
@@ -46,9 +46,9 @@ public final class WorkspaceBootstrap {
                 && Files.isRegularFile(workspace.resolve("conf/version.json")),
                 "RetroMCP workspace lacks conf/mappings.tiny or conf/version.json");
         syncJar(clientOfficial, workspace.resolve("jars/minecraft.jar"),
-                load("artifacts/minecraft-b1.7.3-client.properties"));
+                load("games/b1.7.3/artifacts/minecraft-b1.7.3-client.properties"));
         syncJar(serverOfficial, workspace.resolve("jars/minecraft_server.jar"),
-                load("artifacts/minecraft-b1.7.3-server.properties"));
+                load("games/b1.7.3/artifacts/minecraft-b1.7.3-server.properties"));
         pinWorkingDirectory(workspace.resolve("options.cfg"), workspace);
         List<String> sides = "all".equals(target) ? List.of("client", "server") : List.of(target);
         String classpath = fernflowerJar + File.pathSeparator + retroMcpJar;

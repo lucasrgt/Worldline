@@ -115,9 +115,9 @@ public final class NativeDifferentialCapture {
 
     static void selfTest() {
         require(sourcePath("modules/testapi/src/main/java/worldline/testapi/Subject.java")
-                && sourcePath("adapters/b173-server/src/testkit/java/worldline/b173server/Native.java")
+                && sourcePath("games/b1.7.3/adapters/server/src/testkit/java/worldline/b173server/Native.java")
                 && !sourcePath("modules/api/src/test/java/Probe.java")
-                && !sourcePath("adapters/b173-server/src/main/java/../../Foreign.java"),
+                && !sourcePath("games/b1.7.3/adapters/server/src/main/java/../../Foreign.java"),
                 "native source confinement drift");
         equivalent("subject=one\n", "subject=one\n");
         try {

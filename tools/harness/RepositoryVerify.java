@@ -79,9 +79,9 @@ final class RepositoryVerify {
         if (runtime) {
             run(Arrays.asList("java", "tools/toolchains/Bootstrap.java", "retromcp"));
             run(Arrays.asList("java", "tools/mappings/AcquireMappings.java",
-                    "mappings/b1.7.3/calamus-intermediary-gen2.properties",
-                    "mappings/b1.7.3/nostalgia.properties",
-                    "mappings/b1.7.3/feather-gen2.properties"));
+                    "games/b1.7.3/mappings/calamus-intermediary-gen2.properties",
+                    "games/b1.7.3/mappings/nostalgia.properties",
+                    "games/b1.7.3/mappings/feather-gen2.properties"));
         }
         report.step("runtime-inputs", this::verifyRuntimeInputs);
         report.step("recompile-defects", () -> harness("RecompileDefectCheck"));
@@ -139,10 +139,10 @@ final class RepositoryVerify {
                 "local/mappings/calamus-intermediary-gen2-b1.7.3-v2.jar",
                 "local/mappings/nostalgia-b1.7.3-build.60-v2.jar",
                 "local/mappings/feather-gen2-b1.7.3-build.1-v2.jar",
-                "mappings/b1.7.3/retromcp-generated.properties",
+                "games/b1.7.3/mappings/retromcp-generated.properties",
                 "local/workspaces/b1.7.3/conf/mappings.tiny",
-                "mappings/b1.7.3/sem-m13.properties",
-                "mappings/b1.7.3/sem-m13-retractions.properties"));
+                "games/b1.7.3/mappings/sem-m13.properties",
+                "games/b1.7.3/mappings/sem-m13-retractions.properties"));
     }
 
     private void prepareBuildDirectory() throws IOException {

@@ -54,7 +54,7 @@ public final class ClientCycle {
 
     Path build = root.resolve(".worldline/smokes").resolve(ID).normalize();
     recreate(build, root.resolve(".worldline").normalize());
-    Path adapterRoot = root.resolve("adapters/b173-client");
+    Path adapterRoot = root.resolve("games/b1.7.3/adapters/client");
     Path stubs = compile(adapterRoot.resolve("headless-src"), build.resolve("headless-classes"),
         new ArrayList<>(), "headless boundary compilation");
     List<Path> libraries = jarFiles(workspace.resolve("libraries"));

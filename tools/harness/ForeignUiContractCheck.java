@@ -24,12 +24,12 @@ public final class ForeignUiContractCheck {
         List<String> compile = new ArrayList<String>(Arrays.asList("javac", "-encoding", "UTF-8",
                 "--release", "8", "-Xlint:all,-options", "-Werror", "-classpath", api.toString(),
                 "-d", output.toString(), root.resolve(
-                        "adapters/b173-client/src/main/java/worldline/b173/B173ForeignUi.java").toString(),
-                root.resolve("adapters/b173-client/src/main/java/worldline/b173/B173ForeignAttributes.java")
+                        "games/b1.7.3/adapters/client/src/main/java/worldline/b173/B173ForeignUi.java").toString(),
+                root.resolve("games/b1.7.3/adapters/client/src/main/java/worldline/b173/B173ForeignAttributes.java")
                         .toString(),
-                root.resolve("adapters/b173-client/src/main/java/worldline/b173/B173ForeignUiHosts.java")
+                root.resolve("games/b1.7.3/adapters/client/src/main/java/worldline/b173/B173ForeignUiHosts.java")
                         .toString()));
-        compile.addAll(javaFiles(root.resolve("adapters/b173-client/contract-src")));
+        compile.addAll(javaFiles(root.resolve("games/b1.7.3/adapters/client/contract-src")));
         run(compile);
         String classpath = output + System.getProperty("path.separator") + api;
         run(Arrays.asList("java", "-classpath", classpath, "worldline.b173.B173ForeignUiContract"));

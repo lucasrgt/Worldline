@@ -158,7 +158,7 @@ final class RenderBuilder {
   private ClientJarInfo verifyOfficialClientJar() throws Exception {
     Properties props = new Properties();
     try (InputStream in = Files.newInputStream(
-        root.resolve("artifacts/minecraft-b1.7.3-client.properties"))) {
+        root.resolve("games/b1.7.3/artifacts/minecraft-b1.7.3-client.properties"))) {
       props.load(in);
     }
     Path jar = root.resolve(props.getProperty("local.path"));

@@ -26,9 +26,9 @@ public final class RecompileDefectCheck {
     static final String BASELINE = "quality/recompile-fp-nan-defects.properties";
     private static final String MAPPINGS = "local/workspaces/b1.7.3/conf/mappings.tiny";
     private static final Side[] SIDES = {
-            new Side("server", "artifacts/minecraft-b1.7.3-server.properties",
+            new Side("server", "games/b1.7.3/artifacts/minecraft-b1.7.3-server.properties",
                     "local/workspaces/b1.7.3/minecraft_server/bin", 3, 5),
-            new Side("client", "artifacts/minecraft-b1.7.3-client.properties",
+            new Side("client", "games/b1.7.3/artifacts/minecraft-b1.7.3-client.properties",
                     "local/workspaces/b1.7.3/minecraft/bin", 2, 4)
     };
     private final Path root;

@@ -24,16 +24,16 @@ final class RecompileFpArithAudit {
     static final Comparator<Site> ORDER = Comparator.comparing(Site::game).thenComparing(Site::side)
             .thenComparing(Site::mappedClass).thenComparing(Site::method).thenComparing(Site::obfClass);
     private static final Target[] TARGETS = {
-            new Target("b1.7.3", "server", "artifacts/minecraft-b1.7.3-server.properties",
+            new Target("b1.7.3", "server", "games/b1.7.3/artifacts/minecraft-b1.7.3-server.properties",
                     "local/workspaces/b1.7.3/minecraft_server/bin",
                     "local/workspaces/b1.7.3/conf/mappings.tiny", 3, 5),
-            new Target("b1.7.3", "client", "artifacts/minecraft-b1.7.3-client.properties",
+            new Target("b1.7.3", "client", "games/b1.7.3/artifacts/minecraft-b1.7.3-client.properties",
                     "local/workspaces/b1.7.3/minecraft/bin",
                     "local/workspaces/b1.7.3/conf/mappings.tiny", 2, 4),
-            new Target("1.2.5", "server", "artifacts/minecraft-1.2.5-server.properties",
+            new Target("1.2.5", "server", "games/1.2.5/artifacts/minecraft-1.2.5-server.properties",
                     "local/workspaces/1.2.5/minecraft_server/bin",
                     "local/workspaces/1.2.5/conf/mappings.tiny", 3, 5),
-            new Target("1.2.5", "client", "artifacts/minecraft-1.2.5-client.properties",
+            new Target("1.2.5", "client", "games/1.2.5/artifacts/minecraft-1.2.5-client.properties",
                     "local/workspaces/1.2.5/minecraft/bin",
                     "local/workspaces/1.2.5/conf/mappings.tiny", 2, 4)
     };

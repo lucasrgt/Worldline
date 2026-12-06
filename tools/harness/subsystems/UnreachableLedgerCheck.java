@@ -23,13 +23,13 @@ public final class UnreachableLedgerCheck {
     private static final List<String> KINDS = List.of(
             "class", "method", "branch", "handler", "nonterm-branch");
     private static final List<Target> TARGETS = List.of(
-            new Target("b1.7.3", "server", "artifacts/minecraft-b1.7.3-server.properties",
+            new Target("b1.7.3", "server", "games/b1.7.3/artifacts/minecraft-b1.7.3-server.properties",
                     "local/workspaces/b1.7.3/conf/mappings.tiny", 3, 5),
-            new Target("b1.7.3", "client", "artifacts/minecraft-b1.7.3-client.properties",
+            new Target("b1.7.3", "client", "games/b1.7.3/artifacts/minecraft-b1.7.3-client.properties",
                     "local/workspaces/b1.7.3/conf/mappings.tiny", 2, 4),
-            new Target("1.2.5", "server", "artifacts/minecraft-1.2.5-server.properties",
+            new Target("1.2.5", "server", "games/1.2.5/artifacts/minecraft-1.2.5-server.properties",
                     "local/workspaces/1.2.5/conf/mappings.tiny", 3, 5),
-            new Target("1.2.5", "client", "artifacts/minecraft-1.2.5-client.properties",
+            new Target("1.2.5", "client", "games/1.2.5/artifacts/minecraft-1.2.5-client.properties",
                     "local/workspaces/1.2.5/conf/mappings.tiny", 2, 4));
     static final Comparator<Row> ORDER = Comparator
             .comparingInt((Row r) -> GAMES.indexOf(r.game()))

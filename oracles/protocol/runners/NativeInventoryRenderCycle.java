@@ -130,34 +130,34 @@ public final class NativeInventoryRenderCycle {
                 "modules/testapi/src/main/java/worldline/testapi/NativeTileEntityRenderPlan.java",
                 "modules/testkit/src/main/java/worldline/testkit/NativeTileEntityRenderEvidence.java",
                 "modules/testkit/src/main/java/worldline/testkit/NativeTileEntityRenderFixture.java",
-                "adapters/b173-client/src/main/java/worldline/b173/B173WorldBlockAccess.java",
-                "adapters/b173-client/src/main/java/worldline/b173/B173TerrainTexture.java",
-                "adapters/b173-client/src/main/java/worldline/b173/B173TileEntityFrame.java",
-                "adapters/b173-client/src/main/java/worldline/b173/B173RgbaDigest.java",
-                "adapters/b173-client/src/main/java/worldline/b173/B173ChunkProviderAccess.java",
-                "adapters/b173-client/src/main/java/worldline/b173/B173ReflectionObjects.java",
-                "adapters/b173-client/src/main/java/worldline/b173/B173HeadlessClientResources.java",
-                "adapters/b173-client/src/main/java/worldline/b173/B173TileWorld.java",
-                "adapters/b173-client/src/main/java/worldline/b173/B173TileEntityRuntime.java",
-                "adapters/b173-client/src/main/java/worldline/b173/B173TileEntityRender.java") : world ? List.of(
+                "games/b1.7.3/adapters/client/src/main/java/worldline/b173/B173WorldBlockAccess.java",
+                "games/b1.7.3/adapters/client/src/main/java/worldline/b173/B173TerrainTexture.java",
+                "games/b1.7.3/adapters/client/src/main/java/worldline/b173/B173TileEntityFrame.java",
+                "games/b1.7.3/adapters/client/src/main/java/worldline/b173/B173RgbaDigest.java",
+                "games/b1.7.3/adapters/client/src/main/java/worldline/b173/B173ChunkProviderAccess.java",
+                "games/b1.7.3/adapters/client/src/main/java/worldline/b173/B173ReflectionObjects.java",
+                "games/b1.7.3/adapters/client/src/main/java/worldline/b173/B173HeadlessClientResources.java",
+                "games/b1.7.3/adapters/client/src/main/java/worldline/b173/B173TileWorld.java",
+                "games/b1.7.3/adapters/client/src/main/java/worldline/b173/B173TileEntityRuntime.java",
+                "games/b1.7.3/adapters/client/src/main/java/worldline/b173/B173TileEntityRender.java") : world ? List.of(
                 "modules/testapi/src/main/java/worldline/testapi/NativeBlockRenderSubject.java",
                 "modules/testapi/src/main/java/worldline/testapi/NativeWorldBlockRenderSubject.java",
                 "modules/testapi/src/main/java/worldline/testapi/NativeWorldBlockRenderObservation.java",
                 "modules/testapi/src/main/java/worldline/testapi/NativeWorldBlockRenderPlan.java",
                 "modules/testkit/src/main/java/worldline/testkit/NativeWorldBlockRenderEvidence.java",
                 "modules/testkit/src/main/java/worldline/testkit/NativeWorldBlockRenderFixture.java",
-                "adapters/b173-client/src/main/java/worldline/b173/B173WorldBlockAccess.java",
-                "adapters/b173-client/src/main/java/worldline/b173/B173WorldBlockFrame.java",
-                "adapters/b173-client/src/main/java/worldline/b173/B173TerrainTexture.java",
-                "adapters/b173-client/src/main/java/worldline/b173/B173SpecialWorldRender.java") : List.of(
+                "games/b1.7.3/adapters/client/src/main/java/worldline/b173/B173WorldBlockAccess.java",
+                "games/b1.7.3/adapters/client/src/main/java/worldline/b173/B173WorldBlockFrame.java",
+                "games/b1.7.3/adapters/client/src/main/java/worldline/b173/B173TerrainTexture.java",
+                "games/b1.7.3/adapters/client/src/main/java/worldline/b173/B173SpecialWorldRender.java") : List.of(
                 "modules/testapi/src/main/java/worldline/testapi/NativeBlockRenderSubject.java",
                 "modules/testapi/src/main/java/worldline/testapi/NativeBlockRenderObservation.java",
                 "modules/testapi/src/main/java/worldline/testapi/NativeBlockRenderPlan.java",
                 "modules/testkit/src/main/java/worldline/testkit/NativeBlockRenderEvidence.java",
                 "modules/testkit/src/main/java/worldline/testkit/NativeBlockRenderFixture.java",
-                "adapters/b173-client/src/main/java/worldline/b173/B173BlockInventoryFrame.java",
-                "adapters/b173-client/src/main/java/worldline/b173/B173TerrainTexture.java",
-                "adapters/b173-client/src/main/java/worldline/b173/B173BlockInventoryRender.java");
+                "games/b1.7.3/adapters/client/src/main/java/worldline/b173/B173BlockInventoryFrame.java",
+                "games/b1.7.3/adapters/client/src/main/java/worldline/b173/B173TerrainTexture.java",
+                "games/b1.7.3/adapters/client/src/main/java/worldline/b173/B173BlockInventoryRender.java");
         for (String relative : inputs) {
             command.add(root.resolve(relative).toString());
         }

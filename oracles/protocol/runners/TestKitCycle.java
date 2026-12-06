@@ -51,7 +51,7 @@ public final class TestKitCycle {
     List<String> adapterCompile = new ArrayList<>(Arrays.asList("javac", "-encoding", "UTF-8",
         "--release", "8", "-Xlint:all,-options", "-Werror", "-classpath", join(adapterPath),
         "-d", adapter.toString()));
-    for (Path source : javaFiles(root.resolve("adapters/b173-client/src/main/java")))
+    for (Path source : javaFiles(root.resolve("games/b1.7.3/adapters/client/src/main/java")))
       adapterCompile.add(source.toString());
     run(adapterCompile, false);
     Path spec = build.resolve("spec-classes");

@@ -23,7 +23,8 @@ public final class WireCensusCheck {
     private static final String REGISTER_DESC = "(IZZLjava/lang/Class;)V";
     private static final GameSpec B173 = new GameSpec(
             "b1.7.3", "evidence/b1.7.3/vanilla/wire/PIN", "vanilla/wire",
-            "artifacts/minecraft-b1.7.3-server.properties", "artifacts/minecraft-b1.7.3-client.properties",
+            "games/b1.7.3/artifacts/minecraft-b1.7.3-server.properties",
+                    "games/b1.7.3/artifacts/minecraft-b1.7.3-client.properties",
             "gt", "ki", 71,
             List.of("evidence/b1.7.3/vanilla/wire/session.trace",
                     "evidence/b1.7.3/vanilla/wire/multi/session.trace",
@@ -32,7 +33,8 @@ public final class WireCensusCheck {
             Set.of("C2S:00", "S2C:00", "S2C:0A", "S2C:0B", "S2C:0C", "C2S:1B", "S2C:1E"));
     private static final GameSpec MC125 = new GameSpec(
             "1.2.5", "evidence/1.2.5/vanilla/wire/PIN", "1.2.5/vanilla/wire",
-            "artifacts/minecraft-1.2.5-server.properties", "artifacts/minecraft-1.2.5-client.properties",
+            "games/1.2.5/artifacts/minecraft-1.2.5-server.properties",
+                    "games/1.2.5/artifacts/minecraft-1.2.5-client.properties",
             "lx", "abs", 85,
             List.of("evidence/1.2.5/vanilla/wire/session.trace",
                     "evidence/1.2.5/vanilla/wire/multi/session.trace",

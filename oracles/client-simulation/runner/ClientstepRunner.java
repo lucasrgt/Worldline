@@ -175,7 +175,7 @@ public final class ClientstepRunner {
 
   /**
    * Pinned inputs: the official client JAR and the RetroMCP mappings the remap is built from. For
-   * 1.2.5 the JAR is the SHA-256-checked artifact of artifacts/minecraft-1.2.5-client.properties.
+   * 1.2.5 the JAR is the SHA-256-checked artifact of games/1.2.5/artifacts/minecraft-1.2.5-client.properties.
    */
   private void inputs() throws Exception {
     if (w.game.is125()) {

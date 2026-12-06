@@ -68,9 +68,9 @@ final class ModSurface125Runner {
       throw new IllegalArgumentException("--corpus mcarchive needs --mcarchive-dir");
     }
     Path mc125Client = requireFile(ModScanMain.discoverArtifact(
-        root, "artifacts/minecraft-1.2.5-client.properties"), "1.2.5 client JAR");
+        root, "games/1.2.5/artifacts/minecraft-1.2.5-client.properties"), "1.2.5 client JAR");
     Path mc125Server = requireFile(ModScanMain.discoverArtifact(
-        root, "artifacts/minecraft-1.2.5-server.properties"), "1.2.5 server JAR");
+        root, "games/1.2.5/artifacts/minecraft-1.2.5-server.properties"), "1.2.5 server JAR");
     Path mc125Tiny = requireFile(root.resolve("local/workspaces/1.2.5/conf/mappings.tiny"),
         "1.2.5 mappings.tiny");
     Path calamusInter = requireFile(ModSurfaceB173Runner.discoverIntermediary(

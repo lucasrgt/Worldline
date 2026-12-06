@@ -101,9 +101,9 @@ final class ModSurfaceB173Runner {
     }
 
     Path clientJar = requireFile(ModScanMain.discoverArtifact(
-        root, "artifacts/minecraft-b1.7.3-client.properties"), "b1.7.3 client JAR");
+        root, "games/b1.7.3/artifacts/minecraft-b1.7.3-client.properties"), "b1.7.3 client JAR");
     Path serverJar = requireFile(ModScanMain.discoverArtifact(
-        root, "artifacts/minecraft-b1.7.3-server.properties"), "b1.7.3 server JAR");
+        root, "games/b1.7.3/artifacts/minecraft-b1.7.3-server.properties"), "b1.7.3 server JAR");
     Path retroTiny = requireFile(
         root.resolve("local/workspaces/b1.7.3/conf/mappings.tiny"), "b1.7.3 mappings.tiny");
     Path babricInter = requireFile(discoverIntermediary(root, "babric-intermediary-b1.7.3",

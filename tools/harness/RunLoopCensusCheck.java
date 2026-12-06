@@ -73,7 +73,7 @@ public final class RunLoopCensusCheck {
             Map.of("clientstep", List.of("oracles/client-simulation/driver125")),
             List.of("oracles/client-simulation/driver125/ClientstepBoundaries.java",
                     "oracles/client-simulation/driver125/ClientstepFlatWorld.java"),
-            "artifacts/minecraft-1.2.5-client.properties", "local/workspaces/1.2.5/conf/mappings.tiny");
+            "games/1.2.5/artifacts/minecraft-1.2.5-client.properties", "local/workspaces/1.2.5/conf/mappings.tiny");
     static final List<Game> GAMES = List.of(B173, MC125);
 
     static Map<String, String[]> ordered(Object... pairs) {

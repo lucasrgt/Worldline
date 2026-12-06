@@ -147,14 +147,14 @@ final class ProtocolQualifyRunner {
     Path inputs = Files.createDirectories(build.resolve("inputs"));
     List<String> inputFiles = new ArrayList<>(DataDrivenSupport.javaFiles(
         host.root.resolve("modules/smoketest/src/main/java")));
-    inputFiles.addAll(DataDrivenSupport.javaFiles(host.root.resolve("adapters/b173-server/src/main/java")));
+    inputFiles.addAll(DataDrivenSupport.javaFiles(host.root.resolve("games/b1.7.3/adapters/server/src/main/java")));
     host.javac(host.classpath(prods, null, null), inputs, inputFiles);
     Path classes = Files.createDirectories(build.resolve("classes"));
     List<String> smokeFiles = DataDrivenSupport.javaFiles(host.root.resolve("evidence/b1.7.3/vanilla/protocol/smokes")
             .resolve(id).resolve("src"));
     host.javac(host.classpath(prods, null, inputs), classes, smokeFiles);
     if (compileOnly) return host.linkSources(host.classpath(prods, null, inputs), build, smokeFiles);
-    Path jar = officialJar("artifacts/minecraft-b1.7.3-server.properties", config);
+    Path jar = officialJar("games/b1.7.3/artifacts/minecraft-b1.7.3-server.properties", config);
     int timeout = host.timeout(config);
     String cp = host.classpath(prods, classes, inputs);
     String cap = pistonRun(config, build.resolve("run-12"), jar, cp, timeout,
@@ -191,12 +191,12 @@ final class ProtocolQualifyRunner {
   private String runAtlas(String id, Properties config, Path build, boolean compileOnly) throws Exception {
     Path adapterOut = Files.createDirectories(build.resolve("server-adapter"));
     List<String> adapterSrc = new ArrayList<>(DataDrivenSupport.javaFiles(
-        host.root.resolve("adapters/b173-server/src/main/java")));
-    adapterSrc.addAll(DataDrivenSupport.javaFiles(host.root.resolve("adapters/b173-server/src/atlas/java")));
+        host.root.resolve("games/b1.7.3/adapters/server/src/main/java")));
+    adapterSrc.addAll(DataDrivenSupport.javaFiles(host.root.resolve("games/b1.7.3/adapters/server/src/atlas/java")));
     host.javac(host.classpath(List.of("api", "analysis"), null, null), adapterOut, adapterSrc);
     String cliCp = cliClasspath(adapterOut);
     if (compileOnly) return "";
-    officialJar("artifacts/minecraft-b1.7.3-server.properties", null);
+    officialJar("games/b1.7.3/artifacts/minecraft-b1.7.3-server.properties", null);
     Path tmp = Files.createDirectories(build.resolve("tmp"));
     int timeout = host.timeout(config);
     List<String> base = List.of("java", "-Djava.awt.headless=true",
@@ -281,7 +281,7 @@ final class ProtocolQualifyRunner {
   private String runBootstrap(String id, Properties config, Path build, boolean compileOnly)
       throws Exception {
     Properties artifact = new Properties();
-    DataDrivenSupport.load(host.root.resolve("artifacts/minecraft-b1.7.3-server.properties"), artifact);
+    DataDrivenSupport.load(host.root.resolve("games/b1.7.3/artifacts/minecraft-b1.7.3-server.properties"), artifact);
     if (compileOnly) {
       if (!Files.isRegularFile(host.root.resolve("oracles/protocol/runners/ServerBootstrapCycle.java")))
         throw new IllegalStateException("missing ServerBootstrapCycle.java");

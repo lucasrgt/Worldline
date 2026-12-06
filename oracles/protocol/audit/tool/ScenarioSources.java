@@ -22,7 +22,7 @@ final class ScenarioSources {
 
     ScenarioSources(Path root) throws IOException {
         this.root = root;
-        indexJava(root.resolve("adapters/b173-server/src"));
+        indexJava(root.resolve("games/b1.7.3/adapters/server/src"));
         indexJava(root.resolve("modules/testapi/src/main/java"));
         indexJava(root.resolve("modules/testkit/src/main/java"));
         indexJava(root.resolve("modules/smoketest/src/main/java"));

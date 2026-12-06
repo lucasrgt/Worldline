@@ -110,10 +110,10 @@ public final class ModScanMain {
     }
 
     if (vanillaClient == null) {
-      vanillaClient = discoverArtifact(root, "artifacts/minecraft-b1.7.3-client.properties");
+      vanillaClient = discoverArtifact(root, "games/b1.7.3/artifacts/minecraft-b1.7.3-client.properties");
     }
     if (vanillaServer == null) {
-      vanillaServer = discoverArtifact(root, "artifacts/minecraft-b1.7.3-server.properties");
+      vanillaServer = discoverArtifact(root, "games/b1.7.3/artifacts/minecraft-b1.7.3-server.properties");
     }
 
     ScanModels.WalkResult walk = ArchiveWalker.walk(inputs, skipLibs);

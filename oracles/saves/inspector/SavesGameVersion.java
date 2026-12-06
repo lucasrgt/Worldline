@@ -117,14 +117,14 @@ final class SavesGameVersion {
       return new SavesGameVersion("b1.7.3", "evidence/b1.7.3/vanilla/saves",
           "local/workspaces/b1.7.3/minecraft_server/bin",
           "local/workspaces/b1.7.3/minecraft_server/src",
-          "artifacts/minecraft-b1.7.3-server.properties",
+          "games/b1.7.3/artifacts/minecraft-b1.7.3-server.properties",
           "mapped", "official", "MappedSavesMain", "OfficialSavesMain", "", B173_CASES);
     }
     if ("1.2.5".equals(id)) {
       return new SavesGameVersion("1.2.5", "evidence/1.2.5/vanilla/saves",
           "local/workspaces/1.2.5/minecraft_server/bin",
           "local/workspaces/1.2.5/minecraft_server/src",
-          "artifacts/minecraft-1.2.5-server.properties",
+          "games/1.2.5/artifacts/minecraft-1.2.5-server.properties",
           "mapped125", "official125", "MappedSaves125Main", "OfficialSaves125Main",
           "1.2.5", MC125_CASES);
     }

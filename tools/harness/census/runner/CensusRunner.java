@@ -232,7 +232,7 @@ public final class CensusRunner {
   private JarInfo verifyOfficialJar() throws Exception {
     Properties desc = new Properties();
     try (InputStream in = Files.newInputStream(
-        root.resolve("artifacts/minecraft-b1.7.3-server.properties"))) {
+        root.resolve("games/b1.7.3/artifacts/minecraft-b1.7.3-server.properties"))) {
       desc.load(in);
     }
     Path jar = root.resolve(desc.getProperty("local.path"));

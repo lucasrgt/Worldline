@@ -40,7 +40,7 @@ final class TerrainGameVersion {
       return new TerrainGameVersion("b1.7.3", "evidence/b1.7.3/vanilla/worldgen",
           "local/workspaces/b1.7.3/minecraft_server/bin",
           "local/workspaces/b1.7.3/minecraft_server/src",
-          "artifacts/minecraft-b1.7.3-server.properties",
+          "games/b1.7.3/artifacts/minecraft-b1.7.3-server.properties",
           "mapped", "official", "MappedTerrainMain", "OfficialTerrainMain", "",
           new int[] {0, -1}, new int[] {0, -1});
     }
@@ -48,7 +48,7 @@ final class TerrainGameVersion {
       return new TerrainGameVersion("1.2.5", "evidence/1.2.5/vanilla/worldgen",
           "local/workspaces/1.2.5/minecraft_server/bin",
           "local/workspaces/1.2.5/minecraft_server/src",
-          "artifacts/minecraft-1.2.5-server.properties",
+          "games/1.2.5/artifacts/minecraft-1.2.5-server.properties",
           "mapped125", "official125", "MappedTerrain125Main", "OfficialTerrain125Main", "1.2.5",
           new int[] {0, -1, 1}, new int[] {0});
     }

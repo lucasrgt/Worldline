@@ -23,20 +23,20 @@ final class PortableAdapterCheck {
 
     void execute() throws Exception {
         Path classes = build.resolve("classes"), adapters = build.resolve("adapter-classes");
-        Path server = root.resolve("adapters/b173-server/src/main/java");
+        Path server = root.resolve("games/b1.7.3/adapters/server/src/main/java");
         compile(javaFiles(server), adapters.resolve("b173-server"),
                 List.of(classes.resolve("api")));
-        Path testkit = root.resolve("adapters/b173-server/src/testkit/java");
+        Path testkit = root.resolve("games/b1.7.3/adapters/server/src/testkit/java");
         compile(javaFiles(testkit), adapters.resolve("b173-server-testkit"),
                 List.of(classes.resolve("api"), classes.resolve("testmodel"),
                         classes.resolve("testapi"), adapters.resolve("b173-server")));
-        copyResources(root.resolve("adapters/b173-server/src/testkit/resources"),
+        copyResources(root.resolve("games/b1.7.3/adapters/server/src/testkit/resources"),
                 adapters.resolve("b173-server-testkit"));
         Path testkitTest = adapters.resolve("b173-server-testkit-test");
         List<Path> testkitClasspath = List.of(classes.resolve("api"), classes.resolve("testmodel"),
                 classes.resolve("testapi"), adapters.resolve("b173-server"),
                 adapters.resolve("b173-server-testkit"));
-        compile(javaFiles(root.resolve("adapters/b173-server/src/testkitTest/java")),
+        compile(javaFiles(root.resolve("games/b1.7.3/adapters/server/src/testkitTest/java")),
                 testkitTest, testkitClasspath);
         run("worldline.b173server.B173ServerLifecycleProviderTest", testkitTest,
                 testkitClasspath);
@@ -47,7 +47,7 @@ final class PortableAdapterCheck {
         run("worldline.b173server.B173ServerLightProviderTest", testkitTest,
                 testkitClasspath);
         List<Path> atlas = new ArrayList<>(javaFiles(server));
-        atlas.addAll(javaFiles(root.resolve("adapters/b173-server/src/atlas/java")));
+        atlas.addAll(javaFiles(root.resolve("games/b1.7.3/adapters/server/src/atlas/java")));
         compile(atlas, adapters.resolve("b173-server-analysis"),
                 List.of(classes.resolve("api"), classes.resolve("analysis")));
         compile(legacySources(), adapters.resolve("modloader-forge-java8"), List.of(), "8");

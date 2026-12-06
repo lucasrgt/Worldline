@@ -72,8 +72,8 @@ final class ClientstepWorkspace {
   /** The official server JAR of the game's server descriptor, its SHA-256 checked. */
   Path serverJar() throws Exception {
     java.util.Properties artifact = new java.util.Properties();
-    String descriptor = game.is125() ? "artifacts/minecraft-1.2.5-server.properties"
-        : "artifacts/minecraft-b1.7.3-server.properties";
+    String descriptor = game.is125() ? "games/1.2.5/artifacts/minecraft-1.2.5-server.properties"
+        : "games/b1.7.3/artifacts/minecraft-b1.7.3-server.properties";
     Path properties = root.resolve(descriptor);
     try (java.io.InputStream in = Files.newInputStream(properties)) {
       artifact.load(in);

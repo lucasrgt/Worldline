@@ -37,7 +37,7 @@ public final class GuiCycle {
         && Files.isDirectory(client.resolve("oracle-classes")),
         "run ClientCycle before GuiCycle");
     recreate(build);
-    Path adapterRoot = root.resolve("adapters/b173-client");
+    Path adapterRoot = root.resolve("games/b1.7.3/adapters/client");
     List<Path> libraries = jars(root.resolve("local/workspaces/b1.7.3/libraries"));
     List<Path> adapterPath = new ArrayList<Path>(Arrays.asList(
         client.resolve("headless-classes"), root.resolve("local/workspaces/b1.7.3/minecraft/bin"),
