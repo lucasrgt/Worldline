@@ -94,11 +94,10 @@ line and the nearest valid key.
 A [scenario](../getting-started/first-scenario.md) already has inputs on its `@` lines. Add `observe` lines to check
 state after its last tick:
 
-```text title="cases/pump-fill.wlscenario"
-worldline-scenario 2
+```text title="src/playtest/scenarios/pump-fill.scenario"
+playtest-scenario 1
 name pump-fill
-domain server-simulation
-seed 17320110707
+seed 173
 ticks 200
 @ 1 set 8 64 8 examplemod:pump 0
 @ 2 set 9 64 8 examplemod:tank 0
