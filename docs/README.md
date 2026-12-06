@@ -144,7 +144,7 @@ Every page under `docs/` outside `docs/history/` is listed here; the gate fails 
 - [Screenshots and visual regression](guides/playtest/screenshots-and-renders/renders.md)
 - [Reading results](guides/playtest/reports/reading-results.md)
 - [Sharing a report](guides/playtest/reports/sharing-a-report.md)
-- [Running Playtest in CI](guides/playtest/ci/running-in-ci.md)
+- [Running Playtest in CI](guides/playtest/ci/running-in-ci.md): any CI server, with or without Gradle, caching and strict runs
 - [Playtest on GitHub Actions](guides/playtest/workflow/github-actions.md): the workflow, cached game files, reports and annotations
 - [Playtest determinism contract](guides/playtest/workflow/determinism.md): what Playtest fixes, what breaks it and how a break is caught
 - [Playtest common errors](guides/playtest/troubleshooting/common-errors.md)
