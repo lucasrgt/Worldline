@@ -81,11 +81,16 @@ for 2.0.
 
 ### Line kinds
 
-| Line | Written as | Rules |
-| --- | --- | --- |
-| Header | `# <name> <W> x <H> x <D>` | The first line; the fixture's name and its size along x, y and z |
-| Block | `<x> <y> <z>  <namespace>:<block>[:<meta>]  [{<data>}]` | One block that is not air |
-| Comment | `# <text>` | Any later line starting with `#`; ignored, as are blank lines |
+A fixture has a header line, then one block line per block that is not air:
+
+```text
+# <name> <W> x <H> x <D>
+<x> <y> <z>  <namespace>:<block>[:<meta>]  [{<data>}]
+```
+
+- **Header:** the first line. It gives the fixture's name and its size along x, y and z.
+- **Block:** a position, a block id with optional meta, and optional block entity data, separated by spaces.
+- **Comment:** any later line starting with `#`. Comments and blank lines are ignored.
 
 A fixture has no entity lines: mobs, dropped items, minecarts and paintings are not part of it, and `playtest export`
 leaves them out. Spawn them in the test with `ctx.spawn(type, at)` and `ctx.spawnItem(item)`.
