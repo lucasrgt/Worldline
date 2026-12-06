@@ -113,8 +113,8 @@ Playtest turns on CI mode when the `CI` environment variable is `true`, which Gi
 | Snapshots are never written | A missing snapshot fails instead of being created |
 | Output has no colours | Logs stay readable as plain text |
 
-To try CI mode on your machine, run `CI=true ./gradlew playtest`. For a setup without Gradle, or one built from a
-Worldline checkout, see [running in CI](../ci/running-in-ci.md).
+To try CI mode on your machine, run `CI=true ./gradlew playtest`. For a setup without Gradle, see
+[running in CI](../ci/running-in-ci.md).
 
 ## Next
 
