@@ -29,7 +29,7 @@ writer census/mod-surface/modscan/tool/ModSurfaceB173Reports.java sb\.append\("(
 writer census/mod-surface/modscan/tool/ModSurface125Runner.java sb\.append\("(surface\\tkind\\tcalling_mods\\tevidence_status)\\n"\)
 # HookCensus imports the two local ledgers named in contracts/hooks/surface.idl; ModSurfaceGaps
 # compares two ledgers. Both check the header and split each row on tabs.
-reader tools/contracts/HookCensus.java subset equals\("(surface\\tkind\\tcalling_mods\\tevidence_status)"\)
+reader contracts/tools/HookCensus.java subset equals\("(surface\\tkind\\tcalling_mods\\tevidence_status)"\)
 reader census/mod-surface/modscan/tool/ModSurfaceGaps.java subset LEDGER = "(surface\\tkind\\tcalling_mods\\tevidence_status)"
 
 # SURFACE<TAB>KIND<TAB>CALLING_MODS<TAB>STATUS: a RetroMCP class or class#member:descriptor, the

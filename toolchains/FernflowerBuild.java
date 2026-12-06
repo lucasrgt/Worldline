@@ -22,7 +22,7 @@ import java.util.zip.ZipOutputStream;
 
 /** Reproducibly builds and hash-verifies the patched lassebq Fernflower decompiler JAR. */
 public final class FernflowerBuild {
-    private static final String DESCRIPTOR = "artifacts/toolchains/fernflower.properties";
+    private static final String DESCRIPTOR = "toolchains/artifacts/fernflower.properties";
     private static final LocalDateTime FIXED_TIME = LocalDateTime.of(1980, 1, 1, 0, 0, 0);
     private static final byte[] MANIFEST = ("Manifest-Version: 1.0\r\n"
             + "Main-Class: de.fernflower.main.decompiler.ConsoleDecompiler\r\n\r\n")
@@ -35,7 +35,7 @@ public final class FernflowerBuild {
         TimeZone.setDefault(TimeZone.getTimeZone("UTC"));
         String mode = arguments.length == 0 ? "ensure" : arguments.length == 1 ? arguments[0] : "";
         if (!List.of("ensure", "--rebuild", "--verify", "--verify-reproducible").contains(mode)) {
-            System.err.println("usage: java tools/toolchains/FernflowerBuild.java"
+            System.err.println("usage: java toolchains/FernflowerBuild.java"
                     + " [--rebuild|--verify|--verify-reproducible]");
             System.exit(2);
         }

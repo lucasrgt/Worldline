@@ -117,7 +117,7 @@ final class EraDeltaRunner {
     }
   }
 
-  /** Calamus gen2 identity matching; the pinned Ornithe data comes from tools/mappings/AcquireMappings. */
+  /** Calamus gen2 identity matching; the pinned Ornithe data comes from toolchains/mappings/AcquireMappings. */
   private static EraCorrespondence correspondence(Path root, Path mc125Client, Path mc125Server,
       Path b173Client, Path b173Server, TinyMappings map125, TinyMappings mapB173,
       EraDeltaClassifier classifier) throws java.io.IOException {
@@ -127,7 +127,7 @@ final class EraDeltaRunner {
     Path fea125 = dir.resolve("feather-gen2-1.2.5-build.2-v2.jar");
     Path feaB173 = dir.resolve("feather-gen2-b1.7.3-build.2-v2.jar");
     for (Path jar : List.of(cal125, calB173, fea125, feaB173)) {
-      requireFile(jar, "pinned Ornithe mapping (java tools/mappings/AcquireMappings.java "
+      requireFile(jar, "pinned Ornithe mapping (java toolchains/mappings/AcquireMappings.java "
           + "games/1.2.5/mappings/*.properties games/b1.7.3/mappings/*.properties)");
     }
     EraCalamusIndex idx125 = EraCalamusIndex.load(mc125Client, mc125Server, cal125, fea125,

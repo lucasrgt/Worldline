@@ -35,7 +35,7 @@ Revision:  34881414f593a28d7e3f952540c16f149cbb4155
 
 The fork has no LICENSE or NOTICE file of its own. Each source file carries
 the JetBrains Apache-2.0 header quoted above. The pinned revision, source
-hashes and patch hashes are in artifacts/toolchains/fernflower.properties.
+hashes and patch hashes are in toolchains/artifacts/fernflower.properties.
 
 The patch files are left without a header because their SHA-256 hashes are
 pinned in that descriptor and checked before every build. This NOTICE applies
@@ -46,7 +46,7 @@ Statement of changes
 
 Both patches were written for Worldline in 2026 by Lucas Tinoco. Worldline
 applies them in this order with `git apply` and builds the result with
-tools/toolchains/FernflowerBuild.java. The patched JAR is used only on the
+toolchains/FernflowerBuild.java. The patched JAR is used only on the
 local machine to build the mapped twin; Worldline does not distribute it.
 
 1. fernflower-fp-nan.patch

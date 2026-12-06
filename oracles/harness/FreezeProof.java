@@ -17,7 +17,7 @@ import java.util.stream.Stream;
  * recompiled. Their agreement proves the case deterministic and the decompile faithful. That proof stays
  * valid while the case's script, the pinned toolchain ({@code artifacts/}: game JARs, RetroMCP, patched
  * Fernflower, mappings), the mapped twin's sources and both JDKs stay the same: the harness JDK, which
- * hashes and compiles the mapped twin, and the game JDK the twins run on (artifacts/toolchains/game-jdk
+ * hashes and compiles the mapped twin, and the game JDK the twins run on (toolchains/artifacts/game-jdk
  * .properties, WORLDLINE_TWIN_JAVA). A case keeps its proof when a full receipt of its entry
  * ({@code mode=full}, {@code 4/4 MATCH}, the running harness JDK, the running game JDK, a commit in HEAD's
  * history) lists it with its current frozen hash and none of those paths changed since that commit. Its

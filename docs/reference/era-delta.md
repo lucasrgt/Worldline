@@ -32,7 +32,7 @@ Fetch the pinned Ornithe data once (it fails closed on a size or SHA-256 mismatc
 the public vanilla-only delta table and the local correspondence table:
 
 ```text
-java tools/mappings/AcquireMappings.java games/1.2.5/mappings/*.properties \
+java toolchains/mappings/AcquireMappings.java games/1.2.5/mappings/*.properties \
   games/b1.7.3/mappings/calamus-intermediary-gen2.properties games/b1.7.3/mappings/feather-gen2-build.2.properties
 java -Xmx1g census/mod-surface/modscan/ModScan.java era-delta \
   --vanilla-out census/era-delta/vanilla-era-delta-1.2.5-vs-b1.7.3.tsv \

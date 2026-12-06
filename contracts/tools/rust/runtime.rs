@@ -1,4 +1,4 @@
-//! Matching runtime of the generated contracts parsers. tools/contracts copies this file next to the
+//! Matching runtime of the generated contracts parsers. contracts/tools copies this file next to the
 //! generated format modules; edit it here, never the copy.
 
 /// How one field value is checked. `Pattern` keeps the schema's Java regex; without a regex engine the

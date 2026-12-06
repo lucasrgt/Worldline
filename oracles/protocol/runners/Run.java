@@ -44,7 +44,7 @@ public final class Run {
 
   private void execute() throws Exception {
     loadSmoke();
-    stage("RetroMCP bootstrap", root, "java", "tools/toolchains/Bootstrap.java", "retromcp");
+    stage("RetroMCP bootstrap", root, "java", "toolchains/Bootstrap.java", "retromcp");
     stage("runtime inputs", root, "java", "oracles/harness/RuntimeCheck.java", "--required");
 
     Path workspace = localPath(required("workspace"));

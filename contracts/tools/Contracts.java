@@ -10,7 +10,7 @@ import javax.tools.JavaCompiler;
 import javax.tools.ToolProvider;
 
 /**
- * Entry point: {@code java tools/contracts/Contracts.java check|generate}. It compiles the other sources of this
+ * Entry point: {@code java contracts/tools/Contracts.java check|generate}. It compiles the other sources of this
  * directory and runs them; {@code check} is the gate step (drift check, self-test, generator compiled for Java 8).
  */
 public final class Contracts {
@@ -18,7 +18,7 @@ public final class Contracts {
 
     public static void main(String[] arguments) throws Exception {
         if (arguments.length == 0 || !List.of("check", "drift", "generate", "hook-coverage").contains(arguments[0])) {
-            System.err.println("usage: java tools/contracts/Contracts.java check|generate [--verify]|drift [FORMAT...]|hook-coverage");
+            System.err.println("usage: java contracts/tools/Contracts.java check|generate [--verify]|drift [FORMAT...]|hook-coverage");
             System.exit(2);
         }
         Path root = Path.of("").toAbsolutePath().normalize();
@@ -49,7 +49,7 @@ public final class Contracts {
         Files.createDirectories(classes);
         List<String> arguments = new ArrayList<>(List.of("--release", "21", "-encoding", "UTF-8", "-Xlint:all",
                 "-Werror", "-d", classes.toString()));
-        try (Stream<Path> stream = Files.list(root.resolve("tools/contracts"))) {
+        try (Stream<Path> stream = Files.list(root.resolve("contracts/tools"))) {
             stream.filter(path -> path.toString().endsWith(".java"))
                     .filter(path -> !path.getFileName().toString().equals("Contracts.java"))
                     .sorted().forEach(path -> arguments.add(path.toString()));
@@ -58,7 +58,7 @@ public final class Contracts {
         arguments.add(root.resolve("oracles/harness/MiniJson.java").toString());
         JavaCompiler compiler = ToolProvider.getSystemJavaCompiler();
         if (compiler == null || compiler.run(null, null, null, arguments.toArray(String[]::new)) != 0)
-            throw new IllegalStateException("tools/contracts does not compile");
+            throw new IllegalStateException("contracts/tools does not compile");
         return classes;
     }
 

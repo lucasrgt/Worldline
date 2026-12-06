@@ -16,7 +16,7 @@ public final class ConflictMarkerCheckTest {
     public static void main(String[] arguments) throws Exception {
         if (arguments.length != 0) throw new IllegalArgumentException("no arguments expected");
         Path root = Path.of("").toAbsolutePath().normalize();
-        ConflictMarkerCheck.checkFiles(root, List.of(root.resolve("tools/toolchains/NOTICE")));
+        ConflictMarkerCheck.checkFiles(root, List.of(root.resolve("toolchains/NOTICE")));
         accept("notice-banner", ("Product\n" + "=".repeat(47) + "\nCopyright\n"));
         accept("longer-equals-divider", "title\n========\nsection\n");
         accept("indented-equals", "  " + SEP + "\n");

@@ -18,7 +18,7 @@ public final class Bootstrap {
                 || ("fernflower".equals(command) && arguments.length <= 2)
                 || ("workspace".equals(command) && arguments.length <= 2);
         if (!valid) {
-            System.err.println("usage: java tools/toolchains/Bootstrap.java"
+            System.err.println("usage: java toolchains/Bootstrap.java"
                     + " retromcp | fernflower [flag] | workspace [all|client|server]");
             System.exit(2);
         }
@@ -40,7 +40,7 @@ public final class Bootstrap {
             case "workspace" -> {
                 executeRetroMcp();
                 buildFernflower(List.of());
-                runTool("tools/toolchains/WorkspaceBootstrap.java",
+                runTool("toolchains/WorkspaceBootstrap.java",
                         arguments.length == 2 ? List.of(arguments[1]) : List.of("all"));
             }
             default -> throw new IllegalArgumentException("unknown bootstrap target: " + arguments[0]);
@@ -48,8 +48,8 @@ public final class Bootstrap {
     }
 
     private void buildFernflower(List<String> flags) throws Exception {
-        runTool("tools/toolchains/FernflowerBuild.java", flags);
-        runTool("tools/toolchains/FernflowerOutputCheck.java", List.of());
+        runTool("toolchains/FernflowerBuild.java", flags);
+        runTool("toolchains/FernflowerOutputCheck.java", List.of());
     }
 
     private void executeRetroMcp() throws Exception {
@@ -101,7 +101,7 @@ public final class Bootstrap {
 
     private void load() throws IOException {
         try (java.io.Reader reader = Files.newBufferedReader(
-                root.resolve("artifacts/toolchains/retromcp.properties"), StandardCharsets.UTF_8)) {
+                root.resolve("toolchains/artifacts/retromcp.properties"), StandardCharsets.UTF_8)) {
             config.load(reader);
         }
     }

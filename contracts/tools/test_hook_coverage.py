@@ -23,7 +23,7 @@ def reject(target, reason):
 
 
 def main():
-    subprocess.run(["java", "-Xmx1g", "tools/contracts/Contracts.java", "generate", "--verify"],
+    subprocess.run(["java", "-Xmx1g", "contracts/tools/Contracts.java", "generate", "--verify"],
                    cwd=ROOT, check=True)
     with TemporaryDirectory(dir=ROOT / ".worldline") as scratch:
         fixture = Path(scratch)

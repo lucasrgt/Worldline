@@ -70,7 +70,7 @@ public final class TwinJava {
   public String version() { return version; }
   public boolean isModular() { return major >= 9; }
   public boolean isCustom() { return custom; }
-  /** The canonical game JDK of artifacts/toolchains/game-jdk.properties (GameJdk). */
+  /** The canonical game JDK of toolchains/artifacts/game-jdk.properties (GameJdk). */
   public boolean isCanonical() { return canonical; }
   /** Whether a run may freeze and write receipts: the harness JDK 21 or the canonical game JDK. */
   public boolean recordsEvidence() { return !custom || canonical; }

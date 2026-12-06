@@ -65,7 +65,7 @@ key official.client.sha256 sha256 required
 # The mapped twin used, or none.
 key mapped.twin token required
 # The game JDK of the evidence, temurin-VERSION: the canonical build or the secondary JDK 21 of
-# artifacts/toolchains/game-jdk.properties (GameJdk.checkPin; EvidencePin.seal takes it from receipts).
+# toolchains/artifacts/game-jdk.properties (GameJdk.checkPin; EvidencePin.seal takes it from receipts).
 key jdk token required
 # Why an entry of secondary.entries stays on the secondary JDK; present exactly for those entries.
 key jdk.secondary text optional

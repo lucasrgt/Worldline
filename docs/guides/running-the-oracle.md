@@ -13,7 +13,7 @@ since: 2.0
 - `tokei` on `PATH` for the size budgets (version in `gate/quality/tokei-pins.properties`).
 - For anything that runs Minecraft: the official JARs at `local/artifacts/minecraft-b1.7.3-client.jar`
   and `local/artifacts/minecraft-b1.7.3-server.jar`, the RetroMCP toolchain pinned in
-  `artifacts/toolchains/retromcp.properties`, and the mapped workspace in `local/workspaces/b1.7.3`.
+  `toolchains/artifacts/retromcp.properties`, and the mapped workspace in `local/workspaces/b1.7.3`.
   `local/` is ignored by git.
 
 ## Static gate

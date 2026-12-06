@@ -12,7 +12,7 @@ import java.util.stream.Stream;
 
 /** Decompiles a small fixture with the pinned patched Fernflower JAR and checks the FP-safe output. */
 public final class FernflowerOutputCheck {
-    private static final String DESCRIPTOR = "artifacts/toolchains/fernflower.properties";
+    private static final String DESCRIPTOR = "toolchains/artifacts/fernflower.properties";
     private static final String FIXTURE = String.join("\n",
             "public class A {",
             "  static double dadd(double a, double b, double c) { return a + (b + c); }",
@@ -39,7 +39,7 @@ public final class FernflowerOutputCheck {
 
     public static void main(String[] arguments) {
         if (arguments.length != 0) {
-            System.err.println("usage: java tools/toolchains/FernflowerOutputCheck.java");
+            System.err.println("usage: java toolchains/FernflowerOutputCheck.java");
             System.exit(2);
         }
         try {

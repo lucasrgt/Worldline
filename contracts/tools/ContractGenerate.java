@@ -55,7 +55,7 @@ final class ContractGenerate {
         for (String module : modules) mod.append("pub mod ").append(module).append(";\n");
         write("rust/lazuli-oracle/src/contracts/mod.rs", mod.toString());
         write("rust/lazuli-oracle/src/contracts/runtime.rs",
-                Files.readString(root.resolve("tools/contracts/rust/runtime.rs"), StandardCharsets.UTF_8));
+                Files.readString(root.resolve("contracts/tools/rust/runtime.rs"), StandardCharsets.UTF_8));
         write("rust/lazuli-oracle/src/lib.rs",
                 "//! Generated crate root for compiling the contracts alone.\n\npub mod contracts;\n");
         HookSurface surface = HookSurface.read(root.resolve("contracts/hooks/surface.idl"));

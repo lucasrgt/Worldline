@@ -42,7 +42,7 @@ final class ProtocolTwinQualify {
     }
     if (!hasRun && !hasNative) return null;
     if (hasRun && !compileOnly) {
-      DataDrivenSupport.capture(root, List.of("java", "tools/toolchains/Bootstrap.java", "retromcp"));
+      DataDrivenSupport.capture(root, List.of("java", "toolchains/Bootstrap.java", "retromcp"));
       DataDrivenSupport.capture(root, List.of("java", "oracles/harness/RuntimeCheck.java", "--required"));
       ensureWorkspace(firstRunConfig);
     }

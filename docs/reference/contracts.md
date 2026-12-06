@@ -16,7 +16,7 @@ IDL that the Java lazuli-loader and Lazuli's lazuli-hooks both implement.
 contracts/
   formats/<format>.format   one versioned schema per format
   hooks/surface.idl         the versioned mod hook surface
-tools/contracts/            schema reader, drift check and generator
+contracts/tools/            schema reader, drift check and generator
 ```
 
 The schemas are written from what the current writers actually emit and what the frozen evidence
@@ -206,7 +206,7 @@ can prove that both implementations implement every member.
 
 ## Generator
 
-`java tools/contracts/Contracts.java generate` writes, under the ignored `.worldline/contracts/`:
+`java contracts/tools/Contracts.java generate` writes, under the ignored `.worldline/contracts/`:
 
 | Output | Consumer |
 | --- | --- |
@@ -221,7 +221,7 @@ line regex of every block in every version, a `parse(line, version)` that return
 block and its field values, and one typed class per block. Properties formats get the key table and
 `validate(properties, version)`. The Java targets Java 8, so the same source runs in the game JVM.
 Each Rust module holds the same constants, the block or key spec tables, one struct per block, a
-`Line` enum and `parse_line(line, version)`. The Rust runtime (`tools/contracts/rust/runtime.rs`)
+`Line` enum and `parse_line(line, version)`. The Rust runtime (`contracts/tools/rust/runtime.rs`)
 matches tokens with backtracking and checks built-in types exactly; named regex types only
 require a non-empty token, since Lazuli links no regex engine. The hook surface becomes a Java
 class with `Events`, `Host` and one interface per behaviour, and Rust `Events`, `Host` and
@@ -232,13 +232,13 @@ behaviour traits.
 1. Bump the version in the writer and add it to `versions`. A change that an old reader would
    misread always needs a new version.
 2. Update the schema: new lines and fields carry `v<new>`, removed ones stop at the old version.
-3. Regenerate both sides with `java tools/contracts/Contracts.java generate`.
+3. Regenerate both sides with `java contracts/tools/Contracts.java generate`.
 4. Update the hand-written writer and readers (Worldline and Lazuli) in the same change, then run
    the gate. The drift check fails while either side still disagrees with the schema.
 
 ## Drift check
 
-The gate step `contracts` runs `java tools/contracts/Contracts.java check`:
+The gate step `contracts` runs `java contracts/tools/Contracts.java check`:
 
 - every schema parses, and every `doc`, `writer` and `reader` path exists;
 - every line of every frozen evidence file of a format must match a block of that format and
@@ -255,5 +255,5 @@ The gate step `contracts` runs `java tools/contracts/Contracts.java check`:
   array element, an undescribed JSON member) and expects each to fail;
 - the generator runs and its Java output compiles with `--release 8`.
 
-`java tools/contracts/Contracts.java drift <format>...` runs the drift check on some formats only.
+`java contracts/tools/Contracts.java drift <format>...` runs the drift check on some formats only.
 A one-sided change to a writer, a reader, the evidence or the schema therefore fails the gate.

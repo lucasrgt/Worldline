@@ -31,7 +31,7 @@ public final class Acquire {
             game = arguments[0];
             selection = arguments[1];
         } else {
-            System.err.println("usage: java tools/artifacts/Acquire.java [b1.7.3|1.2.5] client|server|all");
+            System.err.println("usage: java toolchains/acquire/Acquire.java [b1.7.3|1.2.5] client|server|all");
             System.exit(2);
             return;
         }

@@ -16,7 +16,7 @@ Worldline records which.
 
 ## The pin
 
-`artifacts/toolchains/game-jdk.properties` declares it (read by `oracles/harness/GameJdk.java`):
+`toolchains/artifacts/game-jdk.properties` declares it (read by `oracles/harness/GameJdk.java`):
 
 | Key | Value |
 | --- | --- |
@@ -108,7 +108,7 @@ has to move.
 A freeze reuses a case's 4/4 proof ([FreezeProof](../guides/verifying-changes-quickly.md)) only
 when the receipt ran on the running harness JDK (it compiles the mapped twin and hashes) and on
 the running game JDK (`game.jdk`, else `jdk`, against `TwinJava.version`). A change of either
-runs every case 4/4; `artifacts/toolchains/game-jdk.properties` is also under `artifacts/`, which
+runs every case 4/4; `toolchains/artifacts/game-jdk.properties` is also under `artifacts/`, which
 every proof covers.
 
 ## Verify-fast

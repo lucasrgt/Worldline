@@ -34,9 +34,9 @@ before using it.
 
 | Input | Get it with |
 | --- | --- |
-| Official b1.7.3 client and server | `java tools/artifacts/Acquire.java b1.7.3 all` |
-| RetroMCP, Fernflower and the mapped workspace | `java tools/toolchains/Bootstrap.java workspace` |
-| Public mappings | `java tools/mappings/AcquireMappings.java games/b1.7.3/mappings/calamus-intermediary-gen2.properties` |
+| Official b1.7.3 client and server | `java toolchains/acquire/Acquire.java b1.7.3 all` |
+| RetroMCP, Fernflower and the mapped workspace | `java toolchains/Bootstrap.java workspace` |
+| Public mappings | `java toolchains/mappings/AcquireMappings.java games/b1.7.3/mappings/calamus-intermediary-gen2.properties` |
 | Temurin 8, the game JDK | Unpack `1.8.0_514-b01` into `local/toolchains/jdk8/` |
 
 Mods, sounds, coverage tools and the 1.2.5 bridge files are optional. See

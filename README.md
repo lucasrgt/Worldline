@@ -41,7 +41,7 @@ variants (`modloadermp`, `forge-1.0.6`, `forge-1.2.5`, `stationapi`, `ornithe`, 
 1. Check the repository without game JARs (needs JDK 21 and `tokei` on `PATH`):
 
 ```text
-java -Xmx1g tools/contracts/Contracts.java check
+java -Xmx1g contracts/tools/Contracts.java check
 java -Xmx1g gate/Gate.java
 java gate/Gate.java install-hooks
 ```
@@ -51,9 +51,9 @@ then verify runtime descriptors (full `local/` inventory in
 [getting started](docs/guides/getting-started.md)):
 
 ```text
-java tools/artifacts/Acquire.java b1.7.3 all
-java tools/artifacts/Acquire.java 1.2.5 all
-java tools/toolchains/Bootstrap.java workspace
+java toolchains/acquire/Acquire.java b1.7.3 all
+java toolchains/acquire/Acquire.java 1.2.5 all
+java toolchains/Bootstrap.java workspace
 java -Xmx1g gate/Gate.java --runtime
 ```
 

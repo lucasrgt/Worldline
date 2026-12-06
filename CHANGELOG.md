@@ -65,10 +65,10 @@ reproducible outputs as evidence.
   `WORLDLINE_WIRE_SEEDS`, `WORLDLINE_CANDIDATE_STARTUP_SECONDS`), and fault/sensitivity runner
   (`oracles/harness/sensitivity/run.py`).
 - **Patched decompiler and pinned mappings:** RetroMCP-Java `9ece383` with Fernflower NaN-bias and
-  FP-reassociation patches (`tools/toolchains/fernflower-fp-{nan,assoc}.patch`), bootstrapped via
-  `tools/toolchains/Bootstrap.java`, alongside SHA-256-pinned mapping descriptors under `mappings/`.
+  FP-reassociation patches (`toolchains/fernflower-fp-{nan,assoc}.patch`), bootstrapped via
+  `toolchains/Bootstrap.java`, alongside SHA-256-pinned mapping descriptors under `mappings/`.
 - **Cross-project contracts:** Schema-checked `.format` specs under `contracts/formats/`,
-  `tools/contracts/Contracts.java check` (`5,338` census bindings and `119` neutral hooks), and a
+  `contracts/tools/Contracts.java check` (`5,338` census bindings and `119` neutral hooks), and a
   drift self-test (`11` rejected mutations).
 - **Pack Doctor:** `loaders/packdoctor/pack-doctor` (`check`, `--runtime`, `--baseline`,
   `report --author`, `diff`, `heal`, `integrity`, and `doctor.py` minimizer).

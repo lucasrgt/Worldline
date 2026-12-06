@@ -4,7 +4,7 @@
 
 Worldline never redistributes the official Minecraft Beta 1.7.3 or 1.2.5 client or dedicated-server
 JARs, original assets, or decompiled game sources. Each user acquires the hash-pinned JARs locally
-with `java tools/artifacts/Acquire.java [b1.7.3|1.2.5] client|server|all`, into the ignored
+with `java toolchains/acquire/Acquire.java [b1.7.3|1.2.5] client|server|all`, into the ignored
 `local/` tree. Public GitHub-hosted workflows must not run `Acquire.java` or copy any official JAR.
 
 ## Third-party mods

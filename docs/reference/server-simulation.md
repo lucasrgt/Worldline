@@ -1788,7 +1788,7 @@ draws and login handshake):
 
 - Beta 1.7.3: the earlier mapped-vs-official divergence on a bare `EntityArrow` hit by an
   explosion (`AxisAlignedBB.intersectsWith` / `cz.a` floating-point NaN-bias inversion) is resolved
-  by Worldline's hash-pinned patched Fernflower build (`artifacts/toolchains/fernflower.properties`;
+  by Worldline's hash-pinned patched Fernflower build (`toolchains/artifacts/fernflower.properties`;
   see [recompile defects](../concepts/recompile-defects.md)). Bare `Arrow` spawns are re-enabled in
   `GeneratedWorldInputs`, and `arrow-explosion` freezes the regression in the lockstep suite.
 - Minecraft 1.2.5: the bare-arrow explosion divergence (`fp.a`, the same NaN-bias inversion) is

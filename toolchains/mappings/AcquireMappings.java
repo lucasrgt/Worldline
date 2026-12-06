@@ -17,7 +17,7 @@ public final class AcquireMappings {
 
     public static void main(String[] arguments) {
         if (arguments.length == 0) {
-            System.err.println("usage: java tools/mappings/AcquireMappings.java <source.properties>...");
+            System.err.println("usage: java toolchains/mappings/AcquireMappings.java <source.properties>...");
             System.exit(2);
         }
         try {

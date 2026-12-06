@@ -23,14 +23,14 @@ RetroMCP 1.2.1 workspace.
 Acquisition and verification commands:
 
 ```text
-java tools/artifacts/Acquire.java 1.2.5 all
+java toolchains/acquire/Acquire.java 1.2.5 all
 java -Xmx1g games/1.2.5/adapters/boot/Mc125Smoke.java server
 java -Xmx1g games/1.2.5/adapters/boot/Mc125Smoke.java client
 java -Xmx1g games/1.2.5/adapters/boot/Mc125Smoke.java audit --report
 ```
 
 The mapped twin workspace lives under gitignored `local/workspaces/1.2.5/` using the pinned
-RetroMCP 1.2.1 toolchain (`artifacts/toolchains/retromcp.properties`) and frozen version descriptor
+RetroMCP 1.2.1 toolchain (`toolchains/artifacts/retromcp.properties`) and frozen version descriptor
 `games/1.2.5/artifacts/retromcp-1.2.5-version.json`. Mappings use the same Tiny v2 column layout as `b1.7.3`
 (`named`, `client`, `server`).
 
@@ -154,7 +154,7 @@ floating-point comparison site (`fcmpl`/`fcmpg`/`dcmpl`/`dcmpg` paired with `ifl
 in the official 1.2.5 JARs against the RetroMCP-recompiled classes under `local/workspaces/1.2.5/`.
 
 Since 2026-12-01 the 1.2.5 workspace is recompiled with Worldline's patched Fernflower
-(`artifacts/toolchains/fernflower.properties`, see [recompile defects](../concepts/recompile-defects.md))
+(`toolchains/artifacts/fernflower.properties`, see [recompile defects](../concepts/recompile-defects.md))
 and the audit reports **0 flipped sites** on both sides (5,787 server and 7,646 client methods).
 The table and lists below record what RetroMCP 1.2.1's unpatched `io.github.lassebq:fernflower:1.0.0`
 produced before that rebuild (kept as `local/workspaces/1.2.5.fernflower-1.0.0-20261201`):

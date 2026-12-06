@@ -326,15 +326,15 @@ the decompiled sources and keeps RetroMCP unmodified.
 
 ### Minimal patches
 
-`artifacts/toolchains/fernflower.properties` lists the patches in `patch.path` and their SHA-256
+`toolchains/artifacts/fernflower.properties` lists the patches in `patch.path` and their SHA-256
 values in `patch.sha256`, comma-separated and applied in order:
 
 | Order | Patch | SHA-256 | Fixes |
 | ---: | --- | --- | --- |
-| 1 | `tools/toolchains/fernflower-fp-nan.patch` | `3668693eee4ae94a69085f5b98fedcb28e04519d4abb41dfc04066683762652e` | FP comparison NaN-bias inversion |
-| 2 | `tools/toolchains/fernflower-fp-assoc.patch` | `2e4173c30615869e6ebe8cf2f9da221557e194fd7b39ce437417c7e069d39415` | FP `+`/`*` reassociation |
+| 1 | `toolchains/fernflower-fp-nan.patch` | `3668693eee4ae94a69085f5b98fedcb28e04519d4abb41dfc04066683762652e` | FP comparison NaN-bias inversion |
+| 2 | `toolchains/fernflower-fp-assoc.patch` | `2e4173c30615869e6ebe8cf2f9da221557e194fd7b39ce437417c7e069d39415` | FP `+`/`*` reassociation |
 
-`tools/toolchains/fernflower-fp-nan.patch` (SHA-256
+`toolchains/fernflower-fp-nan.patch` (SHA-256
 `3668693eee4ae94a69085f5b98fedcb28e04519d4abb41dfc04066683762652e`) backports upstream JetBrains
 Fernflower's NaN handling into `src/de/fernflower/modules/decompiler/SecondaryFunctionsHelper.java`:
 
@@ -347,7 +347,7 @@ Fernflower's NaN handling into `src/de/fernflower/modules/decompiler/SecondaryFu
    `VarType.getCommonSupertype(left, right)` and allow simplification only when the common supertype
    is non-null and neither `TYPE_FLOAT` nor `TYPE_DOUBLE`.
 
-`tools/toolchains/fernflower-fp-assoc.patch` changes `FunctionExprent.wrapOperandString` in
+`toolchains/fernflower-fp-assoc.patch` changes `FunctionExprent.wrapOperandString` in
 `src/de/fernflower/modules/decompiler/exps/FunctionExprent.java`. Fernflower dropped the
 parentheses of a right operand that is the same associative operator, so `a + (b + c)` came out
 as `a + b + c`. It now keeps them when the expression type is `float` or `double`, the way it
@@ -358,7 +358,7 @@ drops these parentheses. See
 
 ### Reproducible build and SHA-256 pin
 
-`artifacts/toolchains/fernflower.properties` and `tools/toolchains/FernflowerBuild.java` build the
+`toolchains/artifacts/fernflower.properties` and `toolchains/FernflowerBuild.java` build the
 patched decompiler deterministically into
 `local/toolchains/fernflower-patched/build/fernflower-patched.jar` (never committed to git):
 
@@ -372,20 +372,20 @@ patched decompiler deterministically into
 - Pinned artifact: `local/toolchains/fernflower-patched/build/fernflower-patched-fp-assoc.jar`,
   **551,117 bytes**, SHA-256 `cdd4e91db7017abdfc9a46507c16c1c727ade4baf70b35b6e7654f1efcbe3e41`
   (verified byte-identical across clean rebuilds in `TZ=UTC` and `TZ=America/Sao_Paulo` via
-  `java tools/toolchains/FernflowerBuild.java --verify-reproducible`). The NaN-only JAR
+  `java toolchains/FernflowerBuild.java --verify-reproducible`). The NaN-only JAR
   (`build/fernflower-patched.jar`, 551,096 bytes, SHA-256
   `3c6149e914b7f81a53fd577944142d91a2b0c945d969a6d159c55f8423be557a`) keeps its own name, so
   checkouts that still pin it keep verifying.
-- `java tools/toolchains/FernflowerOutputCheck.java` decompiles a small fixture with the pinned
+- `java toolchains/FernflowerOutputCheck.java` decompiles a small fixture with the pinned
   JAR and fails unless float and double nesting keeps its parentheses, int nesting does not, and
   `!(a <= b)` survives. `Bootstrap.java` runs it after every Fernflower build.
 
 ### Fail-closed bootstrap enforcement
 
-- `java tools/toolchains/Bootstrap.java retromcp` ensures both RetroMCP and the patched Fernflower
+- `java toolchains/Bootstrap.java retromcp` ensures both RetroMCP and the patched Fernflower
   JAR are built and hash-verified.
-- `java tools/toolchains/Bootstrap.java workspace [all|client|server]` (via
-  `tools/toolchains/WorkspaceBootstrap.java`) verifies `patch.sha256`, `expected.bytes`, and
+- `java toolchains/Bootstrap.java workspace [all|client|server]` (via
+  `toolchains/WorkspaceBootstrap.java`) verifies `patch.sha256`, `expected.bytes`, and
   `expected.sha256` of `fernflower-patched.jar`, verifies the clean RetroMCP revision and official
   Beta 1.7.3 JARs, pins `workingDir` inside the current worktree's `local/workspaces/b1.7.3`, and
   invokes `org.mcphackers.mcp.main.MainCLI decompile <side>` with `fernflower-patched.jar` ahead of

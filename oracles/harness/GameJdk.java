@@ -10,14 +10,14 @@ import java.util.Properties;
 import java.util.TreeMap;
 
 /**
- * The game JDK of {@code artifacts/toolchains/game-jdk.properties}: the canonical build (Temurin 8) every twin
+ * The game JDK of {@code toolchains/artifacts/game-jdk.properties}: the canonical build (Temurin 8) every twin
  * runs on for frozen evidence, the secondary JDK 21, and the entries that stay on the secondary because their
  * loader ships Java 17 bytecode. A PIN's {@code jdk=temurin-VERSION} names the game JDK of its evidence; a
  * receipt's {@code game.jdk} names the twin JVM of its run ({@code jdk} for receipts written before it, when
  * the twin was always the harness JVM).
  */
 final class GameJdk {
-  static final String FILE = "artifacts/toolchains/game-jdk.properties";
+  static final String FILE = "toolchains/artifacts/game-jdk.properties";
   static final String FREEZE = "freeze needs the canonical game JDK (" + FILE + ") or the default JDK 21";
   private final Properties values;
   private final Map<String, Integer> checked = new TreeMap<>(); // PIN jdk -> entries, for the gate's summary

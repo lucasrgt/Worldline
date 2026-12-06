@@ -62,7 +62,7 @@ final class RepositoryVerify {
         report.step("realtime-bands",
                 () -> run(Arrays.asList("java", "-Xmx1g", "oracles/realtime/RealtimeOracle.java", "check")));
         report.step("contracts",
-                () -> run(Arrays.asList("java", "-Xmx1g", "tools/contracts/Contracts.java", "check")));
+                () -> run(Arrays.asList("java", "-Xmx1g", "contracts/tools/Contracts.java", "check")));
         report.step("pack-doctor", () -> run(Arrays.asList("python3", "-B", "loaders/packdoctor/run_tests.py",
                 System.getProperty("java.home"))));
         report.step("optimization", () -> {
@@ -77,8 +77,8 @@ final class RepositoryVerify {
         report.step("adapter-kinds", () -> harness("AdapterKindCheck"));
         report.step("wire-census", () -> harness("WireCensusCheck"));
         if (runtime) {
-            run(Arrays.asList("java", "tools/toolchains/Bootstrap.java", "retromcp"));
-            run(Arrays.asList("java", "tools/mappings/AcquireMappings.java",
+            run(Arrays.asList("java", "toolchains/Bootstrap.java", "retromcp"));
+            run(Arrays.asList("java", "toolchains/mappings/AcquireMappings.java",
                     "games/b1.7.3/mappings/calamus-intermediary-gen2.properties",
                     "games/b1.7.3/mappings/nostalgia.properties",
                     "games/b1.7.3/mappings/feather-gen2.properties"));

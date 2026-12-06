@@ -22,7 +22,7 @@ public final class WorkspaceBootstrap {
     public static void main(String[] arguments) {
         String target = arguments.length == 0 ? "all" : arguments.length == 1 ? arguments[0] : "";
         if (!List.of("all", "client", "server").contains(target)) {
-            System.err.println("usage: java tools/toolchains/WorkspaceBootstrap.java [all|client|server]");
+            System.err.println("usage: java toolchains/WorkspaceBootstrap.java [all|client|server]");
             System.exit(2);
         }
         try {
@@ -66,7 +66,7 @@ public final class WorkspaceBootstrap {
     }
 
     private Path verifyPatchedFernflower() throws Exception {
-        Properties ff = load("artifacts/toolchains/fernflower.properties");
+        Properties ff = load("toolchains/artifacts/fernflower.properties");
         String[] paths = required(ff, "patch.path").split(","), hashes = required(ff, "patch.sha256").split(",");
         require(paths.length == hashes.length, "patch.path and patch.sha256 differ in length");
         for (int i = 0; i < paths.length; i++) {
@@ -78,7 +78,7 @@ public final class WorkspaceBootstrap {
         Path base = localPath(ff, "local.path");
         Path jar = base.resolve(required(ff, "artifact.path")).normalize();
         require(jar.startsWith(base) && Files.isRegularFile(jar),
-                "patched Fernflower JAR is absent; run java tools/toolchains/FernflowerBuild.java");
+                "patched Fernflower JAR is absent; run java toolchains/FernflowerBuild.java");
         long expectedBytes = Long.parseLong(required(ff, "expected.bytes"));
         String expectedSha = required(ff, "expected.sha256");
         long actualBytes = Files.size(jar);
@@ -90,7 +90,7 @@ public final class WorkspaceBootstrap {
     }
 
     private Path verifyRetroMcp() throws Exception {
-        Properties mcp = load("artifacts/toolchains/retromcp.properties");
+        Properties mcp = load("toolchains/artifacts/retromcp.properties");
         Path checkout = localPath(mcp, "local.path");
         require(Files.isDirectory(checkout.resolve(".git")), "RetroMCP checkout is absent: " + checkout);
         String origin = capture(root, "git", "-C", checkout.toString(), "remote", "get-url", "origin").trim();
@@ -100,7 +100,7 @@ public final class WorkspaceBootstrap {
                 && status.isEmpty(), "RetroMCP checkout does not match its pinned clean revision");
         Path jar = checkout.resolve(required(mcp, "artifact.path")).normalize();
         require(jar.startsWith(checkout) && Files.isRegularFile(jar) && Files.size(jar) > 0,
-                "RetroMCP CLI JAR is absent; run java tools/toolchains/Bootstrap.java retromcp");
+                "RetroMCP CLI JAR is absent; run java toolchains/Bootstrap.java retromcp");
         return jar;
     }
 

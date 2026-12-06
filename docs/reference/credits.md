@@ -34,7 +34,7 @@ JARs, which Worldline checks by hash. Use of the game is governed by the
   [Lassebq fork](https://github.com/Lassebq/Fernflower) and the
   [MCPHackers fork](https://github.com/MCPHackers/Fernflower). Turns the game's bytecode into Java
   that recompiles. Worldline builds it with two small patches; see
-  [the notice](../../tools/toolchains/NOTICE).
+  [the notice](../../toolchains/NOTICE).
 - **[ASM](https://asm.ow2.io/)** by OW2 (BSD-3-Clause). The bytecode library under RetroMCP and
   the Fabric loaders.
 - **[DiffPatch](https://github.com/MCPHackers/DiffPatch)** (MIT),
@@ -58,7 +58,7 @@ JARs, which Worldline checks by hash. Use of the game is governed by the
   Starts the client in mapped and legacy loader runs.
 - **[Eclipse Temurin](https://adoptium.net/)** by Eclipse Adoptium (GPL-2.0 with Classpath
   Exception). JDK 21 (`21.0.12+8` in `gate/quality/jdk-pins.properties`) runs the harness and CI; JDK 8
-  (`1.8.0_514-b01`, canonical game JDK in `artifacts/toolchains/game-jdk.properties`) and JRE 8 run
+  (`1.8.0_514-b01`, canonical game JDK in `toolchains/artifacts/game-jdk.properties`) and JRE 8 run
   2011-2012 twins.
 
 ## Mod loaders

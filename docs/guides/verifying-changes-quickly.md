@@ -66,7 +66,7 @@ selections in the default gate. `protocol` is selected like the others but runs 
 mode, through `--qualify-changed`.
 
 Each selected oracle runs on the game JDK its evidence belongs to: the PIN's `jdk` (or
-`unpinned.jdk` of `artifacts/toolchains/game-jdk.properties` for render and census). Evidence on
+`unpinned.jdk` of `toolchains/artifacts/game-jdk.properties` for render and census). Evidence on
 the canonical Temurin 8 runs with `WORLDLINE_TWIN_JAVA=local/toolchains/jdk8`, evidence on JDK 21
 without it; see [game JDK](../reference/game-jdk.md#verify-fast).
 
