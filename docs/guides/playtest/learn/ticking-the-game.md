@@ -13,57 +13,53 @@ finishing, a machine that must never overheat. A tick is one step of the game lo
 
 ## The game moves only when you tick it
 
-`ctx` is the [test context](../authoring/test-context.md), your handle to the running game. Between your calls,
-the game is stopped, and only the Act step moves it. `ctx.tick()` runs one tick and `ctx.tick(n)` runs `n`:
+Between two lines of a test the game is stopped. `ctx.tick()` runs one tick and `ctx.tick(n)` runs `n`:
 
 ```java
 test("water flows one block in 5 ticks", game().run(ctx -> {
-    // Arrange
     BlockAt source = ctx.place(Blocks.FLOWING_WATER).at(8, 65, 8);
 
-    // Act
     ctx.tick(5);
 
-    // Assert
     expect(source.east()).toBe(Blocks.FLOWING_WATER.meta(1));
 }));
 ```
 
-With the same seed and the same calls, every run reaches the same state on every machine. A test that passes once
-passes every time. What makes this hold, and what breaks it, is on [determinism](../workflow/determinism.md).
-
 `ctx.ticks()` returns how many ticks the test has run. It starts at 0 when the body starts.
+
+## What moves the game
+
+Only these calls run ticks. Everything else, every other assertion included, reads the game once, where it is now:
+
+| Call | Ticks |
+| --- | --- |
+| `ctx.tick(n)` | `n` times |
+| `ctx.tickTo(t)` | until the test is at tick `t` |
+| `.within(n)` | until the assertion passes, up to `n` |
+| `.throughout(n)` | `n` times, checking after each |
+| `ctx.sequence()` steps | as each step says |
 
 ## Go to an exact tick with tickTo
 
-`ctx.tickTo(t)` runs ticks until `ctx.ticks()` is `t`. Use it in the Act step when the exact tick is the behaviour,
-such as how long a fuel burns, then assert as usual:
+`ctx.tickTo(t)` runs ticks until `ctx.ticks()` is `t`. Use it when the exact tick is the behaviour, such as how
+long a fuel burns, then assert as usual:
 
 ```java
 test("a stick burns for 100 ticks", game().run(ctx -> {
-    // Arrange
     BlockAt furnace = ctx.place(Blocks.FURNACE).at(8, 65, 8);
     furnace.container().put(Furnace.FUEL, Items.STICK).put(Furnace.INPUT, Items.IRON_ORE);
 
-    // Act
     ctx.tickTo(100);
 
-    // Assert
     expect(furnace).toBe(Blocks.LIT_FURNACE);
 
-    // Act
     ctx.tick();
 
-    // Assert
     expect(furnace).toBe(Blocks.FURNACE);
 }));
 ```
 
-A tick that has already passed fails at the Act step with `tickTo(100): the test is already at tick 120`.
-Assertions never move time, so each check reads the game exactly where the Act step left it.
-
-**Deprecated:** `expect(…).toBe(…).atTick(t)` ticked inside the assertion. Write `ctx.tickTo(t)` followed by a plain
-`expect` instead.
+A tick that has already passed fails with `tickTo(100): the test is already at tick 120`.
 
 ## Wait for a value with within
 
@@ -73,20 +69,15 @@ after the matcher, and Playtest ticks until the assertion passes, up to `n` tick
 
 ```java
 test("a sapling grows into a tree", game().seed(173).run(ctx -> {
-    // Arrange
     BlockAt sapling = ctx.place(Blocks.SAPLING).at(8, 65, 8);
 
-    // Assert
     expect(sapling).toBe(Blocks.LOG).within(2400);
 }));
 ```
 
 A block handle reads the world each time it is checked, so the same `sapling` is read again after every tick. The
-check runs before the first tick and after each one, and the test goes on from the tick where it passed. `within`,
-`throughout` and `toPassThrough` are the only assertions that tick, and their names say so. `toChange().when(action)`
-is the one assertion that runs an action, written in the call; see
-[check that an action changes a value](using-matchers.md#check-that-an-action-changes-a-value). Every other
-assertion checks once, at once. When it never passes, the failure shows the last value:
+check runs before the first tick and after each one, and the test goes on from the tick where it passed. When it
+never passes, the failure shows the last value:
 
 ```playtest-output
  FAIL SaplingSpec > a sapling grows into a tree
@@ -107,10 +98,8 @@ which is where to start looking:
 
 ```java
 test("the reactor never melts its casing", game().run(ctx -> {
-    // Arrange
     BlockAt reactor = ctx.place(block("examplemod:reactor")).at(8, 65, 8);
 
-    // Assert
     expect(reactor.above()).toBe(block("examplemod:casing")).throughout(1200);
 }));
 ```
@@ -135,13 +124,10 @@ burns, and goes back to 61 when the fuel runs out. Redstone ore, redstone torche
 
 ```java
 test("a stick burns out", game().run(ctx -> {
-    // Arrange
     BlockAt furnace = ctx.place(Blocks.FURNACE).at(8, 65, 8);
 
-    // Act
     furnace.container().put(Furnace.FUEL, Items.STICK).put(Furnace.INPUT, Items.IRON_ORE);
 
-    // Assert
     expect(furnace).toPassThrough(Blocks.FURNACE, Blocks.LIT_FURNACE, Blocks.FURNACE).within(200);
 }));
 ```
@@ -193,11 +179,9 @@ through stages:
 
 ```java
 test("the door opens and closes", game().run(ctx -> {
-    // Arrange
     BlockAt door = ctx.place(Blocks.IRON_DOOR).at(8, 65, 8);
     BlockAt lever = ctx.place(Blocks.LEVER).meta(1).at(7, 65, 8);
 
-    // Act
     ctx.sequence()
         .run(() -> ctx.toggleLever(lever))
         .waitUntil(() -> expect(door).toBe(Blocks.IRON_DOOR.meta(4)), 5)
