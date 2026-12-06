@@ -1,0 +1,115 @@
+lockstep-script 2
+# Batch 28 Peaceful sleep + partial item pickup + full-inv Arrow pickup
+# + Ladder knockback PAST 60-tick login spawn invulnerability (EntityPlayer.h @113 & EntityLiving.a @550 -> BOTH 100%!)
+# + y=0 & y=127 lighting.
+seed 17320110707
+rand-seed 17320581401
+dist-seed 17320581402
+math-seed 17320581403
+entity-seed 17320581404
+container-seed 17320581405
+nether-rand-seed 17320581411
+nether-dist-seed 17320581412
+mobs 0
+preload 196
+anchor none
+nether 0
+pvp 1
+spawn -34 64 -19
+time 14000
+observe-every 30
+ticks 210
+digest-every 70
+@ 1 login 0 p0 1
+@ 1 login 1 shooter 1
+@ 2 fill -4 117 -4 15 117 15 1 0
+@ 2 fill 6 118 5 6 126 5 1 0
+@ 3 fill 6 118 4 6 126 4 65 2
+@ 5 fill 8 0 10 8 127 10 0 0
+@ 6 tp 0 -31.5 118 -16.5
+@ 6 tp 1 -31.5 118 -13.5
+@ 8 set 8 0 10 89 0
+@ 9 set 8 0 10 1 0
+@ 10 pitem 1 0 0 0 261 1 0
+@ 10 pitem 0 0 0 0 1 60 0
+@ 10 set 8 0 10 0 0
+@ 11 pitem 1 0 0 0 262 16 0
+@ 11 pitem 0 0 0 0 268 1 0
+@ 11 pitem 0 0 0 0 268 1 0
+@ 11 pitem 0 0 0 0 268 1 0
+@ 11 pitem 0 0 0 0 268 1 0
+@ 11 pitem 0 0 0 0 268 1 0
+@ 11 set 8 127 10 1 0
+@ 12 pitem 0 0 0 0 268 1 0
+@ 12 pitem 0 0 0 0 268 1 0
+@ 12 pitem 0 0 0 0 268 1 0
+@ 12 pitem 0 0 0 0 268 1 0
+@ 12 pitem 0 0 0 0 268 1 0
+@ 12 set 8 127 10 0 0
+@ 13 pitem 0 0 0 0 268 1 0
+@ 13 pitem 0 0 0 0 268 1 0
+@ 13 pitem 0 0 0 0 268 1 0
+@ 13 pitem 0 0 0 0 268 1 0
+@ 13 pitem 0 0 0 0 268 1 0
+@ 13 set 8 127 10 89 0
+@ 14 pitem 0 0 0 0 268 1 0
+@ 14 pitem 0 0 0 0 268 1 0
+@ 14 pitem 0 0 0 0 268 1 0
+@ 14 pitem 0 0 0 0 268 1 0
+@ 14 pitem 0 0 0 0 268 1 0
+@ 14 set 8 127 10 0 0
+@ 15 pitem 0 0 0 0 268 1 0
+@ 15 pitem 0 0 0 0 268 1 0
+@ 15 pitem 0 0 0 0 268 1 0
+@ 15 pitem 0 0 0 0 268 1 0
+@ 15 pitem 0 0 0 0 268 1 0
+@ 16 pitem 0 0 0 0 268 1 0
+@ 16 pitem 0 0 0 0 268 1 0
+@ 16 pitem 0 0 0 0 268 1 0
+@ 16 pitem 0 0 0 0 268 1 0
+@ 16 pitem 0 0 0 0 268 1 0
+@ 17 pitem 0 0 0 0 268 1 0
+@ 17 pitem 0 0 0 0 268 1 0
+@ 17 pitem 0 0 0 0 268 1 0
+@ 17 pitem 0 0 0 0 268 1 0
+@ 17 pitem 0 0 0 0 268 1 0
+@ 34 pitem 0 0 0 0 1 10 0
+@ 35 slot 1 0
+@ 36 look 1 180.0 25.0 1
+@ 36 use-air 1
+@ 37 look 1 180.0 35.0 1
+@ 37 use-air 1
+@ 38 look 1 180.0 15.0 1
+@ 38 use-air 1
+@ 62 tp 0 -27.5 118 -14.5
+@ 62 tp 1 -27.5 118 -15.5
+@ 66 attack 1 Player
+@ 74 tp 0 -27.5 118 -14.5
+@ 77 sneak 0 1
+@ 78 attack 1 Player
+@ 81 sneak 0 0
+@ 82 login 2 dup_a 1
+@ 82 login 3 dup_b 1
+@ 85 tp 2 -23.5 118 -12.5
+@ 85 tp 3 -23.5 118 -12.5
+@ 85 tp 1 -23.5 118 -14.5
+@ 86 slot 1 0
+@ 86 look 1 180.0 35.0 1
+@ 86 use-air 1
+@ 87 look 1 180.0 42.0 1
+@ 87 use-air 1
+@ 88 look 1 180.0 28.0 1
+@ 88 use-air 1
+@ 91 tp 2 -23.5 118 -16.5
+@ 91 tp 3 -23.5 118 -16.5
+@ 98 logout 1
+@ 98 logout 2
+@ 98 logout 3
+@ 100 set 2 118 8 26 0
+@ 100 set 2 118 9 26 8
+@ 100 set 3 118 8 26 0
+@ 100 set 3 118 9 26 8
+@ 102 tp 0 -31.5 118 -11.5
+@ 104 chat 0 /time set 14000
+@ 106 place 0 0 0 1 1
+@ 109 place 0 1 0 0 1
