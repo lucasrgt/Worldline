@@ -181,3 +181,26 @@ phase change with the render phase that caused it. The CLI prints the phase with
 and every robust metric. `worldline doctor report REPORT --author NAME`
 exports the section with only that author's mods. A later profile run with `--baseline
 local/pack-doctor/profile/<lab>/profile.json` marks each metric better, worse or the same.
+
+## Check that frames render cleanly
+
+A renderer that pushes a GL matrix without popping it breaks later frames: the stack fills, every
+push after that fails with `GL_STACK_OVERFLOW`, and item icons draw wrong. `worldline doctor health`
+finds it:
+
+```sh
+worldline doctor health my-pack/ --base modloadermp --frames 60 --deep --prove
+```
+
+It renders 60 frames of the camera journey on headless Mesa and prints a verdict (`clean`,
+`leaking`, `erroring` or `throwing`), the culprit (the phase, the first mod hook that returned at
+another stack depth, and its mod), and `pixel proof: identical` when the frames match a run with
+the probe off. For a pack that runs on another loader, put the probe into its own launch:
+
+```sh
+worldline doctor health --attach run/ --deep --java /path/to/jdk8/bin/java
+# add the printed options to the game's java command, play, quit
+worldline doctor health --read run/ --mods .minecraft/mods --mods .minecraft/jarmods
+```
+
+The [reference](../reference/pack-doctor.md#render-health) lists what each verdict reports.

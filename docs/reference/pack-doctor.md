@@ -1,6 +1,6 @@
 ---
 title: Doctor
-description: The worldline doctor commands, what each check detects, the optimization lab, and the pack manifest, report, ID map and heal report formats.
+description: The worldline doctor commands, what each check detects, the optimization lab, the render health check, and the pack manifest, report, ID map and heal report formats.
 status: draft
 since: 2.0
 ---
@@ -26,6 +26,7 @@ private report to a mod author.
 | `worldline doctor diff OLD NEW [--base V] [--suppressions FILE] [--minimize WORLD]` | `diffs/<old>-vs-<new>/diff.json`, `diff.html` and `idmap.json` | 1 when an id moved or vanished |
 | `worldline doctor heal WORLD [--from OLD --to NEW] [--map IDMAP] [--meta-map MAP] [--out DIR]` | `DIR/world` and `DIR/heal.json` | 3 when some ids could not be mapped |
 | `worldline doctor integrity OLD NEW --base V [--meta-map MAP] [--out DIR]` | `integrity.html`, `idmap.json`, `heal.json` and the run directories | 1 when the proof fails |
+| `worldline doctor health TARGET --base V [--frames N] [--deep] [--prove] [--scene FILE] [--focus 'X Y Z']`, `health --attach DIR [--deep] [--java JAVA] [--base-jar JAR] [--skip CLASS] [--limit N]`, `health --read DIR [--mods DIR]...`, or `health --self-test` | `health/<target>/report.json`, `report.html` and the run directories; `--attach` prints JVM options | 1 when a run is not clean or the pixel proof fails |
 | `worldline doctor profile A B --base V [--rounds N] [--ticks N] [--script FILE] [--activation RE] [--journey server\|client\|render] [--scene FILE] [--focus 'X Y Z'] [--phases] [--flame] [--baseline PROFILE]`, or `profile --lab FILE` | `profile/<lab>/report.json`, `report.html`, `profile.json`, `flame-a.svg` and `flame-b.svg` with their `.folded` stacks | 1 when a run failed |
 
 `--base` names the Worldline variant whose loaders the pack runs on; a manifest's `base` does the same.
@@ -110,7 +111,7 @@ ids of registrations the new pack lacks are counted and left as they are.
 
 ## Report format (`pack-doctor-report 1`)
 
-`worldline doctor check` and `worldline doctor profile` write `report.json` and a `report.html` that embeds it with its stylesheet and script.
+`worldline doctor check`, `worldline doctor profile` and `worldline doctor health` write `report.json` and a `report.html` that embeds it with its stylesheet and script.
 The schema is [`contracts/formats/pack-doctor-report.format`](../../contracts/formats/pack-doctor-report.format);
 its evidence is the report of the first-party fixture pack, `loaders/packdoctor/fixtures/report.json`.
 
@@ -128,6 +129,7 @@ its evidence is the report of the first-party fixture pack, `loaders/packdoctor/
 | `costs` | per-mod tick, memory and worldgen cost from the runtime checks |
 | `baseline` | `null`, or the baseline pack's name, digest and finding count |
 | `profile` | only in a `profile` report: `lab`, `verdict`, `metrics`, `mods`, `modPhases`, `types`, `gc`, `journey` and `flame` (Optimization lab) |
+| `health` | in a `health` report and a `profile` report of a render journey: `runs` (per probe: `label`, `verdicts`, `frames`, `gl`, `unmatched`, `leaks`, `errors`, `throws`, `uneven`, `firstSite`, `phases` and `culprits`) and `proof` ([Render health](#render-health)) |
 
 A finding has an `id` (`PD-<CATEGORY>-<10 hex>`, stable across runs because it hashes the check,
 the mod and the cause), `check`, `kind` (`static` or `runtime`), `category`, `severity` (`broken`,
@@ -140,7 +142,9 @@ Reports carry names, ids and repro steps only, never game or decompiled code.
 The per-author export keeps the mods that name the author and their findings, prunes `related` to those
 findings, and keeps only the baseline's pack name. In a `profile` it keeps the author's rows in `mods`
 and `modPhases`, drops `types` rows owned by other mods, and relabels other mods' frames in the flame
-graphs `other-mod`. The frame journey names no mod and stays as it is.
+graphs `other-mod`. The frame journey names no mod and stays as it is. In `health` it keeps the author's
+culprits, exceptions and first uneven hook site, drops the uneven exits and the error sites, and keeps
+the counts per phase and per stack.
 
 ## Optimization lab
 
@@ -237,6 +241,55 @@ Lab files (`worldline-lab 1`) take `name`, `base`, `a`, `b`, `rounds`, `ticks`, 
 
 The lab generalises the ablation matrix and camera journey of
 [AeroModelLib](https://github.com/lucasrgt/AeroModelLib) to any mod (see [credits](credits.md)).
+
+## Render health
+
+`worldline doctor health` renders frames and checks that each one leaves GL as it found it. A Java
+agent (`RenderHealthAgent.java`, `RenderHealthRewriter.java`, `RenderHealthHooks.java`) adds static
+calls around the client frame roots (`GameRenderer.render` and ModLoader's subclass) and the phase
+clock's render phases. Each call reads `glGetError` and the depth of the modelview, projection,
+texture and attrib stacks on the render thread. It never pushes, pops or sets GL state. Reading
+`glGetError` clears the flag, so the game's own `GL ERROR @ Post render` line no longer prints while
+the probe runs.
+
+An error read at a bracket is charged to the code that ran since the previous read: the innermost
+open phase or hook site. A phase or hook site whose exit depth differs from its entry depth is an
+uneven exit. `--deep` also brackets every hook site:
+
+| Hook site | Where |
+| --- | --- |
+| `mixin` | a method Mixin merged into a class (`@MixinMerged`), named by its Mixin |
+| `method` | a method of a mod class that pushes or pops a GL matrix or attrib stack |
+| `call` | a call from a base game class into a class that is not the game's (jar mod hooks such as `ModLoader.OnTick`) |
+
+Base game classes are the ones in the official client JAR; deep mode leaves the JDK, LWJGL, ASM,
+Mixin, the Fabric loader and the harness alone. It reports the first hook site whose exit depth
+differs from its entry depth, and every exception a catch block receives inside a frame. On every
+frame root a handler records an exception that leaves the frame, then rethrows it.
+
+| Verdict | When | Reported with |
+| --- | --- | --- |
+| `clean` | no GL error, every stack ends where the first frame started, no exception left a frame | the frame count |
+| `leaking` | a stack ends deeper than the first frame started | depth from and to, first frame, growth per frame up to the peak |
+| `erroring` | `glGetError` returned a code | the code, the phase or hook site, the count and the first frame |
+| `throwing` | an exception left a frame | type, message and the top 8 frames |
+
+Exceptions caught inside a frame are listed with their top frames but do not change the verdict. A
+leak shows up as `GL_STACK_OVERFLOW` only once the stack is full (32 modelview entries on Mesa), and
+then at the first push after that, so the error's phase is a victim; the uneven exits and the first
+uneven hook site name the cause. The culprit table names the mod behind each row: the archive that
+holds the class (a mod archive, a jar mod named in `jarmods.list`), or the Mixin's archive.
+
+| Mode | Runs | Probe |
+| --- | --- | --- |
+| `health TARGET --base V` | `PackJourneyMain` on headless Mesa, `--frames N` (default 60) poses spread over the camera journey | the agent, and the driver's own reads before and after each frame (`journey.health`) |
+| `--prove` | the same frames once more with every probe off | frame pixel hashes must match: `pixel proof: identical` |
+| `--attach DIR` | any client launch given the printed JVM options (the agent is built for `--java`) | the agent, writing `DIR/health.txt` every 100 frames and at exit |
+| `--read DIR` | nothing | judges `DIR`; each `--mods DIR` names the mods |
+| `--self-test` | a synthetic renderer on Mesa | must find a modelview leak from frame 0, the projection push an exception skipped, `GL_INVALID_ENUM` in its hook, `GL_STACK_OVERFLOW`, the escaped and the caught exception |
+
+Every Mesa journey of the optimization lab also runs the driver's reads; a GL error still fails a lab
+run, and the lab report shows each build's frame health.
 
 ## ID map format (`pack-doctor-idmap 1`)
 
