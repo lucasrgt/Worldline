@@ -285,23 +285,23 @@ The client JAR shares 24 of the 25 server methods above (every server method exc
 
 ## Automated gate check
 
-`tools/harness/BytecodeFpComparisons.java`, `tools/harness/BytecodeFpArithmetic.java`, and
-`tools/harness/RecompileDefectCheck.java` decode `Code` attributes directly (pure Java, no
+`oracles/harness/BytecodeFpComparisons.java`, `oracles/harness/BytecodeFpArithmetic.java`, and
+`gate/RecompileDefectCheck.java` decode `Code` attributes directly (pure Java, no
 internal ASM) and compare official JARs against RetroMCP's recompiled `bin/` directories:
 
 - Ordered floating-point comparison NaN-bias inversions are enforced by the shrink-only ratchet
-  in `quality/recompile-fp-nan-defects.properties` (cleared to **0** entries for Beta 1.7.3).
+  in `gate/quality/recompile-fp-nan-defects.properties` (cleared to **0** entries for Beta 1.7.3).
 - Float/double constant-unfolding, reassociation, and literal-precision divergences across both
   Beta 1.7.3 and 1.2.5 are enforced by the strict baseline in
-  `quality/recompile-fp-arith-defects.tsv` (cleared from 13 sites to **0** across 21,905 methods by
+  `gate/quality/recompile-fp-arith-defects.tsv` (cleared from 13 sites to **0** across 21,905 methods by
   the reassociation patch below) and documented in
   [Float and double arithmetic recompile defects](../reference/recompile-fp-arithmetic.md).
 
-- `java tools/harness/Gate.java` runs `RecompileDefectCheckTest` in `harness-self-tests` and runs
+- `java gate/Gate.java` runs `RecompileDefectCheckTest` in `harness-self-tests` and runs
   `RecompileDefectCheck` against local JARs when present.
 - Any new FP NaN-flip regression, comparison count mismatch, or cut change fails closed.
-- `java tools/harness/RecompileDefectCheck.java --strict` fails if any FP NaN-flip site exists.
-- `java tools/harness/RecompileDefectCheck.java --report` prints every flipped method and its
+- `java gate/RecompileDefectCheck.java --strict` fails if any FP NaN-flip site exists.
+- `java gate/RecompileDefectCheck.java --report` prints every flipped method and its
   opcode transitions.
 
 ## Resolution on Worldline's side
@@ -326,15 +326,15 @@ the decompiled sources and keeps RetroMCP unmodified.
 
 ### Minimal patches
 
-`artifacts/toolchains/fernflower.properties` lists the patches in `patch.path` and their SHA-256
+`toolchains/artifacts/fernflower.properties` lists the patches in `patch.path` and their SHA-256
 values in `patch.sha256`, comma-separated and applied in order:
 
 | Order | Patch | SHA-256 | Fixes |
 | ---: | --- | --- | --- |
-| 1 | `tools/toolchains/fernflower-fp-nan.patch` | `3668693eee4ae94a69085f5b98fedcb28e04519d4abb41dfc04066683762652e` | FP comparison NaN-bias inversion |
-| 2 | `tools/toolchains/fernflower-fp-assoc.patch` | `2e4173c30615869e6ebe8cf2f9da221557e194fd7b39ce437417c7e069d39415` | FP `+`/`*` reassociation |
+| 1 | `toolchains/fernflower-fp-nan.patch` | `3668693eee4ae94a69085f5b98fedcb28e04519d4abb41dfc04066683762652e` | FP comparison NaN-bias inversion |
+| 2 | `toolchains/fernflower-fp-assoc.patch` | `2e4173c30615869e6ebe8cf2f9da221557e194fd7b39ce437417c7e069d39415` | FP `+`/`*` reassociation |
 
-`tools/toolchains/fernflower-fp-nan.patch` (SHA-256
+`toolchains/fernflower-fp-nan.patch` (SHA-256
 `3668693eee4ae94a69085f5b98fedcb28e04519d4abb41dfc04066683762652e`) backports upstream JetBrains
 Fernflower's NaN handling into `src/de/fernflower/modules/decompiler/SecondaryFunctionsHelper.java`:
 
@@ -347,7 +347,7 @@ Fernflower's NaN handling into `src/de/fernflower/modules/decompiler/SecondaryFu
    `VarType.getCommonSupertype(left, right)` and allow simplification only when the common supertype
    is non-null and neither `TYPE_FLOAT` nor `TYPE_DOUBLE`.
 
-`tools/toolchains/fernflower-fp-assoc.patch` changes `FunctionExprent.wrapOperandString` in
+`toolchains/fernflower-fp-assoc.patch` changes `FunctionExprent.wrapOperandString` in
 `src/de/fernflower/modules/decompiler/exps/FunctionExprent.java`. Fernflower dropped the
 parentheses of a right operand that is the same associative operator, so `a + (b + c)` came out
 as `a + b + c`. It now keeps them when the expression type is `float` or `double`, the way it
@@ -358,7 +358,7 @@ drops these parentheses. See
 
 ### Reproducible build and SHA-256 pin
 
-`artifacts/toolchains/fernflower.properties` and `tools/toolchains/FernflowerBuild.java` build the
+`toolchains/artifacts/fernflower.properties` and `toolchains/FernflowerBuild.java` build the
 patched decompiler deterministically into
 `local/toolchains/fernflower-patched/build/fernflower-patched.jar` (never committed to git):
 
@@ -372,20 +372,20 @@ patched decompiler deterministically into
 - Pinned artifact: `local/toolchains/fernflower-patched/build/fernflower-patched-fp-assoc.jar`,
   **551,117 bytes**, SHA-256 `cdd4e91db7017abdfc9a46507c16c1c727ade4baf70b35b6e7654f1efcbe3e41`
   (verified byte-identical across clean rebuilds in `TZ=UTC` and `TZ=America/Sao_Paulo` via
-  `java tools/toolchains/FernflowerBuild.java --verify-reproducible`). The NaN-only JAR
+  `java toolchains/FernflowerBuild.java --verify-reproducible`). The NaN-only JAR
   (`build/fernflower-patched.jar`, 551,096 bytes, SHA-256
   `3c6149e914b7f81a53fd577944142d91a2b0c945d969a6d159c55f8423be557a`) keeps its own name, so
   checkouts that still pin it keep verifying.
-- `java tools/toolchains/FernflowerOutputCheck.java` decompiles a small fixture with the pinned
+- `java toolchains/FernflowerOutputCheck.java` decompiles a small fixture with the pinned
   JAR and fails unless float and double nesting keeps its parentheses, int nesting does not, and
   `!(a <= b)` survives. `Bootstrap.java` runs it after every Fernflower build.
 
 ### Fail-closed bootstrap enforcement
 
-- `java tools/toolchains/Bootstrap.java retromcp` ensures both RetroMCP and the patched Fernflower
+- `java toolchains/Bootstrap.java retromcp` ensures both RetroMCP and the patched Fernflower
   JAR are built and hash-verified.
-- `java tools/toolchains/Bootstrap.java workspace [all|client|server]` (via
-  `tools/toolchains/WorkspaceBootstrap.java`) verifies `patch.sha256`, `expected.bytes`, and
+- `java toolchains/Bootstrap.java workspace [all|client|server]` (via
+  `toolchains/WorkspaceBootstrap.java`) verifies `patch.sha256`, `expected.bytes`, and
   `expected.sha256` of `fernflower-patched.jar`, verifies the clean RetroMCP revision and official
   Beta 1.7.3 JARs, pins `workingDir` inside the current worktree's `local/workspaces/b1.7.3`, and
   invokes `org.mcphackers.mcp.main.MainCLI decompile <side>` with `fernflower-patched.jar` ahead of
@@ -393,7 +393,7 @@ patched decompiler deterministically into
 - `WorkspaceBootstrap.java` handles only `local/workspaces/b1.7.3`. `local/workspaces/1.2.5` is
   rebuilt the same way by hand: run `org.mcphackers.mcp.main.MainCLI decompile client` and
   `decompile server` inside the workspace with the pinned JAR ahead of `RetroMCP-CLI-all.jar`.
-- `tools/harness/RuntimeCheck.java` verifies `patch.sha256` on every gate run and verifies the built
+- `oracles/harness/RuntimeCheck.java` verifies `patch.sha256` on every gate run and verifies the built
   JAR's `expected.bytes` and `expected.sha256` whenever present or under `--required`.
 
 ### Workspace rebuild
@@ -425,14 +425,14 @@ frames). The 1.2.5 bare-arrow explosion now matches as well (see
 
 - **`RecompileDefectCheck --strict`** on re-decompiled `local/workspaces/b1.7.3`:
   `2 side(s), 8472 methods checked, 0 recorded FP NaN-flip sites matched baseline`.
-  `quality/recompile-fp-nan-defects.properties` was lowered to 0 entries.
+  `gate/quality/recompile-fp-nan-defects.properties` was lowered to 0 entries.
 - **Recompiled `AxisAlignedBB.intersectsWith`**: emits `!(var1.maxX <= this.minX) && !(var1.minX >= this.maxX) ...`
   and compiles to `dcmpg/ifle` + `dcmpl/ifge` (returns `true` when any bound is `NaN`).
 - **Bare-arrow explosion reproduction**: mapped and official twins now agree byte-for-byte across
   all 90 ticks, including tick 3 knockback (`motionX = 0x3fe8bc5631d6cd01`,
   `motionY = 0xbfda2935c765d002`). Bare `Arrow` spawns are re-enabled in
-  `tools/harness/lockstep/generator/GeneratedWorldInputs.java`, and the reproduction is frozen as
-  `tools/harness/lockstep/evidence/arrow-explosion.script` (SHA-256
+  `oracles/server-simulation/generator/GeneratedWorldInputs.java`, and the reproduction is frozen as
+  `evidence/b1.7.3/vanilla/server-simulation/arrow-explosion.script` (SHA-256
   `2151344762d9ac0d50b2aea7f2d751c3bfe696b338325a70994f9bce31ef63c0`).
 - **Domain oracle regression check**: all existing frozen official hashes remain unchanged with 4/4
   twin agreement across `server-simulation` (9/9 scripts), `worldgen` (12/12 traces), `saves` (7/7

@@ -7,8 +7,8 @@ versions 1
 kind json
 version-key version
 doc docs/reference/pack-doctor.md#id-map-format-pack-doctor-idmap-1
-evidence tools/packdoctor/fixtures/idmap.json
-writer tools/packdoctor/idmap.py "([a-zA-Z][a-zA-Z0-9]*)":\x20
+evidence loaders/packdoctor/fixtures/idmap.json
+writer loaders/packdoctor/idmap.py "([a-zA-Z][a-zA-Z0-9]*)":\x20
 
 type object /\{\}/
 type array /\[\]/

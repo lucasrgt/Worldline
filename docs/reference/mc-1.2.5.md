@@ -17,21 +17,21 @@ RetroMCP 1.2.1 workspace.
 
 | Artifact | Descriptor | Size (bytes) | Official SHA-1 | SHA-256 |
 | --- | --- | ---: | --- | --- |
-| `minecraft-1.2.5-client.jar` | `artifacts/minecraft-1.2.5-client.properties` | 4,032,098 | `4a2fac7504182a97dcbcd7560c6392d7c8139928` | `c1c3740a912ef523a8bd46605ab5708643498330140cba175c7ce6f177e468e1` |
-| `minecraft-1.2.5-server.jar` | `artifacts/minecraft-1.2.5-server.properties` | 1,408,470 | `d8321edc9470e56b8ad5c67bbd16beba25843336` | `19285d7d16aee740f5a0584f0d80a4940f273a97f5a3eaf251fc1c6c3f2982d1` |
+| `minecraft-1.2.5-client.jar` | `games/1.2.5/artifacts/minecraft-1.2.5-client.properties` | 4,032,098 | `4a2fac7504182a97dcbcd7560c6392d7c8139928` | `c1c3740a912ef523a8bd46605ab5708643498330140cba175c7ce6f177e468e1` |
+| `minecraft-1.2.5-server.jar` | `games/1.2.5/artifacts/minecraft-1.2.5-server.properties` | 1,408,470 | `d8321edc9470e56b8ad5c67bbd16beba25843336` | `19285d7d16aee740f5a0584f0d80a4940f273a97f5a3eaf251fc1c6c3f2982d1` |
 
 Acquisition and verification commands:
 
 ```text
-java tools/artifacts/Acquire.java 1.2.5 all
-java -Xmx1g tools/harness/mc125/Mc125Smoke.java server
-java -Xmx1g tools/harness/mc125/Mc125Smoke.java client
-java -Xmx1g tools/harness/mc125/Mc125Smoke.java audit --report
+java toolchains/acquire/Acquire.java 1.2.5 all
+java -Xmx1g games/1.2.5/adapters/boot/Mc125Smoke.java server
+java -Xmx1g games/1.2.5/adapters/boot/Mc125Smoke.java client
+java -Xmx1g games/1.2.5/adapters/boot/Mc125Smoke.java audit --report
 ```
 
 The mapped twin workspace lives under gitignored `local/workspaces/1.2.5/` using the pinned
-RetroMCP 1.2.1 toolchain (`artifacts/toolchains/retromcp.properties`) and frozen version descriptor
-`artifacts/retromcp-1.2.5-version.json`. Mappings use the same Tiny v2 column layout as `b1.7.3`
+RetroMCP 1.2.1 toolchain (`toolchains/artifacts/retromcp.properties`) and frozen version descriptor
+`games/1.2.5/artifacts/retromcp-1.2.5-version.json`. Mappings use the same Tiny v2 column layout as `b1.7.3`
 (`named`, `client`, `server`).
 
 ## Protocol 29 vs Protocol 14 wire diff
@@ -39,7 +39,7 @@ RetroMCP 1.2.1 toolchain (`artifacts/toolchains/retromcp.properties`) and frozen
 All packet tables and field sequences were extracted from `Packet.<clinit>` (`lx` server, `abs`
 client) and each packet's `readPacketData`/`writePacketData` bytecode in
 `minecraft-1.2.5-server.jar` and `minecraft-1.2.5-client.jar`, compared against
-`minecraft-b1.7.3-server.jar` and `tools/harness/wire/`.
+`minecraft-b1.7.3-server.jar` and `oracles/wire/`.
 
 - **Protocol version:** `29` (checked in `NetLoginHandler` against `Packet1Login.protocolVersion`;
   Beta 1.7.3 is `14`).
@@ -149,12 +149,12 @@ for `add` arrays on every primary section.
 
 ## RetroMCP 1.2.5 floating-point NaN-flip defect audit
 
-Running `java -Xmx1g tools/harness/mc125/Mc125Smoke.java audit --report` compares every ordered
+Running `java -Xmx1g games/1.2.5/adapters/boot/Mc125Smoke.java audit --report` compares every ordered
 floating-point comparison site (`fcmpl`/`fcmpg`/`dcmpl`/`dcmpg` paired with `iflt`/`ifge`/`ifgt`/`ifle`)
 in the official 1.2.5 JARs against the RetroMCP-recompiled classes under `local/workspaces/1.2.5/`.
 
 Since 2026-12-01 the 1.2.5 workspace is recompiled with Worldline's patched Fernflower
-(`artifacts/toolchains/fernflower.properties`, see [recompile defects](../concepts/recompile-defects.md))
+(`toolchains/artifacts/fernflower.properties`, see [recompile defects](../concepts/recompile-defects.md))
 and the audit reports **0 flipped sites** on both sides (5,787 server and 7,646 client methods).
 The table and lists below record what RetroMCP 1.2.1's unpatched `io.github.lassebq:fernflower:1.0.0`
 produced before that rebuild (kept as `local/workspaces/1.2.5.fernflower-1.0.0-20261201`):
@@ -262,7 +262,7 @@ longer carries that inversion.
   `1` The End), hunger/experience/potions/enchanting, new goal-based `EntityAITasks` +
   `VillageCollection` ticking, and `ThreadedFileIOBase` asynchronous chunk saves.
 - **Porting steps:**
-  1. Add a 1.2.5 lockstep launcher and driver under `tools/harness/mc125/lockstep/` hashing the 16
+  1. Add a 1.2.5 lockstep launcher and driver under `games/1.2.5/adapters/boot/lockstep/` hashing the 16
      `ExtendedBlockStorage` sections (`blocksLSB`, optional `blocksMSB`, `metadata`, `blockLight`,
      `skyLight`) plus `biomeArray[256]`, `FoodStats`, XP fields, active `PotionEffect`s, and
      enchantment `NBTTagList`s on `ItemStack`s.
@@ -277,7 +277,7 @@ longer carries that inversion.
   introduces `GL13`/`ARBMultitexture` lightmaps, `PlayerControllerCreative` joins
   `PlayerControllerSP`, and `EntityPlayerSP` adds sprint/food/XP/critical-hit state.
 - **Porting steps:**
-  1. Build on `tools/harness/mc125/probe/Mc125ClientProbe.java` and `tools/harness/mc125/gl/` to
+  1. Build on `games/1.2.5/adapters/boot/probe/Mc125ClientProbe.java` and `games/1.2.5/adapters/boot/gl/` to
      drive deterministic scripted inputs through `Minecraft.runTick()` in both official and mapped
      twins with `display_created=0` and `x11_wayland_sockets=0`.
   2. Extend state hashing to capture `FoodStats`, XP level/bar, sprinting, creative flight,
@@ -290,7 +290,7 @@ longer carries that inversion.
   `Packet52MultiBlockChange` 12-bit packed block records, conditional GZIP NBT on the 49 damageable
   items, `Packet250CustomPayload`, `Packet254ServerPing`, and `Packet202PlayerAbilities`.
 - **Porting steps:**
-  1. Implement a standalone Protocol 29 codec and MITM normalizer under `tools/harness/mc125/wire/`
+  1. Implement a standalone Protocol 29 codec and MITM normalizer under `games/1.2.5/adapters/boot/wire/`
      embedding the 49-ID damageable item table and inflating `Packet51MapChunk` sections into
      canonical per-section SHA-256 digests.
   2. Capture live official client <-> official server wire transcripts covering handshake/login,
@@ -337,7 +337,7 @@ longer carries that inversion.
 - **Porting steps:**
   1. Extend the Mesa EGL surfaceless native bridge for `mc125` with `glActiveTexture`,
      `glClientActiveTexture`, `glMultiTexCoord2f`, and `glBegin`/`glEnd`/`glTexCoord2f`/`glVertex3f`
-     /`glFlush` (without modifying `tools/harness/render/`).
+     /`glFlush` (without modifying `oracles/rendering/`).
   2. Port the deterministic scene catalog and frame-hash comparison to official vs mapped 1.2.5
      clients on `llvmpipe` with `display_created=0` and `x11_wayland_sockets=0`.
   3. Pin frame hashes and tolerance summaries under `evidence/1.2.5/vanilla/rendering/PIN`.

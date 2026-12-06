@@ -1,0 +1,230 @@
+lockstep-script 2
+# 32 players stand in a ring of radius 6 on a 48 x 48 sky platform at dusk, iron and stone
+# swords in hand, while three waves of 48 mobs are spawned in the 8 x 8 middle and the night
+# spawner adds more around 32 players. Every player attacks the nearest mob of a rotating
+# type: crowd targeting (getClosestPlayerToEntity), knockback into the ring, drops picked up
+# by whoever stands nearest, creeper blasts in the crowd, skeleton arrows, deaths, respawns.
+seed 17320110707
+rand-seed 17321620001
+dist-seed 17321620002
+math-seed 17321620003
+entity-seed 17321620004
+container-seed 17321620005
+nether-rand-seed 17321620011
+nether-dist-seed 17321620012
+mobs 1
+preload 196
+anchor none
+nether 0
+pvp 1
+spawn 60 64 66
+time 13000
+max-players 64
+ticks 400
+digest-every 80
+@ 1 login 0..31 f 0
+@ 2 fill 40 100 40 87 100 87 1 0
+@ 8 tp 0 117.5 101 124.5
+@ 8 tp 1 119.5 101 124.5
+@ 8 tp 2 121.5 101 124.5
+@ 8 tp 3 123.5 101 124.5
+@ 8 tp 4 125.5 101 124.5
+@ 8 tp 5 127.5 101 124.5
+@ 8 tp 6 129.5 101 124.5
+@ 8 tp 7 131.5 101 124.5
+@ 8 tp 8 130.5 101 123.5
+@ 8 tp 9 130.5 101 125.5
+@ 8 tp 10 130.5 101 127.5
+@ 8 tp 11 130.5 101 129.5
+@ 8 tp 12 130.5 101 131.5
+@ 8 tp 13 130.5 101 133.5
+@ 8 tp 14 130.5 101 135.5
+@ 8 tp 15 130.5 101 137.5
+@ 8 tp 16 131.5 101 136.5
+@ 8 tp 17 129.5 101 136.5
+@ 8 tp 18 127.5 101 136.5
+@ 8 tp 19 125.5 101 136.5
+@ 8 tp 20 123.5 101 136.5
+@ 8 tp 21 121.5 101 136.5
+@ 8 tp 22 119.5 101 136.5
+@ 8 tp 23 117.5 101 136.5
+@ 8 tp 24 118.5 101 137.5
+@ 8 tp 25 118.5 101 135.5
+@ 8 tp 26 118.5 101 133.5
+@ 8 tp 27 118.5 101 131.5
+@ 8 tp 28 118.5 101 129.5
+@ 8 tp 29 118.5 101 127.5
+@ 8 tp 30 118.5 101 125.5
+@ 8 tp 31 118.5 101 123.5
+@ 10 pitem 0..15 0 0 0 267 1 0
+@ 10 pitem 16..31 0 0 0 272 1 0
+@ 40 spawn 61 101 61 Zombie 0
+@ 40 spawn 62 101 61 Skeleton 45
+@ 40 spawn 63 101 61 Spider 90
+@ 40 spawn 64 101 61 Creeper 135
+@ 40 spawn 65 101 61 Pig 180
+@ 40 spawn 66 101 61 Cow 225
+@ 40 spawn 67 101 61 Sheep 270
+@ 40 spawn 68 101 61 Chicken 315
+@ 40 spawn 61 101 62 Zombie 0
+@ 40 spawn 62 101 62 Skeleton 45
+@ 40 spawn 63 101 62 Spider 90
+@ 40 spawn 64 101 62 Creeper 135
+@ 40 spawn 65 101 62 Pig 180
+@ 40 spawn 66 101 62 Cow 225
+@ 40 spawn 67 101 62 Sheep 270
+@ 40 spawn 68 101 62 Chicken 315
+@ 40 spawn 61 101 63 Zombie 0
+@ 40 spawn 62 101 63 Skeleton 45
+@ 40 spawn 63 101 63 Spider 90
+@ 40 spawn 64 101 63 Creeper 135
+@ 40 spawn 65 101 63 Pig 180
+@ 40 spawn 66 101 63 Cow 225
+@ 40 spawn 67 101 63 Sheep 270
+@ 40 spawn 68 101 63 Chicken 315
+@ 40 spawn 61 101 64 Zombie 0
+@ 40 spawn 62 101 64 Skeleton 45
+@ 40 spawn 63 101 64 Spider 90
+@ 40 spawn 64 101 64 Creeper 135
+@ 40 spawn 65 101 64 Pig 180
+@ 40 spawn 66 101 64 Cow 225
+@ 40 spawn 67 101 64 Sheep 270
+@ 40 spawn 68 101 64 Chicken 315
+@ 40 spawn 61 101 65 Zombie 0
+@ 40 spawn 62 101 65 Skeleton 45
+@ 40 spawn 63 101 65 Spider 90
+@ 40 spawn 64 101 65 Creeper 135
+@ 40 spawn 65 101 65 Pig 180
+@ 40 spawn 66 101 65 Cow 225
+@ 40 spawn 67 101 65 Sheep 270
+@ 40 spawn 68 101 65 Chicken 315
+@ 40 spawn 61 101 66 Zombie 0
+@ 40 spawn 62 101 66 Skeleton 45
+@ 40 spawn 63 101 66 Spider 90
+@ 40 spawn 64 101 66 Creeper 135
+@ 40 spawn 65 101 66 Pig 180
+@ 40 spawn 66 101 66 Cow 225
+@ 40 spawn 67 101 66 Sheep 270
+@ 40 spawn 68 101 66 Chicken 315
+@ 140 spawn 61 101 61 Skeleton 0
+@ 140 spawn 62 101 61 Spider 45
+@ 140 spawn 63 101 61 Creeper 90
+@ 140 spawn 64 101 61 Pig 135
+@ 140 spawn 65 101 61 Cow 180
+@ 140 spawn 66 101 61 Sheep 225
+@ 140 spawn 67 101 61 Chicken 270
+@ 140 spawn 68 101 61 Zombie 315
+@ 140 spawn 61 101 62 Skeleton 0
+@ 140 spawn 62 101 62 Spider 45
+@ 140 spawn 63 101 62 Creeper 90
+@ 140 spawn 64 101 62 Pig 135
+@ 140 spawn 65 101 62 Cow 180
+@ 140 spawn 66 101 62 Sheep 225
+@ 140 spawn 67 101 62 Chicken 270
+@ 140 spawn 68 101 62 Zombie 315
+@ 140 spawn 61 101 63 Skeleton 0
+@ 140 spawn 62 101 63 Spider 45
+@ 140 spawn 63 101 63 Creeper 90
+@ 140 spawn 64 101 63 Pig 135
+@ 140 spawn 65 101 63 Cow 180
+@ 140 spawn 66 101 63 Sheep 225
+@ 140 spawn 67 101 63 Chicken 270
+@ 140 spawn 68 101 63 Zombie 315
+@ 140 spawn 61 101 64 Skeleton 0
+@ 140 spawn 62 101 64 Spider 45
+@ 140 spawn 63 101 64 Creeper 90
+@ 140 spawn 64 101 64 Pig 135
+@ 140 spawn 65 101 64 Cow 180
+@ 140 spawn 66 101 64 Sheep 225
+@ 140 spawn 67 101 64 Chicken 270
+@ 140 spawn 68 101 64 Zombie 315
+@ 140 spawn 61 101 65 Skeleton 0
+@ 140 spawn 62 101 65 Spider 45
+@ 140 spawn 63 101 65 Creeper 90
+@ 140 spawn 64 101 65 Pig 135
+@ 140 spawn 65 101 65 Cow 180
+@ 140 spawn 66 101 65 Sheep 225
+@ 140 spawn 67 101 65 Chicken 270
+@ 140 spawn 68 101 65 Zombie 315
+@ 140 spawn 61 101 66 Skeleton 0
+@ 140 spawn 62 101 66 Spider 45
+@ 140 spawn 63 101 66 Creeper 90
+@ 140 spawn 64 101 66 Pig 135
+@ 140 spawn 65 101 66 Cow 180
+@ 140 spawn 66 101 66 Sheep 225
+@ 140 spawn 67 101 66 Chicken 270
+@ 140 spawn 68 101 66 Zombie 315
+@ 240 spawn 61 101 61 Spider 0
+@ 240 spawn 62 101 61 Creeper 45
+@ 240 spawn 63 101 61 Pig 90
+@ 240 spawn 64 101 61 Cow 135
+@ 240 spawn 65 101 61 Sheep 180
+@ 240 spawn 66 101 61 Chicken 225
+@ 240 spawn 67 101 61 Zombie 270
+@ 240 spawn 68 101 61 Skeleton 315
+@ 240 spawn 61 101 62 Spider 0
+@ 240 spawn 62 101 62 Creeper 45
+@ 240 spawn 63 101 62 Pig 90
+@ 240 spawn 64 101 62 Cow 135
+@ 240 spawn 65 101 62 Sheep 180
+@ 240 spawn 66 101 62 Chicken 225
+@ 240 spawn 67 101 62 Zombie 270
+@ 240 spawn 68 101 62 Skeleton 315
+@ 240 spawn 61 101 63 Spider 0
+@ 240 spawn 62 101 63 Creeper 45
+@ 240 spawn 63 101 63 Pig 90
+@ 240 spawn 64 101 63 Cow 135
+@ 240 spawn 65 101 63 Sheep 180
+@ 240 spawn 66 101 63 Chicken 225
+@ 240 spawn 67 101 63 Zombie 270
+@ 240 spawn 68 101 63 Skeleton 315
+@ 240 spawn 61 101 64 Spider 0
+@ 240 spawn 62 101 64 Creeper 45
+@ 240 spawn 63 101 64 Pig 90
+@ 240 spawn 64 101 64 Cow 135
+@ 240 spawn 65 101 64 Sheep 180
+@ 240 spawn 66 101 64 Chicken 225
+@ 240 spawn 67 101 64 Zombie 270
+@ 240 spawn 68 101 64 Skeleton 315
+@ 240 spawn 61 101 65 Spider 0
+@ 240 spawn 62 101 65 Creeper 45
+@ 240 spawn 63 101 65 Pig 90
+@ 240 spawn 64 101 65 Cow 135
+@ 240 spawn 65 101 65 Sheep 180
+@ 240 spawn 66 101 65 Chicken 225
+@ 240 spawn 67 101 65 Zombie 270
+@ 240 spawn 68 101 65 Skeleton 315
+@ 240 spawn 61 101 66 Spider 0
+@ 240 spawn 62 101 66 Creeper 45
+@ 240 spawn 63 101 66 Pig 90
+@ 240 spawn 64 101 66 Cow 135
+@ 240 spawn 65 101 66 Sheep 180
+@ 240 spawn 66 101 66 Chicken 225
+@ 240 spawn 67 101 66 Zombie 270
+@ 240 spawn 68 101 66 Skeleton 315
+@ 44..380/16 attack 0..31 Zombie
+@ 46..380/16 attack 0..31 Skeleton
+@ 48..380/16 attack 0..31 Spider
+@ 50..380/16 attack 0..31 Creeper
+@ 52..380/16 attack 0..31 Pig
+@ 54..380/16 attack 0..31 Cow
+@ 56..380/16 attack 0..31 Sheep
+@ 58..380/16 attack 0..31 Chicken
+@ 100..380/20 respawn 0..31
+@ 260 tp 0 117.5 101 124.5
+@ 260 tp 4 125.5 101 124.5
+@ 260 tp 8 130.5 101 123.5
+@ 260 tp 12 130.5 101 131.5
+@ 260 tp 16 131.5 101 136.5
+@ 260 tp 20 123.5 101 136.5
+@ 260 tp 24 118.5 101 137.5
+@ 260 tp 28 118.5 101 129.5
+@ 10 flying 0..31 1
+@ 262 flying 0 1
+@ 262 flying 4 1
+@ 262 flying 8 1
+@ 262 flying 12 1
+@ 262 flying 16 1
+@ 262 flying 20 1
+@ 262 flying 24 1
+@ 262 flying 28 1

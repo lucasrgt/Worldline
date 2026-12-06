@@ -9,7 +9,7 @@ versions 1
 kind lines
 header era-correspondence {version}
 doc docs/reference/era-delta.md#correspondence-table-era-correspondence-1
-writer tools/harness/modscan/tool/EraCorrespondence.java sb\.append\("([a-z-]+) (?:1\\n)?"\)
+writer census/mod-surface/modscan/tool/EraCorrespondence.java sb\.append\("([a-z-]+) (?:1\\n)?"\)
 
 # agree: both matchings name the same Beta 1.7.3 class or member; agree-override: both name one
 # virtual method, RetroMCP through a supertype's declaration; calamus-only and retromcp-only: one

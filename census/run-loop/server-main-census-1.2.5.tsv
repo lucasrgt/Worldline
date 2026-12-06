@@ -1,0 +1,73 @@
+# Server main-prefix census for Minecraft 1.2.5: every call and field write of the official MinecraftServer.main
+# and MinecraftServer.startServer, read from the official 1.2.5 server JAR in RetroMCP names.
+# MinecraftServer.main offset 0 is StatList.func_27092_a (ky.a), which class-initializes Block and Item.
+# Columns: the mapped twin of each oracle that replaces MinecraftServer.main (lockstep, saves, terrain).
+# Status: replayed, replayed(via CALL), skipped(reason), reimplemented(PATH: proof).
+# Checked by gate/ServerMainCensusCheck.java; see docs/reference/server-simulation.md, section Fidelity to a real server.
+loop	call	count	lockstep	saves	terrain
+MinecraftServer.main	MinecraftServer.<init>()V	1	replayed	replayed	replayed
+MinecraftServer.main	ServerGUI.initGui(LMinecraftServer;)V	1	skipped(GUI check: the oracle runs headless with no ServerGUI)	skipped(GUI check: the oracle runs headless with no ServerGUI)	skipped(GUI check: the oracle runs headless with no ServerGUI)
+MinecraftServer.main	StatList.func_27092_a()V	1	replayed	replayed	replayed
+MinecraftServer.main	ThreadServerApplication.<init>(Ljava/lang/String;LMinecraftServer;)V	1	skipped(server thread: the oracle runs startServer and the ticks on its own thread)	skipped(server thread: the oracle runs startServer and the ticks on its own thread)	skipped(server thread: the oracle runs startServer and the ticks on its own thread)
+MinecraftServer.main	ThreadServerApplication.start()V	1	skipped(server thread: the oracle runs startServer and the ticks on its own thread)	skipped(server thread: the oracle runs startServer and the ticks on its own thread)	skipped(server thread: the oracle runs startServer and the ticks on its own thread)
+MinecraftServer.main	java/awt/GraphicsEnvironment.isHeadless()Z	1	skipped(GUI check: the oracle runs headless with no ServerGUI)	skipped(GUI check: the oracle runs headless with no ServerGUI)	skipped(GUI check: the oracle runs headless with no ServerGUI)
+MinecraftServer.main	java/lang/String.equals(Ljava/lang/Object;)Z	1	skipped(GUI check: the oracle runs headless with no ServerGUI)	skipped(GUI check: the oracle runs headless with no ServerGUI)	skipped(GUI check: the oracle runs headless with no ServerGUI)
+MinecraftServer.main	java/util/logging/Logger.log(Ljava/util/logging/Level;Ljava/lang/String;Ljava/lang/Throwable;)V	1	skipped(startup failure log)	skipped(startup failure log)	skipped(startup failure log)
+MinecraftServer.startServer	AnvilSaveConverter.<init>(Ljava/io/File;)V	1	skipped(a new world needs no conversion: the twin opens its save handler directly)	skipped(a new world needs no conversion: the twin opens its save handler directly)	skipped(a new world needs no conversion: the twin opens its save handler directly)
+MinecraftServer.startServer	ConsoleCommandHandler.<init>(LMinecraftServer;)V	1	replayed	replayed	skipped(no console commands in this oracle)
+MinecraftServer.startServer	ConsoleLogManager.init()V	1	skipped(logging setup: server.log handlers, no game state)	skipped(logging setup: server.log handlers, no game state)	skipped(logging setup: server.log handlers, no game state)
+MinecraftServer.startServer	EntityTracker.<init>(LMinecraftServer;I)V	3	replayed	replayed	replayed
+MinecraftServer.startServer	MathHelper.clamp_int(III)I	1	reimplemented(oracles/server-simulation/mapped125/MappedLockstepWorlds.java: Math.max and Math.min clamp max-build-height to 64..256)	skipped(max-build-height keeps its default, 256)	skipped(max-build-height keeps its default, 256)
+MinecraftServer.startServer	MinecraftServer.initWorld(LISaveFormat;Ljava/lang/String;JLWorldType;)V	1	reimplemented(docs/reference/server-simulation.md#simulation-fidelity-initworld-and-dotick: the twin builds the worlds itself)	reimplemented(docs/reference/saves.md#deterministic-configuration-and-cases: the twin builds the worlds itself)	reimplemented(docs/reference/worldgen.md#generation-population-and-lighting-modes: the twin builds the worlds itself)
+MinecraftServer.startServer	NetworkListenThread.<init>(LMinecraftServer;Ljava/net/InetAddress;I)V	1	reimplemented(oracles/server-simulation/mapped125/MappedLockstepWorlds.java: allocated without its constructor, so no ServerSocket or accept thread)	reimplemented(oracles/saves/mapped125/MappedSaves125Net.java: a listen sink without a socket)	skipped(no network: this oracle has no listener and no server-ip or server-port)
+MinecraftServer.startServer	PropertyManager.<init>(Ljava/io/File;)V	1	replayed	replayed	replayed
+MinecraftServer.startServer	PropertyManager.getBooleanProperty(Ljava/lang/String;Z)Z	7	replayed	replayed	replayed
+MinecraftServer.startServer	PropertyManager.getIntProperty(Ljava/lang/String;I)I	2	replayed	replayed	replayed
+MinecraftServer.startServer	PropertyManager.getStringProperty(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;	5	replayed	replayed	skipped(network and world-name properties: this oracle has no listener and passes the seed directly)
+MinecraftServer.startServer	PropertyManager.setProperty(Ljava/lang/String;Ljava/lang/Object;)V	1	replayed	skipped(max-build-height keeps its default, 256)	skipped(max-build-height keeps its default, 256)
+MinecraftServer.startServer	RConThreadMain.<init>(LIServer;)V	1	skipped(enable-query and enable-rcon are false)	skipped(enable-query and enable-rcon are false)	skipped(enable-query and enable-rcon are false)
+MinecraftServer.startServer	RConThreadMain.startThread()V	1	skipped(enable-query and enable-rcon are false)	skipped(enable-query and enable-rcon are false)	skipped(enable-query and enable-rcon are false)
+MinecraftServer.startServer	RConThreadQuery.<init>(LIServer;)V	1	skipped(enable-query and enable-rcon are false)	skipped(enable-query and enable-rcon are false)	skipped(enable-query and enable-rcon are false)
+MinecraftServer.startServer	RConThreadQuery.startThread()V	1	skipped(enable-query and enable-rcon are false)	skipped(enable-query and enable-rcon are false)	skipped(enable-query and enable-rcon are false)
+MinecraftServer.startServer	ServerConfigurationManager.<init>(LMinecraftServer;)V	1	replayed	replayed	replayed
+MinecraftServer.startServer	ThreadCommandReader.<init>(LMinecraftServer;)V	1	skipped(console reader thread: the oracle queues console commands itself)	skipped(console reader thread: the oracle queues console commands itself)	skipped(console reader thread: the oracle queues console commands itself)
+MinecraftServer.startServer	WorldType.parseWorldType(Ljava/lang/String;)LWorldType;	1	replayed	skipped(the saves cases use WorldType.DEFAULT)	replayed
+MinecraftServer.startServer	java/io/File.<init>(Ljava/lang/String;)V	2	replayed	replayed	replayed
+MinecraftServer.startServer	java/io/IOException.toString()Ljava/lang/String;	1	skipped(log message only)	skipped(log message only)	skipped(log message only)
+MinecraftServer.startServer	java/lang/Double.valueOf(D)Ljava/lang/Double;	1	skipped(log message only)	skipped(log message only)	skipped(log message only)
+MinecraftServer.startServer	java/lang/Integer.valueOf(I)Ljava/lang/Integer;	1	replayed	skipped(max-build-height keeps its default, 256)	skipped(max-build-height keeps its default, 256)
+MinecraftServer.startServer	java/lang/Long.parseLong(Ljava/lang/String;)J	1	replayed	skipped(the world seed comes from the case, not level-seed)	skipped(the world seed comes from the case, not level-seed)
+MinecraftServer.startServer	java/lang/Runtime.getRuntime()Ljava/lang/Runtime;	1	skipped(log message only)	skipped(log message only)	skipped(log message only)
+MinecraftServer.startServer	java/lang/Runtime.maxMemory()J	1	skipped(log message only)	skipped(log message only)	skipped(log message only)
+MinecraftServer.startServer	java/lang/String.format(Ljava/lang/String;[Ljava/lang/Object;)Ljava/lang/String;	1	skipped(log message only)	skipped(log message only)	skipped(log message only)
+MinecraftServer.startServer	java/lang/String.hashCode()I	1	replayed	skipped(the world seed comes from the case, not level-seed)	skipped(the world seed comes from the case, not level-seed)
+MinecraftServer.startServer	java/lang/String.length()I	3	skipped(server-ip length, a log message and the level-seed length: the lockstep always writes level-seed)	skipped(the world seed comes from the case, not level-seed)	skipped(the world seed comes from the case, not level-seed)
+MinecraftServer.startServer	java/lang/String.replace(CC)Ljava/lang/String;	1	skipped(log message only)	skipped(log message only)	skipped(log message only)
+MinecraftServer.startServer	java/lang/StringBuilder.<init>()V	4	skipped(log message only)	skipped(log message only)	skipped(log message only)
+MinecraftServer.startServer	java/lang/StringBuilder.append(I)Ljava/lang/StringBuilder;	1	skipped(log message only)	skipped(log message only)	skipped(log message only)
+MinecraftServer.startServer	java/lang/StringBuilder.append(Ljava/lang/String;)Ljava/lang/StringBuilder;	11	skipped(log message only)	skipped(log message only)	skipped(log message only)
+MinecraftServer.startServer	java/lang/StringBuilder.toString()Ljava/lang/String;	4	skipped(log message only)	skipped(log message only)	skipped(log message only)
+MinecraftServer.startServer	java/lang/System.nanoTime()J	2	skipped(log message only)	skipped(log message only)	skipped(log message only)
+MinecraftServer.startServer	java/lang/Thread.setDaemon(Z)V	1	skipped(console reader thread: the oracle queues console commands itself)	skipped(console reader thread: the oracle queues console commands itself)	skipped(console reader thread: the oracle queues console commands itself)
+MinecraftServer.startServer	java/lang/Thread.start()V	1	skipped(console reader thread: the oracle queues console commands itself)	skipped(console reader thread: the oracle queues console commands itself)	skipped(console reader thread: the oracle queues console commands itself)
+MinecraftServer.startServer	java/net/InetAddress.getByName(Ljava/lang/String;)Ljava/net/InetAddress;	1	skipped(server-ip is empty: the listener binds every address, and no oracle opens a socket)	skipped(server-ip is empty: the listener binds every address, and no oracle opens a socket)	skipped(server-ip is empty: the listener binds every address, and no oracle opens a socket)
+MinecraftServer.startServer	java/util/Random.<init>()V	1	skipped(a fresh generator for an empty level-seed: every oracle gives the world seed, and the generator is discarded)	skipped(a fresh generator for an empty level-seed: every oracle gives the world seed, and the generator is discarded)	skipped(a fresh generator for an empty level-seed: every oracle gives the world seed, and the generator is discarded)
+MinecraftServer.startServer	java/util/Random.nextLong()J	1	skipped(a fresh generator for an empty level-seed: every oracle gives the world seed, and the generator is discarded)	skipped(a fresh generator for an empty level-seed: every oracle gives the world seed, and the generator is discarded)	skipped(a fresh generator for an empty level-seed: every oracle gives the world seed, and the generator is discarded)
+MinecraftServer.startServer	java/util/logging/Logger.info(Ljava/lang/String;)V	7	skipped(log message only)	skipped(log message only)	skipped(log message only)
+MinecraftServer.startServer	java/util/logging/Logger.log(Ljava/util/logging/Level;Ljava/lang/String;)V	1	skipped(log message only)	skipped(log message only)	skipped(log message only)
+MinecraftServer.startServer	java/util/logging/Logger.warning(Ljava/lang/String;)V	7	skipped(log message only)	skipped(log message only)	skipped(log message only)
+MinecraftServer.startServer	put MinecraftServer.allowFlight	1	replayed	replayed	skipped(no players log in through this oracle)
+MinecraftServer.startServer	put MinecraftServer.buildLimit	3	replayed	replayed	replayed
+MinecraftServer.startServer	put MinecraftServer.commandHandler	1	reimplemented(oracles/server-simulation/common/LockstepSeeds.java: the private field is written by reflection)	reimplemented(oracles/saves/common/SavesSeeds.java: the private field is written by reflection)	skipped(no console commands in this oracle)
+MinecraftServer.startServer	put MinecraftServer.configManager	1	replayed	replayed	replayed
+MinecraftServer.startServer	put MinecraftServer.field_44002_p	1	replayed	replayed	replayed
+MinecraftServer.startServer	put MinecraftServer.hostname	1	reimplemented(oracles/server-simulation/common/LockstepSeeds.java: the private field is written by reflection)	reimplemented(oracles/saves/common/SavesSeeds.java: the private field is written by reflection)	skipped(no network: this oracle has no listener and no server-ip or server-port)
+MinecraftServer.startServer	put MinecraftServer.motd	1	replayed	replayed	skipped(no players log in through this oracle)
+MinecraftServer.startServer	put MinecraftServer.networkServer	1	replayed	replayed	skipped(no network: this oracle has no listener and no server-ip or server-port)
+MinecraftServer.startServer	put MinecraftServer.onlineMode	1	replayed	replayed	skipped(no players log in through this oracle)
+MinecraftServer.startServer	put MinecraftServer.propertyManagerObj	1	replayed	replayed	replayed
+MinecraftServer.startServer	put MinecraftServer.pvpOn	1	replayed	replayed	skipped(no players log in through this oracle)
+MinecraftServer.startServer	put MinecraftServer.rconMainThread	1	skipped(enable-query and enable-rcon are false)	skipped(enable-query and enable-rcon are false)	skipped(enable-query and enable-rcon are false)
+MinecraftServer.startServer	put MinecraftServer.rconQueryThread	1	skipped(enable-query and enable-rcon are false)	skipped(enable-query and enable-rcon are false)	skipped(enable-query and enable-rcon are false)
+MinecraftServer.startServer	put MinecraftServer.serverPort	1	reimplemented(oracles/server-simulation/common/LockstepSeeds.java: the private field is written by reflection)	reimplemented(oracles/saves/common/SavesSeeds.java: the private field is written by reflection)	skipped(no network: this oracle has no listener and no server-ip or server-port)
+MinecraftServer.startServer	put MinecraftServer.spawnPeacefulMobs	1	replayed	replayed	replayed

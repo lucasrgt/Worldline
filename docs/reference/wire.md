@@ -8,8 +8,8 @@ since: 2.0
 # Wire
 
 The Wire-Transcript Oracle is Worldline's network-level crossplay oracle for **Minecraft Beta 1.7.3**
-(Protocol 14) and **Minecraft 1.2.5** (Protocol 29), supporting both single-client and 2-client
-multi-client sessions. It runs the untouched official client and dedicated server JARs completely
+(Protocol 14) and **Minecraft 1.2.5** (Protocol 29), supporting single-client and 2-client
+multi-client sessions, and on Beta 1.7.3 a 16-client crowd session. It runs the untouched official client and dedicated server JARs completely
 headless through a transparent TCP proxy (`WireRecorder`), frames and decodes every packet in both
 directions, drives official runs in per-tick lockstep on the game's own network writer schedule
 (`WireWriterModel`, `WireTickServer`, `WireTickClient`), writes each stream in wire order with a
@@ -20,21 +20,21 @@ An external server (`--server <exe>`) or external client (`--client <cmd>`) can 
 either side of the proxy and diffed against the frozen official baseline.
 
 ```text
-java -Xmx1g tools/harness/wire/WireOracle.java verify [--game b1.7.3|1.2.5] [--multi|--session NAME|--all]
-java -Xmx1g tools/harness/wire/WireOracle.java freeze [--game b1.7.3|1.2.5] [--multi|--session NAME|--all]
-java -Xmx1g tools/harness/wire/WireOracle.java replay-verify [--fast]
-java -Xmx1g tools/harness/wire/WireOracle.java replay-freeze
-java -Xmx1g tools/harness/wire/WireOracle.java replay-report <report-dir> [--out DIR] [--promote <case-dir>]
-java -Xmx1g tools/harness/wire/WireOracle.java replay-case <case-dir> [--stepped-server <exe>] [--out DIR]
-java -Xmx1g tools/harness/wire/WireOracle.java record [--game b1.7.3|1.2.5] [--multi|--session NAME] [--free] [--out DIR]
-java -Xmx1g tools/harness/wire/WireOracle.java compare A/session.trace B/session.trace
-java -Xmx1g tools/harness/wire/WireOracle.java verify [--game b1.7.3|1.2.5] [--multi|--session NAME] --server <exe>
-java -Xmx1g tools/harness/wire/WireOracle.java verify [--game b1.7.3|1.2.5] [--session NAME] --client "<cmd>"
-java -Xmx1g tools/harness/wire/WireOracle.java selftest
+java -Xmx1g oracles/wire/WireOracle.java verify [--game b1.7.3|1.2.5] [--multi|--session NAME|--all]
+java -Xmx1g oracles/wire/WireOracle.java freeze [--game b1.7.3|1.2.5] [--multi|--session NAME|--all]
+java -Xmx1g oracles/wire/WireOracle.java replay-verify [--fast]
+java -Xmx1g oracles/wire/WireOracle.java replay-freeze
+java -Xmx1g oracles/wire/WireOracle.java replay-report <report-dir> [--out DIR] [--promote <case-dir>]
+java -Xmx1g oracles/wire/WireOracle.java replay-case <case-dir> [--stepped-server <exe>] [--out DIR]
+java -Xmx1g oracles/wire/WireOracle.java record [--game b1.7.3|1.2.5] [--multi|--session NAME] [--free] [--out DIR]
+java -Xmx1g oracles/wire/WireOracle.java compare A/session.trace B/session.trace
+java -Xmx1g oracles/wire/WireOracle.java verify [--game b1.7.3|1.2.5] [--multi|--session NAME] --server <exe>
+java -Xmx1g oracles/wire/WireOracle.java verify [--game b1.7.3|1.2.5] [--session NAME] --client "<cmd>"
+java -Xmx1g oracles/wire/WireOracle.java selftest
 ```
 
 All commands require JDK 21 (matching Worldline's pinned toolchain), verify the SHA-256 digests of
-both untouched Mojang JARs declared in `artifacts/minecraft-{b1.7.3,1.2.5}-{client,server}.properties`,
+both untouched Mojang JARs declared in `games/{b1.7.3,1.2.5}/artifacts/minecraft-*-{client,server}.properties`,
 unset `DISPLAY`, `WAYLAND_DISPLAY`, and `XAUTHORITY` on all child processes, pass
 `-Djava.awt.headless=true` and `-Xmx1g` to every child JVM, cap concurrent game JVMs to at most 2
 (even in 2-client `--multi` mode via `WireMultiHost`), and never create an OS window.
@@ -43,30 +43,30 @@ unset `DISPLAY`, `WAYLAND_DISPLAY`, and `XAUTHORITY` on all child processes, pas
 
 | Path | Role |
 | --- | --- |
-| `tools/harness/wire/WireOracle.java` | Single-file JEP 330 entry point; compiles components and spawns `WireRunner` |
-| `tools/harness/wire/sync/` | Per-tick lockstep barrier and writer schedule (`WireNetCounter`, `WireWriterModel`, `NetworkWriterSchedule`, `WireNetNames`, `WireTickServer`, `WireTickClient`) |
-| `tools/harness/wire/launcher/` | Isolated class loader + ASM rewriter (`WireLauncher`, `WireRewriter`) and single-JVM dual-client hosts (`WireMultiHost`, `WireMultiRareHost`, `WireMultiPeer`) |
-| `tools/harness/wire/proxy/WireRecorder.java` | Transparent full-duplex TCP proxy (`127.0.0.1` ephemeral port) framing single, sequential (`--session rare`), or 2-client `C1`/`C2` streams |
-| `tools/harness/wire/proxy/WireDecoder*.java` | Protocol 14 (57 vanilla + `0xE6`, `0xFE`) and Protocol 29 (68 vanilla + `0xFA`, `0xFE`, GZIP stack NBT, Anvil `0x33`) decoders |
-| `tools/harness/wire/proxy/WireCodec*SelfTest.java` | Round-trip codec tests covering all Protocol 14 and Protocol 29 packets, NBT, unknown IDs, and bad directions |
-| `tools/harness/wire/proxy/WireNormalizer.java` | Single-client `wire-trace 2` normalizer (`N1`, `N2`, `N5`–`N9`) |
-| `tools/harness/wire/proxy/WireStepRelay.java` | Control-channel relay that gives every packet its server tick (preserving tick offsets across `DROP`) |
-| `tools/harness/wire/proxy/WireFreeCompare.java` | Free-running check C8 (`compare`) |
-| `tools/harness/wire/proxy/WireMultiNormalizer.java` | 2-client multi-client normalizer with shared entity ID mapping and exact cumulative peer movement coalescing |
-| `tools/harness/wire/proxy/WireDiff.java` | Structured `wire-diff 1` report separating semantic diffs, raw-hash diffs, and state diffs |
-| `tools/harness/wire/proxy/WireEvidence.java` | Evidence reader/writer and official JAR SHA-256 checker |
-| `tools/harness/wire/proxy/WireServerHandle.java` | Launches official lockstep/free-running server or `--server <exe>` with fixture world and `server.properties` |
-| `tools/harness/wire/proxy/WireRunner.java` | Orchestrator for `selftest`, `record`, `freeze`, `verify` (`base`, `multi`, `rare`, `rare-multi`, `--all`, named in `WireSessions`), `replay-verify`, `replay-freeze`, and single-client crossplay (`WireSessionSupport`) |
-| `tools/harness/wire/proxy/WireReplay*.java` | 4/4 official+mapped Protocol 14 wire-to-lockstep replay (`WireReplayCodec`, `WireReplayClient`, `WireReplayWorldState`, `WireReplayRunner`) |
-| `tools/harness/wire/proxy/WireReport*.java` | Playtest report lockstep replay, official judgement, and frozen regression case verification (`WireReportFrames`, `WireReportBundle`, `WireReportCase`, `WireReportClient`, `WireReportRunner`) |
-| `tools/harness/wire/proxy/WireMultiRunner.java` | Orchestrator for 2-client multi-client sessions (`WireServerHandle` + `WireMultiHost` / `WireMultiRareHost`) |
-| `tools/harness/wire/server/` | Beta 1.7.3 fixture generators (`OfficialWireFixture`, `OfficialWireRareFixture`), official server main, server `WireRandom` |
-| `tools/harness/wire/client/` | Headless Beta 1.7.3 single-client (`base` 14 stages, `rare` 8 stages) and multi-client 5-stage peer drivers |
-| `tools/harness/wire/server125/` | Minecraft 1.2.5 Anvil fixture generators (`OfficialWire125Fixture`, `OfficialWire125RareFixture`), server main + 1.2.5 hooks, server `WireRandom` |
-| `tools/harness/wire/client125/` | Headless Minecraft 1.2.5 single-client (`base` 19 stages, `rare` 8 stages via `OfficialClient125RareSession`/`Stages`) and multi-client 5-stage peer drivers |
-| `tools/harness/wire/headless/` | Minimal pure-Java LWJGL/SoundSystem stubs compiled alongside `adapters/b173-client/headless-src/` |
-| `tools/harness/WireCensusCheck.java` | Gate check (`wire-census`) comparing official `<clinit>` packet bytecode against frozen traces, PINs, and `ratchets.properties` |
-| `tools/harness/wire/evidence/` | Frozen baselines: root, `b1.7.3-multi/`, `b1.7.3-rare/`, `b1.7.3-rare-multi/`, `1.2.5/`, `1.2.5-multi/`, `1.2.5-rare/`, `1.2.5-rare-multi/` |
+| `oracles/wire/WireOracle.java` | Single-file JEP 330 entry point; compiles components and spawns `WireRunner` |
+| `oracles/wire/sync/` | Per-tick lockstep barrier and writer schedule (`WireNetCounter`, `WireWriterModel`, `NetworkWriterSchedule`, `WireNetNames`, `WireTickServer`, `WireTickClient`) |
+| `oracles/wire/launcher/` | Isolated class loader + ASM rewriter (`WireLauncher`, `WireRewriter`) and single-JVM dual-client hosts (`WireMultiHost`, `WireMultiRareHost`, `WireMultiPeer`) |
+| `oracles/wire/proxy/WireRecorder.java` | Transparent full-duplex TCP proxy (`127.0.0.1` ephemeral port) framing single, sequential (`--session rare`), or 2-client `C1`/`C2` streams |
+| `oracles/wire/proxy/WireDecoder*.java` | Protocol 14 (57 vanilla + `0xE6`, `0xFE`) and Protocol 29 (68 vanilla + `0xFA`, `0xFE`, GZIP stack NBT, Anvil `0x33`) decoders |
+| `oracles/wire/proxy/WireCodec*SelfTest.java` | Round-trip codec tests covering all Protocol 14 and Protocol 29 packets, NBT, unknown IDs, and bad directions |
+| `oracles/wire/proxy/WireNormalizer.java` | Single-client `wire-trace 2` normalizer (`N1`, `N2`, `N5`–`N9`) |
+| `oracles/wire/proxy/WireStepRelay.java` | Control-channel relay that gives every packet its server tick (preserving tick offsets across `DROP`) |
+| `oracles/wire/proxy/WireFreeCompare.java` | Free-running check C8 (`compare`) |
+| `oracles/wire/proxy/WireMultiNormalizer.java` | 2-client multi-client normalizer with shared entity ID mapping and exact cumulative peer movement coalescing |
+| `oracles/wire/proxy/WireDiff.java` | Structured `wire-diff 1` report separating semantic diffs, raw-hash diffs, and state diffs |
+| `oracles/wire/proxy/WireEvidence.java` | Evidence reader/writer and official JAR SHA-256 checker |
+| `oracles/wire/proxy/WireServerHandle.java` | Launches official lockstep/free-running server or `--server <exe>` with fixture world and `server.properties` |
+| `oracles/wire/proxy/WireRunner.java` | Orchestrator for `selftest`, `record`, `freeze`, `verify` (`base`, `multi`, `rare`, `rare-multi`, `--all`, named in `WireSessions`), `replay-verify`, `replay-freeze`, and single-client crossplay (`WireSessionSupport`) |
+| `oracles/wire/proxy/WireReplay*.java` | 4/4 official+mapped Protocol 14 wire-to-lockstep replay (`WireReplayCodec`, `WireReplayClient`, `WireReplayWorldState`, `WireReplayRunner`) |
+| `oracles/wire/proxy/WireReport*.java` | Playtest report lockstep replay, official judgement, and frozen regression case verification (`WireReportFrames`, `WireReportBundle`, `WireReportCase`, `WireReportClient`, `WireReportRunner`) |
+| `oracles/wire/proxy/WireMultiRunner.java` | Orchestrator for 2-client multi-client sessions (`WireServerHandle` + `WireMultiHost` / `WireMultiRareHost`) |
+| `oracles/wire/server/` | Beta 1.7.3 fixture generators (`OfficialWireFixture`, `OfficialWireRareFixture`), official server main, server `WireRandom` |
+| `oracles/wire/client/` | Headless Beta 1.7.3 single-client (`base` 14 stages, `rare` 8 stages) and multi-client 5-stage peer drivers |
+| `oracles/wire/server125/` | Minecraft 1.2.5 Anvil fixture generators (`OfficialWire125Fixture`, `OfficialWire125RareFixture`), server main + 1.2.5 hooks, server `WireRandom` |
+| `oracles/wire/client125/` | Headless Minecraft 1.2.5 single-client (`base` 19 stages, `rare` 8 stages via `OfficialClient125RareSession`/`Stages`) and multi-client 5-stage peer drivers |
+| `oracles/wire/headless/` | Minimal pure-Java LWJGL/SoundSystem stubs compiled alongside `games/b1.7.3/adapters/client/headless-src/` |
+| `gate/WireCensusCheck.java` | Gate check (`wire-census`) comparing official `<clinit>` packet bytecode against frozen traces, PINs, and `ratchets.properties` |
+| `evidence/b1.7.3/vanilla/wire/` | Frozen baselines: root, `b1.7.3-multi/`, `b1.7.3-rare/`, `b1.7.3-rare-multi/`, `1.2.5/`, `1.2.5-multi/`, `1.2.5-rare/`, `1.2.5-rare-multi/` |
 | `evidence/b1.7.3/vanilla/wire/PIN` | Dedicated schema-2 PIN sealing all four Beta 1.7.3 wire baselines (independent of `vanilla/protocol/PIN`) |
 | `evidence/1.2.5/vanilla/wire/PIN` | Dedicated schema-2 PIN sealing all four Minecraft 1.2.5 wire baselines |
 
@@ -279,6 +279,27 @@ confirmation, `C1` digging the Chest while `C2` holds it open to trigger server-
 CloseWindow`, `C2` equipping armor slots `1..4` (`S2C 0x05`) and sneaking (`S2C 0x28`), `/tp
 WirePlayer2 WirePlayer1` (`S2C 0x22 EntityTeleport`), and `/kick WirePlayer2` (`S2C 0xFF` disconnect).
 
+### 16-client crowd session (`--session crowd`, `WireMultiCrowdHost`, Beta 1.7.3)
+
+Sixteen official clients (`WireCrowd01`..`WireCrowd16`, tags `C1`..`C16`) run in one host JVM,
+each in its own `WireLauncher` class loader, against one stepped official server. The fixture
+seeds them on a 4 x 4 grid, 4 blocks apart, inside chunk `(0, 0)` of the multi arena, each with a
+Gold Shovel, 8 Cobblestone and a Stone Sword. Each round every connected client ticks in index
+order, the server ticks once and every client waits for its packets; the tick server takes up to
+16 slots.
+
+1. `stage.01_join_see_crowd`: one login at a time; each client waits for its 49 chunks before the
+   next connects, then every client must see the other fifteen (`0x14` per peer, `0x05` equipment).
+2. `stage.02_crowd_move`: even rows walk south and odd rows north for 5 ticks, then back.
+3. `stage.03_crowd_pvp`: the eight even clients hit their east neighbours in one tick.
+4. `stage.04_half_quit`: `C9`..`C16` quit in one tick through `GuiIngameMenu`'s packet; the first
+   half keeps playing through the close timer and sees all eight despawn.
+5. `stage.05_logout`: `C1`..`C8` quit together.
+
+The normalizer writes each client's `C2S` and `S2C` streams in tag order (`mode multi-client
+clients=16`), with the multi-client entity mapping and peer movement coalescing of the
+2-client sessions.
+
 ## Normalization (`wire-trace 2`)
 
 Each stream is in the order its writer put the packets on the wire, and each line carries `t=`, the
@@ -347,7 +368,7 @@ Wire baselines are bound under their own `wire` domain PINs in `evidence/manifes
 leaving `evidence/b1.7.3/vanilla/protocol/PIN` completely untouched:
 
 - **`evidence/b1.7.3/vanilla/wire/PIN`** (`schema=2`, `game=b1.7.3`, `variant=vanilla`, `domain=wire`,
-  `evidence.sha256=`<!-- worldline:value pin.b173.vanilla.wire.evidence_sha256 -->21eb4cd732ef2cd321e7e09979edf070d025fea35c7c1914e05c0c7c948d1fc3<!-- /worldline:value -->,
+  `evidence.sha256=`<!-- worldline:value pin.b173.vanilla.wire.evidence_sha256 -->87e66b56fdb99c217552859b8baad277ee308526db5920921f19b065fe698b52<!-- /worldline:value -->,
   `coverage.packet-dirs=`<!-- worldline:value pin.b173.vanilla.wire.cov.packet-dirs -->64/71<!-- /worldline:value -->, `coverage.reachable-packet-dirs=`<!-- worldline:value pin.b173.vanilla.wire.cov.reachable-packet-dirs -->64/64<!-- /worldline:value -->)
 - **`evidence/1.2.5/vanilla/wire/PIN`** (`schema=2`, `game=1.2.5`, `variant=vanilla`, `domain=wire`,
   `evidence.sha256=`<!-- worldline:value pin.125.vanilla.wire.evidence_sha256 -->8d7ae272ede5f22cc42b558b306ef83b8bc2e4a0eeaf83e505269b358aff86c6<!-- /worldline:value -->,
@@ -355,16 +376,21 @@ leaving `evidence/b1.7.3/vanilla/protocol/PIN` completely untouched:
 
 | Mode | Evidence path | Packets | Entities | Chunks | `session.sha256` | `client-state.sha256` |
 | --- | --- | ---: | ---: | ---: | --- | --- |
-| `b1.7.3` single | `tools/harness/wire/evidence/` | <!-- worldline:value wire.b173_single.packets -->953<!-- /worldline:value --> | <!-- worldline:value wire.b173_single.entities -->11<!-- /worldline:value --> | <!-- worldline:value wire.b173_single.chunks -->150<!-- /worldline:value --> | `682328e33a53442d3d742e46c2fce60eb493dcf124714c29d35266cd242dc219` | `3196b5914227f5ca8d318e1166cc26e76188bcf64a41dde226cfd1f8dce01589` |
-| `b1.7.3 --multi` | `tools/harness/wire/evidence/b1.7.3-multi/` | <!-- worldline:value wire.b173_multi.packets -->626<!-- /worldline:value --> | <!-- worldline:value wire.b173_multi.entities -->3<!-- /worldline:value --> | <!-- worldline:value wire.b173_multi.chunks -->98<!-- /worldline:value --> | `5eb87d30c7c9ff5906db285a6cc62c1ef767aff18bbcac9853b1f088cee9337b` | `cad302501c79055d4efd275254133208586697a8a80589ff963099d8164ac9ec` |
-| `b1.7.3 --session rare` | `tools/harness/wire/evidence/b1.7.3-rare/` | <!-- worldline:value wire.b173_rare.packets -->1737<!-- /worldline:value --> | <!-- worldline:value wire.b173_rare.entities -->36<!-- /worldline:value --> | <!-- worldline:value wire.b173_rare.chunks -->114<!-- /worldline:value --> | `6cdd7068ca7786fbea20a108392994518ece7d79cbecfcece44a29c736db05b3` | `e233f4dcb353329768176f15b411caba56254e26a87e303a3615c2bda3ac440b` |
-| `b1.7.3 --session rare-multi` | `tools/harness/wire/evidence/b1.7.3-rare-multi/` | <!-- worldline:value wire.b173_rare_multi.packets -->515<!-- /worldline:value --> | <!-- worldline:value wire.b173_rare_multi.entities -->4<!-- /worldline:value --> | <!-- worldline:value wire.b173_rare_multi.chunks -->98<!-- /worldline:value --> | `5d68e53b50487220b0297b1d75f5d4c298da97ae65c8d16828db46abc5581ad8` | `9af9bab13ad6fa9f8a8546e63d6248c277023ddf34051f17f46ea81ba182b04f` |
-| `1.2.5` single | `tools/harness/wire/evidence/1.2.5/` | <!-- worldline:value wire.125_single.packets -->1275<!-- /worldline:value --> | <!-- worldline:value wire.125_single.entities -->15<!-- /worldline:value --> | <!-- worldline:value wire.125_single.chunks -->147<!-- /worldline:value --> | `65a89dbbcb8b3c32287b39cfb3561f6c952b1f6fb6cf4ce6c954a5f0ae0b44ab` | `f0210199449b1703a307c57034a3c46d0a8b5a9c988436079e2bf0e5484d5688` |
-| `1.2.5 --multi` | `tools/harness/wire/evidence/1.2.5-multi/` | <!-- worldline:value wire.125_multi.packets -->691<!-- /worldline:value --> | <!-- worldline:value wire.125_multi.entities -->3<!-- /worldline:value --> | <!-- worldline:value wire.125_multi.chunks -->98<!-- /worldline:value --> | `64fe416bfd236ad485b4c30de171ca2c800cde07fed95483e2f6a8ee1ac283a1` | `1d046421e69d660edd0648945c7f58ffc9162809d81e43a0f04a0e2f8bda479c` |
-| `1.2.5 --session rare` | `tools/harness/wire/evidence/1.2.5-rare/` | <!-- worldline:value wire.125_rare.packets -->2559<!-- /worldline:value --> | <!-- worldline:value wire.125_rare.entities -->41<!-- /worldline:value --> | <!-- worldline:value wire.125_rare.chunks -->166<!-- /worldline:value --> | `e7b85551cb944a3a16b9e0c3b7ae5b292a676b7c2a40c2585d6c91b05e05692e` | `f312773e145541c8d59c82f13d3365cc0e1c3fa31c1f6fac997e16916dd8a963` |
-| `1.2.5 --session rare-multi` | `tools/harness/wire/evidence/1.2.5-rare-multi/` | <!-- worldline:value wire.125_rare_multi.packets -->711<!-- /worldline:value --> | <!-- worldline:value wire.125_rare_multi.entities -->4<!-- /worldline:value --> | <!-- worldline:value wire.125_rare_multi.chunks -->98<!-- /worldline:value --> | `80a0050649c82fbdb054fea597369f5d086419f0e17e3e1148daecd31bc5138f` | `91e7c889ce376aacdd1df7455402edec40e56d18cf34542c17849ccd7c70baf9` |
+| `b1.7.3` single | `evidence/b1.7.3/vanilla/wire/` | <!-- worldline:value wire.b173_single.packets -->953<!-- /worldline:value --> | <!-- worldline:value wire.b173_single.entities -->11<!-- /worldline:value --> | <!-- worldline:value wire.b173_single.chunks -->150<!-- /worldline:value --> | `682328e33a53442d3d742e46c2fce60eb493dcf124714c29d35266cd242dc219` | `3196b5914227f5ca8d318e1166cc26e76188bcf64a41dde226cfd1f8dce01589` |
+| `b1.7.3 --multi` | `evidence/b1.7.3/vanilla/wire/multi/` | <!-- worldline:value wire.b173_multi.packets -->626<!-- /worldline:value --> | <!-- worldline:value wire.b173_multi.entities -->3<!-- /worldline:value --> | <!-- worldline:value wire.b173_multi.chunks -->98<!-- /worldline:value --> | `5eb87d30c7c9ff5906db285a6cc62c1ef767aff18bbcac9853b1f088cee9337b` | `cad302501c79055d4efd275254133208586697a8a80589ff963099d8164ac9ec` |
+| `b1.7.3 --session rare` | `evidence/b1.7.3/vanilla/wire/rare/` | <!-- worldline:value wire.b173_rare.packets -->1737<!-- /worldline:value --> | <!-- worldline:value wire.b173_rare.entities -->36<!-- /worldline:value --> | <!-- worldline:value wire.b173_rare.chunks -->114<!-- /worldline:value --> | `6cdd7068ca7786fbea20a108392994518ece7d79cbecfcece44a29c736db05b3` | `e233f4dcb353329768176f15b411caba56254e26a87e303a3615c2bda3ac440b` |
+| `b1.7.3 --session rare-multi` | `evidence/b1.7.3/vanilla/wire/rare-multi/` | <!-- worldline:value wire.b173_rare_multi.packets -->515<!-- /worldline:value --> | <!-- worldline:value wire.b173_rare_multi.entities -->4<!-- /worldline:value --> | <!-- worldline:value wire.b173_rare_multi.chunks -->98<!-- /worldline:value --> | `5d68e53b50487220b0297b1d75f5d4c298da97ae65c8d16828db46abc5581ad8` | `9af9bab13ad6fa9f8a8546e63d6248c277023ddf34051f17f46ea81ba182b04f` |
+| `b1.7.3 --session crowd` | `evidence/b1.7.3/vanilla/wire/crowd/` | 9552 | 16 | 784 | `d022bcc44d7f5ddf6a389623ed7f854c87877bee2b7028669d52bcd9a1dd1e64` | `04f1e0917fa4dce8b72a8bdf0747fecfc3c146e1500b1bb621fb6a3ba3e3fc6e` |
+| `1.2.5` single | `evidence/1.2.5/vanilla/wire/` | <!-- worldline:value wire.125_single.packets -->1275<!-- /worldline:value --> | <!-- worldline:value wire.125_single.entities -->15<!-- /worldline:value --> | <!-- worldline:value wire.125_single.chunks -->147<!-- /worldline:value --> | `65a89dbbcb8b3c32287b39cfb3561f6c952b1f6fb6cf4ce6c954a5f0ae0b44ab` | `f0210199449b1703a307c57034a3c46d0a8b5a9c988436079e2bf0e5484d5688` |
+| `1.2.5 --multi` | `evidence/1.2.5/vanilla/wire/multi/` | <!-- worldline:value wire.125_multi.packets -->691<!-- /worldline:value --> | <!-- worldline:value wire.125_multi.entities -->3<!-- /worldline:value --> | <!-- worldline:value wire.125_multi.chunks -->98<!-- /worldline:value --> | `64fe416bfd236ad485b4c30de171ca2c800cde07fed95483e2f6a8ee1ac283a1` | `1d046421e69d660edd0648945c7f58ffc9162809d81e43a0f04a0e2f8bda479c` |
+| `1.2.5 --session rare` | `evidence/1.2.5/vanilla/wire/rare/` | <!-- worldline:value wire.125_rare.packets -->2559<!-- /worldline:value --> | <!-- worldline:value wire.125_rare.entities -->41<!-- /worldline:value --> | <!-- worldline:value wire.125_rare.chunks -->166<!-- /worldline:value --> | `e7b85551cb944a3a16b9e0c3b7ae5b292a676b7c2a40c2585d6c91b05e05692e` | `f312773e145541c8d59c82f13d3365cc0e1c3fa31c1f6fac997e16916dd8a963` |
+| `1.2.5 --session rare-multi` | `evidence/1.2.5/vanilla/wire/rare-multi/` | <!-- worldline:value wire.125_rare_multi.packets -->711<!-- /worldline:value --> | <!-- worldline:value wire.125_rare_multi.entities -->4<!-- /worldline:value --> | <!-- worldline:value wire.125_rare_multi.chunks -->98<!-- /worldline:value --> | `80a0050649c82fbdb054fea597369f5d086419f0e17e3e1148daecd31bc5138f` | `91e7c889ce376aacdd1df7455402edec40e56d18cf34542c17849ccd7c70baf9` |
 
-Every mode was frozen from 2 identical sessions and then verified across 3 consecutive cold runs
+The crowd session was frozen from 2 identical sessions on a cloud VM and verified by 2 more there
+and by a recording on a workstation, all with the same trace and state hashes. Its trace (9,562
+lines) was committed in nine parts, as one commit may add at most 1,200 lines.
+
+Every other mode was frozen from 2 identical sessions and then verified across 3 consecutive cold runs
 (`rm -rf .worldline/wire`, 2 fresh sessions per `verify`): 8 sessions per mode with identical trace
 and state hashes. The 1.2.5 single-client trace was committed in two parts (C2S, then S2C), since
 it is longer than one commit may add. The b1.7.3 traces were refrozen when the scripted clicks moved to the
@@ -511,14 +537,14 @@ traces; `compare` reports the timing.
 ### Lockstep Replay of a Recorded Protocol 14 Session
 
 ```text
-java -Xmx1g tools/harness/wire/WireOracle.java replay-verify [--fast]
-java -Xmx1g tools/harness/wire/WireOracle.java replay-freeze
-java -Xmx1g tools/harness/wire/WireOracle.java replay-report <report-dir> [--out DIR] [--promote <case-dir>]
-java -Xmx1g tools/harness/wire/WireOracle.java replay-case <case-dir> [--stepped-server <exe>] [--out DIR]
+java -Xmx1g oracles/wire/WireOracle.java replay-verify [--fast]
+java -Xmx1g oracles/wire/WireOracle.java replay-freeze
+java -Xmx1g oracles/wire/WireOracle.java replay-report <report-dir> [--out DIR] [--promote <case-dir>]
+java -Xmx1g oracles/wire/WireOracle.java replay-case <case-dir> [--stepped-server <exe>] [--out DIR]
 ```
 
 `WireReplayRunner` replays the frozen Beta 1.7.3 single-client Protocol 14 transcript
-(`tools/harness/wire/evidence/session.trace`) directly against the lockstep server without running a
+(`evidence/b1.7.3/vanilla/wire/session.trace`) directly against the lockstep server without running a
 Minecraft client:
 
 1. `WireReplayCodec` parses the frozen `C2S` stream, restores N5-collapsed consecutive `0x0A Flying`
@@ -544,8 +570,8 @@ Minecraft client:
 ### Playtest Report Replay & Frozen Regression Cases
 
 ```text
-java -Xmx1g tools/harness/wire/WireOracle.java replay-report <report-dir> [--out DIR] [--promote <case-dir>]
-java -Xmx1g tools/harness/wire/WireOracle.java replay-case <case-dir> [--stepped-server <exe>] [--out DIR]
+java -Xmx1g oracles/wire/WireOracle.java replay-report <report-dir> [--out DIR] [--promote <case-dir>]
+java -Xmx1g oracles/wire/WireOracle.java replay-case <case-dir> [--stepped-server <exe>] [--out DIR]
 ```
 
 `WireReportRunner` connects external playtest report bundles (`lazuli report`) to the lockstep
@@ -572,10 +598,10 @@ official Beta 1.7.3 server:
 ### Stepped Protocol 14 server
 
 ```text
-java -Xmx1g tools/harness/wire/WireOracle.java verify --stepped-server /path/to/server
-java -Xmx1g tools/harness/wire/WireOracle.java verify --multi --stepped-server /path/to/server
-java -Xmx1g tools/harness/wire/WireOracle.java verify --session rare --stepped-server /path/to/server
-java -Xmx1g tools/harness/wire/WireOracle.java verify --session rare-multi --stepped-server /path/to/server
+java -Xmx1g oracles/wire/WireOracle.java verify --stepped-server /path/to/server
+java -Xmx1g oracles/wire/WireOracle.java verify --multi --stepped-server /path/to/server
+java -Xmx1g oracles/wire/WireOracle.java verify --session rare --stepped-server /path/to/server
+java -Xmx1g oracles/wire/WireOracle.java verify --session rare-multi --stepped-server /path/to/server
 ```
 
 The oracle starts the executable with `--step-port PORT`, the fixture world and the usual
@@ -615,7 +641,7 @@ trace, state and first differences under `.worldline/wire/stepped-single-record/
 
 ### Furnace save handoff (Beta 1.7.3)
 
-Run `java -Xmx1g tools/harness/wire/WireOracle.java furnace-handoff` for the three-process
+Run `java -Xmx1g oracles/wire/WireOracle.java furnace-handoff` for the three-process
 official control. Add `--server /absolute/path/to/lazuli-server` to run both arms from the
 same partially cooked save. One official client places an iron ore and coal, the middle server
 finishes smelting, and an official server reopens the result for the official client to collect.
@@ -624,7 +650,7 @@ saved furnace slots, item counts, damage and cook state. While the furnace burns
 initial save on both arms. The client and the saved player inventory both verify the collected ingot. Local transcripts, client state and saved NBT summaries live in the reported
 `.worldline/wire/furnace-handoff-*` directory.
 
-Run `java -Xmx1g tools/harness/wire/WireOracle.java furnace-stepped --server /absolute/path/to/lazuli-server`
+Run `java -Xmx1g oracles/wire/WireOracle.java furnace-stepped --server /absolute/path/to/lazuli-server`
 to compare persisted state at the same world ticks. The candidate has to accept
 `--step-port PORT` and the existing loopback `WireTickClient` protocol. Both arms use the
 same official client script. The server receives one STEP for each active client tick.

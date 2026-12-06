@@ -16,7 +16,7 @@ Worldline records which.
 
 ## The pin
 
-`artifacts/toolchains/game-jdk.properties` declares it (read by `tools/harness/GameJdk.java`):
+`toolchains/artifacts/game-jdk.properties` declares it (read by `oracles/harness/GameJdk.java`):
 
 | Key | Value |
 | --- | --- |
@@ -71,7 +71,7 @@ value) and drops every receipt of another game JDK.
 
 A receipt exists only for a passing full run on a JDK that records evidence. Every verify and
 freeze also writes `.worldline/observed/TARGET/COMMAND.properties` (`-fast` before `.properties`
-in fast mode; `tools/harness/ObservedHashes.java`), whatever the game JDK and whether the run
+in fast mode; `oracles/harness/ObservedHashes.java`), whatever the game JDK and whether the run
 passed: `game.jdk`, `jdk`, `mode`, `result` (`MATCH`, `DIFF N` or `FROZE`), `case.NAME=SHA256` for
 every case that produced a hash and `frozen.NAME=SHA256` for each case that differs. A run with
 differing cases still runs every case (every wire session of `--all`), reports each and fails at
@@ -100,7 +100,7 @@ The case names are the receipts' `case.NAME` keys.
 
 It prints the PINs per game JDK, for example
 `evidence game JDK: {temurin-21.0.13+9=25}, canonical temurin-1.8.0_514-b01 (reseal pending)`.
-`java tools/harness/GameJdk.java status` lists every entry with its JDK and what the reseal still
+`java oracles/harness/GameJdk.java status` lists every entry with its JDK and what the reseal still
 has to move.
 
 ## Freeze proofs
@@ -108,7 +108,7 @@ has to move.
 A freeze reuses a case's 4/4 proof ([FreezeProof](../guides/verifying-changes-quickly.md)) only
 when the receipt ran on the running harness JDK (it compiles the mapped twin and hashes) and on
 the running game JDK (`game.jdk`, else `jdk`, against `TwinJava.version`). A change of either
-runs every case 4/4; `artifacts/toolchains/game-jdk.properties` is also under `artifacts/`, which
+runs every case 4/4; `toolchains/artifacts/game-jdk.properties` is also under `artifacts/`, which
 every proof covers.
 
 ## Verify-fast
@@ -122,11 +122,11 @@ fails before the oracle starts. Each target prints its game JDK. A direct oracle
 ## Reseal
 
 ```text
-java tools/harness/Gate.java --reseal-jdk --plan     # the steps and which are done
-java tools/harness/Gate.java --reseal-jdk            # every step that runs headless on any host
-java tools/harness/Gate.java --reseal-jdk --local    # on the owner's PC: those plus window and render
-java tools/harness/Gate.java --reseal-jdk STEP...    # named steps only
-java tools/harness/Gate.java --reseal-jdk --seal     # EvidencePin seal of each finished entry
+java gate/Gate.java --reseal-jdk --plan     # the steps and which are done
+java gate/Gate.java --reseal-jdk            # every step that runs headless on any host
+java gate/Gate.java --reseal-jdk --local    # on the owner's PC: those plus window and render
+java gate/Gate.java --reseal-jdk STEP...    # named steps only
+java gate/Gate.java --reseal-jdk --seal     # EvidencePin seal of each finished entry
 ```
 
 Each step runs one freeze with `WORLDLINE_TWIN_JAVA` on the canonical JDK (checked against

@@ -16,21 +16,21 @@ tick. A reimplementation replays the same script and diffs its own state against
 first divergent tick and field are found directly.
 
 ```text
-java tools/harness/clientstep/ClientLockstep.java verify                # frozen evidence, 4 processes each
-java tools/harness/clientstep/ClientLockstep.java freeze                # rewrite the frozen evidence
-java tools/harness/clientstep/ClientLockstep.java verify:basics         # one evidence script
-java tools/harness/clientstep/ClientLockstep.java freeze:basics         # refreeze one script
-java tools/harness/clientstep/ClientLockstep.java basics                # one evidence script, unchecked
-java tools/harness/clientstep/ClientLockstep.java generate-SEED[-TICKS] # seeded mixed inputs (1500 ticks)
-CLIENTSTEP_SCRIPT=path java tools/harness/clientstep/ClientLockstep.java run
-CLIENTSTEP_COVERAGE=1 java tools/harness/clientstep/ClientLockstep.java verify   # plus JaCoCo
-java tools/harness/clientstep/ClientLockstep.java verify-VARIANT               # pinned loader/mod variant
-java tools/harness/clientstep/ClientLockstep.java freeze-VARIANT               # freeze a variant
-CLIENTSTEP_CASE=basics java tools/harness/clientstep/ClientLockstep.java verify-VARIANT
-java tools/harness/clientstep/ClientLockstep.java coverage-official[:NAME]       # official-only JaCoCo
-java tools/harness/clientstep/ClientLockstep.java connect-coverage-official[:NAME]
-java tools/harness/clientstep/ClientLockstep.java window-coverage-official[:NAME]
-java tools/harness/clientstep/ClientLockstep.java coverage-report               # merge XML/TSV reports
+java oracles/client-simulation/ClientLockstep.java verify                # frozen evidence, 4 processes each
+java oracles/client-simulation/ClientLockstep.java freeze                # rewrite the frozen evidence
+java oracles/client-simulation/ClientLockstep.java verify:basics         # one evidence script
+java oracles/client-simulation/ClientLockstep.java freeze:basics         # refreeze one script
+java oracles/client-simulation/ClientLockstep.java basics                # one evidence script, unchecked
+java oracles/client-simulation/ClientLockstep.java generate-SEED[-TICKS] # seeded mixed inputs (1500 ticks)
+CLIENTSTEP_SCRIPT=path java oracles/client-simulation/ClientLockstep.java run
+CLIENTSTEP_COVERAGE=1 java oracles/client-simulation/ClientLockstep.java verify   # plus JaCoCo
+java oracles/client-simulation/ClientLockstep.java verify-VARIANT               # pinned loader/mod variant
+java oracles/client-simulation/ClientLockstep.java freeze-VARIANT               # freeze a variant
+CLIENTSTEP_CASE=basics java oracles/client-simulation/ClientLockstep.java verify-VARIANT
+java oracles/client-simulation/ClientLockstep.java coverage-official[:NAME]       # official-only JaCoCo
+java oracles/client-simulation/ClientLockstep.java connect-coverage-official[:NAME]
+java oracles/client-simulation/ClientLockstep.java window-coverage-official[:NAME]
+java oracles/client-simulation/ClientLockstep.java coverage-report               # merge XML/TSV reports
 ```
 
 JDK 21 is required (the runner refuses another feature release because `HashMap` iteration
@@ -52,7 +52,7 @@ deleted as soon as the four traces have been compared.
 Every run executes the script in two mapped processes and two official processes; all four
 traces must be byte-identical.
 
-- **Mapped twin**: the driver (`tools/harness/clientstep/driver`, package `net.minecraft.src`)
+- **Mapped twin**: the driver (`oracles/client-simulation/driver`, package `net.minecraft.src`)
   compiled against the RetroMCP-recompiled client, with the official JAR's resources extracted
   beside it.
 - **Official twin**: the same driver bytecode translated to official names by
@@ -71,7 +71,7 @@ runner requires `minecraft/bin` for mapped processes and `jars/minecraft.jar!` f
 
 | Path | Role |
 | --- | --- |
-| `tools/harness/clientstep/ClientLockstep.java` | Single-file entry point: compiles `runner/` and starts `ClientstepRunner` |
+| `oracles/client-simulation/ClientLockstep.java` | Single-file entry point: compiles `runner/` and starts `ClientstepRunner` |
 | `runner/ClientstepRunner.java` | Selectors, input pins, evidence verify and freeze |
 | `runner/ClientstepBuild.java` | Compiles the stand-ins, launcher and driver; remaps; extracts JAR resources |
 | `runner/ClientstepTwins.java` | Runs 4 processes (or 2 variant processes) and compares their traces |
@@ -116,7 +116,7 @@ runner requires `minecraft/bin` for mapped processes and `jars/minecraft.jar!` f
 | `runner/ClientstepConnectRun.java`, `server/ClientstepServer.java`, `server/ClientstepServerFaults.java` | Connect mode: the official server process of each run, its main (`level.dat`, server ops) and fault/edge-packet ops (`drop`, `kick-login`, `access`, `s2c-edge`) |
 | `evidence/connect/` | Frozen connect-mode scripts and hashes, the published `mp-wire-login.net` |
 | `evidence/` | Frozen scripts, SHA-256 files and the published `basics.trace` |
-| `quality/run-loop-census.tsv`, `quality/run-loop-census-1.2.5.tsv`, `tools/harness/RunLoopCensusCheck.java` | Run-loop censuses (b1.7.3, 1.2.5) and their gate check (Run loop) |
+| `census/run-loop/run-loop-census.tsv`, `census/run-loop/run-loop-census-1.2.5.tsv`, `gate/RunLoopCensusCheck.java` | Run-loop censuses (b1.7.3, 1.2.5) and their gate check (Run loop) |
 
 ## Headless
 
@@ -239,7 +239,7 @@ modes loaded 455 and 445 chunks.
 ## Run loop
 
 One driver iteration is one `Minecraft.run` frame with exactly one tick (steps 1 to 6 of Tick).
-`quality/run-loop-census.tsv` is the census of that loop: every call and field write of
+`census/run-loop/run-loop-census.tsv` is the census of that loop: every call and field write of
 `Minecraft.run`, `Minecraft.runTick`, `EntityRenderer.updateCameraAndRender` and
 `EntityRenderer.renderWorld`, read from the official JAR in RetroMCP names with its number of call
 sites, and every vanilla method a client lockstep boundary overrides. Each row says, for the
@@ -248,7 +248,7 @@ driver or twin sources), `replayed(via CALL)` (reached inside another replayed c
 `skipped(reason)` or `reimplemented(PATH: proof)`. The render twin's frame and tick are described
 in [the render oracle](rendering.md#run-loop).
 
-`tools/harness/RunLoopCensusCheck.java` runs in the default gate (step `run-loop-census`), over this
+`gate/RunLoopCensusCheck.java` runs in the default gate (step `run-loop-census`), over this
 census and the 1.2.5 one (section Minecraft 1.2.5). With
 the official JAR and the RetroMCP mappings present it fails when a vanilla call site is missing
 from the census, when a site count changed, or when a row names a call the JAR does not make.
@@ -333,6 +333,7 @@ loaded and before tick 1. Block coordinates `x y z` are integers relative to the
 | `fault screen-info` | logs the canonical open screen tag and `GuiConnectFailed` message/detail with local ports and server hashes normalized |
 | `fault auth-proxy ok\|deny\|error\|off` | loopback HTTP `checkserver` responder for online-mode `NetClientHandler.handleHandshake` |
 | `fault connect cancel\|refused\|unknown-host\|bad-port\|timeout\|overflow` | client-side connect/disconnect probes (`GuiConnecting` Cancel, `ThreadConnectToServer` catches, `NetworkManager` read timeout and send-queue overflow) |
+| `tail stats-json\|paid-check\|isom-loadscreen\|os-dirs` / `tail isom-run SEED SIZE` | tail probes of vanilla code no input reaches in a headless run: the stats JSON codec and syncher, the offline paid check, the isometric preview canvas and `loadScreen`, `Minecraft.getAppDir` under each operating-system name `getOs` tells apart (`os.name` restored afterwards), and the preview's own render worker (`CanvasIsomPreview.run`, `TerrainTextureManager`) over a fresh save with that seed on a SIZE x SIZE canvas; the worker runs on the main thread and a watcher thread ends it when the canvas queue is empty |
 
 Attack and use target whatever `EntityRenderer.getMouseOver` finds along the player's look, so
 aiming is done with `look`/`turn` and the trace records the ray result. Riding a minecart or
@@ -762,11 +763,16 @@ health, inventory and position, and then plays seeded or systematic input:
 | `fault-saves-alpha` | generated, frames, trace 2, 85 ticks | missing/corrupt `level.dat`/`level.dat_old` fallback, empty `LevelName`, Alpha save conversion (`SaveConverterMcRegion`), corrupt `r.2.0.mcr`, blocked/tampered `session.lock`, blocked `level.dat_new`, corrupt/blocked `MapStorage`, `ChunkLoader` catches, read-only world directory | `9ad3f5d84fd379347c22b6c5d5b6787767675be739ad463bfeca2a5c3d6d4e2e` |
 | `fault-stats` | flat, none, trace 5, 10 ticks | `StatFileWriter`/`StatsSyncher` bad MD5 checksum, unknown stat ID, malformed JSON, `.dat`/`.old`/`.tmp` fallback chain, `NumberFormatException`, unreadable dir, legacy relocation, mixed-case rename, blocked `.tmp` send/receive catch handlers | `c33eac5807b3e2c8ee600fdb617cc1dedb89d153215770f47740600e8a917bc7` |
 | `cov-gui-rare-tail` | flat, frames, trace 5, 180 ticks | `PlayerControllerSP` instant-break & target-switch, `GuiEditSign` 4 wall orientations & arrow/backspace/15-char clamp, `GuiSlotStats` hover tooltips, `GuiControls` Escape, long wrapped `GuiIngame` chat, `GuiGameOver` Title Menu, `GuiCreateWorld` duplicate-folder suffix & seed 0, `GuiRenameWorld`/`GuiSelectWorld` Cancel | `def102391517784755a89e1ec3654eb65cfc37c9faf6a5b4bd9b2a95d8045ea4` |
+| `cov-tail-probes` | flat, none, 3 ticks | `tail isom-run`: the isometric preview's render worker (`CanvasIsomPreview.run`, `TerrainTextureManager`) over a fresh save, without a world and with a dragged view; `tail os-dirs`: `Minecraft.getAppDir` under seven operating-system names and a blocked folder | `11438f436281ba4eb08567720469cd31fe6503a4e8197059ed3b08f440152164` |
+| `cov-world-edges` | flat, frames, 520 ticks | the four 32,000,000 borders (blocks, torches, flowing water and lava, fire, walking past and falling), fire at y 127 under the build height, flowing water over a hole through the bedrock into the void | `0589f6d7487486e5dfd8dfea92eb9481cd6045c8eb514569f6a37b3117f7a447` |
+| `cov-place-faces` | flat, none, 408 ticks | lever, button, torch, redstone torch, ladder, trapdoor, sign, repeater and rail used on each face of a stone and a glass target standing on the ground, then the target removed (generated) | `41d15591c3436ad604e4f1c26c5d1cf835d7eb3fe09225d8c6684e63762bbd16` |
+| `cov-projectile-tail` | flat, frames, 1720 ticks | arrows into water and into a pig in its hurt cooldown, arrows whose wall block is broken, an arrow and a hook in the ground past 1200 ticks, a hook pulled 40 blocks away, a snowball and an arrow saved in flight by a rejoin, a full inventory refusing an arrow, sand falling into the void | `31c82a5417f5692e905405056fc8383d0c59b4dde648091f3bd04b2f24a226c1` |
+| `cov-block-neighbours` | flat, none, 290 ticks | dispensers taking their default direction from one opaque neighbour and firing each way, doors losing a half or their floor and powered at the upper half, portals in both orientations losing a frame block, pistons facing each way powered from each other side and pushing to y 0 and y 127, against 13 blocks, bedrock and a furnace, a sticky piston pulling a torch, redstone wire stepping up and down (generated) | `eb2dd886d14930a126b551798ddaa234d35927ff2c4b9eed202ce067acbc66c2` |
 
 `basics.trace` is published next to its script, because the script carries the comment line
 `# clientstep: publish-trace` (a directive the runner reads; as a comment it changes no script
 bytes); the others are frozen by hash, and `verify`
-left each agreed trace at `.worldline/clientstep/<name>.trace`. A full `verify` over all <!-- worldline:value manifest.b173.vanilla.client-simulation.headless -->50<!-- /worldline:value -->
+left each agreed trace at `.worldline/clientstep/<name>.trace`. A full `verify` over all <!-- worldline:value manifest.b173.vanilla.client-simulation.headless -->55<!-- /worldline:value -->
 headless scripts runs 4 processes per case (2 mapped, 2 official).
 
 ## Coverage
@@ -970,13 +976,13 @@ so its trace both records what only a real window shows and audits the headless 
 the real loop.
 
 ```text
-java tools/harness/clientstep/ClientLockstep.java window:NAME              # evidence/window/NAME or evidence/NAME
-CLIENTSTEP_SCRIPT=path java tools/harness/clientstep/ClientLockstep.java window-run
-java tools/harness/clientstep/ClientLockstep.java window-verify[:NAME]     # frozen real-window evidence
-java tools/harness/clientstep/ClientLockstep.java window-freeze[:NAME]
-java tools/harness/clientstep/ClientLockstep.java window-audit:A,B         # both modes, then the audit report
-java tools/harness/clientstep/ClientLockstep.java window-compare:A,B       # the report again from both traces
-java tools/harness/clientstep/ClientLockstep.java window-scene:gui-main-menu
+java oracles/client-simulation/ClientLockstep.java window:NAME              # evidence/window/NAME or evidence/NAME
+CLIENTSTEP_SCRIPT=path java oracles/client-simulation/ClientLockstep.java window-run
+java oracles/client-simulation/ClientLockstep.java window-verify[:NAME]     # frozen real-window evidence
+java oracles/client-simulation/ClientLockstep.java window-freeze[:NAME]
+java oracles/client-simulation/ClientLockstep.java window-audit:A,B         # both modes, then the audit report
+java oracles/client-simulation/ClientLockstep.java window-compare:A,B       # the report again from both traces
+java oracles/client-simulation/ClientLockstep.java window-scene:gui-main-menu
 ```
 
 Outputs go to `.worldline/clientstep/window/`: `NAME.trace` (the agreed trace), `NAME.audio` (the
@@ -1131,7 +1137,7 @@ is `calm1` to `calm3`), so those sounds are `none`: they are missing locally, no
 
 ### Private-window click timing
 
-`java -Xmx1g tools/harness/clientstep/ClientLockstep.java window-click-latency` measures the
+`java -Xmx1g oracles/client-simulation/ClientLockstep.java window-click-latency` measures the
 Options button on the official Beta title screen. Four fresh processes use separate private
 displays. The two click runs press with XTest. Both controls position the pointer at the same
 button and leave it there. The run writes `click-latency.json`, traces and mixed WAV files
@@ -1240,12 +1246,12 @@ the chat key, `GuiEditSign`'s `Packet130`, `GuiSleepMP` and Leave Bed, the multi
 `GuiIngameMenu`, and `stat.joinMultiplayer`.
 
 ```text
-java tools/harness/clientstep/ClientLockstep.java connect-verify            # evidence/connect, 4 pairs each
-java tools/harness/clientstep/ClientLockstep.java connect-freeze[:NAME]
-java tools/harness/clientstep/ClientLockstep.java connect-verify:NAME
-java tools/harness/clientstep/ClientLockstep.java connect:NAME              # one script, unchecked
+java oracles/client-simulation/ClientLockstep.java connect-verify            # evidence/connect, 4 pairs each
+java oracles/client-simulation/ClientLockstep.java connect-freeze[:NAME]
+java oracles/client-simulation/ClientLockstep.java connect-verify:NAME
+java oracles/client-simulation/ClientLockstep.java connect:NAME              # one script, unchecked
 CLIENTSTEP_KEEP=1 ...                                                       # keep the run directories (server.log)
-WORLDLINE_CONNECT_CANDIDATE=/path/to/server java tools/harness/clientstep/ClientLockstep.java connect-candidate:NAME
+WORLDLINE_CONNECT_CANDIDATE=/path/to/server java oracles/client-simulation/ClientLockstep.java connect-candidate:NAME
 ```
 
 `connect-candidate:NAME` runs the official client once against the executable named by
@@ -1375,7 +1381,7 @@ for the whole session, and those `Packet53`/`Packet52` changes reach the client 
 
 ### Frozen connect evidence
 
-`tools/harness/clientstep/evidence/connect/`. Every script shares the seeds, the spawn `0,100,0`,
+`evidence/b1.7.3/vanilla/client-simulation/connect/`. Every script shares the seeds, the spawn `0,100,0`,
 time 1000 (14000 for the bed) and a stone platform at y 99 from x -12 to 44 and z -12 to 12; the
 player spawns at (-3.5, 100, 8.5) and works east of x 16, outside the spawn protection, unless a
 step is about the protection.
@@ -1435,7 +1441,7 @@ connect-mode driver in the same run.
 Official-client JaCoCo 0.8.12 merged across the headless, connect and real-window runs
 (`Minecraft` methods unioned across the headless and real-window class rewrites). The reachable
 columns subtract the 403 dead branches and 144 dead methods of `b1.7.3 client` in
-`tools/harness/subsystems/unreachable.tsv`. BEFORE is the 60 earlier cases (35 headless, 13
+`census/unreachable/unreachable.tsv`. BEFORE is the 60 earlier cases (35 headless, 13
 connect, 12 real-window); AFTER adds the 10 headless and 4 connect tail scripts (74 cases):
 
 | Category | Classes | Raw Branches BEFORE -> AFTER | DeadB | Reachable Branches BEFORE -> AFTER | Reachable Methods BEFORE -> AFTER |
@@ -1533,26 +1539,26 @@ executes prefers `covered-client`. The newly covered surfaces are the multiplaye
 
 Official-client JaCoCo 0.8.12 merged across all headless, connect and real-window runs
 (`merged-report.xml` + `report.xml` + `window-report.xml`, unioning `Minecraft` across headless
-and real-window class rewrites) against the <!-- worldline:value unreachable.b173.client.rows -->334<!-- /worldline:value --> `b1.7.3 client` rows
-(<!-- worldline:value unreachable.b173.client.dead_branches -->581<!-- /worldline:value --> dead branches, <!-- worldline:value unreachable.b173.client.dead_methods -->169<!-- /worldline:value --> dead methods) in `tools/harness/subsystems/unreachable.tsv`.
+and real-window class rewrites) against the 334 `b1.7.3 client` rows
+(581 dead branches, 169 dead methods) in `census/unreachable/unreachable.tsv`.
 BEFORE is the 76-case post-tail baseline (46 headless including `cov-client-tail`, 17 connect,
 13 real-window including `startup-crash`); AFTER adds the 7 new fault-input and rare-tail cases
 (`fault-options-texpacks`, `fault-saves-alpha`, `fault-stats`, `cov-gui-rare-tail`,
 `connect/mp-fault-drops`, `connect/mp-fault-kicks`, `connect/mp-rare-tail`) for
-<!-- worldline:value manifest.b173.vanilla.client-simulation.headless -->50<!-- /worldline:value --> headless,
-<!-- worldline:value manifest.b173.vanilla.client-simulation.connect -->20<!-- /worldline:value --> connect and
-13 real-window cases (<!-- worldline:value manifest.b173.vanilla.client-simulation.window -->14<!-- /worldline:value --> window manifest entries including `window-resources`):
+50 headless,
+20 connect and
+13 real-window cases (14 window manifest entries including `window-resources`):
 
 | Category | Classes | Instructions BEFORE -> AFTER | Raw Branches BEFORE -> AFTER | DeadB | Reachable Branches BEFORE -> AFTER | Reachable Methods BEFORE -> AFTER |
 | --- | ---: | --- | --- | ---: | --- | --- |
-| `logic` | <!-- worldline:value cov.b173.client.cat.logic.classes -->399<!-- /worldline:value --> | 126,549 -> <!-- worldline:value cov.b173.client.cat.logic.raw_instr -->127,867 / 142,664<!-- /worldline:value --> (88.7% -> <!-- worldline:value cov.b173.client.cat.logic.raw_instr.pct -->89.6%<!-- /worldline:value -->) | 11,491 -> <!-- worldline:value cov.b173.client.cat.logic.raw_branches -->11,606 / 14,220<!-- /worldline:value --> (80.8% -> <!-- worldline:value cov.b173.client.cat.logic.raw_branches.pct -->81.6%<!-- /worldline:value -->) | <!-- worldline:value cov.b173.client.cat.logic.dead_b -->491<!-- /worldline:value --> | 11,491 -> <!-- worldline:value cov.b173.client.cat.logic.reach_branches -->11,606 / 13,729<!-- /worldline:value --> (83.70% -> <!-- worldline:value cov.b173.client.cat.logic.reach_branches.pct2 -->84.54%<!-- /worldline:value -->) | 2,980 -> <!-- worldline:value cov.b173.client.cat.logic.reach_methods_pct -->3,008 / 3,255 (92.4%)<!-- /worldline:value --> |
-| `network` | <!-- worldline:value cov.b173.client.cat.network.classes -->79<!-- /worldline:value --> | 7,936 -> <!-- worldline:value cov.b173.client.cat.network.raw_instr -->8,607 / 10,644<!-- /worldline:value --> (74.6% -> <!-- worldline:value cov.b173.client.cat.network.raw_instr.pct -->80.9%<!-- /worldline:value -->) | 385 -> <!-- worldline:value cov.b173.client.cat.network.raw_branches -->473 / 622<!-- /worldline:value --> (61.9% -> <!-- worldline:value cov.b173.client.cat.network.raw_branches.pct -->76.0%<!-- /worldline:value -->) | <!-- worldline:value cov.b173.client.cat.network.dead_b -->14<!-- /worldline:value --> | 385 -> <!-- worldline:value cov.b173.client.cat.network.reach_branches -->473 / 608<!-- /worldline:value --> (63.32% -> <!-- worldline:value cov.b173.client.cat.network.reach_branches.pct2 -->77.80%<!-- /worldline:value -->) | 406 -> <!-- worldline:value cov.b173.client.cat.network.reach_methods_pct -->423 / 512 (82.6%)<!-- /worldline:value --> |
-| `logic+network` | <!-- worldline:value cov.b173.client.logic_network.classes -->478<!-- /worldline:value --> | 134,485 -> <!-- worldline:value cov.b173.client.logic_network.raw_instr -->136,474 / 153,308<!-- /worldline:value --> (87.7% -> <!-- worldline:value cov.b173.client.logic_network.raw_instr.pct -->89.0%<!-- /worldline:value -->) | 11,876 -> <!-- worldline:value cov.b173.client.logic_network.raw_branches -->12,079 / 14,842<!-- /worldline:value --> (80.0% -> <!-- worldline:value cov.b173.client.logic_network.raw_branches.pct -->81.4%<!-- /worldline:value -->) | <!-- worldline:value cov.b173.client.logic_network.dead_b -->505<!-- /worldline:value --> | 11,876 -> <!-- worldline:value cov.b173.client.logic_network.reach_branches -->12,079 / 14,337<!-- /worldline:value --> (82.83% -> <!-- worldline:value cov.b173.client.logic_network.reach_branches.pct2 -->84.25%<!-- /worldline:value -->) | 3,386 -> <!-- worldline:value cov.b173.client.logic_network.reach_methods_pct -->3,431 / 3,767 (91.1%)<!-- /worldline:value --> |
-| `render` | <!-- worldline:value cov.b173.client.cat.render.classes -->108<!-- /worldline:value --> | 53,458 -> <!-- worldline:value cov.b173.client.cat.render.raw_instr -->53,773 / 58,258<!-- /worldline:value --> (91.8% -> <!-- worldline:value cov.b173.client.cat.render.raw_instr.pct -->92.3%<!-- /worldline:value -->) | 2,347 -> <!-- worldline:value cov.b173.client.cat.render.raw_branches -->2,374 / 2,900<!-- /worldline:value --> (80.9% -> <!-- worldline:value cov.b173.client.cat.render.raw_branches.pct -->81.9%<!-- /worldline:value -->) | <!-- worldline:value cov.b173.client.cat.render.dead_b -->65<!-- /worldline:value --> | 2,347 -> <!-- worldline:value cov.b173.client.cat.render.reach_branches -->2,374 / 2,835<!-- /worldline:value --> (82.79% -> <!-- worldline:value cov.b173.client.cat.render.reach_branches.pct2 -->83.74%<!-- /worldline:value -->) | 480 -> <!-- worldline:value cov.b173.client.cat.render.reach_methods_pct -->490 / 506 (96.8%)<!-- /worldline:value --> |
-| `gl` | <!-- worldline:value cov.b173.client.cat.gl.classes -->18<!-- /worldline:value --> | 1,625 -> <!-- worldline:value cov.b173.client.cat.gl.raw_instr_pct -->1,625 / 2,841 (57.2%)<!-- /worldline:value --> | 50 -> <!-- worldline:value cov.b173.client.cat.gl.raw_branches_pct -->50 / 194 (25.8%)<!-- /worldline:value --> | <!-- worldline:value cov.b173.client.cat.gl.dead_b -->6<!-- /worldline:value --> | 50 -> <!-- worldline:value cov.b173.client.cat.gl.reach_branches -->50 / 188<!-- /worldline:value --> (<!-- worldline:value cov.b173.client.cat.gl.reach_branches.pct2 -->26.60%<!-- /worldline:value -->) | 51 -> <!-- worldline:value cov.b173.client.cat.gl.reach_methods_pct -->51 / 77 (66.2%)<!-- /worldline:value --> |
-| `sound` | <!-- worldline:value cov.b173.client.cat.sound.classes -->72<!-- /worldline:value --> | 617 -> <!-- worldline:value cov.b173.client.cat.sound.raw_instr_pct -->617 / 37,950 (1.6%)<!-- /worldline:value --> | 47 -> <!-- worldline:value cov.b173.client.cat.sound.raw_branches_pct -->47 / 3,355 (1.4%)<!-- /worldline:value --> | <!-- worldline:value cov.b173.client.cat.sound.dead_b -->0<!-- /worldline:value --> | 47 -> <!-- worldline:value cov.b173.client.cat.sound.reach_branches -->47 / 3,355<!-- /worldline:value --> (<!-- worldline:value cov.b173.client.cat.sound.reach_branches.pct2 -->1.40%<!-- /worldline:value -->) | 17 -> <!-- worldline:value cov.b173.client.cat.sound.reach_methods_pct -->17 / 797 (2.1%)<!-- /worldline:value --> |
-| `library` | <!-- worldline:value cov.b173.client.cat.library.classes -->41<!-- /worldline:value --> | 1,916 -> <!-- worldline:value cov.b173.client.cat.library.raw_instr -->1,966 / 2,756<!-- /worldline:value --> (69.5% -> <!-- worldline:value cov.b173.client.cat.library.raw_instr.pct -->71.3%<!-- /worldline:value -->) | 125 -> <!-- worldline:value cov.b173.client.cat.library.raw_branches -->126 / 202<!-- /worldline:value --> (61.9% -> <!-- worldline:value cov.b173.client.cat.library.raw_branches.pct -->62.4%<!-- /worldline:value -->) | <!-- worldline:value cov.b173.client.cat.library.dead_b -->5<!-- /worldline:value --> | 125 -> <!-- worldline:value cov.b173.client.cat.library.reach_branches -->126 / 197<!-- /worldline:value --> (63.45% -> <!-- worldline:value cov.b173.client.cat.library.reach_branches.pct2 -->63.96%<!-- /worldline:value -->) | 161 -> <!-- worldline:value cov.b173.client.cat.library.reach_methods_pct -->164 / 202 (81.2%)<!-- /worldline:value --> |
-| `ALL` | <!-- worldline:value cov.b173.client.all.classes -->717<!-- /worldline:value --> | 192,101 -> <!-- worldline:value cov.b173.client.all.raw_instr -->194,455 / 255,113<!-- /worldline:value --> (75.3% -> <!-- worldline:value cov.b173.client.all.raw_instr.pct -->76.2%<!-- /worldline:value -->) | 14,445 -> <!-- worldline:value cov.b173.client.all.raw_branches -->14,676 / 21,493<!-- /worldline:value --> (67.2% -> <!-- worldline:value cov.b173.client.all.raw_branches.pct -->68.3%<!-- /worldline:value -->) | <!-- worldline:value unreachable.b173.client.dead_branches -->581<!-- /worldline:value --> | 14,445 -> <!-- worldline:value cov.b173.client.all.reach_branches -->14,676 / 20,912<!-- /worldline:value --> (69.08% -> <!-- worldline:value cov.b173.client.all.reach_branches.pct2 -->70.18%<!-- /worldline:value -->) | 4,095 -> <!-- worldline:value cov.b173.client.all.reach_methods_pct -->4,153 / 5,349 (77.6%)<!-- /worldline:value --> |
+| `logic` | 399 | 126,549 -> 127,867 / 142,664 (88.7% -> 89.6%) | 11,491 -> 11,606 / 14,220 (80.8% -> 81.6%) | 491 | 11,491 -> 11,606 / 13,729 (83.70% -> 84.54%) | 2,980 -> 3,008 / 3,255 (92.4%) |
+| `network` | 79 | 7,936 -> 8,607 / 10,644 (74.6% -> 80.9%) | 385 -> 473 / 622 (61.9% -> 76.0%) | 14 | 385 -> 473 / 608 (63.32% -> 77.80%) | 406 -> 423 / 512 (82.6%) |
+| `logic+network` | 478 | 134,485 -> 136,474 / 153,308 (87.7% -> 89.0%) | 11,876 -> 12,079 / 14,842 (80.0% -> 81.4%) | 505 | 11,876 -> 12,079 / 14,337 (82.83% -> 84.25%) | 3,386 -> 3,431 / 3,767 (91.1%) |
+| `render` | 108 | 53,458 -> 53,773 / 58,258 (91.8% -> 92.3%) | 2,347 -> 2,374 / 2,900 (80.9% -> 81.9%) | 65 | 2,347 -> 2,374 / 2,835 (82.79% -> 83.74%) | 480 -> 490 / 506 (96.8%) |
+| `gl` | 18 | 1,625 -> 1,625 / 2,841 (57.2%) | 50 -> 50 / 194 (25.8%) | 6 | 50 -> 50 / 188 (26.60%) | 51 -> 51 / 77 (66.2%) |
+| `sound` | 72 | 617 -> 617 / 37,950 (1.6%) | 47 -> 47 / 3,355 (1.4%) | 0 | 47 -> 47 / 3,355 (1.40%) | 17 -> 17 / 797 (2.1%) |
+| `library` | 41 | 1,916 -> 1,966 / 2,756 (69.5% -> 71.3%) | 125 -> 126 / 202 (61.9% -> 62.4%) | 5 | 125 -> 126 / 197 (63.45% -> 63.96%) | 161 -> 164 / 202 (81.2%) |
+| `ALL` | 717 | 192,101 -> 194,455 / 255,113 (75.3% -> 76.2%) | 14,445 -> 14,676 / 21,493 (67.2% -> 68.3%) | 581 | 14,445 -> 14,676 / 20,912 (69.08% -> 70.18%) | 4,095 -> 4,153 / 5,349 (77.6%) |
 
 Per-class gains across the 7 new scripts (raw branches): `NetClientHandler` (`116 -> 151/162`,
 99.3% instr), `SaveConverterMcRegion` (`10 -> 29/34`, 99.8% instr), `StatFileWriter`
@@ -1610,7 +1616,7 @@ Bytecode-verified from the baseline-76 vs after-83 official JaCoCo XML diff and 
 
 #### What stays uncovered and why
 
-After subtracting the <!-- worldline:value unreachable.b173.client.dead_branches -->581<!-- /worldline:value --> dead branches in `unreachable.tsv`,
+After subtracting the 581 dead branches in `unreachable.tsv`,
 `2,123` `logic` branches and `135` `network` branches remain missed (`2,258` `logic+network`):
 
 - **Non-vanilla/standalone client code (`244` `logic`):** `ChunkProviderSky` (`144`) and
@@ -1632,6 +1638,63 @@ After subtracting the <!-- worldline:value unreachable.b173.client.dead_branches
   `Container`/`InventoryPlayer`/`MapData` (`26` each), `WorldClient` (`21`), `PlayerControllerMP`
   (`11`), `NetClientHandler` (`11`), and `NetworkManager` (`5`).
 
+### Client tail round 3 (official client JAR, JaCoCo 0.8.12)
+
+Official-client JaCoCo 0.8.12 merged across the headless, connect and real-window runs as above.
+BEFORE is the 83 cases of the fault-tail round against the ledger of that time (491 dead `logic`
+and 14 dead `network` branches). AFTER adds five headless cases (`cov-tail-probes`,
+`cov-world-edges`, `cov-place-faces`, `cov-projectile-tail`, `cov-block-neighbours`) for <!-- worldline:value manifest.b173.vanilla.client-simulation.headless -->55<!-- /worldline:value --> headless, <!-- worldline:value manifest.b173.vanilla.client-simulation.connect -->20<!-- /worldline:value --> connect and
+13 real-window cases, and subtracts the ledger with two new rules (`local-const-only` and the
+shadowed caller, [unreachable code](unreachable-code.md) rules 18 and 19): <!-- worldline:value unreachable.b173.client.rows -->345<!-- /worldline:value --> `b1.7.3 client` rows,
+<!-- worldline:value unreachable.b173.client.dead_branches -->622<!-- /worldline:value --> dead branches. The real-window execution data is that of the fault-tail round; the window
+cases were verified 4/4 again with the driver of this round and their traces did not change.
+
+| Category | Raw branches AFTER | DeadB BEFORE -> AFTER | Reachable branches BEFORE -> AFTER | Reachable methods AFTER |
+| --- | --- | ---: | --- | --- |
+| `logic` | <!-- worldline:value cov.b173.client.cat.logic.raw_branches -->11,810 / 14,220<!-- /worldline:value --> | 491 -> <!-- worldline:value cov.b173.client.cat.logic.dead_b -->496<!-- /worldline:value --> | 11,606 / 13,729 (84.54%) -> <!-- worldline:value cov.b173.client.cat.logic.reach_branches -->11,810 / 13,724<!-- /worldline:value --> (<!-- worldline:value cov.b173.client.cat.logic.reach_branches.pct2 -->86.05%<!-- /worldline:value -->) | <!-- worldline:value cov.b173.client.cat.logic.reach_methods_pct -->3,016 / 3,251 (92.8%)<!-- /worldline:value --> |
+| `network` | <!-- worldline:value cov.b173.client.cat.network.raw_branches -->473 / 622<!-- /worldline:value --> | 14 -> <!-- worldline:value cov.b173.client.cat.network.dead_b -->30<!-- /worldline:value --> | 473 / 608 (77.80%) -> <!-- worldline:value cov.b173.client.cat.network.reach_branches -->473 / 592<!-- /worldline:value --> (<!-- worldline:value cov.b173.client.cat.network.reach_branches.pct2 -->79.90%<!-- /worldline:value -->) | <!-- worldline:value cov.b173.client.cat.network.reach_methods_pct -->423 / 510 (82.9%)<!-- /worldline:value --> |
+| `logic+network` | 12,264 / 14,842 | 505 -> <!-- worldline:value cov.b173.client.logic_network.dead_b -->526<!-- /worldline:value --> | 12,079 / 14,337 (84.25%) -> <!-- worldline:value cov.b173.client.logic_network.reach_branches -->12,283 / 14,316<!-- /worldline:value --> (<!-- worldline:value cov.b173.client.logic_network.reach_branches.pct2 -->85.80%<!-- /worldline:value -->) | |
+| `render` | <!-- worldline:value cov.b173.client.cat.render.raw_branches -->2,375 / 2,900<!-- /worldline:value --> | 65 -> <!-- worldline:value cov.b173.client.cat.render.dead_b -->85<!-- /worldline:value --> | 2,374 / 2,835 (83.74%) -> <!-- worldline:value cov.b173.client.cat.render.reach_branches -->2,375 / 2,815<!-- /worldline:value --> (<!-- worldline:value cov.b173.client.cat.render.reach_branches.pct2 -->84.37%<!-- /worldline:value -->) | <!-- worldline:value cov.b173.client.cat.render.reach_methods_pct -->490 / 506 (96.8%)<!-- /worldline:value --> |
+
+Per-class branch gains (raw): `TerrainTextureManager` (`0 -> 79/94`), `World` (`805 -> 840/984`),
+`Minecraft` (`367 -> 379/516`, `getOs` and `getAppDir`), `BlockTorch` (`72 -> 83/88`),
+`BlockLever` (`115 -> 121/140`), `EntityArrow` (`54 -> 59/74`), `EntitySnowball` (`36 -> 41/66`),
+`BlockButton` (`102 -> 106/138`), `ChunkCache` (`51 -> 55/66`), `BlockLadder` (`51 -> 54/66`),
+`Chunk` (`190 -> 193/212`), `EntityRenderer` (`222 -> 225/276`), `BlockDoor`, `BlockDispenser`
+and `BlockPistonBase` (5 each). The 83 earlier cases kept
+their frozen SHA-256 hashes (4/4 at this round's driver).
+
+#### What stays uncovered in round 3
+
+`logic` keeps 1,914 reachable branches unhit and `network` 119. An instruction-level reading of
+the same execution data (each unhit branch with its method and source condition) gives these
+groups; the counts are of that reading, which differs from JaCoCo's report by its filters:
+
+- **Gameplay corners (`~1,080` `logic`, `~52` `network`):** one outcome of a condition the frozen
+  cases evaluate but never decide the other way, for example a door half or a portal frame block
+  removed in one order only, rail and minecart junctions, wolf and player AI, container clicks
+  and GUI hit tests; each needs its own scripted situation.
+- **Null, type and side guards (`~320` `logic`, `~16` `network`):** a `null` or non-`null`
+  value, an `instanceof` outcome or the other side of `multiplayerWorld` at a call the cases
+  never produce (for example `GuiIngame.field_933_a`, never assigned, or a singleplayer path
+  inside a connect run).
+- **Blocks never entered (`~160` `logic`, `~21` `network`):** conditions nested under a branch
+  the cases never take (the first of the group decides the rest).
+- **Window, launcher and shutdown code (`~24` `logic`):** `Minecraft.toggleFullscreen`, `resize`,
+  `startMainThread`, `main`, the crash, close-request and out-of-memory paths of `run`, and the
+  applet shutdown; the real-window driver keeps one 854 x 480 canvas and ends without a shutdown.
+- **Server-side window sync (`15` `logic`):** `Container.updateCraftingResults`,
+  `ContainerFurnace.updateCraftingResults`, `ItemStack.areItemStacksEqual` and
+  `isItemStackEqual` run only from `Container.onCraftMatrixChanged`, which both
+  `InventoryCrafting` hosts (`ContainerPlayer`, `ContainerWorkbench`) override.
+- **Interval-dead (`15` `logic`):** `TerrainTextureManager.func_799_a` tests a column offset in
+  `0..30` and a row in `2..159` against bounds outside those ranges.
+- **Angle wraps, NaN guards, long horizons and save flags (`~51` `logic`):** interpolated
+  rotations never step by 180 degrees, `World.func_28105_a` NaN vectors, objects resting 1,200
+  ticks, and the `inGround` flag of a saved projectile, which only crafted NBT sets.
+- **World border (`8` `logic`):** `setBlock` and `setBlockMetadata` past `±32,000,000` and above
+  y 127, which no vanilla caller reaches with such coordinates in the scripted situations.
+
 ### Crosscheck with the wire oracle
 
 `mp-wire-login` replays the start of the wire oracle's b1.7.3 single-client session with this
@@ -1640,7 +1703,7 @@ and for 111 ticks the wire client's inputs through the LWJGL queue: the walk eas
 the dig (pitch 62, the attack button held), the walk over the drop, hotbar slot 2, the Cobblestone
 placed on top of (12, 69, 8) (pitch 36, one use click) and, in the inventory screen, the five clicks
 of the 2x2 craft. `CrossCheckClientWire` (default gate, cross-oracle step) compares its published
-packet sequence with the frozen wire transcript `tools/harness/wire/evidence/session.trace`: a
+packet sequence with the frozen wire transcript `evidence/b1.7.3/vanilla/wire/session.trace`: a
 server-to-client packet of wire tick T is handled in client tick T + 1, a client-to-server packet
 taken in client tick K is covered by wire tick K + 1, and the wire's N5 and N6 normalizations
 (consecutive Flying packets, non-player tracker motion) are applied to the client side. All 138
@@ -1658,7 +1721,7 @@ when it closes that screen (`EntityClientPlayerMP.closeScreen`).
 ## Loader variants
 
 Client loader and mod variants live under `evidence/b1.7.3/<variant>/client-simulation/` with
-schema-3 PINs and are verified by `java tools/harness/clientstep/ClientLockstep.java verify-VARIANT`
+schema-3 PINs and are verified by `java oracles/client-simulation/ClientLockstep.java verify-VARIANT`
 (or `freeze-VARIANT`, with optional `CLIENTSTEP_CASE=<name>` and `CLIENTSTEP_COLLECT=1` for
 collecting new hazard call sites).
 
@@ -1694,6 +1757,14 @@ collecting new hazard call sites).
   stand-ins and `Drawable`/`SharedDrawable` under `headless/org/lwjgl/opengl/` satisfy Arsenic's
   startup queries without native LWJGL. For `ornithe`, `loader.hooks=none` needs only Ornithe Meta's
   `-Dfabric.fixPackageAccess=true` and `-Dfabric.gameVersion=b1.7.3`.
+- **lazuli-loader (`loader.hooks=lazuli-loader`):** the lazuli-loader's client archive is a Fabric mod
+  beside the game under Ornithe's Knot, as on the server ([lazuli-loader](server-simulation.md#lazuli-loader-knot-ornithe-host)).
+  With no adapter archive it injects no hook site: `lazuli-loader` runs the vanilla cases against
+  vanilla, and `lazuli-loader+probe` runs `ornithe+probe`'s case with the loader's `mod` line added.
+  `equivalent.variant` (`ClientstepEquivalence`) checks a variant against another loader's frozen
+  evidence with the server's rules ([cross-loader equivalence](server-simulation.md#cross-loader-equivalence)):
+  the same hash for a loader-neutral case, the same masked hash (`equivalent.<case>.sha256`) for a
+  native-era one.
 - **Modded scripts (`client-script 2`):** Native-era cases declare `client-script 2` with pinned
   `loader`, `mod`, `mod-seed` and `mod-trace 1` header lines. `ClientstepModTrace` records the
   pinned loader/mod header, a setup registry snapshot (`r` lines for blocks, items, entities and
@@ -1790,19 +1861,19 @@ Exact bytecode-verified divergence causes (each case's exact first tick is recor
 ## Minecraft 1.2.5 (mod-surface-scoped)
 
 Passing `--game 1.2.5` runs the mod-surface-scoped Minecraft 1.2.5 client lockstep driver
-(`tools/harness/clientstep/driver125/`) against official `minecraft-1.2.5-client.jar`
+(`oracles/client-simulation/driver125/`) against official `minecraft-1.2.5-client.jar`
 (`c1c3740a912ef523a8bd46605ab5708643498330140cba175c7ce6f177e468e1`) and the RetroMCP-recompiled
 1.2.5 mapped client (`local/workspaces/1.2.5/minecraft/bin`), with `b1.7.3` remaining the default.
 Scope is governed strictly by the bytecode mod-surface census in
 [`docs/reference/mod-surface-1.2.5.md`](mod-surface-1.2.5.md) and
-`tools/harness/subsystems/mod-surface-1.2.5.tsv`: vanilla-only audio, music/ambient perception,
+`census/mod-surface/mod-surface-1.2.5.tsv`: vanilla-only audio, music/ambient perception,
 standalone menus, and achievement/stats sync (`calling_mods = 0`) are excluded.
 
 ```text
-java -Xmx1g tools/harness/clientstep/ClientLockstep.java --game 1.2.5 verify
-java -Xmx1g tools/harness/clientstep/ClientLockstep.java --game 1.2.5 connect-verify
-CLIENTSTEP_COVERAGE=1 java -Xmx1g tools/harness/clientstep/ClientLockstep.java --game 1.2.5 coverage-official
-CLIENTSTEP_COVERAGE=1 CLIENTSTEP_COVERAGE_KEEP=1 java -Xmx1g tools/harness/clientstep/ClientLockstep.java --game 1.2.5 connect-coverage-official
+java -Xmx1g oracles/client-simulation/ClientLockstep.java --game 1.2.5 verify
+java -Xmx1g oracles/client-simulation/ClientLockstep.java --game 1.2.5 connect-verify
+CLIENTSTEP_COVERAGE=1 java -Xmx1g oracles/client-simulation/ClientLockstep.java --game 1.2.5 coverage-official
+CLIENTSTEP_COVERAGE=1 CLIENTSTEP_COVERAGE_KEEP=1 java -Xmx1g oracles/client-simulation/ClientLockstep.java --game 1.2.5 connect-coverage-official
 ```
 
 ### 1.2.5 trace
@@ -1891,7 +1962,7 @@ use seed 0: `GuiCreateWorld` keeps its random seed when the seed parses to 0.
 - the 1.2.5 sound boundary never loads a sound library (`SoundManager.loaded` stays false), so the
   vanilla music countdown and listener return at once; sounds are recorded by name.
 
-`quality/run-loop-census-1.2.5.tsv` is the 1.2.5 census: every call and field write of
+`census/run-loop/run-loop-census-1.2.5.tsv` is the 1.2.5 census: every call and field write of
 `Minecraft.run`, `Minecraft.runGameLoop`, `Minecraft.runTick`, `EntityRenderer.updateCameraAndRender`
 and `EntityRenderer.renderWorld` in the official 1.2.5 client JAR, in RetroMCP 1.2.5 names, plus
 every vanilla method a `driver125` boundary overrides, with one status column (`clientstep`).
@@ -1903,7 +1974,7 @@ every vanilla method a `driver125` boundary overrides, with one status column (`
 Bound in schema-2 `evidence/1.2.5/vanilla/client-simulation/PIN` (all <!-- worldline:value manifest.125.vanilla.client-simulation.headless -->28<!-- /worldline:value --> headless and <!-- worldline:value manifest.125.vanilla.client-simulation.connect -->7<!-- /worldline:value --> connect
 scripts verified 4/4 MATCH: 2 official + 2 mapped headless JVMs, `-Xmx1g`, max 2 concurrent game
 processes; connect mode pairs the client with the untouched 1.2.5 official server via
-`tools/harness/clientstep/server125/ClientstepServer125.java`):
+`oracles/client-simulation/server125/ClientstepServer125.java`):
 
 | Script | Mod-used 1.2.5 surfaces exercised | Frozen SHA-256 |
 | --- | --- | --- |
@@ -1959,8 +2030,8 @@ processes; connect mode pairs the client with the untouched 1.2.5 official serve
 Headless alone (<!-- worldline:value manifest.125.vanilla.client-simulation.headless -->28<!-- /worldline:value --> runs) covers `logic` `199,034 / 240,293` (82.8%) instructions and
 `16,931 / 23,886` (70.9%) branches (`network` 8.3% instructions / 5.2% branches). Adding the <!-- worldline:value manifest.125.vanilla.client-simulation.connect -->7<!-- /worldline:value -->
 connect runs brings `logic` to <!-- worldline:value pin.125.vanilla.client-simulation.cov.official.logic.instructions.comma -->204,399 / 240,293<!-- /worldline:value --> (<!-- worldline:value pin.125.vanilla.client-simulation.cov.official.logic.instructions.pct -->85.1%<!-- /worldline:value -->) instructions and <!-- worldline:value pin.125.vanilla.client-simulation.cov.official.logic.branches.comma -->17,477 / 23,886<!-- /worldline:value --> (<!-- worldline:value pin.125.vanilla.client-simulation.cov.official.logic.branches.pct -->73.2%<!-- /worldline:value -->)
-branches (<!-- worldline:value cov.125.client.cat.logic.reach_branches -->17,477 / 23,486<!-- /worldline:value --> = **<!-- worldline:value cov.125.client.cat.logic.reach_branches.pct -->74.4%<!-- /worldline:value -->** after subtracting the <!-- worldline:value cov.125.client.cat.logic.dead_b -->400<!-- /worldline:value --> dead `logic` branches verified by
-`UnreachableLedgerCheck --strict` in `tools/harness/subsystems/unreachable.tsv`), and `network` to
+branches (<!-- worldline:value cov.125.client.cat.logic.reach_branches -->17,477 / 23,483<!-- /worldline:value --> = **<!-- worldline:value cov.125.client.cat.logic.reach_branches.pct -->74.4%<!-- /worldline:value -->** after subtracting the <!-- worldline:value cov.125.client.cat.logic.dead_b -->403<!-- /worldline:value --> dead `logic` branches verified by
+`UnreachableLedgerCheck --strict` in `census/unreachable/unreachable.tsv`), and `network` to
 <!-- worldline:value pin.125.vanilla.client-simulation.cov.official.network.instructions.comma -->8,912 / 12,985<!-- /worldline:value --> (<!-- worldline:value pin.125.vanilla.client-simulation.cov.official.network.instructions.pct -->68.6%<!-- /worldline:value -->) instructions and <!-- worldline:value pin.125.vanilla.client-simulation.cov.official.network.branches.comma -->454 / 843<!-- /worldline:value --> (<!-- worldline:value pin.125.vanilla.client-simulation.cov.official.network.branches.pct -->53.9%<!-- /worldline:value -->) branches:
 
 - Controllers & MP runtime: `PlayerControllerSP` 414/426 instr, 31/44 br; `PlayerControllerCreative`
@@ -1981,7 +2052,7 @@ branches (<!-- worldline:value cov.125.client.cat.logic.reach_branches -->17,477
 
 Remaining uncovered official 1.2.5 client code falls into clear buckets:
 
-- **Dead code proven in `unreachable.tsv` (<!-- worldline:value unreachable.125.client.dead_branches -->503<!-- /worldline:value --> branches / <!-- worldline:value unreachable.125.client.dead_methods -->179<!-- /worldline:value --> methods total; <!-- worldline:value cov.125.client.cat.logic.dead_b -->400<!-- /worldline:value --> branches / <!-- worldline:value cov.125.client.cat.logic.dead_m -->91<!-- /worldline:value -->
+- **Dead code proven in `unreachable.tsv` (<!-- worldline:value unreachable.125.client.dead_branches -->542<!-- /worldline:value --> branches / <!-- worldline:value unreachable.125.client.dead_methods -->180<!-- /worldline:value --> methods total; <!-- worldline:value cov.125.client.cat.logic.dead_b -->403<!-- /worldline:value --> branches / <!-- worldline:value cov.125.client.cat.logic.dead_m -->91<!-- /worldline:value -->
   methods in `logic`):** closed-JAR RTA and bytecode constant proofs (`ChunkProviderLoadOrGenerate`
   84, `EntityRenderer` 22, `Entity` 21, `Minecraft` 17, `LongHashMapEntry` 14, `IntHashMapEntry`
   14, `ChunkProviderEnd` 11, `ComponentStrongholdRightTurn` 10, `World` 8, `ChunkProviderHell` 7,
@@ -2025,9 +2096,9 @@ trace, hash, or PIN. Every observation is controlled by script headers that defa
 sound-seam off|above|below|both     # default: off
 awt-seam off|on                     # default: off
 
-java tools/harness/clientstep/ClientLockstep.java [--game b1.7.3|1.2.5] seams-verify[:NAME]
-java tools/harness/clientstep/ClientLockstep.java [--game b1.7.3|1.2.5] seams-freeze[:NAME]
-java tools/harness/clientstep/ClientLockstep.java [--game b1.7.3|1.2.5] seams:NAME
+java oracles/client-simulation/ClientLockstep.java [--game b1.7.3|1.2.5] seams-verify[:NAME]
+java oracles/client-simulation/ClientLockstep.java [--game b1.7.3|1.2.5] seams-freeze[:NAME]
+java oracles/client-simulation/ClientLockstep.java [--game b1.7.3|1.2.5] seams:NAME
 ```
 
 Evidence lives in separate domains (`evidence/b1.7.3/vanilla/client-seams/` and
@@ -2043,7 +2114,7 @@ Evidence lives in separate domains (`evidence/b1.7.3/vanilla/client-seams/` and
   `sa fx|music` with `- - -` for listener-relative sounds. This runs at any `trace` level (`1..5`)
   without initializing an audio library or needing sound files.
 - **Below `paulscode` (`paulscode.sound.SoundSystem`, `sb` lines):** enabled by `sound-seam below`
-  or `both`. A synchronous null audio device under `tools/harness/clientstep/headless/paulscode/`
+  or `both`. A synchronous null audio device under `oracles/client-simulation/headless/paulscode/`
   (`SoundSystem`, `Library`, `Source`, `Channel`, `LibraryLWJGLOpenAL`, `CodecJOrbis`, `CodecWav`,
   `HeadlessAudio`) runs with zero OS audio threads or wall-clock `snooze` sleeps. At boot,
   `ClientstepBoot` lets vanilla `SoundManager.loadSoundSettings` register `LibraryLWJGLOpenAL` and

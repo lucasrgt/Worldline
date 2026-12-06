@@ -4,7 +4,7 @@
 # chunk layout.
 #
 # No trace body is committed: the frozen evidence is the whole-trace SHA-256 in
-# tools/harness/terrain/evidence/*.sha256 and evidence/1.2.5/vanilla/worldgen/*.sha256, so this
+# evidence/b1.7.3/vanilla/worldgen/*.sha256 and evidence/1.2.5/vanilla/worldgen/*.sha256, so this
 # schema has no evidence glob and the drift check validates the writer and readers only.
 format terrain-trace
 status stable
@@ -12,11 +12,11 @@ versions 1 2
 kind lines
 header terrain-trace {version}
 doc docs/reference/worldgen.md#trace-format-terrain-trace-1
-writer tools/harness/terrain/common/TerrainDriver.java writeLine\(out, "([a-z_0-9]+)[ ]
+writer oracles/worldgen/common/TerrainDriver.java writeLine\(out, "([a-z_0-9]+)[ ]
 # Reads seed, aux_seeds and spawn of a local real-start trace (the t-prefixed variables; the
 # same loop shape for the lockstep trace assigns l-prefixed ones).
-reader tools/harness/crosscheck/CrossCheckTraceOverlay.java subset startsWith\("([a-z_]+) "\)\) \{\s*t[A-Z]
-# Also read, without naming any tag: modules/testkit/src/main/java/worldline/testkit/DomainTraceFields.java
+reader gate/crosscheck/CrossCheckTraceOverlay.java subset startsWith\("([a-z_]+) "\)\) \{\s*t[A-Z]
+# Also read, without naming any tag: playtest/runner/src/main/java/worldline/testkit/DomainTraceFields.java
 # (diffTerrainLine keys chunk lines by their two leading integers, every other line is a header
 # line) and DomainTraceDiff.java (dispatches on the header word).
 

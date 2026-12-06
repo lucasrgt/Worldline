@@ -13,7 +13,3 @@ evidence/**/*.trace -diff linguist-generated
 evidence/**/*.sha256 -diff linguist-generated
 evidence/**/*.digest -diff linguist-generated
 evidence/**/*.tsv -diff linguist-generated
-tools/harness/*/evidence/**/*.trace -diff linguist-generated
-tools/harness/*/evidence/**/*.sha256 -diff linguist-generated
-tools/harness/*/evidence/**/*.digest -diff linguist-generated
-tools/harness/*/evidence/**/*.tsv -diff linguist-generated

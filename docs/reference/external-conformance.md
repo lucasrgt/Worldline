@@ -14,10 +14,10 @@ equal the frozen official values.
 
 ```text
 WORLDLINE_EXTERNAL_SERVER=/path/to/server-executable \
-  java tools/harness/Gate.java --external-conformance <smoke-id|server>
+  java gate/Gate.java --external-conformance <smoke-id|server>
 ```
 
-`server` selects every declarative (`tools/smoke/DataDrivenCycle.java`) smoke whose
+`server` selects every declarative (`oracles/protocol/runners/DataDrivenCycle.java`) smoke whose
 `atlas.artifact` is `server`. Results stream as `WORLDLINE_EXTERNAL_CONFORMANCE=<id>\t<PASS|FAIL>\t<detail>`
 lines and are written to `.worldline/external-conformance/report.tsv`. The exit status is 0 only
 when every selected smoke passes.
@@ -42,7 +42,7 @@ conformance failure, not an adapter problem.
 ## Guarantees
 
 - External runs never verify, record, or reuse qualification proofs and never write under
-  `smokes/`. Every other Gate profile refuses to start while `WORLDLINE_EXTERNAL_SERVER` is set,
+  `evidence/b1.7.3/vanilla/protocol/smokes/`. Every other Gate profile refuses to start while `WORLDLINE_EXTERNAL_SERVER` is set,
   so an external pass cannot be mistaken for an official one.
 - Each scenario runs once. A PASS means the external server produced the exact frozen official
   signal and signature for that scenario; it says nothing about scenarios no smoke covers.
@@ -54,7 +54,7 @@ conformance failure, not an adapter problem.
 From a Worldline checkout with its local game inputs and JDK, run this command:
 
 ```text
-python3 tools/harness/protocol_candidate.py /absolute/path/to/lazuli-server
+python3 oracles/protocol/protocol_candidate.py /absolute/path/to/lazuli-server
 ```
 
 The runner authenticates the evidence, builds the product modules, copies the executable into a
@@ -66,7 +66,7 @@ is a `PASS`. A matching internal smoke without a launch is an `INTERNAL_CONTROL`
 `FAIL` records a failed smoke that launched the candidate, `TIMEOUT` records its time budget
 expiring, and `UNOBSERVED` means the smoke failed before a candidate launch.
 An inconsistent adapter pass is an `ERROR`. Candidate plans under
-`tools/harness/protocol-adapters/` connect the specialized Beta furnace fuel and recipe runners
+`oracles/protocol/adapters/` connect the specialized Beta furnace fuel and recipe runners
 and the Nether exit-creation runner to their original smoke classes. They use each legacy cycle’s
 server arguments, signal and signature. The plans for M318, M323 and M347 reuse the validated composite crafting
 descriptors. Each emits its frozen signal directly alongside the signature. M24, M25 and M48

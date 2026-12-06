@@ -18,9 +18,9 @@ case.
 
 | Command | What it runs |
 | --- | --- |
-| `java tools/harness/Gate.java --changed [BASE]` | The default gate, then verify-fast for every oracle whose inputs changed since `BASE` |
-| `ORACLE verify --fast` | One oracle in fast mode, for example `java -Xmx1g tools/harness/terrain/TerrainOracle.java verify --fast` |
-| `java tools/harness/Gate.java --server-lockstep verify --fast` | Server lockstep in fast mode; `verify-VARIANT --fast` for a variant |
+| `java gate/Gate.java --changed [BASE]` | The default gate, then verify-fast for every oracle whose inputs changed since `BASE` |
+| `ORACLE verify --fast` | One oracle in fast mode, for example `java -Xmx1g oracles/worldgen/TerrainOracle.java verify --fast` |
+| `java gate/Gate.java --server-lockstep verify --fast` | Server lockstep in fast mode; `verify-VARIANT --fast` for a variant |
 | `WORLDLINE_VERIFY=fast` | The same as `--fast`, for every oracle started below it; `full` or unset is the default |
 
 `BASE` defaults to the merge base with the integration branch (`ChangedOracles.DEFAULT_BASE`).
@@ -48,11 +48,11 @@ toolchain change, and for the release seal.
 Each entry of `evidence/manifest.properties` is a target through its `qualify` command.
 `ChangedOracles.EXTRA` adds the targets the manifest has no entry for: connect and window client
 lockstep, the two-client wire, render, render options and the census. A target's inputs are
-derived, never listed by hand (`tools/harness/OracleInputs.java`):
+derived, never listed by hand (`oracles/harness/OracleInputs.java`):
 
-- the oracle's own directory, when its entry point has one (`tools/harness/terrain/`);
+- the oracle's own directory, when its entry point has one (`oracles/worldgen/`);
 - every repository path its Java sources name in a string literal, such as
-  `tools/harness/HexDigest.java`, `artifacts/minecraft-` or `behavior/functional-census`; a literal
+  `oracles/harness/HexDigest.java`, `artifacts/minecraft-` or `census/functional`; a literal
   naming another oracle's directory counts only through the subdirectories the same file names,
   as in `wire.resolve("sync")`;
 - for code compiled into the gate (`ServerLockstep.java`), every top-level harness class it
@@ -66,7 +66,7 @@ selections in the default gate. `protocol` is selected like the others but runs 
 mode, through `--qualify-changed`.
 
 Each selected oracle runs on the game JDK its evidence belongs to: the PIN's `jdk` (or
-`unpinned.jdk` of `artifacts/toolchains/game-jdk.properties` for render and census). Evidence on
+`unpinned.jdk` of `toolchains/artifacts/game-jdk.properties` for render and census). Evidence on
 the canonical Temurin 8 runs with `WORLDLINE_TWIN_JAVA=local/toolchains/jdk8`, evidence on JDK 21
 without it; see [game JDK](../reference/game-jdk.md#verify-fast).
 
@@ -121,7 +121,7 @@ commit in HEAD's history, and nothing has changed since that commit in:
 
 - the case's script;
 - `artifacts/` (the pinned game JARs, RetroMCP, patched Fernflower and mappings);
-- the mapped twin's sources (`tools/harness/lockstep/<mapped sources>`), or the client JAR and
+- the mapped twin's sources (`oracles/server-simulation/<mapped sources>`), or the client JAR and
   mappings pins for the client;
 - for real-window cases, the sound resource manifest.
 
@@ -134,7 +134,7 @@ seal, therefore run everything in full. The render oracle freezes single scenes 
 ## Waiting for a batch
 
 Start each verification batch as one background command that reports once when it ends, for
-example `java tools/harness/Gate.java --changed > .worldline/changed.log 2>&1`. Do not poll its
+example `java gate/Gate.java --changed > .worldline/changed.log 2>&1`. Do not poll its
 output or watch it case by case. Game JVMs queue for the host-wide slots (see the
 [Gate CLI](../reference/gate.md#game-jvm-slots)) and log one line when they wait.
 
@@ -143,10 +143,10 @@ output or watch it case by case. Game JVMs queue for the host-wide slots (see th
 From the checkout root, run the mapped Beta 1.7.3 diagnostics with JDK 21 on PATH:
 
 ```text
-python3 tools/harness/sensitivity/run.py all
-python3 tools/harness/sensitivity/run.py scheduled-order --case block-physics --case mp-redstone-pistons
-python3 tools/harness/sensitivity/run.py late-sound --suite
-python3 tools/harness/sensitivity/run.py extended --suite
+python3 oracles/harness/sensitivity/run.py all
+python3 oracles/harness/sensitivity/run.py scheduled-order --case block-physics --case mp-redstone-pistons
+python3 oracles/harness/sensitivity/run.py late-sound --suite
+python3 oracles/harness/sensitivity/run.py extended --suite
 ```
 
 Without `--suite`, each selected mutation runs one representative case. Each control must reproduce its frozen observation
@@ -187,7 +187,7 @@ tick. Activation is a separate witness emitted by the diagnostic. It never count
 A sensitivity run writes local diagnostics and returns a nonzero exit for inconclusive results.
 Qualification and release receipts still come from the regular verify commands.
 
-Run `python3 tools/harness/sensitivity/run.py cross-domain` for one selected frozen case
+Run `python3 oracles/harness/sensitivity/run.py cross-domain` for one selected frozen case
 per defect in Beta client simulation, wire, saves and world generation. Add `--suite`
 to try every frozen root case in each of these domains. A single terrain case appends
 `-o` for overworld or `-n` for Nether to its published digest name. For example,
@@ -197,12 +197,15 @@ For the full 15-domain Beta 1.7.3 and Minecraft 1.2.5 fault-injection catalog (1
 opt-in observation probes, run:
 
 ```text
-python3 tools/harness/sensitivity/run.py atlas --out local/reports/sensitivity-atlas/run
-python3 tools/harness/sensitivity/atlas_probes.py --out local/reports/sensitivity-atlas/optin-probes
+python3 oracles/harness/sensitivity/run.py atlas --out local/reports/sensitivity-atlas/run
+python3 oracles/harness/sensitivity/atlas_probes.py --out local/reports/sensitivity-atlas/optin-probes
 ```
 
 See [Sensitivity Atlas](../reference/sensitivity-atlas.md) for the per-domain detection table,
 blind-spot closures, and written reasons for surviving activations.
+To run each defect over every frozen case of its domain, use `oracles/harness/sensitivity/sweep.py`
+(`--out DIR`, optional `--domain`, `--game`, `--mutant`, `--shard K/N`, `--limit N`; a rerun of the
+same `--out` resumes). See [Sensitivity sweep](../reference/sensitivity-sweep.md).
 
 The run directory holds both raw observations. `sensitivity-survivors.tsv` lists each
 exercised-equal case, its activation witness, what stayed equal and the next observation

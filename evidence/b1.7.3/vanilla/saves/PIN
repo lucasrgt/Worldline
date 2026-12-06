@@ -7,7 +7,7 @@ mapped.twin=retromcp-b1.7.3
 jdk=temurin-21.0.13+9
 variant=vanilla
 evidence.sha256=8e7400e9771bd05f59a3eb6f5a573910fa43398b3ecd9198b911c0353ee23641
-inputs=save scenarios (tools/harness/saves/evidence)
+inputs=save scenarios (evidence/b1.7.3/vanilla/saves)
 twins=official,mapped
 divergence=0
 # JaCoCo 0.8.12 over mapped and official b1.7.3 twins across 32 McRegion/Map/NBT/saves classes (27 runs); see docs/reference/saves.md.

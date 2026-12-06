@@ -9,7 +9,7 @@ since: 2.0
 
 Worldline builds its 1.2.5-to-Beta-1.7.3 bridge against the called vanilla 1.2.5 member set from
 [the 1.2.5 mod-surface census](mod-surface-1.2.5.md). The canonical vanilla-only ledger lives at
-[`tools/harness/subsystems/backport-surface-1.2.5.tsv`](../../tools/harness/subsystems/backport-surface-1.2.5.tsv)
+[`census/subsystems/backport-surface-1.2.5.tsv`](../../census/subsystems/backport-surface-1.2.5.tsv)
 and contains strictly vanilla member names, classifications, semantic shifts, feature buckets, and
 aggregate calling-mod counts (never third-party mod identifiers or filenames).
 
@@ -20,13 +20,13 @@ against the Calamus [`era-correspondence 1`](era-correspondence.md) table and th
 and Beta 1.7.3 JAR bytecode graphs (`EraJarIndex` and `EraDeltaClassifier`).
 
 ```sh
-java -Xmx1g tools/harness/modscan/ModScan.java backport-surface \
-  --out tools/harness/subsystems/backport-surface-1.2.5.tsv \
+java -Xmx1g census/mod-surface/modscan/ModScan.java backport-surface \
+  --out census/subsystems/backport-surface-1.2.5.tsv \
   --local-report-dir local/reports/backport-surface-1.2.5
 ```
 
 From the <!-- worldline:value modsurface.125.union.total -->4,307<!-- /worldline:value --> raw rows in
-[`mod-surface-1.2.5-union.tsv`](../../tools/harness/subsystems/mod-surface-1.2.5-union.tsv):
+[`mod-surface-1.2.5-union.tsv`](../../census/mod-surface/mod-surface-1.2.5-union.tsv):
 
 1. <!-- worldline:value modsurface.125.union.kind.class -->501<!-- /worldline:value --> `class` entries are excluded because classification operates at member granularity.
 2. `6` bundled JSON parser members under `argo/jdom/*` (across `6` raw rows) are excluded via

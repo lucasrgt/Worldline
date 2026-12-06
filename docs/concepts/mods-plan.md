@@ -17,7 +17,7 @@ since: 2.0
    that bridge.
 3. **A PIN covers an exact set:** the official JAR hash, loader archive hashes, each mod JAR hash
    and the hash of the mod configuration files (ModLoader ids come from configuration).
-4. **No mod or loader binaries in git.** Descriptors in `artifacts/loaders/` and `artifacts/mods/`
+4. **No mod or loader binaries in git.** Descriptors in `loaders/artifacts/` and `loaders/mods/`
    verify user-supplied files. First-party probe mods are committed as source and built
    reproducibly.
 5. **Cross-era combinations have no ground truth.** Worldline gives native-era evidence per mod and
@@ -33,7 +33,7 @@ since: 2.0
 - The agent detects wall-clock, thread, identity-hash-iteration and ThreadLocalRandom use in mod
   bytecode and refuses to pin unless each case is listed with a reason.
 - Babric and StationAPI need an intermediary-named twin generated from
-  `mappings/b1.7.3/calamus-intermediary-gen2`; jar mods keep obfuscated names.
+  `games/b1.7.3/mappings/calamus-intermediary-gen2`; jar mods keep obfuscated names.
 - Coverage is reported per mod JAR.
 - The server anchor records server-to-client packets, giving wire evidence without a network.
 - The seeded-Random class rewriter exists three times (lockstep, terrain, saves); it becomes one
@@ -58,8 +58,8 @@ A variant PIN adds `loader.N=id@sha256`, `mod.N=id@sha256` (sorted), `mod.config
 2. Format version 3 (done) and the Lazuli parser.
 3. ModLoaderMP server lockstep (loader-neutral), then a ModLoader probe mod. Done:
    `modloadermp` and `modloadermp+probe`.
-4. A first-party StationAPI probe mod under `mods/probes/stationapi/`; hash-pin Babric, Fabric
-   loader and StationAPI in `artifacts/loaders/`; re-freeze `m620-stationapi-testkit-driver` and
+4. A first-party StationAPI probe mod under `loaders/probes/stationapi/`; hash-pin Babric, Fabric
+   loader and StationAPI in `loaders/artifacts/`; re-freeze `m620-stationapi-testkit-driver` and
    `b173-stationapi-world-controls-cycle`, which wait for it.
 5. Babric/StationAPI server lockstep and the intermediary twin. Done: `stationapi` and
    `stationapi+probe` ([the server lockstep](../reference/server-simulation.md#stationapi-server-knot)). The
@@ -90,7 +90,7 @@ Fabric-style loaders run the game under intermediary names instead of the offici
 ones, so recording mods on those loaders needs a twin that speaks their namespace.
 
 - **Ornithe twin.** The official JAR remapped with OrnitheMC's Calamus intermediary gen2 (pinned in
-  `mappings/b1.7.3/calamus-intermediary-gen2.properties`) and launched on the Ornithe loader with no
+  `games/b1.7.3/mappings/calamus-intermediary-gen2.properties`) and launched on the Ornithe loader with no
   mods. Its loader-neutral evidence must equal the vanilla evidence.
 - **Babric twin.** The same for Babric, whose runtime intermediary is biny (`b1.7.3+e1fe071`, as
   pinned by the StationAPI probe build), not Calamus. The two loaders therefore need two remapped

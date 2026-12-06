@@ -22,7 +22,7 @@ descriptor + archive ──▶ variant PIN ──▶ lockstep script ──▶ v
 local/artifacts/mods     loader + mods     inputs per tick    two runs agree      hashes     each build
 ```
 
-The first-party probes under `mods/probes/` are the worked example for each loader. Their
+The first-party probes under `loaders/probes/` are the worked example for each loader. Their
 variants (`modloadermp+probe`, `stationapi+probe`, `ornithe+probe`) are committed; yours stay
 under `local/`.
 
@@ -33,15 +33,15 @@ named by its hash:
 
 ```bash
 mkdir -p local/artifacts/mods local/mods/<sha256>
-cp artifacts/mods/TEMPLATE.properties.example local/artifacts/mods/my-mod.properties
+cp loaders/mods/TEMPLATE.properties.example local/artifacts/mods/my-mod.properties
 cp build/libs/my-mod-1.0.0.jar local/mods/<sha256>/
-java mods/probes/VerifyArtifacts.java --descriptor local/artifacts/mods/my-mod.properties
+java loaders/probes/VerifyArtifacts.java --descriptor local/artifacts/mods/my-mod.properties
 ```
 
 ## 2. Scan it
 
 ```bash
-java -Xmx1g tools/harness/modscan/ModScan.java scan --out local/reports/my-mod-scan.tsv \
+java -Xmx1g census/mod-surface/modscan/ModScan.java scan --out local/reports/my-mod-scan.tsv \
   local/mods/<sha256>/my-mod-1.0.0.jar
 ```
 
@@ -142,7 +142,7 @@ writes a script that exercises every block, item and entity your mod registers. 
 
 ```bash
 WORLDLINE_LOCKSTEP_COLLECT=1 WORLDLINE_LOCKSTEP_CASE=place \
-  java -Xmx1g tools/harness/Gate.java --server-lockstep verify-stationapi+my-mod
+  java -Xmx1g gate/Gate.java --server-lockstep verify-stationapi+my-mod
 ```
 
 `WORLDLINE_LOCKSTEP_COLLECT=1` lists every hazard the case meets without failing on it, so you
@@ -151,8 +151,8 @@ can write the PIN's `hazard.N` lines. Run again without it: both runs must agree
 ## 6. Freeze, then verify every build
 
 ```bash
-java -Xmx1g tools/harness/Gate.java --server-lockstep freeze-stationapi+my-mod
-WORLDLINE_VERIFY=fast java -Xmx1g tools/harness/Gate.java --server-lockstep verify-stationapi+my-mod
+java -Xmx1g gate/Gate.java --server-lockstep freeze-stationapi+my-mod
+WORLDLINE_VERIFY=fast java -Xmx1g gate/Gate.java --server-lockstep verify-stationapi+my-mod
 ```
 
 `freeze` writes `traces.sha256` and seals `evidence.sha256` in the local PIN. `verify --fast`
@@ -162,7 +162,7 @@ block, an entity or a packet fails at the first tick it shows.
 ## 7. Compare with vanilla
 
 ```bash
-java -Xmx1g tools/harness/Gate.java --server-lockstep baseline-stationapi+my-mod
+java -Xmx1g gate/Gate.java --server-lockstep baseline-stationapi+my-mod
 ```
 
 `baseline` runs the vanilla cases on your variant and reports each as a byte-for-byte match, a
@@ -175,7 +175,7 @@ The client recorder runs `client-script 2` cases on loader variants of the clien
 (`modloadermp`, `forge-1.0.6`, `stationapi`, `ornithe`):
 
 ```bash
-java -Xmx1g tools/harness/clientstep/ClientLockstep.java verify-ornithe+probe
+java -Xmx1g oracles/client-simulation/ClientLockstep.java verify-ornithe+probe
 ```
 
 Unlike the server recorder, it reads PINs only from `evidence/<game>/<variant>/client-simulation/`

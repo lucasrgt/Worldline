@@ -58,7 +58,7 @@ client and dedicated-server archives. Worldline records 1.2.5 mods in their nati
 The committed loader-neutral variant lives at
 `evidence/1.2.5/forge-1.2.5/server-simulation/` (registered in `evidence/manifest.properties`) and
 runs all <!-- worldline:value variant.125.forge-1.2.5.server-simulation.cases -->7<!-- /worldline:value --> vanilla 1.2.5 server-simulation cases unchanged with Forge 3.3.8.152 and zero
-content mods (`java -Xmx1g tools/harness/Gate.java --server-lockstep verify-forge-1.2.5 --game 1.2.5`).
+content mods (`java -Xmx1g gate/Gate.java --server-lockstep verify-forge-1.2.5 --game 1.2.5`).
 
 Every case matches across two fresh official processes, and every case differs deterministically
 from vanilla 1.2.5 at setup (tick 0) for two verified loader-introduced reasons recorded in the PIN:
@@ -74,18 +74,18 @@ from vanilla 1.2.5 at setup (tick 0) for two verified loader-introduced reasons 
 
 ## Pinned descriptors and audit gate
 
-Loader and server mod archives are never committed. Descriptors under `artifacts/loaders/` and
-`artifacts/mods/` pin exact byte size, SHA-256, source URL, and `redistributable=false`, and
+Loader and server mod archives are never committed. Descriptors under `loaders/artifacts/` and
+`loaders/mods/` pin exact byte size, SHA-256, source URL, and `redistributable=false`, and
 resolve fail-closed against `local/mods/<sha256>/`:
 
-- Loader: `artifacts/loaders/forge-3.3.8.152-server-1.2.5.properties`
+- Loader: `loaders/artifacts/forge-3.3.8.152-server-1.2.5.properties`
 - Server mods:
-  - `artifacts/mods/ironchests-server-3.8.0.40-1.2.5.properties`
-  - `artifacts/mods/codechickencore-server-0.5.3-1.2.5.properties`
-  - `artifacts/mods/enderstorage-server-1.1.3-1.2.5.properties`
-  - `artifacts/mods/railcraft-server-5.3.3-1.2.5.properties`
+  - `loaders/mods/ironchests-server-3.8.0.40-1.2.5.properties`
+  - `loaders/mods/codechickencore-server-0.5.3-1.2.5.properties`
+  - `loaders/mods/enderstorage-server-1.1.3-1.2.5.properties`
+  - `loaders/mods/railcraft-server-5.3.3-1.2.5.properties`
 
-Before pinning any archive, `tools/harness/modscan/ModScan.java scan` audits every class for
+Before pinning any archive, `census/mod-surface/modscan/ModScan.java scan` audits every class for
 `BLOCKING` sites (network, concurrency, native code, process execution), `NEUTRALIZABLE` RNG/clock
 sites, and `NEEDS-REVIEW` reflection, file I/O, and hash-iteration sites. Every `LockstepHazards`
 site encountered by `LockstepAgent` must be justified in the variant PIN with its concrete key type
@@ -106,7 +106,7 @@ or proof of non-influence; any unhandled `BLOCKING` finding refuses pinning.
 
 - **Committed inputs:** Clean `lockstep-script 4` modded scripts (handcrafted surface scripts plus
   `GeneratedMods125` seeded runs using namespaced mod block/item/entity IDs) and a first-party
-  `config.pins` file live under `tools/harness/lockstep/mod-scripts/1.2.5/<variant>/`. No mod
+  `config.pins` file live under `evidence/1.2.5/mod-scripts/<variant>/`. No mod
   binaries, decompiled code, third-party configuration files, or third-party traces are committed.
 - **Generated mod configuration:** `config.pins` holds only `key=value` lines: `file=REL` and
   `syntax=forge|ccc` start one file, and `CATEGORY/KEY=VALUE` lines pin its values (block, item and

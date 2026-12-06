@@ -1,0 +1,42 @@
+lockstep-script 2
+# 63 players log in in one tick and stay around spawn, holding different items, some
+# sneaking, some on items they keep dropping. Then a 64th player joins: it is sent 63
+# NamedEntitySpawn and equipment packets while all 63 are sent its spawn. It walks through
+# the crowd; a 65th login is refused while 64 are online, and accepted once one has left.
+seed 17320110707
+rand-seed 17321660001
+dist-seed 17321660002
+math-seed 17321660003
+entity-seed 17321660004
+container-seed 17321660005
+nether-rand-seed 17321660011
+nether-dist-seed 17321660012
+mobs 1
+preload 196
+anchor none
+nether 0
+pvp 1
+spawn 60 64 66
+time 6000
+max-players 64
+ticks 220
+digest-every 55
+@ 1 login 0..62 j 0
+@ 8 pitem 0..7 0 0 0 267 1 0
+@ 8 pitem 8..15 0 0 0 272 1 0
+@ 8 pitem 16..23 0 0 0 261 1 0
+@ 8 pitem 24..31 0 0 0 4 1 0
+@ 8 pitem 32..39 0 0 0 50 1 0
+@ 8 pitem 40..47 0 0 0 54 1 0
+@ 8 pitem 48..55 0 0 0 280 1 0
+@ 8 pitem 56..62 0 0 0 295 1 0
+@ 20 sneak 0..20 1
+@ 30..90/15 drop 40..47
+@ 24..96/12 swing 21..39
+@ 100 login 63 joiner 0
+@ 110..150/2 move 63 0.5 0 0 0
+@ 120 login 64 extra 0
+@ 140 logout 0
+@ 150 login 65 extra 0
+@ 170..200/3 swing 0..65
+@ 180 sneak 0..20 0

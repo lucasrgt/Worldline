@@ -20,11 +20,11 @@ render-scene    official x2,      offscreen       hashes, histograms,    exact h
 
 ## 1. Pick a scene
 
-A scene is a `render-scene 1` file under `tools/harness/render/scenes/`: world, camera, time,
+A scene is a `render-scene 1` file under `oracles/rendering/scenes/`: world, camera, time,
 weather, graphics options, an open screen and the items or mobs to show.
 
 ```bash
-java -Xmx1g tools/harness/render/RenderOracle.java scenes
+java -Xmx1g oracles/rendering/RenderOracle.java scenes
 ```
 
 ```text
@@ -34,7 +34,7 @@ Render oracle scenes (244):
   ...
 ```
 
-```text title="tools/harness/render/scenes/gui-main-menu.scene"
+```text title="oracles/rendering/scenes/gui-main-menu.scene"
 render-scene 1
 name gui-main-menu
 world none
@@ -61,12 +61,12 @@ observe line-prefix rgba_sha256 ea818198a1cfc1fc5e5e128ce6cd46dbaec6e8b36fb05fa8
 ```
 
 ```bash
-worldline testkit run cases/main-menu.wlscenario --root=/path/to/Worldline \
+worldline playtest run cases/main-menu.wlscenario --root=/path/to/Worldline \
   --out=build/main-menu.evidence
 ```
 
 ```text
-WORLDLINE_TESTKIT_RUN=PASS
+WORLDLINE_PLAYTEST_RUN=PASS
 scenario=main-menu
 game=b1.7.3
 variant=vanilla
@@ -90,9 +90,9 @@ and twice on the mapped client, and all four frames were byte-identical. The thr
 then held on the evidence.
 
 The run renders the committed scene named by `scene`. A rendering scenario's own options and
-`step` lines go into the compiled `render-scene 1` text (see `worldline testkit compile`) but the
+`step` lines go into the compiled `render-scene 1` text (see `worldline playtest compile`) but the
 official run does not read them: to render a new scene, add its file under
-`tools/harness/render/scenes/` first.
+`oracles/rendering/scenes/` first.
 
 ## 3. Read the evidence
 
@@ -123,7 +123,7 @@ luma_grid 32 18
 ## 4. Capture images
 
 ```bash
-java -Xmx1g tools/harness/render/RenderOracle.java dump gui-main-menu
+java -Xmx1g oracles/rendering/RenderOracle.java dump gui-main-menu
 ```
 
 ```text
@@ -140,7 +140,7 @@ of Git and out of public bug reports.
 Compare two evidence files field by field:
 
 ```bash
-worldline testkit diff rendering expected.evidence actual.evidence
+worldline playtest diff rendering expected.evidence actual.evidence
 ```
 
 The first divergence names the frame and the field (`rgba_sha256`, `luma_grid[row]`, a histogram
@@ -148,7 +148,7 @@ bucket). To see where two images differ, put both in a Playtest report. It embed
 frame, the observed frame and a heat map of every changed pixel:
 
 ```bash
-python3 -B tools/replay/playtest_report.py --out build/frames \
+python3 -B oracles/harness/replay/playtest_report.py --out build/frames \
   --frame b1.7.3 vanilla renderMainMenu expected.png observed.png
 ```
 
@@ -175,11 +175,11 @@ thresholds, the measured noise floor and the defects each criterion catches are 
 ## 7. Accept a new frame
 
 ```bash
-java -Xmx1g tools/harness/render/RenderOracle.java freeze gui-main-menu
+java -Xmx1g oracles/rendering/RenderOracle.java freeze gui-main-menu
 ```
 
 `freeze` renders the scene on all four JVMs again and rewrites its evidence under
-`tools/harness/render/evidence/`. Commit it with an `Evidence-Change: <why>` trailer; the gate
+`evidence/b1.7.3/vanilla/rendering/`. Commit it with an `Evidence-Change: <why>` trailer; the gate
 checks the evidence hash.
 
 ## Screenshots in Java specs

@@ -70,8 +70,8 @@ and `-Xlint:all,-options -Werror`, and makes `check` depend on `worldlineTest`.
 ./gradlew worldlineTestWatch            # worldline test watch
 ./gradlew worldlineTestMinimize         # worldline test minimize
 ./gradlew worldlineTestUpdateSnapshots  # worldline test run --update-snapshots
-./gradlew worldlineScenarioValidate     # worldline testkit validate <scenarioFile>
-./gradlew worldlineScenario             # worldline testkit run <scenarioFile>
+./gradlew worldlineScenarioValidate     # worldline playtest validate <scenarioFile>
+./gradlew worldlineScenario             # worldline playtest run <scenarioFile>
 ./gradlew worldlineDoctor               # check JDK, sources and the official JARs
 ./gradlew worldlineVerifyOracle         # verify the official JAR hashes
 ./gradlew worldlineAcquireRuntime       # download and verify the official client JAR

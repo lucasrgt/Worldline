@@ -1,0 +1,37 @@
+client-script 2
+seed 12588600
+world generated
+render frames
+rand-seed 12588601
+dist-seed 12588602
+math-seed 12588603
+entity-seed 12588604
+container-seed 12588605
+display-seed 12588606
+mod-seed 12588000
+difficulty 2
+ticks 150
+digest-every 40
+entity-radius 48
+trace 2
+loader forge-3.3.8.152-client-1.2.5 606e7e860725a3beac211c8814377be05fce2f0d4d31e6591a08a56124883e68
+mod dragonmount-client-0.83-1.2.5 e5af66b95e8f7d36d65c3101f82f166087b3729784f8d4737c7732fba67ed4e9
+mod-config e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+# First-party worldgen scenario: walk a generated world across chunks so mod generators
+# populate them, then save and reload.
+@ 0 gamemode 1
+@ 0 tp 0 90 0
+@ 10 tp 96 90 0
+@ 20 tp 0 90 96
+@ 30 tp -96 90 0
+@ 40 tp 0 90 -96
+@ 50 tp 192 90 192
+@ 60 tp -192 90 -192
+@ 70 tp 288 90 -144
+@ 80 tp -288 90 144
+@ 90 tp 400 90 0
+@ 100 tp 0 90 400
+@ 115 tp 0.5 90 0.5
+@ 120 key escape down
+@ 121 key escape up
+@ 125 rejoin

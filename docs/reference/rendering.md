@@ -32,14 +32,14 @@ probes). A 4-process client
 Pinned to JDK 21 (the entry point fails closed on any other feature release):
 
 ```text
-java -Xmx1g tools/harness/render/RenderOracle.java verify [scene...]     # 4 fresh JVMs x scenes
-java -Xmx1g tools/harness/render/RenderOracle.java freeze [scene...]     # regenerate evidence
-java -Xmx1g tools/harness/render/RenderOracle.java scenes                # list still and sequence scripts
-java -Xmx1g tools/harness/render/RenderOracle.java dump [scene...]       # local PNGs in .worldline/
-java -Xmx1g tools/harness/render/RenderOracle.java options-verify        # 4-JVM options.txt roundtrip
-java -Xmx1g tools/harness/render/RenderOracle.java options-freeze        # freeze options.txt evidence
-java -Xmx1g tools/harness/render/RenderOracle.java calibrate [run...]     # defects, noise, criteria
-java -Xmx1g tools/harness/render/RenderOracle.java coverage [scene...]   # JaCoCo 0.8.12 report
+java -Xmx1g oracles/rendering/RenderOracle.java verify [scene...]     # 4 fresh JVMs x scenes
+java -Xmx1g oracles/rendering/RenderOracle.java freeze [scene...]     # regenerate evidence
+java -Xmx1g oracles/rendering/RenderOracle.java scenes                # list still and sequence scripts
+java -Xmx1g oracles/rendering/RenderOracle.java dump [scene...]       # local PNGs in .worldline/
+java -Xmx1g oracles/rendering/RenderOracle.java options-verify        # 4-JVM options.txt roundtrip
+java -Xmx1g oracles/rendering/RenderOracle.java options-freeze        # freeze options.txt evidence
+java -Xmx1g oracles/rendering/RenderOracle.java calibrate [run...]     # defects, noise, criteria
+java -Xmx1g oracles/rendering/RenderOracle.java coverage [scene...]   # JaCoCo 0.8.12 report
 ```
 
 Cold-start verification command (rebuilds the native EGL shim, all twin classes, and extracted
@@ -47,14 +47,14 @@ resources from scratch with display variables unset):
 
 ```text
 rm -rf .worldline/render && unset DISPLAY WAYLAND_DISPLAY XAUTHORITY && \
-  java -Xmx1g tools/harness/render/RenderOracle.java verify
+  java -Xmx1g oracles/rendering/RenderOracle.java verify
 ```
 
 Every `verify` and `freeze` invocation executes the selected scenes across **4 separate fresh JVM
 processes** run sequentially (`-Xmx1g` per child JVM):
 
 1. **official #1** (`OfficialRenderMain`, compiled directly against the untouched official client
-   JAR pinned by `artifacts/minecraft-b1.7.3-client.properties`, SHA-256 verified before every run);
+   JAR pinned by `games/b1.7.3/artifacts/minecraft-b1.7.3-client.properties`, SHA-256 verified before every run);
 2. **official #2** (second independent official JVM proving run-to-run determinism);
 3. **mapped #1** (`MappedRenderMain`, compiled against the RetroMCP-recompiled client classes in
    `local/workspaces/b1.7.3/minecraft/bin` plus official non-class resources extracted from the
@@ -67,15 +67,15 @@ and fresh Mesa EGL surfaceless Pbuffer context, so no static game state (`Entity
 state leaks between scenes. All 4 processes must exit `0`, pass the no-window check, produce
 `non_black_pixels > 0` on every frame (and `active_pairs > 0` on every animation sequence), and
 emit byte-identical `render-evidence 1` / `render-evidence 2` files matching the committed
-frozen evidence under `tools/harness/render/evidence/`.
+frozen evidence under `evidence/b1.7.3/vanilla/rendering/`.
 
 ## Offscreen renderer pin & no-window guarantee
 
 The oracle never loads LWJGL 2.9.4's legacy 2015 `liblwjgl64.so` (which links `libX11` and fails
-on JDK 21 due to `libjawt.so` missing `SUNWprivate_1.1`). Instead, `tools/harness/render/gl/`
+on JDK 21 due to `libjawt.so` missing `SUNWprivate_1.1`). Instead, `oracles/rendering/gl/`
 provides a minimal pure-offscreen `org.lwjgl.*` surface delegating OpenGL 1.1 and optional
 `ARBOcclusionQuery` calls through `worldline.render.bridge.WorldlineGlBridge` to a small JNI C
-shim (`tools/harness/render/native/worldline_render_gl.c`), compiled on demand into the gitignored
+shim (`oracles/rendering/native/worldline_render_gl.c`), compiled on demand into the gitignored
 `.worldline/render/native/libworldline_render_gl.so` and linked strictly against `-lEGL -lOpenGL`
 (no `libGLX`, `libX11`, or `libwayland` `DT_NEEDED` entries).
 
@@ -116,17 +116,17 @@ Before and after every scene and options round-trip, each twin process fails clo
 
 | Path | Role |
 | --- | --- |
-| `tools/harness/render/RenderOracle.java` | Standalone JDK 21 JEP 330 entry point |
-| `tools/harness/render/native/worldline_render_gl.c` | Minimal Mesa EGL surfaceless + OpenGL + occlusion-query JNI shim |
-| `tools/harness/render/bridge/` | Parent-classloader JNI bridge (`worldline.render.bridge.WorldlineGlBridge`) |
-| `tools/harness/render/gl/` | Windowless `org.lwjgl.*` surface (`GL11`, `GLU`, `ARBOcclusionQuery`, `Display`, `Keyboard`, `Mouse`, `GLContext`) |
-| `tools/harness/render/launcher/` | Per-scene isolated `RenderLauncher` (with `-Drender.dump` for JaCoCo), ASM `RenderRewriter`, and the calibrate-only mapped-twin defects `RenderAblation`, `RenderAblationSky`, and `RenderAblationVulkan` |
-| `tools/harness/render/common/` | Name-independent `RenderGame`, `RenderDriver`, `RenderSceneEvents`, `RenderProbe`, `RenderProbeExtras`, `RenderProbeMedia`, `RenderProbeState`, `RenderProbeSlots`, `RenderProbeFiles`, `RenderNames`, `RenderRunLoop`, `RenderDeferred`, `RenderScene`, `RenderSceneParser`, `RenderSceneExtras`, `RenderStats`, `RenderRoi`, `RenderAblationHooks`, `RenderSequenceStats`, `RenderPng`, `RenderNoWindow`, `RenderClock`, `RenderRandom`, `RenderReflect`, `ProceduralTexturePack` |
-| `tools/harness/render/mapped/` | RetroMCP-mapped client twin (`MappedRenderGame`, `MappedRenderWorld`, `MappedRenderEntities`, `MappedRenderEvents`, `MappedRenderScreens`, `MappedRenderSupport`, `MappedRenderMain`, `MappedOptionsMain`) |
-| `tools/harness/render/official/` | Untouched official-JAR client twin (`OfficialRenderGame`, `OfficialRenderWorld`, `OfficialRenderEntities`, `OfficialRenderEvents`, `OfficialRenderScreens`, `OfficialRenderSupport`, `OfficialRenderMain`, `OfficialOptionsMain`) |
-| `tools/harness/render/runner/` | `RenderRunner`, `RenderBuilder`, `RenderProcess`, `RenderCoverage`, `RenderOfficialCoverage`, `RenderCoverageReport`, `RenderOptionsRunner`, `RenderCalibrate`, `RenderFeatures`, `RenderFeaturesVulkan`, `RenderEvidenceStats`, `RenderRegionMetrics` |
-| `tools/harness/render/scenes/` | Committed scene scripts: <!-- worldline:value render.b173.still -->203<!-- /worldline:value --> `render-scene 1` stills + <!-- worldline:value render.b173.sequences -->41<!-- /worldline:value --> `render-scene 2` animation sequences (<!-- worldline:value render.b173.scenes -->244<!-- /worldline:value --> files) |
-| `tools/harness/render/evidence/` | Committed evidence: <!-- worldline:value render.b173.still -->203<!-- /worldline:value --> `render-evidence 1` stills + <!-- worldline:value render.b173.sequences -->41<!-- /worldline:value --> `render-evidence 2` sequences (<!-- worldline:value render.b173.scenes -->244<!-- /worldline:value --> files) plus `client-options.{txt,schema,evidence}` (no pixels or PNGs committed) |
+| `oracles/rendering/RenderOracle.java` | Standalone JDK 21 JEP 330 entry point |
+| `oracles/rendering/native/worldline_render_gl.c` | Minimal Mesa EGL surfaceless + OpenGL + occlusion-query JNI shim |
+| `oracles/rendering/bridge/` | Parent-classloader JNI bridge (`worldline.render.bridge.WorldlineGlBridge`) |
+| `oracles/rendering/gl/` | Windowless `org.lwjgl.*` surface (`GL11`, `GLU`, `ARBOcclusionQuery`, `Display`, `Keyboard`, `Mouse`, `GLContext`) |
+| `oracles/rendering/launcher/` | Per-scene isolated `RenderLauncher` (with `-Drender.dump` for JaCoCo), ASM `RenderRewriter`, and the calibrate-only mapped-twin defects `RenderAblation`, `RenderAblationSky`, and `RenderAblationVulkan` |
+| `oracles/rendering/common/` | Name-independent `RenderGame`, `RenderDriver`, `RenderSceneEvents`, `RenderProbe`, `RenderProbeExtras`, `RenderProbeMedia`, `RenderProbeState`, `RenderProbeSlots`, `RenderProbeFiles`, `RenderNames`, `RenderRunLoop`, `RenderDeferred`, `RenderScene`, `RenderSceneParser`, `RenderSceneExtras`, `RenderStats`, `RenderRoi`, `RenderAblationHooks`, `RenderSequenceStats`, `RenderPng`, `RenderNoWindow`, `RenderClock`, `RenderRandom`, `RenderReflect`, `ProceduralTexturePack` |
+| `oracles/rendering/mapped/` | RetroMCP-mapped client twin (`MappedRenderGame`, `MappedRenderWorld`, `MappedRenderEntities`, `MappedRenderEvents`, `MappedRenderScreens`, `MappedRenderSupport`, `MappedRenderMain`, `MappedOptionsMain`) |
+| `oracles/rendering/official/` | Untouched official-JAR client twin (`OfficialRenderGame`, `OfficialRenderWorld`, `OfficialRenderEntities`, `OfficialRenderEvents`, `OfficialRenderScreens`, `OfficialRenderSupport`, `OfficialRenderMain`, `OfficialOptionsMain`) |
+| `oracles/rendering/runner/` | `RenderRunner`, `RenderBuilder`, `RenderProcess`, `RenderCoverage`, `RenderOfficialCoverage`, `RenderCoverageReport`, `RenderOptionsRunner`, `RenderCalibrate`, `RenderFeatures`, `RenderFeaturesVulkan`, `RenderEvidenceStats`, `RenderRegionMetrics` |
+| `oracles/rendering/scenes/` | Committed scene scripts: <!-- worldline:value render.b173.still -->203<!-- /worldline:value --> `render-scene 1` stills + <!-- worldline:value render.b173.sequences -->41<!-- /worldline:value --> `render-scene 2` animation sequences (<!-- worldline:value render.b173.scenes -->244<!-- /worldline:value --> files) |
+| `evidence/b1.7.3/vanilla/rendering/` | Committed evidence: <!-- worldline:value render.b173.still -->203<!-- /worldline:value --> `render-evidence 1` stills + <!-- worldline:value render.b173.sequences -->41<!-- /worldline:value --> `render-evidence 2` sequences (<!-- worldline:value render.b173.scenes -->244<!-- /worldline:value --> files) plus `client-options.{txt,schema,evidence}` (no pixels or PNGs committed) |
 
 ## Scene script formats (`render-scene 1` and `render-scene 2`)
 
@@ -237,7 +237,7 @@ F3: `RenderRewriter` turns `Runtime.maxMemory`, `totalMemory` and `freeMemory` i
 
 Both twins replay the vanilla client loop through `common/RenderRunLoop.java`. It reaches the game
 through RetroMCP names (`RenderNames`), so the official and the recompiled twin run the same code.
-`quality/run-loop-census.tsv` gives every call of `Minecraft.run` and `Minecraft.runTick` its
+`census/run-loop/run-loop-census.tsv` gives every call of `Minecraft.run` and `Minecraft.runTick` its
 render status. Line numbers below are RetroMCP `Minecraft.java` lines.
 
 - **Frame** (every prepare, still and sequence frame; `run:507-598`): the bounding-box and vector
@@ -461,7 +461,7 @@ files. Four scenes load it through Beta 1.7.3's real `TexturePackList` and `Text
 
 ## Client `options.txt` persistence round-trip
 
-`java -Xmx1g tools/harness/render/RenderOracle.java options-verify` drives the real Beta 1.7.3
+`java -Xmx1g oracles/rendering/RenderOracle.java options-verify` drives the real Beta 1.7.3
 `GameSettings` (`kv`) save and load paths across 4 fresh windowless JVMs (`official-save`,
 `official-reload`, `mapped-save`, `mapped-reload`):
 
@@ -473,7 +473,7 @@ files. Four scenes load it through Beta 1.7.3's real `TexturePackList` and `Text
 2. Launches a fresh JVM per twin that constructs `new GameSettings(mc, dir)` (invoking
    `loadOptions()`), dumps all 25 reloaded values plus `getKeyBinding` and `getOptionDisplayString`
    labels, and re-saves `options.txt` to verify round-trip byte idempotency.
-3. Frozen plain-text evidence under `tools/harness/render/evidence/`:
+3. Frozen plain-text evidence under `evidence/b1.7.3/vanilla/rendering/`:
    - `client-options.txt` (`sha256=18dd0e4b6f279e8edc458512c4a4cd00a2a4932b41964c869c69ebf22ed8063f`)
    - `client-options.schema` (`client-options-schema 1`, 25 keys in exact write order,
      `sha256=bb5cee5c53f2b7e50c69d58fa218d9831b74706bf808b92d5c75858fc1824fd3`)
@@ -481,7 +481,7 @@ files. Four scenes load it through Beta 1.7.3's real `TexturePackList` and `Text
 
 ## Evidence formats (`render-evidence 1` and `render-evidence 2`) and Vulkan tolerance calibration
 
-Each `tools/harness/render/evidence/<scene>.evidence` stores metadata, exact raw framebuffer
+Each `evidence/b1.7.3/vanilla/rendering/<scene>.evidence` stores metadata, exact raw framebuffer
 `rgba_sha256`, `non_black_pixels`, `channel_mean` (R/G/B/A), 16-bin histograms (`hist_*_16`), and
 a `32x18` BT.601 `luma_grid` (576 cells).
 
@@ -715,7 +715,7 @@ cave (`0.80x`); the blob and floor criteria catch them with gaps of `3.5x` to `2
 
 ## JaCoCo 0.8.12 render & GUI coverage (before vs after)
 
-Measured on the mapped client twin via `java -Xmx1g tools/harness/render/RenderOracle.java coverage`
+Measured on the mapped client twin via `java -Xmx1g oracles/rendering/RenderOracle.java coverage`
 across all **<!-- worldline:value render.b173.classes -->143<!-- /worldline:value --> Beta 1.7.3 client render, entity-renderer, tile-renderer, model, texture, GUI
 screen, HUD/widget, and settings classes** (rewritten bytecode dumped via `-Drender.dump` so every
 class ID matches without mismatch):
@@ -757,12 +757,12 @@ Measured on the untouched official `minecraft-b1.7.3-client.jar` via
 `RenderOracle.java coverage-official` (`WORLDLINE_RENDER_COVERAGE=append` across all **<!-- worldline:value render.b173.scenes -->244<!-- /worldline:value -->**
 verified frozen scenes + options round-trip: <!-- worldline:value cov.b173.render.all.exec_classes -->498<!-- /worldline:value -->/<!-- worldline:value cov.b173.render.all.classes -->717<!-- /worldline:value --> classes, <!-- worldline:value cov.b173.render.all.raw_methods_pct -->2,823 / 5,518 (51.2%)<!-- /worldline:value --> methods,
 <!-- worldline:value cov.b173.render.all.raw_instr_pct -->150,482 / 255,072 (59.0%)<!-- /worldline:value --> instructions), filtered to the **<!-- worldline:value render.b173.classes -->143<!-- /worldline:value --> render & GUI classes** and
-subtracting the **<!-- worldline:value cov.b173.render.dead_b -->100<!-- /worldline:value -->** mechanically proven dead client branches in
-`tools/harness/subsystems/unreachable.tsv`:
+subtracting the **<!-- worldline:value cov.b173.render.dead_b -->120<!-- /worldline:value -->** mechanically proven dead client branches in
+`census/unreachable/unreachable.tsv`:
 
 | Category | Classes | Raw branches (192) | Raw branches (<!-- worldline:value render.b173.scenes -->244<!-- /worldline:value -->) | Ledger dead | Reachable branches (<!-- worldline:value render.b173.scenes -->244<!-- /worldline:value -->) | Instructions (<!-- worldline:value render.b173.scenes -->244<!-- /worldline:value -->) |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| `core-render` | <!-- worldline:value cov.b173.render.cat.core-render.classes -->25<!-- /worldline:value --> | `1644/2302` (`71.4%`) | <!-- worldline:value cov.b173.render.cat.core-render.raw_branches_pct -->1,904 / 2,302 (82.7%)<!-- /worldline:value --> | <!-- worldline:value cov.b173.render.cat.core-render.dead_b -->64<!-- /worldline:value --> | <!-- worldline:value cov.b173.render.cat.core-render.reach_branches_pct -->1,904 / 2,238 (85.1%)<!-- /worldline:value --> | <!-- worldline:value cov.b173.render.cat.core-render.raw_instr_pct -->37,864 / 40,605 (93.2%)<!-- /worldline:value --> |
+| `core-render` | <!-- worldline:value cov.b173.render.cat.core-render.classes -->25<!-- /worldline:value --> | `1644/2302` (`71.4%`) | <!-- worldline:value cov.b173.render.cat.core-render.raw_branches_pct -->1,904 / 2,302 (82.7%)<!-- /worldline:value --> | <!-- worldline:value cov.b173.render.cat.core-render.dead_b -->84<!-- /worldline:value --> | <!-- worldline:value cov.b173.render.cat.core-render.reach_branches_pct -->1,904 / 2,218 (85.8%)<!-- /worldline:value --> | <!-- worldline:value cov.b173.render.cat.core-render.raw_instr_pct -->37,864 / 40,605 (93.2%)<!-- /worldline:value --> |
 | `entity-render` | <!-- worldline:value cov.b173.render.cat.entity-render.classes -->27<!-- /worldline:value --> | `276/342` (`80.7%`) | <!-- worldline:value cov.b173.render.cat.entity-render.raw_branches_pct -->311 / 342 (90.9%)<!-- /worldline:value --> | <!-- worldline:value cov.b173.render.cat.entity-render.dead_b -->0<!-- /worldline:value --> | <!-- worldline:value cov.b173.render.cat.entity-render.reach_branches_pct -->311 / 342 (90.9%)<!-- /worldline:value --> | <!-- worldline:value cov.b173.render.cat.entity-render.raw_instr_pct -->6,853 / 7,336 (93.4%)<!-- /worldline:value --> |
 | `tile-render` | <!-- worldline:value cov.b173.render.cat.tile-render.classes -->5<!-- /worldline:value --> | `42/52` (`80.8%`) | <!-- worldline:value cov.b173.render.cat.tile-render.raw_branches_pct -->45 / 52 (86.5%)<!-- /worldline:value --> | <!-- worldline:value cov.b173.render.cat.tile-render.dead_b -->0<!-- /worldline:value --> | <!-- worldline:value cov.b173.render.cat.tile-render.reach_branches_pct -->45 / 52 (86.5%)<!-- /worldline:value --> | <!-- worldline:value cov.b173.render.cat.tile-render.raw_instr_pct -->791 / 795 (99.5%)<!-- /worldline:value --> |
 | `models` | <!-- worldline:value cov.b173.render.cat.models.classes -->23<!-- /worldline:value --> | `92/110` (`83.6%`) | <!-- worldline:value cov.b173.render.cat.models.raw_branches_pct -->92 / 110 (83.6%)<!-- /worldline:value --> | <!-- worldline:value cov.b173.render.cat.models.dead_b -->5<!-- /worldline:value --> | <!-- worldline:value cov.b173.render.cat.models.reach_branches_pct -->92 / 105 (87.6%)<!-- /worldline:value --> | <!-- worldline:value cov.b173.render.cat.models.raw_instr_pct -->6,051 / 6,131 (98.7%)<!-- /worldline:value --> |
@@ -770,10 +770,10 @@ subtracting the **<!-- worldline:value cov.b173.render.dead_b -->100<!-- /worldl
 | `gui-screens` | <!-- worldline:value cov.b173.render.cat.gui-screens.classes -->30<!-- /worldline:value --> | `332/520` (`63.8%`) | <!-- worldline:value cov.b173.render.cat.gui-screens.raw_branches_pct -->395 / 520 (76.0%)<!-- /worldline:value --> | <!-- worldline:value cov.b173.render.cat.gui-screens.dead_b -->18<!-- /worldline:value --> | <!-- worldline:value cov.b173.render.cat.gui-screens.reach_branches_pct -->395 / 502 (78.7%)<!-- /worldline:value --> | <!-- worldline:value cov.b173.render.cat.gui-screens.raw_instr_pct -->7,629 / 8,318 (91.7%)<!-- /worldline:value --> |
 | `hud-widgets` | <!-- worldline:value cov.b173.render.cat.hud-widgets.classes -->16<!-- /worldline:value --> | `309/464` (`66.6%`) | <!-- worldline:value cov.b173.render.cat.hud-widgets.raw_branches_pct -->380 / 464 (81.9%)<!-- /worldline:value --> | <!-- worldline:value cov.b173.render.cat.hud-widgets.dead_b -->13<!-- /worldline:value --> | <!-- worldline:value cov.b173.render.cat.hud-widgets.reach_branches_pct -->380 / 451 (84.3%)<!-- /worldline:value --> | <!-- worldline:value cov.b173.render.cat.hud-widgets.raw_instr_pct -->5,738 / 6,230 (92.1%)<!-- /worldline:value --> |
 | `settings` | <!-- worldline:value cov.b173.render.cat.settings.classes -->4<!-- /worldline:value --> | `119/126` (`94.4%`) | <!-- worldline:value cov.b173.render.cat.settings.raw_branches_pct -->119 / 126 (94.4%)<!-- /worldline:value --> | <!-- worldline:value cov.b173.render.cat.settings.dead_b -->0<!-- /worldline:value --> | <!-- worldline:value cov.b173.render.cat.settings.reach_branches_pct -->119 / 126 (94.4%)<!-- /worldline:value --> | <!-- worldline:value cov.b173.render.cat.settings.raw_instr_pct -->1,432 / 1,664 (86.1%)<!-- /worldline:value --> |
-| **TOTAL** | **<!-- worldline:value render.b173.classes -->143<!-- /worldline:value -->** | **`3023/4152` (`72.8%`)** | **<!-- worldline:value cov.b173.render.raw_branches_pct -->3,458 / 4,152 (83.3%)<!-- /worldline:value -->** | **<!-- worldline:value cov.b173.render.dead_b -->100<!-- /worldline:value -->** | **<!-- worldline:value cov.b173.render.reach_branches_pct -->3,458 / 4,052 (85.3%)<!-- /worldline:value -->** | **<!-- worldline:value cov.b173.render.raw_instr_pct -->69,986 / 74,776 (93.6%)<!-- /worldline:value -->** |
+| **TOTAL** | **<!-- worldline:value render.b173.classes -->143<!-- /worldline:value -->** | **`3023/4152` (`72.8%`)** | **<!-- worldline:value cov.b173.render.raw_branches_pct -->3,458 / 4,152 (83.3%)<!-- /worldline:value -->** | **<!-- worldline:value cov.b173.render.dead_b -->120<!-- /worldline:value -->** | **<!-- worldline:value cov.b173.render.reach_branches_pct -->3,458 / 4,032 (85.8%)<!-- /worldline:value -->** | **<!-- worldline:value cov.b173.render.raw_instr_pct -->69,986 / 74,776 (93.6%)<!-- /worldline:value -->** |
 
 Baseline reachable render branch coverage at 192 scenes was `3023/4052` (`74.6%`); the added
-scenes lift it by `+435` branches (`+10.7` points) to **<!-- worldline:value cov.b173.render.reach_branches_pct -->3,458 / 4,052 (85.3%)<!-- /worldline:value -->**, with
+scenes lift it by `+435` branches (`+10.7` points) to **<!-- worldline:value cov.b173.render.reach_branches_pct -->3,458 / 4,032 (85.8%)<!-- /worldline:value -->**, with
 `RenderBlocks` at `874/997` (`87.7%`), `RenderPlayer` at `83/88` (`94.3%`), `ItemRenderer` at
 `66/72` (`91.7%`), `EffectRenderer` at `48/52` (`92.3%`), and `GuiSlotStats` at `63/68` (`92.6%`).
 

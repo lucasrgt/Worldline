@@ -18,7 +18,7 @@ Install Worldline and run your first check.
 ```bash
 git clone https://github.com/lazuria-org/worldline.git
 cd worldline
-java -Xmx1g tools/harness/Gate.java
+java -Xmx1g gate/Gate.java
 ```
 
 ## System requirements
@@ -34,9 +34,9 @@ before using it.
 
 | Input | Get it with |
 | --- | --- |
-| Official b1.7.3 client and server | `java tools/artifacts/Acquire.java b1.7.3 all` |
-| RetroMCP, Fernflower and the mapped workspace | `java tools/toolchains/Bootstrap.java workspace` |
-| Public mappings | `java tools/mappings/AcquireMappings.java mappings/b1.7.3/calamus-intermediary-gen2.properties` |
+| Official b1.7.3 client and server | `java toolchains/acquire/Acquire.java b1.7.3 all` |
+| RetroMCP, Fernflower and the mapped workspace | `java toolchains/Bootstrap.java workspace` |
+| Public mappings | `java toolchains/mappings/AcquireMappings.java games/b1.7.3/mappings/calamus-intermediary-gen2.properties` |
 | Temurin 8, the game JDK | Unpack `1.8.0_514-b01` into `local/toolchains/jdk8/` |
 
 Mods, sounds, coverage tools and the 1.2.5 bridge files are optional. See
@@ -45,14 +45,14 @@ Mods, sounds, coverage tools and the 1.2.5 bridge files are optional. See
 ## Check your setup
 
 ```bash
-java -Xmx1g tools/harness/Gate.java --runtime
+java -Xmx1g gate/Gate.java --runtime
 ```
 
 ## Run your first verify
 
 ```bash
 WORLDLINE_VERIFY=fast WORLDLINE_LOCKSTEP_CASE=world-only \
-  java -Xmx1g tools/harness/Gate.java --server-lockstep verify
+  java -Xmx1g gate/Gate.java --server-lockstep verify
 ```
 
 This runs the official server on one case and checks the result against its frozen evidence.

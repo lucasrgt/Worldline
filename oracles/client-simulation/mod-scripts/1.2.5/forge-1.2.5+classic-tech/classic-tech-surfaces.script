@@ -1,0 +1,1139 @@
+client-script 2
+seed 12593500
+world flat
+render frames
+rand-seed 12593501
+dist-seed 12593502
+math-seed 12593503
+entity-seed 12593504
+container-seed 12593505
+display-seed 12593506
+mod-seed 12593000
+difficulty 2
+ticks 1170
+digest-every 40
+entity-radius 48
+trace 2
+loader forge-3.3.8.152-client-1.2.5 606e7e860725a3beac211c8814377be05fce2f0d4d31e6591a08a56124883e68
+mod buildcraft-core-client-3.1.5-1.2.5 37baebd2a66fa06c387401dc2582975ddc9bce02d1a6688d21988e346f164e9c
+mod buildcraft-builders-client-3.1.5-1.2.5 8bdc1bd2798ef1ead0570f19a61b1db3c776644ffeb2978da28941d976c0a085
+mod buildcraft-energy-client-3.1.5-1.2.5 6589a6a06296ee27438b89bc13d888f7954b93d72d20e10a4084647973474e5b
+mod buildcraft-factory-client-3.1.5-1.2.5 d0d6d13c971b326e1a77d55feb85a2bf47899b94a0a6fc81e4ab8c0d6ac8bd17
+mod buildcraft-transport-client-3.1.5-1.2.5 215e5db27347227055e30545925c359026c3a75646d322994ebbe12e05bfba50
+mod buildcraft-silicon-client-3.1.5-1.2.5 edb6c28956cff3880812d6aea0b00aa0077c043b3cba500de810f2048d975975
+mod thaumcraft-client-2.1.6d-1.2.5 a6aa6cf8ea6b633ece8a8227b07a176c80199ecb403d886f398f6de9d769768c
+mod railcraft-client-5.4.7b-1.2.5 994bda2ca960fd931482b47858a74a46ebd3fef7684c1213ed1a52846c8f56b6
+mod forestry-client-1.4.8.6-1.2.5 945d9bf8fae160b7d6fa67c360de6281b45d951ed8fc4e68c7db14bb42ddb712
+mod redpower-core-client-2.0pr5b2-1.2.5 e9873e96bd970ebe7e3e430a1d0bcc21d06fd7d4e1c8906b41d83c7d367bb07d
+mod redpower-world-client-2.0pr5b2-1.2.5 8b38dfcdd69d3e6694e4e4f1c2394d0531ae62a2415c04c0178d2af57a2c87a6
+mod redpower-logic-client-2.0pr5b2-1.2.5 5b3ca0453afdf97e281ac4ea29d2d7dba1f7806ba4b967b20a93c447edb88fc0
+mod redpower-control-client-2.0pr5b2-1.2.5 267d10424dfef2159bc6555b80acdea7c767afa290b5268e5d5bc134dee95f63
+mod redpower-machine-client-2.0pr5b2-1.2.5 54d6b79ca1136594b06ee72258b866a974f07821e7e9ffa01c9eb23d448b4c59
+mod redpower-wiring-client-2.0pr5b2-1.2.5 a2f87ae3bfd3e81e4774592eccd0039b84789739fc232a61443457ca1070bb01
+mod redpower-lighting-client-2.0pr5b2-1.2.5 74fa6f54b481be3a1ad37196e509a12003047e73aa848321b7270a629908c39a
+mod ee2-client-1.4.6.7-1.2.5 29e39dac91c7753bfc67a49741a96b827f2e38edbcf84de49195c57630c70695
+mod ic2-client-1.103-1.2.5 d993095b177b5fea54613cdd085d39536841efc67991d5f93706749cc7a30e67
+mod logisticspipes-client-bc3-0.2.5b-1.2.5 f61fc5e2ad079a8821d74754a1479b9123092e7ec88b3ad5aa929fea010b7777
+mod-config e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+# First-party surface scenario: every mod block set, activated and dug, every mod item given
+# and used, every mod entity spawned and hit, then two save and reload cycles.
+@ 0 time 1000
+@ 0 weather clear
+@ 0 fill -14 -1 -14 14 -1 14 1 0
+@ 0 fill -14 0 -14 14 6 14 0 0
+@ 0 tp 0.5 0 0.5
+@ 0 gamemode 0
+@ 2 set -12 0 2 redpower-world-client-2.0pr5b2-1.2.5:stoneMoss 0
+@ 2 set -10 0 2 railcraft-client-5.4.7b-1.2.5:fence 0
+@ 2 set -8 0 2 redpower-world-client-2.0pr5b2-1.2.5:stonebricksmooth 0
+@ 2 set -6 0 2 redpower-core-client-2.0pr5b2-1.2.5:rpwire 0
+@ 3 set -4 0 2 redpower-logic-client-2.0pr5b2-1.2.5:unnamed 0
+@ 3 set -2 0 2 redpower-world-client-2.0pr5b2-1.2.5:indigo 0
+@ 3 set 0 0 2 redpower-world-client-2.0pr5b2-1.2.5:rpores 0
+@ 3 set 2 0 2 redpower-world-client-2.0pr5b2-1.2.5:rpleaves 0
+@ 4 set 4 0 2 redpower-world-client-2.0pr5b2-1.2.5:rpstone 0
+@ 4 set 6 0 2 buildcraft-factory-client-3.1.5-1.2.5:miningWellBlock 0
+@ 4 set 8 0 2 buildcraft-factory-client-3.1.5-1.2.5:plainPipeBlock 0
+@ 4 set 10 0 2 buildcraft-factory-client-3.1.5-1.2.5:autoWorkbenchBlock 0
+@ 5 set -12 0 4 buildcraft-factory-client-3.1.5-1.2.5:machineBlock 0
+@ 5 set -10 0 4 buildcraft-builders-client-3.1.5-1.2.5:markerBlock 0
+@ 5 set -8 0 4 buildcraft-builders-client-3.1.5-1.2.5:fillerBlock 0
+@ 5 set -6 0 4 buildcraft-builders-client-3.1.5-1.2.5:builderBlock 0
+@ 6 set -4 0 4 buildcraft-builders-client-3.1.5-1.2.5:architectBlock 0
+@ 6 set -2 0 4 buildcraft-factory-client-3.1.5-1.2.5:frameBlock 0
+@ 6 set 0 0 4 buildcraft-energy-client-3.1.5-1.2.5:unnamed 0
+@ 6 set 2 0 4 buildcraft-energy-client-3.1.5-1.2.5:oilMoving 0
+@ 7 set 4 0 4 buildcraft-energy-client-3.1.5-1.2.5:oilStill 0
+@ 7 set 6 0 4 buildcraft-factory-client-3.1.5-1.2.5:pumpBlock 0
+@ 7 set 8 0 4 buildcraft-builders-client-3.1.5-1.2.5:libraryBlock 0
+@ 7 set 10 0 4 buildcraft-silicon-client-3.1.5-1.2.5:laserBlock 0
+@ 8 set -12 0 6 buildcraft-silicon-client-3.1.5-1.2.5:assemblyTableBlock 0
+@ 8 set -10 0 6 buildcraft-builders-client-3.1.5-1.2.5:pathMarkerBlock 0
+@ 8 set -8 0 6 ee2-client-1.4.6.7-1.2.5:eeStone 0
+@ 8 set -6 0 6 ee2-client-1.4.6.7-1.2.5:eePedestal 0
+@ 9 set -4 0 6 ee2-client-1.4.6.7-1.2.5:eeChest 0
+@ 9 set -2 0 6 ee2-client-1.4.6.7-1.2.5:eeTorch 0
+@ 9 set 0 0 6 ee2-client-1.4.6.7-1.2.5:eeDevice 0
+@ 9 set 2 0 6 forestry-client-1.4.8.6-1.2.5:soil 0
+@ 10 set 4 0 6 forestry-client-1.4.8.6-1.2.5:apatite 0
+@ 10 set 6 0 6 forestry-client-1.4.8.6-1.2.5:oreCopper 0
+@ 10 set 8 0 6 forestry-client-1.4.8.6-1.2.5:planter 0
+@ 10 set 10 0 6 forestry-client-1.4.8.6-1.2.5:firsapling 0
+@ 11 set -12 0 8 forestry-client-1.4.8.6-1.2.5:harvester 0
+@ 11 set -10 0 8 railcraft-client-5.4.7b-1.2.5:elevatorRail 0
+@ 11 set -8 0 8 railcraft-client-5.4.7b-1.2.5:blockRailcraftCube 0
+@ 11 set -6 0 8 redpower-machine-client-2.0pr5b2-1.2.5:unnamed 0
+@ 12 set -4 0 8 redpower-machine-client-2.0pr5b2-1.2.5:rpmachine 0
+@ 12 set -2 0 8 redpower-machine-client-2.0pr5b2-1.2.5:rpframe 0
+@ 12 set 0 0 8 ic2-client-1.103-1.2.5:blockIronScaffold 0
+@ 12 set 2 0 8 ic2-client-1.103-1.2.5:blockCrop 0
+@ 13 set 4 0 8 ic2-client-1.103-1.2.5:blockLuminatorD 0
+@ 13 set 6 0 8 ic2-client-1.103-1.2.5:blockScaffold 0
+@ 13 set 8 0 8 ic2-client-1.103-1.2.5:blockWall 0
+@ 13 set 10 0 8 ic2-client-1.103-1.2.5:blockFoam 0
+@ 14 set -12 0 10 redpower-lighting-client-2.0pr5b2-1.2.5:rplampon 0
+@ 14 set -10 0 10 thaumcraft-client-2.1.6d-1.2.5:tcbhidden 0
+@ 14 set -8 0 10 thaumcraft-client-2.1.6d-1.2.5:tcbappwood 0
+@ 14 set -6 0 10 thaumcraft-client-2.1.6d-1.2.5:tcbappmetal 0
+@ 15 set -4 0 10 thaumcraft-client-2.1.6d-1.2.5:tcbappfragile 0
+@ 15 set -2 0 10 thaumcraft-client-2.1.6d-1.2.5:tcbappstone 0
+@ 15 set 0 0 10 thaumcraft-client-2.1.6d-1.2.5:tcbthaumore 0
+@ 15 set 2 0 10 redpower-lighting-client-2.0pr5b2-1.2.5:rplampoff 0
+@ 16 set 4 0 10 redpower-control-client-2.0pr5b2-1.2.5:unnamed 0
+@ 16 set 6 0 10 railcraft-client-5.4.7b-1.2.5:structureBlock 0
+@ 16 set 8 0 10 railcraft-client-5.4.7b-1.2.5:railcraftTrack 0
+@ 16 set 10 0 10 railcraft-client-5.4.7b-1.2.5:blockUtility 0
+@ 23 fill -1 0 -3 1 2 -1 0 0
+@ 23 tp 0.5 0 0.5
+@ 23 look 180 30
+@ 24 set 0 0 -2 redpower-world-client-2.0pr5b2-1.2.5:stoneMoss 0
+@ 25 give 0 0 1 0
+@ 26 mouse 1 down
+@ 27 mouse 1 up
+@ 29 key escape down
+@ 30 key escape up
+@ 31 button 4
+@ 31 give 0 278 1 0
+@ 32 mouse 0 down
+@ 38 mouse 0 up
+@ 40 fill -1 0 -3 1 2 -1 0 0
+@ 40 tp 0.5 0 0.5
+@ 40 look 180 30
+@ 41 set 0 0 -2 railcraft-client-5.4.7b-1.2.5:fence 0
+@ 42 give 0 0 1 0
+@ 43 mouse 1 down
+@ 44 mouse 1 up
+@ 46 key escape down
+@ 47 key escape up
+@ 48 button 4
+@ 48 give 0 278 1 0
+@ 49 mouse 0 down
+@ 55 mouse 0 up
+@ 57 fill -1 0 -3 1 2 -1 0 0
+@ 57 tp 0.5 0 0.5
+@ 57 look 180 30
+@ 58 set 0 0 -2 redpower-world-client-2.0pr5b2-1.2.5:stonebricksmooth 0
+@ 59 give 0 0 1 0
+@ 60 mouse 1 down
+@ 61 mouse 1 up
+@ 63 key escape down
+@ 64 key escape up
+@ 65 button 4
+@ 65 give 0 278 1 0
+@ 66 mouse 0 down
+@ 72 mouse 0 up
+@ 74 fill -1 0 -3 1 2 -1 0 0
+@ 74 tp 0.5 0 0.5
+@ 74 look 180 30
+@ 75 set 0 0 -2 redpower-core-client-2.0pr5b2-1.2.5:rpwire 0
+@ 76 give 0 0 1 0
+@ 77 mouse 1 down
+@ 78 mouse 1 up
+@ 80 key escape down
+@ 81 key escape up
+@ 82 button 4
+@ 82 give 0 278 1 0
+@ 83 mouse 0 down
+@ 89 mouse 0 up
+@ 91 fill -1 0 -3 1 2 -1 0 0
+@ 91 tp 0.5 0 0.5
+@ 91 look 180 30
+@ 92 set 0 0 -2 redpower-logic-client-2.0pr5b2-1.2.5:unnamed 0
+@ 93 give 0 0 1 0
+@ 94 mouse 1 down
+@ 95 mouse 1 up
+@ 97 key escape down
+@ 98 key escape up
+@ 99 button 4
+@ 99 give 0 278 1 0
+@ 100 mouse 0 down
+@ 106 mouse 0 up
+@ 108 fill -1 0 -3 1 2 -1 0 0
+@ 108 tp 0.5 0 0.5
+@ 108 look 180 30
+@ 109 set 0 0 -2 redpower-world-client-2.0pr5b2-1.2.5:indigo 0
+@ 110 give 0 0 1 0
+@ 111 mouse 1 down
+@ 112 mouse 1 up
+@ 114 key escape down
+@ 115 key escape up
+@ 116 button 4
+@ 116 give 0 278 1 0
+@ 117 mouse 0 down
+@ 123 mouse 0 up
+@ 125 fill -1 0 -3 1 2 -1 0 0
+@ 125 tp 0.5 0 0.5
+@ 125 look 180 30
+@ 126 set 0 0 -2 redpower-world-client-2.0pr5b2-1.2.5:rpores 0
+@ 127 give 0 0 1 0
+@ 128 mouse 1 down
+@ 129 mouse 1 up
+@ 131 key escape down
+@ 132 key escape up
+@ 133 button 4
+@ 133 give 0 278 1 0
+@ 134 mouse 0 down
+@ 140 mouse 0 up
+@ 142 fill -1 0 -3 1 2 -1 0 0
+@ 142 tp 0.5 0 0.5
+@ 142 look 180 30
+@ 143 set 0 0 -2 redpower-world-client-2.0pr5b2-1.2.5:rpleaves 0
+@ 144 give 0 0 1 0
+@ 145 mouse 1 down
+@ 146 mouse 1 up
+@ 148 key escape down
+@ 149 key escape up
+@ 150 button 4
+@ 150 give 0 278 1 0
+@ 151 mouse 0 down
+@ 157 mouse 0 up
+@ 159 fill -1 0 -3 1 2 -1 0 0
+@ 159 tp 0.5 0 0.5
+@ 159 look 180 30
+@ 160 set 0 0 -2 redpower-world-client-2.0pr5b2-1.2.5:rpstone 0
+@ 161 give 0 0 1 0
+@ 162 mouse 1 down
+@ 163 mouse 1 up
+@ 165 key escape down
+@ 166 key escape up
+@ 167 button 4
+@ 167 give 0 278 1 0
+@ 168 mouse 0 down
+@ 174 mouse 0 up
+@ 176 fill -1 0 -3 1 2 -1 0 0
+@ 176 tp 0.5 0 0.5
+@ 176 look 180 30
+@ 177 set 0 0 -2 buildcraft-factory-client-3.1.5-1.2.5:miningWellBlock 0
+@ 178 give 0 0 1 0
+@ 179 mouse 1 down
+@ 180 mouse 1 up
+@ 182 key escape down
+@ 183 key escape up
+@ 184 button 4
+@ 184 give 0 278 1 0
+@ 185 mouse 0 down
+@ 191 mouse 0 up
+@ 193 fill -1 0 -3 1 2 -1 0 0
+@ 193 tp 0.5 0 0.5
+@ 193 look 180 30
+@ 194 set 0 0 -2 buildcraft-factory-client-3.1.5-1.2.5:plainPipeBlock 0
+@ 195 give 0 0 1 0
+@ 196 mouse 1 down
+@ 197 mouse 1 up
+@ 199 key escape down
+@ 200 key escape up
+@ 201 button 4
+@ 201 give 0 278 1 0
+@ 202 mouse 0 down
+@ 208 mouse 0 up
+@ 210 fill -1 0 -3 1 2 -1 0 0
+@ 210 tp 0.5 0 0.5
+@ 210 look 180 30
+@ 211 set 0 0 -2 buildcraft-factory-client-3.1.5-1.2.5:autoWorkbenchBlock 0
+@ 212 give 0 0 1 0
+@ 213 mouse 1 down
+@ 214 mouse 1 up
+@ 216 key escape down
+@ 217 key escape up
+@ 218 button 4
+@ 218 give 0 278 1 0
+@ 219 mouse 0 down
+@ 225 mouse 0 up
+@ 227 fill -1 0 -3 1 2 -1 0 0
+@ 227 tp 0.5 0 0.5
+@ 227 look 180 30
+@ 228 set 0 0 -2 buildcraft-factory-client-3.1.5-1.2.5:machineBlock 0
+@ 229 give 0 0 1 0
+@ 230 mouse 1 down
+@ 231 mouse 1 up
+@ 233 key escape down
+@ 234 key escape up
+@ 235 button 4
+@ 235 give 0 278 1 0
+@ 236 mouse 0 down
+@ 242 mouse 0 up
+@ 244 fill -1 0 -3 1 2 -1 0 0
+@ 244 tp 0.5 0 0.5
+@ 244 look 180 30
+@ 245 set 0 0 -2 buildcraft-builders-client-3.1.5-1.2.5:markerBlock 0
+@ 246 give 0 0 1 0
+@ 247 mouse 1 down
+@ 248 mouse 1 up
+@ 250 key escape down
+@ 251 key escape up
+@ 252 button 4
+@ 252 give 0 278 1 0
+@ 253 mouse 0 down
+@ 259 mouse 0 up
+@ 261 fill -1 0 -3 1 2 -1 0 0
+@ 261 tp 0.5 0 0.5
+@ 261 look 180 30
+@ 262 set 0 0 -2 buildcraft-builders-client-3.1.5-1.2.5:fillerBlock 0
+@ 263 give 0 0 1 0
+@ 264 mouse 1 down
+@ 265 mouse 1 up
+@ 267 key escape down
+@ 268 key escape up
+@ 269 button 4
+@ 269 give 0 278 1 0
+@ 270 mouse 0 down
+@ 276 mouse 0 up
+@ 278 fill -1 0 -3 1 2 -1 0 0
+@ 278 tp 0.5 0 0.5
+@ 278 look 180 30
+@ 279 set 0 0 -2 buildcraft-builders-client-3.1.5-1.2.5:builderBlock 0
+@ 280 give 0 0 1 0
+@ 281 mouse 1 down
+@ 282 mouse 1 up
+@ 284 key escape down
+@ 285 key escape up
+@ 286 button 4
+@ 286 give 0 278 1 0
+@ 287 mouse 0 down
+@ 293 mouse 0 up
+@ 295 fill -1 0 -3 1 2 -1 0 0
+@ 295 tp 0.5 0 0.5
+@ 295 look 180 30
+@ 296 set 0 0 -2 buildcraft-builders-client-3.1.5-1.2.5:architectBlock 0
+@ 297 give 0 0 1 0
+@ 298 mouse 1 down
+@ 299 mouse 1 up
+@ 301 key escape down
+@ 302 key escape up
+@ 303 button 4
+@ 303 give 0 278 1 0
+@ 304 mouse 0 down
+@ 310 mouse 0 up
+@ 312 fill -1 0 -3 1 2 -1 0 0
+@ 312 tp 0.5 0 0.5
+@ 312 look 180 30
+@ 313 set 0 0 -2 buildcraft-factory-client-3.1.5-1.2.5:frameBlock 0
+@ 314 give 0 0 1 0
+@ 315 mouse 1 down
+@ 316 mouse 1 up
+@ 318 key escape down
+@ 319 key escape up
+@ 320 button 4
+@ 320 give 0 278 1 0
+@ 321 mouse 0 down
+@ 327 mouse 0 up
+@ 329 fill -1 0 -3 1 2 -1 0 0
+@ 329 tp 0.5 0 0.5
+@ 329 look 180 30
+@ 330 set 0 0 -2 buildcraft-energy-client-3.1.5-1.2.5:unnamed 0
+@ 331 give 0 0 1 0
+@ 332 mouse 1 down
+@ 333 mouse 1 up
+@ 335 key escape down
+@ 336 key escape up
+@ 337 button 4
+@ 337 give 0 278 1 0
+@ 338 mouse 0 down
+@ 344 mouse 0 up
+@ 346 fill -1 0 -3 1 2 -1 0 0
+@ 346 tp 0.5 0 0.5
+@ 346 look 180 30
+@ 347 set 0 0 -2 buildcraft-energy-client-3.1.5-1.2.5:oilMoving 0
+@ 348 give 0 0 1 0
+@ 349 mouse 1 down
+@ 350 mouse 1 up
+@ 352 key escape down
+@ 353 key escape up
+@ 354 button 4
+@ 354 give 0 278 1 0
+@ 355 mouse 0 down
+@ 361 mouse 0 up
+@ 363 fill -1 0 -3 1 2 -1 0 0
+@ 363 tp 0.5 0 0.5
+@ 363 look 180 30
+@ 364 set 0 0 -2 buildcraft-energy-client-3.1.5-1.2.5:oilStill 0
+@ 365 give 0 0 1 0
+@ 366 mouse 1 down
+@ 367 mouse 1 up
+@ 369 key escape down
+@ 370 key escape up
+@ 371 button 4
+@ 371 give 0 278 1 0
+@ 372 mouse 0 down
+@ 378 mouse 0 up
+@ 380 fill -1 0 -3 1 2 -1 0 0
+@ 380 tp 0.5 0 0.5
+@ 380 look 180 30
+@ 381 set 0 0 -2 buildcraft-factory-client-3.1.5-1.2.5:pumpBlock 0
+@ 382 give 0 0 1 0
+@ 383 mouse 1 down
+@ 384 mouse 1 up
+@ 386 key escape down
+@ 387 key escape up
+@ 388 button 4
+@ 388 give 0 278 1 0
+@ 389 mouse 0 down
+@ 395 mouse 0 up
+@ 397 fill -1 0 -3 1 2 -1 0 0
+@ 397 tp 0.5 0 0.5
+@ 397 look 180 30
+@ 398 set 0 0 -2 buildcraft-builders-client-3.1.5-1.2.5:libraryBlock 0
+@ 399 give 0 0 1 0
+@ 400 mouse 1 down
+@ 401 mouse 1 up
+@ 403 key escape down
+@ 404 key escape up
+@ 405 button 4
+@ 405 give 0 278 1 0
+@ 406 mouse 0 down
+@ 412 mouse 0 up
+@ 414 fill -1 0 -3 1 2 -1 0 0
+@ 414 tp 0.5 0 0.5
+@ 414 look 180 30
+@ 415 set 0 0 -2 buildcraft-silicon-client-3.1.5-1.2.5:laserBlock 0
+@ 416 give 0 0 1 0
+@ 417 mouse 1 down
+@ 418 mouse 1 up
+@ 420 key escape down
+@ 421 key escape up
+@ 422 button 4
+@ 422 give 0 278 1 0
+@ 423 mouse 0 down
+@ 429 mouse 0 up
+@ 431 fill -1 0 -3 1 2 -1 0 0
+@ 431 tp 0.5 0 0.5
+@ 431 look 180 30
+@ 432 set 0 0 -2 buildcraft-silicon-client-3.1.5-1.2.5:assemblyTableBlock 0
+@ 433 give 0 0 1 0
+@ 434 mouse 1 down
+@ 435 mouse 1 up
+@ 437 key escape down
+@ 438 key escape up
+@ 439 button 4
+@ 439 give 0 278 1 0
+@ 440 mouse 0 down
+@ 446 mouse 0 up
+@ 448 fill -1 0 -3 1 2 -1 0 0
+@ 448 tp 0.5 0 0.5
+@ 448 look 180 30
+@ 449 set 0 0 -2 buildcraft-builders-client-3.1.5-1.2.5:pathMarkerBlock 0
+@ 450 give 0 0 1 0
+@ 451 mouse 1 down
+@ 452 mouse 1 up
+@ 454 key escape down
+@ 455 key escape up
+@ 456 button 4
+@ 456 give 0 278 1 0
+@ 457 mouse 0 down
+@ 463 mouse 0 up
+@ 465 fill -1 0 -3 1 2 -1 0 0
+@ 465 tp 0.5 0 0.5
+@ 465 look 180 30
+@ 466 set 0 0 -2 ee2-client-1.4.6.7-1.2.5:eeStone 0
+@ 467 give 0 0 1 0
+@ 468 mouse 1 down
+@ 469 mouse 1 up
+@ 471 key escape down
+@ 472 key escape up
+@ 473 button 4
+@ 473 give 0 278 1 0
+@ 474 mouse 0 down
+@ 480 mouse 0 up
+@ 482 fill -1 0 -3 1 2 -1 0 0
+@ 482 tp 0.5 0 0.5
+@ 482 look 180 30
+@ 483 set 0 0 -2 ee2-client-1.4.6.7-1.2.5:eePedestal 0
+@ 484 give 0 0 1 0
+@ 485 mouse 1 down
+@ 486 mouse 1 up
+@ 488 key escape down
+@ 489 key escape up
+@ 490 button 4
+@ 490 give 0 278 1 0
+@ 491 mouse 0 down
+@ 497 mouse 0 up
+@ 499 fill -1 0 -3 1 2 -1 0 0
+@ 499 tp 0.5 0 0.5
+@ 499 look 180 30
+@ 500 set 0 0 -2 ee2-client-1.4.6.7-1.2.5:eeChest 0
+@ 501 give 0 0 1 0
+@ 502 mouse 1 down
+@ 503 mouse 1 up
+@ 505 key escape down
+@ 506 key escape up
+@ 507 button 4
+@ 507 give 0 278 1 0
+@ 508 mouse 0 down
+@ 514 mouse 0 up
+@ 516 fill -1 0 -3 1 2 -1 0 0
+@ 516 tp 0.5 0 0.5
+@ 516 look 180 30
+@ 517 set 0 0 -2 ee2-client-1.4.6.7-1.2.5:eeTorch 0
+@ 518 give 0 0 1 0
+@ 519 mouse 1 down
+@ 520 mouse 1 up
+@ 522 key escape down
+@ 523 key escape up
+@ 524 button 4
+@ 524 give 0 278 1 0
+@ 525 mouse 0 down
+@ 531 mouse 0 up
+@ 533 fill -1 0 -3 1 2 -1 0 0
+@ 533 tp 0.5 0 0.5
+@ 533 look 180 30
+@ 534 set 0 0 -2 ee2-client-1.4.6.7-1.2.5:eeDevice 0
+@ 535 give 0 0 1 0
+@ 536 mouse 1 down
+@ 537 mouse 1 up
+@ 539 key escape down
+@ 540 key escape up
+@ 541 button 4
+@ 541 give 0 278 1 0
+@ 542 mouse 0 down
+@ 548 mouse 0 up
+@ 550 fill -1 0 -3 1 2 -1 0 0
+@ 550 tp 0.5 0 0.5
+@ 550 look 180 30
+@ 551 set 0 0 -2 forestry-client-1.4.8.6-1.2.5:soil 0
+@ 552 give 0 0 1 0
+@ 553 mouse 1 down
+@ 554 mouse 1 up
+@ 556 key escape down
+@ 557 key escape up
+@ 558 button 4
+@ 558 give 0 278 1 0
+@ 559 mouse 0 down
+@ 565 mouse 0 up
+@ 567 fill -1 0 -3 1 2 -1 0 0
+@ 567 tp 0.5 0 0.5
+@ 567 look 180 30
+@ 568 set 0 0 -2 forestry-client-1.4.8.6-1.2.5:apatite 0
+@ 569 give 0 0 1 0
+@ 570 mouse 1 down
+@ 571 mouse 1 up
+@ 573 key escape down
+@ 574 key escape up
+@ 575 button 4
+@ 575 give 0 278 1 0
+@ 576 mouse 0 down
+@ 582 mouse 0 up
+@ 584 fill -1 0 -3 1 2 -1 0 0
+@ 584 tp 0.5 0 0.5
+@ 584 look 180 30
+@ 585 set 0 0 -2 forestry-client-1.4.8.6-1.2.5:oreCopper 0
+@ 586 give 0 0 1 0
+@ 587 mouse 1 down
+@ 588 mouse 1 up
+@ 590 key escape down
+@ 591 key escape up
+@ 592 button 4
+@ 592 give 0 278 1 0
+@ 593 mouse 0 down
+@ 599 mouse 0 up
+@ 601 fill -1 0 -3 1 2 -1 0 0
+@ 601 tp 0.5 0 0.5
+@ 601 look 180 30
+@ 602 set 0 0 -2 forestry-client-1.4.8.6-1.2.5:planter 0
+@ 603 give 0 0 1 0
+@ 604 mouse 1 down
+@ 605 mouse 1 up
+@ 607 key escape down
+@ 608 key escape up
+@ 609 button 4
+@ 609 give 0 278 1 0
+@ 610 mouse 0 down
+@ 616 mouse 0 up
+@ 618 fill -1 0 -3 1 2 -1 0 0
+@ 618 tp 0.5 0 0.5
+@ 618 look 180 30
+@ 619 set 0 0 -2 forestry-client-1.4.8.6-1.2.5:firsapling 0
+@ 620 give 0 0 1 0
+@ 621 mouse 1 down
+@ 622 mouse 1 up
+@ 624 key escape down
+@ 625 key escape up
+@ 626 button 4
+@ 626 give 0 278 1 0
+@ 627 mouse 0 down
+@ 633 mouse 0 up
+@ 635 fill -1 0 -3 1 2 -1 0 0
+@ 635 tp 0.5 0 0.5
+@ 635 look 180 30
+@ 636 set 0 0 -2 forestry-client-1.4.8.6-1.2.5:harvester 0
+@ 637 give 0 0 1 0
+@ 638 mouse 1 down
+@ 639 mouse 1 up
+@ 641 key escape down
+@ 642 key escape up
+@ 643 button 4
+@ 643 give 0 278 1 0
+@ 644 mouse 0 down
+@ 650 mouse 0 up
+@ 652 fill -1 0 -3 1 2 -1 0 0
+@ 652 tp 0.5 0 0.5
+@ 652 look 180 30
+@ 653 set 0 0 -2 railcraft-client-5.4.7b-1.2.5:elevatorRail 0
+@ 654 give 0 0 1 0
+@ 655 mouse 1 down
+@ 656 mouse 1 up
+@ 658 key escape down
+@ 659 key escape up
+@ 660 button 4
+@ 660 give 0 278 1 0
+@ 661 mouse 0 down
+@ 667 mouse 0 up
+@ 669 fill -1 0 -3 1 2 -1 0 0
+@ 669 tp 0.5 0 0.5
+@ 669 look 180 30
+@ 670 set 0 0 -2 railcraft-client-5.4.7b-1.2.5:blockRailcraftCube 0
+@ 671 give 0 0 1 0
+@ 672 mouse 1 down
+@ 673 mouse 1 up
+@ 675 key escape down
+@ 676 key escape up
+@ 677 button 4
+@ 677 give 0 278 1 0
+@ 678 mouse 0 down
+@ 684 mouse 0 up
+@ 686 fill -1 0 -3 1 2 -1 0 0
+@ 686 tp 0.5 0 0.5
+@ 686 look 180 30
+@ 687 set 0 0 -2 redpower-machine-client-2.0pr5b2-1.2.5:unnamed 0
+@ 688 give 0 0 1 0
+@ 689 mouse 1 down
+@ 690 mouse 1 up
+@ 692 key escape down
+@ 693 key escape up
+@ 694 button 4
+@ 694 give 0 278 1 0
+@ 695 mouse 0 down
+@ 701 mouse 0 up
+@ 707 tp 0.5 0 0.5
+@ 707 look 0 60
+@ 707 give 0 railcraft-client-5.4.7b-1.2.5:entity.cart.basic 4 0
+@ 708 mouse 1 down
+@ 709 mouse 1 up
+@ 710 key escape down
+@ 711 key escape up
+@ 712 button 4
+@ 713 tp 0.5 0 0.5
+@ 713 look 0 60
+@ 713 give 0 railcraft-client-5.4.7b-1.2.5:entity.cart.chest 4 0
+@ 714 mouse 1 down
+@ 715 mouse 1 up
+@ 716 key escape down
+@ 717 key escape up
+@ 718 button 4
+@ 719 tp 0.5 0 0.5
+@ 719 look 0 60
+@ 719 give 0 railcraft-client-5.4.7b-1.2.5:entity.cart.furnace 4 0
+@ 720 mouse 1 down
+@ 721 mouse 1 up
+@ 722 key escape down
+@ 723 key escape up
+@ 724 button 4
+@ 725 tp 0.5 0 0.5
+@ 725 look 0 60
+@ 725 give 0 redpower-core-client-2.0pr5b2-1.2.5:handsawIron 4 0
+@ 726 mouse 1 down
+@ 727 mouse 1 up
+@ 728 key escape down
+@ 729 key escape up
+@ 730 button 4
+@ 731 tp 0.5 0 0.5
+@ 731 look 0 60
+@ 731 give 0 redpower-core-client-2.0pr5b2-1.2.5:handsawDiamond 4 0
+@ 732 mouse 1 down
+@ 733 mouse 1 up
+@ 734 key escape down
+@ 735 key escape up
+@ 736 button 4
+@ 737 tp 0.5 0 0.5
+@ 737 look 0 60
+@ 737 give 0 redpower-core-client-2.0pr5b2-1.2.5:screwdriver 4 0
+@ 738 mouse 1 down
+@ 739 mouse 1 up
+@ 740 key escape down
+@ 741 key escape up
+@ 742 button 4
+@ 743 tp 0.5 0 0.5
+@ 743 look 0 60
+@ 743 give 0 redpower-core-client-2.0pr5b2-1.2.5:handsawRuby 4 0
+@ 744 mouse 1 down
+@ 745 mouse 1 up
+@ 746 key escape down
+@ 747 key escape up
+@ 748 button 4
+@ 749 tp 0.5 0 0.5
+@ 749 look 0 60
+@ 749 give 0 redpower-core-client-2.0pr5b2-1.2.5:handsawEmerald 4 0
+@ 750 mouse 1 down
+@ 751 mouse 1 up
+@ 752 key escape down
+@ 753 key escape up
+@ 754 button 4
+@ 755 tp 0.5 0 0.5
+@ 755 look 0 60
+@ 755 give 0 redpower-core-client-2.0pr5b2-1.2.5:handsawSapphire 4 0
+@ 756 mouse 1 down
+@ 757 mouse 1 up
+@ 758 key escape down
+@ 759 key escape up
+@ 760 button 4
+@ 761 tp 0.5 0 0.5
+@ 761 look 0 60
+@ 761 give 0 redpower-world-client-2.0pr5b2-1.2.5:sickleWood 4 0
+@ 762 mouse 1 down
+@ 763 mouse 1 up
+@ 764 key escape down
+@ 765 key escape up
+@ 766 button 4
+@ 767 tp 0.5 0 0.5
+@ 767 look 0 60
+@ 767 give 0 redpower-world-client-2.0pr5b2-1.2.5:sickleStone 4 0
+@ 768 mouse 1 down
+@ 769 mouse 1 up
+@ 770 key escape down
+@ 771 key escape up
+@ 772 button 4
+@ 773 tp 0.5 0 0.5
+@ 773 look 0 60
+@ 773 give 0 redpower-world-client-2.0pr5b2-1.2.5:sickleIron 4 0
+@ 774 mouse 1 down
+@ 775 mouse 1 up
+@ 776 key escape down
+@ 777 key escape up
+@ 778 button 4
+@ 779 tp 0.5 0 0.5
+@ 779 look 0 60
+@ 779 give 0 redpower-world-client-2.0pr5b2-1.2.5:sickleDiamond 4 0
+@ 780 mouse 1 down
+@ 781 mouse 1 up
+@ 782 key escape down
+@ 783 key escape up
+@ 784 button 4
+@ 785 tp 0.5 0 0.5
+@ 785 look 0 60
+@ 785 give 0 redpower-world-client-2.0pr5b2-1.2.5:sickleGold 4 0
+@ 786 mouse 1 down
+@ 787 mouse 1 up
+@ 788 key escape down
+@ 789 key escape up
+@ 790 button 4
+@ 791 tp 0.5 0 0.5
+@ 791 look 0 60
+@ 791 give 0 redpower-world-client-2.0pr5b2-1.2.5:sickleRuby 4 0
+@ 792 mouse 1 down
+@ 793 mouse 1 up
+@ 794 key escape down
+@ 795 key escape up
+@ 796 button 4
+@ 797 tp 0.5 0 0.5
+@ 797 look 0 60
+@ 797 give 0 redpower-machine-client-2.0pr5b2-1.2.5:voltmeter 4 0
+@ 798 mouse 1 down
+@ 799 mouse 1 up
+@ 800 key escape down
+@ 801 key escape up
+@ 802 button 4
+@ 803 tp 0.5 0 0.5
+@ 803 look 0 60
+@ 803 give 0 redpower-machine-client-2.0pr5b2-1.2.5:sonicDriver 4 0
+@ 804 mouse 1 down
+@ 805 mouse 1 up
+@ 806 key escape down
+@ 807 key escape up
+@ 808 button 4
+@ 809 tp 0.5 0 0.5
+@ 809 look 0 60
+@ 809 give 0 redpower-machine-client-2.0pr5b2-1.2.5:btbattery 4 0
+@ 810 mouse 1 down
+@ 811 mouse 1 up
+@ 812 key escape down
+@ 813 key escape up
+@ 814 button 4
+@ 815 tp 0.5 0 0.5
+@ 815 look 0 60
+@ 815 give 0 redpower-control-client-2.0pr5b2-1.2.5:unnamed 4 0
+@ 816 mouse 1 down
+@ 817 mouse 1 up
+@ 818 key escape down
+@ 819 key escape up
+@ 820 button 4
+@ 821 tp 0.5 0 0.5
+@ 821 look 0 60
+@ 821 give 0 forestry-client-1.4.8.6-1.2.5:tile.candle 4 0
+@ 822 mouse 1 down
+@ 823 mouse 1 up
+@ 824 key escape down
+@ 825 key escape up
+@ 826 button 4
+@ 827 tp 0.5 0 0.5
+@ 827 look 0 60
+@ 827 give 0 forestry-client-1.4.8.6-1.2.5:tile.stump 4 0
+@ 828 mouse 1 down
+@ 829 mouse 1 up
+@ 830 key escape down
+@ 831 key escape up
+@ 832 button 4
+@ 833 tp 0.5 0 0.5
+@ 833 look 0 60
+@ 833 give 0 thaumcraft-client-2.1.6d-1.2.5:tcicrystals 4 0
+@ 834 mouse 1 down
+@ 835 mouse 1 up
+@ 836 key escape down
+@ 837 key escape up
+@ 838 button 4
+@ 839 tp 0.5 0 0.5
+@ 839 look 0 60
+@ 839 give 0 thaumcraft-client-2.1.6d-1.2.5:tciupgrades 4 0
+@ 840 mouse 1 down
+@ 841 mouse 1 up
+@ 842 key escape down
+@ 843 key escape up
+@ 844 button 4
+@ 845 tp 0.5 0 0.5
+@ 845 look 0 60
+@ 845 give 0 thaumcraft-client-2.1.6d-1.2.5:tciseal 4 0
+@ 846 mouse 1 down
+@ 847 mouse 1 up
+@ 848 key escape down
+@ 849 key escape up
+@ 850 button 4
+@ 851 tp 0.5 0 0.5
+@ 851 look 0 60
+@ 851 give 0 thaumcraft-client-2.1.6d-1.2.5:tcirunicessence 4 0
+@ 852 mouse 1 down
+@ 853 mouse 1 up
+@ 854 key escape down
+@ 855 key escape up
+@ 856 button 4
+@ 857 tp 0.5 0 0.5
+@ 857 look 0 60
+@ 857 give 0 thaumcraft-client-2.1.6d-1.2.5:tcicomponents 4 0
+@ 858 mouse 1 down
+@ 859 mouse 1 up
+@ 860 key escape down
+@ 861 key escape up
+@ 862 button 4
+@ 863 tp 0.5 0 0.5
+@ 863 look 0 60
+@ 863 give 0 thaumcraft-client-2.1.6d-1.2.5:tciplants 4 0
+@ 864 mouse 1 down
+@ 865 mouse 1 up
+@ 866 key escape down
+@ 867 key escape up
+@ 868 button 4
+@ 869 tp 0.5 0 0.5
+@ 869 look 0 60
+@ 869 give 0 buildcraft-core-client-3.1.5-1.2.5:woodenGearItem 4 0
+@ 870 mouse 1 down
+@ 871 mouse 1 up
+@ 872 key escape down
+@ 873 key escape up
+@ 874 button 4
+@ 875 tp 0.5 0 0.5
+@ 875 look 0 60
+@ 875 give 0 buildcraft-core-client-3.1.5-1.2.5:stoneGearItem 4 0
+@ 876 mouse 1 down
+@ 877 mouse 1 up
+@ 878 key escape down
+@ 879 key escape up
+@ 880 button 4
+@ 881 tp 0.5 0 0.5
+@ 881 look 0 60
+@ 881 give 0 buildcraft-core-client-3.1.5-1.2.5:ironGearItem 4 0
+@ 882 mouse 1 down
+@ 883 mouse 1 up
+@ 884 key escape down
+@ 885 key escape up
+@ 886 button 4
+@ 887 tp 0.5 0 0.5
+@ 887 look 0 60
+@ 887 give 0 buildcraft-core-client-3.1.5-1.2.5:goldGearItem 4 0
+@ 888 mouse 1 down
+@ 889 mouse 1 up
+@ 890 key escape down
+@ 891 key escape up
+@ 892 button 4
+@ 893 tp 0.5 0 0.5
+@ 893 look 0 60
+@ 893 give 0 buildcraft-core-client-3.1.5-1.2.5:diamondGearItem 4 0
+@ 894 mouse 1 down
+@ 895 mouse 1 up
+@ 896 key escape down
+@ 897 key escape up
+@ 898 button 4
+@ 899 tp 0.5 0 0.5
+@ 899 look 0 60
+@ 899 give 0 buildcraft-builders-client-3.1.5-1.2.5:templateItem 4 0
+@ 900 mouse 1 down
+@ 901 mouse 1 up
+@ 902 key escape down
+@ 903 key escape up
+@ 904 button 4
+@ 905 tp 0.5 0 0.5
+@ 905 look 0 60
+@ 905 give 0 buildcraft-core-client-3.1.5-1.2.5:wrenchItem 4 0
+@ 906 mouse 1 down
+@ 907 mouse 1 up
+@ 908 key escape down
+@ 909 key escape up
+@ 910 button 4
+@ 911 tp 0.5 0 0.5
+@ 911 look 0 60
+@ 911 give 0 buildcraft-energy-client-3.1.5-1.2.5:bucketOil 4 0
+@ 912 mouse 1 down
+@ 913 mouse 1 up
+@ 914 key escape down
+@ 915 key escape up
+@ 916 button 4
+@ 917 tp 0.5 0 0.5
+@ 917 look 0 60
+@ 917 give 0 buildcraft-energy-client-3.1.5-1.2.5:fuel 4 0
+@ 918 mouse 1 down
+@ 919 mouse 1 up
+@ 920 key escape down
+@ 921 key escape up
+@ 922 button 4
+@ 923 tp 0.5 0 0.5
+@ 923 look 0 60
+@ 923 give 0 buildcraft-transport-client-3.1.5-1.2.5:pipeGate 4 0
+@ 924 mouse 1 down
+@ 925 mouse 1 up
+@ 926 key escape down
+@ 927 key escape up
+@ 928 button 4
+@ 929 tp 0.5 0 0.5
+@ 929 look 0 60
+@ 929 give 0 buildcraft-builders-client-3.1.5-1.2.5:blueprintItem 4 0
+@ 930 mouse 1 down
+@ 931 mouse 1 up
+@ 932 key escape down
+@ 933 key escape up
+@ 934 button 4
+@ 935 tp 0.5 0 0.5
+@ 935 look 0 60
+@ 935 give 0 railcraft-client-5.4.7b-1.2.5:tile.structureBlock 4 0
+@ 936 mouse 1 down
+@ 937 mouse 1 up
+@ 938 key escape down
+@ 939 key escape up
+@ 940 button 4
+@ 941 tp 0.5 0 0.5
+@ 941 look 0 60
+@ 941 give 0 railcraft-client-5.4.7b-1.2.5:tile.railcraftTrack 4 0
+@ 942 mouse 1 down
+@ 943 mouse 1 up
+@ 944 key escape down
+@ 945 key escape up
+@ 946 button 4
+@ 947 tp 0.5 0 0.5
+@ 947 look 0 60
+@ 947 give 0 railcraft-client-5.4.7b-1.2.5:tile.blockUtility 4 0
+@ 948 mouse 1 down
+@ 949 mouse 1 up
+@ 950 key escape down
+@ 951 key escape up
+@ 952 button 4
+@ 953 tp 0.5 0 0.5
+@ 953 look 0 60
+@ 953 give 0 ic2-client-1.103-1.2.5:tile.blockMiningTip 4 0
+@ 954 mouse 1 down
+@ 955 mouse 1 up
+@ 956 key escape down
+@ 957 key escape up
+@ 958 button 4
+@ 959 tp 0.5 0 0.5
+@ 959 look 0 60
+@ 959 give 0 ic2-client-1.103-1.2.5:tile.blockMiningPipe 4 0
+@ 960 mouse 1 down
+@ 961 mouse 1 up
+@ 962 key escape down
+@ 963 key escape up
+@ 964 button 4
+@ 965 tp 0.5 0 0.5
+@ 965 look 0 60
+@ 965 give 0 ic2-client-1.103-1.2.5:tile.blockRubSapling 4 0
+@ 966 mouse 1 down
+@ 967 mouse 1 up
+@ 968 key escape down
+@ 969 key escape up
+@ 970 button 4
+@ 971 tp 0.5 0 0.5
+@ 971 look 0 60
+@ 971 give 0 ic2-client-1.103-1.2.5:tile.leaves 4 0
+@ 972 mouse 1 down
+@ 973 mouse 1 up
+@ 974 key escape down
+@ 975 key escape up
+@ 976 button 4
+@ 977 tp 0.5 0 0.5
+@ 977 look 0 60
+@ 977 give 0 ic2-client-1.103-1.2.5:tile.blockRubWood 4 0
+@ 978 mouse 1 down
+@ 979 mouse 1 up
+@ 980 key escape down
+@ 981 key escape up
+@ 982 button 4
+@ 983 tp 0.5 0 0.5
+@ 983 look 0 60
+@ 983 give 0 buildcraft-transport-client-3.1.5-1.2.5:PipeItemsWood 4 0
+@ 984 mouse 1 down
+@ 985 mouse 1 up
+@ 986 key escape down
+@ 987 key escape up
+@ 988 button 4
+@ 989 tp 0.5 0 0.5
+@ 989 look 0 60
+@ 989 give 0 buildcraft-transport-client-3.1.5-1.2.5:PipeItemsCobblestone 4 0
+@ 990 mouse 1 down
+@ 991 mouse 1 up
+@ 992 key escape down
+@ 993 key escape up
+@ 994 button 4
+@ 995 tp 0.5 0 0.5
+@ 995 look 0 60
+@ 995 give 0 buildcraft-transport-client-3.1.5-1.2.5:PipeItemsStone 4 0
+@ 996 mouse 1 down
+@ 997 mouse 1 up
+@ 998 key escape down
+@ 999 key escape up
+@ 1000 button 4
+@ 1001 tp 0.5 0 0.5
+@ 1001 look 0 60
+@ 1001 give 0 buildcraft-transport-client-3.1.5-1.2.5:PipeItemsIron 4 0
+@ 1002 mouse 1 down
+@ 1003 mouse 1 up
+@ 1004 key escape down
+@ 1005 key escape up
+@ 1006 button 4
+@ 1007 tp 0.5 0 0.5
+@ 1007 look 0 60
+@ 1007 give 0 buildcraft-transport-client-3.1.5-1.2.5:PipeItemsGold 4 0
+@ 1008 mouse 1 down
+@ 1009 mouse 1 up
+@ 1010 key escape down
+@ 1011 key escape up
+@ 1012 button 4
+@ 1013 tp 0.5 0 0.5
+@ 1013 look 0 60
+@ 1013 give 0 forestry-client-1.4.8.6-1.2.5:fertilizerBio 4 0
+@ 1014 mouse 1 down
+@ 1015 mouse 1 up
+@ 1016 key escape down
+@ 1017 key escape up
+@ 1018 button 4
+@ 1019 tp 0.5 0 0.5
+@ 1019 look 0 60
+@ 1019 give 0 forestry-client-1.4.8.6-1.2.5:fertilizerCompound 4 0
+@ 1020 mouse 1 down
+@ 1021 mouse 1 up
+@ 1022 key escape down
+@ 1023 key escape up
+@ 1024 button 4
+@ 1025 tp 0.5 0 0.5
+@ 1025 look 0 60
+@ 1025 give 0 forestry-client-1.4.8.6-1.2.5:apatite 4 0
+@ 1026 mouse 1 down
+@ 1027 mouse 1 up
+@ 1028 key escape down
+@ 1029 key escape up
+@ 1030 button 4
+@ 1031 tp 0.5 0 0.5
+@ 1031 look 0 60
+@ 1031 give 0 forestry-client-1.4.8.6-1.2.5:ingotCopper 4 0
+@ 1032 mouse 1 down
+@ 1033 mouse 1 up
+@ 1034 key escape down
+@ 1035 key escape up
+@ 1036 button 4
+@ 1037 tp 0.5 0 0.5
+@ 1037 look 0 60
+@ 1037 give 0 logisticspipes-client-bc3-0.2.5b-1.2.5:itemModule 4 0
+@ 1038 mouse 1 down
+@ 1039 mouse 1 up
+@ 1040 key escape down
+@ 1041 key escape up
+@ 1042 button 4
+@ 1043 tp 0.5 0 0.5
+@ 1043 look 0 60
+@ 1043 give 0 logisticspipes-client-bc3-0.2.5b-1.2.5:remoteOrdererItem 4 0
+@ 1044 mouse 1 down
+@ 1045 mouse 1 up
+@ 1046 key escape down
+@ 1047 key escape up
+@ 1048 button 4
+@ 1049 tp 0.5 0 0.5
+@ 1049 look 0 60
+@ 1049 give 0 logisticspipes-client-bc3-0.2.5b-1.2.5:networkMonitorItem 4 0
+@ 1050 mouse 1 down
+@ 1051 mouse 1 up
+@ 1052 key escape down
+@ 1053 key escape up
+@ 1054 button 4
+@ 1055 tp 0.5 0 0.5
+@ 1055 look 0 60
+@ 1055 give 0 ee2-client-1.4.6.7-1.2.5:philStone 4 0
+@ 1056 mouse 1 down
+@ 1057 mouse 1 up
+@ 1058 key escape down
+@ 1059 key escape up
+@ 1060 button 4
+@ 1061 tp 0.5 0 0.5
+@ 1061 look 0 60
+@ 1061 give 0 ee2-client-1.4.6.7-1.2.5:catalystStone 4 0
+@ 1062 mouse 1 down
+@ 1063 mouse 1 up
+@ 1064 key escape down
+@ 1065 key escape up
+@ 1066 button 4
+@ 1067 fill -14 0 -14 14 6 14 0 0
+@ 1067 tp 0.5 0 0.5
+@ 1067 time 14000
+@ 1069 spawn railcraft-client-5.4.7b-1.2.5:entity.cart.chest -8 0 -4
+@ 1069 spawn railcraft-client-5.4.7b-1.2.5:TNTcart -5 0 -4
+@ 1069 spawn thaumcraft-client-2.1.6d-1.2.5:Brainy_Zombie -2 0 -4
+@ 1069 spawn thaumcraft-client-2.1.6d-1.2.5:Wisp 1 0 -4
+@ 1079 health 20
+@ 1079 give 0 276 1 0
+@ 1079 look 180 10
+@ 1081 mouse 0 down
+@ 1082 mouse 0 up
+@ 1085 mouse 0 down
+@ 1086 mouse 0 up
+@ 1089 mouse 0 down
+@ 1090 mouse 0 up
+@ 1093 mouse 0 down
+@ 1094 mouse 0 up
+@ 1097 mouse 0 down
+@ 1098 mouse 0 up
+@ 1101 mouse 0 down
+@ 1102 mouse 0 up
+@ 1109 key escape down
+@ 1110 key escape up
+@ 1111 button 4
+@ 1112 key escape down
+@ 1113 key escape up
+@ 1117 rejoin
+@ 1137 key escape down
+@ 1138 key escape up
+@ 1139 button 4
+@ 1140 key escape down
+@ 1141 key escape up
+@ 1145 rejoin

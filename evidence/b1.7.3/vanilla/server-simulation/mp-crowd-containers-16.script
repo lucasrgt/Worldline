@@ -1,0 +1,146 @@
+lockstep-script 2
+# 16 players on a sky platform each place a double chest and a furnace, fill the chest by
+# window clicks (pick, place, shift-click) and start smelting iron. Then all 16 stand around
+# one shared double chest and keep it open together: every click is synced to 15 other
+# viewers. One of them breaks that chest while the others hold it open; another loses its
+# connection with a stack on its cursor; the furnaces finish their first ingots.
+seed 17320110707
+rand-seed 17321640001
+dist-seed 17321640002
+math-seed 17321640003
+entity-seed 17321640004
+container-seed 17321640005
+nether-rand-seed 17321640011
+nether-dist-seed 17321640012
+mobs 0
+preload 196
+anchor none
+nether 0
+pvp 1
+spawn 60 64 66
+time 6000
+max-players 64
+ticks 420
+digest-every 84
+@ 1 login 0..15 k 1
+@ 2 fill 30 100 -44 67 100 -17 1 0
+@ 8 tp 0 93.5 101 25.5
+@ 8 tp 1 99.5 101 25.5
+@ 8 tp 2 105.5 101 25.5
+@ 8 tp 3 111.5 101 25.5
+@ 8 tp 4 93.5 101 31.5
+@ 8 tp 5 99.5 101 31.5
+@ 8 tp 6 105.5 101 31.5
+@ 8 tp 7 111.5 101 31.5
+@ 8 tp 8 93.5 101 37.5
+@ 8 tp 9 99.5 101 37.5
+@ 8 tp 10 105.5 101 37.5
+@ 8 tp 11 111.5 101 37.5
+@ 8 tp 12 93.5 101 43.5
+@ 8 tp 13 99.5 101 43.5
+@ 8 tp 14 105.5 101 43.5
+@ 8 tp 15 111.5 101 43.5
+@ 10 pitem 0..15 0 0 0 54 4 0
+@ 22 pitem 0..15 0 0 0 61 2 0
+@ 34 pitem 0..15 0 0 0 263 16 0
+@ 46 pitem 0..15 0 0 0 15 8 0
+@ 58 pitem 0..15 0 0 0 4 64 0
+@ 70 pitem 0..15 0 0 0 5 32 0
+@ 84 slot 0..15 0
+@ 86 place 0..15 1 -1 0 1
+@ 88 place 0..15 1 -1 1 1
+@ 90 place 0..15 1 -1 -1 1
+@ 92 slot 0..15 1
+@ 94 place 0..15 -1 -1 0 1
+@ 96 place 0..15 1 0 0 2
+@ 100 click 0..15 85 0 0
+@ 102 click 0..15 0 0 0
+@ 104 click 0..15 86 0 1
+@ 106 click 0..15 0 1 0
+@ 108 click 0..15 30 1 0
+@ 110 click 0..15 0 0 0
+@ 112 close 0..15
+@ 114 place 0..15 -1 0 0 2
+@ 118 click 0..15 33 0 0
+@ 120 click 0..15 0 0 0
+@ 122 click 0..15 32 0 0
+@ 124 click 0..15 1 0 0
+@ 126 close 0..15
+@ 128 set 61 101 -30 54 0
+@ 128 set 62 101 -30 54 0
+@ 132 tp 0 119.5 101 34.5
+@ 132 tp 1 120.5 101 34.5
+@ 132 tp 2 121.5 101 34.5
+@ 132 tp 3 122.5 101 34.5
+@ 132 tp 4 123.5 101 34.5
+@ 132 tp 5 124.5 101 34.5
+@ 132 tp 6 124.5 101 35.5
+@ 132 tp 7 124.5 101 36.5
+@ 132 tp 8 124.5 101 37.5
+@ 132 tp 9 124.5 101 38.5
+@ 132 tp 10 123.5 101 38.5
+@ 132 tp 11 122.5 101 38.5
+@ 132 tp 12 121.5 101 38.5
+@ 132 tp 13 120.5 101 38.5
+@ 132 tp 14 119.5 101 38.5
+@ 132 tp 15 119.5 101 36.5
+@ 136 pitem 0..15 0 0 0 4 64 0
+@ 148 place 0 2 0 2 1
+@ 148 place 1 1 0 2 1
+@ 148 place 2 0 0 2 1
+@ 148 place 3 -1 0 2 1
+@ 148 place 4 -2 0 2 1
+@ 148 place 5 -3 0 2 1
+@ 148 place 6 -3 0 1 1
+@ 148 place 7 -3 0 0 1
+@ 148 place 8 -3 0 -1 1
+@ 148 place 9 -3 0 -2 1
+@ 148 place 10 -2 0 -2 1
+@ 148 place 11 -1 0 -2 1
+@ 148 place 12 0 0 -2 1
+@ 148 place 13 1 0 -2 1
+@ 148 place 14 2 0 -2 1
+@ 148 place 15 2 0 0 1
+@ 152..200/4 click 0..15 84 0 1
+@ 154 click 0 0 0 0
+@ 156 click 1 1 0 0
+@ 158 click 2 2 0 0
+@ 160 click 3 3 0 0
+@ 162 click 4 4 0 0
+@ 164 click 5 5 0 0
+@ 166 click 6 6 0 0
+@ 168 click 7 7 0 0
+@ 154 click 8 8 0 0
+@ 156 click 9 9 0 0
+@ 158 click 10 10 0 0
+@ 160 click 11 11 0 0
+@ 162 click 12 12 0 0
+@ 164 click 13 13 0 0
+@ 166 click 14 14 0 0
+@ 168 click 15 15 0 0
+@ 170 click 15 81 0 0
+@ 172 eof 15
+@ 178 close 0
+@ 180 slot 0 4
+@ 182 dig-start 0 2 0 2 2
+@ 280 tp 0 93.5 101 25.5
+@ 280 tp 1 99.5 101 25.5
+@ 280 tp 2 105.5 101 25.5
+@ 280 tp 3 111.5 101 25.5
+@ 280 tp 4 93.5 101 31.5
+@ 280 tp 5 99.5 101 31.5
+@ 280 tp 6 105.5 101 31.5
+@ 280 tp 7 111.5 101 31.5
+@ 280 tp 8 93.5 101 37.5
+@ 280 tp 9 99.5 101 37.5
+@ 280 tp 10 105.5 101 37.5
+@ 280 tp 11 111.5 101 37.5
+@ 280 tp 12 93.5 101 43.5
+@ 280 tp 13 99.5 101 43.5
+@ 280 tp 14 105.5 101 43.5
+@ 330..380/50 place 0..14 -1 0 0 2
+@ 334..384/50 click 0..14 2 0 1
+@ 336..386/50 close 0..14
+@ 10 flying 0..15 1
+@ 134 flying 0..15 1
+@ 282 flying 0..14 1

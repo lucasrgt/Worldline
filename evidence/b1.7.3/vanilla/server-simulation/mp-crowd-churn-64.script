@@ -1,0 +1,316 @@
+lockstep-script 2
+# 64 players join one every three ticks onto a 32 x 32 sky platform and act while others
+# join. Mid-action disconnects: one player's socket closes while it digs, one with a chest
+# open and a stack on its cursor, one in the air, one during its login; one quits by
+# Packet255 mid-dig and one while riding a minecart. They reconnect. With 64 online more
+# logins are refused as the server is full. The op turns the whitelist on by command, which
+# Beta 1.7.3 enforces only from server.properties at startup (whiteListEnforced is read once),
+# so a player not on it still joins; the op bans, pardons and kicks; a second login under an
+# online name kicks the first; then groups of four leave every eight ticks while others rejoin.
+seed 17320110707
+rand-seed 17321650001
+dist-seed 17321650002
+math-seed 17321650003
+entity-seed 17321650004
+container-seed 17321650005
+nether-rand-seed 17321650011
+nether-dist-seed 17321650012
+mobs 0
+preload 196
+anchor none
+nether 0
+pvp 1
+spawn 60 64 66
+time 6000
+max-players 64
+ticks 330
+digest-every 66
+@ 2 fill -40 100 -40 -9 100 -9 1 0
+@ 1 login 0 admin 1
+@ 4 login 1 c1 0
+@ 7 login 2 c2 0
+@ 10 login 3 c3 0
+@ 13 login 4 c4 0
+@ 16 login 5 c5 0
+@ 19 login 6 c6 0
+@ 22 login 7 c7 0
+@ 25 login 8 c8 0
+@ 28 login 9 c9 0
+@ 31 login 10 c10 0
+@ 34 login 11 c11 0
+@ 37 login 12 c12 0
+@ 40 login 13 c13 0
+@ 43 login 14 c14 0
+@ 46 login 15 c15 0
+@ 49 login 16 c16 0
+@ 52 login 17 c17 0
+@ 55 login 18 c18 0
+@ 58 login 19 c19 0
+@ 61 login 20 c20 0
+@ 64 login 21 c21 0
+@ 67 login 22 c22 0
+@ 70 login 23 c23 0
+@ 73 login 24 c24 0
+@ 76 login 25 c25 0
+@ 79 login 26 c26 0
+@ 82 login 27 c27 0
+@ 85 login 28 c28 0
+@ 88 login 29 c29 0
+@ 91 login 30 c30 0
+@ 94 login 31 c31 0
+@ 97 login 32 c32 0
+@ 100 login 33 c33 0
+@ 103 login 34 c34 0
+@ 106 login 35 c35 0
+@ 109 login 36 c36 0
+@ 112 login 37 c37 0
+@ 115 login 38 c38 0
+@ 118 login 39 c39 0
+@ 121 login 40 c40 0
+@ 124 login 41 c41 0
+@ 127 login 42 c42 0
+@ 130 login 43 c43 0
+@ 133 login 44 c44 0
+@ 136 login 45 c45 0
+@ 139 login 46 c46 0
+@ 142 login 47 c47 0
+@ 145 login 48 c48 0
+@ 148 login 49 c49 0
+@ 151 login 50 c50 0
+@ 154 login 51 c51 0
+@ 157 login 52 c52 0
+@ 160 login 53 c53 0
+@ 163 login 54 c54 0
+@ 166 login 55 c55 0
+@ 169 login 56 c56 0
+@ 172 login 57 c57 0
+@ 175 login 58 c58 0
+@ 178 login 59 c59 0
+@ 181 login 60 c60 0
+@ 184 login 61 c61 0
+@ 187 login 62 c62 0
+@ 190 login 63 c63 0
+@ 196 login 64 c5 0
+@ 196 login 65 c6 0
+@ 196 login 66 c7 0
+@ 196 login 67 c8 0
+@ 196 login 68 c9 0
+@ 196 login 69 c50 0
+@ 210 login 70 overflow 0
+@ 224 login 71 late1 0
+@ 226 login 72 c10 0
+@ 236 login 73 c10 0
+@ 244 login 74 c4 0
+@ 260 login 75 c16 0
+@ 268 login 76 c17 0
+@ 276 login 77 c18 0
+@ 284 login 78 c19 0
+@ 310 login 79 overflow 0
+@ 7 tp 0 22.5 101 28.5
+@ 10 tp 1 26.5 101 28.5
+@ 13 tp 2 30.5 101 28.5
+@ 16 tp 3 34.5 101 28.5
+@ 19 tp 4 38.5 101 28.5
+@ 22 tp 5 42.5 101 28.5
+@ 25 tp 6 46.5 101 28.5
+@ 28 tp 7 50.5 101 28.5
+@ 31 tp 8 22.5 101 32.5
+@ 34 tp 9 26.5 101 32.5
+@ 37 tp 10 30.5 101 32.5
+@ 40 tp 11 34.5 101 32.5
+@ 43 tp 12 38.5 101 32.5
+@ 46 tp 13 42.5 101 32.5
+@ 49 tp 14 46.5 101 32.5
+@ 52 tp 15 50.5 101 32.5
+@ 55 tp 16 22.5 101 36.5
+@ 58 tp 17 26.5 101 36.5
+@ 61 tp 18 30.5 101 36.5
+@ 64 tp 19 34.5 101 36.5
+@ 67 tp 20 38.5 101 36.5
+@ 70 tp 21 42.5 101 36.5
+@ 73 tp 22 46.5 101 36.5
+@ 76 tp 23 50.5 101 36.5
+@ 79 tp 24 22.5 101 40.5
+@ 82 tp 25 26.5 101 40.5
+@ 85 tp 26 30.5 101 40.5
+@ 88 tp 27 34.5 101 40.5
+@ 91 tp 28 38.5 101 40.5
+@ 94 tp 29 42.5 101 40.5
+@ 97 tp 30 46.5 101 40.5
+@ 100 tp 31 50.5 101 40.5
+@ 103 tp 32 22.5 101 44.5
+@ 106 tp 33 26.5 101 44.5
+@ 109 tp 34 30.5 101 44.5
+@ 112 tp 35 34.5 101 44.5
+@ 115 tp 36 38.5 101 44.5
+@ 118 tp 37 42.5 101 44.5
+@ 121 tp 38 46.5 101 44.5
+@ 124 tp 39 50.5 101 44.5
+@ 127 tp 40 22.5 101 48.5
+@ 130 tp 41 26.5 101 48.5
+@ 133 tp 42 30.5 101 48.5
+@ 136 tp 43 34.5 101 48.5
+@ 139 tp 44 38.5 101 48.5
+@ 142 tp 45 42.5 101 48.5
+@ 145 tp 46 46.5 101 48.5
+@ 148 tp 47 50.5 101 48.5
+@ 151 tp 48 22.5 101 52.5
+@ 154 tp 49 26.5 101 52.5
+@ 157 tp 50 30.5 101 52.5
+@ 160 tp 51 34.5 101 52.5
+@ 163 tp 52 38.5 101 52.5
+@ 166 tp 53 42.5 101 52.5
+@ 169 tp 54 46.5 101 52.5
+@ 172 tp 55 50.5 101 52.5
+@ 175 tp 56 22.5 101 56.5
+@ 178 tp 57 26.5 101 56.5
+@ 181 tp 58 30.5 101 56.5
+@ 184 tp 59 34.5 101 56.5
+@ 187 tp 60 38.5 101 56.5
+@ 190 tp 61 42.5 101 56.5
+@ 193 tp 62 46.5 101 56.5
+@ 196 tp 63 50.5 101 56.5
+@ 20 swing 0..6
+@ 27 swing 0..8
+@ 34 swing 0..11
+@ 41 swing 0..13
+@ 48 swing 0..15
+@ 55 swing 0..18
+@ 62 swing 0..20
+@ 69 swing 0..22
+@ 76 swing 0..25
+@ 83 swing 0..27
+@ 90 swing 0..29
+@ 97 swing 0..32
+@ 104 swing 0..34
+@ 111 swing 0..36
+@ 118 swing 0..39
+@ 125 swing 0..41
+@ 132 swing 0..43
+@ 139 swing 0..46
+@ 146 swing 0..48
+@ 153 swing 0..50
+@ 160 swing 0..53
+@ 167 swing 0..55
+@ 174 swing 0..57
+@ 181 swing 0..60
+@ 188 swing 0..62
+@ 195 swing 0..63
+@ 202 swing 0..63
+@ 209 swing 0..63
+@ 216 swing 0..63
+@ 223 swing 0..63
+@ 230 swing 0..63
+@ 237 swing 0..63
+@ 244 swing 0..63
+@ 251 swing 0..63
+@ 258 swing 0..63
+@ 265 swing 0..63
+@ 272 swing 0..63
+@ 279 swing 0..63
+@ 286 swing 0..63
+@ 293 swing 0..63
+@ 300 swing 0..63
+@ 307 swing 0..63
+@ 314 swing 0..63
+@ 60 pitem 0..19 0 0 1 4 8 0
+@ 100 pitem 0..33 0 0 1 4 8 0
+@ 140 pitem 0..46 0 0 1 4 8 0
+@ 180 pitem 0..59 0 0 1 4 8 0
+@ 220 pitem 0..63 0 0 1 4 8 0
+@ 260 pitem 0..63 0 0 1 4 8 0
+@ 300 pitem 0..63 0 0 1 4 8 0
+@ 30 dig-start 5 1 -1 0 1
+@ 34 eof 5
+@ 40 pset 6 1 0 0 54 0
+@ 41 pitem 6 0 0 0 264 3 0
+@ 60 place 6 1 0 0 2
+@ 64 click 6 54 0 0
+@ 66 eof 6
+@ 50 dig-start 7 1 -1 0 1
+@ 54 logout 7
+@ 80 tp 8 50.5 131 28.5
+@ 84 eof 8
+@ 90 pspawn 9 1 0 0 Minecart 0
+@ 92 interact 9 Minecart
+@ 98 logout 9
+@ 152 eof 50
+@ 216 chat 0 /whitelist add c3
+@ 218 chat 0 /whitelist on
+@ 222 chat 0 /ban c10
+@ 230 chat 0 /whitelist off
+@ 232 chat 0 /pardon c10
+@ 240 chat 0 /kick c11
+@ 250 logout 16..19
+@ 258 logout 20..23
+@ 266 logout 24..27
+@ 274 logout 28..31
+@ 282 logout 32..35
+@ 290 logout 36..39
+@ 298 logout 40..43
+@ 306 logout 44..47
+@ 9 flying 0 1
+@ 12 flying 1 1
+@ 15 flying 2 1
+@ 18 flying 3 1
+@ 21 flying 4 1
+@ 24 flying 5 1
+@ 27 flying 6 1
+@ 30 flying 7 1
+@ 33 flying 8 1
+@ 36 flying 9 1
+@ 39 flying 10 1
+@ 42 flying 11 1
+@ 45 flying 12 1
+@ 48 flying 13 1
+@ 51 flying 14 1
+@ 54 flying 15 1
+@ 57 flying 16 1
+@ 60 flying 17 1
+@ 63 flying 18 1
+@ 66 flying 19 1
+@ 69 flying 20 1
+@ 72 flying 21 1
+@ 75 flying 22 1
+@ 78 flying 23 1
+@ 81 flying 24 1
+@ 82 flying 8 1
+@ 84 flying 25 1
+@ 87 flying 26 1
+@ 90 flying 27 1
+@ 93 flying 28 1
+@ 96 flying 29 1
+@ 99 flying 30 1
+@ 102 flying 31 1
+@ 105 flying 32 1
+@ 108 flying 33 1
+@ 111 flying 34 1
+@ 114 flying 35 1
+@ 117 flying 36 1
+@ 120 flying 37 1
+@ 123 flying 38 1
+@ 126 flying 39 1
+@ 129 flying 40 1
+@ 132 flying 41 1
+@ 135 flying 42 1
+@ 138 flying 43 1
+@ 141 flying 44 1
+@ 144 flying 45 1
+@ 147 flying 46 1
+@ 150 flying 47 1
+@ 153 flying 48 1
+@ 156 flying 49 1
+@ 159 flying 50 1
+@ 162 flying 51 1
+@ 165 flying 52 1
+@ 168 flying 53 1
+@ 171 flying 54 1
+@ 174 flying 55 1
+@ 177 flying 56 1
+@ 180 flying 57 1
+@ 183 flying 58 1
+@ 186 flying 59 1
+@ 189 flying 60 1
+@ 192 flying 61 1
+@ 195 flying 62 1
+@ 198 flying 63 1

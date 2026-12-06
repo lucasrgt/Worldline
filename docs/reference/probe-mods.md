@@ -19,7 +19,7 @@ assets, or decompiled sources are committed to this repository.
 Both probe families exercise the same seven deterministic mod integration
 surfaces against official Minecraft Beta 1.7.3:
 
-| Feature | ModLoader + ModLoaderMP (`mods/probes/modloader/`) | StationAPI / Babric (`mods/probes/stationapi/`) |
+| Feature | ModLoader + ModLoaderMP (`loaders/probes/modloader/`) | StationAPI / Babric (`loaders/probes/stationapi/`) |
 | --- | --- | --- |
 | Entrypoint | `mod_WorldlineProbe extends BaseModMp` (default package, obfuscated b1.7.3) | `worldline.probe.stationapi.WorldlineProbeMod` + `WorldlineProbeServerListener` (`fabric.mod.json` id `worldline`) |
 | Block (random + scheduled tick) | `WorldlineProbeBlock` (ID `210` via `@MLProp`, delay `10`, random tick enabled, advances metadata + pulses TE) | `ProbeBlock` (`worldline:probe_block`, delay `10`, `setTickRandomly(true)`, advances metadata + pulses BE) |
@@ -29,18 +29,18 @@ surfaces against official Minecraft Beta 1.7.3:
 | Worldgen hook | `BaseMod.GenerateSurface` single deterministic ore placement into stone at `(chunkX+7, 32+floorMod(chunkX*31+chunkZ*17,16), chunkZ+7)` | `WorldGenEvent.ChunkDecoration` identical deterministic single-block ore placement into `Block.STONE` |
 | Recipe | Shaped recipe: cobblestone ring + redstone center -> `WorldlineProbeItem` | `CraftingRegistry.addShapedRecipe`: cobblestone ring + redstone center -> `worldline:probe_item` |
 | Custom packet | `Packet230ModLoader` (`0xE6`, `packetType=1`) sent server -> client on `HandleLogin` and item right-click | `MessagePacket` (`0xFE`, `worldline:probe_event`) sent server -> client on `PlayerLoginEvent` and item right-click |
-| Configuration | Fixed `mods/probes/modloader/config/mod_WorldlineProbe.cfg` (`@MLProp` explicit IDs) | Namespaced IDs under `worldline:*` (`fabric.mod.json`) |
+| Configuration | Fixed `loaders/probes/modloader/config/mod_WorldlineProbe.cfg` (`@MLProp` explicit IDs) | Namespaced IDs under `worldline:*` (`fabric.mod.json`) |
 
 ### Why ModLoaderMP ships distinct server and client probe JARs
 
 Official Minecraft Beta 1.7.3 client (`minecraft-b1.7.3-client.jar`) and server
 (`minecraft-b1.7.3-server.jar`) use distinct obfuscation tables (for example,
 `Block` is `uu` on client vs `na` on server; `Packet` is `ki` vs `gt`;
-`TileEntity` is `ow` vs `jh`). Consequently `mods/probes/modloader/` builds two
+`TileEntity` is `ow` vs `jh`). Consequently `loaders/probes/modloader/` builds two
 side-specific JARs (`worldline-probe-modloader-server.jar` and
-`worldline-probe-modloader-client.jar`) from `mods/probes/modloader/server/`
-and `mods/probes/modloader/client/`, sharing the exact same fixed config file
-`mods/probes/modloader/config/mod_WorldlineProbe.cfg`.
+`worldline-probe-modloader-client.jar`) from `loaders/probes/modloader/server/`
+and `loaders/probes/modloader/client/`, sharing the exact same fixed config file
+`loaders/probes/modloader/config/mod_WorldlineProbe.cfg`.
 
 ### Historical Beta 1.7.3 ModLoaderMP archive note
 
@@ -50,7 +50,7 @@ table (`ke`/`cy`/`td` on client, `mu`/`gq`/`dh` on server) and do not match
 official Beta 1.7.3. Jamioflan's `ModLoaderMp 1.7.3 Unofficial v2` (client) and
 `ModLoaderMp 1.7.3 Unofficial Server v2` (server) match official Beta 1.7.3
 obfuscation (`ki`/`da`/`ti` and `na`/`gt`/`dj`) and are the pinned artifacts in
-`artifacts/loaders/`.
+`loaders/artifacts/`.
 
 ## 2. Reproducible Build Recipes & Verified Hashes
 
@@ -76,15 +76,15 @@ export GRADLE_OPTS="-Xmx1g"
 unset DISPLAY WAYLAND_DISPLAY
 
 # ModLoaderMP server + client probes (2 clean builds each, byte-compared)
-java -Xmx512m mods/probes/modloader/BuildModLoaderProbe.java \
+java -Xmx512m loaders/probes/modloader/BuildModLoaderProbe.java \
   --side all --out .worldline/probes/build1 --verify-reproducible
 
 # StationAPI universal probe (pinned Gradle 9.5.1 + Loom 1.17.20 + Babric 1.17.4)
-java -Xmx512m mods/probes/stationapi/BuildStationApiProbe.java \
+java -Xmx512m loaders/probes/stationapi/BuildStationApiProbe.java \
   --out .worldline/probes/build1 --verify-reproducible
 
 # Ornithe server probe (pinned official server JAR + Calamus gen2 + Fabric Loader 0.19.3 + Mixin)
-java -Xmx1g mods/probes/ornithe/BuildOrnitheProbe.java \
+java -Xmx1g loaders/probes/ornithe/BuildOrnitheProbe.java \
   --out .worldline/probes/build1 --verify-reproducible
 ```
 
@@ -103,8 +103,8 @@ SHA-256:
 
 ## 3. Artifact Descriptor Schema & Catalog
 
-Descriptors live under `artifacts/loaders/*.properties` and
-`artifacts/mods/*.properties`. Every descriptor requires the exact 9-key schema:
+Descriptors live under `loaders/artifacts/*.properties` and
+`loaders/mods/*.properties`. Every descriptor requires the exact 9-key schema:
 
 - `id` — stable artifact identifier
 - `era` — Minecraft version era (`b1.7.3`)
@@ -116,7 +116,7 @@ Descriptors live under `artifacts/loaders/*.properties` and
 - `license` — SPDX identifier or explicit attribution/ARR statement
 - `redistributable` — `false` for all third-party loaders/mappings; `true` for Worldline first-party MIT probes
 
-### Loader & Toolchain Descriptors (`artifacts/loaders/`)
+### Loader & Toolchain Descriptors (`loaders/artifacts/`)
 
 | Descriptor | Loader | Side | Bytes | SHA-256 | Redistributable |
 | --- | --- | --- | ---: | --- | --- |
@@ -137,7 +137,7 @@ and `local/toolchains/`:
 - `gradle-9.5.1-bin.zip`: SHA-256 `bafc141b619ad6350fd975fc903156dd5c151998cc8b058e8c1044ab5f7b031f`
 - `fabric-loom-1.17.20.jar`: `1411394` bytes, SHA-256 `3aa6f0f7107f8f63762b0a014214e9341b7e4a33c05769f3e8783e750d5eb167`
 
-### First-Party Probe Descriptors (`artifacts/mods/`)
+### First-Party Probe Descriptors (`loaders/mods/`)
 
 | Descriptor | Loader | Side | Bytes | SHA-256 | Redistributable |
 | --- | --- | --- | ---: | --- | --- |
@@ -146,17 +146,18 @@ and `local/toolchains/`:
 | `worldline-probe-stationapi.properties` | `stationapi` | `universal` | `10720` | `811ac3579ab51306041a5888883bf5c817838ad39fce6502a60c17da6a46440a` | `true` |
 | `worldline-probe-ornithe.properties` | `ornithe` | `server` | `14835` | `3a73ac00e76a1e26acf3d5f3b23b0902e304d2e8cdff71e2e66879501cc5ea53` | `true` |
 | `worldline-probe-examplemod.properties` | `worldline` | `client` | `2852` | `5c145230d77fe6a1663923739f32487cfafc70d736a50faefe87155f49444cde` | `true` |
+| `worldline-probe-forge-125-bridge.properties` | `forge` (1.2.5) | `server` | `6050` | `ad26dd3b098c3b8509527460ce44ee89512f0266cdb54ed05bf80ac80eab3ae4` | `true` |
 
 ## 4. Fail-Closed Verification (`VerifyArtifacts.java`)
 
 Run from the repository root:
 
 ```bash
-java mods/probes/VerifyArtifacts.java
+java loaders/probes/VerifyArtifacts.java
 ```
 
 The verifier validates schema integrity for every `.properties` file under
-`artifacts/loaders/` and `artifacts/mods/` and checks that
+`loaders/artifacts/` and `loaders/mods/` and checks that
 `local/mods/<expected.sha256>/` contains exactly one regular file matching both
 `expected.bytes` and `expected.sha256`. Any missing bucket, unexpected file
 count, size mismatch, or SHA-256 mismatch exits with status `1` and prints the
@@ -194,7 +195,7 @@ during `ModLoader.init()`, which requires a Java 8 runtime (matching
 
 Using Temurin JRE `1.8.0_514-b01` against official `minecraft-b1.7.3-client.jar`
 overlaid with `ModLoader-B1.7.3.zip` + `ModLoaderMp-1.7.3-Unofficial-v2.zip`,
-reusing Worldline's existing `adapters/b173-client/headless-src/` LWJGL stubs
+reusing Worldline's existing `games/b1.7.3/adapters/client/headless-src/` LWJGL stubs
 (without modifying `adapters/`):
 
 - Loaded `worldline-probe-modloader-client.jar` from `.minecraft/mods/` and fixed config from `.minecraft/config/mod_WorldlineProbe.cfg`.
@@ -229,21 +230,21 @@ Using JDK `21.0.13+9` (`-Xmx1g`, `--no-daemon`, `--max-workers=1`, server JVM
 - StationAPI client headless boot (Fabric Loader `0.19.3`, StationAPI
   `2.0.0-alpha.6.5`, and `worldline 1.0.0`) runs windowlessly on Mesa EGL
   surfaceless llvmpipe with inline resource/tag reloads via
-  `tools/harness/stationapi/` (see [StationAPI headless](stationapi-headless.md)).
+  `loaders/stationapi/headless/` (see [StationAPI headless](stationapi-headless.md)).
 - Forge `1.0.6` client archive is hash-pinned and verified via
   `VerifyArtifacts.java`, while Forge runtime execution remains owned by
-  `adapters/modloader-forge/`.
+  `loaders/modloader-forge/adapter/`.
 
 ## 6. Where the probes are recorded
 
 The probes run in the `modloadermp+probe`, `stationapi+probe` and `ornithe+probe`
 `server-simulation` variants, and the StationAPI probe also drives
 `m620-stationapi-testkit-driver` and `b173-stationapi-world-controls-cycle`. Each
-variant PIN binds the probe JAR hash; [status](../STATUS.md) says what each covers.
+variant PIN binds the probe JAR hash; the Forge 1.2.5 bridge probe runs in `forge-1.2.5+bridgeprobe` (1.2.5) and, through the lazuli-loader bridge, on Beta 1.7.3 ([cross-era bridge evidence](cross-era-bridge.md)); [status](../STATUS.md) says what each covers.
 
 ## examplemod
 
-`mods/probes/examplemod/` is the mod the Playtest docs call `examplemod`. It is a `B173Mod` for the
+`loaders/probes/examplemod/` is the mod the Playtest docs call `examplemod`. It is a `B173Mod` for the
 controlled b1.7.3 client (`--mod`), compiled against the local mapped classes:
 
 | Key | Id | What it is |
@@ -258,8 +259,8 @@ diamond. `onLoad` registers both and names them with `nameBlock` and `nameItem`;
 clears the ids again.
 
 ```bash
-java -Xmx512m mods/probes/examplemod/BuildExampleModProbe.java --install --verify-reproducible
+java -Xmx512m loaders/probes/examplemod/BuildExampleModProbe.java --install --verify-reproducible
 ```
 
-`testkit/acceptance/PlaytestAcceptance.java` builds it, checks the pin and runs
-`testkit/acceptance/ruby/RubyBlockSpec.java` with it.
+`playtest/acceptance/PlaytestAcceptance.java` builds it, checks the pin and runs
+`playtest/acceptance/ruby/RubyBlockSpec.java` with it.

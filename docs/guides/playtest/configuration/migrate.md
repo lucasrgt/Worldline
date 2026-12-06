@@ -16,7 +16,7 @@ keep working for one release, with a warning on every run.
 From the folder that holds the old files:
 
 ```bash
-worldline migrate
+worldline playtest migrate
 ```
 
 ```text
@@ -25,8 +25,7 @@ wrote=~/my-mod/tests/worldline/playtest.toml
 old files kept; delete them after checking playtest.toml
 ```
 
-`--root=DIR` migrates another folder. The rename map lists this command as `playtest migrate`; it
-is `worldline migrate` until the CLI is renamed.
+`--root=DIR` migrates another folder. The pre-2.0 spelling `worldline migrate` still works.
 
 ## What it changes
 
@@ -66,7 +65,7 @@ those lines to take the new defaults.
 ### worldline.toml names profile NAME, and playtest.toml has no profiles
 
 `playtest.toml` has no profiles. Set `game_files` in the [user config](user-config.md) to the
-folder of that profile's JARs, remove `profile` from `worldline.toml`, and run `worldline migrate`
+folder of that profile's JARs, remove `profile` from `worldline.toml`, and run `worldline playtest migrate`
 again.
 
 ### playtest.toml already exists
@@ -83,6 +82,6 @@ warning: playtest.toml wins; worldline-test.properties and worldline.toml in ~/m
 
 ## A worldline-tests folder
 
-When the folder also has the older `worldline-tests/` layout, `worldline migrate` first moves it
+When the folder also has the older `worldline-tests/` layout, `worldline playtest migrate` first moves it
 to `tests/worldline/`, which then gets a new `playtest.toml`. See the
 [CLI reference](../../../reference/playtest/api-reference/cli.md#playtest-migrate).

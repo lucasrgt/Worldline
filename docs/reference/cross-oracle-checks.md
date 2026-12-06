@@ -8,11 +8,11 @@ since: 2.0
 # Cross-oracle consistency checks
 
 Twin comparison (`official` versus `mapped`) confirms that two builds of the same recorder agree,
-but cannot detect a harness intervention shared by both twins. `tools/harness/crosscheck/CrossCheck.java`
+but cannot detect a harness intervention shared by both twins. `gate/crosscheck/CrossCheck.java`
 compares overlapping observations across independent oracles using only committed frozen artifacts.
 
 The gate runs `CrossCheckTest` (fail-closed self-tests over synthetic injected disagreements) and
-`CrossCheck` on every `java -Xmx1g tools/harness/Gate.java` invocation with zero game processes and
+`CrossCheck` on every `java -Xmx1g gate/Gate.java` invocation with zero game processes and
 no `local/` dependency.
 
 ## CLI and ratchet semantics
@@ -22,11 +22,11 @@ java -Xmx1g -cp .worldline/gate/classes CrossCheck [--strict] [--verbose] [--tra
 ```
 
 - **Default (gate) mode:** every check runs against committed frozen evidence. Any `AGREE` check
-  that fails or any **new** `FINDING` not listed in `quality/cross-oracle-findings.properties`
-  fails closed. Any entry in `quality/cross-oracle-findings.properties` that stops triggering
+  that fails or any **new** `FINDING` not listed in `gate/quality/cross-oracle-findings.properties`
+  fails closed. Any entry in `gate/quality/cross-oracle-findings.properties` that stops triggering
   (because its underlying defect was fixed and refrozen) also fails closed so the list only shrinks.
 - **`--strict`:** fails on every `FINDING`, including audited findings currently recorded in
-  `quality/cross-oracle-findings.properties`.
+  `gate/quality/cross-oracle-findings.properties`.
 - **`--verbose`:** prints every check ID, axis, oracle pair, status (`AGREE`, `FINDING`, or
   `HASH_ONLY_GAP`), and detail string.
 - **`--traces-dir DIR`:** adds optional trace-body checks over locally generated `.trace` files
@@ -57,7 +57,7 @@ rather than approximated.
 | --- | --- | --- | --- | --- |
 | `blocks.b173.wire-vs-protocol-and-census-edits` | `wire` vs `protocol` vs `census` vs `clientstep` (b1.7.3) | `wire/evidence/{session.trace,client-state.txt,b1.7.3-multi/session.trace}`, `protocol/suite.tsv`, `census/items/{crafting,tool_mining}.tsv`, `clientstep/evidence/basics.trace` | Dirt break `(10,70,8)->0:0` + pickup `3:1:0`, cobble place `(12,70,8)->4:0`, 6-cell portal ignition `90:0`, and `17:*->5:0:4` / `5:*/5:*->280:0:4` crafts must agree across all four domains. | `AGREE` |
 | `blocks.b173.protocol-vs-census-mob-drops` | `protocol` smokes vs `census` drops (b1.7.3) | `protocol/suite.tsv`, `census/entities/drops.tsv` | Every mob drop item observed via Packet 21 in `m388`, `m408`, `m409`, `m411`, `m421`, `m422`, `m423`, and `m444` (10 pairs) must appear with positive drop trials in `drops.tsv`. | `AGREE` |
-| `pr03-difficulty-labels` | `protocol` (`m451`, `m467`, `m585`) vs `census` combat (b1.7.3) | `protocol/suite.tsv`, `smokes/m585*/smoke.properties`, `census/entities/combat.tsv` | Unarmored Zombie melee damage must match census (`easy=2`, `normal=5`, `hard=7`). Easy agrees (`2`), but `m467` labels Hard as `20->18` (`2`), and `m451`/`m585` label Easy (`2`) as Normal (`5`). | `FINDING` |
+| `pr03-difficulty-labels` | `protocol` (`m451`, `m467`, `m585`) vs `census` combat (b1.7.3) | `protocol/suite.tsv`, `evidence/b1.7.3/vanilla/protocol/smokes/m585*/smoke.properties`, `census/entities/combat.tsv` | Unarmored Zombie melee damage must match census (`easy=2`, `normal=5`, `hard=7`). Easy agrees (`2`), but `m467` labels Hard as `20->18` (`2`), and `m451`/`m585` label Easy (`2`) as Normal (`5`). | `FINDING` |
 | `blocks.b173.protocol-vs-lockstep-trace-gap` | `protocol` smokes vs `server-simulation` (b1.7.3) | `protocol/suite.tsv`, `lockstep/evidence/{block-physics,mp-redstone-pistons}.sha256` | Lockstep block-edit traces commit only `.sha256` digests; pass `--traces-dir` to validate local `b` lines against `protocol/suite.tsv` block-state domains. | `HASH_ONLY_GAP` |
 
 ### 3. Packets (`CrossCheckPackets`)
@@ -94,7 +94,7 @@ rather than approximated.
 | --- | --- | --- | --- | --- |
 | `tileticks.chunk-schema-era-contract` | `saves` b1.7.3 vs `saves` 1.2.5 | `saves/schemas/chunk.schema`, `1.2.5/saves/schemas/chunk.schema` | b1.7.3 McRegion omits `Level.TileTicks`; 1.2.5 Anvil defines `Level.TileTicks[].{i,t,x,y,z}` as `TAG_Int`. | `AGREE` |
 | `sv05-saves-125-negative-tiletick-delay` | `saves` 1.2.5 `roundtrip-diff` vs vanilla non-negative `TileTicks.t` | `1.2.5/vanilla/saves/{roundtrip-diff.txt,roundtrip-diff-stop.txt}` | Scheduled ticks saved during normal play have `t >= 0`. The committed 1.2.5 diffs are summaries, so the check scans the whole diffs under `local/evidence/1.2.5/vanilla/saves/` (`HASH_ONLY_GAP` when they are absent); they hold no negative `Level.TileTicks[].t`. | `AGREE` |
-| `tileticks.pins.official-jar-sha256-parity` | All <!-- worldline:value manifest.entries -->36<!-- /worldline:value --> evidence PINs (b1.7.3 & 1.2.5) | `evidence/manifest.properties`, `evidence/*/*/*/PIN` | Every domain for a game must pin the same official server and client JAR SHA-256 digests. | `AGREE` |
+| `tileticks.pins.official-jar-sha256-parity` | All <!-- worldline:value manifest.entries -->51<!-- /worldline:value --> evidence PINs (b1.7.3 & 1.2.5) | `evidence/manifest.properties`, `evidence/*/*/*/PIN` | Every domain for a game must pin the same official server and client JAR SHA-256 digests. | `AGREE` |
 | `c5-wire-125-missing-hashcode2` | 1.2.5 `wire` PIN vs `server-simulation` & `saves` PINs | `evidence/1.2.5/*/PIN` | Every 1.2.5 `server-simulation`, `forge-1.2.5/server-simulation`, `saves` and `wire` PIN pins `-XX:hashCode=2` for `World.scheduledTickSet` tree-bin ties. | `AGREE` |
 | `sv15-tr06-125-undeclared-hazards` | 1.2.5 `wire` PIN vs `saves` & `worldgen` PINs | `evidence/1.2.5/vanilla/{wire,saves,worldgen}/PIN` | The 1.2.5 `wire`, `saves` and `worldgen` PINs each declare their JVM rewrite hazards (`ChunkCoordIntPair` comparable, snooper no-op, IO drain, seeded `Random`). | `AGREE` |
 | `x01-b173-jdk-patch-split` | b1.7.3 evidence PINs across domains | `evidence/b1.7.3/*/*/PIN` | Four b1.7.3 vanilla PINs (`protocol`, `saves`, `server-simulation`, `worldgen`) pin `temurin-21.0.12+8`, while the other eight b1.7.3 PINs pin `temurin-21.0.13+9`. | `FINDING` |
@@ -102,7 +102,7 @@ rather than approximated.
 
 ## Current audited findings
 
-The active findings are tracked in `quality/cross-oracle-findings.properties` without altering any
+The active findings are tracked in `gate/quality/cross-oracle-findings.properties` without altering any
 oracle's frozen evidence:
 
 1. **`pr03-difficulty-labels` (PR-03):** Beta 1.7.3 dedicated server ignores `difficulty=N` in

@@ -8,18 +8,18 @@ versions 1
 kind json
 version-key version
 doc docs/reference/pack-doctor.md#report-format-pack-doctor-report-1
-evidence tools/packdoctor/fixtures/report.json
-writer tools/packdoctor/report_data.py "([a-zA-Z][a-zA-Z0-9]*)":\x20
-writer tools/packdoctor/findings.py "([a-zA-Z][a-zA-Z0-9]*)":\x20
-writer tools/packdoctor/dependency_checks.py "([a-zA-Z][a-zA-Z0-9]*)":\x20
-writer tools/packdoctor/checkup.py "([a-zA-Z][a-zA-Z0-9]*)":\x20
-writer tools/packdoctor/runtime_checks.py "([a-zA-Z][a-zA-Z0-9]*)":\x20
-writer tools/packdoctor/pack_diff.py "([a-zA-Z][a-zA-Z0-9]*)":\x20
-writer tools/packdoctor/integrity.py "([a-zA-Z][a-zA-Z0-9]*)":\x20
-writer tools/packdoctor/profile_report.py "([a-zA-Z][a-zA-Z0-9]*)":\x20
-writer tools/packdoctor/lab_metrics.py "([a-zA-Z][a-zA-Z0-9]*)":\x20
-reader tools/packdoctor/page/report.js subset (?<![\w"])(?:f|m|c|row)\.([a-zA-Z]+)\b
-reader tools/packdoctor/page/profile.js subset (?<![\w"])(?:p|v|r)\.([a-zA-Z]+)\b
+evidence loaders/packdoctor/fixtures/report.json
+writer loaders/packdoctor/report_data.py "([a-zA-Z][a-zA-Z0-9]*)":\x20
+writer loaders/packdoctor/findings.py "([a-zA-Z][a-zA-Z0-9]*)":\x20
+writer loaders/packdoctor/dependency_checks.py "([a-zA-Z][a-zA-Z0-9]*)":\x20
+writer loaders/packdoctor/checkup.py "([a-zA-Z][a-zA-Z0-9]*)":\x20
+writer loaders/packdoctor/runtime_checks.py "([a-zA-Z][a-zA-Z0-9]*)":\x20
+writer loaders/packdoctor/pack_diff.py "([a-zA-Z][a-zA-Z0-9]*)":\x20
+writer loaders/packdoctor/integrity.py "([a-zA-Z][a-zA-Z0-9]*)":\x20
+writer loaders/packdoctor/profile_report.py "([a-zA-Z][a-zA-Z0-9]*)":\x20
+writer loaders/packdoctor/lab_metrics.py "([a-zA-Z][a-zA-Z0-9]*)":\x20
+reader loaders/packdoctor/page/report.js subset (?<![\w"])(?:f|m|c|row)\.([a-zA-Z]+)\b
+reader loaders/packdoctor/page/profile.js subset (?<![\w"])(?:p|v|r)\.([a-zA-Z]+)\b
 
 type object /\{\}/
 type array /\[\]/

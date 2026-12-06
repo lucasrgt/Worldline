@@ -15,13 +15,13 @@ and player state after every tick. A reimplementation replays the same script an
 state against the trace, so the first divergent tick and field are found directly.
 
 ```text
-java tools/harness/Gate.java --server-lockstep verify [--game b1.7.3|1.2.5]  # frozen evidence, 4 processes each
-java tools/harness/Gate.java --server-lockstep freeze [--game b1.7.3|1.2.5]  # rewrite the frozen evidence
-java tools/harness/Gate.java --server-lockstep NAME [--game b1.7.3|1.2.5]    # one evidence script, unchecked
-java tools/harness/Gate.java --server-lockstep generate-SEED[-TICKS]         # version-1 inputs (200 ticks)
-java tools/harness/Gate.java --server-lockstep world-SEED[-TICKS] [--game G] # generator (v2 b1.7.3 / v4 1.2.5)
-java tools/harness/Gate.java --server-lockstep suite-SEED-N-TICKS [--game G] # write generated-SEED.. evidence
-WORLDLINE_LOCKSTEP_SCRIPT=path java tools/harness/Gate.java --server-lockstep run [--game b1.7.3|1.2.5]
+java gate/Gate.java --server-lockstep verify [--game b1.7.3|1.2.5]  # frozen evidence, 4 processes each
+java gate/Gate.java --server-lockstep freeze [--game b1.7.3|1.2.5]  # rewrite the frozen evidence
+java gate/Gate.java --server-lockstep NAME [--game b1.7.3|1.2.5]    # one evidence script, unchecked
+java gate/Gate.java --server-lockstep generate-SEED[-TICKS]         # version-1 inputs (200 ticks)
+java gate/Gate.java --server-lockstep world-SEED[-TICKS] [--game G] # generator (v2 b1.7.3 / v4 1.2.5)
+java gate/Gate.java --server-lockstep suite-SEED-N-TICKS [--game G] # write generated-SEED.. evidence
+WORLDLINE_LOCKSTEP_SCRIPT=path java gate/Gate.java --server-lockstep run [--game b1.7.3|1.2.5]
 ```
 
 | Variable | Default | Effect |
@@ -35,36 +35,36 @@ WORLDLINE_LOCKSTEP_SCRIPT=path java tools/harness/Gate.java --server-lockstep ru
 Every run executes the script in two mapped processes (`MappedLockstepMain`, compiled against the
 RetroMCP-recompiled server in `local/workspaces/b1.7.3/minecraft_server/bin`) and two official
 processes (`OfficialLockstepMain`, compiled against the untouched server JAR named by
-`artifacts/minecraft-b1.7.3-server.properties`, whose SHA-256 is checked). All four traces must be
+`games/b1.7.3/artifacts/minecraft-b1.7.3-server.properties`, whose SHA-256 is checked). All four traces must be
 byte-identical. Two runs per twin prove run-to-run determinism; mapped against official proves the
 driver does not depend on decompiler artifacts. After agreement one copy is kept at
 `.worldline/lockstep/<name>.trace`; the other runs and their world directories are deleted.
-`verify` of the <!-- worldline:value manifest.b173.vanilla.server-simulation.cases -->59<!-- /worldline:value --> vanilla evidence scripts runs four processes per case under the shared 8-slot
+`verify` of the <!-- worldline:value manifest.b173.vanilla.server-simulation.cases -->66<!-- /worldline:value --> vanilla evidence scripts runs four processes per case under the shared 8-slot
 host pool (`WORLDLINE_LOCKSTEP_PROCESSES=2`, `WORLDLINE_LOCKSTEP_PARALLEL=1..4`).
 
 ## Layout
 
 | Path | Role |
 | --- | --- |
-| `tools/harness/ServerLockstep.java`, `ServerLockstepGame.java` | Builds both twins for `--game` (`b1.7.3` or `1.2.5`), runs four processes, compares, checks evidence |
-| `tools/harness/ServerLockstepScripts.java` | Seeded version-1 script generator and `world-`/`generate-` selector router |
-| `tools/harness/lockstep/generator/` | Seeded generator: `LockstepGenerator` picks activities (v2 b1.7.3, v4 with `Generated125` for 1.2.5), `GeneratorPlan` holds the seeded stream and agenda, one `Generated*` class per input category |
-| `tools/harness/ServerLockstepCoverage.java`, `ServerLockstepModCoverage.java`, `ServerLockstepSubsystems.java` | Optional JaCoCo coverage (official, mapped or per-mod archive on variants) and shared subsystem classification |
-| `tools/harness/lockstep/common/` | Name-independent driver (`LockstepDriver`, `LockstepWorldInputs`, `LockstepPlayerInputs`, `LockstepDigging`, `LockstepPlayerLine`, `LockstepAnvil`), scripted client (`LockstepClient`, `LockstepWire` Protocol 14 and 29), script parser, observer, trace writer, seeding |
-| `tools/harness/ServerLockstepAgent.java` | Packages the agent JAR and writes each process's class-source policy |
-| `tools/harness/lockstep/launcher/` | Class loader of the twin (parent: the platform loader) |
-| `tools/harness/lockstep/agent/` | `-javaagent` that seeds every game `new Random()`, applies policy `noop`/`comparable` bridges and the `tickset` tree-bin probe (1.2.5), scans loader and mod classes for hazards and refuses unpinned classes (JDK-internal ASM) |
-| `tools/harness/lockstep/mapped/`, `official/` | Beta 1.7.3 name-dependent bindings: `LockstepGame` routes to `*LockstepWorlds`, `*LockstepPlayers`, `*LockstepInputs`, `*LockstepSinks`, `*LockstepRegistry` and the socketless `NetworkManager` |
-| `tools/harness/lockstep/mapped125/`, `official125/` | Minecraft 1.2.5 name-dependent bindings: Anvil 256-height chunks, three dimensions, Protocol 29 framing, foodStats, XP, active potions, enchantments and stack NBT |
-| `tools/harness/lockstep/evidence/` | Frozen Beta 1.7.3 scripts, SHA-256 files, coverage TSV and published `m1-world` trace |
+| `oracles/server-simulation/ServerLockstep.java`, `ServerLockstepGame.java` | Builds both twins for `--game` (`b1.7.3` or `1.2.5`), runs four processes, compares, checks evidence |
+| `oracles/server-simulation/ServerLockstepScripts.java` | Seeded version-1 script generator and `world-`/`generate-` selector router |
+| `oracles/server-simulation/generator/` | Seeded generator: `LockstepGenerator` picks activities (v2 b1.7.3, v4 with `Generated125` for 1.2.5), `GeneratorPlan` holds the seeded stream and agenda, one `Generated*` class per input category |
+| `oracles/server-simulation/ServerLockstepCoverage.java`, `ServerLockstepModCoverage.java`, `ServerLockstepSubsystems.java` | Optional JaCoCo coverage (official, mapped or per-mod archive on variants) and shared subsystem classification |
+| `oracles/server-simulation/common/` | Name-independent driver (`LockstepDriver`, `LockstepWorldInputs`, `LockstepPlayerInputs`, `LockstepDigging`, `LockstepPlayerLine`, `LockstepAnvil`), scripted client (`LockstepClient`, `LockstepWire` Protocol 14 and 29), script parser, observer, trace writer, seeding |
+| `oracles/server-simulation/ServerLockstepAgent.java` | Packages the agent JAR and writes each process's class-source policy |
+| `oracles/server-simulation/launcher/` | Class loader of the twin (parent: the platform loader) |
+| `oracles/server-simulation/agent/` | `-javaagent` that seeds every game `new Random()`, applies policy `noop`/`comparable` bridges and the `tickset` tree-bin probe (1.2.5), scans loader and mod classes for hazards and refuses unpinned classes (JDK-internal ASM) |
+| `oracles/server-simulation/mapped/`, `official/` | Beta 1.7.3 name-dependent bindings: `LockstepGame` routes to `*LockstepWorlds`, `*LockstepPlayers`, `*LockstepInputs`, `*LockstepSinks`, `*LockstepRegistry` and the socketless `NetworkManager` |
+| `oracles/server-simulation/mapped125/`, `official125/` | Minecraft 1.2.5 name-dependent bindings: Anvil 256-height chunks, three dimensions, Protocol 29 framing, foodStats, XP, active potions, enchantments and stack NBT |
+| `evidence/b1.7.3/vanilla/server-simulation/` | Frozen Beta 1.7.3 scripts, SHA-256 files, coverage TSV and published `m1-world` trace |
 | `evidence/1.2.5/vanilla/server-simulation/` | Frozen Minecraft 1.2.5 scripts, SHA-256 files, official-JAR JaCoCo `coverage.tsv` and schema-2 `PIN` |
-| `tools/harness/ServerLockstepVariant.java`, `ServerLockstepVariants.java` | Mod variants: the PIN's loader and mod set, run directories, `verify-`/`freeze-VARIANT` |
-| `tools/harness/lockstep/common/LockstepLoaderHooks.java` | Loader entry points the driver calls, and which archive owns a class |
-| `tools/harness/lockstep/common/LockstepRegistry.java`, `LockstepTiles.java`, `LockstepNbt.java`, `LockstepModPackets.java` | Registry snapshot and namespaced ids (modded scripts), `te` lines (versions 3 and 4), canonical NBT hashes, `k` lines |
-| `tools/harness/lockstep/common/LockstepFaults.java`, `LockstepNbtTree.java` | Beta 1.7.3 fault inputs on the save and list files (`nbt`, `fault-file`, `fault-chunk`) and the first-party NBT codec they edit with |
-| `tools/harness/lockstep/{mapped,official}/*LockstepRegistry.java` | Name-dependent registry, tile-entity and NBT access |
-| `tools/harness/lockstep/remap/LockstepRemap.java` | Generates the intermediary twin from the compiled official twin and the pinned intermediary mappings (Babric or Ornithe Calamus gen2) |
-| `tools/harness/ServerLockstepKnot.java` | The `knot` launch of a variant: generates the intermediary twin, builds the StationAPI headless agent when needed, starts `KnotServer` |
+| `oracles/server-simulation/ServerLockstepVariant.java`, `ServerLockstepVariants.java` | Mod variants: the PIN's loader and mod set, run directories, `verify-`/`freeze-VARIANT` |
+| `oracles/server-simulation/common/LockstepLoaderHooks.java` | Loader entry points the driver calls, and which archive owns a class |
+| `oracles/server-simulation/common/LockstepRegistry.java`, `LockstepTiles.java`, `LockstepNbt.java`, `LockstepModPackets.java` | Registry snapshot and namespaced ids (modded scripts), `te` lines (versions 3 and 4), canonical NBT hashes, `k` lines |
+| `oracles/server-simulation/common/LockstepFaults.java`, `LockstepNbtTree.java` | Beta 1.7.3 fault inputs on the save and list files (`nbt`, `fault-file`, `fault-chunk`) and the first-party NBT codec they edit with |
+| `oracles/server-simulation/{mapped,official}/*LockstepRegistry.java` | Name-dependent registry, tile-entity and NBT access |
+| `oracles/server-simulation/remap/LockstepRemap.java` | Generates the intermediary twin from the compiled official twin and the pinned intermediary mappings (Babric or Ornithe Calamus gen2) |
+| `oracles/server-simulation/ServerLockstepKnot.java` | The `knot` launch of a variant: generates the intermediary twin, builds the StationAPI headless agent when needed, starts `KnotServer` |
 
 Only `LockstepGame` implementations, the network sink and the Random-role table differ between
 twins; every decision about order, seeding and output lives in the shared code.
@@ -120,6 +120,7 @@ Inputs are `@ TICK OP ...`; `x`/`z` are relative to the spawn point and `y` is a
 | Op | Effect |
 | --- | --- |
 | `set x y z id meta` | `setBlockAndMetadataWithNotify` |
+| `fill x1 y1 z1 x2 y2 z2 id meta` | `set` on every cell of the box (at most 65,536), x outermost, then z, then y, each ascending; `y1` and `y2` are absolute. The echo is `i fill <box> id meta <cells changed> <1 when any changed>` |
 | `fluid x y z water\|lava` | `setBlockAndMetadataWithNotify(8 or 10, 0)`, the bucket's write |
 | `use x y z side item count damage` | puts that stack in the hand, `ItemInWorldManager.activeBlockOrUseItem`, then empties the hand if the use used the stack up, as `NetServerHandler.handlePlace` does; the stack stays in the hand and the per-tick container sync sends it to the client |
 | `ignite x y z side` | `use` with flint and steel (259) |
@@ -248,7 +249,9 @@ sends within the tick, so 1.2.5 scripts need no slack.
 ### Script format (`lockstep-script 2`)
 
 Additional header keys: `nether-rand-seed`, `nether-dist-seed` (required), `nether 0|1`, `pvp 0|1`
-(default 1), `time T`, `rain T R`, `thunder T R` and `spawn X Y Z`. There is no `difficulty` key:
+(default 1), `max-players N` (1..256, default 20, written to `server.properties`; the server
+refuses a login once `N` players are online), `time T`, `rain T R`, `thunder T R` and
+`spawn X Y Z`. There is no `difficulty` key:
 Beta 1.7.3 `initWorld` sets `difficultySetting` to `spawn-monsters ? 1 : 0` and nothing else
 writes it, so a script with one is rejected. `anchor` is `none` or `client`; `preload` must be 196.
 
@@ -271,10 +274,17 @@ with ` dim=<dim>` before its result flag; an overworld echo has no suffix.
 Client inputs are `@ TICK OP P ...` with `P` the client index (the anchor is 0 when present).
 Block offsets `dx dy dz` are relative to the client's feet cell.
 
+Ranges keep crowd scripts short; the parser expands them, so the driver and the trace see one
+input per value. A tick field `A..B` or `A..B/S` repeats the line on ticks `A`, `A+S`, ... up to
+`B` (step 1 without `/S`). In a version-2 or later script a client field `A..B` repeats a client
+input for clients `A` to `B` in ascending order; `login A..B name op` logs in `nameA` .. `nameB`.
+Expanded inputs take the place of their line among the inputs of each tick.
+
 | Op | Packet or effect |
 | --- | --- |
 | `login P name op` | new connection; `op 1` runs `opPlayer` first. `anchor` is reserved |
 | `logout P` | `Packet255KickDisconnect` |
+| `eof P` | the client's socket closes without `Packet255`: packets it had queued are lost and the server's reader calls `networkShutdown("disconnect.endOfStream")`, which `processReadPackets` hands to the handler's `handleErrorMessage`. It acts in every connection state (also during login) and echoes 0 once the connection is closed |
 | `move P dx dy dz ground` / `look P yaw pitch ground` / `movelook P dx dy dz yaw pitch ground` / `flying P ground` | `Packet11` / `12` / `13` / `10` |
 | `steer P mx mz yaw pitch` | riding `Packet13` (y and stance -999) |
 | `slot P n` | `Packet16BlockItemSwitch` |
@@ -338,7 +348,7 @@ packet codec (`Packet.readPacket`), echoing `i mpkt P <channel> <wire-bytes> <sh
 ### Trace format (`lockstep-trace 2`)
 
 As version 1, plus `seeds2 nether-rand=.. nether-dist=..`, `config2 nether=.. pvp=.. time=..
-rain=.. thunder=..`, `spawn-1 x y z` (nether spawn), and no `anchor` line for a client anchor. With
+rain=.. thunder=..` (ending in ` max-players=N` when the script sets another value than 20), `spawn-1 x y z` (nether spawn), and no `anchor` line for a client anchor. With
 `nether 1` every tick (and the setup) adds a nether section after the overworld lines:
 `w -1 <summary>`, its `c+`/`c-`/`b`/`e` lines, its `h` lines at setup and its `d` lines. Then one
 line per client in index order:
@@ -373,8 +383,8 @@ Additional header lines, all required except `mod`:
 
 | Line | Meaning |
 | --- | --- |
-| `loader ID SHA256` | a loader archive by descriptor id (`artifacts/loaders/ID.properties`); repeatable, in install order |
-| `mod ID SHA256` | a mod archive by descriptor id (`artifacts/mods/ID.properties`); repeatable, sorted by id |
+| `loader ID SHA256` | a loader archive by descriptor id (`loaders/artifacts/ID.properties`); repeatable, in install order |
+| `mod ID SHA256` | a mod archive by descriptor id (`loaders/mods/ID.properties`); repeatable, sorted by id |
 | `mod-config SHA256` | SHA-256 of the sorted `name<TAB>sha256\n` lines of the variant's configuration files |
 | `mod-seed N` | base seed of the `mod` Random role |
 
@@ -440,16 +450,16 @@ first-party directory copied into the run's `config/`, or `-`) or `mod.config.pi
 each.
 
 ```text
-java tools/harness/Gate.java --server-lockstep verify-modloadermp        # loader-neutral
-java tools/harness/Gate.java --server-lockstep verify-modloadermp+probe  # the probe mod
-java tools/harness/Gate.java --server-lockstep verify-stationapi         # Knot, loader-neutral
-java tools/harness/Gate.java --server-lockstep verify-stationapi+probe   # the StationAPI probe
-java tools/harness/Gate.java --server-lockstep verify-ornithe            # Knot (Calamus gen2), loader-neutral
-java tools/harness/Gate.java --server-lockstep verify-ornithe+probe      # the Ornithe probe
-java tools/harness/Gate.java --server-lockstep verify-ornithe --game 1.2.5 # Knot (Calamus gen2 1.2.5), loader-neutral
-java tools/harness/Gate.java --server-lockstep freeze-VARIANT            # rewrite traces.sha256
-java tools/harness/Gate.java --server-lockstep baseline-VARIANT          # diff against loader-neutral
-java tools/harness/Gate.java --server-lockstep modgen-VARIANT-SEED-TICKS # generate v3 mod script
+java gate/Gate.java --server-lockstep verify-modloadermp        # loader-neutral
+java gate/Gate.java --server-lockstep verify-modloadermp+probe  # the probe mod
+java gate/Gate.java --server-lockstep verify-stationapi         # Knot, loader-neutral
+java gate/Gate.java --server-lockstep verify-stationapi+probe   # the StationAPI probe
+java gate/Gate.java --server-lockstep verify-ornithe            # Knot (Calamus gen2), loader-neutral
+java gate/Gate.java --server-lockstep verify-ornithe+probe      # the Ornithe probe
+java gate/Gate.java --server-lockstep verify-ornithe --game 1.2.5 # Knot (Calamus gen2 1.2.5), loader-neutral
+java gate/Gate.java --server-lockstep freeze-VARIANT            # rewrite traces.sha256
+java gate/Gate.java --server-lockstep baseline-VARIANT          # diff against loader-neutral
+java gate/Gate.java --server-lockstep modgen-VARIANT-SEED-TICKS # generate v3 mod script
 WORLDLINE_LOCKSTEP_CASE=NAME ... verify-VARIANT                           # one case, unchecked
 ```
 
@@ -458,7 +468,7 @@ WORLDLINE_LOCKSTEP_CASE=NAME ... verify-VARIANT                           # one 
 Third-party mod archives, descriptors, scripts, PINs, traces and coverage reports stay strictly
 under gitignored `local/` and are never committed:
 
-- Copy [artifacts/mods/TEMPLATE.properties.example](../../artifacts/mods/TEMPLATE.properties.example)
+- Copy [loaders/mods/TEMPLATE.properties.example](../../loaders/mods/TEMPLATE.properties.example)
   to `local/artifacts/mods/<id>.properties` (or a directory named by `mod.descriptors.dir` in the
   local PIN or `WORLDLINE_LOCKSTEP_DESCRIPTORS`), and place the archive in
   `local/mods/<expected.sha256>/<filename>`.
@@ -545,8 +555,8 @@ two hooked mods would need those maps neutralized first. ModLoader also lists `m
 ### ModLoaderMP probe
 
 Variant `modloadermp+probe` adds the first-party probe `worldline-probe-modloader-server`
-(`mods/probes/modloader`, see [probe mods](probe-mods.md)) and its fixed configuration
-(`mods/probes/modloader/config`). Its case `probe-surfaces` (version 3, 200 ticks) covers:
+(`loaders/probes/modloader`, see [probe mods](probe-mods.md)) and its fixed configuration
+(`loaders/probes/modloader/config`). Its case `probe-surfaces` (version 3, 200 ticks) covers:
 
 | Surface | What the trace shows |
 | --- | --- |
@@ -674,7 +684,7 @@ so identity-keyed containers iterate in insertion order). Vanilla runs never pas
 ### StationAPI probe
 
 Variant `stationapi+probe` adds the first-party probe `worldline-probe-stationapi`
-(`mods/probes/stationapi`, see [probe mods](probe-mods.md)), which has no configuration. Its case
+(`loaders/probes/stationapi`, see [probe mods](probe-mods.md)), which has no configuration. Its case
 `probe-surfaces` (version 3, 200 ticks, about 10 MB, frozen by hash only) covers:
 
 | Surface | What the trace shows |
@@ -713,7 +723,7 @@ met and listed in the PIN. For the full comparison with `stationapi` (Babric/Kno
 ### Ornithe probe
 
 Variant `ornithe+probe` adds the first-party Ornithe probe `worldline-probe-ornithe`
-(`mods/probes/ornithe`, see [probe mods](probe-mods.md)) plus Sponge Mixin's runtime libraries
+(`loaders/probes/ornithe`, see [probe mods](probe-mods.md)) plus Sponge Mixin's runtime libraries
 (`guava-33.2.1`, `failureaccess-1.0.2`, `gson-2.10.1`). Its case `probe-surfaces` (version 3, 200
 ticks, about 8.8 MB, frozen by hash only) exercises Fabric `main` and `server` entrypoints and
 eight Sponge Mixins directly targeting Calamus gen2:
@@ -728,6 +738,58 @@ eight Sponge Mixins directly targeting Calamus gen2:
 | item | two right-clicks while standing on a probe block: damage 1 then 2 (`hot=` of the `p` line), a scheduled tick, an `0xE7` packet each |
 | recipe | the shaped recipe crafted in a workbench by window clicks; the result (`12010:1:0`) lands in the hotbar (`p` line on tick 110) |
 | packets | `k` lines: the probe's `0xE7` login packet (`PlayerManagerMixin`, 73 bytes) and item-use packets (79 bytes each) |
+
+### lazuli-loader (Knot, Ornithe host)
+
+The lazuli-loader is the Java loader that runs the mods Lazuli runs (ModLoader and ModLoaderMP mods,
+jar-mods) on the official JAR. It is a Fabric mod for the Ornithe host: its archive goes into
+`mods/` beside the game under Knot (Calamus gen2), and the loader runs everything else through its
+adapters. Its variants use `loader.launch=knot` and `loader.hooks=lazuli-loader`:
+
+- The loader patches its own hook sites into game classes, through one Mixin config whose plugin
+  runs the loader's transform pipeline, and only the sites some adapter listens to. Two sites sit in
+  bodies the driver replaces: `server.started` (in `startServer`, where ModLoaderMP's `Init` is) and
+  `server.tick` (at the top of each run-loop pass, where `OnTick` is). `LockstepLoaderHooks` fires
+  each through `lazuli.loader.core.Hooks` at the same points it calls ModLoaderMP's, when the loader
+  injected it.
+- The loader remaps a ModLoader mod from official names and puts the copy on Knot's class path from
+  `.lazuli/classpath/`. The agent accepts classes from such an archive only when the PIN pins its
+  content hash (`loader.derived.N=ID SHA256 PATH`); `ID` owns its classes, so `r` lines keep the
+  mod's namespace.
+- A mod whose descriptor says `overlay=true` is a jar-mod: under the lazuli-loader it goes into
+  `jarmods/` and `jarmods.list` in PIN order, the order the loader's jar-mod adapter installs it in.
+
+| Variant | Claim | Cases | Reference |
+| --- | --- | --- | --- |
+| `lazuli-loader` | `loader-neutral` | the nineteen vanilla cases | vanilla |
+| `lazuli-loader+probe` | `native-era` | `probe-surfaces`: the Ornithe probe beside the loader | `ornithe+probe` |
+| `lazuli-loader+modloadermp` | `loader-neutral` | the nineteen vanilla cases, the ModLoaderMP adapter on with no mod (`loaders/probes/lazuli-loader/modloadermp-config`) | `modloadermp`, byte for byte |
+| `lazuli-loader+modloadermp+probe` | `native-era` | `probe-surfaces`, `probe-c2s` | `modloadermp+probe` |
+| `lazuli-loader+modloadermp+packdoctor` | `native-era` | `outcomes`: the seven Pack Doctor ModLoaderMP probes together | `modloadermp+packdoctor` |
+| `modloadermp+jarmod` | `native-era` | `jarmod-surfaces`: the first-party jar-mod pair (`loaders/probes/jarmod`) merged by hand, on the ModLoaderMP jar-mod | none: the reference |
+| `lazuli-loader+modloadermp+jarmod` | `native-era` | `jarmod-surfaces`: the same pair, installed A then B by the jar-mod adapter | `modloadermp+jarmod` |
+
+The ModLoaderMP adapter reproduces the ModLoaderMP jar-mod's behaviour, including what its
+recompiled classes change: the login mod check, and `/time` through `World.setTime`
+(`modloader.quirk.time-set`, on by default). So `lazuli-loader+modloadermp` lists the same
+`neutral.difference` and `neutral.divergence` cases and ticks as `modloadermp`, and each of its
+traces hashes like `modloadermp`'s.
+
+Local-only PINs run the same way for third-party ModLoaderMP mods: each
+`local/evidence/b1.7.3/lazuli-loader+modloadermp+<mod>` names `equivalent.variant=modloadermp+<mod>`
+and runs copies of its scripts (`mod.scripts.dir`).
+
+### Cross-loader equivalence
+
+`equivalent.variant` names the variant that runs the same cases under another loader
+(`ServerLockstepEquivalence`). A `loader-neutral` variant's trace must hash like that variant's
+frozen trace of the case. A `native-era` variant runs copies of its scripts that may differ only in
+`loader`, `mod`, `mod-config` and comment lines; the trace repeats those lines, its `script` hash and
+`end` line count follow from them, and `r` lines name a game class by its runtime name (obfuscated
+under a jar-mod, intermediary under Knot). The mask drops those lines and the class name of
+`minecraft`-owned `r` lines; every other line must be the same. `equivalent.<case>.sha256` pins the
+SHA-256 of the reference's masked trace: a freeze runs the reference case, checks it against the
+reference's frozen hash and prints the key, and a verify checks the run's masked hash against it.
 
 ## Fidelity to a real server
 
@@ -782,9 +844,9 @@ Loaders keep this order. The ModLoaderMP overlay's `main` also starts with `gg.a
 (`LockstepLoaderHooks.init`). Forge 3.3.8's `main` starts with `ky.a()`. Under Knot the game runs
 the official `main` remapped, and no StationAPI or Ornithe mixin targets it, so the intermediary
 twin, which LockstepRemap generates from the official twin, makes the same call first.
-`quality/server-main-census.tsv` and `quality/server-main-census-1.2.5.tsv` list every call and
+`census/run-loop/server-main-census.tsv` and `census/run-loop/server-main-census-1.2.5.tsv` list every call and
 field write of the official `main` and `startServer` with what each mapped twin does with it;
-`tools/harness/ServerMainCensusCheck.java` (gate step `server-main-census`) checks them against
+`gate/ServerMainCensusCheck.java` (gate step `server-main-census`) checks them against
 the server JARs and fails when a harness source constructs `MinecraftServer` before StatList init.
 
 ## Determinism
@@ -838,12 +900,15 @@ each class's code source:
 | twin classes, JDK proxies | defined unchanged |
 | official JAR or mapped classes | seeded-Random rewrite |
 | pinned loader or mod archive | hazard scan, then the rewrite: `create` (vanilla roles) for a class that replaces an official class of the same name, `createMod` for every other class |
+| no code source on a Knot launch, Mixin-generated (`org/spongepowered/asm/synthetic/...` argument holders, `...$Anonymous$...` copies of a mixin's anonymous classes) | treated as a mod class (`mixin-synthetic`): hazard scan, then `createMod` |
 | anything else | the process halts with `LOCKSTEP_AGENT_REFUSED` and status 70 |
 
 `createMod` gives the `mod` role: `new Random(mod-seed + fnv64(declaringClass) + ordinal)` (FNV-1a
 64 over the internal class name's UTF-8 bytes; `ordinal` counts the sites in the method, as for
 every role). A mod generator therefore depends on where it is created, not on load order. A script
-without `mod-seed` refuses to create one.
+without `mod-seed` refuses to create one. A loader can run mod initializers before the twin reads the
+script (StationAPI's `preLaunch` event bus); a generator created then takes the PIN's
+`loader.mod-seed` as its base, and a run whose PIN names none still refuses.
 
 The hazard scan (`LockstepHazards`) covers the categories of [the mod scanner](mod-scan.md) that the
 oracle does not neutralize itself: `clock` (`System.currentTimeMillis`, `nanoTime`, `new Date()`,
@@ -919,6 +984,13 @@ JVM-wide `Math.random()` sequence from `math-seed`.
 | `save-cycles` | Two clients, 3,200 ticks (`digest-every 200`, `observe-every 20`, fresh world): `alice` builds an outpost 256 blocks east of spawn (outside `+-128` spawn protection and `bob`'s 10-chunk radius) with chest, smelting furnace (`61->62`), sign, dispenser, tuned note block, mob spawner, three minecart types, saddled pig, sheep, tamed wolf, creeper, boat, dropped item, and active repeater clocks; six `/save-all` + `logout` + 341-chunk unload + `/save-off`/`/save-on` + `login` + McRegion reload cycles plus movement-driven unload/reload | pending reseal |
 | `rare-events` | Two clients, 12,000 ticks (`digest-every 1000`, `observe-every 40`, biome-border seed `17320110808`, level.dat `spawn -132 64 -165`, `time 13500`, `rain 12000 1`, `thunder 12000 1`): real `World.doRandomUpdateTicks` lightning strike at `(-134, 64, -35)` charging two creepers and converting two pigs to `PigZombie`, two natural `1%` `SpawnerAnimals` Spider Jockeys, six `1/8` and one `1/256` (4-chicken) `EntityEgg` hatches, `TileEntityMobSpawner` pig cycles, oak/spruce/birch sapling growth to full trees, wheat maturity (stage 7), and natural snow and ice formation | pending reseal |
 | `float-drift` | Three clients, 6,000 ticks (`mobs=0`, `digest-every 500`, `observe-every 25`, fresh world): sustained 3D minecart roller-coaster loop (powered, curved, sloped, and detector rails) with ridden and unridden carts, fueled furnace minecart on a parallel oval loop, player-steered and current-driven boats in a water basin, and 30 waves of falling sand (torch/slab), cobweb-slowed falling gravel (`fallTime > 100`), and ballistic bow arrows | pending reseal |
+| `mp-crowd-spawns-64` | 64 clients, 260 ticks (`max-players 64`): 32 log in together and stay where the server spawns them, 32 log in in the same tick and are sent to pads on an 8 x 4 grid 64 blocks apart, pace there, then return in two groups of 16 to one platform beside spawn | `deb1b4a13b794eef5981277aa9df1699f865d840984e18795fd56c84b10a8e90` |
+| `mp-crowd-march-32` | 32 clients, 380 ticks: two squads of 16 march 210 blocks east and north on sky roads at 1.4 blocks a tick and back, across chunk borders, out of each other's view and into it again | `0de132f5112a61469d821fcf5797148a7b1602c8f72d43f133c0749edd0cf6c5` |
+| `mp-crowd-mobfarm-32` | 32 clients, 400 ticks from dusk: a ring of sword-holding players around three waves of 48 mobs and the night spawner, each attacking the nearest mob of a rotating type | `6d39668ccb9bd613b4ae8c67b00cfe763a4151674c1aa0b5a5eedc9e02f7d3fa` |
+| `mp-crowd-pvp-32` | 32 clients, 320 ticks: a glass-walled arena with swords, window-equipped iron armor and eight archers; deaths drop whole inventories, rounds every 60 ticks respawn and return everyone | `76241f44370d6822f1dd25bf681c1fa19f762b023f5eb62acdefb393c09aae0a` |
+| `mp-crowd-containers-16` | 16 clients, 420 ticks: each places a double chest and a furnace, fills the chest by window clicks and smelts iron; then all 16 keep one double chest open, one loses its connection with a stack on its cursor and one breaks the chest | `8527362f0cd136deccb1885f5ac2c71aae50e3a0ae6475555c0974bcfc8242c8` |
+| `mp-crowd-churn-64` | 80 connections, 330 ticks (`max-players 64`): staggered logins and logouts, mid-action disconnects, reconnections, full-server refusals, a command-line whitelist, ban, pardon, kick and a second login under an online name | `ef5c7454e9a2adc1da4b864c20b54bd25b9d103ae9b41ba5edec576e4db749ec` |
+| `mp-crowd-join-64` | 66 connections, 220 ticks (`max-players 64`): 63 players log in in one tick, then a 64th joins and walks through them; a 65th is refused while 64 are online and accepted once one has left | `1fee0860af1e5838187cc58b333c900b4f936892595cc621614865d7ea118bb0` |
 
 `m1-world.trace` (about 1.5 MB) is published next to its script; the others are frozen by hash.
 `m1-world` exercises worldgen scheduled ticks (about 235,000 pending at setup), lava and water
@@ -931,6 +1003,62 @@ javadoc for the activity list), all retimed by `LockstepRetime` for the writer s
 committed as text, so changing the generator never changes frozen evidence; regenerate and
 refreeze deliberately. Today's generator writes `generated-17320110900` again for its seed (apart
 from the spawn line); the five older suites came from an earlier generator.
+
+### Crowd cases (`mp-crowd-*`)
+
+The seven crowd cases run 16, 32 and 64 socketless clients on the official server and its
+mapped twin with the same driver as every other version-2 case. They use the crowd inputs:
+`max-players 64` (above the server's default 20), tick and client ranges, `fill` for sky
+platforms at y 100 (above any terrain of seed `17320110707`, so players stand and walk on known
+ground), and `eof`. A teleported client echoes the server's `Packet13` with `onGround` false and
+keeps it, so each `tp` is followed two ticks later by `flying P 1`, as the vanilla client's next
+physics tick would claim the ground; without it the server's player stays airborne and digs at a
+fifth of its speed.
+
+What the traces show:
+
+- Each new player is sent one `MapChunk` per tick while fewer than 4 wait, so a player that keeps
+  moving never holds its full 21 x 21 view; the squads of `mp-crowd-march-32` leave chunks past
+  the 128-block spawn keep unloaded and saved behind them.
+- The joining player of `mp-crowd-join-64` reaches the socket with 997 packets in one tick: its
+  chunks, 63 `NamedEntitySpawn` and their equipment.
+- A login with 64 players online is refused with `The server is full!`. The full-server check
+  runs before the check for a player of the same name, so a second login under an online name is
+  refused while the server is full and kicks the first one only below the limit.
+- `whitelist on` from the console writes `white-list` to `server.properties` but does not enforce
+  it: `ServerConfigurationManager.whiteListEnforced` is read once, in its constructor, so a player
+  not on the list still joins until the server restarts.
+- `eof` during a login closes the `NetLoginHandler` without a player; `eof` while digging, with a
+  chest open and a stack on the cursor, or in the air removes the player through
+  `handleErrorMessage`, and the same names log in again later.
+
+Coverage (JaCoCo 0.8.12 over the official server JAR, 59-run aggregate before, 66-run after; the
+crowd classes have no other entries in the unreachable ledger than the two shown):
+
+| Class | Branches before | Branches after | Reachable |
+| --- | --- | --- | --- |
+| `EntityTracker` | 57 / 60 | 57 / 60 | 60 |
+| `EntityTrackerEntry` | 122 / 136 | 122 / 136 | 136 |
+| `PlayerManager` | 47 / 50 | 47 / 50 | 50 |
+| `PlayerInstance` | 47 / 52 | 47 / 52 | 52 |
+| `ServerConfigurationManager` | 57 / 90 | 62 / 90 | 90 |
+| `NetServerHandler` | 190 / 226 | 190 / 226 | 226 |
+| `NetLoginHandler` | 7 / 16 | 9 / 16 | 16 |
+| `NetworkListenThread` | 8 / 10 | 8 / 10 | 9 |
+| `EntityPlayerMP` | 81 / 94 | 81 / 94 | 91 |
+| `ConsoleCommandHandler` | 71 / 112 | 75 / 112 | 112 |
+| `Container` | 89 / 148 | 100 / 148 | 148 |
+| `ContainerFurnace` | 16 / 32 | 20 / 32 | 32 |
+| all classes | 10,289 / 12,653 | 10,326 / 12,653 | |
+
+The crowd cases add 37 branches, 5 methods and 304 instructions. The tracker and player-manager
+classes were already covered by the 2-4 client cases: their remaining branches are the
+`equals` type checks of `EntityTrackerEntry`, the view-distance checks of the `PlayerManager`
+constructor (the driver always writes `view-distance=10`), and in `NetServerHandler` mostly
+`handleFlying` (13 of its 36 missed branches), whose guards answer packets a vanilla client does
+not send. What the crowd cases add is evidence of the same
+paths under load: 64 tracked players per tracker update, overlapping and diverging chunk views,
+and many containers with many viewers, byte for byte in each client's `pk` hash.
 
 ### Offline lightning seed search (`mp-thunder-lightning`)
 
@@ -1011,7 +1139,7 @@ so totals cover all of it. The agent does not change the trace. Output goes to
 `<name>-methods.tsv` (every official method that ran, under its mapped name). With `verify` or
 `freeze` the runs are also merged after deleting any prior `aggregate.exec` (JaCoCo's `merge`
 CLI otherwise appends to an existing destination file): `aggregate.exec`, an aggregate report, and
-`tools/harness/lockstep/evidence/coverage.tsv` (per class: mapped name, official name, subsystem,
+`evidence/b1.7.3/vanilla/server-simulation/coverage.tsv` (per class: mapped name, official name, subsystem,
 methods, branches and instructions as covered/total).
 
 Subsystems (`ServerLockstepCoverage.subsystem`): `world` (World*, NextTickListEntry, Explosion,
@@ -1086,7 +1214,7 @@ no client-only classes.
 
 Adding 17 targeted multi-player vanilla lockstep cases (every case contributing unique branches in
 greedy set-cover, with 0 diffs across all 27 prior `.sha256` files) alongside expanded mechanical
-bytecode proofs in `tools/harness/subsystems/unreachable.tsv` (295 -> 499 dead simulation
+bytecode proofs in `census/unreachable/unreachable.tsv` (295 -> 499 dead simulation
 branches plus 4 separate `nonterm-branch` guards in `b1.7.3/server`, 0 runtime JaCoCo conflicts)
 raises official-JAR coverage as follows:
 
@@ -1130,7 +1258,7 @@ reachable), `EntityPlayer` `209 -> 222 / 264` (`+13`, `89.5%` reachable), `Entit
 ### Remaining 707 uncovered reachable simulation branches at 44 runs (honest breakdown)
 
 Out of `8,879` official b1.7.3 simulation branches, 7,673 / 8,879 are covered and 499 are mechanically
-proved dead in `tools/harness/subsystems/unreachable.tsv` (including `getBlockTextureFromSide*`,
+proved dead in `census/unreachable/unreachable.tsv` (including `getBlockTextureFromSide*`,
 `singleplayerWorld` interpolation, `EntityArrow` `attackEntityFrom` disjointness,
 `Entity.field_9077_F` guards, exhaustive bitmask switches, unregistered `EntityList` NBT hooks and
 `inGround` guards on `EntityEgg`/`EntityFireball`/`EntityFish`, `EntitySnowball.onCollideWithPlayer`,
@@ -1296,30 +1424,30 @@ Not reachable through these inputs, with the reason:
 - A full region file: `RegionFile` grows the file for every write and the format's 255-sector
   chunk limit is out of reach of a Beta chunk; both are excluded save-format code.
 
-### Current <!-- worldline:value manifest.b173.vanilla.server-simulation.cases -->59<!-- /worldline:value -->-case aggregate (official server JAR)
+### Current <!-- worldline:value manifest.b173.vanilla.server-simulation.cases -->66<!-- /worldline:value -->-case aggregate (official server JAR)
 
-Clean aggregate merge (`tools/harness/lockstep/evidence/coverage.tsv`,
-`evidence/b1.7.3/vanilla/server-simulation/PIN`) across all <!-- worldline:value manifest.b173.vanilla.server-simulation.cases -->59<!-- /worldline:value --> frozen Beta 1.7.3 lockstep
-scripts against `tools/harness/subsystems/unreachable.tsv`:
+Clean aggregate merge (`evidence/b1.7.3/vanilla/server-simulation/coverage.tsv`,
+`evidence/b1.7.3/vanilla/server-simulation/PIN`) across all <!-- worldline:value manifest.b173.vanilla.server-simulation.cases -->66<!-- /worldline:value --> frozen Beta 1.7.3 lockstep
+scripts against `census/unreachable/unreachable.tsv`:
 
-- Simulation branches (raw / reachable): **<!-- worldline:value cov.b173.server.sim.raw_branches_pct -->7,825 / 8,879 (88.1%)<!-- /worldline:value -->** raw, **<!-- worldline:value cov.b173.server.sim.reach_branches_pct -->7,825 / 8,380 (93.4%)<!-- /worldline:value -->** reachable (<!-- worldline:value cov.b173.server.sim.dead_b -->499<!-- /worldline:value --> dead in `unreachable.tsv`, <!-- worldline:value cov.b173.server.sim.rem_reach_branches -->555<!-- /worldline:value --> remaining; <!-- worldline:value cov.b173.server.sim.term_reach_branches_pct -->7,825 / 8,376 (93.4%)<!-- /worldline:value --> excluding <!-- worldline:value cov.b173.server.sim.nonterm_b -->4<!-- /worldline:value --> `nonterm-branch` guards in `World.canExistingBlockSeeTheSky`)
-- Simulation methods / instructions: **<!-- worldline:value cov.b173.server.sim.raw_methods_pct -->1,644 / 1,833 (89.7%)<!-- /worldline:value -->** raw methods (**<!-- worldline:value cov.b173.server.sim.reach_methods_pct -->1,644 / 1,755 (93.7%)<!-- /worldline:value -->** reachable, <!-- worldline:value cov.b173.server.sim.dead_m -->78<!-- /worldline:value --> dead), **<!-- worldline:value cov.b173.server.sim.raw_instr_pct -->75,062 / 79,947 (93.9%)<!-- /worldline:value -->** instructions
-- All server branches / methods / instructions: **<!-- worldline:value cov.b173.server.all.raw_branches_pct -->10,289 / 12,653 (81.3%)<!-- /worldline:value -->** raw branches (**<!-- worldline:value cov.b173.server.all.reach_branches_pct -->10,289 / 11,838 (86.9%)<!-- /worldline:value -->** reachable, <!-- worldline:value cov.b173.server.all.dead_b -->815<!-- /worldline:value --> dead + <!-- worldline:value cov.b173.server.all.nonterm_b -->4<!-- /worldline:value --> nonterm; <!-- worldline:value cov.b173.server.all.term_reach_branches_pct -->10,289 / 11,834 (86.9%)<!-- /worldline:value --> excl. nonterm), **<!-- worldline:value cov.b173.server.all.raw_methods_pct -->2,678 / 3,288 (81.4%)<!-- /worldline:value -->** methods (**<!-- worldline:value cov.b173.server.all.reach_methods_pct -->2,678 / 3,151 (85.0%)<!-- /worldline:value -->** reachable, <!-- worldline:value cov.b173.server.all.dead_m -->137<!-- /worldline:value --> dead), **<!-- worldline:value cov.b173.server.all.raw_instr_pct -->108,520 / 125,680 (86.3%)<!-- /worldline:value -->** instructions (`1,639 / 1,866` unstripped debug-line entries in the official JAR)
-- Largest uncovered simulation classes (missed raw branches): <!-- worldline:value cov.b173.server.top_missed_raw -->World 127, Entity 42, BlockPistonBase 41, EntityMinecart 35<!-- /worldline:value -->
+- Simulation branches (raw / reachable): **<!-- worldline:value cov.b173.server.sim.raw_branches_pct -->7,828 / 8,879 (88.2%)<!-- /worldline:value -->** raw, **<!-- worldline:value cov.b173.server.sim.reach_branches_pct -->7,828 / 8,375 (93.5%)<!-- /worldline:value -->** reachable (<!-- worldline:value cov.b173.server.sim.dead_b -->504<!-- /worldline:value --> dead in `unreachable.tsv`, <!-- worldline:value cov.b173.server.sim.rem_reach_branches -->547<!-- /worldline:value --> remaining; <!-- worldline:value cov.b173.server.sim.term_reach_branches_pct -->7,828 / 8,371 (93.5%)<!-- /worldline:value --> excluding <!-- worldline:value cov.b173.server.sim.nonterm_b -->4<!-- /worldline:value --> `nonterm-branch` guards in `World.canExistingBlockSeeTheSky`)
+- Simulation methods / instructions: **<!-- worldline:value cov.b173.server.sim.raw_methods_pct -->1,644 / 1,833 (89.7%)<!-- /worldline:value -->** raw methods (**<!-- worldline:value cov.b173.server.sim.reach_methods_pct -->1,644 / 1,752 (93.8%)<!-- /worldline:value -->** reachable, <!-- worldline:value cov.b173.server.sim.dead_m -->81<!-- /worldline:value --> dead), **<!-- worldline:value cov.b173.server.sim.raw_instr_pct -->75,079 / 79,947 (93.9%)<!-- /worldline:value -->** instructions
+- All server branches / methods / instructions: **<!-- worldline:value cov.b173.server.all.raw_branches_pct -->10,326 / 12,653 (81.6%)<!-- /worldline:value -->** raw branches (**<!-- worldline:value cov.b173.server.all.reach_branches_pct -->10,326 / 11,833 (87.3%)<!-- /worldline:value -->** reachable, <!-- worldline:value cov.b173.server.all.dead_b -->820<!-- /worldline:value --> dead + <!-- worldline:value cov.b173.server.all.nonterm_b -->4<!-- /worldline:value --> nonterm; <!-- worldline:value cov.b173.server.all.term_reach_branches_pct -->10,326 / 11,829 (87.3%)<!-- /worldline:value --> excl. nonterm), **<!-- worldline:value cov.b173.server.all.raw_methods_pct -->2,683 / 3,288 (81.6%)<!-- /worldline:value -->** methods (**<!-- worldline:value cov.b173.server.all.reach_methods_pct -->2,683 / 3,148 (85.2%)<!-- /worldline:value -->** reachable, <!-- worldline:value cov.b173.server.all.dead_m -->140<!-- /worldline:value --> dead), **<!-- worldline:value cov.b173.server.all.raw_instr_pct -->108,824 / 125,680 (86.6%)<!-- /worldline:value -->** instructions (`1,639 / 1,866` unstripped debug-line entries in the official JAR)
+- Largest uncovered simulation classes (missed raw branches): <!-- worldline:value cov.b173.server.top_missed_raw -->World 125, Entity 42, BlockPistonBase 41, EntityMinecart 35<!-- /worldline:value -->
 
-| Subsystem (b1.7.3 official, <!-- worldline:value manifest.b173.vanilla.server-simulation.cases -->59<!-- /worldline:value --> runs) | Raw branches | Dead B | Nonterm B | Reachable branches | Methods (raw / reach) |
+| Subsystem (b1.7.3 official, <!-- worldline:value manifest.b173.vanilla.server-simulation.cases -->66<!-- /worldline:value --> runs) | Raw branches | Dead B | Nonterm B | Reachable branches | Methods (raw / reach) |
 | --- | --- | ---: | ---: | --- | --- |
 | `block` | <!-- worldline:value cov.b173.server.bucket.block.raw_branches_pct -->2,543 / 2,929 (86.8%)<!-- /worldline:value --> | <!-- worldline:value cov.b173.server.bucket.block.dead_b -->224<!-- /worldline:value --> | <!-- worldline:value cov.b173.server.bucket.block.nonterm_b -->0<!-- /worldline:value --> | <!-- worldline:value cov.b173.server.bucket.block.reach_branches_pct -->2,543 / 2,705 (94.0%)<!-- /worldline:value --> | <!-- worldline:value cov.b173.server.bucket.block.raw_methods -->644 / 726<!-- /worldline:value --> / <!-- worldline:value cov.b173.server.bucket.block.reach_methods_pct -->644 / 702 (91.7%)<!-- /worldline:value --> |
 | `chunk` | <!-- worldline:value cov.b173.server.bucket.chunk.raw_branches_pct -->1,684 / 1,798 (93.7%)<!-- /worldline:value --> | <!-- worldline:value cov.b173.server.bucket.chunk.dead_b -->54<!-- /worldline:value --> | <!-- worldline:value cov.b173.server.bucket.chunk.nonterm_b -->0<!-- /worldline:value --> | <!-- worldline:value cov.b173.server.bucket.chunk.reach_branches_pct -->1,684 / 1,744 (96.6%)<!-- /worldline:value --> | <!-- worldline:value cov.b173.server.bucket.chunk.raw_methods -->199 / 242<!-- /worldline:value --> / <!-- worldline:value cov.b173.server.bucket.chunk.reach_methods_pct -->199 / 228 (87.3%)<!-- /worldline:value --> |
-| `entity` | <!-- worldline:value cov.b173.server.bucket.entity.raw_branches_pct -->2,345 / 2,714 (86.4%)<!-- /worldline:value --> | <!-- worldline:value cov.b173.server.bucket.entity.dead_b -->202<!-- /worldline:value --> | <!-- worldline:value cov.b173.server.bucket.entity.nonterm_b -->0<!-- /worldline:value --> | <!-- worldline:value cov.b173.server.bucket.entity.reach_branches_pct -->2,345 / 2,512 (93.4%)<!-- /worldline:value --> | <!-- worldline:value cov.b173.server.bucket.entity.raw_methods -->576 / 627<!-- /worldline:value --> / <!-- worldline:value cov.b173.server.bucket.entity.reach_methods_pct -->576 / 596 (96.6%)<!-- /worldline:value --> |
+| `entity` | <!-- worldline:value cov.b173.server.bucket.entity.raw_branches_pct -->2,346 / 2,714 (86.4%)<!-- /worldline:value --> | <!-- worldline:value cov.b173.server.bucket.entity.dead_b -->202<!-- /worldline:value --> | <!-- worldline:value cov.b173.server.bucket.entity.nonterm_b -->0<!-- /worldline:value --> | <!-- worldline:value cov.b173.server.bucket.entity.reach_branches_pct -->2,346 / 2,512 (93.4%)<!-- /worldline:value --> | <!-- worldline:value cov.b173.server.bucket.entity.raw_methods -->576 / 627<!-- /worldline:value --> / <!-- worldline:value cov.b173.server.bucket.entity.reach_methods_pct -->576 / 593 (97.1%)<!-- /worldline:value --> |
 | `spawner` | <!-- worldline:value cov.b173.server.bucket.spawner.raw_branches_pct -->104 / 114 (91.2%)<!-- /worldline:value --> | <!-- worldline:value cov.b173.server.bucket.spawner.dead_b -->0<!-- /worldline:value --> | <!-- worldline:value cov.b173.server.bucket.spawner.nonterm_b -->0<!-- /worldline:value --> | <!-- worldline:value cov.b173.server.bucket.spawner.reach_branches_pct -->104 / 114 (91.2%)<!-- /worldline:value --> | <!-- worldline:value cov.b173.server.bucket.spawner.raw_methods -->7 / 8<!-- /worldline:value --> / <!-- worldline:value cov.b173.server.bucket.spawner.reach_methods_pct -->7 / 7 (100.0%)<!-- /worldline:value --> |
-| `world` | <!-- worldline:value cov.b173.server.bucket.world.raw_branches_pct -->1,149 / 1,324 (86.8%)<!-- /worldline:value --> | <!-- worldline:value cov.b173.server.bucket.world.dead_b -->19<!-- /worldline:value --> | <!-- worldline:value cov.b173.server.bucket.world.nonterm_b -->4<!-- /worldline:value --> | <!-- worldline:value cov.b173.server.bucket.world.reach_branches_pct -->1,149 / 1,305 (88.0%)<!-- /worldline:value --> | <!-- worldline:value cov.b173.server.bucket.world.raw_methods -->218 / 230<!-- /worldline:value --> / <!-- worldline:value cov.b173.server.bucket.world.reach_methods_pct -->218 / 222 (98.2%)<!-- /worldline:value --> |
-| **simulation** | **<!-- worldline:value cov.b173.server.sim.raw_branches_pct -->7,825 / 8,879 (88.1%)<!-- /worldline:value -->** | **<!-- worldline:value cov.b173.server.sim.dead_b -->499<!-- /worldline:value -->** | **<!-- worldline:value cov.b173.server.sim.nonterm_b -->4<!-- /worldline:value -->** | **<!-- worldline:value cov.b173.server.sim.reach_branches_pct -->7,825 / 8,380 (93.4%)<!-- /worldline:value -->** | **<!-- worldline:value cov.b173.server.sim.raw_methods -->1,644 / 1,833<!-- /worldline:value --> / <!-- worldline:value cov.b173.server.sim.reach_methods_pct -->1,644 / 1,755 (93.7%)<!-- /worldline:value -->** |
-| `items` | <!-- worldline:value cov.b173.server.bucket.items.raw_branches_pct -->1,050 / 1,466 (71.6%)<!-- /worldline:value --> | <!-- worldline:value cov.b173.server.bucket.items.dead_b -->24<!-- /worldline:value --> | <!-- worldline:value cov.b173.server.bucket.items.nonterm_b -->0<!-- /worldline:value --> | <!-- worldline:value cov.b173.server.bucket.items.reach_branches_pct -->1,050 / 1,442 (72.8%)<!-- /worldline:value --> | <!-- worldline:value cov.b173.server.bucket.items.raw_methods -->389 / 423<!-- /worldline:value --> / <!-- worldline:value cov.b173.server.bucket.items.reach_methods_pct -->389 / 420 (92.6%)<!-- /worldline:value --> |
-| `server` | <!-- worldline:value cov.b173.server.bucket.server.raw_branches_pct -->520 / 614 (84.7%)<!-- /worldline:value --> | <!-- worldline:value cov.b173.server.bucket.server.dead_b -->0<!-- /worldline:value --> | <!-- worldline:value cov.b173.server.bucket.server.nonterm_b -->0<!-- /worldline:value --> | <!-- worldline:value cov.b173.server.bucket.server.reach_branches_pct -->520 / 614 (84.7%)<!-- /worldline:value --> | <!-- worldline:value cov.b173.server.bucket.server.raw_methods -->102 / 114<!-- /worldline:value --> / <!-- worldline:value cov.b173.server.bucket.server.reach_methods_pct -->102 / 114 (89.5%)<!-- /worldline:value --> |
+| `world` | <!-- worldline:value cov.b173.server.bucket.world.raw_branches_pct -->1,151 / 1,324 (86.9%)<!-- /worldline:value --> | <!-- worldline:value cov.b173.server.bucket.world.dead_b -->24<!-- /worldline:value --> | <!-- worldline:value cov.b173.server.bucket.world.nonterm_b -->4<!-- /worldline:value --> | <!-- worldline:value cov.b173.server.bucket.world.reach_branches_pct -->1,151 / 1,300 (88.5%)<!-- /worldline:value --> | <!-- worldline:value cov.b173.server.bucket.world.raw_methods -->218 / 230<!-- /worldline:value --> / <!-- worldline:value cov.b173.server.bucket.world.reach_methods_pct -->218 / 222 (98.2%)<!-- /worldline:value --> |
+| **simulation** | **<!-- worldline:value cov.b173.server.sim.raw_branches_pct -->7,828 / 8,879 (88.2%)<!-- /worldline:value -->** | **<!-- worldline:value cov.b173.server.sim.dead_b -->504<!-- /worldline:value -->** | **<!-- worldline:value cov.b173.server.sim.nonterm_b -->4<!-- /worldline:value -->** | **<!-- worldline:value cov.b173.server.sim.reach_branches_pct -->7,828 / 8,375 (93.5%)<!-- /worldline:value -->** | **<!-- worldline:value cov.b173.server.sim.raw_methods -->1,644 / 1,833<!-- /worldline:value --> / <!-- worldline:value cov.b173.server.sim.reach_methods_pct -->1,644 / 1,752 (93.8%)<!-- /worldline:value -->** |
+| `items` | <!-- worldline:value cov.b173.server.bucket.items.raw_branches_pct -->1,073 / 1,466 (73.2%)<!-- /worldline:value --> | <!-- worldline:value cov.b173.server.bucket.items.dead_b -->24<!-- /worldline:value --> | <!-- worldline:value cov.b173.server.bucket.items.nonterm_b -->0<!-- /worldline:value --> | <!-- worldline:value cov.b173.server.bucket.items.reach_branches_pct -->1,073 / 1,442 (74.4%)<!-- /worldline:value --> | <!-- worldline:value cov.b173.server.bucket.items.raw_methods -->390 / 423<!-- /worldline:value --> / <!-- worldline:value cov.b173.server.bucket.items.reach_methods_pct -->390 / 420 (92.9%)<!-- /worldline:value --> |
+| `server` | <!-- worldline:value cov.b173.server.bucket.server.raw_branches_pct -->525 / 614 (85.5%)<!-- /worldline:value --> | <!-- worldline:value cov.b173.server.bucket.server.dead_b -->0<!-- /worldline:value --> | <!-- worldline:value cov.b173.server.bucket.server.nonterm_b -->0<!-- /worldline:value --> | <!-- worldline:value cov.b173.server.bucket.server.reach_branches_pct -->525 / 614 (85.5%)<!-- /worldline:value --> | <!-- worldline:value cov.b173.server.bucket.server.raw_methods -->103 / 114<!-- /worldline:value --> / <!-- worldline:value cov.b173.server.bucket.server.reach_methods_pct -->103 / 114 (90.4%)<!-- /worldline:value --> |
 | `other` | <!-- worldline:value cov.b173.server.bucket.other.raw_branches_pct -->487 / 586 (83.1%)<!-- /worldline:value --> | <!-- worldline:value cov.b173.server.bucket.other.dead_b -->14<!-- /worldline:value --> | <!-- worldline:value cov.b173.server.bucket.other.nonterm_b -->0<!-- /worldline:value --> | <!-- worldline:value cov.b173.server.bucket.other.reach_branches_pct -->487 / 572 (85.1%)<!-- /worldline:value --> | <!-- worldline:value cov.b173.server.bucket.other.raw_methods -->117 / 134<!-- /worldline:value --> / <!-- worldline:value cov.b173.server.bucket.other.reach_methods_pct -->117 / 125 (93.6%)<!-- /worldline:value --> |
-| `excluded` | <!-- worldline:value cov.b173.server.bucket.excluded.raw_branches_pct -->407 / 1,108 (36.7%)<!-- /worldline:value --> | <!-- worldline:value cov.b173.server.bucket.excluded.dead_b -->278<!-- /worldline:value --> | <!-- worldline:value cov.b173.server.bucket.excluded.nonterm_b -->0<!-- /worldline:value --> | <!-- worldline:value cov.b173.server.bucket.excluded.reach_branches_pct -->407 / 830 (49.0%)<!-- /worldline:value --> | <!-- worldline:value cov.b173.server.bucket.excluded.raw_methods -->426 / 784<!-- /worldline:value --> / <!-- worldline:value cov.b173.server.bucket.excluded.reach_methods_pct -->426 / 737 (57.8%)<!-- /worldline:value --> |
-| **ALL** | **<!-- worldline:value cov.b173.server.all.raw_branches_pct -->10,289 / 12,653 (81.3%)<!-- /worldline:value -->** | **<!-- worldline:value cov.b173.server.all.dead_b -->815<!-- /worldline:value -->** | **<!-- worldline:value cov.b173.server.all.nonterm_b -->4<!-- /worldline:value -->** | **<!-- worldline:value cov.b173.server.all.reach_branches_pct -->10,289 / 11,838 (86.9%)<!-- /worldline:value -->** | **<!-- worldline:value cov.b173.server.all.raw_methods -->2,678 / 3,288<!-- /worldline:value --> / <!-- worldline:value cov.b173.server.all.reach_methods_pct -->2,678 / 3,151 (85.0%)<!-- /worldline:value -->** |
+| `excluded` | <!-- worldline:value cov.b173.server.bucket.excluded.raw_branches_pct -->413 / 1,108 (37.3%)<!-- /worldline:value --> | <!-- worldline:value cov.b173.server.bucket.excluded.dead_b -->278<!-- /worldline:value --> | <!-- worldline:value cov.b173.server.bucket.excluded.nonterm_b -->0<!-- /worldline:value --> | <!-- worldline:value cov.b173.server.bucket.excluded.reach_branches_pct -->413 / 830 (49.8%)<!-- /worldline:value --> | <!-- worldline:value cov.b173.server.bucket.excluded.raw_methods -->429 / 784<!-- /worldline:value --> / <!-- worldline:value cov.b173.server.bucket.excluded.reach_methods_pct -->429 / 737 (58.2%)<!-- /worldline:value --> |
+| **ALL** | **<!-- worldline:value cov.b173.server.all.raw_branches_pct -->10,326 / 12,653 (81.6%)<!-- /worldline:value -->** | **<!-- worldline:value cov.b173.server.all.dead_b -->820<!-- /worldline:value -->** | **<!-- worldline:value cov.b173.server.all.nonterm_b -->4<!-- /worldline:value -->** | **<!-- worldline:value cov.b173.server.all.reach_branches_pct -->10,326 / 11,833 (87.3%)<!-- /worldline:value -->** | **<!-- worldline:value cov.b173.server.all.raw_methods -->2,683 / 3,288<!-- /worldline:value --> / <!-- worldline:value cov.b173.server.all.reach_methods_pct -->2,683 / 3,148 (85.2%)<!-- /worldline:value -->** |
 
 ### Historical server-gaps snapshot (19-run BEFORE vs 26-run AFTER)
 
@@ -1586,13 +1714,13 @@ all 4 processes (2 official JAR + 2 RetroMCP-recompiled mapped):
 
 ### Minecraft 1.2.5 coverage (JaCoCo 0.8.12, official server JAR)
 
-Measured with `WORLDLINE_LOCKSTEP_COVERAGE=1 WORLDLINE_LOCKSTEP_PARALLEL=1 java -Xmx1g tools/harness/Gate.java --server-lockstep verify --game 1.2.5`
+Measured with `WORLDLINE_LOCKSTEP_COVERAGE=1 WORLDLINE_LOCKSTEP_PARALLEL=1 java -Xmx1g gate/Gate.java --server-lockstep verify --game 1.2.5`
 using `ServerLockstepSubsystems` (`excluded` adds `Anvil*`, `RCon*`, `PlayerUsageSnooper*`,
 `Profiler*`, `IThreadedFileIO`, `IServer`, `PostHttp`, `IProgressUpdate`). Per-class results are
 frozen in `evidence/1.2.5/vanilla/server-simulation/coverage.tsv`.
 
 - **Baseline (7 frozen scripts, official JAR):** `3,963 / 5,587` methods (`70.9%`), `148,632 / 212,417` instructions (`70.0%`), `12,378 / 21,067` branches (`58.8%`); simulation `2,663 / 3,463` methods (`76.9%`), `9,641 / 15,339` raw branches (`62.9%`), `9,641 / 14,649` reachable branches (`65.8%`).
-- **<!-- worldline:value manifest.125.vanilla.server-simulation.cases -->32<!-- /worldline:value -->-script aggregate (official JAR):** <!-- worldline:value cov.125.server.all.raw_methods_pct -->4,491 / 5,587 (80.4%)<!-- /worldline:value --> methods, <!-- worldline:value cov.125.server.all.raw_instr_pct -->181,591 / 212,417 (85.5%)<!-- /worldline:value --> instructions, <!-- worldline:value cov.125.server.all.raw_branches_pct -->15,993 / 21,067 (75.9%)<!-- /worldline:value --> raw branches (<!-- worldline:value cov.125.server.all.reach_branches_pct -->15,993 / 20,157 (79.3%)<!-- /worldline:value --> reachable); simulation <!-- worldline:value cov.125.server.sim.raw_methods_pct -->3,032 / 3,463 (87.6%)<!-- /worldline:value --> methods, `20,854 / 23,098` lines (`90.3%`), <!-- worldline:value cov.125.server.sim.raw_instr_pct -->135,704 / 149,149 (91.0%)<!-- /worldline:value --> instructions, **<!-- worldline:value cov.125.server.sim.raw_branches_pct -->12,540 / 15,339 (81.8%)<!-- /worldline:value --> raw branches, and <!-- worldline:value cov.125.server.sim.reach_branches -->12,540 / 14,649<!-- /worldline:value --> reachable branches (<!-- worldline:value cov.125.server.sim.reach_branches.pct2 -->85.60%<!-- /worldline:value -->)** after subtracting <!-- worldline:value cov.125.server.sim.dead_b -->690<!-- /worldline:value --> dead simulation branches in `tools/harness/subsystems/unreachable.tsv`.
+- **<!-- worldline:value manifest.125.vanilla.server-simulation.cases -->32<!-- /worldline:value -->-script aggregate (official JAR):** <!-- worldline:value cov.125.server.all.raw_methods_pct -->4,491 / 5,587 (80.4%)<!-- /worldline:value --> methods, <!-- worldline:value cov.125.server.all.raw_instr_pct -->181,591 / 212,417 (85.5%)<!-- /worldline:value --> instructions, <!-- worldline:value cov.125.server.all.raw_branches_pct -->15,993 / 21,067 (75.9%)<!-- /worldline:value --> raw branches (<!-- worldline:value cov.125.server.all.reach_branches_pct -->15,993 / 20,154 (79.4%)<!-- /worldline:value --> reachable); simulation <!-- worldline:value cov.125.server.sim.raw_methods_pct -->3,032 / 3,463 (87.6%)<!-- /worldline:value --> methods, `20,854 / 23,098` lines (`90.3%`), <!-- worldline:value cov.125.server.sim.raw_instr_pct -->135,704 / 149,149 (91.0%)<!-- /worldline:value --> instructions, **<!-- worldline:value cov.125.server.sim.raw_branches_pct -->12,540 / 15,339 (81.8%)<!-- /worldline:value --> raw branches, and <!-- worldline:value cov.125.server.sim.reach_branches -->12,540 / 14,646<!-- /worldline:value --> reachable branches (<!-- worldline:value cov.125.server.sim.reach_branches.pct2 -->85.62%<!-- /worldline:value -->)** after subtracting <!-- worldline:value cov.125.server.sim.dead_b -->693<!-- /worldline:value --> dead simulation branches in `census/unreachable/unreachable.tsv`.
 
 | Subsystem (1.2.5 official, <!-- worldline:value manifest.125.vanilla.server-simulation.cases -->32<!-- /worldline:value --> runs) | Lines | Branches | Dead B | Reachable branches | Methods |
 | --- | --- | --- | ---: | --- | --- |
@@ -1600,8 +1728,8 @@ frozen in `evidence/1.2.5/vanilla/server-simulation/coverage.tsv`.
 | `chunk` | 6861 / 7169 (95.7%) | <!-- worldline:value cov.125.server.bucket.chunk.raw_branches_pct -->4,220 / 4,691 (90.0%)<!-- /worldline:value --> | <!-- worldline:value cov.125.server.bucket.chunk.dead_b -->102<!-- /worldline:value --> | <!-- worldline:value cov.125.server.bucket.chunk.reach_branches_pct -->4,220 / 4,589 (92.0%)<!-- /worldline:value --> | <!-- worldline:value cov.125.server.bucket.chunk.raw_methods -->664 / 740<!-- /worldline:value --> |
 | `entity` | 7569 / 8607 (87.9%) | <!-- worldline:value cov.125.server.bucket.entity.raw_branches_pct -->3,771 / 4,834 (78.0%)<!-- /worldline:value --> | <!-- worldline:value cov.125.server.bucket.entity.dead_b -->241<!-- /worldline:value --> | <!-- worldline:value cov.125.server.bucket.entity.reach_branches_pct -->3,771 / 4,593 (82.1%)<!-- /worldline:value --> | <!-- worldline:value cov.125.server.bucket.entity.raw_methods -->1,225 / 1,407<!-- /worldline:value --> |
 | `spawner` | 130 / 138 (94.2%) | <!-- worldline:value cov.125.server.bucket.spawner.raw_branches_pct -->105 / 110 (95.5%)<!-- /worldline:value --> | <!-- worldline:value cov.125.server.bucket.spawner.dead_b -->1<!-- /worldline:value --> | <!-- worldline:value cov.125.server.bucket.spawner.reach_branches_pct -->105 / 109 (96.3%)<!-- /worldline:value --> | <!-- worldline:value cov.125.server.bucket.spawner.raw_methods -->7 / 8<!-- /worldline:value --> |
-| `world` | 2145 / 2369 (90.5%) | <!-- worldline:value cov.125.server.bucket.world.raw_branches_pct -->1,373 / 1,700 (80.8%)<!-- /worldline:value --> | <!-- worldline:value cov.125.server.bucket.world.dead_b -->21<!-- /worldline:value --> | <!-- worldline:value cov.125.server.bucket.world.reach_branches_pct -->1,373 / 1,679 (81.8%)<!-- /worldline:value --> | <!-- worldline:value cov.125.server.bucket.world.raw_methods -->315 / 338<!-- /worldline:value --> |
-| **simulation** | **20854 / 23098 (90.3%)** | **<!-- worldline:value cov.125.server.sim.raw_branches_pct -->12,540 / 15,339 (81.8%)<!-- /worldline:value -->** | **<!-- worldline:value cov.125.server.sim.dead_b -->690<!-- /worldline:value -->** | **<!-- worldline:value cov.125.server.sim.reach_branches -->12,540 / 14,649<!-- /worldline:value --> (<!-- worldline:value cov.125.server.sim.reach_branches.pct2 -->85.60%<!-- /worldline:value -->)** | **<!-- worldline:value cov.125.server.sim.raw_methods -->3,032 / 3,463<!-- /worldline:value -->** |
+| `world` | 2145 / 2369 (90.5%) | <!-- worldline:value cov.125.server.bucket.world.raw_branches_pct -->1,373 / 1,700 (80.8%)<!-- /worldline:value --> | <!-- worldline:value cov.125.server.bucket.world.dead_b -->24<!-- /worldline:value --> | <!-- worldline:value cov.125.server.bucket.world.reach_branches_pct -->1,373 / 1,676 (81.9%)<!-- /worldline:value --> | <!-- worldline:value cov.125.server.bucket.world.raw_methods -->315 / 338<!-- /worldline:value --> |
+| **simulation** | **20854 / 23098 (90.3%)** | **<!-- worldline:value cov.125.server.sim.raw_branches_pct -->12,540 / 15,339 (81.8%)<!-- /worldline:value -->** | **<!-- worldline:value cov.125.server.sim.dead_b -->693<!-- /worldline:value -->** | **<!-- worldline:value cov.125.server.sim.reach_branches -->12,540 / 14,646<!-- /worldline:value --> (<!-- worldline:value cov.125.server.sim.reach_branches.pct2 -->85.62%<!-- /worldline:value -->)** | **<!-- worldline:value cov.125.server.sim.raw_methods -->3,032 / 3,463<!-- /worldline:value -->** |
 | `items` | 3026 / 3602 (84.0%) | <!-- worldline:value cov.125.server.bucket.items.raw_branches_pct -->1,530 / 2,396 (63.9%)<!-- /worldline:value --> | <!-- worldline:value cov.125.server.bucket.items.dead_b -->74<!-- /worldline:value --> | <!-- worldline:value cov.125.server.bucket.items.reach_branches_pct -->1,530 / 2,322 (65.9%)<!-- /worldline:value --> | <!-- worldline:value cov.125.server.bucket.items.raw_methods -->527 / 620<!-- /worldline:value --> |
 | `other` | 1444 / 1749 (82.6%) | <!-- worldline:value cov.125.server.bucket.other.raw_branches_pct -->752 / 1,116 (67.4%)<!-- /worldline:value --> | <!-- worldline:value cov.125.server.bucket.other.dead_b -->28<!-- /worldline:value --> | <!-- worldline:value cov.125.server.bucket.other.reach_branches_pct -->752 / 1,088 (69.1%)<!-- /worldline:value --> | <!-- worldline:value cov.125.server.bucket.other.raw_methods -->307 / 366<!-- /worldline:value --> |
 | `server` | 1081 / 1230 (87.9%) | <!-- worldline:value cov.125.server.bucket.server.raw_branches_pct -->630 / 778 (81.0%)<!-- /worldline:value --> | <!-- worldline:value cov.125.server.bucket.server.dead_b -->0<!-- /worldline:value --> | <!-- worldline:value cov.125.server.bucket.server.reach_branches_pct -->630 / 778 (81.0%)<!-- /worldline:value --> | <!-- worldline:value cov.125.server.bucket.server.raw_methods -->109 / 124<!-- /worldline:value --> |
@@ -1660,7 +1788,7 @@ draws and login handshake):
 
 - Beta 1.7.3: the earlier mapped-vs-official divergence on a bare `EntityArrow` hit by an
   explosion (`AxisAlignedBB.intersectsWith` / `cz.a` floating-point NaN-bias inversion) is resolved
-  by Worldline's hash-pinned patched Fernflower build (`artifacts/toolchains/fernflower.properties`;
+  by Worldline's hash-pinned patched Fernflower build (`toolchains/artifacts/fernflower.properties`;
   see [recompile defects](../concepts/recompile-defects.md)). Bare `Arrow` spawns are re-enabled in
   `GeneratedWorldInputs`, and `arrow-explosion` freezes the regression in the lockstep suite.
 - Minecraft 1.2.5: the bare-arrow explosion divergence (`fp.a`, the same NaN-bias inversion) is
@@ -1684,8 +1812,8 @@ this observation. Scripts that omit the key keep their original trace bytes.
 
 The `vanilla/lighting` entry runs through `--server-lockstep verify-lighting`. Its full freeze
 uses `--server-lockstep freeze-lighting`. The sensitivity view for a single frozen case is
-`python3 -B tools/harness/sensitivity/run.py light-order --case light-pair`. To measure the
-existing vanilla corpus, run `python3 -B tools/harness/sensitivity/light_campaign.py`. This
+`python3 -B oracles/harness/sensitivity/run.py light-order --case light-pair`. To measure the
+existing vanilla corpus, run `python3 -B oracles/harness/sensitivity/light_campaign.py`. This
 runs each opt-in script on the official server, on its unmodified recompile, and on the recompile
 with the light-order intervention. It authenticates the official trace's legacy projection against
 the original frozen case. An optional `--before ATLAS.json` validates the earlier controls, and
@@ -1710,4 +1838,30 @@ Five additional `vanilla/lighting` cases (`light-chunk-edges`, `light-population
 coverage over chunk borders (`x=0/15`, `z=0/15`), chunk population and Nether skylight suppression
 (`hasNoSky`), chunk unload/reload cascades and `MetadataChunkBlock` overlap coalescing, sky decay,
 and `Y=0`/`Y=127` plus safe near-world-edge light updates without modifying `light-pair`. Across all
-<!-- worldline:value manifest.b173.vanilla.lighting.cases -->6<!-- /worldline:value --> `vanilla/lighting` cases (`tools/harness/subsystems/lighting-coverage.tsv`), official-JAR JaCoCo coverage across the <!-- worldline:value cov.b173.lighting.methods -->43<!-- /worldline:value --> pure lighting methods (`World`, `Chunk`, `MetadataChunkBlock`, `NibbleArray`, `WorldProvider`, `WorldProviderHell`) is <!-- worldline:value cov.b173.lighting.raw_methods_pct -->41 / 43 (95.3%)<!-- /worldline:value --> methods, <!-- worldline:value cov.b173.lighting.raw_instr_pct -->2,170 / 2,247 (96.6%)<!-- /worldline:value --> instructions, and <!-- worldline:value cov.b173.lighting.raw_branches.compact -->275/330<!-- /worldline:value --> raw (<!-- worldline:value cov.b173.lighting.reach_branches.compact -->275/327<!-- /worldline:value --> = <!-- worldline:value cov.b173.lighting.reach_branches.pct -->84.1%<!-- /worldline:value --> ledger-reachable) branches. Remaining unhit lighting branches are dead or unreachable in vanilla bytecode (e.g., `MetadataChunkBlock.func_4107_a` never sets `var8 = true`, 2-value `EnumSkyBlock` default fallbacks, `WorldProvider.calculateCelestialAngle > 1.0F`, `World.func_484_a` `var8 == false`, `field_4265_J >= 50` / `field_4268_y == 50` recursion caps, and `±32,000,000` border guards behind the vanilla lighting deadlock).
+<!-- worldline:value manifest.b173.vanilla.lighting.cases -->6<!-- /worldline:value --> `vanilla/lighting` cases (`census/subsystems/lighting-coverage.tsv`), official-JAR JaCoCo coverage across the <!-- worldline:value cov.b173.lighting.methods -->43<!-- /worldline:value --> pure lighting methods (`World`, `Chunk`, `MetadataChunkBlock`, `NibbleArray`, `WorldProvider`, `WorldProviderHell`) is <!-- worldline:value cov.b173.lighting.raw_methods_pct -->41 / 43 (95.3%)<!-- /worldline:value --> methods, <!-- worldline:value cov.b173.lighting.raw_instr_pct -->2,170 / 2,247 (96.6%)<!-- /worldline:value --> instructions, and <!-- worldline:value cov.b173.lighting.raw_branches.compact -->275/330<!-- /worldline:value --> raw (<!-- worldline:value cov.b173.lighting.reach_branches.compact -->275/322<!-- /worldline:value --> = <!-- worldline:value cov.b173.lighting.reach_branches.pct -->85.4%<!-- /worldline:value --> ledger-reachable) branches. The `var8` flag of `MetadataChunkBlock.func_4107_a`, written `false` once and never again, is in
+the ledger (`local-const-only`, 5 branches). The branches still unhit, by method:
+
+- `±32,000,000` guards of `getBlockLightValue_do` (4), `getHeightValue` (1), `getSavedLightValue`
+  (4) and `setLightValue` (4): they need loaded chunks past the border. On the server a chunk past
+  the border loads only around a player; an Overworld player there never finishes the light drain
+  (sky light past the border reads 15, the period-1 loop of `canExistingBlockSeeTheSky`, whose 4
+  guards are `nonterm-branch` rows), and the lighting scripts have no player in the Nether.
+- `y < 0`, `y >= 128` and missing-chunk guards of `setLightValue` (3), `getSavedLightValue` (1)
+  and `canExistingBlockSeeTheSky` (3): their only callers in the drain, `func_4107_a` and
+  `neighborLightPropagationChanged`, clamp the box to `0..127` and skip cells near a missing
+  chunk first.
+- `EnumSkyBlock` has two values: the third outcome of `Chunk.getSavedLightValue`,
+  `Chunk.setLightValue`, `neighborLightPropagationChanged` and `func_4107_a` (4).
+- Sky updates in a world without sky (`hasNoSky` with `EnumSkyBlock.Sky`) in
+  `neighborLightPropagationChanged` and `func_484_a` (6): the Nether cases queue no sky update.
+- Caps: a box over 32,768 cells in `func_4107_a` (the largest box queued is 3 x 128 x 3), more than
+  1,000,000 queued boxes in `func_484_a`, recursion 50 deep in `func_6156_d` and `func_484_a`, and
+  a box reaching below y 0 (5).
+- The boolean parameter of `func_484_a` (1): its only caller, `scheduleLightingUpdate`, passes
+  `true`.
+- Empty chunks (`func_21101_g`) in `func_4107_a` and `func_484_a` (2): the server never lights an
+  `EmptyChunk`.
+- `Chunk.func_353_b` (3): a generated column transparent down to y 1, or Nether skylight
+  generation; generation always places bedrock at y 0 and stone above it.
+- `Chunk.func_339_g` (1), a block change that leaves the column height unchanged in that branch,
+  and `WorldProvider.calculateCelestialAngle` `> 1.0F` (1), which the angle formula cannot exceed.

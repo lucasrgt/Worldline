@@ -84,7 +84,7 @@ Capabilities (`GameUiCapability`): `SEMANTIC_TREE`, `INVENTORY_LIFECYCLE`, `NODE
 ## Runtime providers
 
 A provider opens one fresh game for each test attempt. It implements
-`worldline.test.TestRuntimeProvider`:
+`org.lazuria.playtest.TestRuntimeProvider`:
 
 ```java
 public interface TestRuntimeProvider {
@@ -103,16 +103,16 @@ id fail with `multiple providers advertise runtime`.
 
 | Runtime id | Class | Module |
 | --- | --- | --- |
-| `b1.7.3` | `worldline.b173.B173TestRuntimeProvider` | `adapters/b173-client` |
-| `modloader-b1.7.3` | `worldline.modloader.testkit.ModLoaderTestRuntimeProvider` | `adapters/modloader-forge` |
-| `forge-b1.7.3` | `worldline.modloader.testkit.ForgeTestRuntimeProvider` | `adapters/modloader-forge` |
-| `stationapi-b1.7.3` | `worldline.stationapi.StationApiTestRuntimeProvider` | `adapters/stationapi` |
-| `b1.7.3-server-lifecycle` | `worldline.b173server.B173ServerLifecycleTestRuntimeProvider` | `adapters/b173-server` |
-| `b1.7.3-server-collision` | `worldline.b173server.B173ServerCollisionTestRuntimeProvider` | `adapters/b173-server` |
-| `b1.7.3-server-light` | `worldline.b173server.B173ServerLightTestRuntimeProvider` | `adapters/b173-server` |
-| `b1.7.3-server-state-domain` | `worldline.b173server.B173ServerStateDomainTestRuntimeProvider` | `adapters/b173-server` |
-| `b1.7.3-server-fluid-dynamics` | `worldline.b173server.B173ServerFluidDynamicsTestRuntimeProvider` | `adapters/b173-server` |
-| `b1.7.3-server-mushroom-random-tick` | `worldline.b173server.B173ServerMushroomRandomTickTestRuntimeProvider` | `adapters/b173-server` |
+| `b1.7.3` | `worldline.b173.B173TestRuntimeProvider` | `games/b1.7.3/adapters/client` |
+| `modloader-b1.7.3` | `worldline.modloader.testkit.ModLoaderTestRuntimeProvider` | `loaders/modloader-forge/adapter` |
+| `forge-b1.7.3` | `worldline.modloader.testkit.ForgeTestRuntimeProvider` | `loaders/modloader-forge/adapter` |
+| `stationapi-b1.7.3` | `worldline.stationapi.StationApiTestRuntimeProvider` | `loaders/stationapi/adapter` |
+| `b1.7.3-server-lifecycle` | `worldline.b173server.B173ServerLifecycleTestRuntimeProvider` | `games/b1.7.3/adapters/server` |
+| `b1.7.3-server-collision` | `worldline.b173server.B173ServerCollisionTestRuntimeProvider` | `games/b1.7.3/adapters/server` |
+| `b1.7.3-server-light` | `worldline.b173server.B173ServerLightTestRuntimeProvider` | `games/b1.7.3/adapters/server` |
+| `b1.7.3-server-state-domain` | `worldline.b173server.B173ServerStateDomainTestRuntimeProvider` | `games/b1.7.3/adapters/server` |
+| `b1.7.3-server-fluid-dynamics` | `worldline.b173server.B173ServerFluidDynamicsTestRuntimeProvider` | `games/b1.7.3/adapters/server` |
+| `b1.7.3-server-mushroom-random-tick` | `worldline.b173server.B173ServerMushroomRandomTickTestRuntimeProvider` | `games/b1.7.3/adapters/server` |
 
 What each runtime can do is on [runtimes](../../../guides/playtest/overview/runtimes.md).
 

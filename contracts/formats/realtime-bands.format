@@ -1,0 +1,48 @@
+# The real-time tolerance bands: evidence/<game>/vanilla/realtime/bands.txt, written by a real-time
+# freeze (RealtimeBands.write) and read back by its verify and by the gate's static check
+# (RealtimeBands.read). One machine line, one run line per measured session (official runs and one
+# run per ablation, with the load around it), one property line per real-time property, and one
+# value line per (property, run). A band is centre +- tolerance; the gate recomputes each property
+# line from its value lines.
+format realtime-bands
+status stable
+versions 1
+kind lines
+header realtime-bands {version}
+doc docs/reference/realtime.md#bands
+evidence evidence/*/vanilla/realtime/bands.txt
+writer oracles/realtime/runner/RealtimeBands.java "([a-z][a-z-]*) (?:1)?"
+reader oracles/realtime/runner/RealtimeBands.java full case "([a-z]+)" ->
+
+type property-id /[a-z0-9-]+(?:\.[a-z0-9-]+)*/
+type run-tag /(?:official|verify|candidate)-[0-9]+|ablation-[a-z0-9-]+/
+type number /-?[0-9]+\.[0-9]{3}/
+type load /-?[0-9]+(?:\.[0-9]+)?/
+
+line machine once
+  host= token
+  cpus= uint
+  cpu= token
+  os= token
+  java= token
+line run
+  tag run-tag
+  load1= load
+  load5= load
+  psi10= load
+  after1= load
+  started= token
+line property
+  id property-id
+  side= server|client
+  center= number
+  tolerance= number
+  spread= number
+  runs= uint
+  ablation= token
+  ablated= number
+  signal= number
+line value
+  id property-id
+  run run-tag
+  value number

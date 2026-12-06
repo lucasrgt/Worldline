@@ -12,8 +12,8 @@ The protocol domain freezes 587 dedicated-server scenarios listed in
 and wall-clock network loops, scenarios that wait on random block ticks, mob AI, combat timing, or fixed
 sleeps can fail intermittently even against the official Beta 1.7.3 server JAR.
 
-This guide documents the static auditor in `tools/harness/protocol-audit/`, the exact Beta 1.7.3
-probability derivations behind `tools/harness/protocol-audit/flaky-report.tsv`, the confirmed official-JAR
+This guide documents the static auditor in `oracles/protocol/audit/`, the exact Beta 1.7.3
+probability derivations behind `oracles/protocol/audit/flaky-report.tsv`, the confirmed official-JAR
 reproductions, and the remediation rules.
 
 ## Running the auditor
@@ -21,14 +21,14 @@ reproductions, and the remediation rules.
 The auditor is static and read-only; it needs no JARs and never launches Minecraft:
 
 ```text
-java -Xmx1g tools/harness/protocol-audit/ProtocolAudit.java --self-test
-java -Xmx1g tools/harness/protocol-audit/ProtocolAudit.java
+java -Xmx1g oracles/protocol/audit/ProtocolAudit.java --self-test
+java -Xmx1g oracles/protocol/audit/ProtocolAudit.java
 ```
 
 Options:
 
 - `--out <path>` writes the TSV report to a custom path (default:
-  `tools/harness/protocol-audit/flaky-report.tsv`).
+  `oracles/protocol/audit/flaky-report.tsv`).
 - `--all-sites` emits every scanned wait site (5,909 rows) instead of the canonical per-scenario view
   (847 rows).
 - `--self-test` verifies the closed-form and Markov-chain probability functions against reference values.
@@ -37,11 +37,11 @@ Options:
 
 For each of the 587 scenarios in `evidence/b1.7.3/vanilla/protocol/suite.tsv`, the scanner resolves:
 
-1. Numeric bounds and runner parameters from `smokes/<id>/smoke.properties`.
-2. Scenario Java sources under `smokes/<id>/src/**`.
+1. Numeric bounds and runner parameters from `evidence/b1.7.3/vanilla/protocol/smokes/<id>/smoke.properties`.
+2. Scenario Java sources under `evidence/b1.7.3/vanilla/protocol/smokes/<id>/src/**`.
 3. Delegated testkit, fixture, and protocol helpers referenced from those sources (including
-   `WorldlineSmokeAwait`, `B173*` adapters under `adapters/b173-server/`, `BoundedAttempts`,
-   `BlockRandomTickSpreadFixture`, `NaturalSlimeSpawnFixture`, and `tools/smoke/`).
+   `WorldlineSmokeAwait`, `B173*` adapters under `games/b1.7.3/adapters/server/`, `BoundedAttempts`,
+   `BlockRandomTickSpreadFixture`, `NaturalSlimeSpawnFixture`, and `oracles/protocol/runners/`).
 
 The scanner extracts every wait construct:
 
@@ -226,7 +226,7 @@ and blocks on a packet-bounded `awaitBlock`).
 
 Four top suspects were tested against `local/artifacts/minecraft-b1.7.3-server.jar` with 3 sequential
 single-JVM runs each (`WORLDLINE_EXTERNAL_JOBS=1`, `-Xmx1g`, headless, isolated workspaces under
-`.worldline/flaky-confirm/` without touching `smokes/`, `evidence/`, or `adapters/`):
+`.worldline/flaky-confirm/` without touching `evidence/b1.7.3/vanilla/protocol/smokes/`, `evidence/`, or `adapters/`):
 
 | Scenario | Run 1 | Run 2 | Run 3 | Diagnosis |
 | --- | --- | --- | --- | --- |
@@ -251,7 +251,7 @@ pattern appears in `m179-wheat` and `m354-farmland-hydrate-set`.
 
 ## Remediation guide
 
-Every non-deterministic wait in `tools/harness/protocol-audit/flaky-report.tsv` falls into one of three
+Every non-deterministic wait in `oracles/protocol/audit/flaky-report.tsv` falls into one of three
 remediation strategies:
 
 ### 1. Move to `server-simulation` lockstep (preferred for slow random-tick and AI/combat tests)
@@ -330,7 +330,7 @@ tick, Beta 1.7.3 sends a Packet51 sub-volume (for example `pos=(0,62,0) size=(16
 of Packet52, and the cache used to drop it. Through the wire proxy, `m606` saw its spread cell
 turn to fire 51 only inside such a sub-volume.
 
-`m577` needs up to 3,600 s of polling, so `tools/smoke/DataDrivenCycle.java` accepts a child timeout
+`m577` needs up to 3,600 s of polling, so `oracles/protocol/runners/DataDrivenCycle.java` accepts a child timeout
 up to 7,200 s.
 
 `m275-cactus-damage` stalled because the server checks cactus contact only while the client sends
@@ -366,6 +366,10 @@ the checked outcome stays exact. Each smoke's `MAP.md` gives its reason under `D
 | `m302-shovel-soft-breaks` | Gravel drops flint with p = 1/10 from the unseeded world RNG, and the signal names gravel `13` | 12 gravel in the inventory; the harvest repeats only on a flint drop until `13:1:0` arrives (`1e-12`) |
 | `m455-melee-pursuit-set` | A spawner places mobs up to 4 blocks away without ground, so a spawn past the 7x7 platform edge falls into the ocean and bobs with vertical steps only | Only a zombie and a skeleton whose Packet24 spawn lies over the platform are followed |
 | `m130-nether-login` | The unseeded first spawn moves the preloaded area, and `ChunkProviderHell.populate` does not reseed `hellRNG`, so Nether decorations follow the neighbour load order | `level.dat` spawn pinned to `(24, 64, 0)` before boot, as in m133 and m134 |
+| `m631-protocol14-edge-packets` | `PlayerInstance` sends a changed block's TileEntity only when it is the chunk's one change that tick (with 2 to 9 changes its loop reads the change count, not the positions), so the edited sign's Packet130 can be lost | A 200-tick settle before the edit, then a lost echo is retried on a fresh sign, up to 7 signs; each sign accepts one edit |
+| `m451-armor-reduction-set` | Up to four spawner zombies per cycle keep hitting while `heal` eats and while the next phase waits, so 8 golden apples and 8 pork could run out before the leather phase | 32 golden apples and 32 pork per session |
+| `b173-mushroom-random-tick-conformance-cycle` | The place handler sends the target Packet53 before the Packet103 that replaces the held stack, so the slot can be read stale right after the last placement appears | The driver waits up to 20 ticks for that Packet103 after each placement |
+| `m131-dual-dimension-session` | Same seed and Nether chunk as m130, with the same unseeded first spawn and un-reseeded `hellRNG` | `level.dat` spawn pinned to `(24, 64, 0)` before boot, as in m130 |
 
 Rejected proposals, each of which loosened a check: `m594` `hold<=5480` or `hold<=5600` (the poll
 could end before 2,400 ticks), `m555` accepting the first unlit sample, `m570` returning before the

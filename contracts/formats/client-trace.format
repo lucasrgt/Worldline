@@ -28,7 +28,7 @@ versions 1 2 3 4 5
 kind lines
 header client-trace {version}
 doc docs/reference/client-simulation.md#trace-format-client-trace-1
-evidence tools/harness/clientstep/evidence/*.trace
+evidence evidence/b1.7.3/vanilla/client-simulation/*.trace
 evidence evidence/b1.7.3/vanilla/client-seams/*.trace
 evidence evidence/1.2.5/vanilla/client-seams/*.trace
 type number /[-+]?(?:[0-9]+\.?[0-9]*|\.[0-9]+)(?:[eE][-+]?[0-9]+)?/
@@ -64,40 +64,40 @@ enum sb-flag-op setPriority setLooping
 enum direction < >
 # Writers. The tag of a tick line is the observe() head ("setup", "t " + tick); the window audio
 # lines are queued as {"ws", ...} pairs.
-writer tools/harness/clientstep/driver/ClientstepMain.java (?:line\(|observe\()"([a-z-]+)[ "]
-writer tools/harness/clientstep/driver/ClientstepObserver.java (?:line\(|ray = |value = |\? |: )"([a-zA-Z]+)[ ]
-writer tools/harness/clientstep/driver/ClientstepModTrace.java (?:line\(|cell, )"([a-z-]+) "
-writer tools/harness/clientstep/driver/ClientstepChunks.java line\("([a-z+=-]+)
-writer tools/harness/clientstep/driver/ClientstepInputs.java "(i) "
-writer tools/harness/clientstep/driver/ClientstepFaults.java "(i) "
-writer tools/harness/clientstep/driver/ClientstepRejoin.java return "(i) rejoin
-writer tools/harness/clientstep/driver/ClientstepFeel.java (?:line\(|\(|StringBuilder\(|return )"([a-z]+)(?: |"\))
-writer tools/harness/clientstep/driver/ClientstepAnim.java StringBuilder\("([a-z]+) "
-writer tools/harness/clientstep/driver/ClientstepPerception.java lines\.add\("([a-z]+) "
-writer tools/harness/clientstep/driver/ClientstepStats.java lines\.add\("([a-z]+) "
-writer tools/harness/clientstep/driver/ClientstepStatsFile.java line\("([a-z]+)[ "]
-writer tools/harness/clientstep/driver/ClientstepConnect.java (?:line\(|String value = |echo = )"([a-z]+) "
-writer tools/harness/clientstep/driver/ClientstepNet.java line\("([a-z]+) "
-writer tools/harness/clientstep/driver/ClientstepWindowHooks.java line\("([a-z-]+)[ "]
-writer tools/harness/clientstep/driver/ClientstepWindowAudio.java new String\[\] \{"([a-z]+)"
-writer tools/harness/clientstep/driver/ClientstepAwt.java "(awt) [a-z]
-writer tools/harness/clientstep/driver/ClientstepSeamOps.java "(sa) "
-writer tools/harness/clientstep/headless/paulscode/sound/HeadlessAudio.java "(sb) "
-writer tools/harness/clientstep/driver125/ClientstepMain.java (?:line\(|observe\()"([a-z-]+)[ "]
-writer tools/harness/clientstep/driver125/ClientstepObserver.java (?:line\(|ray = |value = |\? |: )"([a-zA-Z]+)[ ]
-writer tools/harness/clientstep/driver125/ClientstepModTrace.java (?:line\(|cell, )"([a-z-]+) "
-writer tools/harness/clientstep/driver125/ClientstepState.java (?:line\(|StringBuilder\()"([a-z-]+)[ "]
-writer tools/harness/clientstep/driver125/ClientstepAnim.java StringBuilder\("([a-z]+) "
-writer tools/harness/clientstep/driver125/ClientstepChunks.java line\("([a-z+=-]+)
-writer tools/harness/clientstep/driver125/ClientstepInputs.java "(i) "
-writer tools/harness/clientstep/driver125/ClientstepRejoin.java return "(i) rejoin
-writer tools/harness/clientstep/driver125/ClientstepConnect.java (?:line\(|String value = |echo = )"([a-z]+) "
-writer tools/harness/clientstep/driver125/ClientstepNet.java line\("([a-z]+) "
-reader modules/testkit/src/main/java/worldline/testkit/DomainTraceDiff.java subset (?:probe\.startsWith\("|CLIENT_SIMULATION \|\| header\.startsWith\(")([a-z-]+) "
-reader tools/harness/crosscheck/CrossCheckLight.java subset line\.startsWith\("([a-z+-]+) "\)
-reader tools/harness/crosscheck/CrossCheckBlocks.java subset basicsJoined\.contains\("([a-z]+)
-reader tools/harness/clientstep/runner/ClientstepRunner.java subset line\.startsWith\("([a-z]+) "\)
-reader tools/harness/clientstep/runner/ClientstepWindowAudit.java subset line\.startsWith\("([a-z]+) "\)
+writer oracles/client-simulation/driver/ClientstepMain.java (?:line\(|observe\()"([a-z-]+)[ "]
+writer oracles/client-simulation/driver/ClientstepObserver.java (?:line\(|ray = |value = |\? |: )"([a-zA-Z]+)[ ]
+writer oracles/client-simulation/driver/ClientstepModTrace.java (?:line\(|cell, )"([a-z-]+) "
+writer oracles/client-simulation/driver/ClientstepChunks.java line\("([a-z+=-]+)
+writer oracles/client-simulation/driver/ClientstepInputs.java "(i) "
+writer oracles/client-simulation/driver/ClientstepFaults.java "(i) "
+writer oracles/client-simulation/driver/ClientstepRejoin.java return "(i) rejoin
+writer oracles/client-simulation/driver/ClientstepFeel.java (?:line\(|\(|StringBuilder\(|return )"([a-z]+)(?: |"\))
+writer oracles/client-simulation/driver/ClientstepAnim.java StringBuilder\("([a-z]+) "
+writer oracles/client-simulation/driver/ClientstepPerception.java lines\.add\("([a-z]+) "
+writer oracles/client-simulation/driver/ClientstepStats.java lines\.add\("([a-z]+) "
+writer oracles/client-simulation/driver/ClientstepStatsFile.java line\("([a-z]+)[ "]
+writer oracles/client-simulation/driver/ClientstepConnect.java (?:line\(|String value = |echo = )"([a-z]+) "
+writer oracles/client-simulation/driver/ClientstepNet.java line\("([a-z]+) "
+writer oracles/client-simulation/driver/ClientstepWindowHooks.java line\("([a-z-]+)[ "]
+writer oracles/client-simulation/driver/ClientstepWindowAudio.java new String\[\] \{"([a-z]+)"
+writer oracles/client-simulation/driver/ClientstepAwt.java "(awt) [a-z]
+writer oracles/client-simulation/driver/ClientstepSeamOps.java "(sa) "
+writer oracles/client-simulation/headless/paulscode/sound/HeadlessAudio.java "(sb) "
+writer oracles/client-simulation/driver125/ClientstepMain.java (?:line\(|observe\()"([a-z-]+)[ "]
+writer oracles/client-simulation/driver125/ClientstepObserver.java (?:line\(|ray = |value = |\? |: )"([a-zA-Z]+)[ ]
+writer oracles/client-simulation/driver125/ClientstepModTrace.java (?:line\(|cell, )"([a-z-]+) "
+writer oracles/client-simulation/driver125/ClientstepState.java (?:line\(|StringBuilder\()"([a-z-]+)[ "]
+writer oracles/client-simulation/driver125/ClientstepAnim.java StringBuilder\("([a-z]+) "
+writer oracles/client-simulation/driver125/ClientstepChunks.java line\("([a-z+=-]+)
+writer oracles/client-simulation/driver125/ClientstepInputs.java "(i) "
+writer oracles/client-simulation/driver125/ClientstepRejoin.java return "(i) rejoin
+writer oracles/client-simulation/driver125/ClientstepConnect.java (?:line\(|String value = |echo = )"([a-z]+) "
+writer oracles/client-simulation/driver125/ClientstepNet.java line\("([a-z]+) "
+reader playtest/runner/src/main/java/worldline/testkit/DomainTraceDiff.java subset (?:probe\.startsWith\("|CLIENT_SIMULATION \|\| header\.startsWith\(")([a-z-]+) "
+reader gate/crosscheck/CrossCheckLight.java subset line\.startsWith\("([a-z+-]+) "\)
+reader gate/crosscheck/CrossCheckBlocks.java subset basicsJoined\.contains\("([a-z]+)
+reader oracles/client-simulation/runner/ClientstepRunner.java subset line\.startsWith\("([a-z]+) "\)
+reader oracles/client-simulation/runner/ClientstepWindowAudit.java subset line\.startsWith\("([a-z]+) "\)
 # ---- preamble ---------------------------------------------------------------------------------
 line script once
   sha256 sha256

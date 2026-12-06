@@ -8,11 +8,11 @@ since: 2.0
 # Subsystem census
 
 Worldline tracks every major client and server subsystem in official Minecraft Beta 1.7.3 through a
-bytecode-derived ledger at `tools/harness/subsystems/census.tsv`. A pure-Java JVMS class-file
-reader (`tools/harness/subsystems/SubsystemClassFile.java`) reads the untouched official client and
+bytecode-derived ledger at `census/subsystems/census.tsv`. A pure-Java JVMS class-file
+reader (`census/subsystems/SubsystemClassFile.java`) reads the untouched official client and
 dedicated-server JARs directly, resolves obfuscated symbols to readable RetroMCP names through
 `local/workspaces/b1.7.3/conf/mappings.tiny`, and checks 1-to-1 completeness against `census.tsv`
-on every `java tools/harness/Gate.java` run.
+on every `java gate/Gate.java` run.
 
 ## Methodology
 
@@ -49,7 +49,7 @@ on every `java tools/harness/Gate.java` run.
 4. **Gate enforcement and shrink-only ratchet:**
    - `SubsystemCensusCheck` validates `census.tsv` schema, deterministic ordering, existence of every
      cited evidence path, 1-to-1 completeness against official JAR bytecode when local inputs are
-     present, and exact agreement with `quality/subsystem-uncovered-baseline.properties`.
+     present, and exact agreement with `gate/quality/subsystem-uncovered-baseline.properties`.
    - `uncovered.total` and every per-kind `uncovered.<kind>` count may only shrink. Adding new
      frozen evidence lowers the baseline in the same change; leaving a bytecode item unlisted or
      raising any uncovered count fails the gate.
@@ -143,7 +143,7 @@ controls, audio, and client-only persistence.
   in the official JARs and flags newly discovered items, but cannot by itself prove behavioral
   equivalence; closing a row requires frozen twin or protocol oracle evidence.
 - **Frozen 1.x server smokes:** Several `server-periodic` rows cite frozen 1.x server smokes
-  alongside `tools/harness/lockstep/evidence/coverage.tsv`. As noted in [Status](../STATUS.md),
+  alongside `evidence/b1.7.3/vanilla/server-simulation/coverage.tsv`. As noted in [Status](../STATUS.md),
   protocol re-qualification repairs for older 1.x smoke sources are tracked separately.
 - **Audio verification boundary:** `client-trace 4` records every call that reaches the client
   `SoundManager` (name, position, volume, pitch, and whether it came from an entity, the world,

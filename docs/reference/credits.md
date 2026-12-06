@@ -34,7 +34,7 @@ JARs, which Worldline checks by hash. Use of the game is governed by the
   [Lassebq fork](https://github.com/Lassebq/Fernflower) and the
   [MCPHackers fork](https://github.com/MCPHackers/Fernflower). Turns the game's bytecode into Java
   that recompiles. Worldline builds it with two small patches; see
-  [the notice](../../tools/toolchains/NOTICE).
+  [the notice](../../toolchains/NOTICE).
 - **[ASM](https://asm.ow2.io/)** by OW2 (BSD-3-Clause). The bytecode library under RetroMCP and
   the Fabric loaders.
 - **[DiffPatch](https://github.com/MCPHackers/DiffPatch)** (MIT),
@@ -57,23 +57,23 @@ JARs, which Worldline checks by hash. Use of the game is governed by the
 - **[LaunchWrapper](https://github.com/MCPHackers/LaunchWrapper)** `1.3.0` by MCPHackers (MIT).
   Starts the client in mapped and legacy loader runs.
 - **[Eclipse Temurin](https://adoptium.net/)** by Eclipse Adoptium (GPL-2.0 with Classpath
-  Exception). JDK 21 (`21.0.12+8` in `quality/jdk-pins.properties`) runs the harness and CI; JDK 8
-  (`1.8.0_514-b01`, canonical game JDK in `artifacts/toolchains/game-jdk.properties`) and JRE 8 run
+  Exception). JDK 21 (`21.0.12+8` in `gate/quality/jdk-pins.properties`) runs the harness and CI; JDK 8
+  (`1.8.0_514-b01`, canonical game JDK in `toolchains/artifacts/game-jdk.properties`) and JRE 8 run
   2011-2012 twins.
 
 ## Mod loaders
 
-Loader descriptors live in `artifacts/loaders/*.properties`; every archive is verified by byte size
+Loader descriptors live in `loaders/artifacts/*.properties`; every archive is verified by byte size
 and SHA-256 under `local/mods/` and is never redistributed.
 
 - **ModLoader** by Risugami, and **ModLoaderMP** Unofficial v2 by SDK and community authors. The
-  Beta 1.7.3 loaders most Beta mods target (`artifacts/loaders/modloader-b1.7.3.properties`,
+  Beta 1.7.3 loaders most Beta mods target (`loaders/artifacts/modloader-b1.7.3.properties`,
   `modloadermp-client-b1.7.3.properties`, `modloadermp-server-b1.7.3.properties`). Their archives
   state no license, so users supply them locally.
 - **[Minecraft Forge](https://github.com/MinecraftForge/MinecraftForge)** by LexManos, Eloraam,
   SpaceToad, FlowerChild and contributors (`LicenseRef-MFPL-1.0`), with
   **[Forge Mod Loader](https://github.com/cpw/FML)** by cpw (LGPL-2.1-or-later). Client `1.0.6` for
-  Beta 1.7.3 and server `3.3.8.152` for 1.2.5 (`artifacts/loaders/forge-*.properties`).
+  Beta 1.7.3 and server `3.3.8.152` for 1.2.5 (`loaders/artifacts/forge-*.properties`).
 - **[Fabric Loader](https://github.com/FabricMC/fabric-loader)** `0.19.3` by FabricMC (Apache-2.0),
   **[Mixin](https://github.com/SpongePowered/Mixin)** by SpongePowered via its
   [Fabric fork](https://github.com/FabricMC/Mixin) `0.17.3+mixin.0.8.7` (MIT), and
@@ -81,9 +81,9 @@ and SHA-256 under `local/mods/` and is never redistributed.
   runtime loader under both Babric/StationAPI and Ornithe twins.
 - **[StationAPI](https://github.com/ModificationStation/StationAPI)** `2.0.0-alpha.6.5` by
   Modification Station (MIT), including `UnsafeEvents` and nested runtime dependencies kept under
-  `local/`. Recorded as a Beta 1.7.3 loader variant (`artifacts/loaders/stationapi-2.0.0-alpha.6.5.properties`).
+  `local/`. Recorded as a Beta 1.7.3 loader variant (`loaders/artifacts/stationapi-2.0.0-alpha.6.5.properties`).
 - **[Babric](https://babric.github.io/)**: `babric-intermediary` for Beta 1.7.3 (CC0-1.0) and
-  `babric-loom-extension 1.17.4` (upstream states no license; `artifacts/loaders/babric-*.properties`).
+  `babric-loom-extension 1.17.4` (upstream states no license; `loaders/artifacts/babric-*.properties`).
 - **[Ornithe](https://ornithemc.net/)**: Fabric Loader with Calamus intermediary gen2 and Ornithe's
   auxiliary metadata across both Beta 1.7.3 and Minecraft 1.2.5 (`ornithe` and `ornithe+probe`
   twins).
@@ -91,18 +91,18 @@ and SHA-256 under `local/mods/` and is never redistributed.
   **[Gson](https://github.com/google/gson)** `2.10.1`,
   **[Apache Commons](https://commons.apache.org/)** (`commons-io 2.11.0`, `commons-lang3 3.12.0`),
   **[Log4j](https://github.com/apache/logging-log4j2)** `2.17.2` and
-  **[SLF4J](https://github.com/qos-ch/slf4j)** `2.0.9`. Pinned in `artifacts/loaders/*.properties`
+  **[SLF4J](https://github.com/qos-ch/slf4j)** `2.0.9`. Pinned in `loaders/artifacts/*.properties`
   for the Fabric-based twins.
 
 ## Mappings
 
-Descriptors in `mappings/b1.7.3/*.properties` and `mappings/1.2.5/*.properties` pin public
+Descriptors in `games/b1.7.3/mappings/*.properties` and `games/1.2.5/mappings/*.properties` pin public
 mappings downloaded into `local/mappings/`.
 
 - **RetroMCP mappings** by MCPHackers, published through
   [mcphackers.org](https://github.com/MCPHackers/MCPHackers.github.io) (MIT repository; names
   descend from MCP). Provides the names for the Beta 1.7.3 and 1.2.5 mapped twins, pinned at
-  `mappings/b1.7.3/retromcp-generated.properties`.
+  `games/b1.7.3/mappings/retromcp-generated.properties`.
 - **The original Minecraft Coder Pack** by Searge, ProfMobius, Fesh0r, IngisKahn and the MCP team.
   Shared Beta-era class and member names go back to their work.
 - **[Calamus](https://github.com/OrnitheMC/calamus)** gen2 (`b1.7.3` and `1.2.5`) and
@@ -127,9 +127,9 @@ mappings downloaded into `local/mappings/`.
 - **[JaCoCo](https://github.com/jacoco/jacoco)** `0.8.12` by Mountainminds and contributors (EPL-2.0).
   Measures how much of each game or mod archive the recorders reach.
 - **[tokei](https://github.com/XAMPPRocky/tokei)** `14.0.0` by Erin Power and contributors
-  (MIT OR Apache-2.0). Counts code lines for the gate's size budgets (`quality/tokei-pins.properties`).
+  (MIT OR Apache-2.0). Counts code lines for the gate's size budgets (`gate/quality/tokei-pins.properties`).
 - **[JUnit Jupiter](https://github.com/junit-team/junit-framework)** `5.12.2` (EPL-2.0). Tests the
-  TestKit Gradle plugin (`testkit/gradle-plugin/`).
+  TestKit Gradle plugin (`playtest/gradle-plugin/`).
 - **[Vitest](https://github.com/vitest-dev/vitest)** (MIT). The TestKit console reporter and spec
   style borrow its ideas; no code.
 - **[Mesa](https://www.mesa3d.org/)**, Xwayland, Xvfb and KWin. Used locally for windowed,

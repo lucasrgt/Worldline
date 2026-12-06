@@ -25,20 +25,20 @@ the evidence hash to the official JAR hashes, and the default gate checks it on 
 
 | Path | Owns |
 | --- | --- |
-| `evidence/` | The manifest and one PIN per (variant, domain); new evidence files |
-| `smokes/` | Frozen scenario descriptors and their sources, read by Lazuli and the census |
-| `behavior/functional-census/` | Claims per block and entity, each tied to a smoke |
-| `tools/harness/` | The gate (`Gate.java`), the PIN checker, the consumer contract check |
-| `tools/harness/lockstep/`, `terrain/`, `saves/` | The server-simulation, worldgen and saves recorders and their evidence |
-| `tools/smoke/` | Scenario runners for the frozen smokes |
-| `tools/loaders/` | Legacy loader workspace builders for the ModLoader and Forge TestKit providers |
-| `adapters/` | Game drivers: `b173-client`, `b173-server`, `modloader-forge`, `stationapi` |
-| `modules/` | Worldline's own Java libraries, built in the order of `docs/architecture/layers.properties` |
-| `testkit/` | The TestKit product: release descriptors, packaging, Gradle plugin, examples |
-| `artifacts/` | Hash descriptors of the official JARs and toolchains |
-| `mappings/` | Mapping descriptors and semantic mapping sets |
-| `quality/` | Shrink-only ratchets and reviewed allowances |
+| `evidence/` | The manifest, one PIN per (game, variant, domain) and every frozen evidence file, under `evidence/<game>/<variant>/<domain>/` |
+| `evidence/b1.7.3/vanilla/protocol/smokes/` | Frozen scenario descriptors and their sources, read by Lazuli and the census |
+| `oracles/` | The recorders, one folder per domain slug, and `oracles/harness/` (shared twin, slot and receipt support) |
+| `oracles/protocol/runners/` | Scenario runners for the frozen smokes |
+| `games/<game>/` | Official JAR and RetroMCP descriptors (`artifacts/`), mappings and game drivers (`adapters/`) |
+| `loaders/` | Loader descriptors, the ModLoader/Forge and StationAPI drivers, probe mods and loader tools |
+| `census/` | Functional, subsystem, run-loop, unreachable, mod-surface and era-delta census tables and tools |
+| `platform/` | Worldline's own Java libraries, built in the order of `gate/architecture/layers.properties` |
+| `playtest/` | The TestKit product: release descriptors, packaging, Gradle plugin, examples |
+| `gate/` | The gate (`gate/Gate.java`), PIN checker, checks, `gate/architecture/` policies and `gate/quality/` ratchets |
+| `toolchains/` | RetroMCP and patched Fernflower bootstrap, toolchain descriptors, JAR and mapping acquisition |
+| `contracts/` | Cross-project formats, the hook surface and their tools |
 | `docs/` | Reference, concepts, guides, status and the 1.x archive |
+| `tools/harness/Gate.java`, `tools/smoke/ClientCycle.java` | One-line stubs: frozen evidence names these paths |
 
 ## Rules the gate enforces
 
@@ -48,12 +48,12 @@ the evidence hash to the official JAR hashes, and the default gate checks it on 
 - Per-file size limits: 250 code lines for products, 300 for harness and verification, 150 for
   adapters.
 - Modules depend only on modules declared before them in `layers.properties`.
-- Each package has one owner in `docs/architecture/responsibilities.properties`.
-- Ratchets in `quality/` never grow.
+- Each package has one owner in `gate/architecture/responsibilities.properties`.
+- Ratchets in `gate/quality/` never grow.
 - No tracked binaries.
 
 ## TestKit
 
 TestKit is the test SDK over the oracle. One scenario API runs against the official JAR (with or
 without a mod) or against Lazuli through its bridge, and compares the two. Its release artifacts
-are locked entry by entry in `testkit/release/testkit-artifacts.lock`.
+are locked entry by entry in `playtest/release/playtest-artifacts.lock`.

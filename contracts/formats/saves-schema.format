@@ -9,7 +9,7 @@ hand-edited
 comments
 header # saves-schema {version}
 doc docs/reference/saves.md#value-free-nbt-schemas
-evidence tools/harness/saves/evidence/schemas/*.schema
+evidence evidence/b1.7.3/vanilla/saves/schemas/*.schema
 evidence evidence/*/vanilla/saves/schemas/*.schema
 
 type nbt-path /[A-Za-z0-9_.\[\]-]+/

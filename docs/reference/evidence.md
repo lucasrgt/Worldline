@@ -26,7 +26,7 @@ vanilla/protocol.evidence=evidence/b1.7.3/vanilla/protocol/suite.tsv
 | Key | Meaning |
 | --- | --- |
 | `schema` | Manifest format version, `2` (multi-game; `1` remains accepted for single-game manifests) |
-| `games` | Comma-separated registered game versions; each must have `artifacts/minecraft-<game>-*.properties` |
+| `games` | Comma-separated registered game versions; each must have `games/<game>/artifacts/minecraft-<game>-*.properties` |
 | `game` | Default game version for unqualified `<variant>/<domain>` entries |
 | `entries` | Comma-separated `<variant>/<domain>` (default game) or `<game>/<variant>/<domain>` keys |
 | `<game>.entries` | Optional comma-separated `<variant>/<domain>` keys belonging to `<game>` (keyed `<game>/<variant>/<domain>.*`) |
@@ -36,12 +36,12 @@ vanilla/protocol.evidence=evidence/b1.7.3/vanilla/protocol/suite.tsv
 | `<entry>.evidence.legacy-prefix` | Optional `NEW\|OLD` pairs for files moved since the seal (see [Moving evidence without a reseal](#moving-evidence-without-a-reseal)) |
 | `<entry>.producers` | Comma-separated path prefixes whose content decides the evidence; a change under one selects the entry in `--qualify-changed` and `--changed` |
 | `<entry>.qualify` | The command that replays the entry (`--qualify-changed` runs it; `--changed` runs it with `--fast`) |
-| `<entry>.scoped` | Optional prefix, such as `smokes/`, whose next path segment names one scenario; a change only under it replays those scenarios (`WORLDLINE_QUALIFY_ONLY`) |
+| `<entry>.scoped` | Optional prefix, such as `evidence/b1.7.3/vanilla/protocol/smokes/`, whose next path segment names one scenario; a change only under it replays those scenarios (`WORLDLINE_QUALIFY_ONLY`) |
 | `<entry>.cases`, `<entry>.case.<name>` | Named cases and the path stem of their files |
 
 Case names are semantic. Until Lazuli reads the manifest, `server-simulation` maps its cases to
-the published lockstep files: `world-only` to `tools/harness/lockstep/evidence/m1-world.*` and
-`generated-inputs` to `tools/harness/lockstep/evidence/m2-inputs.*`.
+the published lockstep files: `world-only` to `evidence/b1.7.3/vanilla/server-simulation/m1-world.*` and
+`generated-inputs` to `evidence/b1.7.3/vanilla/server-simulation/m2-inputs.*`.
 
 ## PIN
 
@@ -51,7 +51,7 @@ A PIN is a `.properties` file: `schema=2` for the `vanilla` variant, `schema=3` 
 | Field | Meaning |
 | --- | --- |
 | `game`, `variant`, `domain` | The entry this PIN belongs to; must match the manifest key |
-| `official.server.sha256`, `official.client.sha256` | Must equal `expected.sha256` in `artifacts/minecraft-<game>-*.properties` |
+| `official.server.sha256`, `official.client.sha256` | Must equal `expected.sha256` in `games/<game>/artifacts/minecraft-<game>-*.properties` |
 | `mapped.twin` | The mapped twin used, or `none` |
 | `jdk` | The game JDK the twins of the evidence ran on, `temurin-VERSION`: the canonical Temurin 8 or JDK 21 ([game JDK](game-jdk.md)) |
 | `jdk.secondary` | Only on an entry that stays on JDK 21: why |
@@ -75,12 +75,15 @@ the one rule for these keys: the PIN verify (`EvidencePin.modSet`) and the serve
 | `claim` | Required: `loader-neutral` (the vanilla cases under the loader) or `native-era` (the mod's own scripts) |
 | `loader.launch` | Required: `jar-mod` (the loader on the server JAR's classpath) or `knot` (Fabric Knot) |
 | `loader.hooks` | Required: the agent's loader hook family, such as `none`, `modloadermp`, `stationapi` or `forge125` |
-| `loader.N`, `library.N`, `mod.N` | `id@sha256` of a descriptor under `artifacts/loaders` (loaders and libraries) or `artifacts/mods`; `loader.1` is required |
+| `loader.N`, `library.N`, `mod.N` | `id@sha256` of a descriptor under `loaders/artifacts` (loaders and libraries) or `loaders/mods`; `loader.1` is required |
 | `mod.config.dir`, `mod.config.pins` | One of them: a first-party config directory (or `-`), or a `key=value` file the `.cfg` files are generated from |
 | `mod.config.sha256` | Required: SHA-256 of the sorted `path<TAB>sha256<LF>` lines of the configuration files |
 | `hazard.N`, `hazard.N.reason` | Each nondeterminism hazard the agent may meet, with its reason |
 | `loader.jvm.N`, `loader.main`, `loader.mappings`, `loader.remapped`, `loader.remapped.sha256`, `loader.mod-seed` | Launch details of a Knot or seeded run |
+| `loader.derived.N` | `ID CONTENT-SHA256 PATH`: an archive a loader writes at run time (the lazuli-loader's remapped mods), pinned by the content hash of its entries; `ID` owns its classes |
+| `loader.bridge`, `loader.bridge.mappings`, `loader.bridged.N`, `bridge.native` | A knot variant whose Babric-built mods reach the Ornithe host through the Lazuli loader's StationAPI bridge: the bridge archive, the Babric mappings it reads off the class path, the bytes it must write per mod, and the native variant whose traces each case must equal in Babric names ([the bridge](babric-vs-ornithe.md#11-stationapi-on-ornithe-through-the-lazuli-loader-bridge)) |
 | `neutral.mask`, `neutral.difference.<case>`, `neutral.divergence.<case>`, `neutral.divergence.<case>.tick` | How a loader-neutral case may differ from frozen vanilla |
+| `equivalent.variant`, `equivalent.<case>.sha256` | Cross-loader equivalence: the reference variant, and for a native-era case the masked hash of its trace ([equivalence](server-simulation.md#cross-loader-equivalence)) |
 | `mod.descriptors.dir`, `mod.scripts.dir`, `baseline.variant` | Optional, for local-only variants; no committed PIN has `baseline.variant` |
 | `build.reproducible`, `neutral.differences`, `neutral.divergences` | Informational: the probe's reproducible build command (or `-`) and the counts of `neutral.difference.<case>` and `neutral.divergence.<case>` keys. No code reads them |
 
@@ -118,22 +121,50 @@ The gate self-test `EvidencePinLegacyTest` copies the real b1.7.3 worldgen and w
 a temp tree. It moves their files, then checks two things: that both hashes and a new receipt
 still match, and that each failure case above fails.
 
-`java -cp .worldline/gate/classes EvidenceMoveDryRun [OUT_DIR]` rehearses the restructure's moves
-on a temp copy of the tracked tree and runs `EvidencePin verify` on it. The real tree is never
-written. It writes three files:
-
-- `phase2-moves.tsv`: every old and new path, and the entries that hash each one;
-- `phase2-manifest.properties`: the rewritten manifest;
-- `phase2-immovable.tsv`: every repository path that a hashed file names in its own bytes. Those
-  bytes cannot change, so a named path such as `tools/harness/Gate.java` or
-  `docs/history/1.x/REMOVED.md` has to keep existing.
+The restructure moved every b1.7.3 recorder's evidence under `evidence/` this way: the six moved
+entries (server and client simulation, wire for both games, worldgen, saves) carry a
+legacy-prefix until their next reseal. Their old spellings are the recorder folders
+(`tools/harness/<recorder>/evidence/`) and `smokes/` (now `evidence/b1.7.3/vanilla/protocol/smokes/`) for the controlled-client-tick files.
 
 ## Protocol suite
 
 `evidence/b1.7.3/vanilla/protocol/suite.tsv` has one row per frozen server scenario:
 `smoke`, `runner`, `signature`, `signal`, separated by tabs, after two `#` comment lines and a
-header line. `--qualify protocol` replays all qualified suite runners and writes
-`receipt.properties` beside the suite.
+header line. `--qualify protocol` replays the suite rows against the official server JAR, records
+each row in `ledger.tsv` and writes `receipt.properties` beside the suite.
+
+## Protocol ledger
+
+`evidence/b1.7.3/vanilla/protocol/ledger.tsv` holds the latest result of each suite row:
+`row`, `result`, `key`, `commit`, `game.jdk`, `time`, `attempts`, `detail`, separated by tabs,
+after two `#` comment lines and a header line. It is committed but sits outside the PIN, so a run
+never changes a frozen hash.
+
+- **Input key.** A row's key is a SHA-256 over its `evidence/b1.7.3/vanilla/protocol/smokes/<id>/`
+  files, the shared inputs, the official server JAR hash from
+  `games/b1.7.3/artifacts/minecraft-b1.7.3-server.properties` and the game JDK. The shared inputs
+  are the entry's `producers` without `suite.tsv`, `oracles/protocol/runners/`, `toolchains/`,
+  `oracles/protocol/adapters/`, the b1.7.3 client and RetroMCP descriptors in
+  `games/b1.7.3/artifacts/`, `games/b1.7.3/mappings/`, `gate/architecture/layers.properties`, and
+  every top-level harness source (in `gate/`, `oracles/harness/`, `oracles/server-simulation/` or
+  `oracles/protocol/`) that `ExternalConformance.java` reaches by class name. Files enter by path
+  and git blob id. The ledger and receipt classes are left out: they record results and never produce them.
+- **Replay.** `--qualify protocol` skips a row whose entry is `PASS` under its current key and
+  replays every missing, failed, flaky or stale row. `WORLDLINE_QUALIFY_FORCE=1` replays all
+  selected rows. A stopped run keeps every row it finished, so the next run resumes.
+- **Record.** Each row is written the moment it finishes. A row that fails is replayed alone up to
+  `WORLDLINE_QUALIFY_RETRIES` more times (default 2). A first-attempt pass is `PASS`, a later pass
+  is `FLAKY`, no pass is `FAIL`; `attempts` lists every attempt and `detail` the last failure.
+- **Seal.** `receipt.properties` is derived from the whole ledger, not from one run. `passed`,
+  `flaky` and `failed` count rows whose entry has the current key, `stale` rows whose entry has
+  another key, `missing` rows with no entry. `sealed=true` only when every suite row is `PASS`. A
+  `FLAKY` row keeps the seal open and is replayed by the next run; it never discards other rows.
+- **Subsets.** `WORLDLINE_QUALIFY_ONLY` narrows the rows a run may replay. Only those entries
+  change, and the receipt still states every row.
+- **Import.** `java gate/Gate.java --qualify-import REPORT COMMIT GAME-JDK` records each
+  `PASS` row of an earlier run's `.worldline/external-conformance/report.tsv` under the row's key at
+  `COMMIT`. A row whose inputs changed since then is recorded but counts as stale. An entry that
+  already has the current key is kept.
 
 Every scenario boots its own official server in a fresh workspace. This is the isolation
 contract: a scenario may share a server with others only if its descriptor says

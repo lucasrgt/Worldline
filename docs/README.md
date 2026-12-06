@@ -61,6 +61,7 @@ Every page under `docs/` outside `docs/history/` is listed here; the gate fails 
 - [Float and double recompile defects](reference/recompile-fp-arithmetic.md): constant-unfolding and FP reassociation audit across b1.7.3 and 1.2.5
 - [Cross-oracle consistency checks](reference/cross-oracle-checks.md): automated cross-domain checks, audited findings and artifact gaps
 - [Sensitivity Atlas](reference/sensitivity-atlas.md): 15-domain fault-injection sensitivity campaign, blind-spot closures and survivor reasons
+- [Sensitivity sweep](reference/sensitivity-sweep.md): the Atlas over every frozen case with optimizer-model defects, the blind-spot map, and what Lazuli can rely on
 - [Credits](reference/credits.md): the projects Worldline stands on, their licenses and the fixes sent upstream
 - [Entity and item census](reference/census-entities-items.md): observed entity and item behavior TSVs
 - [Server simulation](reference/server-simulation.md): the server lockstep recorder, `lockstep-script 1` and `lockstep-trace 1`
@@ -71,10 +72,13 @@ Every page under `docs/` outside `docs/history/` is listed here; the gate fails 
 - [Saves](reference/saves.md): the save-format recorder, `saves-digest 1` and `saves-schema 1`
 - [Mod scan](reference/mod-scan.md): `modscan-report 1`, `mod-inventory 1` and `mod-conflicts 1`
 - [Doctor](reference/pack-doctor.md): `worldline doctor` commands, checks, the optimization lab, and the report, manifest and heal formats
+- [Cross-era bridge evidence](reference/cross-era-bridge.md): a 1.2.5 mod on Beta 1.7.3 through the lazuli-loader bridge, compared with its native era
 - [Minecraft 1.2.5 mod variants](reference/mods-1.2.5.md): Forge 3.3.8.152 loader-neutral and 1.2.5 server mod variants
+- [Mod tiers](reference/mod-tiers.md): verified, surface-covered and unverified, the machine behaviour a verified mod covers, and name-free counts
 - [Probe mods](reference/probe-mods.md): first-party ModLoader and StationAPI probe mods and loader descriptors
 - [Rendering](reference/rendering.md): the render recorder, `render-scene 1`, frame hashes and tolerance statistics
 - [Wire](reference/wire.md): the wire-transcript recorder, `wire-trace` and the crossplay modes
+- [Real-time](reference/realtime.md): wall-clock timing of the server and client, `realtime-bands 1` and the candidate check
 - [StationAPI headless client](reference/stationapi-headless.md): windowless Mesa EGL client boot and inline resource and tag reloads
 
 ## Concepts

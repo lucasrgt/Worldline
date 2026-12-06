@@ -15,9 +15,9 @@ hashes and evidence. Third-party material in the tree is limited to:
 
 | Material | Where | License and notice |
 | --- | --- | --- |
-| Modified Fernflower lines (two patch files) | `tools/toolchains/fernflower-fp-nan.patch`, `tools/toolchains/fernflower-fp-assoc.patch` | Apache-2.0; notice and statement of changes in [`tools/toolchains/NOTICE`](tools/toolchains/NOTICE) |
-| Launcher version metadata (library names, URLs, SHA-1 hashes) | `artifacts/retromcp-b1.7.3-version.json`, `artifacts/retromcp-1.2.5-version.json` | Taken from the MCPHackers version JSONs; the upstream repository states no license. Factual metadata only, no code |
-| API-compatible stand-ins for LWJGL 2, Paulscode SoundSystem and JUnit Jupiter class and constant names | `tools/harness/*/headless/`, `tools/harness/*/gl/`, `adapters/b173-client/headless-src/`, `modules/api/src/test/java/org/junit/` | Written for Worldline. They match the public names and constant values the game links against; no upstream code is copied |
+| Modified Fernflower lines (two patch files) | `toolchains/fernflower-fp-nan.patch`, `toolchains/fernflower-fp-assoc.patch` | Apache-2.0; notice and statement of changes in [`toolchains/NOTICE`](toolchains/NOTICE) |
+| Launcher version metadata (library names, URLs, SHA-1 hashes) | `games/b1.7.3/artifacts/retromcp-b1.7.3-version.json`, `games/1.2.5/artifacts/retromcp-1.2.5-version.json` | Taken from the MCPHackers version JSONs; the upstream repository states no license. Factual metadata only, no code |
+| API-compatible stand-ins for LWJGL 2, Paulscode SoundSystem and JUnit Jupiter class and constant names | `oracles/*/headless/`, `tools/harness/*/gl/`, `games/b1.7.3/adapters/client/headless-src/`, `platform/api/src/test/java/org/junit/` | Written for Worldline. They match the public names and constant values the game links against; no upstream code is copied |
 | Class and member names from the RetroMCP and MCP mappings | Code, docs and evidence that name game classes | Identifiers only. No mapping files are committed; `mappings/` holds descriptors and hashes |
 
 Worldline never commits or ships official Minecraft JARs, assets or decompiled sources, loader
@@ -38,22 +38,22 @@ Mojang or Microsoft.
 
 | Component | License (SPDX) | Copyright | Upstream | How Worldline uses it |
 | --- | --- | --- | --- | --- |
-| RetroMCP-Java `9ece383` | MIT | © 2025 MCPHackers; MCP credits in [MCP-CREDITS.TXT](https://github.com/MCPHackers/RetroMCP-Java/blob/9ece383d9bfe993d763d75b503e913f0dfbd8852/MCP-CREDITS.TXT) | [github.com/MCPHackers/RetroMCP-Java](https://github.com/MCPHackers/RetroMCP-Java) ([LICENSE](https://github.com/MCPHackers/RetroMCP-Java/blob/9ece383d9bfe993d763d75b503e913f0dfbd8852/LICENSE)) | Cloned at a pinned revision and built locally (`artifacts/toolchains/retromcp.properties`); executed to build the mapped twin. Not redistributed |
+| RetroMCP-Java `9ece383` | MIT | © 2025 MCPHackers; MCP credits in [MCP-CREDITS.TXT](https://github.com/MCPHackers/RetroMCP-Java/blob/9ece383d9bfe993d763d75b503e913f0dfbd8852/MCP-CREDITS.TXT) | [github.com/MCPHackers/RetroMCP-Java](https://github.com/MCPHackers/RetroMCP-Java) ([LICENSE](https://github.com/MCPHackers/RetroMCP-Java/blob/9ece383d9bfe993d763d75b503e913f0dfbd8852/LICENSE)) | Cloned at a pinned revision and built locally (`toolchains/artifacts/retromcp.properties`); executed to build the mapped twin. Not redistributed |
 | RetroDebugInjector (RDI) 1.1, bundled in RetroMCP | BSD-2-Clause | © 2021-2022 Geolykt | [github.com/MCPHackers/RetroDebugInjector](https://github.com/MCPHackers/RetroDebugInjector) | Executed inside RetroMCP (`RDInjector`). Not redistributed |
 | DiffPatch, bundled in RetroMCP | MIT | MCPHackers | [github.com/MCPHackers/DiffPatch](https://github.com/MCPHackers/DiffPatch) | Executed inside RetroMCP. Not redistributed |
 | mapping-io 0.9.1, bundled in RetroMCP | Apache-2.0 | FabricMC | [github.com/FabricMC/mapping-io](https://github.com/FabricMC/mapping-io) | Executed inside RetroMCP. Not redistributed |
 | Jansi 2.4.2, bundled in the RetroMCP CLI | Apache-2.0 | FuseSource | [github.com/fusesource/jansi](https://github.com/fusesource/jansi) | Executed inside RetroMCP. Not redistributed |
 | JSON-java (`org.json`), bundled in RetroMCP and on the game classpath | Public domain since 2022-08-24 | Sean Leary and contributors | [github.com/stleary/JSON-java](https://github.com/stleary/JSON-java) | Executed. The `20230311` build comes from the MCPHackers library mirror, which has no matching upstream tag. Not redistributed |
-| Fernflower, Lassebq fork `3488141` (`io.github.lassebq:fernflower`) | Apache-2.0 (per-file headers; the fork has no LICENSE file) | © 2000-2015 JetBrains s.r.o. | [github.com/Lassebq/Fernflower](https://github.com/Lassebq/Fernflower), fork of [JetBrains/fernflower](https://github.com/JetBrains/fernflower) ([LICENSE](https://github.com/JetBrains/fernflower/blob/master/LICENSE.txt), [NOTICE](https://github.com/JetBrains/fernflower/blob/master/NOTICE.txt)) | Cloned at a pinned revision, **patched** with two Worldline patches, built and hash-verified (`artifacts/toolchains/fernflower.properties`); the patched JAR is placed ahead of RetroMCP's bundled copy. Patch lines are redistributed; see [`tools/toolchains/NOTICE`](tools/toolchains/NOTICE) |
+| Fernflower, Lassebq fork `3488141` (`io.github.lassebq:fernflower`) | Apache-2.0 (per-file headers; the fork has no LICENSE file) | © 2000-2015 JetBrains s.r.o. | [github.com/Lassebq/Fernflower](https://github.com/Lassebq/Fernflower), fork of [JetBrains/fernflower](https://github.com/JetBrains/fernflower) ([LICENSE](https://github.com/JetBrains/fernflower/blob/master/LICENSE.txt), [NOTICE](https://github.com/JetBrains/fernflower/blob/master/NOTICE.txt)) | Cloned at a pinned revision, **patched** with two Worldline patches, built and hash-verified (`toolchains/artifacts/fernflower.properties`); the patched JAR is placed ahead of RetroMCP's bundled copy. Patch lines are redistributed; see [`toolchains/NOTICE`](toolchains/NOTICE) |
 | MCPHackers/Fernflower | Apache-2.0 (per-file headers; no LICENSE file) | JetBrains s.r.o., Lassebq, MCPHackers | [github.com/MCPHackers/Fernflower](https://github.com/MCPHackers/Fernflower) | Reference only: carries the upstream fix for the NaN defect Worldline reported |
-| ASM 9.10.1 (`asm`, `-analysis`, `-commons`, `-tree`, `-util`) | BSD-3-Clause | © 2000-2011 INRIA, France Telecom | [asm.ow2.io](https://asm.ow2.io/) ([LICENSE](https://gitlab.ow2.org/asm/asm/-/blob/master/LICENSE.txt)) | Downloaded from Maven Central and SHA-256 verified (`artifacts/loaders/asm-*.properties`); executed inside RetroMCP and the Fabric loaders. Not redistributed |
-| Eclipse Temurin JDK 21 (CI, `21.0.12+8`) and JRE/JDK 8 (local legacy loaders) | GPL-2.0-only WITH Classpath-exception-2.0 | Oracle and OpenJDK contributors; built by Eclipse Adoptium | [adoptium.net](https://adoptium.net/) | Executed. CI installs it with `actions/setup-java`; pins in `quality/jdk-pins.properties`. Not redistributed |
+| ASM 9.10.1 (`asm`, `-analysis`, `-commons`, `-tree`, `-util`) | BSD-3-Clause | © 2000-2011 INRIA, France Telecom | [asm.ow2.io](https://asm.ow2.io/) ([LICENSE](https://gitlab.ow2.org/asm/asm/-/blob/master/LICENSE.txt)) | Downloaded from Maven Central and SHA-256 verified (`loaders/artifacts/asm-*.properties`); executed inside RetroMCP and the Fabric loaders. Not redistributed |
+| Eclipse Temurin JDK 21 (CI, `21.0.12+8`) and JRE/JDK 8 (local legacy loaders) | GPL-2.0-only WITH Classpath-exception-2.0 | Oracle and OpenJDK contributors; built by Eclipse Adoptium | [adoptium.net](https://adoptium.net/) | Executed. CI installs it with `actions/setup-java`; pins in `gate/quality/jdk-pins.properties`. Not redistributed |
 | Gradle 9.5.1 (probe builds) and 8.14.4 (wrapper written by `worldline init`) | Apache-2.0 | Gradle Inc. | [github.com/gradle/gradle](https://github.com/gradle/gradle) | Downloaded at run time with pinned SHA-256 and executed. `worldline init` fetches the wrapper files from upstream into the user's project; Worldline does not ship them |
 | Fabric Loom 1.17.20 | MIT | FabricMC | [github.com/FabricMC/fabric-loom](https://github.com/FabricMC/fabric-loom) | Gradle plugin for the StationAPI probe build. Not redistributed |
 | Gradle Plugin Publish plugin 2.1.1 | Apache-2.0 | Gradle Inc. | [plugins.gradle.org](https://plugins.gradle.org/plugin/com.gradle.plugin-publish) | Build-time only, for the TestKit Gradle plugin |
 | JUnit Jupiter 5.12.2 | EPL-2.0 | JUnit team | [github.com/junit-team/junit-framework](https://github.com/junit-team/junit-framework) | Test-time only, for the TestKit Gradle plugin |
 | JaCoCo 0.8.12 | EPL-2.0 | © 2009 Mountainminds GmbH & Co. KG and contributors | [github.com/jacoco/jacoco](https://github.com/jacoco/jacoco) | Optional coverage runs; the user places the agent under `local/jacoco/`. Executed. Not redistributed |
-| tokei 14.0.0 | MIT OR Apache-2.0 | Erin Power and contributors | [github.com/XAMPPRocky/tokei](https://github.com/XAMPPRocky/tokei) | Built from a pinned tag (`quality/tokei-pins.properties`) and executed by the gate. Not redistributed |
+| tokei 14.0.0 | MIT OR Apache-2.0 | Erin Power and contributors | [github.com/XAMPPRocky/tokei](https://github.com/XAMPPRocky/tokei) | Built from a pinned tag (`gate/quality/tokei-pins.properties`) and executed by the gate. Not redistributed |
 | GitHub Actions `actions/checkout`, `actions/setup-java` | MIT | GitHub, Inc. | [github.com/actions](https://github.com/actions) | CI only |
 
 ## Game runtime libraries
@@ -73,7 +73,7 @@ Worldline runs them with the game and never ships them.
 
 ## Mod loaders and their libraries
 
-All are downloaded by the user, verified against `artifacts/loaders/*.properties` (bytes and
+All are downloaded by the user, verified against `loaders/artifacts/*.properties` (bytes and
 SHA-256, `redistributable=false`) and executed locally. None is redistributed.
 
 | Component | License (SPDX) | Copyright | Upstream | Notes |
@@ -100,7 +100,7 @@ mapping file is committed.
 
 | Component | License (SPDX) | Copyright | Upstream | How Worldline uses it |
 | --- | --- | --- | --- | --- |
-| RetroMCP mappings for b1.7.3 and 1.2.5 (`versionsV2/*.zip`) | Repository: MIT (© 2022 MCPHackers). The names descend from MCP, whose terms are not stated in the data | MCPHackers; MCP team (Searge, ProfMobius, Fesh0r, IngisKahn and others) | [github.com/MCPHackers/MCPHackers.github.io](https://github.com/MCPHackers/MCPHackers.github.io) | Data read by RetroMCP; Worldline pins the generated tiny file by hash (`mappings/b1.7.3/retromcp-generated.properties`) |
+| RetroMCP mappings for b1.7.3 and 1.2.5 (`versionsV2/*.zip`) | Repository: MIT (© 2022 MCPHackers). The names descend from MCP, whose terms are not stated in the data | MCPHackers; MCP team (Searge, ProfMobius, Fesh0r, IngisKahn and others) | [github.com/MCPHackers/MCPHackers.github.io](https://github.com/MCPHackers/MCPHackers.github.io) | Data read by RetroMCP; Worldline pins the generated tiny file by hash (`games/b1.7.3/mappings/retromcp-generated.properties`) |
 | Original Minecraft Coder Pack (MCP) | Not stated in a form Worldline can cite | Searge, ProfMobius, Fesh0r, IngisKahn and the MCP team | Credited in RetroMCP's MCP-CREDITS.TXT | Reference only, through RetroMCP |
 | Calamus intermediary gen2, b1.7.3 and 1.2.5 | CC0-1.0 | OrnitheMC | [github.com/OrnitheMC/calamus](https://github.com/OrnitheMC/calamus) | Data for the Ornithe twin, the symbol graph and the era-delta correspondence (`mappings/*/calamus-intermediary-gen2.properties`) |
 | Feather gen2 b1.7.3+build.1, b1.7.3+build.2 and 1.2.5+build.2 | CC0-1.0 | OrnitheMC | [github.com/OrnitheMC/feather](https://github.com/OrnitheMC/feather) | Data for the symbol graph (build.1) and readable era-delta names (build.2) |
@@ -114,7 +114,7 @@ mapping file is committed.
 
 | Project | License | Upstream | How Worldline uses it |
 | --- | --- | --- | --- |
-| Butter | Not stated (no LICENSE file upstream) | [github.com/lucasrgt/Butter](https://github.com/lucasrgt/Butter) | Reference consumer of the foreign UI contract: the b1.7.3 client adapter binds Butter's `butter.testing.HostUi` test surface by reflection. No Butter code is in the tree; `adapters/b173-client/contract-src/foreignui/testing/` holds a neutral test host |
+| Butter | Not stated (no LICENSE file upstream) | [github.com/lucasrgt/Butter](https://github.com/lucasrgt/Butter) | Reference consumer of the foreign UI contract: the b1.7.3 client adapter binds Butter's `butter.testing.HostUi` test surface by reflection. No Butter code is in the tree; `games/b1.7.3/adapters/client/contract-src/foreignui/testing/` holds a neutral test host |
 | BetaVault | MIT | [github.com/lucasrgt/BetaVault](https://github.com/lucasrgt/BetaVault) | Item-reference extension studied in the 1.x archive; reference only |
 | Lazuli | Private repository | [github.com/lucasrgt/lazuli-mc](https://github.com/lucasrgt/lazuli-mc) | Consumer of Worldline's evidence; nothing flows back |
 
@@ -122,9 +122,9 @@ mapping file is committed.
 
 Worldline records mods only on the user's machine. Mod archives, descriptors that name them, their
 scripts and their traces stay in the ignored `local/` tree and are never redistributed; the template
-is `artifacts/mods/TEMPLATE.properties.example`. Each mod keeps its own author's license, which
+is `loaders/mods/TEMPLATE.properties.example`. Each mod keeps its own author's license, which
 Worldline records in the local descriptor's `license=` field. Worldline's own probe mods under
-`mods/probes/` are MIT.
+`loaders/probes/` are MIT.
 
 ## System tools used locally
 
@@ -159,8 +159,8 @@ values that the check rejects in a real descriptor. The check would run in the d
 the runtime input descriptor check.
 
 Today no descriptor declares `upstream=`, and these also lack `license=`:
-`artifacts/minecraft-b1.7.3-client.properties`, `artifacts/minecraft-b1.7.3-server.properties`,
-`artifacts/minecraft-1.2.5-client.properties`, `artifacts/minecraft-1.2.5-server.properties`,
-`artifacts/toolchains/fernflower.properties`, `artifacts/toolchains/retromcp.properties`.
-Outside `artifacts/`, `mappings/b1.7.3/calamus-intermediary-gen2.properties` and
-`mappings/b1.7.3/retromcp-generated.properties` carry `license.url=` but no `license=`.
+`games/b1.7.3/artifacts/minecraft-b1.7.3-client.properties`, `games/b1.7.3/artifacts/minecraft-b1.7.3-server.properties`,
+`games/1.2.5/artifacts/minecraft-1.2.5-client.properties`, `games/1.2.5/artifacts/minecraft-1.2.5-server.properties`,
+`toolchains/artifacts/fernflower.properties`, `toolchains/artifacts/retromcp.properties`.
+Outside `artifacts/`, `games/b1.7.3/mappings/calamus-intermediary-gen2.properties` and
+`games/b1.7.3/mappings/retromcp-generated.properties` carry `license.url=` but no `license=`.
