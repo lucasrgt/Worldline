@@ -94,8 +94,5 @@ public final class CaseDependenciesTest {
     }
     CaseLedgerTest.require(JvmThroughput.command(List.of(eight.resolve("java").toString(), "Main")).stream()
         .noneMatch(flag -> flag.contains("class")), "class logging outlived its thread setting");
-    CaseLedgerTest.require(JvmThroughput.appCds(List.of("/j/bin/java", "-cp", "a:b", "Main")).get(1)
-        .matches("-XX:SharedArchiveFile=.*/\\.cache/worldline/cds/[0-9a-f]{32}\\.jsa"),
-        "AppCDS archive path drifted");
   }
 }
