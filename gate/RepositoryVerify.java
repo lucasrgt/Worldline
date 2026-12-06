@@ -112,9 +112,9 @@ final class RepositoryVerify {
             for (SmokeDiscovery.Entry smoke : SmokeDiscovery.discover(root)) {
                 MilestoneContract contract = new MilestoneContract(root, smoke.id, build);
                 contract.validateAtlas(api);
-                contract.validateTestKit(api, testmodel, testapi);
+                contract.validatePlaytest(api, testmodel, testapi);
             }
-            System.out.println("  milestone Atlas + TestKit surfaces agree with descriptors");
+            System.out.println("  milestone Atlas + Playtest surfaces agree with descriptors");
         });
         report.step("tests", () -> new TestBuild(root, build, config.values(), modules, outputs).compileAndRun());
     }

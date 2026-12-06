@@ -23,6 +23,7 @@ final class MilestoneContract {
         this.root = root; this.id = id; this.build = build;
         this.directory = root.resolve("evidence/b1.7.3/vanilla/protocol/smokes").resolve(id).normalize();
         load(directory.resolve("smoke.properties"), descriptor);
+        PlaytestKeys.read(descriptor);
     }
 
     boolean officialRuntime() {
@@ -98,18 +99,18 @@ final class MilestoneContract {
         }
     }
 
-    void validateTestKit(Path api, Path testmodel, Path testapi) throws Exception {
+    void validatePlaytest(Path api, Path testmodel, Path testapi) throws Exception {
         String behavior = descriptor.getProperty("behavior");
         if (behavior == null || behavior.isBlank()) {
             validateToolingContract(api);
             return;
         }
-        require("behavior-evidence".equals(descriptor.getProperty("qualification.testkit"))
-                        || "equatable".equals(descriptor.getProperty("testkit.evidence")),
-                "Atlas behavior must expose equatable TestKit evidence");
+        require("behavior-evidence".equals(descriptor.getProperty("qualification.playtest"))
+                        || "equatable".equals(descriptor.getProperty("playtest.evidence")),
+                "Atlas behavior must expose equatable Playtest evidence");
         URL[] urls = {api.toUri().toURL(), testmodel.toUri().toURL(), testapi.toUri().toURL()};
         try (URLClassLoader loader = new URLClassLoader(urls, null)) {
-            Class<?> expectation = Class.forName("worldline.test.BehaviorExpectation", true, loader);
+            Class<?> expectation = Class.forName("org.lazuria.playtest.BehaviorExpectation", true, loader);
             Class<?> atlas = Class.forName("worldline.api.WorldlineBehavior", true, loader);
             expectation.getMethod("toMatchVanilla", atlas, String.class, String.class);
             expectation.getMethod("toMatchVanilla", String.class, String.class, String.class);
@@ -117,12 +118,12 @@ final class MilestoneContract {
     }
 
     private void validateToolingContract(Path api) throws Exception {
-        String contract = descriptor.getProperty("testkit.contract");
+        String contract = descriptor.getProperty("playtest.contract");
         if (contract == null || contract.isBlank()) return;
         try (URLClassLoader loader = new URLClassLoader(new URL[] {api.toUri().toURL()}, null)) {
             Class<?> type = Class.forName("worldline.api.WorldlineContract", true, loader);
             Object resolved = type.getMethod("require", String.class).invoke(null, contract.trim());
-            require(resolved != null, "TestKit contract did not resolve " + contract.trim());
+            require(resolved != null, "Playtest contract did not resolve " + contract.trim());
         }
     }
 
@@ -141,7 +142,7 @@ final class MilestoneContract {
             String atlas, String testkit, String atlasReason, String testkitReason) {
         if ("contract-evidence".equals(testkit)) {
             require(contract != null && !contract.isBlank(),
-                    "contract-evidence requires testkit.contract");
+                    "contract-evidence requires playtest.contract");
             require(("atlas.experiment." + milestone).equals(atlas),
                     "tooling contract qualification must name its Atlas experiment");
             return;
@@ -151,9 +152,9 @@ final class MilestoneContract {
         require(atlasReason != null && !atlasReason.isBlank(),
                 "Atlas non-applicability requires qualification.atlas.reason");
         require("not-applicable".equals(testkit),
-                "qualification.testkit must be contract-evidence or not-applicable");
+                "qualification.playtest must be contract-evidence or not-applicable");
         require(testkitReason != null && !testkitReason.isBlank(),
-                "TestKit non-applicability requires qualification.testkit.reason");
+                "Playtest non-applicability requires qualification.playtest.reason");
     }
 
     private static void expectQualificationFailure(String milestone, String contract,

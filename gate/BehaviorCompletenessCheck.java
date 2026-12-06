@@ -52,7 +52,7 @@ public final class BehaviorCompletenessCheck {
             Properties smoke = load(manifest);
             String directory = manifest.getParent().getFileName().toString();
             String behavior = smoke.getProperty("behavior", "").trim();
-            String contract = smoke.getProperty("testkit.contract", "").trim();
+            String contract = smoke.getProperty("playtest.contract", "").trim();
             require(behavior.isEmpty() || contract.isEmpty(),
                     "manifest declares behavior and tooling contract: " + relative(manifest));
             if (behavior.isEmpty() && contract.isEmpty()
@@ -125,13 +125,13 @@ public final class BehaviorCompletenessCheck {
     private void validateContract(Properties smoke, Path manifest, String identity,
             Set<String> catalog) throws IOException {
         require(TOKEN.matcher(identity).matches() && catalog.contains(identity),
-                "unknown TestKit contract " + identity + " in " + relative(manifest));
-        token(required(smoke, "testkit.fixture"), "fixture", manifest);
-        tokenList(required(smoke, "testkit.actions"), "actions", manifest);
-        tokenList(required(smoke, "testkit.observations"), "observations", manifest);
-        require("equatable".equals(required(smoke, "testkit.evidence")),
-                "testkit.evidence must be equatable in " + relative(manifest));
-        validateBinding(required(smoke, "testkit.binding"), manifest);
+                "unknown Playtest contract " + identity + " in " + relative(manifest));
+        token(required(smoke, "playtest.fixture"), "fixture", manifest);
+        tokenList(required(smoke, "playtest.actions"), "actions", manifest);
+        tokenList(required(smoke, "playtest.observations"), "observations", manifest);
+        require("equatable".equals(required(smoke, "playtest.evidence")),
+                "playtest.evidence must be equatable in " + relative(manifest));
+        validateBinding(required(smoke, "playtest.binding"), manifest);
         require(!"pending".equals(required(smoke, "expected.signature")),
                 "behavior signature is pending in " + relative(manifest));
         require(!"pending".equals(required(smoke, "expected.signal")),
@@ -143,19 +143,19 @@ public final class BehaviorCompletenessCheck {
         require("behavior-package".equals(required(smoke, "milestone.kind")),
                 "claim-level contract must be a behavior-package in " + relative(manifest));
         require("not-applicable".equals(required(smoke, "qualification.atlas"))
-                        && "not-applicable".equals(required(smoke, "qualification.testkit")),
+                        && "not-applicable".equals(required(smoke, "qualification.playtest")),
                 "claim-level contract must keep aggregate surfaces not-applicable in "
                         + relative(manifest));
         require(!required(smoke, "qualification.atlas.reason").isBlank()
-                        && !required(smoke, "qualification.testkit.reason").isBlank(),
+                        && !required(smoke, "qualification.playtest.reason").isBlank(),
                 "claim-level contract requires explicit aggregate-surface reasons in "
                         + relative(manifest));
-        token(required(smoke, "testkit.fixture"), "fixture", manifest);
-        tokenList(required(smoke, "testkit.actions"), "actions", manifest);
-        tokenList(required(smoke, "testkit.observations"), "observations", manifest);
-        require("equatable".equals(required(smoke, "testkit.evidence")),
-                "testkit.evidence must be equatable in " + relative(manifest));
-        String binding = required(smoke, "testkit.binding");
+        token(required(smoke, "playtest.fixture"), "fixture", manifest);
+        tokenList(required(smoke, "playtest.actions"), "actions", manifest);
+        tokenList(required(smoke, "playtest.observations"), "observations", manifest);
+        require("equatable".equals(required(smoke, "playtest.evidence")),
+                "playtest.evidence must be equatable in " + relative(manifest));
+        String binding = required(smoke, "playtest.binding");
         validateBinding(binding, manifest);
         require(!"pending".equals(required(smoke, "expected.signature"))
                         && !"pending".equals(required(smoke, "expected.signal")),
@@ -176,12 +176,12 @@ public final class BehaviorCompletenessCheck {
         require(declared.equals(evidenced), "claim-level milestone census set drifted in "
                 + relative(manifest));
         Set<String> bound = censusRows("testkit-bindings.tsv", milestone, row -> {
-            require(required(smoke, "testkit.fixture").equals(row.get("fixture"))
+            require(required(smoke, "playtest.fixture").equals(row.get("fixture"))
                             && binding.equals(row.get("binding")),
                     "claim-level milestone binding drifted: " + milestone);
             return row.get("subject_id") + "#" + row.get("template_id");
         });
-        require(declared.equals(bound), "claim-level milestone TestKit set drifted in "
+        require(declared.equals(bound), "claim-level milestone Playtest set drifted in "
                 + relative(manifest));
     }
 
@@ -246,7 +246,7 @@ public final class BehaviorCompletenessCheck {
         try (java.io.Reader reader = Files.newBufferedReader(path, StandardCharsets.UTF_8)) {
             properties.load(reader);
         }
-        return properties;
+        return PlaytestKeys.read(properties);
     }
 
     private static String required(Properties properties, String key) {

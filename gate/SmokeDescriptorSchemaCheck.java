@@ -7,7 +7,7 @@ import java.util.Properties;
 import java.util.Set;
 import java.util.regex.Pattern;
 
-/** Validates the canonical behavior/TestKit identity and explicit runner descriptor schema. */
+/** Validates the canonical behavior/Playtest identity and explicit runner descriptor schema. */
 final class SmokeDescriptorSchemaCheck {
     private static final Pattern TOKEN = Pattern.compile("[a-z][a-z0-9-]{0,62}");
     private SmokeDescriptorSchemaCheck() { }
@@ -24,15 +24,15 @@ final class SmokeDescriptorSchemaCheck {
                     "runner declaration drift: " + smoke.id);
             require(hash(values, "expected.signature") && present(values, "expected.signal"),
                     "behavior identity incomplete: " + smoke.id);
-            require((present(values, "testkit.contract") || present(values, "behavior")
+            require((present(values, "playtest.contract") || present(values, "behavior")
                             || present(values, "milestone.census.claims"))
-                            && present(values, "testkit.fixture")
-                            && present(values, "testkit.actions") && present(values, "testkit.observations")
-                            && present(values, "testkit.binding") && present(values, "testkit.evidence"),
-                    "TestKit identity incomplete: " + smoke.id);
-            require(token(values.getProperty("testkit.fixture")), "invalid fixture: " + smoke.id);
-            require(tokenList(values.getProperty("testkit.actions")), "invalid actions: " + smoke.id);
-            require(tokenList(values.getProperty("testkit.observations")),
+                            && present(values, "playtest.fixture")
+                            && present(values, "playtest.actions") && present(values, "playtest.observations")
+                            && present(values, "playtest.binding") && present(values, "playtest.evidence"),
+                    "Playtest identity incomplete: " + smoke.id);
+            require(token(values.getProperty("playtest.fixture")), "invalid fixture: " + smoke.id);
+            require(tokenList(values.getProperty("playtest.actions")), "invalid actions: " + smoke.id);
+            require(tokenList(values.getProperty("playtest.observations")),
                     "invalid observations: " + smoke.id);
             String era = values.getProperty("smoke.era", "");
             if (era.equals("qualification-v1")) {
@@ -67,7 +67,9 @@ final class SmokeDescriptorSchemaCheck {
                 "token bound self-test failed");
         require(!tokenList("exit,exit") && !tokenList("exit,"), "token list self-test failed");
     }
-    private static Properties load(Path path) throws Exception { return StrictProperties.load(path); }
+    private static Properties load(Path path) throws Exception {
+        return PlaytestKeys.read(StrictProperties.load(path));
+    }
     private static void require(boolean value, String message) {
         if (!value) throw new IllegalStateException(message);
     }

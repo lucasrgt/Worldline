@@ -56,6 +56,14 @@ final class WorldlineEvidenceTest {
             throw new AssertionError("behavior contract drifted");
         smoke.setProperty("testkit.evidence", "snapshot-only");
         fail(() -> WorldlineBehaviorContract.from(smoke));
+        Properties current = new Properties();
+        for (String name : smoke.stringPropertyNames())
+            current.setProperty(name.replaceFirst("^testkit[.]", "playtest."), smoke.getProperty(name));
+        current.setProperty("playtest.evidence", "equatable");
+        if (!WorldlineBehaviorContract.from(current).canonical().equals(contract.canonical()))
+            throw new AssertionError("playtest keys must read like the frozen testkit keys");
+        current.setProperty("testkit.fixture", "server-hostile-spawner");
+        fail(() -> WorldlineBehaviorContract.from(current));
         fail(() -> WorldlineEvidence.pin("m448-creeper-fuse-set", SIGNAL, "pending"));
         fail(() -> WorldlineBehavior.require("m446-zombie-door-break-set"));
         fail(() -> WorldlineBehavior.require("tnt-quasi-connectivity"));

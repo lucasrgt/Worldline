@@ -33,14 +33,14 @@ public final class WorldlineBehaviorContract {
 
     public static WorldlineBehaviorContract from(Properties properties) {
         if (properties == null) throw new NullPointerException("properties");
-        String evidence = required(properties, "testkit.evidence");
-        if (!EQUATABLE.equals(evidence)) throw new IllegalArgumentException("testkit.evidence");
+        String evidence = playtest(properties, "evidence");
+        if (!EQUATABLE.equals(evidence)) throw new IllegalArgumentException("playtest.evidence");
         return new WorldlineBehaviorContract(
                 WorldlineBehavior.require(required(properties, "behavior")),
-                required(properties, "testkit.fixture"),
-                split(required(properties, "testkit.actions")),
-                split(required(properties, "testkit.observations")),
-                required(properties, "testkit.binding"));
+                playtest(properties, "fixture"),
+                split(playtest(properties, "actions")),
+                split(playtest(properties, "observations")),
+                playtest(properties, "binding"));
     }
 
     public WorldlineBehavior behavior() { return behavior; }
@@ -76,6 +76,14 @@ public final class WorldlineBehaviorContract {
     private static String token(String value, String label) {
         if (value == null || !TOKEN.matcher(value).matches()) throw new IllegalArgumentException(label);
         return value;
+    }
+
+    /** {@code playtest.NAME}; descriptors frozen before 2.0 spell it {@code testkit.NAME}. */
+    private static String playtest(Properties properties, String name) {
+        boolean current = properties.getProperty("playtest." + name) != null;
+        if (current && properties.getProperty("testkit." + name) != null)
+            throw new IllegalArgumentException("both playtest." + name + " and testkit." + name);
+        return required(properties, (current ? "playtest." : "testkit.") + name);
     }
 
     private static String required(Properties properties, String key) {
