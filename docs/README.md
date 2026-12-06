@@ -44,7 +44,8 @@ Every page under `docs/` outside `docs/history/` is listed here; the gate fails 
 - [Playtest Gradle plugin](reference/playtest/api-reference/gradle-plugin.md): the 2.0 tasks and `playtest {}` block, and today's tasks, extension and discovery
 - [Playtest error codes](reference/playtest/api-reference/error-codes.md)
 - [Playtest server matrix](reference/playtest/server-matrix.md): every Beta 1.7.3 server command and property with its Playtest API
-- [Playtest rename map](reference/playtest/RENAME-MAP.md): identifiers that still say TestKit
+- [Playtest rename map](reference/playtest-rename-map.md): identifiers that still say TestKit
+- [Trace formats](reference/trace-formats.md): compiled targets, probe traces and `worldline-diff 2` reports
 - [Playtest capability matrix](reference/playtest/capability-parity.md): every engine capability, the Playtest surface that reaches it and its proof
 - [Vanilla behaviours](reference/playtest/vanilla-behaviours/index.md): what a behaviour and a family are, replaying one and what must match
 - [Vanilla behaviours: Mobs](reference/playtest/vanilla-behaviours/mobs.md)

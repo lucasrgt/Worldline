@@ -93,7 +93,7 @@ Old files keep working for one release, with a warning pointing at `playtest mig
 
 Implemented under the current names: the CLI command is `worldline migrate`, the Gradle block is
 `worldline {}`, and the reader is the `worldline.projectconfig` package. The
-[config file reference](config-reference.md) lists the keys.
+[config file reference](playtest/config-reference.md) lists the keys.
 
 | Current | Proposed | Notes |
 | --- | --- | --- |
