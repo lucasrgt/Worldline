@@ -12,6 +12,9 @@ import java.nio.file.Path;
  * {@code --fast} into that variable for the processes they start. Any other value fails.
  * {@code WORLDLINE_VERIFY_EVIDENCE=DIR} points a fast server lockstep verify at a copy of its
  * evidence directory (the gate's mutation self-test); full mode refuses it.
+ *
+ * <p>A full-mode case may run only one twin ({@link #sides}, set per thread by CaseSides): the side under test
+ * runs twice and its trace must equal the frozen hash, which already holds the other side's agreement.
  */
 final class VerifyMode {
   static final String ENV = "WORLDLINE_VERIFY";
@@ -37,9 +40,20 @@ final class VerifyMode {
           + " frozen evidence and never writes it; run it in full mode");
   }
 
-  /** The twins to run: both in full mode, only the official JAR in fast mode. */
+  private static final ThreadLocal<String> SIDE = new ThreadLocal<>();
+
+  /** The twin this thread's next full-mode cases run alone, or no argument for both twins again. */
+  static void sides(String... side) {
+    if (side.length == 0) SIDE.remove();
+    else if (side.length == 1 && (side[0].equals("mapped") || side[0].equals("official"))) SIDE.set(side[0]);
+    else throw new IllegalArgumentException("a side under test is mapped or official");
+  }
+
+  /** The twins to run: both in full mode, only the official JAR in fast mode, one side under test. */
   static String[] twins(String... full) {
-    return fast() ? new String[] {"official"} : full;
+    if (fast()) return new String[] {"official"};
+    String side = SIDE.get();
+    return side == null || !java.util.List.of(full).contains(side) ? full : new String[] {side};
   }
 
   /** Runs of each twin: two in full mode, one in fast mode. */
@@ -54,7 +68,8 @@ final class VerifyMode {
 
   /** The agreement wording of an oracle's result line, marked {@code mode=fast} in fast mode. */
   static String agreement(String full) {
-    return fast() ? "1 official process, " + MARK + ", MATCH" : full;
+    if (fast()) return "1 official process, " + MARK + ", MATCH";
+    return SIDE.get() == null ? full : "2 " + SIDE.get() + " processes, side under test, MATCH";
   }
 
   /** The evidence directory to read: the default, or in fast mode an override for self-tests. */
