@@ -89,9 +89,9 @@ public final class PlaytestAcceptance {
 
   /** The Atlas agent and hooks of the sensitivity runner, armed with the furnace defect only. */
   List<String> defectAgent() throws Exception {
-    Path sensitivity = root.resolve("tools/harness/sensitivity");
-    List<Path> sources = new ArrayList<>(List.of(root.resolve("tools/harness/HexDigest.java")));
-    sources.addAll(files(root.resolve("tools/harness/lockstep/agent"), ".java"));
+    Path sensitivity = root.resolve("oracles/harness/sensitivity");
+    List<Path> sources = new ArrayList<>(List.of(root.resolve("oracles/harness/HexDigest.java")));
+    sources.addAll(files(root.resolve("oracles/server-simulation/agent"), ".java"));
     sources.addAll(files(sensitivity.resolve("agent"), ".java"));
     Path agentClasses = build.resolve("agent-classes");
     Files.createDirectories(agentClasses);

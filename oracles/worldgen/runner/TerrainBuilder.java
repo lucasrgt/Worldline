@@ -33,12 +33,12 @@ final class TerrainBuilder {
   static Path buildTwins(Path root, Path out, TerrainGameVersion game, Path officialJar)
       throws Exception {
     Path classes = out.resolve("classes");
-    Path terrain = root.resolve("tools/harness/terrain");
+    Path terrain = root.resolve("oracles/worldgen");
     Path mappedBin = game.mappedBin(root);
     TerrainProcess.require(Files.isRegularFile(mappedBin.resolve("net/minecraft/src/World.class")),
         "mapped server classes missing under " + root.relativize(mappedBin));
     List<Path> inputs = new ArrayList<Path>(Arrays.asList(terrain.resolve("runner/TerrainBuilder.java"),
-        root.resolve("tools/harness/HexDigest.java"), mappedBin, officialJar));
+        root.resolve("oracles/harness/HexDigest.java"), mappedBin, officialJar));
     for (String part : Arrays.asList("launcher", "common", game.mappedSrcDir, game.officialSrcDir))
       inputs.add(terrain.resolve(part));
     CompileStamp stamp = new CompileStamp(classes.resolve("twins"), inputs);
@@ -50,7 +50,7 @@ final class TerrainBuilder {
     javac(root, classes.resolve("launcher"), null,
         TerrainProcess.javaSources(terrain.resolve("launcher")), true);
     List<Path> common = TerrainProcess.javaSources(terrain.resolve("common"));
-    common.add(root.resolve("tools/harness/HexDigest.java"));
+    common.add(root.resolve("oracles/harness/HexDigest.java"));
     List<Path> mappedSrc = new ArrayList<Path>(common);
     mappedSrc.addAll(TerrainProcess.javaSources(terrain.resolve(game.mappedSrcDir)));
     javac(root, classes.resolve("mapped"), mappedBin, mappedSrc, false);

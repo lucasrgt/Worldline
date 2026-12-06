@@ -1,8 +1,8 @@
 """Second Atlas campaign: run each first-party defect against the frozen cases of its domain until one
 detects it. Run from the repository root with JDK 21 on PATH.
 
-    python3 tools/harness/sensitivity/sweep.py --out local/reports/sensitivity-atlas/sweep
-    python3 tools/harness/sensitivity/sweep.py --out DIR --domain lockstep --game 1.2.5 --shard 0/3
+    python3 oracles/harness/sensitivity/sweep.py --out local/reports/sensitivity-atlas/sweep
+    python3 oracles/harness/sensitivity/sweep.py --out DIR --domain lockstep --game 1.2.5 --shard 0/3
 
 A defect is detected by the first case whose candidate observation differs (or whose oracle rejects
 it with a matched first-party diagnostic). It survives when it activates in some case and no case

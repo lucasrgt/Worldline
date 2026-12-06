@@ -29,16 +29,16 @@ public final class ServerMainCensusCheck {
     private static final String SERVER = "net/minecraft/server/MinecraftServer";
     static final RunLoopCensusCheck.Game B173 = new RunLoopCensusCheck.Game("b1.7.3",
             "quality/server-main-census.tsv", List.of("lockstep", "saves", "terrain", "census"), loops(),
-            Map.of("lockstep", List.of("tools/harness/lockstep/mapped"),
-                    "saves", List.of("tools/harness/saves/mapped"),
-                    "terrain", List.of("tools/harness/terrain/mapped"),
+            Map.of("lockstep", List.of("oracles/server-simulation/mapped"),
+                    "saves", List.of("oracles/saves/mapped"),
+                    "terrain", List.of("oracles/worldgen/mapped"),
                     "census", List.of("tools/harness/census/mapped")),
             List.of(), SubsystemExtractor.SERVER_DESC, SubsystemMappings.TINY_PATH);
     static final RunLoopCensusCheck.Game MC125 = new RunLoopCensusCheck.Game("1.2.5",
             "quality/server-main-census-1.2.5.tsv", List.of("lockstep", "saves", "terrain"), loops(),
-            Map.of("lockstep", List.of("tools/harness/lockstep/mapped125"),
-                    "saves", List.of("tools/harness/saves/mapped125"),
-                    "terrain", List.of("tools/harness/terrain/mapped125")),
+            Map.of("lockstep", List.of("oracles/server-simulation/mapped125"),
+                    "saves", List.of("oracles/saves/mapped125"),
+                    "terrain", List.of("oracles/worldgen/mapped125")),
             List.of(), "artifacts/minecraft-1.2.5-server.properties", "local/workspaces/1.2.5/conf/mappings.tiny");
     private static final Pattern CONSTRUCT = Pattern.compile("new\\s+MinecraftServer\\s*\\(\\s*\\)");
     private static final Pattern STAT_INIT =

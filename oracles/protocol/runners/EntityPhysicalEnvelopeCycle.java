@@ -12,7 +12,7 @@ public final class EntityPhysicalEnvelopeCycle {
 
   public static void main(String[] arguments) {
     if (!Arrays.equals(arguments, new String[] {ID})) {
-      System.err.println("usage: java tools/smoke/EntityPhysicalEnvelopeCycle.java " + ID);
+      System.err.println("usage: java oracles/protocol/runners/EntityPhysicalEnvelopeCycle.java " + ID);
       System.exit(2);
     }
     try { new EntityPhysicalEnvelopeCycle().execute(); }
@@ -55,7 +55,7 @@ public final class EntityPhysicalEnvelopeCycle {
 
   private void capture(Path output) throws Exception {
     SmokeSupport.recreate(root, output);
-    Process process = new ProcessBuilder("java", "tools/replay/Replay.java", "census",
+    Process process = new ProcessBuilder("java", "oracles/harness/replay/Replay.java", "census",
             output.toString()).directory(root.toFile()).redirectErrorStream(true).start();
     String text = new String(process.getInputStream().readAllBytes(), StandardCharsets.UTF_8);
     require(process.waitFor() == 0 && text.contains("WORLDLINE_CENSUS=PASS")

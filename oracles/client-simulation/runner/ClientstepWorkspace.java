@@ -13,7 +13,7 @@ import java.util.concurrent.TimeUnit;
  * output tree, RetroMCP workspace, official client JAR, and pinned JaCoCo JARs.
  */
 final class ClientstepWorkspace {
-  static final String HOME = "tools/harness/clientstep";
+  static final String HOME = "oracles/client-simulation";
   static final String ASM = "java.base/jdk.internal.org.objectweb.asm";
   /** The b1.7.3 evidence directory, which window mode (b1.7.3 only) reads. */
   static final String EVIDENCE = "evidence/b1.7.3/vanilla/client-simulation";

@@ -178,7 +178,7 @@ public final class BuildOrnitheClientProbe {
 
     private String sha256(Path path) throws Exception {
         return run(List.of(tool("java"), "-Xmx256m",
-                root.resolve("tools/harness/HexDigest.java").toString(),
+                root.resolve("oracles/harness/HexDigest.java").toString(),
                 "--sha256-file", path.toString()), 60).trim();
     }
 

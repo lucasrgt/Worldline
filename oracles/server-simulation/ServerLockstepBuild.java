@@ -65,13 +65,13 @@ final class ServerLockstepBuild {
   }
 
   private void compile(Path classes, Path mapped, Path official) throws Exception {
-    Path lockstep = root.resolve("tools/harness/lockstep");
+    Path lockstep = root.resolve("oracles/server-simulation");
     List<Path> common = sources(lockstep.resolve("common"));
-    common.add(root.resolve("tools/harness/HexDigest.java"));
-    common.add(root.resolve("tools/harness/wire/sync/NetworkWriterSchedule.java")); // the wire's writer schedule
+    common.add(root.resolve("oracles/harness/HexDigest.java"));
+    common.add(root.resolve("oracles/wire/sync/NetworkWriterSchedule.java")); // the wire's writer schedule
     javac(classes.resolve("launcher"), null, sources(lockstep.resolve("launcher")), false);
     List<Path> agent = sources(lockstep.resolve("agent"));
-    agent.add(root.resolve("tools/harness/HexDigest.java"));
+    agent.add(root.resolve("oracles/harness/HexDigest.java"));
     javac(classes.resolve("agent"), null, agent, true);
     ServerLockstepAgent.jar(classes);
     javac(classes.resolve("generator"), null, sources(lockstep.resolve("generator")), false);
@@ -122,9 +122,9 @@ final class ServerLockstepBuild {
       throws Exception {
     Path mappedR8 = TwinJava.compileMappedRelease8(root, game.id, classes.resolve("mapped-r8"), false);
     Path agentJar = classes.resolve("lockstep-agent-r8.jar");
-    Path lockstep = root.resolve("tools/harness/lockstep");
+    Path lockstep = root.resolve("oracles/server-simulation");
     List<Path> agentSrc = sources(lockstep.resolve("agent"));
-    agentSrc.add(root.resolve("tools/harness/HexDigest.java"));
+    agentSrc.add(root.resolve("oracles/harness/HexDigest.java"));
     CompileStamp stamp = new CompileStamp(classes.resolve("agent-r8-stamp"), agentSrc);
     if (!stamp.current() || !Files.isRegularFile(agentJar)) {
       stamp.invalidate();

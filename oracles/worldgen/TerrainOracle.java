@@ -18,13 +18,13 @@ import java.util.stream.Stream;
  * 1.2.5).
  *
  * <pre>
- * java -Xmx1g tools/harness/terrain/TerrainOracle.java verify [--game b1.7.3|1.2.5]
- * java -Xmx1g tools/harness/terrain/TerrainOracle.java freeze [--game b1.7.3|1.2.5]
- * java -Xmx1g tools/harness/terrain/TerrainOracle.java coverage [--game b1.7.3|1.2.5]
- * java -Xmx1g tools/harness/terrain/TerrainOracle.java generate-20 [--game b1.7.3|1.2.5]
- * java -Xmx1g tools/harness/terrain/TerrainOracle.java run SEED DIM [--game b1.7.3|1.2.5]
- * java -Xmx1g tools/harness/terrain/TerrainOracle.java real-start SEED [--game b1.7.3|1.2.5]
- * java -Xmx1g tools/harness/terrain/TerrainOracle.java check-m111
+ * java -Xmx1g oracles/worldgen/TerrainOracle.java verify [--game b1.7.3|1.2.5]
+ * java -Xmx1g oracles/worldgen/TerrainOracle.java freeze [--game b1.7.3|1.2.5]
+ * java -Xmx1g oracles/worldgen/TerrainOracle.java coverage [--game b1.7.3|1.2.5]
+ * java -Xmx1g oracles/worldgen/TerrainOracle.java generate-20 [--game b1.7.3|1.2.5]
+ * java -Xmx1g oracles/worldgen/TerrainOracle.java run SEED DIM [--game b1.7.3|1.2.5]
+ * java -Xmx1g oracles/worldgen/TerrainOracle.java real-start SEED [--game b1.7.3|1.2.5]
+ * java -Xmx1g oracles/worldgen/TerrainOracle.java check-m111
  * </pre>
  */
 public final class TerrainOracle {
@@ -38,7 +38,7 @@ public final class TerrainOracle {
             "terrain oracle is pinned to JDK 21 (found JDK " + javaFeature() + ")");
       if (arguments.length == 0)
         throw new IllegalArgumentException(
-            "usage: java -Xmx1g tools/harness/terrain/TerrainOracle.java "
+            "usage: java -Xmx1g oracles/worldgen/TerrainOracle.java "
                 + "verify|freeze|coverage|generate-N|run SEED DIM|real-start SEED|check-m111"
                 + " [--game b1.7.3|1.2.5]");
       List<String> rest = new ArrayList<String>(Arrays.asList(arguments));
@@ -65,7 +65,7 @@ public final class TerrainOracle {
   }
 
   private static Path compileRunner(Path root) throws Exception {
-    Path runnerDir = root.resolve("tools/harness/terrain/runner");
+    Path runnerDir = root.resolve("oracles/worldgen/runner");
     List<Path> sources = new ArrayList<Path>();
     try (Stream<Path> files = Files.list(runnerDir)) {
       for (Path p : files.collect(Collectors.toList()))
@@ -73,17 +73,17 @@ public final class TerrainOracle {
           sources.add(p);
     }
     Collections.sort(sources);
-    sources.add(root.resolve("tools/harness/HexDigest.java"));
-    sources.add(root.resolve("tools/harness/JvmThroughput.java"));
-    sources.add(root.resolve("tools/harness/CompileStamp.java"));
-    sources.add(root.resolve("tools/harness/VerifyMode.java"));
-    sources.add(root.resolve("tools/harness/GameSlots.java"));
-    sources.add(root.resolve("tools/harness/SensitivityRun.java"));
-    sources.add(root.resolve("tools/harness/VerifyReceipt.java"));
-    sources.add(root.resolve("tools/harness/BoundedSleep.java"));
-    sources.add(root.resolve("tools/harness/TwinJava.java"));
-    sources.add(root.resolve("tools/harness/GameJdk.java"));
-    sources.add(root.resolve("tools/harness/ObservedHashes.java"));
+    sources.add(root.resolve("oracles/harness/HexDigest.java"));
+    sources.add(root.resolve("oracles/harness/JvmThroughput.java"));
+    sources.add(root.resolve("oracles/harness/CompileStamp.java"));
+    sources.add(root.resolve("oracles/harness/VerifyMode.java"));
+    sources.add(root.resolve("oracles/harness/GameSlots.java"));
+    sources.add(root.resolve("oracles/harness/SensitivityRun.java"));
+    sources.add(root.resolve("oracles/harness/VerifyReceipt.java"));
+    sources.add(root.resolve("oracles/harness/BoundedSleep.java"));
+    sources.add(root.resolve("oracles/harness/TwinJava.java"));
+    sources.add(root.resolve("oracles/harness/GameJdk.java"));
+    sources.add(root.resolve("oracles/harness/ObservedHashes.java"));
     Path out = root.resolve(".worldline/terrain/classes/runner");
     Path stamp = out.resolve(".stamp");
     String key = stampKey(root, sources);

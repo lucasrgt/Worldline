@@ -23,7 +23,7 @@ public final class WireClientTimeoutTest {
             require(compiler != null, "no system Java compiler");
             int exit = compiler.run(null, null, null, "-encoding", "UTF-8", "--release", "21",
                     "-d", classes.toString(),
-                    ROOT.resolve("tools/harness/wire/proxy/WireClientTimeout.java").toString());
+                    ROOT.resolve("oracles/wire/proxy/WireClientTimeout.java").toString());
             require(exit == 0, "WireClientTimeout.java failed to compile");
             try (URLClassLoader loader = new URLClassLoader(new URL[] {classes.toUri().toURL()},
                     WireClientTimeoutTest.class.getClassLoader())) {

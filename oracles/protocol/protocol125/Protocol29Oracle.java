@@ -18,16 +18,16 @@ import java.util.stream.Stream;
  * Single-file entry point for the Minecraft 1.2.5 (Protocol 29) mod-scoped protocol smoke oracle.
  *
  * <pre>
- * java -Xmx1g tools/harness/protocol125/Protocol29Oracle.java dry-run [--variant <id>]
- * java -Xmx1g tools/harness/protocol125/Protocol29Oracle.java verify [--fast] [--variant <id>]
- * java -Xmx1g tools/harness/protocol125/Protocol29Oracle.java freeze [--variant <id>]
- * java -Xmx1g tools/harness/protocol125/Protocol29Oracle.java coverage [--variant <id>]
- * java -Xmx1g tools/harness/protocol125/Protocol29Oracle.java selftest
+ * java -Xmx1g oracles/protocol/protocol125/Protocol29Oracle.java dry-run [--variant <id>]
+ * java -Xmx1g oracles/protocol/protocol125/Protocol29Oracle.java verify [--fast] [--variant <id>]
+ * java -Xmx1g oracles/protocol/protocol125/Protocol29Oracle.java freeze [--variant <id>]
+ * java -Xmx1g oracles/protocol/protocol125/Protocol29Oracle.java coverage [--variant <id>]
+ * java -Xmx1g oracles/protocol/protocol125/Protocol29Oracle.java selftest
  * </pre>
  */
 public final class Protocol29Oracle {
   private final Path root = Paths.get("").toAbsolutePath().normalize();
-  private final Path srcDir = root.resolve("tools/harness/protocol125");
+  private final Path srcDir = root.resolve("oracles/protocol/protocol125");
   private final Path workDir = root.resolve(".worldline/protocol125");
 
   public static void main(String[] arguments) {
@@ -50,7 +50,7 @@ public final class Protocol29Oracle {
       boolean fast = fastFlag || envFast;
       if (rest.isEmpty()) {
         throw new IllegalArgumentException(
-            "usage: java -Xmx1g tools/harness/protocol125/Protocol29Oracle.java "
+            "usage: java -Xmx1g oracles/protocol/protocol125/Protocol29Oracle.java "
                 + "<dry-run|verify|freeze|coverage|selftest> [--fast] [--variant <id>] "
                 + "[--scenario <id>]");
       }
@@ -80,17 +80,17 @@ public final class Protocol29Oracle {
     cleanDir(harnessClasses);
 
     List<Path> sources = listJava(srcDir);
-    sources.add(root.resolve("tools/harness/BoundedSleep.java"));
+    sources.add(root.resolve("oracles/harness/BoundedSleep.java"));
     javac(classes, "8", null, sources);
     javac(harnessClasses, "21", classes.toString(), Arrays.asList(
-        root.resolve("tools/harness/HexDigest.java"),
-        root.resolve("tools/harness/JvmThroughput.java"),
-        root.resolve("tools/harness/GameSlots.java"),
-        root.resolve("tools/harness/VerifyMode.java"),
-        root.resolve("tools/harness/VerifyReceipt.java"),
-        root.resolve("tools/harness/TwinJava.java"),
-        root.resolve("tools/harness/GameJdk.java"),
-        root.resolve("tools/harness/ObservedHashes.java")));
+        root.resolve("oracles/harness/HexDigest.java"),
+        root.resolve("oracles/harness/JvmThroughput.java"),
+        root.resolve("oracles/harness/GameSlots.java"),
+        root.resolve("oracles/harness/VerifyMode.java"),
+        root.resolve("oracles/harness/VerifyReceipt.java"),
+        root.resolve("oracles/harness/TwinJava.java"),
+        root.resolve("oracles/harness/GameJdk.java"),
+        root.resolve("oracles/harness/ObservedHashes.java")));
 
     String cp = classes.toString() + File.pathSeparator + harnessClasses.toString();
     List<String> cmd = new ArrayList<String>();

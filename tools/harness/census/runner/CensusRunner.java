@@ -187,7 +187,7 @@ public final class CensusRunner {
     javac(classes.resolve("launcher"), null,
         CensusProcess.javaSources(censusDir.resolve("launcher")), true);
     List<Path> common = CensusProcess.javaSources(censusDir.resolve("common"));
-    common.add(root.resolve("tools/harness/HexDigest.java"));
+    common.add(root.resolve("oracles/harness/HexDigest.java"));
     List<Path> mappedSrc = new ArrayList<>(common);
     mappedSrc.addAll(CensusProcess.javaSources(censusDir.resolve("mapped")));
     javac(classes.resolve("mapped"), mappedBin, mappedSrc, false);

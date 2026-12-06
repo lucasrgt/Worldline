@@ -37,13 +37,13 @@ final class ProtocolTwinQualify {
       Properties p = new Properties();
       DataDrivenSupport.load(root.resolve("evidence/b1.7.3/vanilla/protocol/smokes").resolve(id)
               .resolve("smoke.properties"), p);
-      if ("tools/smoke/NativeInventoryRenderCycle.java".equals(p.getProperty("runner.source")))
+      if ("oracles/protocol/runners/NativeInventoryRenderCycle.java".equals(p.getProperty("runner.source")))
         hasNative = true;
     }
     if (!hasRun && !hasNative) return null;
     if (hasRun && !compileOnly) {
       DataDrivenSupport.capture(root, List.of("java", "tools/toolchains/Bootstrap.java", "retromcp"));
-      DataDrivenSupport.capture(root, List.of("java", "tools/harness/RuntimeCheck.java", "--required"));
+      DataDrivenSupport.capture(root, List.of("java", "oracles/harness/RuntimeCheck.java", "--required"));
       ensureWorkspace(firstRunConfig);
     }
     if (!compileOnly && twin.major() < 21) {

@@ -79,9 +79,9 @@ public final class DocValues {
         List<String> args = new ArrayList<>(List.of(
                 "-encoding", "UTF-8", "--release", "21", "-Xlint:all,-options", "-Werror",
                 "-d", out.toString(),
-                root.resolve("tools/harness/StrictProperties.java").toString(),
-                root.resolve("tools/harness/SafeTreeDelete.java").toString(),
-                root.resolve("tools/harness/ServerLockstepSubsystems.java").toString()));
+                root.resolve("oracles/harness/StrictProperties.java").toString(),
+                root.resolve("oracles/harness/SafeTreeDelete.java").toString(),
+                root.resolve("oracles/server-simulation/ServerLockstepSubsystems.java").toString()));
         try (Stream<Path> stream = Files.list(root.resolve("tools/harness/docvalues"))) {
             stream.filter(p -> p.toString().endsWith(".java"))
                     .sorted()

@@ -163,7 +163,7 @@ public final class ServerLockstep {
   void loadProof(String entry) throws Exception {
     if (!ServerLockstepCoverage.enabled() && twin.recordsEvidence())
       proof = FreezeProof.load(root, VerifyReceipt.receipts(root, entry), List.of("artifacts",
-          "tools/harness/lockstep/" + game.mappedSources), twin.version());
+          "oracles/server-simulation/" + game.mappedSources), twin.version());
   }
   String evidence(Path classes, Path script, boolean freeze) throws Exception {
     String name = stem(script);

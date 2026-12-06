@@ -17,22 +17,22 @@ import java.util.stream.Stream;
  * {@code --game b1.7.3} (the default) or {@code --game 1.2.5} picks the client; see
  * docs/reference/client-simulation.md.
  *
- * <p>This single-file JDK 21 entry point compiles {@code tools/harness/clientstep/runner/*.java}
+ * <p>This single-file JDK 21 entry point compiles {@code oracles/client-simulation/runner/*.java}
  * (plus {@code tools/harness/HexDigest} and {@code SafeTreeDelete}) into
  * {@code .worldline/clientstep/runner} and dispatches to {@code ClientstepRunner}.
  *
  * <pre>
- * java tools/harness/clientstep/ClientLockstep.java verify              # frozen evidence
- * java tools/harness/clientstep/ClientLockstep.java freeze              # rewrite frozen hashes
- * java tools/harness/clientstep/ClientLockstep.java verify:NAME         # one evidence script
- * java tools/harness/clientstep/ClientLockstep.java freeze:NAME         # refreeze one script
- * java tools/harness/clientstep/ClientLockstep.java NAME                # one evidence script, unchecked
- * java tools/harness/clientstep/ClientLockstep.java generate-SEED[-TICKS] # generated inputs
- * CLIENTSTEP_SCRIPT=PATH java tools/harness/clientstep/ClientLockstep.java run
+ * java oracles/client-simulation/ClientLockstep.java verify              # frozen evidence
+ * java oracles/client-simulation/ClientLockstep.java freeze              # rewrite frozen hashes
+ * java oracles/client-simulation/ClientLockstep.java verify:NAME         # one evidence script
+ * java oracles/client-simulation/ClientLockstep.java freeze:NAME         # refreeze one script
+ * java oracles/client-simulation/ClientLockstep.java NAME                # one evidence script, unchecked
+ * java oracles/client-simulation/ClientLockstep.java generate-SEED[-TICKS] # generated inputs
+ * CLIENTSTEP_SCRIPT=PATH java oracles/client-simulation/ClientLockstep.java run
  * CLIENTSTEP_COVERAGE=1 ...                                             # plus JaCoCo of the client JAR
- * java tools/harness/clientstep/ClientLockstep.java window:NAME         # real window in a private X display
- * java tools/harness/clientstep/ClientLockstep.java connect-verify       # evidence/connect, official server
- * java tools/harness/clientstep/ClientLockstep.java verify --game 1.2.5  # the 1.2.5 client evidence
+ * java oracles/client-simulation/ClientLockstep.java window:NAME         # real window in a private X display
+ * java oracles/client-simulation/ClientLockstep.java connect-verify       # evidence/connect, official server
+ * java oracles/client-simulation/ClientLockstep.java verify --game 1.2.5  # the 1.2.5 client evidence
  * </pre>
  */
 public final class ClientLockstep {
@@ -50,7 +50,7 @@ public final class ClientLockstep {
       if (fast && !rest.stream().anyMatch(word -> word.matches("(connect-|window-|seams-)?verify([:-].+)?")))
         throw new IllegalArgumentException(String.join(" ", rest) + " refuses WORLDLINE_VERIFY=fast (verify only)");
       Path root = Path.of("").toAbsolutePath().normalize();
-      if (!Files.isDirectory(root.resolve("tools/harness/clientstep/runner")))
+      if (!Files.isDirectory(root.resolve("oracles/client-simulation/runner")))
         throw new IllegalStateException("run from the Worldline repository root");
       Path classes = compileRunner(root);
       if (rest.size() == 1 && "--compile-only".equals(rest.get(0)))
@@ -77,24 +77,24 @@ public final class ClientLockstep {
   /** Compiles the runner into a cleared flat class directory when its stamp is stale. */
   private static Path compileRunner(Path root) throws Exception {
     List<Path> sources = new ArrayList<>();
-    try (Stream<Path> files = Files.list(root.resolve("tools/harness/clientstep/runner"))) {
+    try (Stream<Path> files = Files.list(root.resolve("oracles/client-simulation/runner"))) {
       files.filter(path -> path.toString().endsWith(".java")).sorted().forEach(sources::add);
     }
-    sources.add(root.resolve("tools/harness/HexDigest.java"));
-    sources.add(root.resolve("tools/harness/SafeTreeDelete.java"));
-    sources.add(root.resolve("tools/harness/BoundedSleep.java"));
-    sources.add(root.resolve("tools/harness/JvmThroughput.java"));
-    sources.add(root.resolve("tools/harness/CompileStamp.java"));
-    sources.add(root.resolve("tools/harness/SensitivityRun.java"));
-    sources.add(root.resolve("tools/harness/VerifyMode.java"));
-    sources.add(root.resolve("tools/harness/GameSlots.java"));
-    sources.add(root.resolve("tools/harness/VerifyReceipt.java"));
-    sources.add(root.resolve("tools/harness/TwinJava.java"));
-    sources.add(root.resolve("tools/harness/GameJdk.java"));
-    sources.add(root.resolve("tools/harness/ObservedHashes.java"));
-    sources.add(root.resolve("tools/harness/FreezeProof.java"));
-    sources.add(root.resolve("tools/harness/ServerLockstepModConfig.java"));
-    sources.add(root.resolve("tools/harness/ServerLockstepBridge.java"));
+    sources.add(root.resolve("oracles/harness/HexDigest.java"));
+    sources.add(root.resolve("oracles/harness/SafeTreeDelete.java"));
+    sources.add(root.resolve("oracles/harness/BoundedSleep.java"));
+    sources.add(root.resolve("oracles/harness/JvmThroughput.java"));
+    sources.add(root.resolve("oracles/harness/CompileStamp.java"));
+    sources.add(root.resolve("oracles/harness/SensitivityRun.java"));
+    sources.add(root.resolve("oracles/harness/VerifyMode.java"));
+    sources.add(root.resolve("oracles/harness/GameSlots.java"));
+    sources.add(root.resolve("oracles/harness/VerifyReceipt.java"));
+    sources.add(root.resolve("oracles/harness/TwinJava.java"));
+    sources.add(root.resolve("oracles/harness/GameJdk.java"));
+    sources.add(root.resolve("oracles/harness/ObservedHashes.java"));
+    sources.add(root.resolve("oracles/harness/FreezeProof.java"));
+    sources.add(root.resolve("oracles/server-simulation/ServerLockstepModConfig.java"));
+    sources.add(root.resolve("oracles/server-simulation/ServerLockstepBridge.java"));
     Path output = root.resolve(".worldline/clientstep/runner");
     Path stamp = output.resolveSibling("runner.stamp");
     List<String> javac = new ArrayList<>(List.of(javaTool("javac"), "-J-Xmx1g", "-encoding", "UTF-8",
@@ -105,7 +105,7 @@ public final class ClientLockstep {
         .append(System.getProperty("java.vm.version")).append('\n').append(String.join(" ", javac)).append('\n');
     for (Path source : sources)
       key.append(Files.size(source)).append(' ').append(Files.getLastModifiedTime(source).toMillis()).append('\n');
-    Path self = root.resolve("tools/harness/clientstep/ClientLockstep.java");
+    Path self = root.resolve("oracles/client-simulation/ClientLockstep.java");
     key.append(Files.size(self)).append(' ').append(Files.getLastModifiedTime(self).toMillis()).append('\n');
     if (Files.isRegularFile(stamp) && Files.readString(stamp).contentEquals(key)
         && Files.isRegularFile(output.resolve("ClientstepRunner.class")))

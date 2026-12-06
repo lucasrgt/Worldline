@@ -61,7 +61,7 @@ final class ProtocolCandidateRun {
     if (!id.equals(original.getProperty("id")) || !original.getProperty("runner.source").equals(
         extra.remove("runner.source")) || extra.stringPropertyNames().stream().anyMatch(k -> !k.startsWith("cycle.")))
       throw new IllegalArgumentException("invalid external adapter for " + id);
-    boolean composite = "tools/smoke/CompositeCycle.java".equals(original.getProperty("runner.source"));
+    boolean composite = "oracles/protocol/runners/CompositeCycle.java".equals(original.getProperty("runner.source"));
     if (composite) {
       CompositeCyclePlan plan = CompositeCyclePlan.load(root, id);
       if (!plan.nestedSources.isEmpty() || !plan.traceContains.isEmpty() || !plan.traceExcludes.isEmpty())
@@ -81,7 +81,7 @@ final class ProtocolCandidateRun {
   }
 
   private Path adapter(String id) {
-    return root.resolve("tools/harness/protocol-adapters").resolve(id + ".properties");
+    return root.resolve("oracles/protocol/adapters").resolve(id + ".properties");
   }
 
   void checkOutput(DataDrivenCyclePlan plan, String output) {
@@ -96,13 +96,13 @@ final class ProtocolCandidateRun {
 
   boolean bootstrap(String id, Properties config) {
     return external && id.equals("m20-server-bootstrap") && Files.isRegularFile(adapter(id))
-        && "tools/smoke/ServerBootstrapCycle.java".equals(config.getProperty("runner.source"));
+        && "oracles/protocol/runners/ServerBootstrapCycle.java".equals(config.getProperty("runner.source"));
   }
 
   List<String> bootstrapCommand(String id, Path workspace) {
     if ("1".equals(System.getenv("WORLDLINE_QUALIFY_COMPILE_ONLY")))
       throw new IllegalStateException("server bootstrap comparison requires execution");
-    return List.of("java", "-Xmx1g", "-Djava.awt.headless=true", "tools/smoke/ServerBootstrapCycle.java",
+    return List.of("java", "-Xmx1g", "-Djava.awt.headless=true", "oracles/protocol/runners/ServerBootstrapCycle.java",
         id, "--candidate", workspace.toString());
   }
 
@@ -172,7 +172,7 @@ final class ProtocolCandidateRun {
         if (!Files.isRegularFile(file)) continue;
         Properties p = new Properties();
         DataDrivenSupport.load(file, p);
-        if ("tools/smoke/DataDrivenCycle.java".equals(p.getProperty("runner.source"))
+        if ("oracles/protocol/runners/DataDrivenCycle.java".equals(p.getProperty("runner.source"))
             && "server".equals(p.getProperty("atlas.artifact")))
           ids.add(dir.getFileName().toString());
       }

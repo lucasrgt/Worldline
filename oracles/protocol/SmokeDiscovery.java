@@ -19,7 +19,7 @@ final class SmokeDiscovery {
 
     static List<Entry> discover(Path root) throws IOException {
         Path smokeRoot = root.resolve("evidence/b1.7.3/vanilla/protocol/smokes");
-        Path runnerRoot = root.resolve("tools/smoke");
+        Path runnerRoot = root.resolve("oracles/protocol/runners");
         List<Path> runners = javaFiles(runnerRoot);
         List<Draft> drafts = new ArrayList<>();
         try (Stream<Path> stream = Files.list(smokeRoot)) {

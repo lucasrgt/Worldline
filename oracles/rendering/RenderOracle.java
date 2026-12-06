@@ -13,10 +13,10 @@ import java.util.stream.Stream;
  * Single-file JDK 21 entry point for the Worldline Render &amp; GUI Oracle (Milestone M6).
  *
  * <pre>
- * java tools/harness/render/RenderOracle.java verify [scene]
- * java tools/harness/render/RenderOracle.java freeze [scene]
- * java tools/harness/render/RenderOracle.java scenes
- * java tools/harness/render/RenderOracle.java dump [scene]
+ * java oracles/rendering/RenderOracle.java verify [scene]
+ * java oracles/rendering/RenderOracle.java freeze [scene]
+ * java oracles/rendering/RenderOracle.java scenes
+ * java oracles/rendering/RenderOracle.java dump [scene]
  * </pre>
  */
 public final class RenderOracle {
@@ -31,7 +31,7 @@ public final class RenderOracle {
       }
       if (arguments.length == 0) {
         throw new IllegalArgumentException(
-            "usage: java tools/harness/render/RenderOracle.java verify|freeze|scenes|dump"
+            "usage: java oracles/rendering/RenderOracle.java verify|freeze|scenes|dump"
                 + "|coverage|coverage-official|options-verify|options-freeze|calibrate");
       }
       List<String> rest = new ArrayList<>(Arrays.asList(arguments));
@@ -64,21 +64,21 @@ public final class RenderOracle {
   }
 
   private static Path compileRunner(Path root) throws Exception {
-    Path runnerDir = root.resolve("tools/harness/render/runner");
+    Path runnerDir = root.resolve("oracles/rendering/runner");
     List<Path> sources = new ArrayList<>();
     try (Stream<Path> files = Files.list(runnerDir)) {
       files.filter(p -> p.toString().endsWith(".java")).sorted().forEach(sources::add);
     }
-    sources.add(root.resolve("tools/harness/HexDigest.java"));
-    sources.add(root.resolve("tools/harness/JvmThroughput.java"));
-    sources.add(root.resolve("tools/harness/CompileStamp.java"));
-    sources.add(root.resolve("tools/harness/VerifyMode.java"));
-    sources.add(root.resolve("tools/harness/GameSlots.java"));
-    sources.add(root.resolve("tools/harness/BoundedSleep.java"));
-    sources.add(root.resolve("tools/harness/TwinJava.java"));
-    sources.add(root.resolve("tools/harness/GameJdk.java"));
-    sources.add(root.resolve("tools/harness/ObservedHashes.java"));
-    sources.add(root.resolve("tools/harness/SensitivityRun.java"));
+    sources.add(root.resolve("oracles/harness/HexDigest.java"));
+    sources.add(root.resolve("oracles/harness/JvmThroughput.java"));
+    sources.add(root.resolve("oracles/harness/CompileStamp.java"));
+    sources.add(root.resolve("oracles/harness/VerifyMode.java"));
+    sources.add(root.resolve("oracles/harness/GameSlots.java"));
+    sources.add(root.resolve("oracles/harness/BoundedSleep.java"));
+    sources.add(root.resolve("oracles/harness/TwinJava.java"));
+    sources.add(root.resolve("oracles/harness/GameJdk.java"));
+    sources.add(root.resolve("oracles/harness/ObservedHashes.java"));
+    sources.add(root.resolve("oracles/harness/SensitivityRun.java"));
     Path out = root.resolve(".worldline/render/classes/runner");
     Path stamp = out.resolve(".stamp");
     String key = stampKey(root, sources);

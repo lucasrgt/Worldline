@@ -110,7 +110,7 @@ public final class DomainScenarioRunner {
             Map<String, String> env = new LinkedHashMap<String, String>();
             env.put("CLIENTSTEP_SCRIPT", compiledFile.toAbsolutePath().toString());
             execRecorder(root, List.of(javaBin(), "-Xmx1g",
-                    root.resolve("tools/harness/clientstep/ClientLockstep.java").toString(),
+                    root.resolve("oracles/client-simulation/ClientLockstep.java").toString(),
                     "run"), env, runDir.resolve("recorder.log"), options.timeoutSeconds());
             return readProduced(root.resolve(".worldline/clientstep/" + scenario.name() + ".trace"));
         }
@@ -119,7 +119,7 @@ public final class DomainScenarioRunner {
             String seed = compiled.metadata("seed", "17320110707");
             String dim = compiled.metadata("dimension", "0");
             List<String> cmd = new ArrayList<String>(List.of(javaBin(), "-Xmx1g",
-                    root.resolve("tools/harness/terrain/TerrainOracle.java").toString()));
+                    root.resolve("oracles/worldgen/TerrainOracle.java").toString()));
             if ("real-start".equals(mode)) {
                 cmd.add("real-start");
                 cmd.add(seed);
@@ -140,7 +140,7 @@ public final class DomainScenarioRunner {
         if (domain == EvidenceDomain.SAVES) {
             String caseName = compiled.metadata("case", "fresh-world");
             execRecorder(root, List.of(javaBin(), "-Xmx1g",
-                    root.resolve("tools/harness/saves/SavesOracle.java").toString(), caseName),
+                    root.resolve("oracles/saves/SavesOracle.java").toString(), caseName),
                     new LinkedHashMap<String, String>(), runDir.resolve("recorder.log"),
                     options.timeoutSeconds());
             return readProduced(root.resolve(".worldline/saves/" + caseName + ".digest"));
@@ -148,7 +148,7 @@ public final class DomainScenarioRunner {
         if (domain == EvidenceDomain.RENDERING) {
             String scene = compiled.metadata("scene", scenario.name());
             execRecorder(root, List.of(javaBin(), "-Xmx1g",
-                    root.resolve("tools/harness/render/RenderOracle.java").toString(),
+                    root.resolve("oracles/rendering/RenderOracle.java").toString(),
                     "verify", scene), new LinkedHashMap<String, String>(),
                     runDir.resolve("recorder.log"), options.timeoutSeconds());
             return readProduced(root.resolve(".worldline/render/runs/official-1/"
@@ -156,7 +156,7 @@ public final class DomainScenarioRunner {
         }
         Path wireOut = runDir.resolve("wire");
         execRecorder(root, List.of(javaBin(), "-Xmx1g",
-                root.resolve("tools/harness/wire/WireOracle.java").toString(),
+                root.resolve("oracles/wire/WireOracle.java").toString(),
                 "record", "--out", wireOut.toString()),
                 new LinkedHashMap<String, String>(), runDir.resolve("recorder.log"),
                 options.timeoutSeconds());

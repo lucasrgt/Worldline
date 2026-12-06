@@ -23,7 +23,7 @@ public final class DebugCycle {
 
   public static void main(String[] arguments) {
     if (!Arrays.equals(arguments, new String[] {ID})) {
-      System.err.println("usage: java tools/smoke/DebugCycle.java " + ID);
+      System.err.println("usage: java oracles/protocol/runners/DebugCycle.java " + ID);
       System.exit(2);
     }
     try {
@@ -74,7 +74,7 @@ public final class DebugCycle {
   /** Pipes the script into one debug session and returns its DEBUG lines. */
   private String debug(Path scenario) throws Exception {
     List<String> command = new ArrayList<>(
-        Arrays.asList("java", "tools/replay/Replay.java", "debug", scenario.toString(), SEED));
+        Arrays.asList("java", "oracles/harness/replay/Replay.java", "debug", scenario.toString(), SEED));
     Process process =
         new ProcessBuilder(command).directory(root.toFile()).redirectErrorStream(true).start();
     Files.write(build.resolve("script.txt"),
@@ -104,7 +104,7 @@ public final class DebugCycle {
   }
 
   private Result launcher(String... arguments) throws Exception {
-    List<String> command = new ArrayList<>(Arrays.asList("java", "tools/replay/Replay.java"));
+    List<String> command = new ArrayList<>(Arrays.asList("java", "oracles/harness/replay/Replay.java"));
     command.addAll(Arrays.asList(arguments));
     Process process =
         new ProcessBuilder(command).directory(root.toFile()).redirectErrorStream(true).start();

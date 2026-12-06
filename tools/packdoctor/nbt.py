@@ -1,5 +1,5 @@
 """Named Binary Tag and McRegion reading and writing for Beta saves, and the canonical NBT hash that version-3
-lockstep traces print for tile entities and mod entities (tools/harness/lockstep/common/LockstepNbt.java)."""
+lockstep traces print for tile entities and mod entities (oracles/server-simulation/common/LockstepNbt.java)."""
 
 from dataclasses import dataclass
 import gzip

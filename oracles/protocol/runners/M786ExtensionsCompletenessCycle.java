@@ -22,7 +22,7 @@ public final class M786ExtensionsCompletenessCycle {
 
     public static void main(String[] arguments) {
         if (!Arrays.equals(arguments, new String[] {ID})) {
-            System.err.println("usage: java tools/smoke/M786ExtensionsCompletenessCycle.java " + ID);
+            System.err.println("usage: java oracles/protocol/runners/M786ExtensionsCompletenessCycle.java " + ID);
             System.exit(2);
         }
         try {
@@ -34,8 +34,8 @@ public final class M786ExtensionsCompletenessCycle {
             SmokeSupport.recreate(ROOT, nested);
             String classpath = System.getProperty("java.class.path");
             run(Arrays.asList("javac", "-encoding", "UTF-8", "-classpath", classpath,
-                    "-d", nested.toString(), "tools/harness/SmokeSupport.java",
-                    "tools/smoke/M785PublicExtensionsSdkCycle.java"));
+                    "-d", nested.toString(), "oracles/protocol/SmokeSupport.java",
+                    "oracles/protocol/runners/M785PublicExtensionsSdkCycle.java"));
             String external = run(Arrays.asList("java", "-classpath",
                     nested + File.pathSeparator + classpath, "M785PublicExtensionsSdkCycle",
                     "m785-public-extensions-sdk"));

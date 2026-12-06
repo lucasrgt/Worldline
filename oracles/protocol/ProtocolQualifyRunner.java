@@ -66,7 +66,7 @@ final class ProtocolQualifyRunner {
       Properties p = new Properties();
       DataDrivenSupport.load(host.root.resolve("evidence/b1.7.3/vanilla/protocol/smokes").resolve(id)
               .resolve("smoke.properties"), p);
-      if ("tools/smoke/Run.java".equals(p.getProperty("runner.source"))) {
+      if ("oracles/protocol/runners/Run.java".equals(p.getProperty("runner.source"))) {
         firstRun = p;
         break;
       }
@@ -283,13 +283,13 @@ final class ProtocolQualifyRunner {
     Properties artifact = new Properties();
     DataDrivenSupport.load(host.root.resolve("artifacts/minecraft-b1.7.3-server.properties"), artifact);
     if (compileOnly) {
-      if (!Files.isRegularFile(host.root.resolve("tools/smoke/ServerBootstrapCycle.java")))
+      if (!Files.isRegularFile(host.root.resolve("oracles/protocol/runners/ServerBootstrapCycle.java")))
         throw new IllegalStateException("missing ServerBootstrapCycle.java");
       return "";
     }
     Path workspace = Files.createDirectories(build.resolve("run"));
     String output = host.run(List.of("java", "-Xmx1g", "-Djava.awt.headless=true",
-        "tools/smoke/ServerBootstrapCycle.java", id, "--qualify", workspace.toString()),
+        "oracles/protocol/runners/ServerBootstrapCycle.java", id, "--qualify", workspace.toString()),
         host.timeout(config), build);
     return host.capture.compare(config, output, "WORLDLINE_M20_OBSERVED=", "WORLDLINE_M20_SIGNATURE=");
   }

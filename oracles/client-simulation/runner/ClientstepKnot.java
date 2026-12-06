@@ -135,7 +135,7 @@ final class ClientstepKnot {
     MessageDigest digest = HexDigest.sha256();
     Path[] inputs = new Path[] {
         mappings, official,
-        root.resolve("tools/harness/clientstep/launcher/ClientstepIntermediaryRemap.java"),
+        root.resolve("oracles/client-simulation/launcher/ClientstepIntermediaryRemap.java"),
         classes.resolveSibling(classes.getFileName() + ".stamp")
     };
     for (Path file : inputs) {

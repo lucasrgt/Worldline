@@ -59,7 +59,7 @@ def catalog():
 
 
 def adapter(row):
-    return ROOT / "tools/harness/protocol-adapters" / (row["case"] + ".properties")
+    return ROOT / "oracles/protocol/adapters" / (row["case"] + ".properties")
 
 
 def runnable(row):
@@ -70,7 +70,7 @@ def runnable(row):
     plan = adapter(row)
     if not plan.is_file():
         return False
-    if f"runner.source=tools/smoke/{row['runner']}.java" not in plan.read_text().splitlines():
+    if f"runner.source=oracles/protocol/runners/{row['runner']}.java" not in plan.read_text().splitlines():
         raise ValueError("external adapter disagrees with frozen runner for " + row["case"])
     return True
 

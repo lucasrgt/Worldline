@@ -21,7 +21,7 @@ public final class M785PublicExtensionsSdkCycle {
 
     public static void main(String[] arguments) {
         if (!Arrays.equals(arguments, new String[] {ID})) {
-            System.err.println("usage: java tools/smoke/M785PublicExtensionsSdkCycle.java " + ID);
+            System.err.println("usage: java oracles/protocol/runners/M785PublicExtensionsSdkCycle.java " + ID);
             System.exit(2);
         }
         try { new M785PublicExtensionsSdkCycle().execute(); }

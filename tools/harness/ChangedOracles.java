@@ -30,17 +30,17 @@ public final class ChangedOracles {
   /** {target id, entry it inherits inputs from or "-", verify command}. */
   static final String[][] EXTRA = {
       {"vanilla/client-simulation#connect", "vanilla/client-simulation",
-          "java tools/harness/clientstep/ClientLockstep.java connect-verify"},
+          "java oracles/client-simulation/ClientLockstep.java connect-verify"},
       {"vanilla/client-simulation#window", "vanilla/client-simulation",
-          "java tools/harness/clientstep/ClientLockstep.java window-verify"},
+          "java oracles/client-simulation/ClientLockstep.java window-verify"},
       {"1.2.5/vanilla/client-simulation#connect", "1.2.5/vanilla/client-simulation",
-          "java tools/harness/clientstep/ClientLockstep.java connect-verify --game 1.2.5"},
-      {"vanilla/wire#multi", "vanilla/wire", "java tools/harness/wire/WireOracle.java verify --multi"},
-      {"vanilla/wire#replay", "vanilla/wire", "java tools/harness/wire/WireOracle.java replay-verify"},
+          "java oracles/client-simulation/ClientLockstep.java connect-verify --game 1.2.5"},
+      {"vanilla/wire#multi", "vanilla/wire", "java oracles/wire/WireOracle.java verify --multi"},
+      {"vanilla/wire#replay", "vanilla/wire", "java oracles/wire/WireOracle.java replay-verify"},
       {"1.2.5/vanilla/wire#multi", "1.2.5/vanilla/wire",
-          "java tools/harness/wire/WireOracle.java verify --game 1.2.5 --multi"},
-      {"render", "-", "java tools/harness/render/RenderOracle.java verify"},
-      {"render#options", "-", "java tools/harness/render/RenderOracle.java options-verify"},
+          "java oracles/wire/WireOracle.java verify --game 1.2.5 --multi"},
+      {"render", "-", "java oracles/rendering/RenderOracle.java verify"},
+      {"render#options", "-", "java oracles/rendering/RenderOracle.java options-verify"},
       {"census", "-", "java tools/harness/census/EntityItemCensus.java verify"}};
 
   /** One verify command, its derived input prefixes, and whether it can run in fast mode. */
@@ -113,9 +113,9 @@ public final class ChangedOracles {
     if (!file.equals("tools/harness/Gate.java"))
       return file;
     if (command.contains("--server-lockstep"))
-      return "tools/harness/ServerLockstep.java";
+      return "oracles/server-simulation/ServerLockstep.java";
     if (command.contains("--qualify"))
-      return "tools/harness/ExternalConformance.java";
+      return "oracles/protocol/ExternalConformance.java";
     throw new IllegalStateException("no oracle behind " + command);
   }
 

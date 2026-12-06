@@ -298,7 +298,7 @@ public final class Gate {
     private static void recreate(Path target) throws Exception {
         if (Files.exists(target, java.nio.file.LinkOption.NOFOLLOW_LINKS)) {
             Process process = new ProcessBuilder(javaTool("java"), Path.of(
-                    "tools/harness/SafeTreeDelete.java").toAbsolutePath().toString(), target.toString(),
+                    "oracles/harness/SafeTreeDelete.java").toAbsolutePath().toString(), target.toString(),
                     target.getParent().getParent().toString()).inheritIO().start();
             if (waitFor(process, 60) != 0) throw new java.io.IOException("safe Gate class cleanup failed");
         }

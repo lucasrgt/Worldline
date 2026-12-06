@@ -38,7 +38,7 @@ public final class ServerBootstrapCycle {
     boolean qualify = arguments.length == 3 && ID.equals(arguments[0])
         && "--qualify".equals(arguments[1]);
     if (!external && !qualify && !Arrays.equals(arguments, new String[] {ID})) {
-      System.err.println("usage: java tools/smoke/ServerBootstrapCycle.java " + ID);
+      System.err.println("usage: java oracles/protocol/runners/ServerBootstrapCycle.java " + ID);
       System.exit(2);
     }
     try {

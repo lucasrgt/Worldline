@@ -196,7 +196,7 @@ public final class BuildForge125Probe {
         return runCommand(List.of(
                 Paths.get(System.getProperty("java.home"), "bin", "java").toString(),
                 "-Xmx256m",
-                root.resolve("tools/harness/HexDigest.java").toString(),
+                root.resolve("oracles/harness/HexDigest.java").toString(),
                 "--sha256-file",
                 path.toString()), "HexDigest").trim();
     }

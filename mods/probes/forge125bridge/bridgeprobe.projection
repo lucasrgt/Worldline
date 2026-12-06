@@ -1,6 +1,6 @@
 lockstep-projection 1
 # The bridge probe's own state, compared between its native era (Forge 1.2.5) and Beta 1.7.3
-# through the lazuli-loader bridge with tools/harness/lockstep/projection/LockstepProjection.java.
+# through the lazuli-loader bridge with oracles/server-simulation/projection/LockstepProjection.java.
 block 212
 item 4268
 entity WorldlineBridgeProbeEntity

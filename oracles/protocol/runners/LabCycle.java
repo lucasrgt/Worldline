@@ -20,7 +20,7 @@ public final class LabCycle {
 
   public static void main(String[] arguments) {
     if (!Arrays.equals(arguments, new String[] {"lab-cycle"})) {
-      System.err.println("usage: java tools/smoke/LabCycle.java lab-cycle");
+      System.err.println("usage: java oracles/protocol/runners/LabCycle.java lab-cycle");
       System.exit(2);
     }
     try {

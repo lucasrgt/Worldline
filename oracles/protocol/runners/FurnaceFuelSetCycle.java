@@ -26,7 +26,7 @@ public final class FurnaceFuelSetCycle {
 
   public static void main(String[] arguments) {
     if (!Arrays.equals(arguments, new String[] {ID})) {
-      System.err.println("usage: java tools/smoke/FurnaceFuelSetCycle.java " + ID);
+      System.err.println("usage: java oracles/protocol/runners/FurnaceFuelSetCycle.java " + ID);
       System.exit(2);
     }
     try {

@@ -31,7 +31,7 @@ final class SensitivityRun {
         if (base.startsWith(runs) && !base.equals(runs)) return base;
       }
     }
-    throw new IllegalArgumentException("run sensitivity through tools/harness/sensitivity/run.py");
+    throw new IllegalArgumentException("run sensitivity through oracles/harness/sensitivity/run.py");
   }
 
   static void pair(Path mapped, Arm launch) throws Exception {

@@ -15,10 +15,10 @@ import java.util.stream.Stream;
  * 1.7.3 server and client, frozen as tolerance bands ({@code evidence/b1.7.3/vanilla/realtime/}).
  *
  * <pre>
- * java -Xmx1g tools/harness/realtime/RealtimeOracle.java check
- * java -Xmx1g tools/harness/realtime/RealtimeOracle.java verify [--runs N] [--server EXE] [--fast]
- * java -Xmx1g tools/harness/realtime/RealtimeOracle.java freeze [--runs N]
- * java -Xmx1g tools/harness/realtime/RealtimeOracle.java measure [--runs N] [--ablation ID] [--server EXE]
+ * java -Xmx1g oracles/realtime/RealtimeOracle.java check
+ * java -Xmx1g oracles/realtime/RealtimeOracle.java verify [--runs N] [--server EXE] [--fast]
+ * java -Xmx1g oracles/realtime/RealtimeOracle.java freeze [--runs N]
+ * java -Xmx1g oracles/realtime/RealtimeOracle.java measure [--runs N] [--ablation ID] [--server EXE]
  * </pre>
  *
  * {@code check} reads only the frozen bands and never starts the game; the gate runs it. The other
@@ -26,13 +26,13 @@ import java.util.stream.Stream;
  */
 public final class RealtimeOracle {
   private static final String ASM = "java.base/jdk.internal.org.objectweb.asm";
-  private static final List<String> SHARED = List.of("tools/harness/HexDigest.java",
-      "tools/harness/BoundedSleep.java", "tools/harness/GameSlots.java", "tools/harness/SafeTreeDelete.java",
-      "tools/harness/VerifyMode.java", "tools/harness/VerifyReceipt.java", "tools/harness/TwinJava.java",
-      "tools/harness/GameJdk.java", "tools/harness/JvmThroughput.java",
-      "tools/harness/wire/proxy/WireDecoder.java", "tools/harness/wire/proxy/WireDecoderEntities.java",
-      "tools/harness/wire/proxy/WireDecoderWorld.java", "tools/harness/wire/proxy/WirePacket.java",
-      "tools/harness/wire/proxy/WireExternalCommand.java");
+  private static final List<String> SHARED = List.of("oracles/harness/HexDigest.java",
+      "oracles/harness/BoundedSleep.java", "oracles/harness/GameSlots.java", "oracles/harness/SafeTreeDelete.java",
+      "oracles/harness/VerifyMode.java", "oracles/harness/VerifyReceipt.java", "oracles/harness/TwinJava.java",
+      "oracles/harness/GameJdk.java", "oracles/harness/JvmThroughput.java",
+      "oracles/wire/proxy/WireDecoder.java", "oracles/wire/proxy/WireDecoderEntities.java",
+      "oracles/wire/proxy/WireDecoderWorld.java", "oracles/wire/proxy/WirePacket.java",
+      "oracles/wire/proxy/WireExternalCommand.java");
 
   private RealtimeOracle() {
   }
@@ -59,7 +59,7 @@ public final class RealtimeOracle {
   private int execute(List<String> arguments, boolean fast) throws Exception {
     Path root = Path.of("").toAbsolutePath().normalize();
     Path out = root.resolve(".worldline/realtime");
-    Path tools = root.resolve("tools/harness/realtime");
+    Path tools = root.resolve("oracles/realtime");
     Path runner = compile(root, out.resolve("classes/runner"), sources(tools.resolve("runner"), root), List.of());
     Path launcher = compile(root, out.resolve("classes/launcher"), listSources(tools.resolve("launcher")),
         List.of("--add-exports", ASM + "=ALL-UNNAMED"));
@@ -123,7 +123,7 @@ public final class RealtimeOracle {
     if (Files.isRegularFile(stamp) && Files.readString(stamp, StandardCharsets.UTF_8).equals(key.toString()))
       return target;
     if (Files.exists(target))
-      run(List.of(java("java"), root.resolve("tools/harness/SafeTreeDelete.java").toString(), target.toString(),
+      run(List.of(java("java"), root.resolve("oracles/harness/SafeTreeDelete.java").toString(), target.toString(),
           root.resolve(".worldline").toString()), root);
     Files.createDirectories(target);
     List<String> javac = new ArrayList<>(List.of(java("javac"), "-J-Xmx1g", "-encoding", "UTF-8",

@@ -21,7 +21,7 @@ public final class BundleCycle {
 
   public static void main(String[] arguments) {
     if (!Arrays.equals(arguments, new String[] {"m5-reproduction-bundle"})) {
-      System.err.println("usage: java tools/smoke/BundleCycle.java m5-reproduction-bundle");
+      System.err.println("usage: java oracles/protocol/runners/BundleCycle.java m5-reproduction-bundle");
       System.exit(2);
     }
     try {
@@ -101,14 +101,14 @@ public final class BundleCycle {
   }
   private Replay replay(Path file) throws Exception {
     String output =
-        capture(Arrays.asList("java", "tools/replay/Replay.java", "replay", file.toString()));
+        capture(Arrays.asList("java", "oracles/harness/replay/Replay.java", "replay", file.toString()));
     require(output.contains("WORLDLINE_REPLAY=PASS"), "replay CLI marker missing");
     return new Replay(line(output, "bundle.sha256="), line(output, "snapshot.sha256="),
         line(output, "runtime="), line(output, "state="));
   }
   private void reject(Path file, String message) throws Exception {
     String output = captureFailure(
-        Arrays.asList("java", "tools/replay/Replay.java", "replay", file.toString()));
+        Arrays.asList("java", "oracles/harness/replay/Replay.java", "replay", file.toString()));
     require(output.contains(message), "CLI rejection did not report " + message);
   }
   private Path compile(Path source, Path output, List<Path> dependencies) throws Exception {

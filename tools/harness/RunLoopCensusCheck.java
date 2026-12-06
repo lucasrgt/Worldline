@@ -55,13 +55,13 @@ public final class RunLoopCensusCheck {
             "EntityRenderer.updateCameraAndRender",
             new String[] {"net/minecraft/src/EntityRenderer", "updateCameraAndRender", "(F)V"},
             "EntityRenderer.renderWorld", new String[] {"net/minecraft/src/EntityRenderer", "renderWorld", "(FJ)V"}),
-            Map.of("clientstep", List.of("tools/harness/clientstep/driver"),
-                    "render", List.of("tools/harness/render/mapped", "tools/harness/render/common"),
-                    "window", List.of("tools/harness/clientstep/driver")),
-            List.of("tools/harness/clientstep/driver/ClientstepBoundaries.java",
-                    "tools/harness/clientstep/driver/ClientstepFeel.java",
-                    "tools/harness/clientstep/driver/ClientstepFlatWorld.java",
-                    "tools/harness/clientstep/driver/ClientstepWindowMain.java"),
+            Map.of("clientstep", List.of("oracles/client-simulation/driver"),
+                    "render", List.of("oracles/rendering/mapped", "oracles/rendering/common"),
+                    "window", List.of("oracles/client-simulation/driver")),
+            List.of("oracles/client-simulation/driver/ClientstepBoundaries.java",
+                    "oracles/client-simulation/driver/ClientstepFeel.java",
+                    "oracles/client-simulation/driver/ClientstepFlatWorld.java",
+                    "oracles/client-simulation/driver/ClientstepWindowMain.java"),
             SubsystemExtractor.CLIENT_DESC, SubsystemMappings.TINY_PATH);
     static final Game MC125 = new Game("1.2.5", "quality/run-loop-census-1.2.5.tsv", List.of("clientstep"), ordered(
             "Minecraft.run", new String[] {"net/minecraft/client/Minecraft", "run", "()V"},
@@ -70,9 +70,9 @@ public final class RunLoopCensusCheck {
             "EntityRenderer.updateCameraAndRender",
             new String[] {"net/minecraft/src/EntityRenderer", "updateCameraAndRender", "(F)V"},
             "EntityRenderer.renderWorld", new String[] {"net/minecraft/src/EntityRenderer", "renderWorld", "(FJ)V"}),
-            Map.of("clientstep", List.of("tools/harness/clientstep/driver125")),
-            List.of("tools/harness/clientstep/driver125/ClientstepBoundaries.java",
-                    "tools/harness/clientstep/driver125/ClientstepFlatWorld.java"),
+            Map.of("clientstep", List.of("oracles/client-simulation/driver125")),
+            List.of("oracles/client-simulation/driver125/ClientstepBoundaries.java",
+                    "oracles/client-simulation/driver125/ClientstepFlatWorld.java"),
             "artifacts/minecraft-1.2.5-client.properties", "local/workspaces/1.2.5/conf/mappings.tiny");
     static final List<Game> GAMES = List.of(B173, MC125);
 

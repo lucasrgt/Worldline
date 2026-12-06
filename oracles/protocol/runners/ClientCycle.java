@@ -26,7 +26,7 @@ public final class ClientCycle {
 
   public static void main(String[] arguments) {
     if (!Arrays.equals(arguments, new String[] {ID})) {
-      System.err.println("usage: java tools/smoke/ClientCycle.java " + ID);
+      System.err.println("usage: java oracles/protocol/runners/ClientCycle.java " + ID);
       System.exit(2);
     }
     try {

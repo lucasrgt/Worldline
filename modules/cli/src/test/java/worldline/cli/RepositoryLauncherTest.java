@@ -12,7 +12,7 @@ public final class RepositoryLauncherTest {
         Path output = Files.createTempFile("worldline-atlas-launcher", ".log");
         Process child = null;
         try {
-            ProcessBuilder launcher = new ProcessBuilder("java", "tools/replay/Replay.java",
+            ProcessBuilder launcher = new ProcessBuilder("java", "oracles/harness/replay/Replay.java",
                     "atlas", "coverage").redirectErrorStream(true).redirectOutput(output.toFile());
             Path tests = Path.of(System.getProperty("worldline.test.classes",
                     ".worldline/build/test-classes")).toAbsolutePath().normalize();

@@ -26,7 +26,7 @@ final class ScenarioSources {
         indexJava(root.resolve("modules/testapi/src/main/java"));
         indexJava(root.resolve("modules/testkit/src/main/java"));
         indexJava(root.resolve("modules/smoketest/src/main/java"));
-        indexJava(root.resolve("tools/smoke"));
+        indexJava(root.resolve("oracles/protocol/runners"));
     }
 
     List<SuiteEntry> loadSuite() throws IOException {
@@ -51,7 +51,7 @@ final class ScenarioSources {
     private List<Path> resolveDelegated(String runner, Properties props, List<Path> own) throws IOException {
         Set<Path> refs = new LinkedHashSet<>();
         if (own.isEmpty()) {
-            Path runnerFile = root.resolve("tools/smoke").resolve(runner + ".java");
+            Path runnerFile = root.resolve("oracles/protocol/runners").resolve(runner + ".java");
             if (Files.isRegularFile(runnerFile)) refs.add(runnerFile);
         }
         String nested = props.getProperty("cycle.nested.sources", "");

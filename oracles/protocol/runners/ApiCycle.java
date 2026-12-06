@@ -20,7 +20,7 @@ public final class ApiCycle {
 
   public static void main(String[] arguments) {
     if (!Arrays.equals(arguments, new String[] {"m3-domain-api"})) {
-      System.err.println("usage: java tools/smoke/ApiCycle.java m3-domain-api");
+      System.err.println("usage: java oracles/protocol/runners/ApiCycle.java m3-domain-api");
       System.exit(2);
     }
     try {

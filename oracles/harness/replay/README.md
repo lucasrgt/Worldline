@@ -3,8 +3,8 @@
 From the repository root:
 
 ```sh
-python3 tools/replay/trace_diff.py expected.trace observed.trace --context 3
-python3 tools/replay/trace_diff.py expected.trace observed.trace --format json --output diff.json
+python3 oracles/harness/replay/trace_diff.py expected.trace observed.trace --context 3
+python3 oracles/harness/replay/trace_diff.py expected.trace observed.trace --format json --output diff.json
 ```
 
 The command reads the recorder formats documented in [the server](../../docs/reference/server-simulation.md),
@@ -24,7 +24,7 @@ their dimension, save chunks include the region path, and packet identities incl
 and sequence number. A changed aggregate hash identifies the changed field. Its content cannot
 identify individual blocks. Section hashes let long matching sections pass without tokenizing them.
 
-To run the tests, use `python3 -B tools/replay/test_trace_diff.py`. To include a published worldgen
+To run the tests, use `python3 -B oracles/harness/replay/test_trace_diff.py`. To include a published worldgen
 hash in the tests, set `WORLDLINE_DIFF_TERRAIN` to a local full trace for the Beta m111 overworld
 seed. The test checks its SHA-256 against the frozen digests before changing a copy.
 

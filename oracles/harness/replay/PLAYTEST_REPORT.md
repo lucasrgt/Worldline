@@ -5,7 +5,7 @@ Run with Python 3.11+, and a JDK on PATH for images. Open the generated `index.h
 and domain, including trace field differences and frame measurements.
 
 ```sh
-python3 -B tools/replay/playtest_report.py --out .worldline/playtest \
+python3 -B oracles/harness/replay/playtest_report.py --out .worldline/playtest \
   --verify .worldline/reports/verify.json \
   --receipt evidence/1.2.5/vanilla/protocol/receipts/verify.properties \
   --trace b1.7.3 vanilla server-simulation my-case 'Mapped control' 'Mutated mapped' control.trace candidate.trace \
@@ -27,4 +27,4 @@ CI check. A mutated comparison and an unmodified full verify are separate record
   one failure. Exit 2 indicates invalid inputs. Keep mod inputs and generated mod reports in
   `local/`.
 
-Run `python3 -B tools/replay/test_playtest_report.py` for format, failure-accounting and image tests.
+Run `python3 -B oracles/harness/replay/test_playtest_report.py` for format, failure-accounting and image tests.

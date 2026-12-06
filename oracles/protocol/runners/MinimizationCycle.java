@@ -22,7 +22,7 @@ public final class MinimizationCycle {
 
   public static void main(String[] arguments) {
     if (!Arrays.equals(arguments, new String[] {ID})) {
-      System.err.println("usage: java tools/smoke/MinimizationCycle.java " + ID);
+      System.err.println("usage: java oracles/protocol/runners/MinimizationCycle.java " + ID);
       System.exit(2);
     }
     try {

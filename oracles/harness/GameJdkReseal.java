@@ -22,7 +22,7 @@ import java.util.concurrent.TimeUnit;
  * PIN) and prints {@code GameJdk status}. Entries in {@code secondary.entries} are never touched.
  */
 final class GameJdkReseal {
-  private static final String L = "tools/harness/clientstep/ClientLockstep.java";
+  private static final String L = "oracles/client-simulation/ClientLockstep.java";
 
   record Step(String id, boolean local, String command, List<String> entries) { }
 

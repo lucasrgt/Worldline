@@ -21,7 +21,7 @@ public final class TraceCycle {
 
   public static void main(String[] arguments) {
     if (!Arrays.equals(arguments, new String[] {"m6-trace-explorer"})) {
-      System.err.println("usage: java tools/smoke/TraceCycle.java m6-trace-explorer");
+      System.err.println("usage: java oracles/protocol/runners/TraceCycle.java m6-trace-explorer");
       System.exit(2);
     }
     try {
@@ -87,7 +87,7 @@ public final class TraceCycle {
     return line(output, "WORLDLINE_STATE_TRACE=");
   }
   private Result cli(String... arguments) throws Exception {
-    List<String> command = new ArrayList<>(Arrays.asList("java", "tools/replay/Replay.java"));
+    List<String> command = new ArrayList<>(Arrays.asList("java", "oracles/harness/replay/Replay.java"));
     command.addAll(Arrays.asList(arguments));
     return result(command);
   }

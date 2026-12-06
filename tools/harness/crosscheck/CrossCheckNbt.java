@@ -45,8 +45,8 @@ final class CrossCheckNbt {
         results.add(new CrossCheckModel.CheckResult(
                 "nbt.saves-vs-lockstep-nbt-gap", AXIS,
                 "saves vs server-simulation (b1.7.3 & 1.2.5)",
-                "evidence/b1.7.3/vanilla/saves/schemas/*; tools/harness/lockstep/common/LockstepNbt.java; "
-                        + "tools/harness/saves/inspector/NbtModel.java",
+                "evidence/b1.7.3/vanilla/saves/schemas/*; oracles/server-simulation/common/LockstepNbt.java; "
+                        + "oracles/saves/inspector/NbtModel.java",
                 CrossCheckModel.Status.HASH_ONLY_GAP,
                 "lockstep v3/v4 te/nbt= traces commit only SHA-256 digests, and LockstepNbt writes "
                         + "compound key before value-type (no root name, 16 hex) whereas saves NbtModel writes "

@@ -119,7 +119,7 @@ final class ServerLockstepKnot {
       throws IOException {
     MessageDigest digest = HexDigest.sha256();
     for (Path file : List.of(variant.mappings(), official,
-        root.resolve("tools/harness/lockstep/remap/LockstepRemap.java")))
+        root.resolve("oracles/server-simulation/remap/LockstepRemap.java")))
       digestFile(digest, file);
     return classes.resolve(TWIN + "-" + HexDigest.hex(digest.digest()).substring(0, 16));
   }
@@ -146,7 +146,7 @@ final class ServerLockstepKnot {
     List<String> javac = new ArrayList<>(List.of(tool("javac"), "-J-Xmx1g", "-encoding", "UTF-8",
         "-Xlint:all", "-Werror", "-d", remap.toString()));
     javac.addAll(exports);
-    javac.add(root.resolve("tools/harness/lockstep/remap/LockstepRemap.java").toString());
+    javac.add(root.resolve("oracles/server-simulation/remap/LockstepRemap.java").toString());
     ProcessCapture.require(root, javac, 180);
     List<String> run = new ArrayList<>(List.of(tool("java"), "-Xmx1g"));
     run.addAll(exports);

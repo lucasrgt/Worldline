@@ -19,7 +19,7 @@ public final class SnapshotCycle {
 
   public static void main(String[] arguments) {
     if (!Arrays.equals(arguments, new String[] {"m4-durable-snapshot"})) {
-      System.err.println("usage: java tools/smoke/SnapshotCycle.java m4-durable-snapshot");
+      System.err.println("usage: java oracles/protocol/runners/SnapshotCycle.java m4-durable-snapshot");
       System.exit(2);
     }
     try {

@@ -49,27 +49,28 @@ public final class VerifyFastTest {
         + families);
     long lockstep = targets.stream().filter(target -> family(target.id()).equals("server-simulation")).count();
     require(lockstep >= 9, "expected the vanilla and variant server-simulation targets, found " + lockstep);
-    expect(oracles, targets, "tools/harness/render/runner/RenderRunner.java", "render");
-    expect(oracles, targets, "tools/harness/render/scenes/new-scene.scene", "render");
-    expect(oracles, targets, "tools/harness/lockstep/common/LockstepClient.java", "lighting", "server-simulation");
-    expect(oracles, targets, "tools/harness/ServerLockstepVariants.java", "lighting", "server-simulation");
+    expect(oracles, targets, "oracles/rendering/runner/RenderRunner.java", "render");
+    expect(oracles, targets, "oracles/rendering/scenes/new-scene.scene", "render");
+    expect(oracles, targets, "oracles/server-simulation/common/LockstepClient.java", "lighting", "server-simulation");
+    expect(oracles, targets, "oracles/server-simulation/ServerLockstepVariants.java", "lighting",
+            "server-simulation");
     expect(oracles, targets, "evidence/b1.7.3/vanilla/server-simulation/m1-world.sha256", "lighting",
             "server-simulation");
-    expect(oracles, targets, "tools/harness/terrain/runner/TerrainRunner.java", "worldgen");
-    expect(oracles, targets, "tools/harness/saves/inspector/SavesRunner.java", "saves");
-    expect(oracles, targets, "tools/harness/saves/inspector/RegionInspector.java", "saves", "wire");
-    expect(oracles, targets, "tools/harness/wire/proxy/WireRunner.java", "wire");
+    expect(oracles, targets, "oracles/worldgen/runner/TerrainRunner.java", "worldgen");
+    expect(oracles, targets, "oracles/saves/inspector/SavesRunner.java", "saves");
+    expect(oracles, targets, "oracles/saves/inspector/RegionInspector.java", "saves", "wire");
+    expect(oracles, targets, "oracles/wire/proxy/WireRunner.java", "wire");
     expect(oracles, targets, "tools/harness/census/runner/CensusRunner.java", "census");
-    expect(oracles, targets, "tools/harness/clientstep/runner/ClientstepRunner.java", "client-seams",
+    expect(oracles, targets, "oracles/client-simulation/runner/ClientstepRunner.java", "client-seams",
         "client-simulation");
     expect(oracles, targets, "docs/STATUS.md");
     expect(oracles, targets, "tools/harness/Gate.java");
     List<String> every = new ArrayList<>(FAST);
     every.add("protocol"); // --qualify refuses fast mode through VerifyMode too
     every.add("realtime"); // the real-time runner reads the mode for its run count
-    expect(oracles, targets, "tools/harness/VerifyMode.java", every.toArray(String[]::new));
+    expect(oracles, targets, "oracles/harness/VerifyMode.java", every.toArray(String[]::new));
     Map<ChangedOracles.Target, String> all = oracles.select(targets,
-        List.of("tools/harness/lockstep/common/LockstepClient.java"));
+        List.of("oracles/server-simulation/common/LockstepClient.java"));
     long selectedLockstep = all.keySet().stream().filter(t -> family(t.id()).equals("server-simulation")).count();
     require(selectedLockstep == lockstep, "a lockstep source selected " + selectedLockstep
         + " of " + lockstep + " server-simulation targets");
@@ -100,7 +101,7 @@ public final class VerifyFastTest {
     ChangedDomains domains = new ChangedDomains(ROOT);
     Set<String> qualify = new TreeSet<>();
     for (String entry : entries)
-      if (domains.selection(manifest, entry, List.of("tools/harness/ServerLockstepGame.java")) != null)
+      if (domains.selection(manifest, entry, List.of("oracles/server-simulation/ServerLockstepGame.java")) != null)
         qualify.add(entry);
     require(qualify.equals(Set.of("1.2.5/vanilla/server-simulation", "1.2.5/forge-1.2.5/server-simulation",
         "1.2.5/forge-1.2.5+packdoctor/server-simulation", "1.2.5/forge-1.2.5+bridgeprobe/server-simulation",

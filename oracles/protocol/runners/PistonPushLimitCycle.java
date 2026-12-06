@@ -14,7 +14,7 @@ public final class PistonPushLimitCycle {
   private final Properties config = new Properties(), artifact = new Properties();
   public static void main(String[] a) {
     if (!Arrays.equals(a, new String[] {ID})) {
-      System.err.println("usage: java tools/smoke/PistonPushLimitCycle.java " + ID);
+      System.err.println("usage: java oracles/protocol/runners/PistonPushLimitCycle.java " + ID);
       System.exit(2);
     }
     try {

@@ -12,7 +12,7 @@ import java.util.stream.Stream;
 /** Enforces statement ceilings while legacy packing debt can only decrease. */
 final class SmokeStatementBudget {
     /** Smoke runners and frozen smoke sources; the policy keys use the labels "runners" and "smokes". */
-    static final String RUNNERS = "tools/smoke";
+    static final String RUNNERS = "oracles/protocol/runners";
     static final String SMOKES = "evidence/b1.7.3/vanilla/protocol/smokes";
     private final Path root;
     private final Properties config = new Properties();

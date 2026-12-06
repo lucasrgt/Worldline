@@ -4,7 +4,7 @@ Each probe runs the official twin with the key, checks that stripping the key's 
 the frozen pin byte for byte, then runs the unmodified mapped control and the candidate against the
 official observation. Run from the repository root with JDK 21 on PATH:
 
-    python3 tools/harness/sensitivity/sweep_probes.py --out local/reports/sensitivity-atlas/sweep-probes
+    python3 oracles/harness/sensitivity/sweep_probes.py --out local/reports/sensitivity-atlas/sweep-probes
 """
 import argparse
 import hashlib

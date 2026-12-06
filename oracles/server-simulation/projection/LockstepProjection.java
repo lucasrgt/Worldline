@@ -15,7 +15,7 @@ import java.util.TreeMap;
  * them. Built for cross-era runs (a mod on its native era against the same mod on Beta 1.7.3
  * through a bridge), where the worlds differ and only the mod's own state can be compared.
  *
- * <pre>java tools/harness/lockstep/projection/LockstepProjection.java SPEC A.trace B.trace</pre>
+ * <pre>java oracles/server-simulation/projection/LockstepProjection.java SPEC A.trace B.trace</pre>
  *
  * The spec ({@code lockstep-projection 1}) names the mod's block ids, item ids, entity names,
  * TileEntity names and payload channels. Each observation class is compared as a sequence of

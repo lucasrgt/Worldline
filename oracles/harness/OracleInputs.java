@@ -13,7 +13,7 @@ import java.util.stream.Stream;
 
 /**
  * The repository paths an oracle reads, derived from its source tree so that nobody maintains them
- * by hand. An oracle whose entry point lives in its own directory (tools/harness/terrain/...) reads
+ * by hand. An oracle whose entry point lives in its own directory (oracles/worldgen/...) reads
  * that whole directory. Every Java source it compiles is then scanned: each repository path in a
  * string literal is an input (a file, or a prefix such as {@code artifacts/minecraft-}), a literal
  * that names a harness source or directory is scanned in turn, and a top-level harness source (one

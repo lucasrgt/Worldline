@@ -47,12 +47,12 @@ public final class StationApiAgentBuilder {
     recreate(agentClasses);
     recreate(glClasses);
     List<Path> bootSources = new ArrayList<>();
-    collectJava(root.resolve("tools/harness/render/bridge"), bootSources);
+    collectJava(root.resolve("oracles/rendering/bridge"), bootSources);
     collectJava(root.resolve("tools/harness/stationapi/hooks"), bootSources);
     javac(root, bootClasses, null, bootSources, false);
     writeJar(bootClasses, bootstrapJar, null);
     List<Path> glSources = new ArrayList<>();
-    collectJava(root.resolve("tools/harness/render/gl"), glSources);
+    collectJava(root.resolve("oracles/rendering/gl"), glSources);
     javac(root, glClasses, bootClasses.toString(), glSources, false);
     List<Path> agentSources = new ArrayList<>();
     collectJava(root.resolve("tools/harness/stationapi/agent"), agentSources);
@@ -62,7 +62,7 @@ public final class StationApiAgentBuilder {
   }
 
   private static void buildNative(Path root, Path target) throws Exception {
-    Path source = root.resolve("tools/harness/render/native/worldline_render_gl.c");
+    Path source = root.resolve("oracles/rendering/native/worldline_render_gl.c");
     Path javaHome = Path.of(System.getProperty("java.home"));
     List<String> cmd = List.of(
         "gcc", "-shared", "-fPIC", "-O2", "-Wall", "-Wextra", "-Werror",

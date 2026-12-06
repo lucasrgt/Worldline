@@ -44,7 +44,7 @@ final class ClientstepBuild {
     String asm = ClientstepWorkspace.ASM;
     javac(classes.resolve("headless"), null, sources(home.resolve("headless")), List.of("--release", "8"));
     List<Path> launcher = sources(home.resolve("launcher"));
-    launcher.add(w.root.resolve("tools/harness/SafeTreeDelete.java"));
+    launcher.add(w.root.resolve("oracles/harness/SafeTreeDelete.java"));
     javac(classes.resolve("launcher"), null, launcher, List.of("--add-exports", asm + "=ALL-UNNAMED",
         "--add-exports", asm + ".tree=ALL-UNNAMED", "--add-exports", asm + ".commons=ALL-UNNAMED"));
     List<Path> driver = sources(w.game.driver(w.root));
@@ -69,12 +69,12 @@ final class ClientstepBuild {
 
   /** Everything build() reads: harness sources, the client workspace and the official JARs. */
   private List<Path> inputs(Path home) throws Exception {
-    Path wire = w.root.resolve("tools/harness/wire");
+    Path wire = w.root.resolve("oracles/wire");
     List<Path> inputs = new ArrayList<>(List.of(home.resolve("runner/ClientstepBuild.java"),
         home.resolve("headless"), home.resolve("launcher"), home.resolve("driver"), home.resolve("agent"),
-        w.game.driver(w.root), w.root.resolve("tools/harness/HexDigest.java"),
-        w.root.resolve("tools/harness/SafeTreeDelete.java"),
-        w.root.resolve("tools/harness/BoundedSleep.java"),
+        w.game.driver(w.root), w.root.resolve("oracles/harness/HexDigest.java"),
+        w.root.resolve("oracles/harness/SafeTreeDelete.java"),
+        w.root.resolve("oracles/harness/BoundedSleep.java"),
         w.root.resolve("adapters/b173-client/headless-src/org/lwjgl"),
         w.workspace.resolve("minecraft/bin"),
         w.workspace.resolve("conf/mappings.tiny"), w.officialJar(), w.serverJar()));
@@ -90,13 +90,13 @@ final class ClientstepBuild {
     return inputs;
   }
 
-  /** The wire oracle pieces connect mode runs: compiled from tools/harness/wire as WireOracle does. */
+  /** The wire oracle pieces connect mode runs: compiled from oracles/wire as WireOracle does. */
   private void wire(Path classes, Path home) throws Exception {
-    Path wire = w.root.resolve("tools/harness/wire");
+    Path wire = w.root.resolve("oracles/wire");
     String sep = File.pathSeparator, asm = ClientstepWorkspace.ASM;
     boolean mc125 = w.game.is125();
     List<Path> sync = sources(wire.resolve("sync"));
-    sync.add(w.root.resolve("tools/harness/BoundedSleep.java"));
+    sync.add(w.root.resolve("oracles/harness/BoundedSleep.java"));
     javac(classes.resolve("wire-sync"), null, sync, List.of("--release", "8"));
     javac(classes.resolve("wire-launcher"), classes.resolve("wire-sync").toString(),
         sources(wire.resolve("launcher")),
@@ -123,7 +123,7 @@ final class ClientstepBuild {
     String asm = ClientstepWorkspace.ASM;
     Path outDir = classes.resolve("agent");
     List<Path> files = sources(home.resolve("agent"));
-    files.add(w.root.resolve("tools/harness/HexDigest.java"));
+    files.add(w.root.resolve("oracles/harness/HexDigest.java"));
     List<String> opts = new ArrayList<String>();
     opts.add("--add-exports");
     opts.add(asm + "=ALL-UNNAMED");

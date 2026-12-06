@@ -83,7 +83,7 @@ final class Protocol29Sensitivity {
         }
       }
     }
-    throw new IllegalArgumentException("run sensitivity through tools/harness/sensitivity/run.py");
+    throw new IllegalArgumentException("run sensitivity through oracles/harness/sensitivity/run.py");
   }
 
   private static Path extractResources(Path jarPath, Path destRoot) throws IOException {

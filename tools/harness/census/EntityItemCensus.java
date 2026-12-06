@@ -68,15 +68,15 @@ public final class EntityItemCensus {
     try (Stream<Path> files = Files.list(runnerDir)) {
       files.filter(p -> p.toString().endsWith(".java")).sorted().forEach(sources::add);
     }
-    sources.add(root.resolve("tools/harness/HexDigest.java"));
-    sources.add(root.resolve("tools/harness/JvmThroughput.java"));
-    sources.add(root.resolve("tools/harness/VerifyMode.java"));
-    sources.add(root.resolve("tools/harness/GameSlots.java"));
-    sources.add(root.resolve("tools/harness/BoundedSleep.java"));
-    sources.add(root.resolve("tools/harness/TwinJava.java"));
-    sources.add(root.resolve("tools/harness/GameJdk.java"));
-    sources.add(root.resolve("tools/harness/ObservedHashes.java"));
-    sources.add(root.resolve("tools/harness/SensitivityRun.java"));
+    sources.add(root.resolve("oracles/harness/HexDigest.java"));
+    sources.add(root.resolve("oracles/harness/JvmThroughput.java"));
+    sources.add(root.resolve("oracles/harness/VerifyMode.java"));
+    sources.add(root.resolve("oracles/harness/GameSlots.java"));
+    sources.add(root.resolve("oracles/harness/BoundedSleep.java"));
+    sources.add(root.resolve("oracles/harness/TwinJava.java"));
+    sources.add(root.resolve("oracles/harness/GameJdk.java"));
+    sources.add(root.resolve("oracles/harness/ObservedHashes.java"));
+    sources.add(root.resolve("oracles/harness/SensitivityRun.java"));
     Path out = root.resolve(".worldline/census/classes/runner");
     Path stamp = out.resolve(".stamp");
     String key = stampKey(root, sources);

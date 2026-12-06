@@ -31,7 +31,7 @@ public final class Run {
 
   public static void main(String[] arguments) {
     if (arguments.length != 1) {
-      System.err.println("usage: java tools/smoke/Run.java <smoke-id>");
+      System.err.println("usage: java oracles/protocol/runners/Run.java <smoke-id>");
       System.exit(2);
     }
     try {
@@ -45,7 +45,7 @@ public final class Run {
   private void execute() throws Exception {
     loadSmoke();
     stage("RetroMCP bootstrap", root, "java", "tools/toolchains/Bootstrap.java", "retromcp");
-    stage("runtime inputs", root, "java", "tools/harness/RuntimeCheck.java", "--required");
+    stage("runtime inputs", root, "java", "oracles/harness/RuntimeCheck.java", "--required");
 
     Path workspace = localPath(required("workspace"));
     prepareWorkspace(workspace);

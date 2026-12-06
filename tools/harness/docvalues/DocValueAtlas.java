@@ -6,13 +6,13 @@ import java.util.Map;
 import java.util.TreeMap;
 
 /**
- * Sensitivity Atlas sweep counts from tools/harness/sensitivity/atlas-sweep.tsv (one row per defect:
+ * Sensitivity Atlas sweep counts from oracles/harness/sensitivity/atlas-sweep.tsv (one row per defect:
  * game, domain, mutant, defect class, final status, case, how it was closed or why it remains).
  * Keys: atlas.sweep.{defects,domains,detected,closed,survived,not_activated} and the same per domain
  * as atlas.sweep.GAME.DOMAIN.KEY with GAME b173 or 125.
  */
 final class DocValueAtlas {
-    static final String FILE = "tools/harness/sensitivity/atlas-sweep.tsv";
+    static final String FILE = "oracles/harness/sensitivity/atlas-sweep.tsv";
     private static final List<String> STATUSES = List.of("detected", "closed", "survived", "not-activated");
 
     private DocValueAtlas() { }

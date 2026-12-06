@@ -55,15 +55,15 @@ OBSERVATIONS = {
 OBSERVATIONS.update({name: item[2] for name, item in domain_catalog.DEFECTS.items()})
 OBSERVATIONS.update({name: item[4] for name, item in atlas_catalog.ATLAS_EXTRA.items()})
 ENTRY = {
-    "terrain": ["tools/harness/terrain/TerrainOracle.java"],
-    "wire": ["tools/harness/wire/WireOracle.java"],
-    "saves": ["tools/harness/saves/SavesOracle.java"],
+    "terrain": ["oracles/worldgen/TerrainOracle.java"],
+    "wire": ["oracles/wire/WireOracle.java"],
+    "saves": ["oracles/saves/SavesOracle.java"],
     "lockstep": ["tools/harness/Gate.java", "--server-lockstep"],
     "lighting": ["tools/harness/Gate.java", "--server-lockstep"],
-    "clientstep": ["tools/harness/clientstep/ClientLockstep.java"],
-    "render": ["tools/harness/render/RenderOracle.java"],
+    "clientstep": ["oracles/client-simulation/ClientLockstep.java"],
+    "render": ["oracles/rendering/RenderOracle.java"],
     "census": ["tools/harness/census/EntityItemCensus.java"],
-    "protocol125": ["tools/harness/protocol125/Protocol29Oracle.java"],
+    "protocol125": ["oracles/protocol/protocol125/Protocol29Oracle.java"],
 }
 
 

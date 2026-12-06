@@ -31,12 +31,12 @@ final class ClientstepGame {
   static ClientstepGame of(String id) {
     if ("b1.7.3".equals(id)) {
       return new ClientstepGame("b1.7.3", "local/workspaces/b1.7.3",
-          "evidence/b1.7.3/vanilla/client-simulation", "tools/harness/clientstep/driver", "",
+          "evidence/b1.7.3/vanilla/client-simulation", "oracles/client-simulation/driver", "",
           null, "/jars/minecraft.jar!/net/minecraft/client/Minecraft.class");
     }
     if ("1.2.5".equals(id)) {
       return new ClientstepGame("1.2.5", "local/workspaces/1.2.5",
-          "evidence/1.2.5/vanilla/client-simulation", "tools/harness/clientstep/driver125",
+          "evidence/1.2.5/vanilla/client-simulation", "oracles/client-simulation/driver125",
           "1.2.5", "artifacts/minecraft-1.2.5-client.properties",
           "/minecraft-1.2.5-client.jar!/net/minecraft/client/Minecraft.class");
     }

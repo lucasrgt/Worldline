@@ -33,8 +33,8 @@ final class DocValueExtraCoverage {
     }
 
     private static void collectRenderCriteria(Path root, Map<String, String> out) throws IOException {
-        String core = Files.readString(root.resolve("tools/harness/render/runner/RenderFeatures.java"));
-        String vk = Files.readString(root.resolve("tools/harness/render/runner/RenderFeaturesVulkan.java"));
+        String core = Files.readString(root.resolve("oracles/rendering/runner/RenderFeatures.java"));
+        String vk = Files.readString(root.resolve("oracles/rendering/runner/RenderFeaturesVulkan.java"));
         Set<String> scenes = new TreeSet<>();
         int coreCrit = countCriteria(core, "CORE_CRITERIA = List.of(", "CORE_DEFECTS", scenes);
         int vkCrit = countCriteria(vk, "CRITERIA = List.of(", "DEFECTS", scenes);

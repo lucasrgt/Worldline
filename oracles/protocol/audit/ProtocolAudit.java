@@ -12,7 +12,7 @@ import java.util.stream.Stream;
  * Single-file JDK 21 entry point for the protocol determinism and flakiness static auditor.
  *
  * <pre>
- * java tools/harness/protocol-audit/ProtocolAudit.java [--out FILE] [--all-sites] [--self-test]
+ * java oracles/protocol/audit/ProtocolAudit.java [--out FILE] [--all-sites] [--self-test]
  * </pre>
  */
 public final class ProtocolAudit {
@@ -42,7 +42,7 @@ public final class ProtocolAudit {
     }
 
     private static Path compile(Path root) throws Exception {
-        Path toolDir = root.resolve("tools/harness/protocol-audit/tool");
+        Path toolDir = root.resolve("oracles/protocol/audit/tool");
         List<Path> sources = new ArrayList<>();
         try (Stream<Path> listing = Files.list(toolDir)) {
             listing.filter(p -> p.toString().endsWith(".java")).sorted().forEach(sources::add);

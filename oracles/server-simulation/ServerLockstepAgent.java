@@ -11,7 +11,7 @@ import java.util.jar.Manifest;
 import java.util.stream.Stream;
 
 /**
- * Packages LockstepAgent (tools/harness/lockstep/agent) as a {@code -javaagent} JAR and writes the
+ * Packages LockstepAgent (oracles/server-simulation/agent) as a {@code -javaagent} JAR and writes the
  * per-process class-source policy it enforces. See docs/reference/server-simulation.md.
  */
 final class ServerLockstepAgent {

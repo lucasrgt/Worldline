@@ -20,7 +20,7 @@ public final class GuiActionsCycle {
 
   public static void main(String[] arguments) {
     if (!Arrays.equals(arguments, new String[] {"gui-actions"})) {
-      System.err.println("usage: java tools/smoke/GuiActionsCycle.java gui-actions");
+      System.err.println("usage: java oracles/protocol/runners/GuiActionsCycle.java gui-actions");
       System.exit(2);
     }
     try {

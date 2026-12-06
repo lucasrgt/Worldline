@@ -57,7 +57,7 @@ def driver():
     """Compile ClientLockstep runner (if needed) and PackClientTrial once per source hash."""
     runner_classes = ROOT / ".worldline/clientstep/runner"
     if not (runner_classes / "ClientstepRunner.class").is_file():
-        subprocess.run(["java", "-Xmx1g", str(ROOT / "tools/harness/clientstep/ClientLockstep.java"),
+        subprocess.run(["java", "-Xmx1g", str(ROOT / "oracles/client-simulation/ClientLockstep.java"),
                         "--compile-only"], cwd=ROOT, check=True)
     source = HERE / "PackClientTrial.java"
     from hashlib import sha256

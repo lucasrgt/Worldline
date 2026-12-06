@@ -14,7 +14,7 @@ public final class EntityPersistenceReplay {
 
   public static void main(String[] arguments) {
     if (!Arrays.equals(arguments, new String[] {ID})) {
-      System.err.println("usage: java tools/smoke/EntityPersistenceReplay.java " + ID);
+      System.err.println("usage: java oracles/protocol/runners/EntityPersistenceReplay.java " + ID);
       System.exit(2);
     }
     try { new EntityPersistenceReplay().execute(); }

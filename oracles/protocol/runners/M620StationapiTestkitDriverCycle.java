@@ -153,7 +153,7 @@ public final class M620StationapiTestkitDriverCycle {
             SmokeSupport.require(Files.isRegularFile(artifact) && Files.size(artifact) > 64L,
                     "missing StationAPI profiler artifact: " + artifact);
             String inspection = SmokeSupport.capture(root, Arrays.asList(javaTool(),
-                    root.resolve("tools/replay/Replay.java").toString(), "profiler", "inspect",
+                    root.resolve("oracles/harness/replay/Replay.java").toString(), "profiler", "inspect",
                     artifact.toString()));
             SmokeSupport.require(inspection.contains("WORLDLINE_PROFILER_INSPECT=PASS"),
                     "invalid StationAPI profiler artifact: " + artifact);

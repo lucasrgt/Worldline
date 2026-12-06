@@ -37,7 +37,7 @@ final class RenderBuilder {
 
   RenderBuilder(Path root, Path outDir) {
     this.root = root;
-    this.renderDir = root.resolve("tools/harness/render");
+    this.renderDir = root.resolve("oracles/rendering");
     this.outDir = outDir;
   }
 
@@ -57,7 +57,7 @@ final class RenderBuilder {
     Path resources = classes.resolve("resources");
     Path tiny = root.resolve("local/workspaces/b1.7.3/conf/mappings.tiny");
     List<Path> inputs = new ArrayList<>(List.of(renderDir.resolve("runner/RenderBuilder.java"),
-        renderDir.resolve("native"), root.resolve("tools/harness/HexDigest.java"), mappedBin, jarInfo.jar(), tiny));
+        renderDir.resolve("native"), root.resolve("oracles/harness/HexDigest.java"), mappedBin, jarInfo.jar(), tiny));
     for (String part : List.of("bridge", "launcher", "gl", "common", "mapped", "official"))
       inputs.add(renderDir.resolve(part));
     inputs.addAll(soundJars);
@@ -89,7 +89,7 @@ final class RenderBuilder {
       javac(rewriter, null, rewriterSrc, true);
       javac(gl, bridge.toString(), javaSources(renderDir.resolve("gl")), false);
       List<Path> common = javaSources(renderDir.resolve("common"));
-      common.add(root.resolve("tools/harness/HexDigest.java"));
+      common.add(root.resolve("oracles/harness/HexDigest.java"));
       List<Path> mappedSrc = new ArrayList<>(common);
       mappedSrc.addAll(javaSources(renderDir.resolve("mapped")));
       javac(mapped, joinCp(bridge, gl, mappedBin, soundJars), mappedSrc, false);

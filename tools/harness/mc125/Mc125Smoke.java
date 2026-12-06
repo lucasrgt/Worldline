@@ -66,13 +66,13 @@ public final class Mc125Smoke {
       }
     }
     Collections.sort(sources);
-    sources.add(root.resolve("tools/harness/HexDigest.java"));
-    sources.add(root.resolve("tools/harness/SafeTreeDelete.java"));
-    sources.add(root.resolve("tools/harness/StrictProperties.java"));
-    sources.add(root.resolve("tools/harness/BytecodeFpComparisons.java"));
-    sources.add(root.resolve("tools/harness/BytecodeFpStack.java"));
-    sources.add(root.resolve("tools/harness/BytecodeFpArithmetic.java"));
-    sources.add(root.resolve("tools/harness/RecompileFpArithAudit.java"));
+    sources.add(root.resolve("oracles/harness/HexDigest.java"));
+    sources.add(root.resolve("oracles/harness/SafeTreeDelete.java"));
+    sources.add(root.resolve("oracles/harness/StrictProperties.java"));
+    sources.add(root.resolve("oracles/harness/BytecodeFpComparisons.java"));
+    sources.add(root.resolve("oracles/harness/BytecodeFpStack.java"));
+    sources.add(root.resolve("oracles/harness/BytecodeFpArithmetic.java"));
+    sources.add(root.resolve("oracles/harness/RecompileFpArithAudit.java"));
     sources.add(root.resolve("tools/harness/RecompileDefectCheck.java"));
     Path out = root.resolve(".worldline/mc125/classes/runner");
     Files.createDirectories(out);

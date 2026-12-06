@@ -66,7 +66,7 @@ final class Mc125ClientBootCheck {
   }
 
   private static Path buildNativeShim(Path root, Path nativeDir) throws Exception {
-    Path source = root.resolve("tools/harness/render/native/worldline_render_gl.c");
+    Path source = root.resolve("oracles/rendering/native/worldline_render_gl.c");
     Path target = nativeDir.resolve("libworldline_render_gl.so");
     Files.createDirectories(nativeDir);
     Path javaHome = Path.of(System.getProperty("java.home"));
@@ -85,10 +85,10 @@ final class Mc125ClientBootCheck {
     Mc125Paths.recreateDir(glOut);
     Mc125Paths.recreateDir(probeOut);
     List<Path> bridgeSrc = Mc125Paths.collectJavaFiles(
-        root.resolve("tools/harness/render/bridge"), null);
+        root.resolve("oracles/rendering/bridge"), null);
     javac(root, bridgeOut, null, bridgeSrc, "javac bridge");
     List<Path> glSrc = new ArrayList<>(Mc125Paths.collectJavaFiles(
-        root.resolve("tools/harness/render/gl"), "ContextCapabilities.java"));
+        root.resolve("oracles/rendering/gl"), "ContextCapabilities.java"));
     glSrc.addAll(Mc125Paths.collectJavaFiles(root.resolve("tools/harness/mc125/gl"), null));
     javac(root, glOut, bridgeOut.toString(), glSrc, "javac gl stubs");
     List<Path> probeSrc = Mc125Paths.collectJavaFiles(

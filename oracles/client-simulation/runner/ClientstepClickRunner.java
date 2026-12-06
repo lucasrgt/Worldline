@@ -32,7 +32,7 @@ final class ClientstepClickRunner {
       }
     }
     System.out.println("click measurement: " + out);
-    Process report = new ProcessBuilder("python3", "-B", "tools/harness/clientstep/measure_click.py", out.toString())
+    Process report = new ProcessBuilder("python3", "-B", "oracles/client-simulation/measure_click.py", out.toString())
         .inheritIO().start();
     ClientstepWorkspace.require(report.waitFor() == 0, "click measurement comparison failed");
   }

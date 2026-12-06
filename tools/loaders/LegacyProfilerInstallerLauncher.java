@@ -18,7 +18,7 @@ public final class LegacyProfilerInstallerLauncher {
                     root.resolve("tools/loaders/LegacyProfilerSourceTransform.java"),
                     root.resolve("tools/loaders/LegacyProfilerInstallerSelfTest.java"),
                     root.resolve("tools/loaders/LegacyProfilerInstaller.java"),
-                    root.resolve("tools/harness/SafeTreeDelete.java"));
+                    root.resolve("oracles/harness/SafeTreeDelete.java"));
             List<String> compile = new ArrayList<>(List.of(javaTool("javac"), "-encoding", "UTF-8",
                     "--release", "21", "-Xlint:all,-options", "-Werror", "-d", output.toString()));
             for (Path source : sources) {

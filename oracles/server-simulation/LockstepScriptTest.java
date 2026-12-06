@@ -37,7 +37,7 @@ public final class LockstepScriptTest {
     JavaCompiler compiler = ToolProvider.getSystemJavaCompiler();
     require(compiler != null, "no system Java compiler");
     int exit = compiler.run(null, null, null, "-encoding", "UTF-8", "--release", "21", "-d", classes.toString(),
-        ROOT.resolve("tools/harness/lockstep/common/LockstepScript.java").toString());
+        ROOT.resolve("oracles/server-simulation/common/LockstepScript.java").toString());
     require(exit == 0, "LockstepScript.java does not compile on its own");
     try (URLClassLoader loader = new URLClassLoader(new URL[] {classes.toUri().toURL()},
         LockstepScriptTest.class.getClassLoader())) {

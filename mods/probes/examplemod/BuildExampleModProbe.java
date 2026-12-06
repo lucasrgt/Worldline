@@ -111,7 +111,7 @@ public final class BuildExampleModProbe {
 
   static String sha256(Path path) throws Exception {
     // The shared helper, as the other probe builders use it.
-    Path helper = Path.of("").toAbsolutePath().resolve("tools/harness/HexDigest.java");
+    Path helper = Path.of("").toAbsolutePath().resolve("oracles/harness/HexDigest.java");
     Process process = new ProcessBuilder(Path.of(System.getProperty("java.home"), "bin", "java").toString(),
         "-Xmx256m", helper.toString(), "--sha256-file", path.toString()).redirectErrorStream(true).start();
     String out = new String(process.getInputStream().readAllBytes()).trim();

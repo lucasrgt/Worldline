@@ -65,32 +65,32 @@ public final class Replay {
                 || census || atlasRender || ui || testRuntime;
         if (!replay && !trace && !mod && !scenario && !modRun && !scenarioRun && !fuzz
                 && !debug && !profile && !profiler && !coverage && !census && !atlas && !ui && !test) {
-            System.err.println("usage: java tools/replay/Replay.java replay <bundle.wlrb>");
-            System.err.println("   or: java tools/replay/Replay.java trace show <trace.wltrace>");
-            System.err.println("   or: java tools/replay/Replay.java trace diff <left.wltrace> <right.wltrace>");
-            System.err.println("   or: java tools/replay/Replay.java trace html <left> [right] <output.html>");
-            System.err.println("   or: java tools/replay/Replay.java mod inspect <mod.jar>");
-            System.err.println("   or: java tools/replay/Replay.java mod test record <mod.jar> <trace> <result>");
-            System.err.println("   or: java tools/replay/Replay.java mod test diff <left> <right>");
-            System.err.println("   or: java tools/replay/Replay.java mod test run <mod.jar> <seed> <ticks> <result>");
-            System.err.println("   or: java tools/replay/Replay.java scenario create <output> [step ...]");
-            System.err.println("   or: java tools/replay/Replay.java scenario inspect <scenario>");
-            System.err.println("   or: java tools/replay/Replay.java scenario validate <scenario>");
-            System.err.println("   or: java tools/replay/Replay.java scenario run <scenario> <seed> <trace>");
-            System.err.println("   or: java tools/replay/Replay.java fuzz <out-dir> <seed> <cases> <steps> [left.jar] [right.jar]");
-            System.err.println("   or: java tools/replay/Replay.java debug <scenario> <seed>");
-            System.err.println("   or: java tools/replay/Replay.java profile <scenario> <seed> [budget.properties]");
-            System.err.println("   or: java tools/replay/Replay.java profiler <self-check|inspect|export|compare> ...");
-            System.err.println("   or: java tools/replay/Replay.java coverage <scenario> [trace] [min-percent]");
-            System.err.println("   or: java tools/replay/Replay.java census <out-dir>");
-            System.err.println("   or: java tools/replay/Replay.java atlas <seed> <radius-1..4> <output.html>");
-            System.err.println("   or: java tools/replay/Replay.java atlas index <query>");
-            System.err.println("   or: java tools/replay/Replay.java atlas context <query> [options]");
-            System.err.println("   or: java tools/replay/Replay.java atlas taxonomy|tags|status|gaps|coverage");
-            System.err.println("   or: java tools/replay/Replay.java ui <output.html>");
-            System.err.println("   or: java tools/replay/Replay.java test [SpecClass]");
-            System.err.println("   or: java tools/replay/Replay.java test run <spec.jar|classes> [SpecClass] [options]"); return 2; }
-        if (game) { int inputs = new ProcessBuilder("java", "tools/harness/RuntimeCheck.java", "--required")
+            System.err.println("usage: java oracles/harness/replay/Replay.java replay <bundle.wlrb>");
+            System.err.println("   or: java oracles/harness/replay/Replay.java trace show <trace.wltrace>");
+            System.err.println("   or: java oracles/harness/replay/Replay.java trace diff <left.wltrace> <right.wltrace>");
+            System.err.println("   or: java oracles/harness/replay/Replay.java trace html <left> [right] <output.html>");
+            System.err.println("   or: java oracles/harness/replay/Replay.java mod inspect <mod.jar>");
+            System.err.println("   or: java oracles/harness/replay/Replay.java mod test record <mod.jar> <trace> <result>");
+            System.err.println("   or: java oracles/harness/replay/Replay.java mod test diff <left> <right>");
+            System.err.println("   or: java oracles/harness/replay/Replay.java mod test run <mod.jar> <seed> <ticks> <result>");
+            System.err.println("   or: java oracles/harness/replay/Replay.java scenario create <output> [step ...]");
+            System.err.println("   or: java oracles/harness/replay/Replay.java scenario inspect <scenario>");
+            System.err.println("   or: java oracles/harness/replay/Replay.java scenario validate <scenario>");
+            System.err.println("   or: java oracles/harness/replay/Replay.java scenario run <scenario> <seed> <trace>");
+            System.err.println("   or: java oracles/harness/replay/Replay.java fuzz <out-dir> <seed> <cases> <steps> [left.jar] [right.jar]");
+            System.err.println("   or: java oracles/harness/replay/Replay.java debug <scenario> <seed>");
+            System.err.println("   or: java oracles/harness/replay/Replay.java profile <scenario> <seed> [budget.properties]");
+            System.err.println("   or: java oracles/harness/replay/Replay.java profiler <self-check|inspect|export|compare> ...");
+            System.err.println("   or: java oracles/harness/replay/Replay.java coverage <scenario> [trace] [min-percent]");
+            System.err.println("   or: java oracles/harness/replay/Replay.java census <out-dir>");
+            System.err.println("   or: java oracles/harness/replay/Replay.java atlas <seed> <radius-1..4> <output.html>");
+            System.err.println("   or: java oracles/harness/replay/Replay.java atlas index <query>");
+            System.err.println("   or: java oracles/harness/replay/Replay.java atlas context <query> [options]");
+            System.err.println("   or: java oracles/harness/replay/Replay.java atlas taxonomy|tags|status|gaps|coverage");
+            System.err.println("   or: java oracles/harness/replay/Replay.java ui <output.html>");
+            System.err.println("   or: java oracles/harness/replay/Replay.java test [SpecClass]");
+            System.err.println("   or: java oracles/harness/replay/Replay.java test run <spec.jar|classes> [SpecClass] [options]"); return 2; }
+        if (game) { int inputs = new ProcessBuilder("java", "oracles/harness/RuntimeCheck.java", "--required")
                 .directory(root.toFile()).inheritIO().start().waitFor(); if (inputs != 0) return inputs; }
         Path classes = productRoot();
         Path client = root.resolve(".worldline/smokes/controlled-client-tick");

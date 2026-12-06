@@ -262,7 +262,7 @@ final class DocValueCensus {
         DocValueFormat.put(out, "repo.findings.count", DocValueFormat.plain(findingCount));
 
         int flakyRows = DocValueFormat.readTsv(
-                root.resolve("tools/harness/protocol-audit/flaky-report.tsv"), true).size();
+                root.resolve("oracles/protocol/audit/flaky-report.tsv"), true).size();
         DocValueFormat.put(out, "repo.flaky.rows", DocValueFormat.plain(flakyRows));
 
         Properties dup = DocValueFormat.loadProps(

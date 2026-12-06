@@ -16,9 +16,9 @@ import runtime_trial
 
 RENDER_DRIVER = ROOT / "local/pack-doctor/render-driver"
 DEFAULT_SCENES = (
-    ROOT / "tools/harness/render/scenes/gui-main-menu.scene",
-    ROOT / "tools/harness/render/scenes/pack-blocks-closeup.scene",
-    ROOT / "tools/harness/render/scenes/pack-terrain-day.scene",
+    ROOT / "oracles/rendering/scenes/gui-main-menu.scene",
+    ROOT / "oracles/rendering/scenes/pack-blocks-closeup.scene",
+    ROOT / "oracles/rendering/scenes/pack-terrain-day.scene",
 )
 
 
@@ -55,7 +55,7 @@ def mod_blocks_scene(block_ids, out_dir):
 def _driver():
     runner_classes = ROOT / ".worldline/render/classes/runner"
     if not (runner_classes / "RenderRunner.class").is_file():
-        subprocess.run(["java", "-Xmx1g", str(ROOT / "tools/harness/render/RenderOracle.java"),
+        subprocess.run(["java", "-Xmx1g", str(ROOT / "oracles/rendering/RenderOracle.java"),
                         "--compile-only"], cwd=ROOT, check=True)
     driver_src = [HERE / "PackRenderTrial.java", HERE / "OfficialPackRenderMain.java",
                   HERE / "OfficialPackRenderGame.java", HERE / "OfficialPackRenderReflect.java"]

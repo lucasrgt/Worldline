@@ -80,8 +80,8 @@ public final class ModScan {
     try (Stream<Path> files = Files.list(toolDir)) {
       files.filter(path -> path.toString().endsWith(".java")).sorted().forEach(sources::add);
     }
-    sources.add(root.resolve("tools/harness/HexDigest.java"));
-    sources.add(root.resolve("tools/harness/BoundedSleep.java"));
+    sources.add(root.resolve("oracles/harness/HexDigest.java"));
+    sources.add(root.resolve("oracles/harness/BoundedSleep.java"));
     String override = System.getenv("WORLDLINE_MODSCAN_CLASSES");
     Path out = override != null && !override.isBlank()
         ? Path.of(override).toAbsolutePath().normalize()

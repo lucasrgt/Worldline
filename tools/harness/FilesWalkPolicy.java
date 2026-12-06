@@ -46,7 +46,7 @@ final class FilesWalkPolicy {
         Map<String, Integer> actual = new HashMap<>();
         String tracked = ProcessCapture.require(root,
                 List.of("git", "ls-files", "tools/harness/*.java", "tools/loaders/*.java",
-                        "testkit/packaging/*.java", "tools/smoke/*.java"), 60);
+                        "testkit/packaging/*.java", "oracles/protocol/runners/*.java"), 60);
         for (String relative : tracked.lines().filter(value -> !value.isBlank()).toList()) {
             Matcher matcher = CALL.matcher(Files.readString(root.resolve(relative), StandardCharsets.UTF_8));
             int count = 0; while (matcher.find()) count++;

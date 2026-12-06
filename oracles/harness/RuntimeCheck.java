@@ -21,7 +21,7 @@ public final class RuntimeCheck {
     public static void main(String[] arguments) {
         boolean required = Arrays.equals(arguments, new String[] {"--required"});
         if (arguments.length > 0 && !required) {
-            System.err.println("usage: java tools/harness/RuntimeCheck.java [--required]");
+            System.err.println("usage: java oracles/harness/RuntimeCheck.java [--required]");
             System.exit(2);
         }
         try {

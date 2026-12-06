@@ -17,7 +17,7 @@ public final class AtlasCycle {
 
   public static void main(String[] arguments) {
     if (!Arrays.equals(arguments, new String[] {ID})) {
-      System.err.println("usage: java tools/smoke/AtlasCycle.java " + ID);
+      System.err.println("usage: java oracles/protocol/runners/AtlasCycle.java " + ID);
       System.exit(2);
     }
     try {
@@ -110,7 +110,7 @@ public final class AtlasCycle {
 
   private Result launcher(String... arguments) throws Exception {
     List<String> command =
-        new java.util.ArrayList<>(Arrays.asList("java", "tools/replay/Replay.java"));
+        new java.util.ArrayList<>(Arrays.asList("java", "oracles/harness/replay/Replay.java"));
     command.addAll(Arrays.asList(arguments));
     Process process =
         new ProcessBuilder(command).directory(root.toFile()).redirectErrorStream(true).start();

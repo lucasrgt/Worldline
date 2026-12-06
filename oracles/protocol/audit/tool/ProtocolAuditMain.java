@@ -8,7 +8,7 @@ public final class ProtocolAuditMain {
 
     public static void main(String[] arguments) throws Exception {
         Path root = Path.of("").toAbsolutePath().normalize();
-        Path out = root.resolve("tools/harness/protocol-audit/flaky-report.tsv");
+        Path out = root.resolve("oracles/protocol/audit/flaky-report.tsv");
         boolean allSites = false;
         boolean selfTest = false;
         for (int i = 0; i < arguments.length; i++) {

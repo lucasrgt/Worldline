@@ -32,7 +32,7 @@ public final class LegacyProfilerQualificationLauncher {
                     root.resolve("tools/loaders/LegacyProfilerQualificationProcess.java"),
                     root.resolve("tools/loaders/LegacyProfilerQualificationSelfTest.java"),
                     root.resolve("tools/loaders/LegacyProfilerQualification.java"),
-                    root.resolve("tools/harness/SafeTreeDelete.java")));
+                    root.resolve("oracles/harness/SafeTreeDelete.java")));
             List<String> compile = new ArrayList<>(List.of(javaTool("javac"), "-encoding", "UTF-8",
                     "--release", "21", "-Xlint:all,-options", "-Werror", "-classpath",
                     output.toString(), "-d", output.toString()));

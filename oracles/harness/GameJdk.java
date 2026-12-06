@@ -199,7 +199,7 @@ final class GameJdk {
     Files.createDirectories(out);
     List<String> command = new ArrayList<>(List.of(javac.toString(), "-J-Xmx1g", "-encoding", "UTF-8",
         "-XDignore.symbol.file", "-Xlint:all,-options", "-Werror", "-proc:none", "-d", out.toString(),
-        root.resolve("tools/harness/HexDigest.java").toString()));
+        root.resolve("oracles/harness/HexDigest.java").toString()));
     sources.forEach(source -> command.add(source.toString()));
     Process process = new ProcessBuilder(command).directory(root.toFile()).redirectErrorStream(true).start();
     String output = new String(process.getInputStream().readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);

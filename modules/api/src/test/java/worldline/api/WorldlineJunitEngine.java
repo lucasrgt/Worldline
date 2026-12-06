@@ -56,7 +56,7 @@ public final class WorldlineJunitEngine {
 
     static String sha256Text(String value) throws Exception {
         Process process = new ProcessBuilder("java",
-                Path.of("tools/harness/HexDigest.java").toString(),
+                Path.of("oracles/harness/HexDigest.java").toString(),
                 "--sha256-text", value).redirectErrorStream(true).start();
         String output = new String(process.getInputStream().readAllBytes(), StandardCharsets.UTF_8);
         if (process.waitFor() != 0) throw new IllegalStateException("HexDigest failed: " + output);

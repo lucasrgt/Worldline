@@ -32,7 +32,7 @@ final class SmokeRunnerBuild {
 
     void compile() throws Exception {
         List<Path> sources;
-        try (Stream<Path> paths = Files.list(root.resolve("tools/smoke"))) {
+        try (Stream<Path> paths = Files.list(root.resolve("oracles/protocol/runners"))) {
             sources = paths.filter(path -> path.toString().endsWith(".java")).sorted().toList();
         }
         Files.createDirectories(cache);

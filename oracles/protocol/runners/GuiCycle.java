@@ -20,7 +20,7 @@ public final class GuiCycle {
 
   public static void main(String[] arguments) {
     if (!Arrays.equals(arguments, new String[] {"gui-tree"})) {
-      System.err.println("usage: java tools/smoke/GuiCycle.java gui-tree");
+      System.err.println("usage: java oracles/protocol/runners/GuiCycle.java gui-tree");
       System.exit(2);
     }
     try {

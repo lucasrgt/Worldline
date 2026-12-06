@@ -23,17 +23,17 @@ import java.util.zip.ZipInputStream;
  * {@code .worldline/saves/} and delegates execution to {@code SavesRunner}.
  *
  * <pre>
- * java -Xmx1g tools/harness/saves/SavesOracle.java verify [--game b1.7.3|1.2.5]
- * java -Xmx1g tools/harness/saves/SavesOracle.java freeze [--game b1.7.3|1.2.5]
- * java -Xmx1g tools/harness/saves/SavesOracle.java coverage [--game b1.7.3|1.2.5]
- * java -Xmx1g tools/harness/saves/SavesOracle.java CASE [--game b1.7.3|1.2.5]
+ * java -Xmx1g oracles/saves/SavesOracle.java verify [--game b1.7.3|1.2.5]
+ * java -Xmx1g oracles/saves/SavesOracle.java freeze [--game b1.7.3|1.2.5]
+ * java -Xmx1g oracles/saves/SavesOracle.java coverage [--game b1.7.3|1.2.5]
+ * java -Xmx1g oracles/saves/SavesOracle.java CASE [--game b1.7.3|1.2.5]
  * </pre>
  */
 public final class SavesOracle {
   private static final String ASM = "java.base/jdk.internal.org.objectweb.asm";
   private static final char[] HEX = "0123456789abcdef".toCharArray();
   private final Path root = Paths.get("").toAbsolutePath().normalize();
-  private final Path savesDir = root.resolve("tools/harness/saves");
+  private final Path savesDir = root.resolve("oracles/saves");
 
   public static void main(String[] arguments) {
     try {
@@ -53,7 +53,7 @@ public final class SavesOracle {
       }
       if (pos.size() != 1 || (!"b1.7.3".equals(game) && !"1.2.5".equals(game))) {
         throw new IllegalArgumentException(
-            "usage: java -Xmx1g tools/harness/saves/SavesOracle.java"
+            "usage: java -Xmx1g oracles/saves/SavesOracle.java"
                 + " verify|freeze|coverage|CASE [--game b1.7.3|1.2.5]");
       }
       if (fast && !"verify".equals(pos.get(0))) {
@@ -106,16 +106,16 @@ public final class SavesOracle {
     List<Path> officialSources = new ArrayList<Path>(common);
     officialSources.addAll(sources(savesDir.resolve(officialDir)));
     List<Path> inspector = sources(savesDir.resolve("inspector"));
-    inspector.add(root.resolve("tools/harness/JvmThroughput.java"));
-    inspector.add(root.resolve("tools/harness/SensitivityRun.java"));
-    inspector.add(root.resolve("tools/harness/VerifyMode.java"));
-    inspector.add(root.resolve("tools/harness/GameSlots.java"));
-    inspector.add(root.resolve("tools/harness/VerifyReceipt.java"));
-    inspector.add(root.resolve("tools/harness/HexDigest.java"));
-    inspector.add(root.resolve("tools/harness/BoundedSleep.java"));
-    inspector.add(root.resolve("tools/harness/TwinJava.java"));
-    inspector.add(root.resolve("tools/harness/GameJdk.java"));
-    inspector.add(root.resolve("tools/harness/ObservedHashes.java"));
+    inspector.add(root.resolve("oracles/harness/JvmThroughput.java"));
+    inspector.add(root.resolve("oracles/harness/SensitivityRun.java"));
+    inspector.add(root.resolve("oracles/harness/VerifyMode.java"));
+    inspector.add(root.resolve("oracles/harness/GameSlots.java"));
+    inspector.add(root.resolve("oracles/harness/VerifyReceipt.java"));
+    inspector.add(root.resolve("oracles/harness/HexDigest.java"));
+    inspector.add(root.resolve("oracles/harness/BoundedSleep.java"));
+    inspector.add(root.resolve("oracles/harness/TwinJava.java"));
+    inspector.add(root.resolve("oracles/harness/GameJdk.java"));
+    inspector.add(root.resolve("oracles/harness/ObservedHashes.java"));
     // the classes are reused while the JDK, this file, every source and the game inputs keep their
     // size and modification time; the mapped server classes sit in two flat package directories
     List<Path> inputs = new ArrayList<Path>(Arrays.asList(savesDir.resolve("SavesOracle.java"), officialJar));
