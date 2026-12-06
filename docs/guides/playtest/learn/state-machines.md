@@ -1,6 +1,6 @@
 ---
 title: State machines and model testing
-description: Describe a machine as a model of states, actions and invariants, let Playtest run thousands of action sequences on the real game, and get the shortest failing sequence back as a test you can paste.
+description: Describe what a player can do to a machine and what must stay true, and let Playtest find the sequence that breaks it.
 status: draft
 since: 2.0
 order: 4
@@ -67,12 +67,12 @@ public final class IronFurnaceModel implements Model {
 
     @Action(when = "hasOre")
     public void putOre(@Between(min = 1, max = 4) int count) {
-        ctx.player().moveTo(furnace.container(), slot("input"), Items.IRON_ORE, count);
+        ctx.player().moveItems(furnace.container(), slot("input"), Items.IRON_ORE, count);
     }
 
     @Action(when = "hasCoal")
     public void putFuel(@Between(min = 1, max = 2) int count) {
-        ctx.player().moveTo(furnace.container(), slot("fuel"), Items.COAL, count);
+        ctx.player().moveItems(furnace.container(), slot("fuel"), Items.COAL, count);
     }
 
     @Action(when = "isPlaced")
@@ -97,8 +97,8 @@ public final class IronFurnaceModel implements Model {
 }
 ```
 
-`slot("input")` names a
-slot from the furnace's [machine map](machines.md#name-a-mods-slots). `countEverywhere(item)` adds up the item in
+`slot("input")` names a slot from the furnace's [machine map](machines.md#name-a-mods-slots). `moveItems` moves that
+many items from the player's inventory into the slot, and `takeAll` takes the whole slot back. `countEverywhere(item)` adds up the item in
 every inventory, container and item entity of the world, so an item that drops on the ground still counts.
 
 Besides your actions, Playtest adds a wait between them, from 0 to 40 ticks, so time-dependent bugs can show up.
@@ -150,7 +150,7 @@ replays on your machine.
        model.itemsBalance();
    }));
 
- ❯ IronFurnaceModel.java:52
+ ❯ IronFurnaceModel.java:90
 ```
 
 Read the shrunk sequence as the bug report: three ore, one coal, 17 ticks, then breaking the furnace makes one
