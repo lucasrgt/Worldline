@@ -92,6 +92,11 @@ An assistant reaches for names from newer versions: `Blocks.DEEPSLATE`, `ItemSta
 `@Test` methods, `assertEquals` and Fabric's `GameTest` don't run in Playtest. Tests are declared in `define()` with
 `test(…)`, and checked with `expect(…)`.
 
+### Mixing `test` and `it`
+
+`it` is the same function as `test`, so a spec that uses both only reads less evenly. Ask the assistant to use
+`test` everywhere, as these docs do.
+
 ### Counting ticks
 
 `ctx.tick(100)` followed by an assertion breaks when the timing moves by one tick. Ask for `within(n)` unless the
