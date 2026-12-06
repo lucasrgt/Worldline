@@ -101,6 +101,7 @@ Every page under `docs/` outside `docs/history/` is listed here; the gate fails 
 - [Test context](guides/playtest/authoring/test-context.md): everything `ctx` gives a game test
 - [Custom matchers](guides/playtest/authoring/custom-matchers.md): `@Matcher` methods and failure messages that read well
 - [Extensions](guides/playtest/authoring/extensions.md): context extensions, packaging with ServiceLoader and publishing for addons
+- [Declarative checks](guides/playtest/authoring/declarative-checks.md): block, metadata and slot checks in TOML or a scenario
 - [Configure Playtest](guides/playtest/configuration/configure-playtest.md): `playtest.toml` recipes
 - [Playtest user config](guides/playtest/configuration/user-config.md): machine settings and which setting wins
 - [Move to playtest.toml](guides/playtest/configuration/migrate.md): from `worldline-test.properties` and `worldline.toml`
