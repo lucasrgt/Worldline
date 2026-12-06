@@ -49,12 +49,16 @@ def sample(poses_text, frames):
 
 
 def judged(directory, table):
-    """The judged runs a directory holds: the agent's records, then the journey driver's per-frame probe."""
+    """The judged runs a directory holds: the agent's records, then the journey driver's per-frame probe;
+    official classes carry their Feather names when the mappings are installed."""
+    import names
+    classes = names.table("client")[1]
     out = []
     for name, label in (("health.txt", "Probe agent"), ("journey.health", "Frame probe")):
         path = Path(directory) / name
         if path.is_file():
-            out.append({**health_verdict.judge(render_health.parse(path.read_text()), table), "label": label})
+            parsed = render_health.parse(path.read_text())
+            out.append({**health_verdict.judge(parsed, table, classes), "label": label})
     if not out:
         raise RuntimeError(f"no render health records in {directory}")
     return out
@@ -131,7 +135,8 @@ def expectations(health, same_output):
          any(l["stack"] == "modelview" and l["firstFrame"] == 0 and l["ratePerFrame"] == 1 for l in health["leaks"])),
         ("leaking: the exception in frame 5 left a projection push",
          any(l["stack"] == "projection" and l["firstFrame"] == 5 for l in health["leaks"])),
-        ("first uneven hook: LeakyHud.draw", first.get("where") == "method LeakyHud.draw" and first.get("frame") == 0),
+        ("first uneven hook: LeakyHud.draw",
+         first.get("where") == "method LeakyHud.draw()V" and first.get("frame") == 0),
         ("erroring: GL_INVALID_ENUM in the BadEnum hook", ("call HealthFrame.gui -> BadEnum.draw",
                                                           "GL_INVALID_ENUM") in names),
         ("erroring: GL_STACK_OVERFLOW once the stack is full", any(e["name"] == "GL_STACK_OVERFLOW"

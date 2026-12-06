@@ -12,8 +12,8 @@ import jdk.internal.org.objectweb.asm.Opcodes;
 
 /**
  * One class through the render health agent: frame roots, phase methods and call sites from the rules, and in
- * deep mode the hook sites (Mixin handlers, mod methods that push or pop a GL stack, calls out of the game into
- * mod code) and every catch block's exception.
+ * deep mode the hook sites (Mixin handlers, methods that push or pop a GL stack, calls out of the game into mod
+ * code) and every catch block's exception.
  */
 final class RenderHealthRewriter extends ClassVisitor {
     private static final String MERGED = "Lorg/spongepowered/asm/mixin/transformer/meta/MixinMerged;";
@@ -119,7 +119,7 @@ final class RenderHealthRewriter extends ClassVisitor {
                 if (mixin != null)
                     site = site("mixin " + mixin + " " + owner + "." + name);
                 else if (stacky.contains(name + desc))
-                    site = site("method " + owner + "." + name);
+                    site = site("method " + owner + "." + name + desc);
             }
             if (body != null && body[0].equals("root")) {
                 hook("rootEnter", "()V");

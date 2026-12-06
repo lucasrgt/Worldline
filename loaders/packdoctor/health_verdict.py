@@ -5,6 +5,7 @@ top frames, and a culprit table that names the phase, the hook site and the mod 
 
 from collections import defaultdict
 from pathlib import Path
+import re
 import zipfile
 
 from render_health import GL_ERRORS
@@ -51,7 +52,7 @@ def owners_from_folder(folder):
 
 def label_class(label):
     """The class a site label points at: the Mixin, the mod method's class, or a hook call's target."""
-    kind, _, rest = label.partition(" ")
+    kind, _, rest = label.split(" (")[0].partition(" ")
     if kind == "mixin":
         return rest.split(" ")[0]
     if kind == "method":
@@ -92,10 +93,17 @@ def leaks(parsed):
     return out
 
 
-def judge(parsed, table=None):
-    """The `health` object of one run for the report."""
-    table = table or {}
-    sites = parsed["sites"]
+def readable(label, classes):
+    """LABEL with the Feather name of each official class it names, e.g. `method v.b(Lls;F)V
+    (UndeadMobRenderer)`."""
+    named = [classes[c] for c in dict.fromkeys(re.findall(r"(?<![\w/$])([a-z]{1,3})(?=\.)", label)) if c in classes]
+    return f"{label} ({', '.join(named)})" if named else label
+
+
+def judge(parsed, table=None, classes=None):
+    """The `health` object of one run for the report; CLASSES ({official: Feather}) adds readable names."""
+    table, classes = table or {}, classes or {}
+    sites = {k: readable(v, classes) for k, v in parsed["sites"].items()}
     site = lambda ident: sites.get(int(ident), f"site {ident}")
     phase_rows = defaultdict(lambda: {"errors": defaultdict(int), "uneven": 0})
     culprits, errors, throws, uneven = [], [], [], []

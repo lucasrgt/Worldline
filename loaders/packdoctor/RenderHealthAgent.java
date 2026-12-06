@@ -33,7 +33,7 @@ import jdk.internal.org.objectweb.asm.Opcodes;
  * root CLASS NAME DESC               a frame root
  * method CLASS NAME DESC PHASE       the method's body runs in PHASE
  * call CLASS NAME DESC OWNER ONAME ODESC PHASE   one call site inside CLASS.NAME runs in PHASE
- * deep on                            also bracket mod hook sites and record caught exceptions
+ * deep on                            also bracket hook sites and record caught exceptions
  * base JAR                           the base game's classes; deep mode treats every other class as a mod's
  * skip CLASS|PACKAGE/                a class (with its nested classes) or package deep mode leaves alone
  * skip-source PATH                   nor any class loaded from under PATH (the harness's own classes)
@@ -158,7 +158,8 @@ public final class RenderHealthAgent implements ClassFileTransformer {
         try {
             ClassReader reader = new ClassReader(bytes);
             boolean mod = deepHere && !base.contains(name);
-            Set<String> stacky = mod ? stackMethods(reader) : new HashSet<String>();
+            // base classes too: jar mods and loaders patch them under their own names
+            Set<String> stacky = deepHere ? stackMethods(reader) : new HashSet<String>();
             ClassWriter writer = new ClassWriter(reader, ClassWriter.COMPUTE_MAXS);
             RenderHealthRewriter rewriter = new RenderHealthRewriter(this, writer, name, loader,
                     mine == null ? new ArrayList<String[]>() : mine, stacky, deepHere && !mod, deepHere);

@@ -259,7 +259,7 @@ uneven exit. `--deep` also brackets every hook site:
 | Hook site | Where |
 | --- | --- |
 | `mixin` | a method Mixin merged into a class (`@MixinMerged`), named by its Mixin |
-| `method` | a method of a mod class that pushes or pops a GL matrix or attrib stack |
+| `method` | a method that pushes or pops a GL matrix or attrib stack, in base classes too (jar mods and loaders patch them under their names) |
 | `call` | a call from a base game class into a class that is not the game's (jar mod hooks such as `ModLoader.OnTick`) |
 
 Base game classes are the ones in the official client JAR; deep mode leaves the JDK, LWJGL, ASM,
@@ -278,7 +278,9 @@ Exceptions caught inside a frame are listed with their top frames but do not cha
 leak shows up as `GL_STACK_OVERFLOW` only once the stack is full (32 modelview entries on Mesa), and
 then at the first push after that, so the error's phase is a victim; the uneven exits and the first
 uneven hook site name the cause. The culprit table names the mod behind each row: the archive that
-holds the class (a mod archive, a jar mod named in `jarmods.list`), or the Mixin's archive.
+holds the class (a mod archive, a jar mod named in `jarmods.list`), or the Mixin's archive. Official
+class names carry their Feather names when the mappings are in `local/mappings`
+(`method v.b(Lls;F)V (UndeadMobRenderer)`).
 
 | Mode | Runs | Probe |
 | --- | --- | --- |

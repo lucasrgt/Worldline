@@ -116,7 +116,7 @@ class Verdicts(unittest.TestCase):
 class Report(unittest.TestCase):
     def test_section_scoping_and_page(self):
         frames = [(i, (1 + i, 1, 1, 0), (2 + i, 1, 1, 0)) for i in range(3)]
-        counts = "site 0 method LeakyHud.draw\nc 3 0 s 0 modelview 1\n" \
+        counts = "site 0 method LeakyHud.draw()V\nc 3 0 s 0 modelview 1\n" \
             "c 1 2 x caught java.lang.Error Other.run(O.java:1)\n  m boom\n  at Other.run(O.java:1)\n"
         parsed = render_health.parse(records(frames, "").replace("gl ok\n", "gl ok\n" + counts))
         run = dict(health_verdict.judge(parsed, {"LeakyHud": "leaky-hud", "Other": "other-mod"}), label="Probe agent")
