@@ -36,7 +36,7 @@ public final class RubyBlockSpec extends PlaytestSpec {
 }
 ```
 
-`game()` starts the game with your mod loaded. `ctx.tick()` advances it one tick; the game never moves
+`game()` starts the game with your mod loaded, and `ctx` is the test context: your handle to that running game. Through it you read and change the world, move the player and tick the game. `ctx.tick()` advances it one tick; the game never moves
 on its own, so every run is the same.
 
 ## Run it
