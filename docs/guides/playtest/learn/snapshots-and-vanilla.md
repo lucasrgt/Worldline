@@ -1,6 +1,6 @@
 ---
 title: Snapshots and vanilla
-description: Save a large value once and compare every later run with it, and check that your mod leaves a vanilla behaviour exactly as Beta 1.7.3 has it.
+description: Save a large value once and compare later runs with it, and check that vanilla behaviour is untouched.
 status: draft
 since: 2.0
 order: 20
@@ -28,7 +28,7 @@ test("ruby ore drops stay the same", game().run(ctx -> {
 The first time, write the snapshot on purpose:
 
 ```bash
-./gradlew playtest --update-snapshots
+./gradlew playtest --update-snapshots   # -u for short
 ```
 
 Playtest writes the value to a file in `__snapshots__/`, next to your specs. Open it, check that it is what you
@@ -60,7 +60,11 @@ If the change is a bug, fix the mod. If you changed the drops on purpose, write 
 ```
 
 Then read the snapshot's diff in Git before you commit. `--update-snapshots` accepts every change in the run, the
-wrong ones too.
+wrong ones too, so narrow the run to the spec you changed:
+
+```bash
+./gradlew playtest --update-snapshots --tests RubyOreSpec
+```
 
 ## Snapshots never drift
 
