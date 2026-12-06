@@ -11,6 +11,8 @@ import worldline.test.TestRuntimeSession;
 
 /** Fresh controlled b1.7.3 client session for the neutral TestKit runner. */
 public final class B173TestRuntimeProvider implements TestRuntimeProvider {
+    /** {@code player=ticked}: the game ticks the local player, as Playtest's game() asks. */
+    public static final String PLAYER_OPTION = "player", PLAYER_TICKED = "ticked";
     @Override public String runtimeId() { return "b1.7.3"; }
 
     @Override public TestRuntimeSession open(TestRuntimeRequest request) throws Exception {
@@ -19,6 +21,9 @@ public final class B173TestRuntimeProvider implements TestRuntimeProvider {
         LoadedMod<B173Mod> loaded = null;
         try {
             runtime.bootHeadless(); runtime.loadWorld(WorldSource.at(request.worldPath()));
+            String player = request.runtimeOption(PLAYER_OPTION);
+            if (PLAYER_TICKED.equals(player)) runtime.joinPlayerToWorld();
+            else if (player != null) throw new IllegalArgumentException("runtime option player must be ticked");
             if (request.modPath() != null) {
                 loaded = ModLoader.load(request.modPath(), runtimeId(), "1", B173Mod.class);
                 runtime.installMod(loaded.instance());

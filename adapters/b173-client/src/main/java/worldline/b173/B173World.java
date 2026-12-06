@@ -19,6 +19,7 @@ import worldline.api.ItemCensus;
 final class B173World implements GameWorld {
     private final B173ClientBackend owner;
     private final B173Player player;
+    private final B173ModKeys keys = new B173ModKeys();
 
     B173World(B173ClientBackend owner, B173Player player) { this.owner = owner; this.player = player; }
 
@@ -117,6 +118,28 @@ final class B173World implements GameWorld {
             worldline.api.RemoteItemStack stack) {
         B173Containers.set(world(), position, slot, stack);
     }
+
+    B173ModKeys keys() { return keys; }
+
+    @Override public int blockId(String key) {
+        if (key == null) throw new NullPointerException("key");
+        return keys.blockId(key);
+    }
+
+    @Override public int itemId(String key) {
+        if (key == null) throw new NullPointerException("key");
+        return keys.itemId(key);
+    }
+
+    @Override public GameEntity spawnItem(worldline.api.RemoteItemStack stack, GamePosition position) {
+        return new B173Entity(owner, B173Harvest.spawn(world(), stack, position));
+    }
+
+    @Override public boolean breakBlock(BlockPosition position, int toolItemId) {
+        return B173Harvest.breakBlock(world(), owner.client().thePlayer, position, toolItemId);
+    }
+
+    @Override public List<worldline.api.RemoteItemStack> droppedItems() { return B173Harvest.dropped(world()); }
 
     @Override public String tileEntityId(BlockPosition position) {
         return B173Containers.tileEntityId(world(), position);
