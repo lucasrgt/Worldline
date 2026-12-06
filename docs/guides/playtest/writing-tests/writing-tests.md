@@ -122,7 +122,14 @@ src/
     example/FurnaceSpec.java
 ```
 
-To change where Playtest looks, set `specs` in `playtest.toml`.
+To keep your specs somewhere else, set `specs` in `playtest.toml` to that folder:
+
+```toml title="playtest.toml"
+specs = "src/gametest/java"
+```
+
+Playtest then compiles and runs the specs in `src/gametest/java` instead. See
+[`specs`](../../../reference/playtest/config-reference.md#specs) in the configuration reference.
 
 ## Ticking the game
 
