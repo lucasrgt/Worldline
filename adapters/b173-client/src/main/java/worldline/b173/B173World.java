@@ -19,6 +19,7 @@ import worldline.api.ItemCensus;
 final class B173World implements GameWorld {
     private final B173ClientBackend owner;
     private final B173Player player;
+    private final B173ModKeys keys = new B173ModKeys();
 
     B173World(B173ClientBackend owner, B173Player player) { this.owner = owner; this.player = player; }
 
@@ -38,6 +39,15 @@ final class B173World implements GameWorld {
         if (state == null) throw new NullPointerException("state");
         return world().setBlockAndMetadataWithNotify(position.x(), position.y(), position.z(),
                 state.legacyId(), state.metadata());
+    }
+
+    @Override public boolean setMetadata(BlockPosition position, int metadata) {
+        require(position);
+        if (metadata < 0 || metadata > 15) throw new IllegalArgumentException("metadata must be 0..15");
+        World world = world();
+        if (world.getBlockId(position.x(), position.y(), position.z()) == 0) return false;
+        world.setBlockMetadataWithNotify(position.x(), position.y(), position.z(), metadata);
+        return true;
     }
 
     @Override public List<GameEntity> entities() {
@@ -94,6 +104,45 @@ final class B173World implements GameWorld {
 
     @Override public ItemCensus itemsAt(BlockPosition position) {
         return B173Entities.itemsAt(world(), position);
+    }
+
+    @Override public int containerSize(BlockPosition position) {
+        return B173Containers.size(world(), position);
+    }
+
+    @Override public worldline.api.RemoteItemStack containerSlot(BlockPosition position, int slot) {
+        return B173Containers.slot(world(), position, slot);
+    }
+
+    @Override public void setContainerSlot(BlockPosition position, int slot,
+            worldline.api.RemoteItemStack stack) {
+        B173Containers.set(world(), position, slot, stack);
+    }
+
+    B173ModKeys keys() { return keys; }
+
+    @Override public int blockId(String key) {
+        if (key == null) throw new NullPointerException("key");
+        return keys.blockId(key);
+    }
+
+    @Override public int itemId(String key) {
+        if (key == null) throw new NullPointerException("key");
+        return keys.itemId(key);
+    }
+
+    @Override public GameEntity spawnItem(worldline.api.RemoteItemStack stack, GamePosition position) {
+        return new B173Entity(owner, B173Harvest.spawn(world(), stack, position));
+    }
+
+    @Override public boolean breakBlock(BlockPosition position, int toolItemId) {
+        return B173Harvest.breakBlock(world(), owner.client().thePlayer, position, toolItemId);
+    }
+
+    @Override public List<worldline.api.RemoteItemStack> droppedItems() { return B173Harvest.dropped(world()); }
+
+    @Override public String tileEntityId(BlockPosition position) {
+        return B173Containers.tileEntityId(world(), position);
     }
 
     private static void require(BlockPosition position) {

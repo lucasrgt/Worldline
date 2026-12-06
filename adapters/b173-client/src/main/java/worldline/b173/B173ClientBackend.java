@@ -155,6 +155,9 @@ final class B173ClientBackend implements GameBackend, B173ModContext {
 
     public void at(int tick, Runnable action) { hooks.at(tick, action); }
 
+    @Override public void nameBlock(String key, int blockId) { worldApi.keys().block(key, blockId); }
+    @Override public void nameItem(String key, int itemId) { worldApi.keys().item(key, itemId); }
+
     /** Wall-clock nanoseconds spent in mod callbacks during the last tick. */
     long lastModNanos() { return hooks.lastModNanos(); }
 

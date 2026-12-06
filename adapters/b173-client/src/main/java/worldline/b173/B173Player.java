@@ -18,6 +18,8 @@ final class B173Player extends B173Entity implements GamePlayer {
 
     @Override public int health() { return value().health; }
 
+    @Override public double eyeHeight() { return value().yOffset; }
+
     @Override public int selectedHotbarSlot() { return value().inventory.currentItem; }
 
     @Override public void selectHotbarSlot(int slot) {

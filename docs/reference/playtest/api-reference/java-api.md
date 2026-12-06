@@ -62,7 +62,8 @@ WorldlineSpec.define`.
 | `onTestFinished(TestHook hook)` | `void` | Runs after an attempt that was not skipped |
 | `each(Iterable<T> values)` | `Each<T>` | Table of cases; see [Each](#each) |
 | `worldline()` | `TestCaseBuilder` | Per-test runtime settings; see [TestCaseBuilder](#testcasebuilder) |
-| `pos(int x, int y, int z)` | `BlockPosition` | Block coordinates |
+| `game()` | `GameCaseBuilder` | The same settings, with a `GameContext` body; see [game()](#game-and-gamecontext) |
+| `pos(int x, int y, int z)` | `Pos` | Block coordinates; a `BlockPosition` that prints as `(x, y, z)` |
 | `block(String key)` | `BlockState` | A promoted block selector, writable through `setBlock` |
 | `item(String key)` | `SemanticSelector` | A promoted item selector |
 | `entity(String key)` | `SemanticSelector` | A promoted entity selector |
@@ -206,6 +207,78 @@ index from 0 and `%s` the value. `it` is the same as `test`.
 
 Each setting can be given once. A test with `runtime`, `mod` or `world` needs a provider
 (`WLTEST E2201` without one).
+
+## game() and GameContext
+
+`game()` takes the same settings as `worldline()`. Its `run(ctx -> ...)` body gets a
+`worldline.test.GameContext`, which binds blocks to the test's world and counts ticks.
+`testContext()` returns the `TestContext` for the methods `GameContext` does not repeat.
+
+```java
+test("a stick burns for 100 ticks", game().run(ctx -> {
+    BlockAt furnace = ctx.place(Blocks.FURNACE).at(8, 65, 8);
+    furnace.container()
+        .put(Furnace.FUEL, Items.STICK)
+        .put(Furnace.INPUT, Items.IRON_ORE);
+
+    ctx.tickTo(100);
+    expect(furnace).toBe(Blocks.LIT_FURNACE);
+
+    ctx.tick();
+    expect(furnace).toBe(Blocks.FURNACE);
+}));
+```
+
+| Method | Returns | Description |
+| --- | --- | --- |
+| `place(BlockType type)` | `Placement` | A block to place; `facing(Facing)` or `meta(int)`, then `at(x, y, z)` or `at(Pos)` places it |
+| `block(int x, int y, int z)`, `block(BlockPosition)` | `BlockAt` | A handle on the block at a position; places nothing |
+| `at(BlockPosition)` | `BlockAt` | Same as `block`, for computed positions |
+| `container(BlockPosition)` | `Container` | Same as `block(position).container()` |
+| `player()` | `Player` | The local player: `moveTo(x, y, z)` puts its feet in that block; `inventory()`, `health()`, `position()` |
+| `spawnItem(ItemType item)` | `ItemSpawn` | An item entity to spawn; `count(n)`, then `at(x, y, z)` or `at(Pos)` spawns it at the block's centre |
+| `droppedItems()` | `DroppedItems` | The item entities lying in the world now |
+| `breakBlock(BlockPosition)`, `breakBlock(BlockPosition, ItemType tool)` | `void` | Same as `block(position).breakByHand()` or `breakWith(tool)` |
+| `tick()`, `tick(int)` | `void` | Advances the game |
+| `tickTo(int t)` | `void` | Ticks until `ticks()` is `t`; a tick already passed fails with `tick 5 is in the past; the test is at tick 10` |
+| `ticks()` | `int` | Ticks this test has run; 0 when the body starts |
+
+`game()` runs the game with the local player ticked (runtime option `player=ticked`): it falls,
+walks and picks up items as in a playing client. A test that sets `runtimeOption("player", ...)`
+itself keeps its own value.
+
+`BlockAt` reads the current block on every call: `state()`, `set(BlockType)`, `container()`,
+`breakByHand()` and `breakWith(ItemType tool)` (the block's own removal and harvest code runs, so
+drops spawn as in the game),
+`tileEntity()` (its saved id, such as `Furnace`, or none), `pos()`, `offset(dx, dy, dz)`,
+`above()`, `below()`, `north()`, `south()`, `east()` and `west()`.
+
+`Container` writes and reads slots: `put(slot, item)`, `put(slot, item, count)` and `get(slot)`.
+A slot is a typed constant such as `Furnace.FUEL` or a plain index. Errors name the problem:
+
+| Call | Error |
+| --- | --- |
+| `container()` on a block without one | `no container at (8, 65, 8): found b1.7.3:stone` |
+| `put(Furnace.FUEL, ...)` on a chest | `Furnace.FUEL belongs to b1.7.3:furnace, not b1.7.3:chest at (8, 65, 8)` |
+| `put(3, ...)` on a furnace | `slot 3 is outside b1.7.3:furnace at (8, 65, 8), which has 3 slots` |
+
+`expect(BlockAt).toBe(BlockType)` checks the block at the current tick, at the next `ctx` call or
+when the body returns. Assertions don't move time: tick in the act step. `atTick(t)` after `toBe`
+still ticks to `t` first, but is deprecated in favour of `tickTo`. A block type without `.meta(n)`
+matches every metadata value. A failure reads
+`block at (8, 65, 8) is not b1.7.3:furnace at tick 101`, and the reporter prints the spec line.
+`given(BlockAt).is(BlockType)` fails with `Setup failed: ...` instead.
+
+`expect(ctx.droppedItems()).toContainItem(item)` and `expect(ctx.player().inventory()).contains(item)`
+pass when at least one of the item is there; both take an optional count.
+
+Inside a `game().run` body, `block(key)` and `item(key)` also accept a key that a loaded mod named,
+such as `examplemod:ruby_block` and `examplemod:ruby`. `place`, `set` and `toBe` take the
+`BlockState` that `block(key)` returns.
+
+`org.lazuria.playtest.vanilla` holds `Blocks`, `Items`, `Furnace` (`INPUT`, `FUEL`, `OUTPUT`) and
+`Facing`. `Blocks` and `Items` list only the entries the first specs use; the full lists are
+generated from the census later.
 
 ## Semantic selectors
 
