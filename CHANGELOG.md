@@ -44,7 +44,7 @@ reproducible outputs as evidence.
   and Forge `3.3.8.152` server (`forge-1.2.5`). First-party probe mods live under `loaders/probes/`;
   third-party archives, descriptors, configs and reports stay strictly inside ignored `local/`
   ([using Worldline for your mod](docs/guides/use-it-for-your-mod.md)).
-- **Censuses, audits and ledgers:** Mechanical unreachable-code ledger (`tools/harness/subsystems/unreachable.tsv`),
+- **Censuses, audits and ledgers:** Mechanical unreachable-code ledger (`census/unreachable/unreachable.tsv`),
   cross-oracle consistency checks (`33` checks), cross-JDK matrix (`R1`-`R8`), float/double
   recompile defect audit, functional census (`1,310` applicable claims), subsystem census (`391`
   items), client run-loop (`221` b1.7.3 / `261` 1.2.5 rows) and server-main (`49` / `66` rows)

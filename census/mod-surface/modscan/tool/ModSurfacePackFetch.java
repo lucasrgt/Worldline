@@ -22,7 +22,7 @@ import java.util.TreeSet;
  * {@code <out>/packs/} and {@code <out>/<era>/skipped.tsv}. Nothing it writes may be committed.
  *
  * <pre>
- * java tools/harness/modscan/ModScan.java launcherpacks-fetch --era b1.7.3|1.2.5
+ * java census/mod-surface/modscan/ModScan.java launcherpacks-fetch --era b1.7.3|1.2.5
  *     [--out local/mods-launcherpacks]
  *     [--sources technic,technic-legacy,ftb-legacy,atlauncher,servers]
  *     [--max-bytes N] [--dry-run]

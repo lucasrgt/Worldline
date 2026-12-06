@@ -41,7 +41,7 @@ java loaders/probes/VerifyArtifacts.java --descriptor local/artifacts/mods/my-mo
 ## 2. Scan it
 
 ```bash
-java -Xmx1g tools/harness/modscan/ModScan.java scan --out local/reports/my-mod-scan.tsv \
+java -Xmx1g census/mod-surface/modscan/ModScan.java scan --out local/reports/my-mod-scan.tsv \
   local/mods/<sha256>/my-mod-1.0.0.jar
 ```
 

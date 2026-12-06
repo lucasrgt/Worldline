@@ -42,7 +42,7 @@ class ModScanCompileLockTest(unittest.TestCase):
         self.classes = self.root / "modscan/classes"
 
     def modscan_cmd(self):
-        return [java(), "-Xmx512m", str(ROOT / "tools/harness/modscan/ModScan.java"), "self-test"]
+        return [java(), "-Xmx512m", str(ROOT / "census/mod-surface/modscan/ModScan.java"), "self-test"]
 
     def test_concurrent_cold_runs_compile_safely_once(self):
         env = dict(os.environ, WORLDLINE_MODSCAN_CLASSES=str(self.classes))

@@ -411,7 +411,7 @@ XML, HTML, `worldgen-coverage.tsv`, and `worldgen-missed-lines.txt` under
 ### Measured per-class line and branch coverage — Standalone vs Union (all 42 Beta 1.7.3 worldgen classes)
 
 Provably dead branches (`Dead B`) are mechanically verified directly from official
-`minecraft-b1.7.3-server.jar` bytecode in `tools/harness/subsystems/unreachable.tsv` (0 conflicts
+`minecraft-b1.7.3-server.jar` bytecode in `census/unreachable/unreachable.tsv` (0 conflicts
 against standalone terrain, server-simulation lockstep, and union JaCoCo coverage). Reachable
 denominators equal `Raw B total - Dead B`.
 
@@ -477,7 +477,7 @@ denominators equal `Raw B total - Dead B`.
 Every single one of the `214` raw missed branches across all 42 Beta 1.7.3 worldgen classes in the
 standalone terrain suite (`1,400 / 1,614`) is classified below:
 
-1. **`187` mechanically proved dead in `tools/harness/subsystems/unreachable.tsv` (bytecode-verified across all 4 official JARs):**
+1. **`187` mechanically proved dead in `census/unreachable/unreachable.tsv` (bytecode-verified across all 4 official JARs):**
    - `166` prior proofs (`ChunkProviderSky` 144, `ChunkProviderHell` 7, `MapGenCaves` 2,
      `MapGenCavesHell` 2, `WorldChunkManager` 2, `WorldGenBigTree` 2, `WorldGenDungeons` 2,
      `ChunkProviderGenerate` 1, `WorldGenTrees`/`WorldGenForest`/`WorldGenTaiga1`/`WorldGenTaiga2`
@@ -758,7 +758,7 @@ Schema-2 PIN: `evidence/1.2.5/vanilla/worldgen/PIN`
 
 Measured by `java -Xmx1g oracles/worldgen/TerrainOracle.java coverage --game 1.2.5` across
 all <!-- worldline:value worldgen.125.traces -->67<!-- /worldline:value --> mapped-twin runs (152 of <!-- worldline:value worldgen.125.classes -->153<!-- /worldline:value --> classes executed; <!-- worldline:value cov.125.worldgen.dead_b -->88<!-- /worldline:value --> provably dead branches in
-`tools/harness/subsystems/unreachable.tsv`, `0` conflicts):
+`census/unreachable/unreachable.tsv`, `0` conflicts):
 
 | Subsystem | Classes | Lines | Raw Branches | Dead B | Reach Branches | Instructions |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |

@@ -8,8 +8,8 @@ since: 2.0
 # Subsystem census
 
 Worldline tracks every major client and server subsystem in official Minecraft Beta 1.7.3 through a
-bytecode-derived ledger at `tools/harness/subsystems/census.tsv`. A pure-Java JVMS class-file
-reader (`tools/harness/subsystems/SubsystemClassFile.java`) reads the untouched official client and
+bytecode-derived ledger at `census/subsystems/census.tsv`. A pure-Java JVMS class-file
+reader (`census/subsystems/SubsystemClassFile.java`) reads the untouched official client and
 dedicated-server JARs directly, resolves obfuscated symbols to readable RetroMCP names through
 `local/workspaces/b1.7.3/conf/mappings.tiny`, and checks 1-to-1 completeness against `census.tsv`
 on every `java tools/harness/Gate.java` run.

@@ -10,7 +10,7 @@ since: 2.0
 The Entity and Item Behavioral Census freezes machine-verifiable behavioral facts observed by
 executing real Minecraft Beta 1.7.3 server logic headlessly across both the untouched official
 server JAR and its RetroMCP-mapped twin. It complements the existing registry/block census under
-`behavior/functional-census/b1.7.3/` without modifying any existing census files or schemas.
+`census/functional/b1.7.3/` without modifying any existing census files or schemas.
 
 ## Commands
 
@@ -24,10 +24,10 @@ unset DISPLAY WAYLAND_DISPLAY
 
 # Verify all 14 frozen TSVs from a cold start (4 processes MATCH, <= 2 concurrent JVMs)
 rm -rf .worldline/census
-java -Xmx1g tools/harness/census/EntityItemCensus.java verify
+java -Xmx1g census/functional/recorder/EntityItemCensus.java verify
 
-# Re-freeze all 14 TSVs under behavior/functional-census/{entities,items}/
-java -Xmx1g tools/harness/census/EntityItemCensus.java freeze
+# Re-freeze all 14 TSVs under census/functional/{entities,items}/
+java -Xmx1g census/functional/recorder/EntityItemCensus.java freeze
 ```
 
 `EntityItemCensus.java` is a standalone JEP 330 single-file entry point. It compiles the ASM
@@ -65,8 +65,8 @@ radius so non-op item probes (notably `ItemBucket`) exercise real in-world block
 
 ## Evidence Binding & Lazuli Provenance
 
-Every data table and manifest under `behavior/functional-census/entities/` and
-`behavior/functional-census/items/` uses LF line endings and binds each row to an explicit
+Every data table and manifest under `census/functional/entities/` and
+`census/functional/items/` uses LF line endings and binds each row to an explicit
 `evidence_id` and deterministic SHA-256 `signature`:
 
 - `evidence_id`: `census-b1.7.3-<group>-<table>` (for example `census-b1.7.3-entities-attributes`
@@ -75,17 +75,17 @@ Every data table and manifest under `behavior/functional-census/entities/` and
   canonical UTF-8 payload:
 
   ```text
-  census:behavior/functional-census/<group>/<file>.tsv\n<tab-joined data columns>\t<evidence_id>
+  census:census/functional/<group>/<file>.tsv\n<tab-joined data columns>\t<evidence_id>
   ```
 
-- `manifest.tsv` (one per group) binds each `census:behavior/functional-census/<group>/<file>.tsv`
+- `manifest.tsv` (one per group) binds each `census:census/functional/<group>/<file>.tsv`
   reference to its `table_evidence_id`, `row_count`, `columns`, whole-file `file_sha256`, and
   `official_jar_sha256`, allowing Lazuli's provenance gate to cite
-  `census:behavior/functional-census/entities/...` and `census:behavior/functional-census/items/...`.
+  `census:census/functional/entities/...` and `census:census/functional/items/...`.
 
 ## Inventory of Frozen TSV Files
 
-### Entities (`behavior/functional-census/entities/`)
+### Entities (`census/functional/entities/`)
 
 | File | Rows | Columns | `table_evidence_id` |
 | --- | ---: | ---: | --- |
@@ -98,7 +98,7 @@ Every data table and manifest under `behavior/functional-census/entities/` and
 | `biome_spawns.tsv` | <!-- worldline:value census.entities.biome_spawns.rows -->115<!-- /worldline:value --> | <!-- worldline:value census.entities.biome_spawns.cols -->11<!-- /worldline:value --> | `census-b1.7.3-entities-biome-spawns` |
 | `manifest.tsv` | <!-- worldline:value census.entities.manifest.rows -->7<!-- /worldline:value --> | <!-- worldline:value census.entities.manifest.cols -->8<!-- /worldline:value --> | `census-b1.7.3-entities-manifest` |
 
-### Items (`behavior/functional-census/items/`)
+### Items (`census/functional/items/`)
 
 | File | Rows | Columns | `table_evidence_id` |
 | --- | ---: | ---: | --- |

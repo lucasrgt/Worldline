@@ -69,7 +69,7 @@ final class HookSurface {
             case "status" -> status = words[1];
             case "version" -> version = Integer.parseInt(words[1]);
             case "census" -> {
-                if (words.length != 3 || !words[2].equals("tools/harness/subsystems/mod-surface-" + words[1] + ".tsv")
+                if (words.length != 3 || !words[2].equals("census/mod-surface/mod-surface-" + words[1] + ".tsv")
                         || census.putIfAbsent(words[1], words[2]) != null)
                     throw new IllegalArgumentException("expected one census path per game");
             }

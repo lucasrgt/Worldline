@@ -11,14 +11,14 @@ header domain	surface	kind	calling_mods	evidence_status
 fixed-version 1
 doc docs/reference/mod-surface-b1.7.3.md#community-corpus
 doc docs/reference/mod-surface-b1.7.3.md#launcher-pack-corpus
-evidence tools/harness/subsystems/mod-surface-gaps-b1.7.3.tsv
-evidence tools/harness/subsystems/mod-surface-gaps-1.2.5.tsv
-evidence tools/harness/subsystems/mod-surface-gaps-b1.7.3-launcherpacks.tsv
-evidence tools/harness/subsystems/mod-surface-gaps-1.2.5-launcherpacks.tsv
+evidence census/mod-surface/mod-surface-gaps-b1.7.3.tsv
+evidence census/mod-surface/mod-surface-gaps-1.2.5.tsv
+evidence census/mod-surface/mod-surface-gaps-b1.7.3-launcherpacks.tsv
+evidence census/mod-surface/mod-surface-gaps-1.2.5-launcherpacks.tsv
 doc docs/reference/mod-surface-b1.7.3.md#mcarchive-corpus
-evidence tools/harness/subsystems/mod-surface-gaps-b1.7.3-mcarchive.tsv
-evidence tools/harness/subsystems/mod-surface-gaps-1.2.5-mcarchive.tsv
-writer tools/harness/modscan/tool/ModSurfaceGaps.java HEADER = "(domain\\tsurface\\tkind\\tcalling_mods\\tevidence_status)"
+evidence census/mod-surface/mod-surface-gaps-b1.7.3-mcarchive.tsv
+evidence census/mod-surface/mod-surface-gaps-1.2.5-mcarchive.tsv
+writer census/mod-surface/modscan/tool/ModSurfaceGaps.java HEADER = "(domain\\tsurface\\tkind\\tcalling_mods\\tevidence_status)"
 
 # DOMAIN<TAB>SURFACE<TAB>KIND<TAB>CALLING_MODS<TAB>STATUS.
 type row /[a-z][a-z-]*\t[A-Za-z][^\t ]*\t(?:class|field|method|override|reflect)\t[1-9][0-9]*\tuncovered-[a-z0-9.-]+/

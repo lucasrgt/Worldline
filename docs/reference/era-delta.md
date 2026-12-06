@@ -7,7 +7,7 @@ since: 2.0
 
 # Minecraft 1.2.5 to Beta 1.7.3 era-delta census
 
-`tools/harness/modscan/ModScan.java era-delta` is a read-only static bytecode analyzer that
+`census/mod-surface/modscan/ModScan.java era-delta` is a read-only static bytecode analyzer that
 compares official Minecraft 1.2.5 JARs against official Beta 1.7.3 JARs and inventories every
 vanilla 1.2.5 and Forge/FML/ModLoader reference inside local 1.2.5 mod archives.
 
@@ -21,8 +21,8 @@ the eras by Calamus gen2 identity ([Calamus identity](#calamus-identity-matching
 ## Public safety boundary
 
 Reports about third-party mods stay local under gitignored `local/era-delta/`. Only the analyzer
-code (`tools/harness/modscan/`), the vanilla-only official-JAR delta table
-(`tools/harness/modscan/vanilla-era-delta-1.2.5-vs-b1.7.3.tsv`), and this documentation are
+code (`census/mod-surface/modscan/`), the vanilla-only official-JAR delta table
+(`census/era-delta/vanilla-era-delta-1.2.5-vs-b1.7.3.tsv`), and this documentation are
 committed. No official JARs, mod archives, `.class` files, decompiled sources, or third-party mod
 counts enter git.
 
@@ -34,8 +34,8 @@ the public vanilla-only delta table and the local correspondence table:
 ```text
 java tools/mappings/AcquireMappings.java games/1.2.5/mappings/*.properties \
   games/b1.7.3/mappings/calamus-intermediary-gen2.properties games/b1.7.3/mappings/feather-gen2-build.2.properties
-java -Xmx1g tools/harness/modscan/ModScan.java era-delta \
-  --vanilla-out tools/harness/modscan/vanilla-era-delta-1.2.5-vs-b1.7.3.tsv \
+java -Xmx1g census/mod-surface/modscan/ModScan.java era-delta \
+  --vanilla-out census/era-delta/vanilla-era-delta-1.2.5-vs-b1.7.3.tsv \
   --correspondence-out local/era-delta/correspondence-1.2.5-b1.7.3.txt \
   --findings-out local/era-delta/correspondence-findings.tsv
 ```
@@ -43,7 +43,7 @@ java -Xmx1g tools/harness/modscan/ModScan.java era-delta \
 Scan a local directory of Minecraft 1.2.5 mod archives into gitignored `local/era-delta/`:
 
 ```text
-java -Xmx1g tools/harness/modscan/ModScan.java era-delta \
+java -Xmx1g census/mod-surface/modscan/ModScan.java era-delta \
   --out-dir local/era-delta \
   /path/to/your/mc125-mods
 ```
@@ -147,7 +147,7 @@ Every vanilla class delta and every mod reference maps deterministically to one 
 ## Official vanilla 1.2.5 vs Beta 1.7.3 summary
 
 The committed table
-[`tools/harness/modscan/vanilla-era-delta-1.2.5-vs-b1.7.3.tsv`](../../tools/harness/modscan/vanilla-era-delta-1.2.5-vs-b1.7.3.tsv)
+[`census/era-delta/vanilla-era-delta-1.2.5-vs-b1.7.3.tsv`](../../census/era-delta/vanilla-era-delta-1.2.5-vs-b1.7.3.tsv)
 covers all <!-- worldline:value eradelta.classes -->1,032<!-- /worldline:value --> Mojang classes (union of official 1.2.5 client and server JARs, excluding
 bundled `com/jcraft/*`, `paulscode/*`, and `argo/*` libraries) across <!-- worldline:value eradelta.concepts -->14<!-- /worldline:value --> vanilla concepts and <!-- worldline:value eradelta.members -->12,798<!-- /worldline:value --> non-`<clinit>` members:
 
@@ -310,15 +310,15 @@ descending, then lexicographical key order.
 Running `era-delta` twice into separate output directories produces byte-identical TSV files:
 
 ```text
-java -Xmx1g tools/harness/modscan/ModScan.java era-delta \
+java -Xmx1g census/mod-surface/modscan/ModScan.java era-delta \
   --out-dir local/era-delta \
-  --vanilla-out tools/harness/modscan/vanilla-era-delta-1.2.5-vs-b1.7.3.tsv \
+  --vanilla-out census/era-delta/vanilla-era-delta-1.2.5-vs-b1.7.3.tsv \
   /path/to/your/mc125-mods
-java -Xmx1g tools/harness/modscan/ModScan.java era-delta \
+java -Xmx1g census/mod-surface/modscan/ModScan.java era-delta \
   --out-dir local/era-delta-check \
   --vanilla-out local/era-delta-check/vanilla.tsv \
   /path/to/your/mc125-mods
-diff -u tools/harness/modscan/vanilla-era-delta-1.2.5-vs-b1.7.3.tsv local/era-delta-check/vanilla.tsv
+diff -u census/era-delta/vanilla-era-delta-1.2.5-vs-b1.7.3.tsv local/era-delta-check/vanilla.tsv
 rm local/era-delta-check/vanilla.tsv
 diff -ru local/era-delta local/era-delta-check
 ```

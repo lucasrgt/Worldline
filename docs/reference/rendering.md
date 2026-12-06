@@ -237,7 +237,7 @@ F3: `RenderRewriter` turns `Runtime.maxMemory`, `totalMemory` and `freeMemory` i
 
 Both twins replay the vanilla client loop through `common/RenderRunLoop.java`. It reaches the game
 through RetroMCP names (`RenderNames`), so the official and the recompiled twin run the same code.
-`quality/run-loop-census.tsv` gives every call of `Minecraft.run` and `Minecraft.runTick` its
+`census/run-loop/run-loop-census.tsv` gives every call of `Minecraft.run` and `Minecraft.runTick` its
 render status. Line numbers below are RetroMCP `Minecraft.java` lines.
 
 - **Frame** (every prepare, still and sequence frame; `run:507-598`): the bounding-box and vector
@@ -758,7 +758,7 @@ Measured on the untouched official `minecraft-b1.7.3-client.jar` via
 verified frozen scenes + options round-trip: <!-- worldline:value cov.b173.render.all.exec_classes -->498<!-- /worldline:value -->/<!-- worldline:value cov.b173.render.all.classes -->717<!-- /worldline:value --> classes, <!-- worldline:value cov.b173.render.all.raw_methods_pct -->2,823 / 5,518 (51.2%)<!-- /worldline:value --> methods,
 <!-- worldline:value cov.b173.render.all.raw_instr_pct -->150,482 / 255,072 (59.0%)<!-- /worldline:value --> instructions), filtered to the **<!-- worldline:value render.b173.classes -->143<!-- /worldline:value --> render & GUI classes** and
 subtracting the **<!-- worldline:value cov.b173.render.dead_b -->120<!-- /worldline:value -->** mechanically proven dead client branches in
-`tools/harness/subsystems/unreachable.tsv`:
+`census/unreachable/unreachable.tsv`:
 
 | Category | Classes | Raw branches (192) | Raw branches (<!-- worldline:value render.b173.scenes -->244<!-- /worldline:value -->) | Ledger dead | Reachable branches (<!-- worldline:value render.b173.scenes -->244<!-- /worldline:value -->) | Instructions (<!-- worldline:value render.b173.scenes -->244<!-- /worldline:value -->) |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |

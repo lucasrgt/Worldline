@@ -78,7 +78,7 @@ final class ModSurface125Runner {
         "1.2.5 calamus intermediary JAR");
     Path serverCov = root.resolve("evidence/1.2.5/vanilla/server-simulation/coverage.tsv");
     Path protocolSuite = root.resolve("evidence/1.2.5/vanilla/protocol/suite.tsv");
-    Path unreachableTsv = root.resolve("tools/harness/subsystems/unreachable.tsv");
+    Path unreachableTsv = root.resolve("census/unreachable/unreachable.tsv");
 
     TinyMappings mappings = TinyMappings.loadRetroMcp(mc125Tiny);
     ModSurface125Index index = new ModSurface125Index(

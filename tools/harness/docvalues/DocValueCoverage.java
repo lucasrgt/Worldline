@@ -12,7 +12,7 @@ final class DocValueCoverage {
 
     static void collect(Path root, Map<String, String> out) throws IOException {
         List<String[]> rows = DocValueFormat.readTsv(
-                root.resolve("tools/harness/subsystems/unreachable.tsv"), true);
+                root.resolve("census/unreachable/unreachable.tsv"), true);
         Map<String, long[]> bySide = new LinkedHashMap<>();
         Map<String, long[]> byProof = new TreeMap<>();
         Map<String, long[]> b173DeadByCls = new HashMap<>();

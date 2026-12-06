@@ -15,7 +15,7 @@ final class DocValueTables {
 
     private static void collectEraDelta(Path root, Map<String, String> out) throws IOException {
         List<String[]> rows = DocValueFormat.readTsv(
-                root.resolve("tools/harness/modscan/vanilla-era-delta-1.2.5-vs-b1.7.3.tsv"), true);
+                root.resolve("census/era-delta/vanilla-era-delta-1.2.5-vs-b1.7.3.tsv"), true);
         Map<String, long[]> byConcept = new TreeMap<>();
         long[] tot = new long[8];
         for (String[] r : rows) {
@@ -54,7 +54,7 @@ final class DocValueTables {
 
     private static void collectFunctionalCensus(Path root, Map<String, String> out)
             throws IOException {
-        Path base = root.resolve("behavior/functional-census");
+        Path base = root.resolve("census/functional");
         List<String[]> families = DocValueFormat.readTsv(base.resolve("families.tsv"), true);
         DocValueFormat.put(out, "func_census.families", DocValueFormat.plain(families.size()));
         long candTot = 0, verMinTot = 0;

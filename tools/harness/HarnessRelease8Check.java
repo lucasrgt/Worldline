@@ -34,12 +34,12 @@ import javax.tools.ToolProvider;
  */
 final class HarnessRelease8Check {
   private static final List<String> HOST_ONLY_PREFIXES = List.of(
-      "tools/harness/pins/", "tools/harness/crosscheck/", "tools/harness/subsystems/",
-      "tools/harness/docvalues/", "tools/harness/modscan/", "oracles/protocol/audit/",
+      "tools/harness/pins/", "tools/harness/crosscheck/", "census/subsystems/",
+      "tools/harness/docvalues/", "census/mod-surface/modscan/", "oracles/protocol/audit/",
       "loaders/stationapi/headless/", "oracles/server-simulation/remap/", "oracles/rendering/runner/",
       "oracles/client-simulation/runner/", "oracles/worldgen/runner/",
       "oracles/saves/inspector/", "oracles/wire/proxy/",
-      "tools/harness/census/runner/", "games/1.2.5/adapters/boot/runner/", "oracles/realtime/",
+      "census/functional/recorder/runner/", "games/1.2.5/adapters/boot/runner/", "oracles/realtime/",
       "oracles/server-simulation/projection/");
 
   private static final Set<String> HOST_ONLY_FILES = Set.of(
@@ -59,9 +59,9 @@ final class HarnessRelease8Check {
       "oracles/wire/WireOracle.java", "oracles/wire/launcher/WireLauncher.java",
       "oracles/wire/launcher/WireRewriter.java", "oracles/wire/launcher/WireBetaClientRewriter.java",
       "oracles/wire/launcher/WireCloseTimerSite.java",
-      "tools/harness/census/EntityItemCensus.java",
-      "tools/harness/census/launcher/CensusLauncher.java",
-      "tools/harness/census/launcher/CensusRewriter.java",
+      "census/functional/recorder/EntityItemCensus.java",
+      "census/functional/recorder/launcher/CensusLauncher.java",
+      "census/functional/recorder/launcher/CensusRewriter.java",
       "games/1.2.5/adapters/boot/Mc125Smoke.java", "oracles/harness/sensitivity/WireBudgetProbe.java");
 
   private HarnessRelease8Check() {
@@ -260,9 +260,10 @@ final class HarnessRelease8Check {
         u("lockstep-official", ls, List.of(bSrv), "oracles/server-simulation/official"),
         u("lockstep-mapped125", ls, List.of(mMapS), "oracles/server-simulation/mapped125"),
         u("lockstep-official125", ls, List.of(mSrv), "oracles/server-simulation/official125"),
-        u("census-common", sh, none, "tools/harness/census/common"),
-        u("census-mapped", List.of("shared", "census-common"), List.of(bMapS), "tools/harness/census/mapped"),
-        u("census-official", List.of("shared", "census-common"), List.of(bSrv), "tools/harness/census/official"),
+        u("census-common", sh, none, "census/functional/recorder/common"),
+        u("census-mapped", List.of("shared", "census-common"), List.of(bMapS), "census/functional/recorder/mapped"),
+        u("census-official", List.of("shared", "census-common"), List.of(bSrv),
+                "census/functional/recorder/official"),
         u("mc125-gl", List.of("render-bridge", "render-gl"), none, "games/1.2.5/adapters/boot/gl"),
         u("mc125-probe", List.of("mc125-gl", "render-gl", "render-bridge"), List.of(mCli),
             "games/1.2.5/adapters/boot/probe"),

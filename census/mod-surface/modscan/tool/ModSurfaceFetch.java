@@ -28,7 +28,7 @@ import java.util.TreeMap;
  * {@code local/}.
  *
  * <pre>
- * java tools/harness/modscan/ModScan.java community-fetch --era b1.7.3|1.2.5
+ * java census/mod-surface/modscan/ModScan.java community-fetch --era b1.7.3|1.2.5
  *     [--out local/mods-community] [--max-bytes N] [--dry-run]
  * </pre>
  */

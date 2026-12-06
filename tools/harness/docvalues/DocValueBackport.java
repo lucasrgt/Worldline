@@ -5,10 +5,10 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 
 /**
- * Extracts deterministic counts from {@code tools/harness/subsystems/backport-surface-1.2.5.tsv}.
+ * Extracts deterministic counts from {@code census/subsystems/backport-surface-1.2.5.tsv}.
  */
 final class DocValueBackport {
-    private static final String LEDGER = "tools/harness/subsystems/backport-surface-1.2.5.tsv";
+    private static final String LEDGER = "census/subsystems/backport-surface-1.2.5.tsv";
 
     private DocValueBackport() { }
 

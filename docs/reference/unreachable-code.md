@@ -13,9 +13,9 @@ retained inside the dedicated server JAR, base-class methods shadowed by every i
 subclass, and guards against fields or factory arguments that are constant across the entire
 JAR.
 
-Worldline records those provably dead sites in `tools/harness/subsystems/unreachable.tsv` across
+Worldline records those provably dead sites in `census/unreachable/unreachable.tsv` across
 all four official archives (`b1.7.3` server, `b1.7.3` client, `1.2.5` server, `1.2.5` client).
-`tools/harness/subsystems/UnreachableLedgerCheck.java` runs on every `java tools/harness/Gate.java`
+`census/subsystems/UnreachableLedgerCheck.java` runs on every `java tools/harness/Gate.java`
 invocation, validates the ledger's schema, uniqueness, and sort order unconditionally, and—when
 `local/artifacts/` JARs are present—mechanically re-proves every single row directly from
 official bytecode without trusting RetroMCP source or mappings.
@@ -550,6 +550,6 @@ java -Xmx1g -cp .worldline/gate/classes UnreachableLedgerCheck
 # Require all four official JARs to be present
 java -Xmx1g -cp .worldline/gate/classes UnreachableLedgerCheck --strict
 
-# Regenerate tools/harness/subsystems/unreachable.tsv from local/artifacts/ + mappings.tiny
+# Regenerate census/unreachable/unreachable.tsv from local/artifacts/ + mappings.tiny
 java -Xmx1g -cp .worldline/gate/classes UnreachableLedgerCheck --generate
 ```

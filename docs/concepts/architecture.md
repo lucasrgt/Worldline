@@ -27,7 +27,7 @@ the evidence hash to the official JAR hashes, and the default gate checks it on 
 | --- | --- |
 | `evidence/` | The manifest and one PIN per (variant, domain); new evidence files |
 | `evidence/b1.7.3/vanilla/protocol/smokes/` | Frozen scenario descriptors and their sources, read by Lazuli and the census |
-| `behavior/functional-census/` | Claims per block and entity, each tied to a smoke |
+| `census/functional/` | Claims per block and entity, each tied to a smoke |
 | `tools/harness/` | The gate (`Gate.java`), the PIN checker, the consumer contract check |
 | `oracles/server-simulation/`, `terrain/`, `saves/` | The server-simulation, worldgen and saves recorders and their evidence |
 | `oracles/protocol/runners/` | Scenario runners for the frozen smokes |

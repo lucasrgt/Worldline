@@ -85,12 +85,12 @@ public final class CrossCheckTest {
         Path tmp = Files.createTempDirectory("worldline-xc-blocks-");
         try {
             copyFile(root, tmp, "evidence/b1.7.3/vanilla/protocol/suite.tsv");
-            copyFile(root, tmp, "behavior/functional-census/entities/drops.tsv");
-            copyFile(root, tmp, "behavior/functional-census/entities/combat.tsv");
+            copyFile(root, tmp, "census/functional/entities/drops.tsv");
+            copyFile(root, tmp, "census/functional/entities/combat.tsv");
             copyFile(root, tmp, SMOKES + "m585-armor-durability-hit-set/smoke.properties");
             require(CrossCheckBlocks.checkProtocolVsCensusMobDrops(tmp).status()
                     == CrossCheckModel.Status.AGREE, "baseline mob drops failed");
-            Path drops = tmp.resolve("behavior/functional-census/entities/drops.tsv");
+            Path drops = tmp.resolve("census/functional/entities/drops.tsv");
             String brokenDrops = Files.readString(drops, StandardCharsets.UTF_8)
                     .replace("\t289\t0\titem.sulphur\t43", "\t289\t0\titem.sulphur\t0");
             Files.writeString(drops, brokenDrops, StandardCharsets.UTF_8);
@@ -195,7 +195,7 @@ public final class CrossCheckTest {
         Path tmp = Files.createTempDirectory("worldline-xc-nbt-");
         try {
             copyDirFiles(root, tmp, "evidence/b1.7.3/vanilla/saves/schemas", ".schema");
-            copyFile(root, tmp, "behavior/functional-census/entities/attributes.tsv");
+            copyFile(root, tmp, "census/functional/entities/attributes.tsv");
             copyFile(root, tmp, SMOKES + "b173-entity-persistence-envelope-cycle/smoke.properties");
             require(CrossCheckNbt.checkB173EntitySchemasVsCensusAndProtocol(tmp).status()
                     == CrossCheckModel.Status.AGREE, "baseline entity schema check failed");

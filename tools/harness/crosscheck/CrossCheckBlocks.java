@@ -43,8 +43,8 @@ final class CrossCheckBlocks {
         Path wireState = root.resolve("evidence/b1.7.3/vanilla/wire/client-state.txt");
         Path wireMulti = root.resolve("evidence/b1.7.3/vanilla/wire/multi/session.trace");
         Path suite = root.resolve("evidence/b1.7.3/vanilla/protocol/suite.tsv");
-        Path crafting = root.resolve("behavior/functional-census/items/crafting.tsv");
-        Path mining = root.resolve("behavior/functional-census/items/tool_mining.tsv");
+        Path crafting = root.resolve("census/functional/items/crafting.tsv");
+        Path mining = root.resolve("census/functional/items/tool_mining.tsv");
         Path basics = root.resolve("evidence/b1.7.3/vanilla/client-simulation/basics.trace");
         List<String> issues = new ArrayList<>();
         List<String> wireLines = CrossCheckModel.readLines(wireTrace);
@@ -100,7 +100,7 @@ final class CrossCheckBlocks {
 
     static CrossCheckModel.CheckResult checkProtocolVsCensusMobDrops(Path root) throws IOException {
         Path suite = root.resolve("evidence/b1.7.3/vanilla/protocol/suite.tsv");
-        Path dropsTsv = root.resolve("behavior/functional-census/entities/drops.tsv");
+        Path dropsTsv = root.resolve("census/functional/entities/drops.tsv");
         Map<String, String> signals = CrossCheckModel.loadSuiteSignals(suite);
         Set<String> censusDrops = loadCensusDrops(dropsTsv);
         List<String[]> checks = List.of(
@@ -125,7 +125,7 @@ final class CrossCheckBlocks {
         }
         return new CrossCheckModel.CheckResult("blocks.b173.protocol-vs-census-mob-drops", AXIS,
                 "protocol smokes vs census drops (b1.7.3)",
-                "evidence/b1.7.3/vanilla/protocol/suite.tsv; behavior/functional-census/entities/drops.tsv",
+                "evidence/b1.7.3/vanilla/protocol/suite.tsv; census/functional/entities/drops.tsv",
                 issues.isEmpty() ? CrossCheckModel.Status.AGREE : CrossCheckModel.Status.FINDING,
                 issues.isEmpty() ? "10/10 mob drop items match across protocol smokes and census drops.tsv"
                         : String.join("; ", issues));
@@ -133,7 +133,7 @@ final class CrossCheckBlocks {
 
     static CrossCheckModel.CheckResult checkProtocolDifficultyVsCensusCombat(Path root) throws IOException {
         Path suite = root.resolve("evidence/b1.7.3/vanilla/protocol/suite.tsv");
-        Path combatTsv = root.resolve("behavior/functional-census/entities/combat.tsv");
+        Path combatTsv = root.resolve("census/functional/entities/combat.tsv");
         Path m585Props = root
                 .resolve("evidence/b1.7.3/vanilla/protocol/smokes/m585-armor-durability-hit-set/smoke.properties");
         Map<String, String> signals = CrossCheckModel.loadSuiteSignals(suite);

@@ -296,7 +296,7 @@ def terrain_manifest_for(directory, game):
 
 def census_expected(root):
     sha = hashlib.sha256()
-    base = root / "behavior/functional-census"
+    base = root / "census/functional"
     for rel in CENSUS_FILES:
         sha.update(f"=== {rel} ===\n".encode("utf-8"))
         sha.update((base / rel).read_bytes())

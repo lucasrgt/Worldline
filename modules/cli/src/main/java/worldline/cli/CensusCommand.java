@@ -92,7 +92,7 @@ final class CensusCommand {
     }
 
     private static BlockConformancePlan registryPlan() throws IOException {
-        Path subjects = Paths.get("behavior", "functional-census", "b1.7.3", "subjects.tsv");
+        Path subjects = Paths.get("census", "functional", "b1.7.3", "subjects.tsv");
         List<String> lines = Files.readAllLines(subjects, StandardCharsets.UTF_8);
         Checks.require(!lines.isEmpty() && lines.get(0).startsWith("subject_id\t"),
                 "invalid Functional Census subjects");
@@ -109,7 +109,7 @@ final class CensusCommand {
     }
 
     private static EntityConformancePlan entityRegistryPlan() throws IOException {
-        Path subjects = Paths.get("behavior", "functional-census", "b1.7.3", "entities",
+        Path subjects = Paths.get("census", "functional", "b1.7.3", "entities",
                 "subjects.tsv");
         List<String> lines = Files.readAllLines(subjects, StandardCharsets.UTF_8);
         Checks.require(!lines.isEmpty() && lines.get(0).startsWith("subject_id\t"),
@@ -127,7 +127,7 @@ final class CensusCommand {
     }
 
     private static EntityConformancePlan entityPhysicalEnvelopePlan() throws IOException {
-        Path base = Paths.get("behavior", "functional-census", "b1.7.3", "entities");
+        Path base = Paths.get("census", "functional", "b1.7.3", "entities");
         List<String> subjects = Files.readAllLines(base.resolve("subjects.tsv"),
                 StandardCharsets.UTF_8);
         List<String> profileRows = Files.readAllLines(base.resolve("profiles.tsv"),

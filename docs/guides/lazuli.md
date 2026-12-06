@@ -13,7 +13,7 @@ checkout that contains `evidence/b1.7.3/vanilla/protocol/smokes/`. Its `lazuli_o
 - `evidence/b1.7.3/vanilla/protocol/smokes/<id>/smoke.properties` through `Smoke::load(id)`, mostly `expected.signal` fields;
 - published files beside a descriptor, such as `evidence/b1.7.3/vanilla/protocol/smokes/m176-sign/MAP.md`;
 - lockstep scripts, hashes and traces in `evidence/b1.7.3/vanilla/server-simulation/`;
-- census claims in `behavior/functional-census/` through `census:` citations.
+- census claims in `census/functional/` through `census:` citations.
 
 Every Lazuli test that claims Beta 1.7.3 behavior cites its evidence as
 `Evidence: worldline:<smoke-id>`, and Lazuli's provenance check fails if the cited file is missing.

@@ -20,7 +20,7 @@ final class DocValueCensus {
 
     private static void collectSubsystems(Path root, Map<String, String> out) throws IOException {
         List<String[]> rows = DocValueFormat.readTsv(
-                root.resolve("tools/harness/subsystems/census.tsv"), true);
+                root.resolve("census/subsystems/census.tsv"), true);
         Map<String, long[]> byKind = new LinkedHashMap<>();
         long[] tot = new long[4];
         for (String[] r : rows) {
@@ -54,7 +54,7 @@ final class DocValueCensus {
     }
 
     private static void collectModSurfaces(Path root, Map<String, String> out) throws IOException {
-        Path base = root.resolve("tools/harness/subsystems");
+        Path base = root.resolve("census/subsystems");
         long bLocal = emitLedger(base.resolve("mod-surface-b1.7.3.tsv"), "modsurface.b173.local", out);
         long bComm = emitLedger(base.resolve("mod-surface-b1.7.3-community.tsv"),
                 "modsurface.b173.community", out);
@@ -213,10 +213,10 @@ final class DocValueCensus {
 
     private static void collectExecutionCensuses(Path root, Map<String, String> out)
             throws IOException {
-        emitLoopTable(root.resolve("quality/run-loop-census.tsv"), "runloop.b173", out);
-        emitLoopTable(root.resolve("quality/run-loop-census-1.2.5.tsv"), "runloop.125", out);
-        emitLoopTable(root.resolve("quality/server-main-census.tsv"), "servermain.b173", out);
-        emitLoopTable(root.resolve("quality/server-main-census-1.2.5.tsv"), "servermain.125", out);
+        emitLoopTable(root.resolve("census/run-loop/run-loop-census.tsv"), "runloop.b173", out);
+        emitLoopTable(root.resolve("census/run-loop/run-loop-census-1.2.5.tsv"), "runloop.125", out);
+        emitLoopTable(root.resolve("census/run-loop/server-main-census.tsv"), "servermain.b173", out);
+        emitLoopTable(root.resolve("census/run-loop/server-main-census-1.2.5.tsv"), "servermain.125", out);
     }
 
     private static void emitLoopTable(Path file, String prefix, Map<String, String> out)

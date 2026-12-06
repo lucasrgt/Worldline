@@ -22,7 +22,7 @@ public final class CensusRunner {
   private static final String ASM = "java.base/jdk.internal.org.objectweb.asm";
   private final Path root = Path.of("").toAbsolutePath().normalize();
   private final Path out = root.resolve(".worldline/census");
-  private final Path censusRoot = root.resolve("behavior/functional-census");
+  private final Path censusRoot = root.resolve("census/functional");
   private TwinJava twin;
   private Path[] preRewritten;
 
@@ -177,7 +177,7 @@ public final class CensusRunner {
 
   private Path buildTwins(Path officialJar) throws Exception {
     Path classes = out.resolve("classes");
-    Path censusDir = root.resolve("tools/harness/census");
+    Path censusDir = root.resolve("census/functional/recorder");
     Path mappedBin = root.resolve("local/workspaces/b1.7.3/minecraft_server/bin");
     CensusProcess.require(Files.isRegularFile(mappedBin.resolve("net/minecraft/src/World.class")),
         "mapped server classes missing under " + root.relativize(mappedBin));

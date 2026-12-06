@@ -189,7 +189,7 @@ public final class BehaviorCompletenessCheck {
             java.util.function.Function<java.util.Map<String, String>, String> mapper)
             throws IOException {
         Set<String> result = new HashSet<>();
-        Path base = root.resolve("behavior/functional-census/b1.7.3");
+        Path base = root.resolve("census/functional/b1.7.3");
         for (Path path : List.of(base.resolve(name), base.resolve("entities").resolve(name))) {
             if (Files.isRegularFile(path)) {
                 List<String> lines = Files.readAllLines(path, StandardCharsets.UTF_8);

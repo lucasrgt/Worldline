@@ -14,7 +14,7 @@ import java.util.Map;
  * </pre>
  */
 public final class SubsystemCensus {
-    static final String CENSUS_PATH = "tools/harness/subsystems/census.tsv";
+    static final String CENSUS_PATH = "census/subsystems/census.tsv";
     static final String HEADER = "subsystem\tkind\tclass_or_member\tdomain\tstatus\tevidence";
 
     private SubsystemCensus() { }

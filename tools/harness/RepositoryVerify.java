@@ -57,7 +57,7 @@ final class RepositoryVerify {
                     "TestReceiptCacheTest", "UnreachableLedgerCheckTest", "LockstepScriptTest",
                     "VerifyFastTest", "FreezeProofTest", "WireCensusCheckTest", "WireClientTimeoutTest"))
                 harness(test);
-            run(Arrays.asList("java", "-Xmx1g", "tools/harness/modscan/ModScan.java", "self-test")); });
+            run(Arrays.asList("java", "-Xmx1g", "census/mod-surface/modscan/ModScan.java", "self-test")); });
         report.step("cross-oracle", () -> harness("CrossCheck"));
         report.step("realtime-bands",
                 () -> run(Arrays.asList("java", "-Xmx1g", "oracles/realtime/RealtimeOracle.java", "check")));

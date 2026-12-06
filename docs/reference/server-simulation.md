@@ -844,7 +844,7 @@ Loaders keep this order. The ModLoaderMP overlay's `main` also starts with `gg.a
 (`LockstepLoaderHooks.init`). Forge 3.3.8's `main` starts with `ky.a()`. Under Knot the game runs
 the official `main` remapped, and no StationAPI or Ornithe mixin targets it, so the intermediary
 twin, which LockstepRemap generates from the official twin, makes the same call first.
-`quality/server-main-census.tsv` and `quality/server-main-census-1.2.5.tsv` list every call and
+`census/run-loop/server-main-census.tsv` and `census/run-loop/server-main-census-1.2.5.tsv` list every call and
 field write of the official `main` and `startServer` with what each mapped twin does with it;
 `tools/harness/ServerMainCensusCheck.java` (gate step `server-main-census`) checks them against
 the server JARs and fails when a harness source constructs `MinecraftServer` before StatList init.
@@ -1214,7 +1214,7 @@ no client-only classes.
 
 Adding 17 targeted multi-player vanilla lockstep cases (every case contributing unique branches in
 greedy set-cover, with 0 diffs across all 27 prior `.sha256` files) alongside expanded mechanical
-bytecode proofs in `tools/harness/subsystems/unreachable.tsv` (295 -> 499 dead simulation
+bytecode proofs in `census/unreachable/unreachable.tsv` (295 -> 499 dead simulation
 branches plus 4 separate `nonterm-branch` guards in `b1.7.3/server`, 0 runtime JaCoCo conflicts)
 raises official-JAR coverage as follows:
 
@@ -1258,7 +1258,7 @@ reachable), `EntityPlayer` `209 -> 222 / 264` (`+13`, `89.5%` reachable), `Entit
 ### Remaining 707 uncovered reachable simulation branches at 44 runs (honest breakdown)
 
 Out of `8,879` official b1.7.3 simulation branches, 7,673 / 8,879 are covered and 499 are mechanically
-proved dead in `tools/harness/subsystems/unreachable.tsv` (including `getBlockTextureFromSide*`,
+proved dead in `census/unreachable/unreachable.tsv` (including `getBlockTextureFromSide*`,
 `singleplayerWorld` interpolation, `EntityArrow` `attackEntityFrom` disjointness,
 `Entity.field_9077_F` guards, exhaustive bitmask switches, unregistered `EntityList` NBT hooks and
 `inGround` guards on `EntityEgg`/`EntityFireball`/`EntityFish`, `EntitySnowball.onCollideWithPlayer`,
@@ -1428,7 +1428,7 @@ Not reachable through these inputs, with the reason:
 
 Clean aggregate merge (`evidence/b1.7.3/vanilla/server-simulation/coverage.tsv`,
 `evidence/b1.7.3/vanilla/server-simulation/PIN`) across all <!-- worldline:value manifest.b173.vanilla.server-simulation.cases -->66<!-- /worldline:value --> frozen Beta 1.7.3 lockstep
-scripts against `tools/harness/subsystems/unreachable.tsv`:
+scripts against `census/unreachable/unreachable.tsv`:
 
 - Simulation branches (raw / reachable): **<!-- worldline:value cov.b173.server.sim.raw_branches_pct -->7,828 / 8,879 (88.2%)<!-- /worldline:value -->** raw, **<!-- worldline:value cov.b173.server.sim.reach_branches_pct -->7,828 / 8,375 (93.5%)<!-- /worldline:value -->** reachable (<!-- worldline:value cov.b173.server.sim.dead_b -->504<!-- /worldline:value --> dead in `unreachable.tsv`, <!-- worldline:value cov.b173.server.sim.rem_reach_branches -->547<!-- /worldline:value --> remaining; <!-- worldline:value cov.b173.server.sim.term_reach_branches_pct -->7,828 / 8,371 (93.5%)<!-- /worldline:value --> excluding <!-- worldline:value cov.b173.server.sim.nonterm_b -->4<!-- /worldline:value --> `nonterm-branch` guards in `World.canExistingBlockSeeTheSky`)
 - Simulation methods / instructions: **<!-- worldline:value cov.b173.server.sim.raw_methods_pct -->1,644 / 1,833 (89.7%)<!-- /worldline:value -->** raw methods (**<!-- worldline:value cov.b173.server.sim.reach_methods_pct -->1,644 / 1,752 (93.8%)<!-- /worldline:value -->** reachable, <!-- worldline:value cov.b173.server.sim.dead_m -->81<!-- /worldline:value --> dead), **<!-- worldline:value cov.b173.server.sim.raw_instr_pct -->75,079 / 79,947 (93.9%)<!-- /worldline:value -->** instructions
@@ -1720,7 +1720,7 @@ using `ServerLockstepSubsystems` (`excluded` adds `Anvil*`, `RCon*`, `PlayerUsag
 frozen in `evidence/1.2.5/vanilla/server-simulation/coverage.tsv`.
 
 - **Baseline (7 frozen scripts, official JAR):** `3,963 / 5,587` methods (`70.9%`), `148,632 / 212,417` instructions (`70.0%`), `12,378 / 21,067` branches (`58.8%`); simulation `2,663 / 3,463` methods (`76.9%`), `9,641 / 15,339` raw branches (`62.9%`), `9,641 / 14,649` reachable branches (`65.8%`).
-- **<!-- worldline:value manifest.125.vanilla.server-simulation.cases -->32<!-- /worldline:value -->-script aggregate (official JAR):** <!-- worldline:value cov.125.server.all.raw_methods_pct -->4,491 / 5,587 (80.4%)<!-- /worldline:value --> methods, <!-- worldline:value cov.125.server.all.raw_instr_pct -->181,591 / 212,417 (85.5%)<!-- /worldline:value --> instructions, <!-- worldline:value cov.125.server.all.raw_branches_pct -->15,993 / 21,067 (75.9%)<!-- /worldline:value --> raw branches (<!-- worldline:value cov.125.server.all.reach_branches_pct -->15,993 / 20,154 (79.4%)<!-- /worldline:value --> reachable); simulation <!-- worldline:value cov.125.server.sim.raw_methods_pct -->3,032 / 3,463 (87.6%)<!-- /worldline:value --> methods, `20,854 / 23,098` lines (`90.3%`), <!-- worldline:value cov.125.server.sim.raw_instr_pct -->135,704 / 149,149 (91.0%)<!-- /worldline:value --> instructions, **<!-- worldline:value cov.125.server.sim.raw_branches_pct -->12,540 / 15,339 (81.8%)<!-- /worldline:value --> raw branches, and <!-- worldline:value cov.125.server.sim.reach_branches -->12,540 / 14,646<!-- /worldline:value --> reachable branches (<!-- worldline:value cov.125.server.sim.reach_branches.pct2 -->85.62%<!-- /worldline:value -->)** after subtracting <!-- worldline:value cov.125.server.sim.dead_b -->693<!-- /worldline:value --> dead simulation branches in `tools/harness/subsystems/unreachable.tsv`.
+- **<!-- worldline:value manifest.125.vanilla.server-simulation.cases -->32<!-- /worldline:value -->-script aggregate (official JAR):** <!-- worldline:value cov.125.server.all.raw_methods_pct -->4,491 / 5,587 (80.4%)<!-- /worldline:value --> methods, <!-- worldline:value cov.125.server.all.raw_instr_pct -->181,591 / 212,417 (85.5%)<!-- /worldline:value --> instructions, <!-- worldline:value cov.125.server.all.raw_branches_pct -->15,993 / 21,067 (75.9%)<!-- /worldline:value --> raw branches (<!-- worldline:value cov.125.server.all.reach_branches_pct -->15,993 / 20,154 (79.4%)<!-- /worldline:value --> reachable); simulation <!-- worldline:value cov.125.server.sim.raw_methods_pct -->3,032 / 3,463 (87.6%)<!-- /worldline:value --> methods, `20,854 / 23,098` lines (`90.3%`), <!-- worldline:value cov.125.server.sim.raw_instr_pct -->135,704 / 149,149 (91.0%)<!-- /worldline:value --> instructions, **<!-- worldline:value cov.125.server.sim.raw_branches_pct -->12,540 / 15,339 (81.8%)<!-- /worldline:value --> raw branches, and <!-- worldline:value cov.125.server.sim.reach_branches -->12,540 / 14,646<!-- /worldline:value --> reachable branches (<!-- worldline:value cov.125.server.sim.reach_branches.pct2 -->85.62%<!-- /worldline:value -->)** after subtracting <!-- worldline:value cov.125.server.sim.dead_b -->693<!-- /worldline:value --> dead simulation branches in `census/unreachable/unreachable.tsv`.
 
 | Subsystem (1.2.5 official, <!-- worldline:value manifest.125.vanilla.server-simulation.cases -->32<!-- /worldline:value --> runs) | Lines | Branches | Dead B | Reachable branches | Methods |
 | --- | --- | --- | ---: | --- | --- |
@@ -1838,7 +1838,7 @@ Five additional `vanilla/lighting` cases (`light-chunk-edges`, `light-population
 coverage over chunk borders (`x=0/15`, `z=0/15`), chunk population and Nether skylight suppression
 (`hasNoSky`), chunk unload/reload cascades and `MetadataChunkBlock` overlap coalescing, sky decay,
 and `Y=0`/`Y=127` plus safe near-world-edge light updates without modifying `light-pair`. Across all
-<!-- worldline:value manifest.b173.vanilla.lighting.cases -->6<!-- /worldline:value --> `vanilla/lighting` cases (`tools/harness/subsystems/lighting-coverage.tsv`), official-JAR JaCoCo coverage across the <!-- worldline:value cov.b173.lighting.methods -->43<!-- /worldline:value --> pure lighting methods (`World`, `Chunk`, `MetadataChunkBlock`, `NibbleArray`, `WorldProvider`, `WorldProviderHell`) is <!-- worldline:value cov.b173.lighting.raw_methods_pct -->41 / 43 (95.3%)<!-- /worldline:value --> methods, <!-- worldline:value cov.b173.lighting.raw_instr_pct -->2,170 / 2,247 (96.6%)<!-- /worldline:value --> instructions, and <!-- worldline:value cov.b173.lighting.raw_branches.compact -->275/330<!-- /worldline:value --> raw (<!-- worldline:value cov.b173.lighting.reach_branches.compact -->275/322<!-- /worldline:value --> = <!-- worldline:value cov.b173.lighting.reach_branches.pct -->85.4%<!-- /worldline:value --> ledger-reachable) branches. The `var8` flag of `MetadataChunkBlock.func_4107_a`, written `false` once and never again, is in
+<!-- worldline:value manifest.b173.vanilla.lighting.cases -->6<!-- /worldline:value --> `vanilla/lighting` cases (`census/subsystems/lighting-coverage.tsv`), official-JAR JaCoCo coverage across the <!-- worldline:value cov.b173.lighting.methods -->43<!-- /worldline:value --> pure lighting methods (`World`, `Chunk`, `MetadataChunkBlock`, `NibbleArray`, `WorldProvider`, `WorldProviderHell`) is <!-- worldline:value cov.b173.lighting.raw_methods_pct -->41 / 43 (95.3%)<!-- /worldline:value --> methods, <!-- worldline:value cov.b173.lighting.raw_instr_pct -->2,170 / 2,247 (96.6%)<!-- /worldline:value --> instructions, and <!-- worldline:value cov.b173.lighting.raw_branches.compact -->275/330<!-- /worldline:value --> raw (<!-- worldline:value cov.b173.lighting.reach_branches.compact -->275/322<!-- /worldline:value --> = <!-- worldline:value cov.b173.lighting.reach_branches.pct -->85.4%<!-- /worldline:value --> ledger-reachable) branches. The `var8` flag of `MetadataChunkBlock.func_4107_a`, written `false` once and never again, is in
 the ledger (`local-const-only`, 5 branches). The branches still unhit, by method:
 
 - `±32,000,000` guards of `getBlockLightValue_do` (4), `getHeightValue` (1), `getSavedLightValue`

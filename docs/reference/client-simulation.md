@@ -116,7 +116,7 @@ runner requires `minecraft/bin` for mapped processes and `jars/minecraft.jar!` f
 | `runner/ClientstepConnectRun.java`, `server/ClientstepServer.java`, `server/ClientstepServerFaults.java` | Connect mode: the official server process of each run, its main (`level.dat`, server ops) and fault/edge-packet ops (`drop`, `kick-login`, `access`, `s2c-edge`) |
 | `evidence/connect/` | Frozen connect-mode scripts and hashes, the published `mp-wire-login.net` |
 | `evidence/` | Frozen scripts, SHA-256 files and the published `basics.trace` |
-| `quality/run-loop-census.tsv`, `quality/run-loop-census-1.2.5.tsv`, `tools/harness/RunLoopCensusCheck.java` | Run-loop censuses (b1.7.3, 1.2.5) and their gate check (Run loop) |
+| `census/run-loop/run-loop-census.tsv`, `census/run-loop/run-loop-census-1.2.5.tsv`, `tools/harness/RunLoopCensusCheck.java` | Run-loop censuses (b1.7.3, 1.2.5) and their gate check (Run loop) |
 
 ## Headless
 
@@ -239,7 +239,7 @@ modes loaded 455 and 445 chunks.
 ## Run loop
 
 One driver iteration is one `Minecraft.run` frame with exactly one tick (steps 1 to 6 of Tick).
-`quality/run-loop-census.tsv` is the census of that loop: every call and field write of
+`census/run-loop/run-loop-census.tsv` is the census of that loop: every call and field write of
 `Minecraft.run`, `Minecraft.runTick`, `EntityRenderer.updateCameraAndRender` and
 `EntityRenderer.renderWorld`, read from the official JAR in RetroMCP names with its number of call
 sites, and every vanilla method a client lockstep boundary overrides. Each row says, for the
@@ -1441,7 +1441,7 @@ connect-mode driver in the same run.
 Official-client JaCoCo 0.8.12 merged across the headless, connect and real-window runs
 (`Minecraft` methods unioned across the headless and real-window class rewrites). The reachable
 columns subtract the 403 dead branches and 144 dead methods of `b1.7.3 client` in
-`tools/harness/subsystems/unreachable.tsv`. BEFORE is the 60 earlier cases (35 headless, 13
+`census/unreachable/unreachable.tsv`. BEFORE is the 60 earlier cases (35 headless, 13
 connect, 12 real-window); AFTER adds the 10 headless and 4 connect tail scripts (74 cases):
 
 | Category | Classes | Raw Branches BEFORE -> AFTER | DeadB | Reachable Branches BEFORE -> AFTER | Reachable Methods BEFORE -> AFTER |
@@ -1540,7 +1540,7 @@ executes prefers `covered-client`. The newly covered surfaces are the multiplaye
 Official-client JaCoCo 0.8.12 merged across all headless, connect and real-window runs
 (`merged-report.xml` + `report.xml` + `window-report.xml`, unioning `Minecraft` across headless
 and real-window class rewrites) against the 334 `b1.7.3 client` rows
-(581 dead branches, 169 dead methods) in `tools/harness/subsystems/unreachable.tsv`.
+(581 dead branches, 169 dead methods) in `census/unreachable/unreachable.tsv`.
 BEFORE is the 76-case post-tail baseline (46 headless including `cov-client-tail`, 17 connect,
 13 real-window including `startup-crash`); AFTER adds the 7 new fault-input and rare-tail cases
 (`fault-options-texpacks`, `fault-saves-alpha`, `fault-stats`, `cov-gui-rare-tail`,
@@ -1866,7 +1866,7 @@ Passing `--game 1.2.5` runs the mod-surface-scoped Minecraft 1.2.5 client lockst
 1.2.5 mapped client (`local/workspaces/1.2.5/minecraft/bin`), with `b1.7.3` remaining the default.
 Scope is governed strictly by the bytecode mod-surface census in
 [`docs/reference/mod-surface-1.2.5.md`](mod-surface-1.2.5.md) and
-`tools/harness/subsystems/mod-surface-1.2.5.tsv`: vanilla-only audio, music/ambient perception,
+`census/mod-surface/mod-surface-1.2.5.tsv`: vanilla-only audio, music/ambient perception,
 standalone menus, and achievement/stats sync (`calling_mods = 0`) are excluded.
 
 ```text
@@ -1962,7 +1962,7 @@ use seed 0: `GuiCreateWorld` keeps its random seed when the seed parses to 0.
 - the 1.2.5 sound boundary never loads a sound library (`SoundManager.loaded` stays false), so the
   vanilla music countdown and listener return at once; sounds are recorded by name.
 
-`quality/run-loop-census-1.2.5.tsv` is the 1.2.5 census: every call and field write of
+`census/run-loop/run-loop-census-1.2.5.tsv` is the 1.2.5 census: every call and field write of
 `Minecraft.run`, `Minecraft.runGameLoop`, `Minecraft.runTick`, `EntityRenderer.updateCameraAndRender`
 and `EntityRenderer.renderWorld` in the official 1.2.5 client JAR, in RetroMCP 1.2.5 names, plus
 every vanilla method a `driver125` boundary overrides, with one status column (`clientstep`).
@@ -2031,7 +2031,7 @@ Headless alone (<!-- worldline:value manifest.125.vanilla.client-simulation.head
 `16,931 / 23,886` (70.9%) branches (`network` 8.3% instructions / 5.2% branches). Adding the <!-- worldline:value manifest.125.vanilla.client-simulation.connect -->7<!-- /worldline:value -->
 connect runs brings `logic` to <!-- worldline:value pin.125.vanilla.client-simulation.cov.official.logic.instructions.comma -->204,399 / 240,293<!-- /worldline:value --> (<!-- worldline:value pin.125.vanilla.client-simulation.cov.official.logic.instructions.pct -->85.1%<!-- /worldline:value -->) instructions and <!-- worldline:value pin.125.vanilla.client-simulation.cov.official.logic.branches.comma -->17,477 / 23,886<!-- /worldline:value --> (<!-- worldline:value pin.125.vanilla.client-simulation.cov.official.logic.branches.pct -->73.2%<!-- /worldline:value -->)
 branches (<!-- worldline:value cov.125.client.cat.logic.reach_branches -->17,477 / 23,483<!-- /worldline:value --> = **<!-- worldline:value cov.125.client.cat.logic.reach_branches.pct -->74.4%<!-- /worldline:value -->** after subtracting the <!-- worldline:value cov.125.client.cat.logic.dead_b -->403<!-- /worldline:value --> dead `logic` branches verified by
-`UnreachableLedgerCheck --strict` in `tools/harness/subsystems/unreachable.tsv`), and `network` to
+`UnreachableLedgerCheck --strict` in `census/unreachable/unreachable.tsv`), and `network` to
 <!-- worldline:value pin.125.vanilla.client-simulation.cov.official.network.instructions.comma -->8,912 / 12,985<!-- /worldline:value --> (<!-- worldline:value pin.125.vanilla.client-simulation.cov.official.network.instructions.pct -->68.6%<!-- /worldline:value -->) instructions and <!-- worldline:value pin.125.vanilla.client-simulation.cov.official.network.branches.comma -->454 / 843<!-- /worldline:value --> (<!-- worldline:value pin.125.vanilla.client-simulation.cov.official.network.branches.pct -->53.9%<!-- /worldline:value -->) branches:
 
 - Controllers & MP runtime: `PlayerControllerSP` 414/426 instr, 31/44 br; `PlayerControllerCreative`

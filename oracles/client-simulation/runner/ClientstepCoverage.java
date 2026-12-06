@@ -16,7 +16,7 @@ import java.util.zip.ZipInputStream;
 /**
  * JaCoCo 0.8.12 report over the official client JAR. Dumps rewritten classes alongside unloaded
  * JAR entries so totals cover the entire JAR, grouped by category and (for 1.2.5) by mod-used
- * census classes from {@code tools/harness/subsystems/mod-surface-1.2.5.tsv}.
+ * census classes from {@code census/mod-surface/mod-surface-1.2.5.tsv}.
  */
 final class ClientstepCoverage {
   private final ClientstepWorkspace w;
@@ -207,7 +207,7 @@ final class ClientstepCoverage {
   private Set<String> loadModUsedClasses() throws IOException {
     Set<String> set = new HashSet<String>();
     String file = w.game.is125() ? "mod-surface-1.2.5.tsv" : "mod-surface-b1.7.3.tsv";
-    Path census = w.root.resolve("tools/harness/subsystems/" + file);
+    Path census = w.root.resolve("census/subsystems/" + file);
     if (!Files.isRegularFile(census)) {
       return set;
     }

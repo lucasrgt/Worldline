@@ -29,7 +29,7 @@ import java.util.TreeMap;
  * be committed: the files and their names stay under gitignored {@code local/}.
  *
  * <pre>
- * java tools/harness/modscan/ModScan.java mcarchive-fetch --era b1.7.3|1.2.5
+ * java census/mod-surface/modscan/ModScan.java mcarchive-fetch --era b1.7.3|1.2.5
  *     [--out local/mods-mcarchive] [--max-bytes N] [--dry-run]
  * </pre>
  */

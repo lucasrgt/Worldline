@@ -62,7 +62,7 @@ ENTRY = {
     "lighting": ["tools/harness/Gate.java", "--server-lockstep"],
     "clientstep": ["oracles/client-simulation/ClientLockstep.java"],
     "render": ["oracles/rendering/RenderOracle.java"],
-    "census": ["tools/harness/census/EntityItemCensus.java"],
+    "census": ["census/functional/recorder/EntityItemCensus.java"],
     "protocol125": ["oracles/protocol/protocol125/Protocol29Oracle.java"],
 }
 

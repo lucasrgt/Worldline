@@ -60,7 +60,7 @@ public final class VerifyFastTest {
     expect(oracles, targets, "oracles/saves/inspector/SavesRunner.java", "saves");
     expect(oracles, targets, "oracles/saves/inspector/RegionInspector.java", "saves", "wire");
     expect(oracles, targets, "oracles/wire/proxy/WireRunner.java", "wire");
-    expect(oracles, targets, "tools/harness/census/runner/CensusRunner.java", "census");
+    expect(oracles, targets, "census/functional/recorder/runner/CensusRunner.java", "census");
     expect(oracles, targets, "oracles/client-simulation/runner/ClientstepRunner.java", "client-seams",
         "client-simulation");
     expect(oracles, targets, "docs/STATUS.md");

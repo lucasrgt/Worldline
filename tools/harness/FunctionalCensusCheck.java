@@ -41,7 +41,7 @@ public final class FunctionalCensusCheck {
     }
 
     private void execute() throws Exception {
-        Path base = root.resolve("behavior/functional-census");
+        Path base = root.resolve("census/functional");
         Properties schema = properties(base.resolve("schema.properties"));
         require("2".equals(required(schema, "schema")), "unsupported functional census schema");
         String version = required(schema, "version");

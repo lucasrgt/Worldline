@@ -30,7 +30,7 @@ Published files, read by name next to the descriptor:
 
 ## Functional census
 
-`behavior/functional-census/` keeps its layout. `claims.tsv` columns are `claim_id`, `layer`,
+`census/functional/` keeps its layout. `claims.tsv` columns are `claim_id`, `layer`,
 `subject_id`, `template_id`, `applicability`, `status`, `oracle`, `evidence_id`, `signature`,
 `automation_surface`. Every `evidence_id` names an existing smoke.
 
@@ -59,4 +59,4 @@ The JARs stay at `local/artifacts/minecraft-b1.7.3-client.jar` and
 ## Provenance tokens
 
 A consumer cites evidence as `Evidence: worldline:<smoke-id>` or `census:<path under
-behavior/functional-census>`. Both must resolve to an existing file.
+census/functional>`. Both must resolve to an existing file.

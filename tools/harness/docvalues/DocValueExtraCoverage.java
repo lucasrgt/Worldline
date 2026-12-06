@@ -26,10 +26,10 @@ final class DocValueExtraCoverage {
         collectRenderCriteria(root, out);
         collectLighting(root, out);
         collectRenderCoverage(root, b173RenderCat, out);
-        collectClientCoverage(root, "b1.7.3", "b173", "tools/harness/subsystems/client-coverage-b173.tsv",
-                "tools/harness/subsystems/mod-surface-b1.7.3.tsv", b173ClientCat, out);
-        collectClientCoverage(root, "1.2.5", "125", "tools/harness/subsystems/client-coverage-125.tsv",
-                "tools/harness/subsystems/mod-surface-1.2.5.tsv", m125ClientCat, out);
+        collectClientCoverage(root, "b1.7.3", "b173", "census/subsystems/client-coverage-b173.tsv",
+                "census/mod-surface/mod-surface-b1.7.3.tsv", b173ClientCat, out);
+        collectClientCoverage(root, "1.2.5", "125", "census/subsystems/client-coverage-125.tsv",
+                "census/mod-surface/mod-surface-1.2.5.tsv", m125ClientCat, out);
     }
 
     private static void collectRenderCriteria(Path root, Map<String, String> out) throws IOException {
@@ -75,7 +75,7 @@ final class DocValueExtraCoverage {
     }
 
     private static void collectLighting(Path root, Map<String, String> out) throws IOException {
-        Path p = root.resolve("tools/harness/subsystems/lighting-coverage.tsv");
+        Path p = root.resolve("census/subsystems/lighting-coverage.tsv");
         if (!Files.isRegularFile(p)) {
             return;
         }
@@ -103,7 +103,7 @@ final class DocValueExtraCoverage {
 
     private static Map<String, long[]> loadLightingMethodDead(Path root) throws IOException {
         Map<String, long[]> dead = new HashMap<>();
-        for (String[] r : DocValueFormat.readTsv(root.resolve("tools/harness/subsystems/unreachable.tsv"), true)) {
+        for (String[] r : DocValueFormat.readTsv(root.resolve("census/unreachable/unreachable.tsv"), true)) {
             if ("b1.7.3".equals(r[0]) && "server".equals(r[1]) && !"nonterm-branch".equals(r[2])) {
                 int at = r[3].indexOf('@');
                 String key = at > 0 ? r[3].substring(0, at) : r[3];
@@ -117,7 +117,7 @@ final class DocValueExtraCoverage {
 
     private static void collectRenderCoverage(Path root, Map<String, long[]> b173RenderCat,
             Map<String, String> out) throws IOException {
-        Path p = root.resolve("tools/harness/subsystems/render-coverage.tsv");
+        Path p = root.resolve("census/subsystems/render-coverage.tsv");
         if (!Files.isRegularFile(p)) {
             return;
         }
@@ -225,7 +225,7 @@ final class DocValueExtraCoverage {
 
     private static long[] loadModUsedClientDead(Path root, String game, Set<String> modFull) throws IOException {
         long[] dead = new long[2];
-        for (String[] r : DocValueFormat.readTsv(root.resolve("tools/harness/subsystems/unreachable.tsv"), true)) {
+        for (String[] r : DocValueFormat.readTsv(root.resolve("census/unreachable/unreachable.tsv"), true)) {
             if (game.equals(r[0]) && "client".equals(r[1]) && !"nonterm-branch".equals(r[2])) {
                 String mappedCls = r[4].split("[#@]", 2)[0];
                 if (modFull.contains(mappedCls)) {

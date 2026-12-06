@@ -13,8 +13,8 @@ import java.util.stream.Stream;
  * Single-file JDK 21 entry point for the Beta 1.7.3 entity and item behavioral census.
  *
  * <pre>
- * java -Xmx1g tools/harness/census/EntityItemCensus.java verify
- * java -Xmx1g tools/harness/census/EntityItemCensus.java freeze
+ * java -Xmx1g census/functional/recorder/EntityItemCensus.java verify
+ * java -Xmx1g census/functional/recorder/EntityItemCensus.java freeze
  * </pre>
  */
 public final class EntityItemCensus {
@@ -33,7 +33,7 @@ public final class EntityItemCensus {
       boolean sens = rest.size() == 1 && rest.get(0).startsWith("sensitivity-");
       if (rest.size() != 1 || (!"verify".equals(rest.get(0)) && !"freeze".equals(rest.get(0)) && !sens)) {
         throw new IllegalArgumentException(
-            "usage: java -Xmx1g tools/harness/census/EntityItemCensus.java verify|freeze");
+            "usage: java -Xmx1g census/functional/recorder/EntityItemCensus.java verify|freeze");
       }
       if (fast && !"verify".equals(rest.get(0))) {
         throw new IllegalArgumentException(rest.get(0) + " refuses WORLDLINE_VERIFY=fast (verify only)");
@@ -63,7 +63,7 @@ public final class EntityItemCensus {
   }
 
   private static Path compileRunner(Path root) throws Exception {
-    Path runnerDir = root.resolve("tools/harness/census/runner");
+    Path runnerDir = root.resolve("census/functional/recorder/runner");
     List<Path> sources = new ArrayList<>();
     try (Stream<Path> files = Files.list(runnerDir)) {
       files.filter(p -> p.toString().endsWith(".java")).sorted().forEach(sources::add);

@@ -237,7 +237,7 @@ final class DocValueDomainCoverage {
                 DocValueFormat.ratioPct1(v41[0], reachTot));
         DocValueFormat.put(out, "cov.b173.worldgen.reach_pp_all42",
                 DocValueFormat.ppDiff1(v41[0], reachTot, allRawTot));
-        Path unionTsv = root.resolve("tools/harness/subsystems/worldgen-union-b173.tsv");
+        Path unionTsv = root.resolve("census/subsystems/worldgen-union-b173.tsv");
         if (Files.isRegularFile(unionTsv)) {
             long ulc = 0, ult = 0, ubc = 0, ubt = 0;
             for (String[] r : DocValueFormat.readTsv(unionTsv, true)) {

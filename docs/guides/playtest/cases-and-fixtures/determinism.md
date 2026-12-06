@@ -46,7 +46,7 @@ Run the [mod scanner](../../../reference/mod-scan.md) on your archive before the
 the same findings without starting the game:
 
 ```bash
-java -Xmx1g tools/harness/modscan/ModScan.java scan --out local/reports/my-mod-scan.tsv \
+java -Xmx1g census/mod-surface/modscan/ModScan.java scan --out local/reports/my-mod-scan.tsv \
   local/mods/<sha256>/my-mod.jar
 ```
 

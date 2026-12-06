@@ -37,13 +37,13 @@ final class ModSurfaceB173Evidence {
     ModSurfaceB173EvidenceLoaders.loadServerCoverage(
         root.resolve("evidence/b1.7.3/vanilla/server-simulation/coverage.tsv"), index, serverCoveredClasses);
     ModSurfaceB173EvidenceLoaders.loadUnreachable(
-        root.resolve("tools/harness/subsystems/unreachable.tsv"), index,
+        root.resolve("census/unreachable/unreachable.tsv"), index,
         serverDeadClasses, serverDeadMethods, clientDeadClasses, clientDeadMethods);
     ModSurfaceB173EvidenceLoaders.loadSubsystemCensus(
-        root.resolve("tools/harness/subsystems/census.tsv"),
+        root.resolve("census/subsystems/census.tsv"),
         censusCoveredClassDomain, censusPartialOrUncoveredClasses, censusCoveredMemberDomain);
     ModSurfaceB173EvidenceLoaders.loadRunLoopCensus(
-        root.resolve("quality/run-loop-census.tsv"),
+        root.resolve("census/run-loop/run-loop-census.tsv"),
         runLoopClientMembers, runLoopRenderMembers, runLoopClientClasses, runLoopRenderClasses);
     ModSurfaceB173EvidenceLoaders.loadWirePackets(
         root.resolve("evidence/b1.7.3/vanilla/wire/session.trace"), index, wireCoveredClasses);

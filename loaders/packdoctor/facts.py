@@ -24,7 +24,7 @@ def pack_facts(pack, vanilla=None):
     CACHE.mkdir(parents=True, exist_ok=True)
     out = CACHE / f"facts-{key.hexdigest()[:20]}.json"
     if not out.is_file():
-        command = [java(), str(ROOT / "tools/harness/modscan/ModScan.java"), "pack-facts", "--out", str(out)]
+        command = [java(), str(ROOT / "census/mod-surface/modscan/ModScan.java"), "pack-facts", "--out", str(out)]
         if vanilla:
             command += ["--vanilla-client", str(vanilla[0]), "--vanilla-server", str(vanilla[1])]
         result = subprocess.run(command + args, cwd=ROOT, capture_output=True, text=True)
@@ -37,5 +37,5 @@ def pack_facts(pack, vanilla=None):
 
 
 def source_stamp():
-    tool = ROOT / "tools/harness/modscan/tool"
+    tool = ROOT / "census/mod-surface/modscan/tool"
     return ";".join(f"{p.name}:{p.stat().st_size}:{p.stat().st_mtime_ns}" for p in sorted(tool.glob("PackFacts*.java")))

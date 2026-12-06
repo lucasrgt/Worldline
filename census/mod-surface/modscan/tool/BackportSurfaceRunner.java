@@ -22,9 +22,9 @@ final class BackportSurfaceRunner {
     Path outFile = null;
     Path localReportDir = null;
     Path correspondencePath = root.resolve("local/era-delta/correspondence-1.2.5-b1.7.3.txt");
-    Path localLedger = root.resolve("tools/harness/subsystems/mod-surface-1.2.5.tsv");
-    Path commLedger = root.resolve("tools/harness/subsystems/mod-surface-1.2.5-community.tsv");
-    Path unionLedger = root.resolve("tools/harness/subsystems/mod-surface-1.2.5-union.tsv");
+    Path localLedger = root.resolve("census/mod-surface/mod-surface-1.2.5.tsv");
+    Path commLedger = root.resolve("census/mod-surface/mod-surface-1.2.5-community.tsv");
+    Path unionLedger = root.resolve("census/mod-surface/mod-surface-1.2.5-union.tsv");
     Path localPerMod = root.resolve(
         "local/reports-baseline/mod-surface-community/1.2.5-local/per-mod-surfaces.tsv");
     Path commPerMod = root.resolve(

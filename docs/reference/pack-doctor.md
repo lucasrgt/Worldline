@@ -36,7 +36,7 @@ replacement.
 
 ## Static checks
 
-The static checks read the archives with `ModScan pack-facts` (`tools/harness/modscan/tool/PackFacts*.java`),
+The static checks read the archives with `ModScan pack-facts` (`census/mod-surface/modscan/tool/PackFacts*.java`),
 which reuses ModScan's archive walker and inventory and adds call sites, class file majors and Mixin
 injectors. Facts are cached under `local/pack-doctor/cache/` by archive digest.
 

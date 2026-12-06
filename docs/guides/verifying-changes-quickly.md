@@ -52,7 +52,7 @@ derived, never listed by hand (`oracles/harness/OracleInputs.java`):
 
 - the oracle's own directory, when its entry point has one (`oracles/worldgen/`);
 - every repository path its Java sources name in a string literal, such as
-  `oracles/harness/HexDigest.java`, `artifacts/minecraft-` or `behavior/functional-census`; a literal
+  `oracles/harness/HexDigest.java`, `artifacts/minecraft-` or `census/functional`; a literal
   naming another oracle's directory counts only through the subdirectories the same file names,
   as in `wire.resolve("sync")`;
 - for code compiled into the gate (`ServerLockstep.java`), every top-level harness class it

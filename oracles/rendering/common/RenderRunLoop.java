@@ -8,7 +8,7 @@ import org.lwjgl.opengl.GL11;
 /**
  * The vanilla Beta 1.7.3 {@code Minecraft.run} frame and {@code Minecraft.runTick} tick, replayed
  * by both render twins through RetroMCP names ({@link RenderNames}). Line numbers cite the
- * RetroMCP {@code Minecraft.java}; {@code quality/run-loop-census.tsv} gives every call of both
+ * RetroMCP {@code Minecraft.java}; {@code census/run-loop/run-loop-census.tsv} gives every call of both
  * loops its render status. Members are named {@code Owner:name} (fields) and
  * {@code Owner:name:desc} (methods).
  *

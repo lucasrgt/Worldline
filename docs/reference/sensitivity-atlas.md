@@ -150,7 +150,7 @@ closures falls into one of six explicit categories:
 | 14 | `1.2.5` | `wire` | `wire125-extra-rng` | `single` | **Black-box TCP scope:** same black-box boundary on Protocol 29 wire; covered by `1.2.5` `server-simulation`, `client-simulation`, and `saves`. |
 | 15 | `b1.7.3` | `protocol` | `proto-b173-extra-rng` | `m153-dispenser-eject` | **Black-box TCP scope:** protocol smokes assert observable wire behavior, not background weather RNG; covered by white-box `b1.7.3` simulation and saves domains. |
 | 16 | `1.2.5` | `protocol` | `proto125-extra-rng` | `p29-entity-mob-spawn-metadata` | **Black-box TCP scope:** Protocol 29 smokes assert observable wire traces, not background weather RNG; covered by white-box `1.2.5` simulation and saves domains. |
-| 17 | `b1.7.3` | `census` | `census-sound-pitch` | `all` | **Server-side tabular scope:** `behavior/functional-census/` records server attributes, drops, combat, knockback, mining, crafting, and fuel tables, not client audio; sound pitch is covered by `b1.7.3 clientstep` (`client-pitch`) and `1.2.5 clientstep` (`cli125-pitch`). |
+| 17 | `b1.7.3` | `census` | `census-sound-pitch` | `all` | **Server-side tabular scope:** `census/functional/` records server attributes, drops, combat, knockback, mining, crafting, and fuel tables, not client audio; sound pitch is covered by `b1.7.3 clientstep` (`client-pitch`) and `1.2.5 clientstep` (`cli125-pitch`). |
 
 ## Running the Atlas
 

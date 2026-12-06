@@ -12,8 +12,8 @@ import java.util.regex.Pattern;
 import java.util.stream.Stream;
 
 /**
- * Gate check for the client run-loop censuses ({@code quality/run-loop-census.tsv} for Beta 1.7.3,
- * {@code quality/run-loop-census-1.2.5.tsv} for 1.2.5).
+ * Gate check for the client run-loop censuses ({@code census/run-loop/run-loop-census.tsv} for Beta 1.7.3,
+ * {@code census/run-loop/run-loop-census-1.2.5.tsv} for 1.2.5).
  *
  * <p>The census lists every call and field write the vanilla Beta 1.7.3 client makes per frame
  * ({@code Minecraft.run}, {@code EntityRenderer.updateCameraAndRender}, {@code
@@ -48,7 +48,7 @@ public final class RunLoopCensusCheck {
         String header() { return "loop\tcall\tcount\t" + String.join("\t", columns); }
     }
 
-    static final Game B173 = new Game("b1.7.3", "quality/run-loop-census.tsv",
+    static final Game B173 = new Game("b1.7.3", "census/run-loop/run-loop-census.tsv",
             List.of("clientstep", "render", "window"), ordered(
             "Minecraft.run", new String[] {"net/minecraft/client/Minecraft", "run", "()V"},
             "Minecraft.runTick", new String[] {"net/minecraft/client/Minecraft", "runTick", "()V"},
@@ -63,7 +63,8 @@ public final class RunLoopCensusCheck {
                     "oracles/client-simulation/driver/ClientstepFlatWorld.java",
                     "oracles/client-simulation/driver/ClientstepWindowMain.java"),
             SubsystemExtractor.CLIENT_DESC, SubsystemMappings.TINY_PATH);
-    static final Game MC125 = new Game("1.2.5", "quality/run-loop-census-1.2.5.tsv", List.of("clientstep"), ordered(
+    static final Game MC125 = new Game("1.2.5", "census/run-loop/run-loop-census-1.2.5.tsv", List.of("clientstep"),
+            ordered(
             "Minecraft.run", new String[] {"net/minecraft/client/Minecraft", "run", "()V"},
             "Minecraft.runGameLoop", new String[] {"net/minecraft/client/Minecraft", "runGameLoop", "()V"},
             "Minecraft.runTick", new String[] {"net/minecraft/client/Minecraft", "runTick", "()V"},

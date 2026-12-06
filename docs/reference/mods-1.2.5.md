@@ -85,7 +85,7 @@ resolve fail-closed against `local/mods/<sha256>/`:
   - `loaders/mods/enderstorage-server-1.1.3-1.2.5.properties`
   - `loaders/mods/railcraft-server-5.3.3-1.2.5.properties`
 
-Before pinning any archive, `tools/harness/modscan/ModScan.java scan` audits every class for
+Before pinning any archive, `census/mod-surface/modscan/ModScan.java scan` audits every class for
 `BLOCKING` sites (network, concurrency, native code, process execution), `NEUTRALIZABLE` RNG/clock
 sites, and `NEEDS-REVIEW` reflection, file I/O, and hash-iteration sites. Every `LockstepHazards`
 site encountered by `LockstepAgent` must be justified in the variant PIN with its concrete key type

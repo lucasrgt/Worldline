@@ -14,7 +14,7 @@ Unlike Beta 1.7.3's <!-- worldline:value protocol.b173.total -->577<!-- /worldli
 `evidence/b1.7.3/vanilla/protocol/`), this <!-- worldline:value protocol.125.total -->33<!-- /worldline:value -->-scenario suite targets every Protocol 29 packet,
 container, tile-entity, entity-metadata, world-event, explosion, weather, creative/abilities,
 kick, and dimension-respawn surface exercised by Minecraft 1.2.5 mods and mapped in
-[`tools/harness/subsystems/mod-surface-1.2.5.tsv`](../../tools/harness/subsystems/mod-surface-1.2.5.tsv).
+[`census/mod-surface/mod-surface-1.2.5.tsv`](../../census/mod-surface/mod-surface-1.2.5.tsv).
 
 Every scenario launches the **untouched** official `minecraft-1.2.5-server.jar` (`-Xmx1g`,
 `-XX:+UnlockExperimentalVMOptions -XX:hashCode=2`, default `JvmThroughput` one-core flags,

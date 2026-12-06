@@ -13,7 +13,7 @@ import java.util.Map;
 
 /** Expands every finite Functional Census family into one Atlas claim per matrix cell. */
 final class AtlasFunctionalCensusImport {
-    private static final String BASE = "behavior/functional-census/";
+    private static final String BASE = "census/functional/";
 
     private AtlasFunctionalCensusImport() {}
 

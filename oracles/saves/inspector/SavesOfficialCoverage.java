@@ -17,7 +17,7 @@ import java.util.zip.ZipInputStream;
 /**
  * Runs JaCoCo 0.8.12 directly on the untouched official obfuscated server JAR twin across every
  * save scenario, translating class names via RetroMCP {@code mappings.tiny} for direct comparison
- * against the mapped-twin report and {@code tools/harness/subsystems/unreachable.tsv}.
+ * against the mapped-twin report and {@code census/unreachable/unreachable.tsv}.
  */
 final class SavesOfficialCoverage {
   private SavesOfficialCoverage() {

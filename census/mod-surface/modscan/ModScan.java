@@ -18,17 +18,17 @@ import java.util.stream.Stream;
  * extractor, and conflict matrix builder.
  *
  * <pre>
- * java tools/harness/modscan/ModScan.java scan [--out FILE] [--skip-libs] PATH...
- * java tools/harness/modscan/ModScan.java inventory [--out FILE] [--skip-libs] PATH...
- * java tools/harness/modscan/ModScan.java conflicts [--out FILE] [--skip-libs] PATH...
- * java tools/harness/modscan/ModScan.java all --out-dir DIR [--prefix NAME] PATH...
- * java tools/harness/modscan/ModScan.java era-delta [--out-dir DIR] [--vanilla-out FILE] [PATH...]
- * java tools/harness/modscan/ModScan.java community-fetch --era b1.7.3|1.2.5 [--dry-run]
- * java tools/harness/modscan/ModScan.java launcherpacks-fetch --era b1.7.3|1.2.5 [--dry-run]
- * java tools/harness/modscan/ModScan.java mcarchive-fetch --era b1.7.3|1.2.5 [--dry-run]
- * java tools/harness/modscan/ModScan.java pack-facts --out FILE ID=ARCHIVE...
- * java tools/harness/modscan/ModScan.java backport-surface [--out FILE] [--local-report-dir DIR]
- * java tools/harness/modscan/ModScan.java self-test
+ * java census/mod-surface/modscan/ModScan.java scan [--out FILE] [--skip-libs] PATH...
+ * java census/mod-surface/modscan/ModScan.java inventory [--out FILE] [--skip-libs] PATH...
+ * java census/mod-surface/modscan/ModScan.java conflicts [--out FILE] [--skip-libs] PATH...
+ * java census/mod-surface/modscan/ModScan.java all --out-dir DIR [--prefix NAME] PATH...
+ * java census/mod-surface/modscan/ModScan.java era-delta [--out-dir DIR] [--vanilla-out FILE] [PATH...]
+ * java census/mod-surface/modscan/ModScan.java community-fetch --era b1.7.3|1.2.5 [--dry-run]
+ * java census/mod-surface/modscan/ModScan.java launcherpacks-fetch --era b1.7.3|1.2.5 [--dry-run]
+ * java census/mod-surface/modscan/ModScan.java mcarchive-fetch --era b1.7.3|1.2.5 [--dry-run]
+ * java census/mod-surface/modscan/ModScan.java pack-facts --out FILE ID=ARCHIVE...
+ * java census/mod-surface/modscan/ModScan.java backport-surface [--out FILE] [--local-report-dir DIR]
+ * java census/mod-surface/modscan/ModScan.java self-test
  * </pre>
  */
 public final class ModScan {
@@ -46,7 +46,7 @@ public final class ModScan {
       }
       if (arguments.length == 0) {
         throw new IllegalArgumentException(
-            "usage: java tools/harness/modscan/ModScan.java "
+            "usage: java census/mod-surface/modscan/ModScan.java "
                 + "<scan|inventory|conflicts|all|era-delta> [options] <path...>");
       }
       Path root = Path.of("").toAbsolutePath().normalize();
@@ -75,7 +75,7 @@ public final class ModScan {
   }
 
   private static Path compileTool(Path root) throws Exception {
-    Path toolDir = root.resolve("tools/harness/modscan/tool");
+    Path toolDir = root.resolve("census/mod-surface/modscan/tool");
     List<Path> sources = new ArrayList<>();
     try (Stream<Path> files = Files.list(toolDir)) {
       files.filter(path -> path.toString().endsWith(".java")).sorted().forEach(sources::add);

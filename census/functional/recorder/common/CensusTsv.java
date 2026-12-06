@@ -63,7 +63,7 @@ public final class CensusTsv {
         "official_jar_sha256");
     for (TableSummary summary : summaries) {
       manifest.addRow(
-          "census:behavior/functional-census/" + summary.relPath(),
+          "census:census/functional/" + summary.relPath(),
           summary.evidenceId(),
           Integer.toString(summary.rowCount()),
           summary.columns(),

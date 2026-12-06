@@ -42,7 +42,7 @@ Scan bytecode for `BLOCKING` hazards (threads, sockets, native calls, processes)
 `NEUTRALIZABLE` RNG/clock calls before running on the twin harness:
 
 ```bash
-java -Xmx1g tools/harness/modscan/ModScan.java scan \
+java -Xmx1g census/mod-surface/modscan/ModScan.java scan \
   --out local/reports/example-scan.tsv \
   local/mods/<sha256>/example-mod-1.0.0.jar
 ```

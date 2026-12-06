@@ -41,7 +41,7 @@ public final class ChangedOracles {
           "java oracles/wire/WireOracle.java verify --game 1.2.5 --multi"},
       {"render", "-", "java oracles/rendering/RenderOracle.java verify"},
       {"render#options", "-", "java oracles/rendering/RenderOracle.java options-verify"},
-      {"census", "-", "java tools/harness/census/EntityItemCensus.java verify"}};
+      {"census", "-", "java census/functional/recorder/EntityItemCensus.java verify"}};
 
   /** One verify command, its derived input prefixes, and whether it can run in fast mode. */
   record Target(String id, List<String> command, Set<String> inputs, boolean fast) {

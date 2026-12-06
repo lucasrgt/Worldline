@@ -11,11 +11,11 @@ import java.util.TreeMap;
 
 /**
  * Gate check and generator for the provably unreachable bytecode ledger
- * ({@code tools/harness/subsystems/unreachable.tsv}) covering official Beta 1.7.3 and Minecraft
+ * ({@code census/unreachable/unreachable.tsv}) covering official Beta 1.7.3 and Minecraft
  * 1.2.5 client and dedicated-server JARs.
  */
 public final class UnreachableLedgerCheck {
-    static final String LEDGER_PATH = "tools/harness/subsystems/unreachable.tsv";
+    static final String LEDGER_PATH = "census/unreachable/unreachable.tsv";
     static final String HEADER =
             "game\tside\tkind\tobf_target\tmapped_target\tdead_methods\tdead_branches\tproof";
     private static final List<String> GAMES = List.of("b1.7.3", "1.2.5");

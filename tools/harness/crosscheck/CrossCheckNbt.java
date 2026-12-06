@@ -101,7 +101,7 @@ final class CrossCheckNbt {
 
     static CrossCheckModel.CheckResult checkB173EntitySchemasVsCensusAndProtocol(Path root) throws IOException {
         Path schemasDir = root.resolve("evidence/b1.7.3/vanilla/saves/schemas");
-        Path attrsTsv = root.resolve("behavior/functional-census/entities/attributes.tsv");
+        Path attrsTsv = root.resolve("census/functional/entities/attributes.tsv");
         Path persistSmoke = root
                 .resolve("evidence/b1.7.3/vanilla/protocol/smokes/b173-entity-persistence-envelope-cycle")
                 .resolve("smoke.properties");

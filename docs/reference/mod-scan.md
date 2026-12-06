@@ -7,7 +7,7 @@ since: 2.0
 
 # Mod scan
 
-`tools/harness/modscan/ModScan.java` is a standalone JDK 21 static bytecode analyzer for
+`census/mod-surface/modscan/ModScan.java` is a standalone JDK 21 static bytecode analyzer for
 Minecraft Beta 1.7.3 (ModLoader, ModLoaderMp, Forge 1.0.6, jar-mods, Fabric/Babric + StationAPI)
 and Minecraft 1.2.5 (ModLoader + Forge) mod archives. It answers three questions before a mod is
 admitted to a deterministic Worldline lockstep oracle (see `docs/reference/server-simulation.md`):
@@ -23,14 +23,14 @@ committed.
 ## Usage
 
 `ModScan.java` runs directly via JEP 330 with zero extra JVM flags from the caller. It compiles
-`tools/harness/modscan/tool/*.java` (plus `oracles/harness/HexDigest.java`) into
+`census/mod-surface/modscan/tool/*.java` (plus `oracles/harness/HexDigest.java`) into
 `.worldline/modscan/classes` using the JDK's internal ASM packages and launches `ModScanMain`:
 
 ```text
-java tools/harness/modscan/ModScan.java scan [--out FILE] [--skip-libs] <path...>
-java tools/harness/modscan/ModScan.java inventory [--out FILE] [--skip-libs] <path...>
-java tools/harness/modscan/ModScan.java conflicts [--out FILE] [--skip-libs] <path...>
-java tools/harness/modscan/ModScan.java all --out-dir DIR [--prefix NAME] [--skip-libs] <path...>
+java census/mod-surface/modscan/ModScan.java scan [--out FILE] [--skip-libs] <path...>
+java census/mod-surface/modscan/ModScan.java inventory [--out FILE] [--skip-libs] <path...>
+java census/mod-surface/modscan/ModScan.java conflicts [--out FILE] [--skip-libs] <path...>
+java census/mod-surface/modscan/ModScan.java all --out-dir DIR [--prefix NAME] [--skip-libs] <path...>
 ```
 
 - `<path...>` accepts `.jar`/`.zip` files or directories (walked recursively in sorted order).
@@ -165,7 +165,7 @@ Running `all` and then running `scan`, `inventory`, and `conflicts` individually
 pass must produce byte-identical TSV outputs:
 
 ```text
-java tools/harness/modscan/ModScan.java all --out-dir local/modscan/reports --prefix mangopack <path>/mango-pack-vol2.zip
-java tools/harness/modscan/ModScan.java all --out-dir local/modscan/reports --prefix stationapi <path>/stationapi
-java tools/harness/modscan/ModScan.java all --out-dir local/modscan/reports --prefix mc125 <path>/mc125
+java census/mod-surface/modscan/ModScan.java all --out-dir local/modscan/reports --prefix mangopack <path>/mango-pack-vol2.zip
+java census/mod-surface/modscan/ModScan.java all --out-dir local/modscan/reports --prefix stationapi <path>/stationapi
+java census/mod-surface/modscan/ModScan.java all --out-dir local/modscan/reports --prefix mc125 <path>/mc125
 ```

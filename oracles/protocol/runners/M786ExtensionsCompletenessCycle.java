@@ -26,9 +26,9 @@ public final class M786ExtensionsCompletenessCycle {
             System.exit(2);
         }
         try {
-            int blocks = bindings("behavior/functional-census/b1.7.3/testkit-bindings.tsv");
+            int blocks = bindings("census/functional/b1.7.3/testkit-bindings.tsv");
             int entities = bindings(
-                    "behavior/functional-census/b1.7.3/entities/testkit-bindings.tsv");
+                    "census/functional/b1.7.3/entities/testkit-bindings.tsv");
             require(blocks == 1056 && entities == 97, "public binding census drifted");
             Path nested = ROOT.resolve(".worldline/smokes/" + ID + "/m785-runner");
             SmokeSupport.recreate(ROOT, nested);
