@@ -163,7 +163,11 @@ final class CommitPolicy {
     private static String git(Path root, String... arguments) throws Exception {
         List<String> command = new ArrayList<>(List.of("git"));
         command.addAll(List.of(arguments));
-        Process process = new ProcessBuilder(command).directory(root.toFile()).redirectErrorStream(true).start();
+        ProcessBuilder builder = new ProcessBuilder(command).directory(root.toFile()).redirectErrorStream(true);
+        // A hook's GIT_DIR names this checkout; another root (a self-test repository) must find its own.
+        if (!root.equals(Path.of("").toAbsolutePath().normalize()))
+            builder.environment().keySet().removeIf(key -> key.startsWith("GIT_"));
+        Process process = builder.start();
         process.getOutputStream().close();
         String output = new String(process.getInputStream().readAllBytes(), StandardCharsets.UTF_8);
         process.waitFor();
