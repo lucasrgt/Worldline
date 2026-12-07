@@ -1,0 +1,76 @@
+# Versioned static knowledge exported from Worldline for b1.7.3 mod linting.
+# Contains only official JAR indices, CC0-1.0 mappings (Calamus, Feather, Babric),
+# neutral hook taxonomy (surface.idl without provenance), unreachable targets, and case IDs.
+format lint-knowledge
+status stable
+versions 1
+kind lines
+header lint-knowledge {version}
+comments
+doc docs/reference/lint-knowledge.md#format-lint-knowledge-1
+
+writer census/lint-export/tool/LintKnowledgeWriter.java record\("([a-z]+)"
+
+type metakey /[a-z0-9-]+/
+type tok /[^ \t]+/
+enum sidekind both client server
+enum hookkind event call behavior
+enum unreachkind class method handler
+
+line meta
+  key metakey
+  value tok
+
+line c
+  side sidekind
+  client_obf tok
+  server_obf tok
+  calamus tok
+  babric tok
+  feather tok
+  super_client tok
+  super_server tok
+  interfaces tok
+  flags uint
+
+line f
+  side sidekind
+  owner tok
+  client_obf tok
+  server_obf tok
+  desc tok
+  calamus tok
+  babric tok
+  feather tok
+  flags uint
+
+line m
+  side sidekind
+  owner tok
+  client_obf tok
+  server_obf tok
+  desc tok
+  calamus tok
+  babric tok
+  feather tok
+  flags uint
+
+line hook
+  kind hookkind
+  name tok
+  ret tok
+
+line unreach
+  side sidekind
+  kind unreachkind
+  target tok
+  calamus tok
+  dead_methods uint
+  dead_branches uint
+  proof tok
+
+line ref
+  case_id tok
+  domain tok
+  evidence tok
+  summary tok
