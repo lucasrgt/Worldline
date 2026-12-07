@@ -82,6 +82,8 @@ public final class CommitPolicyTest {
         ProcessCapture.require(repo, List.of("git", "add", file), 30);
         List<String> cmd = new ArrayList<>(List.of("git", "commit", "--quiet", "-m", message));
         ProcessBuilder pb = new ProcessBuilder(cmd).directory(repo.toFile()).redirectErrorStream(true);
+        // A hook exports GIT_DIR and GIT_INDEX_FILE: the commit must stay in the throwaway repository.
+        pb.environment().keySet().removeIf(key -> key.startsWith("GIT_"));
         if (authorDate != null) pb.environment().put("GIT_AUTHOR_DATE", authorDate);
         Process p = pb.start();
         String out = new String(p.getInputStream().readAllBytes(), StandardCharsets.UTF_8);
