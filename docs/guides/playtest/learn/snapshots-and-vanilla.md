@@ -59,12 +59,15 @@ If the change is a bug, fix the mod. If you changed the drops on purpose, write 
 ./gradlew playtest --update-snapshots
 ```
 
-Then read the snapshot's diff in Git before you commit. `--update-snapshots` accepts every change in the run, the
-wrong ones too, so narrow the run to the spec you changed:
+Then read the snapshot's diff in Git before you commit.
 
-```bash
-./gradlew playtest --update-snapshots --file=RubyOreSpec
-```
+> [!WARNING]
+> `--update-snapshots` accepts every change in the run, the wrong ones too, so narrow the run to the spec you
+> changed:
+>
+> ```bash
+> ./gradlew playtest --update-snapshots --file=RubyOreSpec
+> ```
 
 ## Snapshots never drift
 
@@ -80,8 +83,9 @@ same tick count. A snapshot that changes means the game, or your mod, really did
 | A value you check by reading it once | A value the test name promises |
 | Catching any change at all | Catching one specific change |
 
-If a reader of the test can't tell what it promises without opening the snapshot, write the assertion instead.
-`expect(ctx.droppedItems()).toContainItem(item("examplemod:ruby"))` says more than a snapshot of the same list.
+> [!TIP]
+> If a reader of the test can't tell what it promises without opening the snapshot, write the assertion instead.
+> `expect(ctx.droppedItems()).toContainItem(item("examplemod:ruby"))` says more than a snapshot of the same list.
 
 ## Check that vanilla is untouched
 

@@ -25,7 +25,10 @@ run as in play.
 | `awaitScreen(screen, maxTicks)` | Ticks until `screen` is open | until it opens |
 | `clickButton(label)` | Clicks the button with that label on the open screen | no |
 
-Every input is a method of `ctx.input()`. Inputs that don't tick are read by the game on your next tick.
+Every input is a method of `ctx.input()`.
+
+> [!NOTE]
+> Inputs that don't tick are read by the game on your next tick.
 
 ## Hold a key
 
@@ -41,8 +44,9 @@ test("walking forward for a second moves about four blocks", game().run(ctx -> {
 }));
 ```
 
-A test that holds `W` checks walking and the key binding together. To test movement alone, move the player directly
-with `ctx.player().moveTo(x, y, z)`.
+> [!TIP]
+> A test that holds `W` checks walking and the key binding together. To test movement alone, move the player
+> directly with `ctx.player().moveTo(x, y, z)`.
 
 ## Type into a screen
 
@@ -107,8 +111,9 @@ When no button has the label, the failure lists the ones that exist:
  ❯ PumpScreenSpec.java:9
 ```
 
-For slots, drag and drop, and the full tree of a screen, use the semantic UI in
-[driving a UI](../scripts-and-inputs/driving-a-ui.md).
+> [!NOTE]
+> For slots, drag and drop, and the full tree of a screen, use the semantic UI in
+> [driving a UI](../scripts-and-inputs/driving-a-ui.md).
 
 ## Move the cursor and scroll
 

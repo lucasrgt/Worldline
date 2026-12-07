@@ -27,9 +27,17 @@ test("water flows one block in 5 ticks", game().run(ctx -> {
 }));
 ```
 
+<!-- figure -->
+![Tick 0: a water source on a stone floor](/media/playtest/ticking-water-tick-0.png "Tick 0")
+![Tick 5: water on the blocks around the source, east included](/media/playtest/ticking-water-tick-5.png "Tick 5")
+
+_Tick 0 and tick 5: the water reached the next block._
+
 `source.east()` is the block next to `source` on the east side. `ctx.ticks()` returns how many ticks the test has
-run, starting at 0. The game's clock is always simulated: it moves 50 milliseconds per tick, never with the wall
-clock.
+run, starting at 0.
+
+> [!NOTE]
+> The game's clock is always simulated: it moves 50 milliseconds per tick, never with the wall clock.
 
 ### Tick before you check
 
@@ -42,6 +50,8 @@ BlockAt source = ctx.place(Blocks.FLOWING_WATER).at(8, 65, 8);
 expect(source.east()).toBe(Blocks.FLOWING_WATER.meta(1));              // fails: no tick has run
 expect(source.east()).toBe(Blocks.FLOWING_WATER.meta(1)).within(5);    // passes when the water arrives
 ```
+
+With [auto-tick](#let-playtest-tick-for-you) on, the first check waits for the water too.
 
 ### Go to an exact tick with tickTo
 
@@ -61,6 +71,14 @@ test("a stick burns for 100 ticks", game().run(ctx -> {
 }));
 ```
 
+<!-- figure -->
+![Tick 0: a cold furnace](/media/playtest/ticking-furnace-tick-0.png "Tick 0")
+![Tick 1: the furnace lit](/media/playtest/ticking-furnace-tick-1.png "Tick 1")
+![Tick 120: the furnace cold again](/media/playtest/ticking-furnace-tick-120.png "Tick 120")
+
+_Cold at tick 0, lit from tick 1, and cold again once the stick burns out after tick 100. The frame is from tick
+120, which shows the same blocks as tick 101._
+
 A tick that has already passed fails with `tick 100 is in the past; the test is at tick 120`.
 
 ### What moves the game
@@ -73,8 +91,68 @@ Only these calls run ticks. Everything else, every other assertion included, rea
 | `ctx.tickTo(t)` | until the test is at tick `t` |
 | `.within(n)` | until the assertion passes, up to `n` |
 | `.throughout(n)` | `n` times, checking after each |
-| `ctx.sequence()` steps | as each step says |
-| `ctx.input()` key, mouse and screen waits | as listed in [Client input](client-input.md) |
+| `ctx.sequence()` | each step ticks as it says |
+| `ctx.input()` | key, mouse and screen waits tick as listed in [Client input](client-input.md) |
+
+## Let Playtest tick for you
+
+In auto mode, a game assertion ticks until it passes, as if it ended in `.within(n)`, so a test can say what should
+happen without counting ticks. Auto-tick is planned for 2.0. It is off by default, and `playtestInit` turns it on for
+new projects with `auto_tick = 200`.
+
+### Choose where auto-tick applies
+
+The innermost setting wins:
+
+| Level | How | Use |
+| --- | --- | --- |
+| Project | `auto_tick = 200` | In `playtest.toml`: the default bound, in ticks, for every assertion |
+| Group | `describe("…", game().autoTick(), …)` | One whole feature in auto mode |
+| Test | `game().autoTick()` | One test; `autoTick(n)` sets its bound, `manualTick()` turns it off |
+| Block | `ctx.autoTick(() -> { … })` | Only part of a test |
+| Action | `ctx.settle()` | Ticks until the world stops changing |
+| Assertion | `.now()` | One line checks at once; `.within(n)` sets its own wait |
+
+```java
+test("a sapling grows", game().seed(173).autoTick(2400).run(ctx -> {
+    BlockAt sapling = ctx.place(Blocks.SAPLING).at(8, 65, 8);
+
+    expect(sapling).toBe(Blocks.LOG);
+}));
+```
+
+A test that waited says how long in the output:
+
+```playtest-output
+ ✓ SaplingSpec > a sapling grows 1.9s  passed after 1903 ticks
+```
+
+The ticks are the same on every run, so the test stays deterministic. An assertion that never passes fails after the
+bound, with the same failure as `within`.
+
+`notTo…` assertions never wait: they check once, because waiting until something is not there would hide the bug.
+For "this never happens", use [`throughout`](#check-every-tick-with-throughout).
+
+### Settle the world
+
+`ctx.settle()` ticks until the world stops changing: no scheduled block ticks pending, fluids still, no piston
+moving and no block falling. Random ticks, such as crops growing or fire spreading, don't count, or nothing would
+ever settle:
+
+```java
+test("the lever opens the door", game().run(ctx -> {
+    BlockAt door = ctx.place(Blocks.IRON_DOOR).at(8, 65, 8);
+    BlockAt lever = ctx.place(Blocks.LEVER).meta(1).at(7, 65, 8);
+
+    ctx.toggleLever(lever);
+    ctx.settle();
+
+    expect(door).toBe(Blocks.IRON_DOOR.meta(4));
+}));
+```
+
+`settle` waits up to the auto-tick bound, or 200 ticks; `settle(n)` sets it. A world still moving after the bound
+fails the test and names what was moving. The verbose output shows how many ticks each settle took.
 
 ## Wait for a condition
 
@@ -120,7 +198,8 @@ expect(ctx.entities(Entities.ITEM)).toBeEmpty().within(100);
 expect(() -> ctx.entities(Entities.ITEM)).toBeEmpty().within(100);
 ```
 
-`notTo…` matchers can't take `within`. For "this never happens", use `throughout`.
+> [!TIP]
+> `notTo…` matchers can't take `within`. For "this never happens", use `throughout`.
 
 ### Check every tick with throughout
 

@@ -203,8 +203,10 @@ test("ruby ore drops stay the same", () -> {
 });
 ```
 
-Write or update snapshots with `./gradlew playtest --update-snapshots`, then review the change in Git. The store and
-the file names are described in [freezing and verifying](../cases-and-fixtures/freezing-and-verifying.md#snapshots-in-specs).
+> [!TIP]
+> Write or update snapshots with `./gradlew playtest --update-snapshots`, then review the change in Git. The store
+> and the file names are in
+> [freezing and verifying](../cases-and-fixtures/freezing-and-verifying.md#snapshots-in-specs).
 
 ## Report every failure with softly
 
@@ -271,8 +273,9 @@ expect(cell).to(EnergyMatchers::storesEnergy, 500);
 The failure reads in your mod's words, with your expected and received values. See
 [custom matchers](../authoring/custom-matchers.md).
 
-To check simple world state without Java, such as "after 200 ticks this block is a full tank", write a few lines of
-TOML instead; see [declarative checks](../authoring/declarative-checks.md).
+> [!NOTE]
+> To check simple world state without Java, such as "after 200 ticks this block is a full tank", write a few lines
+> of TOML instead; see [declarative checks](../authoring/declarative-checks.md).
 
 ## Next
 

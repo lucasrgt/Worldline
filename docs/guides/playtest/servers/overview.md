@@ -90,9 +90,17 @@ When a client disagrees with the server, the failure names the side that holds e
  Seed  173    Tick  2
 ```
 
-## Not covered yet
+## Plugin servers
 
-Plugin servers, which load server plugins on top of Beta 1.7.3, are not covered yet.
+Plugin servers, which load Bukkit and Poseidon plugins on top of Beta 1.7.3, are planned through
+`lazuli-plugin-loader`, on [Iron, Lapis and Gold](https://lazuria.org/docs/lazuli/getting-started/choose-a-server):
+Lazuli's vanilla server and its two modded hosts.
+
+> [!NOTE]
+> Iron and the official server JAR don't load mods, by design: most Beta 1.7.3 mods are client-only, written for
+> singleplayer, so modded play, on LAN or a dedicated server, runs on Lapis or Gold, which host the client world; see
+> [why](https://lazuria.org/docs/lazuli/getting-started/choose-a-server#why-the-modded-servers-run-the-client-world).
+> Iron still loads Bukkit and Poseidon plugins, which are server plugins, not mods.
 
 ## Next
 

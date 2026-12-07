@@ -1,15 +1,15 @@
 ---
-title: Scenario and trace formats
-description: The playtest-scenario 1 file you write in src/playtest/scenarios, and today's worldline-scenario 2 grammar with its options, observations, compiled inputs and diff format.
+title: Scenario, fixture and trace formats
+description: The playtest-scenario 1 file you write in src/playtest/scenarios, the .fixture files in src/playtest/fixtures, and today's worldline-scenario 2 grammar with its options, observations, compiled inputs and diff format.
 status: draft
 since: 2.0
 order: 4
 ---
 
-# Scenario and trace formats
+# Scenario, fixture and trace formats
 
-Look up a line of a scenario file, an input or an observation. Every file here is UTF-8 text with LF line endings.
-Project, snapshot, artifact and report files are in [project files](project-files.md).
+Look up a line of a scenario file, a fixture file, an input or an observation. Every file here is UTF-8 text with LF
+line endings. Project, snapshot, artifact and report files are in [project files](project-files.md).
 
 ## Scenario files
 
@@ -63,6 +63,102 @@ line fails with `line N: unknown scenario directive: <word>`.
 | `observe snapshot` | The run matches `__snapshots__/<name>.snap` next to the scenario; `-u` writes it |
 
 A failed check points at its line, as `pump-line.scenario:9`.
+
+## Fixture files
+
+A fixture file is a small structure that a test builds before its first tick. It lives in `src/playtest/fixtures/`,
+ends in `.fixture`, and is usually written by [`playtest export`](cli.md#playtest-export). Fixture files are planned
+for 2.0.
+
+```playtest-fixture title="src/playtest/fixtures/pump_line.fixture"
+# pump_line 9 x 4 x 5
+0 0 0  b1.7.3:stone
+0 1 2  examplemod:pump
+0 2 1  b1.7.3:lever:1
+3 1 0  b1.7.3:chest  {Items: [{Slot: 0, id: 263, Count: 16}]}
+8 1 2  examplemod:tank
+```
+
+### Line kinds
+
+A fixture has a header line, then one block line per block that is not air:
+
+```text
+# <name> <W> x <H> x <D>
+<x> <y> <z>  <namespace>:<block>[:<meta>]  [{<data>}]
+```
+
+- **Header:** the first line. It gives the fixture's name and its size along x, y and z.
+- **Block:** a position, a block id with optional meta, and optional block entity data, separated by spaces.
+- **Comment:** any later line starting with `#`. Comments and blank lines are ignored.
+
+A fixture has no entity lines: mobs, dropped items, minecarts and paintings are not part of it, and `playtest export`
+leaves them out. Spawn them in the test with `ctx.spawn(type, at)` and `ctx.spawnItem(item)`.
+
+### Positions and order
+
+- `x`, `y` and `z` are whole numbers counted from the fixture's lowest corner, from 0 to the size minus 1. `y` is up.
+- A position appears at most once. A position with no line is air; air is never written.
+- Fields are separated by spaces. `playtest export` puts two spaces before the block and before the data.
+- `playtest export` sorts lines by `x`, then `y`, then `z`. Exporting an unchanged structure gives the same file, and a
+  changed block shows as a one-line diff. Playtest reads the lines in any order.
+
+### Blocks and meta
+
+- The namespace is `b1.7.3` for vanilla blocks and your mod id for your own: `b1.7.3:chest`, `examplemod:pump`.
+- `:meta` is the block's metadata, 0 to 15. It is 0 when left out, and `playtest export` leaves it out when it is 0.
+- What a meta value means depends on the block: a lever's direction, a wool colour, a door's half and state.
+
+### Block entity data
+
+`{…}` sets the block entity of a block that has one: chest contents, furnace fuel, sign text. Playtest writes the
+block entity's `id` and its `x`, `y` and `z` itself; leave them out. The data is written like the game's NBT, in this
+subset:
+
+| Written as | Value |
+| --- | --- |
+| `{Key: value, ...}` | A compound of named values |
+| `[a, b, ...]` | A list |
+| `16`, `-3` | A whole number, stored with the type the key has in the game |
+| `0.5` | A decimal number |
+| `"text"` | A string; `\"` and `\\` escape a quote and a backslash |
+| `16b`, `16s`, `16L`, `0.5f`, `0.5d` | A byte, short, long, float or double, for keys the game does not define, such as your mod's |
+
+A plain whole number on a key the game does not define is an int, and a plain decimal is a double.
+
+### Vanilla block entity keys
+
+These are the keys Beta 1.7.3 saves for each block entity, taken from the game's own save files. A key not listed
+here is not read by the game.
+
+| Block | Keys |
+| --- | --- |
+| Chest | `Items` |
+| Furnace, lit or not | `Items`, `BurnTime` (short, ticks of fuel left), `CookTime` (short, ticks the current item has cooked) |
+| Dispenser | `Items` |
+| Sign, standing or on a wall | `Text1`, `Text2`, `Text3`, `Text4` (string, up to 15 characters each) |
+| Monster spawner | `EntityId` (string, the mob's save name such as `"Skeleton"` or `"Pig"`), `Delay` (short, ticks to the next spawn) |
+| Note block | `note` (byte, 0 to 24) |
+| Jukebox | `Record` (int, the record's item id; left out when empty) |
+| Moving piston | `blockId`, `blockData`, `facing`, `progress`, `extending`; see the game's NBT |
+
+Each entry of `Items` is one stack:
+
+| Key | Type | Value |
+| --- | --- | --- |
+| `Slot` | byte | The slot: 0 to 26 in a chest, 0 to 8 in a dispenser, 0 input, 1 fuel and 2 output in a furnace |
+| `id` | short | The item or block id, such as `263` for coal |
+| `Count` | byte | The stack size |
+| `Damage` | short | The item's damage or data value; 0 when left out |
+
+A burning furnace with four iron ore in the input and eight coal as fuel:
+
+```playtest-fixture
+2 1 0  b1.7.3:lit_furnace  {BurnTime: 1200, CookTime: 135, Items: [{Slot: 0, id: 15, Count: 4}, {Slot: 1, id: 263, Count: 8}]}
+```
+
+A line that does not parse, a position outside the size, or a key on a block with no block entity fails the test
+with the file and line, as `pump_line.fixture:4`.
 
 ## Today: worldline-scenario 2
 

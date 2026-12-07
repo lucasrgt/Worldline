@@ -34,6 +34,39 @@ with no display. The image lands in the test's artifact folder, next to its repo
 To get a screenshot of every failure, take one in an `onTestFailed` hook; see
 [setup and teardown](../learn/setup-and-teardown.md).
 
+## Point the camera
+
+`ctx.camera()` sets what the player sees before a screenshot. Camera control is planned for 2.0:
+
+```java
+// Position, then yaw and pitch in degrees
+ctx.camera().at(8, 70, 8).look(90, 30);
+// Field of view in degrees
+ctx.camera().fov(70);
+// What F5 switches to
+ctx.camera().perspective(Perspective.THIRD_PERSON);
+```
+
+A journey moves the camera along a fixed path, the same on every run, and ticks while it moves. Use one to check
+frame time or rendering over a whole movement instead of one frame:
+
+```java
+ctx.camera().journey(Journey.ORBIT);
+```
+
+| Journey | Moves the camera |
+| --- | --- |
+| `STATIC` | Not at all |
+| `YAW` | Turning left and right |
+| `PITCH` | Looking up and down |
+| `STRAFE` | Sideways |
+| `DOLLY` | Forward and back |
+| `ORBIT` | Around a point |
+| `VERTICAL_SCAN` | Up and down through the terrain |
+| `OCCLUSION` | Behind blocks that hide what was in view, and out again |
+| `CHUNK_TELEPORT` | Jumps to chunks far away, so they load in view |
+| `RECOVERY` | Back to the start after the jumps |
+
 ## Compare with a reference
 
 `toMatchScreenshot(name)` compares the frame with a reference image and fails when any pixel differs:

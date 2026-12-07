@@ -38,8 +38,10 @@ test("the gargamel world has a bedrock floor", game().seed("gargamel").run(ctx -
 }));
 ```
 
-The default is 173. Write the seed into tests that read generated terrain: the project default can change, the test
-should not.
+The default is 173.
+
+> [!TIP]
+> Write the seed into tests that read generated terrain: the project default can change, the test should not.
 
 ## Capture a structure with playtest export
 
@@ -57,7 +59,7 @@ playtest export --world ~/.minecraft/saves/Lab --from 100 64 -20 --to 108 67 -16
 The file is text, one line per block that is not air: its position from the lowest corner, the block, and the block
 entity data such as chest contents. Commit it with your specs and review its diff like code:
 
-```text title="src/playtest/fixtures/pump_line.fixture"
+```playtest-fixture title="src/playtest/fixtures/pump_line.fixture"
 # pump_line 9 x 4 x 5
 0 0 0  b1.7.3:stone
 0 1 2  examplemod:pump
@@ -65,6 +67,26 @@ entity data such as chest contents. Commit it with your specs and review its dif
 3 1 0  b1.7.3:chest  {Items: [{Slot: 0, id: 263, Count: 16}]}
 8 1 2  examplemod:tank
 ```
+
+### Read a fixture line
+
+Each line after the header is one block. Take the chest line:
+
+```playtest-fixture
+3 1 0  b1.7.3:chest  {Items: [{Slot: 0, id: 263, Count: 16}]}
+```
+
+| Part | Example | Meaning |
+| --- | --- | --- |
+| `x y z` | `3 1 0` | Position from the fixture's lowest corner, y up |
+| `namespace:block` | `b1.7.3:chest` | The block: `b1.7.3:` for vanilla, your mod id for yours |
+| `:meta` | `:1` | Optional, 0 when left out; its meaning depends on the block, such as a lever's direction or a wool colour |
+| `{…}` | `{Items: [...]}` | Optional block entity data written like the game's NBT: chest items, furnace contents and burn time, sign text |
+
+The first line, `# pump_line 9 x 4 x 5`, names the fixture and gives its size along x, y and z. Air is never written:
+a position with no line is air. A fixture holds blocks only, so `playtest export` leaves mobs, dropped items and
+minecarts out; spawn them in the test with `ctx.spawn` and `ctx.spawnItem`. Every rule and block entity key is in
+the [fixture file reference](../../../reference/playtest/api-reference/file-formats.md#fixture-files).
 
 ## Use a fixture
 
@@ -83,9 +105,16 @@ test("the pump line fills the tank", game().fixture("pump_line").run(ctx -> {
 }));
 ```
 
-Playtest places the fixture on flat ground at the same spot in every run, but address it only through `ctx.rel`: a
-rotated or sealed fixture lands elsewhere. A missing file fails with
+<!-- diagram: fixture-rel -->
+
+_Positions count from the fixture's lowest corner, wherever the fixture is placed in the world._
+
+Playtest places the fixture on flat ground at the same spot in every run. A missing file fails with
 `fixture pump_line not found in src/playtest/fixtures`.
+
+> [!WARNING]
+> Address a fixture only through `ctx.rel`, never with world coordinates: a rotated or sealed fixture lands
+> elsewhere.
 
 Nothing needs tearing down after a fixture: the next test gets a fresh world.
 
@@ -158,7 +187,8 @@ describe("pump", game().fixture("pump_on_water"), () -> {
 });
 ```
 
-To share one world between tests instead, use a [batch](environments-and-batches.md#share-a-world-with-a-batch).
+> [!NOTE]
+> To share one world between tests instead, use a [batch](environments-and-batches.md#share-a-world-with-a-batch).
 
 ## Let the fixture settle with setupTicks
 

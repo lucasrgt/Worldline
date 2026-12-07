@@ -26,8 +26,9 @@ Don't test the game itself. Playtest runs the real Beta 1.7.3, so gravel falls a
 did. Test where your mod touches them, such as your block next to water, and check that vanilla is untouched with
 [`toMatchVanilla`](snapshots-and-vanilla.md#check-that-vanilla-is-untouched).
 
-Don't test your mod's private code through the game. A helper that adds two numbers is tested faster with a plain
-JUnit test. Use Playtest for what needs the game.
+> [!TIP]
+> Don't test your mod's private code through the game. A helper that adds two numbers is tested faster with a plain
+> JUnit test. Use Playtest for what needs the game.
 
 ## One behaviour per test
 

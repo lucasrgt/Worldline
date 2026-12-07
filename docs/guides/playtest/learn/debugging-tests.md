@@ -60,8 +60,11 @@ Or select it from the command line, without editing the spec:
 ./gradlew playtest --file=RubyBlockSpec
 ```
 
-A CI run fails when a test is marked `only()`, so it can't be committed by accident. Add the seed from the failure,
-`--seed=173`, to rerun it on the same world.
+> [!TIP]
+> Add the seed from the failure, `--seed=173`, to rerun the test on the same world.
+
+> [!WARNING]
+> A CI run fails when a test is marked `only()`, so remove it before you commit.
 
 ## Find which mod causes it
 
@@ -153,7 +156,8 @@ test or in your mod, and the game stops there:
 ./gradlew playtest --name="drops a ruby" --debug-jvm
 ```
 
-The game doesn't tick while you're paused, so the test continues from the same tick when you resume.
+> [!NOTE]
+> The game doesn't tick while you're paused, so the test continues from the same tick when you resume.
 
 ### Print from the test
 

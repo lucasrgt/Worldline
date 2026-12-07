@@ -8,12 +8,33 @@ order: 0
 
 # Test context
 
-`ctx` is the test context, your handle to the running game. Every game test and every hook that touches the game
-receives one, and it belongs to that one attempt of that one test.
+`ctx`, the test context, directs the test from outside the game: it holds the world, the clock, the players and the
+server, and it is not a player itself. A player is a body you can move and fill, and `ctx.input()` is the pair of
+hands on its keyboard and mouse.
+
+<!-- parts -->
+
+| Part | On ctx | Think of it as | Example call |
+| --- | --- | --- | --- |
+| World | `place`, `rel`, `spawn` | The stage | `ctx.rel(3, 1, 0)` |
+| Time | `tick`, `tickTo` | A clock that moves only when the test says | `ctx.tick(20)` |
+| Players | `player()`, `player(i)` | Bodies: position, health, inventory, held item | `ctx.player().moveTo(x, y, z)` |
+| Input | `input()` | Hands on the keyboard and mouse | `ctx.input().pressKey(Key.E)` |
+| Screen and camera | `ui()`, `camera()` | What the player sees: the open screen and the view | `ctx.camera().look(yaw, pitch)` |
+| Server | `server()` | The administration | `ctx.server().runCommand(cmd)` |
+| Saves | `save()` | The world on disk | `ctx.save().reopen()` |
+| Extensions | `ext(type)` | A mod's own tools | `ctx.ext(Energy.class)` |
+
+One `ctx` per test. With several players there are several bodies, all reached through it.
+
+> [!TIP]
+> Change state directly with the player, or act like a person with input. Direct is faster; input tests the real
+> path: `ctx.input().pressKey(Key.E)` opens the inventory screen the way a player does.
 
 ## Where ctx comes from
 
-`game().run(ctx -> { … })` starts the game and hands the body a `ctx`. A test that doesn't use the game takes no
+Every game test and every hook that touches the game receives a `ctx`, and it belongs to that one attempt of that one
+test. `game().run(ctx -> { … })` starts the game and hands the body a `ctx`. A test that doesn't use the game takes no
 `ctx` and never starts the game:
 
 ```java
@@ -27,9 +48,11 @@ test("glass can be placed", game().run(ctx -> {
 }));
 ```
 
-`beforeEach`, `afterEach`, `onTestFailed` and `onTestFinished` receive the same `ctx` as the test; see
-[setup and teardown](../learn/setup-and-teardown.md). To give tests named positions in a shared structure, use a
-[fixture](../learn/worlds-and-fixtures.md) and `ctx.rel`.
+> [!NOTE]
+> `beforeEach`, `afterEach`, `onTestFailed` and `onTestFinished` receive the same `ctx` as the test; see
+> [setup and teardown](../learn/setup-and-teardown.md). To give tests named positions in a shared structure, use a
+> [fixture](../learn/worlds-and-fixtures.md) and `ctx.rel`; the
+> [fixture coordinates diagram](../learn/worlds-and-fixtures.md#use-a-fixture) shows how `rel` counts.
 
 ## Blocks: handles and positions
 
@@ -124,7 +147,7 @@ expect(ctx.player().inventory()).contains(Items.COAL, 3);
 expect(ctx.player()).hasHealth(20).isOnGround();
 ```
 
-## Input and UI
+## Input, screen and camera
 
 | Method | Returns |
 | --- | --- |
@@ -132,12 +155,21 @@ expect(ctx.player()).hasHealth(20).isOnGround();
 | `input().awaitScreen(screen, maxTicks)` | Ticks until the screen opens |
 | `ui()` | The open screen as a tree of nodes; see [driving a UI](../scripts-and-inputs/driving-a-ui.md) |
 | `screenshot(name)` | Captures the window and attaches it to the report |
+| `camera()` | The player's view: position, look direction, field of view and F5 perspective |
 
 ```java
 ctx.input().pressKey(Key.E);
 ctx.input().awaitScreen(Screens.INVENTORY, 5);
 expect(ctx.ui().getSlot(36)).toHaveItem(Items.COAL, 3);
 ```
+
+```java
+ctx.camera().at(8, 70, 8).look(90, 30);
+ctx.camera().perspective(Perspective.THIRD_PERSON);
+```
+
+Camera journeys move the view the same way on every run, for frame-time and rendering checks. They and
+`toMatchScreenshot` are in [screenshots](../screenshots-and-renders/renders.md#point-the-camera).
 
 ## The server and saves
 

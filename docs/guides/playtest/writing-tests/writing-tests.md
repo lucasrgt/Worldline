@@ -153,8 +153,9 @@ The groups show up in the output as a tree, and in the name of a failing test:
  Tests  5 passed
 ```
 
-Keep it to two levels at most. A third level usually means the spec is testing two features and wants to be two
-specs.
+> [!TIP]
+> Keep it to two levels at most. A third level usually means the spec is testing two features and wants to be two
+> specs.
 
 ## Spec files
 
@@ -169,8 +170,9 @@ src/
     example/FurnaceSpec.java
 ```
 
-`example` is the spec's Java package, the `package example;` line at the top of the file. Playtest doesn't
-require any package: use your mod's own, such as `com/yourname/rubymod/`.
+> [!NOTE]
+> `example` is the spec's Java package, the `package example;` line at the top of the file. Playtest doesn't
+> require any package: use your mod's own, such as `com/yourname/rubymod/`.
 
 To keep your specs somewhere else, set `specs` in `playtest.toml` to that folder:
 
@@ -223,9 +225,12 @@ test("not ready yet", game().run(ctx -> { /* ... */ })).skip();
 test("bed sets spawn").todo();
 ```
 
-- `only()` runs only the tests marked `only`. CI runs reject it, so it can't be committed by accident.
+- `only()` runs only the tests marked `only`.
 - `skip()` keeps the test but doesn't run it.
 - `todo()` lists a test you haven't written yet.
+
+> [!WARNING]
+> CI runs reject `only()`, so a focused test can't be committed by accident. Remove it before you push.
 
 ## Repeat a test with different inputs
 

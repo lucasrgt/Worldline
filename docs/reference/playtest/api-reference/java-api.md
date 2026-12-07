@@ -42,7 +42,7 @@ below:
 | `import static worldline.test.Expect.expect` | `import static org.lazuria.playtest.Expect.expect` |
 | `worldline()` | `game()` |
 | `context.setBlock(pos(x, y, z), state)` | `ctx.place(block).at(x, y, z)` |
-| Specs in `src/test/java` | Specs in `src/playtest/java` |
+| `src/test/java` | `src/playtest/java` |
 | `./gradlew worldlineTest` | `./gradlew playtest` |
 
 ## WorldlineSpec
