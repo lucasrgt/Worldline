@@ -13,13 +13,15 @@ import java.util.Map;
 import java.util.Set;
 
 /**
- * Strict TOML subset: {@code [table]} headers, bare keys, basic and literal strings, decimal integers,
- * booleans and single-type arrays of those. Anything else fails with the file and line.
+ * Strict TOML subset: {@code [table]} headers, bare and quoted keys, basic and literal strings, decimal integers,
+ * booleans, single-type arrays and single-line inline tables. Anything else fails with the file and line.
  */
 public final class TomlDocument {
     private final String source;
     private final Map<String, Object> values = new LinkedHashMap<String, Object>();
+    private final Map<String, Map<String, Object>> tableValues = new LinkedHashMap<String, Map<String, Object>>();
     private final Map<String, Integer> lines = new LinkedHashMap<String, Integer>();
+    private final Map<String, Integer> entryLines = new LinkedHashMap<String, Integer>();
     private final Set<String> tables = new LinkedHashSet<String>();
     private String text;
     private int at, line = 1;
@@ -40,12 +42,22 @@ public final class TomlDocument {
         return parse(path.toString(), new String(Files.readAllBytes(path), StandardCharsets.UTF_8));
     }
 
-    /** Values by dotted name ({@code table.key}): String, Long, Boolean or List of those. */
+    /** Values by dotted name ({@code table.key}): String, Long, Boolean, List or Map. */
     public Map<String, Object> values() { return Collections.unmodifiableMap(values); }
+    /** Entries assigned directly inside {@code [table]}, keyed by local key (including quoted keys). */
+    public Map<String, Object> tableValues(String table) {
+        Map<String, Object> found = tableValues.get(table);
+        return found == null ? Collections.<String, Object>emptyMap() : Collections.unmodifiableMap(found);
+    }
     /** Every table header, in file order. */
     public Set<String> tables() { return Collections.unmodifiableSet(tables); }
     /** The line that assigned {@code key}, or 0. */
     public int line(String key) { Integer value = lines.get(key); return value == null ? 0 : value; }
+    /** The line that assigned {@code localKey} inside {@code [table]}, or 0. */
+    public int line(String table, String localKey) {
+        Integer value = entryLines.get(table + '\0' + localKey);
+        return value == null ? 0 : value;
+    }
     public String source() { return source; }
 
     private void document() {
@@ -54,13 +66,19 @@ public final class TomlDocument {
             blank(true);
             if (at >= text.length()) return;
             if (peek() == '[') { table = header(); continue; }
-            int start = line; String key = bareKey("key");
+            int start = line; String key = key("key");
             if (peek() == '.') fail("dotted keys are not supported; use a [table] header");
             spaces(); expect('='); spaces();
             Object value = value(); endOfLine();
             String full = table.isEmpty() ? key : table + "." + key;
-            if (values.containsKey(full) || tables.contains(full)) fail(start, "duplicate key " + full);
-            values.put(full, value); lines.put(full, start);
+            Map<String, Object> entries = tableValues.get(table);
+            if (entries != null && entries.containsKey(key) || values.containsKey(full) || tables.contains(full))
+                fail(start, "duplicate key " + full);
+            if (entries == null) {
+                entries = new LinkedHashMap<String, Object>(); tableValues.put(table, entries);
+            }
+            entries.put(key, value); values.put(full, value);
+            lines.put(full, start); entryLines.put(table + '\0' + key, start);
         }
     }
 
@@ -73,6 +91,12 @@ public final class TomlDocument {
         String table = name.toString();
         if (!tables.add(table) || values.containsKey(table)) fail("duplicate table [" + table + "]");
         return table;
+    }
+
+    private String key(String what) {
+        if (peek() == '"') return basicString();
+        if (peek() == '\'') return literalString();
+        return bareKey(what);
     }
 
     private String bareKey(String what) {
@@ -88,10 +112,28 @@ public final class TomlDocument {
         if (first == '"') return basicString();
         if (first == '\'') return literalString();
         if (first == '[') return array();
+        if (first == '{') return inlineTable();
         if (text.startsWith("true", at)) { at += 4; return Boolean.TRUE; }
         if (text.startsWith("false", at)) { at += 5; return Boolean.FALSE; }
         if (first == '+' || first == '-' || first >= '0' && first <= '9') return integer();
-        throw fail("expected a string, integer, boolean or array");
+        throw fail("expected a string, integer, boolean, array or inline table");
+    }
+
+    private Map<String, Object> inlineTable() {
+        expect('{'); Map<String, Object> map = new LinkedHashMap<String, Object>();
+        spaces();
+        if (peek() == '}') { at++; return Collections.unmodifiableMap(map); }
+        while (true) {
+            spaces(); String entryKey = key("key");
+            if (map.containsKey(entryKey)) fail("duplicate key " + entryKey + " in inline table");
+            spaces(); expect('='); spaces();
+            Object item = value();
+            if (item instanceof Map) fail("nested inline tables are not supported");
+            map.put(entryKey, item); spaces();
+            if (peek() == ',') { at++; spaces(); }
+            else if (peek() == '}') { at++; return Collections.unmodifiableMap(map); }
+            else fail("expected ',' or '}' in inline table");
+        }
     }
 
     private List<Object> array() {

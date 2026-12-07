@@ -15,7 +15,7 @@ import worldline.testkit.TestStatus;
 /** Deliberately line-oriented watch shell so it also works on plain terminals. */
 final class TestWatch {
     private TestWatch() {}
-    static int run(TestCommand.Parsed parsed, PrintStream output, PrintStream error)
+    static int run(TestOptions parsed, PrintStream output, PrintStream error)
             throws IOException, ReflectiveOperationException {
         BufferedReader input = new BufferedReader(new InputStreamReader(System.in));
         TestRunResult last = TestCommand.execute(parsed, output); help(output);

@@ -23,7 +23,9 @@ public final class TomlDocumentTest {
                 + "count = -1_000\nzero = 0\nyes = true\nno = false\n"
                 + "empty = []\n"
                 + "mods = [\n  \"a.jar\", # first\n  \"b.jar\",\n]\n"
-                + "\r\n[runtime]\r\nseed = 173\r\n[profiles.b173-local]\nclientJar = \"x\"\n").values();
+                + "\r\n[runtime]\r\nseed = 173\r\n[profiles.b173-local]\nclientJar = \"x\"\n"
+                + "[modpack.order]\n\"better-arrows\" = { after = [\"arrow-fix\"] }\n"
+                + "[doctor.allow]\n\"class-overlap:EntityArrow\" = \"kept\"\n").values();
         require(values.get("game").equals("b1.7.3"), "basic string");
         require(values.get("path").equals("C:\\mods\\x.jar"), "literal string keeps backslashes");
         require(values.get("escaped").equals("a\"b\\c\n\u00e9\uD83D\uDE00"), "escapes");
@@ -34,6 +36,11 @@ public final class TomlDocumentTest {
         require(values.get("mods").equals(Arrays.asList("a.jar", "b.jar")), "multi-line array");
         require(values.get("runtime.seed").equals(Long.valueOf(173)), "table key");
         require(values.get("profiles.b173-local.clientJar").equals("x"), "dotted table header");
+        Map<?, ?> order = (Map<?, ?>) values.get("modpack.order.better-arrows");
+        require(order.get("after").equals(Arrays.asList("arrow-fix")), "inline table");
+        TomlDocument doc = TomlDocument.parse("k.toml", "[modpack.config]\n\"a.cfg\" = \"p/a.cfg\"\n");
+        require(doc.tableValues("modpack.config").get("a.cfg").equals("p/a.cfg"), "quoted dotted local key");
+        require(doc.line("modpack.config", "a.cfg") == 2, "table entry line number");
         require(TomlDocument.parse("e.toml", "").values().isEmpty(), "empty file");
         require(TomlDocument.parse("l.toml", "a = 1\n\nb = 2").line("b") == 3, "line numbers");
     }
@@ -51,9 +58,10 @@ public final class TomlDocumentTest {
         refuses("a = \"\\q\"\n", "invalid escape");
         refuses("a = [1, \"x\"]\n", "same type");
         refuses("a = [[1]]\n", "nested arrays");
-        refuses("a = { b = 1 }\n", "expected a string, integer, boolean or array");
+        refuses("a = { b = 1\n", "expected ',' or '}'");
+        refuses("a = { b = 1, b = 2 }\n", "duplicate key b");
         refuses("a = 1 b = 2\n", "t.toml:1: expected the end of the line");
-        refuses("\"quoted\" = 1\n", "expected a key");
+        refuses("= 1\n", "expected a key");
         refuses("a = yes\n", "expected a string");
         refuses("a = [1, 2\n", "expected ',' or ']'");
     }

@@ -27,6 +27,8 @@ public final class TestProjectConfigTest {
         try {
             runsOnDefaultsWithoutAFile(root); expandsTheProjectFile(root); flagsReplaceFileOptions(root); oldFilesRunTheSameAfterMigrate(root);
             initWritesTheProjectFile(root); migrateCommandWritesTheProjectFile(root); doctorReadsItsTable(root);
+            ModpackCliTest.runAll();
+            CliDocPasteTest.runAll();
         } finally { delete(root); }
         System.out.println("TestProjectConfigTest passed");
     }
@@ -34,7 +36,7 @@ public final class TestProjectConfigTest {
     private static void runsOnDefaultsWithoutAFile(Path root) throws Exception {
         Path project = Files.createDirectories(root.resolve("zero"));
         List<String> args = expand(project, "*", List.of());
-        require(args.subList(0, 4).equals(List.of("test", "run", "build/classes/java/worldlineTest", "*"))
+        require(args.subList(0, 4).equals(List.of("test", "run", "src/playtest/java", "*"))
                 && args.contains("--seed=173") && args.contains("--reporter=default,agent,junit"), "defaults: " + args);
         require(ConfigLoader.load(project, NO_USER).warnings().isEmpty(), "no file, no warning");
     }
@@ -44,7 +46,7 @@ public final class TestProjectConfigTest {
                 + "classpath = [\"a.jar\", \"b.jar\"]\n[runtime]\nseed = 42\noverlay = true\n"
                 + "[report]\nreporters = [\"dot\"]\n");
         List<String> args = expand(project, "*", List.of());
-        require(args.subList(0, 4).equals(List.of("test", "run", "build/classes/java/worldlineTest", "*")), "head");
+        require(args.subList(0, 4).equals(List.of("test", "run", "src/playtest/java", "*")), "head");
         require(args.containsAll(List.of("--classpath=a.jar" + File.pathSeparator + "b.jar", "--mod=libs/mod.jar",
                 "--seed=42", "--overlay", "--reporter=dot", "--provider=worldline.b173.B173TestRuntimeProvider",
                 "--runtime-lock=.local/official-runtime.lock", "--snapshots=snapshots")), "options: " + args);

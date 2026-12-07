@@ -16,6 +16,12 @@ repositories { mavenCentral() }
 // playtest.toml is read by the same code as the CLI.
 sourceSets { main { java.srcDir("../../platform/projectconfig/src/main/java") } }
 
+tasks.named<ProcessResources>("processResources") {
+    from("../../playtest/release/playtest-artifacts.lock") {
+        into("dev/worldline/gradle")
+    }
+}
+
 java {
     if (JavaVersion.current() == JavaVersion.VERSION_17) {
         toolchain.languageVersion.set(JavaLanguageVersion.of(17))

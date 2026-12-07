@@ -20,9 +20,9 @@ Coded errors, such as `WLTEST E2101`, are also listed in
 worldline command failed: loader lazuli is not available yet: it is the planned host, the lazuli-loader, which hosts ModLoader, ModLoaderMP, jar-mods, StationAPI and the 1.2.5 bridge together
 ```
 
-`playtest.toml` names a host the runtime does not have yet. The same applies to `[matrix] loader`
-and to more than one mod archive. Pick `vanilla`, `modloader` or `stationapi`, or remove the
-key; see [loader](../../../reference/playtest/config-reference.md#loader).
+`playtest.toml` names a host the runtime does not have yet (`lazuli`). The same applies to
+`[matrix] loader` when it names `lazuli`. Pick `vanilla`, `modloader` or `stationapi`, or remove
+the key; see [loader](../../../reference/playtest/config-reference.md#loader).
 
 ### mods mix archive types
 
@@ -48,23 +48,23 @@ every key is in the [config file reference](../../../reference/playtest/config-r
 worldline command failed: no runtime provider for b1.7.3
 ```
 
-The runner looked for a provider with that runtime id and found none. Either the provider is not
-on the classpath (the runner JAR holds no adapters), or it does not register its id: the b1.7.3
-adapter does not. Pass the class name and put the adapter on the classpath, as in
+The runner looked for a provider with that runtime id (`b1.7.3`) and found none on the classpath.
+The packaged runner bundles portable server, ModLoader, Forge and StationAPI providers, while the
+Beta 1.7.3 client adapter (`worldline.b173.B173TestRuntimeProvider`) stays outside the portable JAR.
+Put the client adapter on the classpath when running `game()` client specs, as in
 [run a spec on the game](../getting-started/first-game-run.md):
 
 ```bash
-worldline-b173 test run build/spec-classes --provider=worldline.b173.B173TestRuntimeProvider
+worldline test run build/spec-classes --provider=worldline.b173.B173TestRuntimeProvider
 ```
 
-The same message appears without `--provider`, because the default provider is the b1.7.3 one.
-Add `--no-runtime` for specs that do not need the game.
+The same message appears on `worldline test run` without `--provider`, because its default is the
+`b1.7.3` client provider. Add `--no-runtime` for specs that do not need the game.
 
-### no WorldlineSpec classes discovered
+### no PlaytestSpec classes discovered
 
-The spec source holds no concrete class that extends the spec base class (`PlaytestSpec` in 2.0, `WorldlineSpec`
-today). Check the `-d` folder of
-your `javac` call, and that spec classes are not abstract or nested.
+The spec source holds no concrete class that extends `PlaytestSpec`. Check the `-d` folder of
+your `javac` call (or `.java` files under `specs`), and ensure spec classes are not abstract or nested.
 
 ### worldline command failed: example.Nope
 
@@ -87,7 +87,8 @@ worldline command failed: unknown test option: --bogus
 ```
 
 A typo in an option. Every option is `--name=value` or a bare flag; see the
-[CLI reference](../../../reference/playtest/api-reference/cli.md#options). The command exits `1`.
+[CLI reference](../../../reference/playtest/api-reference/cli.md#options). `worldline` exits `1`;
+standalone `playtest` prints `playtest failed: unknown test option: --bogus` and exits `101`.
 
 ### no tests matched
 
@@ -149,8 +150,8 @@ The key exists, but as another kind. Use `entity("b1.7.3:pig")`.
 ### snapshot is missing; rerun with --update-snapshots
 
 ```text
-   worldline.test.WorldlineAssertionError: snapshot is missing; rerun with --update-snapshots
-   Expected  GreetingSpec.snap > snapshot > greeting
+   org.lazuria.playtest.WorldlineAssertionError: snapshot is missing; rerun with --update-snapshots
+   Expected  snap--greeting.wlsnap
    Received  "hello"
 ```
 

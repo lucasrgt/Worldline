@@ -59,18 +59,31 @@ public final class ConfigLoader {
                     : "; did you mean [" + nearestTable(table) + "]?"));
         }
         Map<String, Object> values = new LinkedHashMap<String, Object>();
-        for (Map.Entry<String, Object> entry : document.values().entrySet()) {
-            String name = entry.getKey(), where = document.source() + ":" + document.line(name);
-            ConfigSchema.Key key = ConfigSchema.key(name);
-            if (key == null) throw new IllegalArgumentException(where + ": unknown key " + name
-                    + "; did you mean " + ConfigSchema.nearest(name, userConfig) + "?");
-            if (userConfig && !key.machine) throw new IllegalArgumentException(where + ": " + name
-                    + " belongs in " + ConfigSchema.PROJECT_FILE + "; the user config holds only game_files, cache"
-                    + " and game_jdk");
-            Object value = ProjectConfig.check(key, entry.getValue(), where);
-            if (key.machine && !((String) value).isEmpty()) value = machinePath((String) value, userConfig,
-                    project, locations, where + ": " + name);
-            values.put(name, value);
+        List<String> sections = new ArrayList<String>();
+        sections.add("");
+        sections.addAll(document.tables());
+        for (String table : sections) {
+            ConfigSchema.Key tableKey = table.isEmpty() ? null : ConfigSchema.key(table);
+            if (tableKey != null && tableKey.isTableMap()) {
+                values.put(tableKey.name, ProjectConfig.check(tableKey, document.tableValues(table),
+                        document.source() + ":[" + table + "]"));
+                continue;
+            }
+            for (Map.Entry<String, Object> entry : document.tableValues(table).entrySet()) {
+                String local = entry.getKey();
+                String name = table.isEmpty() ? local : table + "." + local;
+                String where = document.source() + ":" + document.line(table, local);
+                ConfigSchema.Key key = ConfigSchema.key(name);
+                if (key == null) throw new IllegalArgumentException(where + ": unknown key " + name
+                        + "; did you mean " + ConfigSchema.nearest(name, userConfig) + "?");
+                if (userConfig && !key.machine) throw new IllegalArgumentException(where + ": " + name
+                        + " belongs in " + ConfigSchema.PROJECT_FILE + "; the user config holds only game_files,"
+                        + " cache and game_jdk");
+                Object value = ProjectConfig.check(key, entry.getValue(), where);
+                if (key.machine && !((String) value).isEmpty()) value = machinePath((String) value, userConfig,
+                        project, locations, where + ": " + name);
+                values.put(name, value);
+            }
         }
         return values;
     }

@@ -5,11 +5,14 @@ import org.gradle.api.file.ConfigurableFileCollection;
 import org.gradle.api.model.ObjectFactory;
 import org.gradle.api.provider.Property;
 
-/** Lazy public configuration for the Worldline Gradle integration. */
+import worldline.projectconfig.ProjectConfig;
+
+/** Lazy public configuration for the Playtest Gradle integration. */
 public class WorldlineExtension {
     private final Property<String> runtime;
     private final Property<String> oracleProfile;
     private final Property<String> provider;
+    private final Property<Boolean> providerExplicit;
     private final Property<Long> seed;
     private final Property<Integer> javaRelease;
     private final Property<Boolean> noRuntime;
@@ -19,12 +22,14 @@ public class WorldlineExtension {
     private final org.gradle.api.file.RegularFileProperty baselineTrace;
     private final Property<String> candidateCommand;
     private final Property<String> loader;
+    private final org.gradle.api.file.DirectoryProperty gameDir;
     private final Matrix matrix;
 
     @Inject public WorldlineExtension(ObjectFactory objects) {
         runtime = objects.property(String.class).convention("b1.7.3");
         oracleProfile = objects.property(String.class).convention("b173-local");
         provider = objects.property(String.class).convention("worldline.b173.B173TestRuntimeProvider");
+        providerExplicit = objects.property(Boolean.class).convention(false);
         seed = objects.property(Long.class).convention(173L);
         javaRelease = objects.property(Integer.class).convention(8);
         noRuntime = objects.property(Boolean.class).convention(false);
@@ -33,6 +38,7 @@ public class WorldlineExtension {
         baselineTrace = objects.fileProperty();
         candidateCommand = objects.property(String.class);
         loader = objects.property(String.class).convention("auto");
+        gameDir = objects.directoryProperty();
         matrix = new Matrix(objects.listProperty(String.class).convention(java.util.Collections.<String>emptyList()));
     }
     /** The host that runs the game: {@code vanilla()}, {@code modLoader()}, {@code stationApi()} or
@@ -46,6 +52,9 @@ public class WorldlineExtension {
     public String stationApi() { return "stationapi"; }
     public String lazuliLoader() { return "lazuli"; }
 
+    /** Sets the default seed from an integer or string hash. */
+    public void seed(String text) { seed.set(ProjectConfig.parseSeed(text, "playtest.seed")); }
+
     /** The {@code [matrix]} table of playtest.toml, overridable from the build. */
     public static final class Matrix {
         private final org.gradle.api.provider.ListProperty<String> loaders;
@@ -56,9 +65,12 @@ public class WorldlineExtension {
     public Property<String> getRuntime() { return runtime; }
     public Property<String> getOracleProfile() { return oracleProfile; }
     public Property<String> getProvider() { return provider; }
+    public Property<Boolean> getProviderExplicit() { return providerExplicit; }
     public Property<Long> getSeed() { return seed; }
     public Property<Integer> getJavaRelease() { return javaRelease; }
     public Property<Boolean> getNoRuntime() { return noRuntime; }
+    /** Folder holding {@code minecraft.jar} and {@code minecraft_server.jar}, overriding {@code game_files}. */
+    public org.gradle.api.file.DirectoryProperty getGameDir() { return gameDir; }
     public ConfigurableFileCollection getProductClasspath() { return productClasspath; }
     public ConfigurableFileCollection getModFiles() { return modFiles; }
     public org.gradle.api.file.RegularFileProperty getScenarioFile() { return scenarioFile; }

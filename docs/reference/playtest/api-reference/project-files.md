@@ -31,20 +31,17 @@ SHA-256(spec, path, index). Files written there:
 | --- | --- |
 | any `attach(...)` name | the test attached it |
 | `failure.txt` | the test failed: exception class and message |
-| `failure.trace` | the test failed with a runtime: canonical per-tick trace |
+| `failure.trace`, `failure.wltrace` | the test failed with a runtime: canonical per-tick trace |
 | `failure.state` | the test failed and the runtime supports snapshots |
 | `failure.scenario` | the test failed and used named steps |
 | `failure.gui.txt`, `failure.gui.ppm` | the test failed and the runtime has a UI tree, or a screenshot |
 | `failure.gui-capture.txt` | the UI capture itself failed |
 | `failure.modrun` | the test failed with `--mod` |
-| `minimized.wlscenario`, `minimization.txt` | `--minimize` result or its error |
-| `timeout.trace`, `timeout.state`, `timeout-inventory.txt` | the attempt timed out |
+| `minimized.scenario`, `minimized.wlscenario`, `minimization.txt` | `--minimize` result or its error |
+| `timeout.trace`, `timeout.wltrace`, `timeout.state`, `timeout-inventory.txt` | the attempt timed out |
 
 The canonical trace records `tick`, `time`, `health`, `slot`, `x_bits`, `y_bits`, `z_bits` and
-`entities` at start and after every tick.
-
-Planned for 2.0: `playtestMinimize` writes `minimized.scenario`, a [scenario file](file-formats.md#scenario-files),
-and screenshots are `.png`; today the files are `minimized.wlscenario` and `failure.gui.ppm`.
+`entities` at start and after every tick. Screenshots remain `.ppm` today.
 
 ## JSON report
 
@@ -53,7 +50,7 @@ and screenshots are `.png`; today the files are `minimized.wlscenario` and `fail
 ```json title="build/report.json (first test, wrapped)"
 {"version":1,"passed":false,"durationMillis":59,"fatalError":null,"tests":[
  {"id":"tccd6ac38ddf93bc3","path":"selectors > glass is block 20","status":"failed",
-  "durationMillis":6,"seed":173,"attempts":1,"errorType":"worldline.test.WorldlineAssertionError",
+  "durationMillis":6,"seed":173,"attempts":1,"errorType":"org.lazuria.playtest.WorldlineAssertionError",
   "errorMessage":"values are not equal","expected":"21","received":"20",
   "divergenceTick":-1,"divergenceField":null,"divergenceRole":null}, ...]}
 ```
@@ -69,8 +66,6 @@ and flaky tests get `<failure>`; skipped and todo tests get `<skipped>`.
 
 ## HTML report
 
-Every run writes `build/playtest/report.html`, one offline page with every test, its output and its failure files.
-See [sharing a report](../../../guides/playtest/reports/sharing-a-report.md).
-
-Planned for 2.0; today a separate report tool in the Worldline repository writes the page as `index.html`, next to a
-`report.json` with the schema `worldline.playtest.report.v1`.
+Every run writes `build/playtest/report.html` (or `--html` / `report.html`), one offline page
+with every test, its details and links to its artifact files. See
+[sharing a report](../../../guides/playtest/reports/sharing-a-report.md).

@@ -22,39 +22,53 @@ user config.
 | `game` | string | `"b1.7.3"` | project | Game version the specs target. |
 | `loader` | string | `"auto"` | project | Host that runs the game and loads the mods; auto detects it. |
 | `mods` | array of strings | `[]` | project | Mod archives besides your build output; types are detected. |
-| `specs` | string | `"build/classes/java/worldlineTest"` | project | Compiled specs for the CLI: a class directory or a JAR. |
+| `extensions` | array of strings | `[]` | project | Playtest extensions to load, as Maven coordinates. |
+| `specs` | string | `"src/playtest/java"` | project | Spec source directory, or compiled classes/JAR for the CLI. |
 | `spec_class` | string | `"*"` | project | Spec class the CLI runs; `*` runs every spec. |
 | `classpath` | array of strings | `[]` | project | Extra classes and JARs for specs and the game. |
 | `world` | string | `"worldline-test-world"` | project | World path handed to the runtime provider. |
 | `snapshots` | string | `"snapshots"` | project | Folder of `toMatchSnapshot` files. |
 | `game_files` | string | `""` | both | Folder with `minecraft.jar` and `minecraft_server.jar`; empty means `.local/oracles/b1.7.3`. |
-| `cache` | string | `""` | both | Folder for downloaded Playtest JARs; empty means the Gradle cache. |
+| `cache` | string | `""` | both | Folder for downloaded Playtest JARs; empty means the user Playtest cache. |
 | `game_jdk` | string | `""` | both | JDK the Gradle plugin runs specs with; empty means Gradle's JDK. |
 | `runtime.enabled` | boolean | `true` | project | `false` runs specs without the game. |
 | `runtime.provider` | string | `"worldline.b173.B173TestRuntimeProvider"` | project | Runtime provider class or runtime id. |
-| `runtime.seed` | integer | `173` | project | World seed of each run. |
+| `runtime.seed` | integer or string | `173` | project | World seed of each run, as integer or text. |
 | `runtime.lock` | string | `".local/official-runtime.lock"` | project | File lock that keeps one game open at a time. |
 | `runtime.overlay` | boolean | `false` | project | Asks the provider to draw a progress HUD in the game window. |
 | `report.reporters` | array of strings | `["default", "agent", "junit"]` | project | Reporters of a run: default, verbose, dot, json, junit, agent. |
-| `report.artifacts` | string | `"build/worldline/results"` | project | Folder of per-test artifacts. |
-| `report.junit` | string | `"build/test-results/worldlineTest/TEST-worldline.xml"` | project | File the junit reporter writes. |
-| `report.json` | string | `"build/worldline/report.json"` | project | File the json reporter writes. |
+| `report.artifacts` | string | `"build/playtest/artifacts"` | project | Folder of per-test artifacts. |
+| `report.junit` | string | `"build/playtest/junit.xml"` | project | File the junit reporter writes. |
+| `report.json` | string | `"build/playtest/report.json"` | project | File the json reporter writes. |
+| `report.html` | string | `"build/playtest/report.html"` | project | Offline HTML report written after each run. |
+| `modpack.name` | string | `""` | project | Display name of the modpack shown in headers. |
+| `modpack.loader` | string | `""` | project | Host that loads the modpack; empty uses top-level loader. |
+| `modpack.mods` | array of strings | `[]` | project | Mod paths and globs that form the modpack. |
+| `modpack.exclude` | array of strings | `[]` | project | Paths and globs excluded from modpack.mods. |
+| `modpack.world` | string | `""` | project | Save folder copied for modpack world checks and heal. |
+| `modpack.side` | table of strings | `{ }` | project | Mods restricted to `client` or `server` side. |
+| `modpack.order` | table of order rules | `{ }` | project | Per-mod load order rules (`after`, `before`). |
+| `modpack.config` | table of strings | `{ }` | project | Config files copied into the game `config/` folder. |
+| `modpack.download` | table of strings | `{ }` | project | Mod download URLs pinned into `playtest.lock`. |
 | `doctor.base` | string | `""` | project | Worldline variant a pack runs on; the Doctor's `--base`. |
 | `doctor.suppressions` | array of strings | `[]` | project | Suppression files the Doctor applies. |
+| `doctor.allow` | table of strings | `{ }` | project | Accepted Doctor finding keys mapped to reasons. |
+| `doctor.budget.tick` | string | `""` | project | Per-tick budget enforced by `playtestDoctor --run`. |
+| `doctor.budget.memory` | string | `""` | project | Memory budget enforced by `playtestDoctor --run`. |
 | `matrix.loader` | array of strings | `[]` | project | Hosts to run the same tests on, one run each. |
 <!-- config-keys:end -->
 
 A key written as `table.key` lives under a `[table]` header: `runtime.seed` is `seed` under
 `[runtime]`. Every key is optional, so an empty `playtest.toml` is valid.
 
-The table lists the keys Playtest reads today. The keys the 2.0 guides add, such as `[modpack]`, are under
+The table lists every key Playtest reads today. Keys still planned for upcoming engine work are under
 [planned keys](#planned-keys).
 
 ## File rules
 
-- The file is UTF-8 TOML. Playtest reads strings (`"..."` or `'...'`), integers, `true` and
-  `false`, arrays of one type, `#` comments and `[table]` headers. Floats, dates, inline tables
-  and dotted keys fail with the file and line.
+- The file is UTF-8 TOML. Playtest reads strings (`"..."` or `'...'`), bare and quoted keys, integers,
+  `true` and `false`, arrays of one type, single-line inline tables (`{ key = value }`), `#` comments
+  and `[table]` headers. Floats, dates and dotted keys fail with the file and line.
 - Relative paths in `playtest.toml` start at the folder that holds it. Paths in the user config
   are absolute or start with `~/`.
 - An unknown key or table fails with its file, line and the nearest valid name:
@@ -63,8 +77,8 @@ The table lists the keys Playtest reads today. The keys the 2.0 guides add, such
   playtest.toml:2: unknown key runtime.sed; did you mean runtime.seed?
   ```
 
-- A value of the wrong type fails with `<key> in <file>:<line> must be <type>`. A string key
-  outside the `both` group and `doctor.base` cannot be empty.
+- A value of the wrong type fails with `<key> in <file>:<line> must be <type>`. A string key whose
+  default is non-empty cannot be empty.
 - Without `playtest.toml`, every key takes its default; Playtest runs and detects the loader from
   the mod.
 
@@ -106,20 +120,29 @@ loader = "stationapi"
 Mod archives besides your build output, which the Gradle plugin adds itself (see
 [discovery](api-reference/gradle-plugin.md#discovery)). Paths start at the project folder. Each
 archive's type is detected as for `loader = "auto"`. Archives of more than one type need
-`loader = "lazuli"` and fail otherwise with `mods mix archive types`. The runtime takes one archive
-today: more than one fails with `running more than one mod archive is not available yet`.
+`loader = "lazuli"` and fail otherwise with `mods mix archive types`. Without `[modpack]`,
+single-run `mods` holds one archive.
 
 ```toml title="playtest.toml"
 mods = ["libs/other-mod.jar"]
 ```
 
-### `specs`
+### `extensions`
 
-The compiled specs that `worldline test` runs: a class directory or a JAR. The Gradle plugin
-ignores it and runs the specs it compiles.
+Maven coordinates of Playtest extensions added to the `playtest` implementation dependencies by
+the Gradle plugin.
 
 ```toml title="playtest.toml"
-specs = "build/spec-classes"
+extensions = ["org.example:playtest-ext:1.0.0"]
+```
+
+### `specs`
+
+The spec source directory (default `src/playtest/java`) compiled by Gradle's `playtest` source
+set, or a `.java` source directory, compiled class directory, or JAR handed to the CLI.
+
+```toml title="playtest.toml"
+specs = "src/playtest/java"
 ```
 
 ### `spec_class`
@@ -168,9 +191,10 @@ game_files = "~/minecraft/b1.7.3"
 
 ### `cache`
 
-The folder where the Gradle plugin keeps the Playtest JARs it downloads, one subfolder per
-version. Empty means `~/.gradle/caches/worldline-playtest`. The Gradle property
-`worldline.distributionDir` replaces it.
+The folder where Playtest caches downloaded distributions, official game JARs, Temurin 8 runtimes,
+and downloaded modpack archives. Empty uses `$XDG_CACHE_HOME/playtest` (default `~/.cache/playtest`,
+or `%LOCALAPPDATA%\playtest` on Windows). The Gradle property `worldline.distributionDir` replaces
+distribution resolution directly.
 
 ```toml title="~/.config/playtest/config.toml"
 cache = "~/.cache/playtest"
@@ -209,10 +233,10 @@ provider = "stationapi-b1.7.3"
 
 ### `runtime.seed`
 
-The world seed of tests that do not set their own (`--seed`). A number has no quotes; text needs quotes and works
-like the Create World screen in Beta 1.7.3: quoted text that is a whole number is read as that number, so
-`seed = "42"` equals `seed = 42`, and any other text becomes the seed through Java's `String.hashCode()`.
-Text seeds are planned for 2.0; today the value must be a number.
+The world seed of tests that do not set their own (`--seed`). A number has no quotes; text needs
+quotes and works like the Create World screen in Beta 1.7.3: quoted whole integers parse numerically
+(`seed = "42"` equals `seed = 42`), and any other non-empty text becomes the seed through Java's
+`String.hashCode()`.
 
 ```toml title="playtest.toml"
 [runtime]
@@ -275,14 +299,110 @@ The file the `json` reporter writes (`--json`).
 
 ```toml title="playtest.toml"
 [report]
-json = "build/report.json"
+json = "build/playtest/report.json"
+```
+
+### `report.html`
+
+The offline HTML report written after every run (`--html`).
+
+```toml title="playtest.toml"
+[report]
+html = "build/playtest/report.html"
+```
+
+## `[modpack]`
+
+Modpack metadata, globs, ordering, side rules, config staging, and downloads.
+
+### `modpack.name`
+
+Display name shown in Doctor headers. Empty uses the project directory name.
+
+```toml title="playtest.toml"
+[modpack]
+name = "Skyblock Classic"
+```
+
+### `modpack.loader`
+
+Host that loads the modpack (`vanilla`, `modloader`, `stationapi`, `auto`, or `lazuli`). Empty
+falls back to top-level `loader`.
+
+```toml title="playtest.toml"
+[modpack]
+loader = "modloader"
+```
+
+### `modpack.mods`
+
+Mod paths and globs relative to the project folder that compose the pack.
+
+```toml title="playtest.toml"
+[modpack]
+mods = ["pack/mods/*.jar", "pack/mods/*.zip"]
+```
+
+### `modpack.exclude`
+
+Paths and globs excluded from `modpack.mods`.
+
+```toml title="playtest.toml"
+[modpack]
+exclude = ["pack/mods/old-*.jar"]
+```
+
+### `modpack.world`
+
+Save folder copied when running world checks and `playtestHeal`.
+
+```toml title="playtest.toml"
+[modpack]
+world = "pack/world"
+```
+
+### `modpack.side`
+
+Table mapping mod IDs to `"client"` or `"server"`.
+
+```toml title="playtest.toml"
+[modpack.side]
+"minimap" = "client"
+"backup-tool" = "server"
+```
+
+### `modpack.order`
+
+Table mapping mod IDs to inline tables with `after` and/or `before` lists of mod IDs.
+
+```toml title="playtest.toml"
+[modpack.order]
+"better-arrows" = { after = ["arrow-fix"] }
+```
+
+### `modpack.config`
+
+Table mapping destination config names in `config/` to source files in the pack repository.
+
+```toml title="playtest.toml"
+[modpack.config]
+"examplemod.cfg" = "pack/config/examplemod.cfg"
+```
+
+### `modpack.download`
+
+Table mapping mod IDs to HTTPS download URLs cached in `<cache>/mods/` and pinned in
+`playtest.lock`.
+
+```toml title="playtest.toml"
+[modpack.download]
+"better-arrows" = "https://example.com/better-arrows-1.2.zip"
 ```
 
 ## `[doctor]`
 
-The Doctor reads this table from `playtest.toml` in the current folder. A flag on the command line
-wins over it. Today the Doctor runs as `worldline doctor`; in 2.0 it is
-`./gradlew playtestDoctor`.
+The Doctor reads this table from `playtest.toml` in the project directory. Command-line options
+win over it. Run via `./gradlew playtestDoctor` or `playtest doctor`.
 
 ### `doctor.base`
 
@@ -305,39 +425,57 @@ Suppression files, relative to the project. Each one is passed as `--suppression
 suppressions = ["doctor-suppressions.json"]
 ```
 
+### `doctor.allow`
+
+Accepted Doctor finding keys mapped to human reasons explaining why each warning or overlap is kept.
+
+```toml title="playtest.toml"
+[doctor.allow]
+"class-overlap:EntityArrow" = "arrow-fix replaces the arrow on purpose"
+```
+
+### `doctor.budget.tick`
+
+Maximum per-tick cost a single mod may add during `playtestDoctor --run` (`ns`, `us`, `ms`, or `s`).
+
+```toml title="playtest.toml"
+[doctor.budget]
+tick = "5ms"
+```
+
+### `doctor.budget.memory`
+
+Maximum RSS memory a single mod may add during `playtestDoctor --run` (`KB`, `MB`, or `GB`).
+
+```toml title="playtest.toml"
+[doctor.budget]
+memory = "150MB"
+```
+
 ## `[matrix]`
 
 ### `matrix.loader`
 
-Hosts to run the same tests on, once per host, with the results side by side. Each item is a
-`loader` value other than `auto`. The key parses and validates; a non-empty list fails before the
-run with `[matrix] loader is not available yet`.
+Hosts to run the same tests on sequentially, once per host, with side-by-side matrix summary
+output. Each item is a valid `loader` host other than `auto`; unavailable hosts such as `lazuli`
+fail with `loader <host> is not available yet`.
 
 ```toml title="playtest.toml"
 [matrix]
-loader = ["modloader", "lazuli"]
+loader = ["vanilla", "modloader"]
 ```
 
 ## Planned keys
 
-Planned for 2.0; today an unknown key fails, so these keys fail until they ship. Each one is described on the guide
-page that uses it.
+Remaining planned keys; unknown keys fail closed until shipped. Each one is described on its guide page.
 
 | Key or table | Type | Use | Guide |
 | --- | --- | --- | --- |
-| `extensions` | array of strings | Playtest extensions to load, as Maven coordinates | [Extensions](../../guides/playtest/authoring/extensions.md) |
-| `[modpack]` `name`, `loader`, `mods`, `exclude`, `world` | strings and arrays | The modpack's mods and the world its game checks use | [Test a modpack](../../guides/playtest/testing-a-modpack/modpacks.md#describe-the-modpack) |
-| `[modpack.side]` | table of strings | Mods that run only on `client` or `server` | [Test a modpack](../../guides/playtest/testing-a-modpack/modpacks.md#describe-the-modpack) |
-| `[modpack.order]` | table | Which mod loads after which | [Test a modpack](../../guides/playtest/testing-a-modpack/modpacks.md#describe-the-modpack) |
-| `[modpack.config]` | table of strings | Config files copied into the game's `config/` | [Test a modpack](../../guides/playtest/testing-a-modpack/modpacks.md#describe-the-modpack) |
-| `[modpack.download]` | table of strings | Where each mod is downloaded from | [Maintain a modpack](../../guides/playtest/modpacks/maintain-a-modpack.md#download-mods-instead-of-committing-them) |
-| `[doctor.allow]` | table of strings | Doctor findings kept on purpose, with the reason | [Maintain a modpack](../../guides/playtest/modpacks/maintain-a-modpack.md#accept-a-warning-on-purpose) |
-| `[doctor.budget]` `tick`, `memory` | strings | The cost each mod may add | [Maintain a modpack](../../guides/playtest/modpacks/maintain-a-modpack.md#set-a-performance-budget) |
 | `[determinism]` `allow` | array of strings | Calls the determinism scan may ignore | [Determinism hazards](../../guides/playtest/cases-and-fixtures/determinism.md#allow-a-safe-call) |
 | `[server]` | table | `server.properties` keys for server tests | [Server properties](../../guides/playtest/servers/server-properties.md) |
 | `auto_tick` | integer | Turns on auto-tick: the bound, in ticks, that each game assertion waits | [Waiting for the game](../../guides/playtest/learn/ticking-the-game.md#let-playtest-tick-for-you) |
 
-`loader = "forge"` and a text `runtime.seed` are planned with them.
+`loader = "forge"` is planned once Forge host integration lands.
 
 ## Precedence
 

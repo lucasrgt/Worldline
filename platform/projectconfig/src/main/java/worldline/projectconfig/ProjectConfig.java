@@ -58,12 +58,39 @@ public final class ProjectConfig {
 
     public Path project() { return project; }
     public String string(String key) { return (String) value(key, ConfigSchema.Type.STRING); }
-    public long integer(String key) { return (Long) value(key, ConfigSchema.Type.INTEGER); }
+    public long integer(String key) {
+        ConfigSchema.Key schema = ConfigSchema.key(key);
+        if (schema != null && schema.type == ConfigSchema.Type.SEED) return ((Long) value(key, null)).longValue();
+        return ((Long) value(key, ConfigSchema.Type.INTEGER)).longValue();
+    }
     public boolean flag(String key) { return (Boolean) value(key, ConfigSchema.Type.BOOLEAN); }
     public List<String> strings(String key) {
         List<String> items = new ArrayList<String>();
         for (Object item : (List<?>) value(key, ConfigSchema.Type.STRINGS)) items.add((String) item);
         return Collections.unmodifiableList(items);
+    }
+    /** Reads a map of strings (for example {@code [modpack.side]} or {@code [doctor.allow]}). */
+    public Map<String, String> stringMap(String key) {
+        Map<?, ?> raw = (Map<?, ?>) value(key, ConfigSchema.Type.STRING_MAP);
+        Map<String, String> copy = new LinkedHashMap<String, String>();
+        for (Map.Entry<?, ?> entry : raw.entrySet())
+            copy.put(String.valueOf(entry.getKey()), String.valueOf(entry.getValue()));
+        return Collections.unmodifiableMap(copy);
+    }
+    /** Reads load-order constraints keyed by mod id ({@code [modpack.order]}). */
+    public Map<String, Map<String, List<String>>> orderMap(String key) {
+        Map<?, ?> raw = (Map<?, ?>) value(key, ConfigSchema.Type.ORDER_MAP);
+        Map<String, Map<String, List<String>>> copy = new LinkedHashMap<String, Map<String, List<String>>>();
+        for (Map.Entry<?, ?> entry : raw.entrySet()) {
+            Map<String, List<String>> rules = new LinkedHashMap<String, List<String>>();
+            for (Map.Entry<?, ?> rule : ((Map<?, ?>) entry.getValue()).entrySet()) {
+                List<String> ids = new ArrayList<String>();
+                for (Object id : (List<?>) rule.getValue()) ids.add(String.valueOf(id));
+                rules.put(String.valueOf(rule.getKey()), Collections.unmodifiableList(ids));
+            }
+            copy.put(String.valueOf(entry.getKey()), Collections.unmodifiableMap(rules));
+        }
+        return Collections.unmodifiableMap(copy);
     }
     /** A path setting resolved against the project folder. */
     public Path path(String key) { return project.resolve(string(key)).toAbsolutePath().normalize(); }
@@ -87,34 +114,115 @@ public final class ProjectConfig {
         String label = key.name + " in " + where;
         switch (key.type) {
             case STRING:
-                if (!(value instanceof String)) throw new IllegalArgumentException(label + " must be a string");
-                if (!key.machine && !key.name.equals("doctor.base") && ((String) value).trim().isEmpty())
-                    throw new IllegalArgumentException(label + " must not be empty");
-                if (key.name.equals("loader") && !ConfigSchema.LOADERS.contains(value))
-                    throw new IllegalArgumentException(label + " must be one of " + String.join(", ",
-                            ConfigSchema.LOADERS));
-                return value;
+                return checkString(key, value, label);
             case INTEGER:
                 if (!(value instanceof Long)) throw new IllegalArgumentException(label + " must be an integer");
                 return value;
+            case SEED:
+                return Long.valueOf(parseSeed(value, label));
             case BOOLEAN:
                 if (!(value instanceof Boolean)) throw new IllegalArgumentException(label + " must be true or false");
                 return value;
+            case STRING_MAP:
+                return stringMapValue(key, value, label);
+            case ORDER_MAP:
+                return orderMapValue(value, label);
             default:
                 return strings(key, value, label);
         }
     }
 
-    private static List<String> strings(ConfigSchema.Key key, Object value, String label) {
-        if (!(value instanceof List)) throw new IllegalArgumentException(label + " must be an array of strings");
-        List<String> items = new ArrayList<String>();
-        for (Object item : (List<?>) value) {
-            if (!(item instanceof String) || ((String) item).trim().isEmpty())
-                throw new IllegalArgumentException(label + " must hold only non-empty strings");
-            items.add((String) item);
+    /** Parses an integer or non-empty string seed ({@code "42"} == {@code 42}; other text uses {@code hashCode()}). */
+    public static long parseSeed(Object value, String label) {
+        if (value instanceof Long) return ((Long) value).longValue();
+        if (value instanceof Integer) return ((Integer) value).longValue();
+        if (!(value instanceof String)) throw new IllegalArgumentException(label + " must be an integer or string");
+        String text = (String) value;
+        if (text.trim().isEmpty()) throw new IllegalArgumentException(label + " must not be empty");
+        if (looksLikeInteger(text)) {
+            try { return Long.parseLong(text); }
+            catch (NumberFormatException outOfRange) { return text.hashCode(); }
         }
+        return text.hashCode();
+    }
+
+    private static boolean looksLikeInteger(String text) {
+        int index = text.startsWith("+") || text.startsWith("-") ? 1 : 0;
+        if (index >= text.length()) return false;
+        for (; index < text.length(); index++) {
+            char ch = text.charAt(index);
+            if (ch < '0' || ch > '9') return false;
+        }
+        return true;
+    }
+
+    private static String checkString(ConfigSchema.Key key, Object value, String label) {
+        if (!(value instanceof String)) throw new IllegalArgumentException(label + " must be a string");
+        String text = (String) value;
+        boolean emptyAllowed = "".equals(key.fallback);
+        if (!emptyAllowed && text.trim().isEmpty()) throw new IllegalArgumentException(label + " must not be empty");
+        if (key.name.equals("loader") && !LoaderHosts.isKnownLoader(text))
+            throw new IllegalArgumentException(label + " must be one of "
+                    + String.join(", ", LoaderHosts.knownLoaders()));
+        if (key.name.equals("modpack.loader") && !text.isEmpty() && !LoaderHosts.isKnownLoader(text))
+            throw new IllegalArgumentException(label + " must be one of "
+                    + String.join(", ", LoaderHosts.knownLoaders()));
+        if (key.name.equals("doctor.budget.tick") && !text.isEmpty() && !validTickBudget(text))
+            throw new IllegalArgumentException(label + " must be a duration like \"5ms\"");
+        if (key.name.equals("doctor.budget.memory") && !text.isEmpty() && !validMemoryBudget(text))
+            throw new IllegalArgumentException(label + " must be a size like \"150MB\"");
+        return text;
+    }
+
+    private static boolean validTickBudget(String text) {
+        return text.trim().toLowerCase(java.util.Locale.ROOT).matches("\\d+(\\.\\d+)?\\s*(ns|us|ms|s)");
+    }
+
+    private static boolean validMemoryBudget(String text) {
+        return text.trim().toLowerCase(java.util.Locale.ROOT).matches("\\d+(\\.\\d+)?\\s*(b|kb|mb|gb|kib|mib|gib)");
+    }
+
+    private static Map<String, String> stringMapValue(ConfigSchema.Key key, Object value, String label) {
+        if (!(value instanceof Map)) throw new IllegalArgumentException(label + " must be a table of strings");
+        Map<String, String> result = new LinkedHashMap<String, String>();
+        for (Map.Entry<?, ?> entry : ((Map<?, ?>) value).entrySet()) {
+            String k = String.valueOf(entry.getKey());
+            if (k.trim().isEmpty()) throw new IllegalArgumentException(label + " must hold non-empty keys");
+            if (!(entry.getValue() instanceof String) || ((String) entry.getValue()).trim().isEmpty())
+                throw new IllegalArgumentException(label + "." + k + " must be a non-empty string");
+            String v = (String) entry.getValue();
+            if (key.name.equals("modpack.side") && !v.equals("client") && !v.equals("server"))
+                throw new IllegalArgumentException(label + "." + k + " must be \"client\" or \"server\"");
+            result.put(k, v);
+        }
+        return Collections.unmodifiableMap(result);
+    }
+
+    private static Map<String, Map<String, List<String>>> orderMapValue(Object value, String label) {
+        if (!(value instanceof Map)) throw new IllegalArgumentException(label + " must be a table of order rules");
+        Map<String, Map<String, List<String>>> result = new LinkedHashMap<String, Map<String, List<String>>>();
+        for (Map.Entry<?, ?> entry : ((Map<?, ?>) value).entrySet()) {
+            String mod = String.valueOf(entry.getKey());
+            if (mod.trim().isEmpty()) throw new IllegalArgumentException(label + " must hold non-empty mod ids");
+            if (!(entry.getValue() instanceof Map))
+                throw new IllegalArgumentException(label + "." + mod + " must be an inline table");
+            Map<String, List<String>> rules = new LinkedHashMap<String, List<String>>();
+            for (Map.Entry<?, ?> rule : ((Map<?, ?>) entry.getValue()).entrySet()) {
+                String dir = String.valueOf(rule.getKey());
+                if (!dir.equals("after") && !dir.equals("before"))
+                    throw new IllegalArgumentException(label + "." + mod + " supports only after and before");
+                rules.put(dir, stringList(rule.getValue(), label + "." + mod + "." + dir));
+            }
+            if (rules.isEmpty()) throw new IllegalArgumentException(label + "." + mod + " must specify after/before");
+            result.put(mod, Collections.unmodifiableMap(rules));
+        }
+        return Collections.unmodifiableMap(result);
+    }
+
+    private static List<String> strings(ConfigSchema.Key key, Object value, String label) {
+        List<String> items = stringList(value, label);
         if (key.name.equals("matrix.loader")) for (String item : items)
-            if (item.equals("auto") || !ConfigSchema.LOADERS.contains(item))
+            if (item.equals("auto") || !LoaderHosts.isKnownLoader(item))
                 throw new IllegalArgumentException(label + " has unknown loader " + item
                         + "; use vanilla, modloader, stationapi or lazuli");
         if (key.name.equals("report.reporters")) {
@@ -122,6 +230,17 @@ public final class ProjectConfig {
             for (String item : items) if (!ConfigSchema.REPORTERS.contains(item))
                 throw new IllegalArgumentException(label + " has unknown reporter " + item
                         + "; use " + String.join(", ", ConfigSchema.REPORTERS));
+        }
+        return items;
+    }
+
+    private static List<String> stringList(Object value, String label) {
+        if (!(value instanceof List)) throw new IllegalArgumentException(label + " must be an array of strings");
+        List<String> items = new ArrayList<String>();
+        for (Object item : (List<?>) value) {
+            if (!(item instanceof String) || ((String) item).trim().isEmpty())
+                throw new IllegalArgumentException(label + " must hold only non-empty strings");
+            items.add((String) item);
         }
         return Collections.unmodifiableList(items);
     }

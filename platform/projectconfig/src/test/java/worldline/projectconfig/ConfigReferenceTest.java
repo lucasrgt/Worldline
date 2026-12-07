@@ -54,7 +54,10 @@ public final class ConfigReferenceTest {
         switch (type) {
             case STRING: return "string";
             case INTEGER: return "integer";
+            case SEED: return "integer or string";
             case BOOLEAN: return "boolean";
+            case STRING_MAP: return "table of strings";
+            case ORDER_MAP: return "table of order rules";
             default: return "array of strings";
         }
     }

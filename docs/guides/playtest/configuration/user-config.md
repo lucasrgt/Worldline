@@ -36,7 +36,7 @@ game_jdk = "/usr/lib/jvm/java-21"
 | Key | Default |
 | --- | --- |
 | `game_files` | `.local/oracles/b1.7.3` in the project |
-| `cache` | `~/.gradle/caches/worldline-testkit` |
+| `cache` | `$XDG_CACHE_HOME/playtest` (`~/.cache/playtest`) |
 | `game_jdk` | the JDK that runs Gradle |
 
 Any other key fails and names the file, for example `game belongs in playtest.toml`. The
@@ -50,7 +50,7 @@ you, and refuses to replace one that is already there.
 
 Each setting takes the first value it finds, high to low:
 
-1. A flag: a command-line option, the `playtest {}` block in `build.gradle.kts` (today `worldline {}`), or a
+1. A flag: a command-line option, the `playtest {}` block in `build.gradle.kts`, or a
    Gradle property.
 2. `playtest.toml` in the project.
 3. The user config.

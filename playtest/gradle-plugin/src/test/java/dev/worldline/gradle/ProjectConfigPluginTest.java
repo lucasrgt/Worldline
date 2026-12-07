@@ -29,8 +29,21 @@ final class ProjectConfigPluginTest {
         assertEquals(List.of("dot"), task.getReporters().get());
         assertEquals(folder.resolve("out/artifacts").toFile().getCanonicalFile(),
                 task.getArtifacts().get().getAsFile().getCanonicalFile());
+        WorldlineRunTask playtestTask = (WorldlineRunTask) project.getTasks().getByName("playtest");
+        assertEquals(List.of("dot"), playtestTask.getReporters().get());
         extension.getSeed().set(7L);
         assertEquals(7L, task.getSeed().get());
+    }
+
+    @Test void specsAndTextSeedConfigurePlaytestSourceSet() throws Exception {
+        Files.writeString(folder.resolve("playtest.toml"),
+                "specs = \"custom/specs\"\n[runtime]\nseed = \"skyblock\"\nenabled = false\n");
+        Project project = apply();
+        WorldlineExtension extension = project.getExtensions().getByType(WorldlineExtension.class);
+        assertEquals((long) "skyblock".hashCode(), extension.getSeed().get());
+        var ss = project.getExtensions().getByType(org.gradle.api.tasks.SourceSetContainer.class)
+                .getByName("playtest");
+        assertTrue(ss.getJava().getSrcDirs().stream().anyMatch(d -> d.getPath().endsWith("custom/specs")));
     }
 
     @Test void unknownKeysFailTheBuild() throws Exception {

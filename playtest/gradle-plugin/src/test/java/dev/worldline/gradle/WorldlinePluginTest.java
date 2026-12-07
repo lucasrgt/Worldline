@@ -10,12 +10,15 @@ final class WorldlinePluginTest {
     @Test void registersTheAdoptionSurface() {
         Project project = ProjectBuilder.builder().build();
         project.getPluginManager().apply("org.lazuria.playtest");
-        for (String task : new String[] {"worldlineTest", "worldlineTestList", "worldlineTestWatch",
+        for (String task : new String[] {"playtest", "playtestMinimize", "playtestInit", "playtestDoctor",
+                "playtestLock", "playtestHeal", "worldlineTest", "worldlineTestList", "worldlineTestWatch",
                 "worldlineTestInspect", "worldlineTestMinimize", "worldlineTestUpdateSnapshots",
                 "worldlineScenarioValidate", "worldlineScenario",
                 "worldlineDoctor", "worldlineVerifyOracle", "worldlineAcquireRuntime",
-                "worldlineConfigure", "worldlineMappings", "playtestInit"})
+                "worldlineConfigure", "worldlineMappings"})
             assertNotNull(project.getTasks().findByName(task), task);
         assertNotNull(project.getExtensions().findByType(WorldlineExtension.class));
+        assertNotNull(project.getExtensions().getByType(
+                org.gradle.api.tasks.SourceSetContainer.class).findByName("playtest"), "playtest sourceSet");
     }
 }
