@@ -67,7 +67,7 @@ A failed check points at its line, as `pump-line.scenario:9`.
 ## Fixture files
 
 A fixture file is a small structure that a test builds before its first tick. It lives in `src/playtest/fixtures/`,
-ends in `.fixture`, and is usually written by [`playtest export`](cli.md#playtest-export). Fixture files are planned
+ends in `.fixture`, and is usually written by [`playtest export`](../../../guides/playtest/learn/worlds-and-fixtures.md#capture-a-structure-with-playtest-export). Fixture files are planned
 for 2.0.
 
 ```playtest-fixture title="src/playtest/fixtures/pump_line.fixture"
