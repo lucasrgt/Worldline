@@ -98,12 +98,12 @@ public final class ServerLockstep {
       return;
     }
     if (selector.equals("verify") || selector.equals("freeze")) {
-      List<Path> scripts = evidenceScripts();
+      List<Path> scripts = ServerLockstepLedger.only(evidenceScripts(), selector);
       String entry = (game.id.equals("b1.7.3") ? "" : game.id + "/") + "vanilla/server-simulation";
       if (selector.equals("freeze")) loadProof(entry);
-      int parallel = Integer.parseInt(System.getenv().getOrDefault("WORLDLINE_LOCKSTEP_PARALLEL", "1"));
-      require(parallel >= 1 && parallel <= 4, "WORLDLINE_LOCKSTEP_PARALLEL must be 1..4");
-      require(parallel == 1 || !ServerLockstepCoverage.enabled(), "coverage runs one script at a time");
+      int parallel = ServerLockstepLedger.parallel();
+      if (ServerLockstepLedger.vanilla(this, root, entry, selector, scripts, parallel,
+          script -> evidence(classes, script, false))) return;
       var pool = java.util.concurrent.Executors.newFixedThreadPool(parallel);
       Map<Path, java.util.concurrent.Future<String>> results = new java.util.HashMap<>();
       CaseDurations durations = new CaseDurations(root, "server-lockstep-" + game.id

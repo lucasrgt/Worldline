@@ -127,12 +127,21 @@ java gate/Gate.java --reseal-jdk            # every step that runs headless on a
 java gate/Gate.java --reseal-jdk --local    # on the owner's PC: those plus window and render
 java gate/Gate.java --reseal-jdk STEP...    # named steps only
 java gate/Gate.java --reseal-jdk --seal     # EvidencePin seal of each finished entry
+java gate/Gate.java --reseal-jdk --adopt-markers  # record old STEP.done markers in the step ledger
 ```
 
 Each step runs one freeze with `WORLDLINE_TWIN_JAVA` on the canonical JDK (checked against
-`canonical.version` first) and `WORLDLINE_FREEZE_FULL=1`, logs to
-`.worldline/reseal-jdk/STEP.log` and leaves `STEP.done`, so a stopped reseal resumes. Steps run
-in order; the loader variants come after the vanilla server simulation they are compared with.
+`canonical.version` first) and `WORLDLINE_FREEZE_FULL=1` and logs to
+`.worldline/reseal-jdk/STEP.log`. Steps run in order; the loader variants come after the vanilla
+server simulation they are compared with.
+
+Each finished step is recorded in `.worldline/reseal-jdk/ledger.tsv`, a
+[case ledger](evidence.md#case-ledgers) with one line per step. A step's key covers its command,
+the canonical JDK and the files of its entries' `producers`; it never covers the evidence a freeze
+writes. A step is done when it holds a `PASS` under its current key, so a stopped reseal resumes,
+and a step whose inputs changed since it ran runs again. `--plan` shows `done`, `stale`, `fail`
+or `-` per step. `--adopt-markers` records the old unkeyed `STEP.done` markers as passes under the
+current keys, once, when asked.
 
 | Step | Command | Entry | Host |
 | --- | --- | --- | --- |

@@ -36,7 +36,12 @@ import java.util.stream.Stream;
  * </pre>
  */
 public final class ClientLockstep {
-  private static final int TIMEOUT_SECONDS = 14400;
+  private static final List<String> CASE_LEDGER = List.of("oracles/harness/CaseLedger.java",
+      "oracles/harness/CaseKeys.java", "oracles/harness/CaseRun.java", "oracles/harness/CaseEvents.java",
+      "oracles/harness/CaseStore.java", "oracles/harness/CaseCache.java", "oracles/harness/CaseDurations.java",
+      "oracles/harness/CaseSuiteRun.java", "oracles/harness/ManifestCaseKeys.java",
+      "oracles/harness/CaseDependencies.java", "oracles/harness/CaseSelection.java",
+      "oracles/harness/HarnessLayout.java", "oracles/harness/CaseSides.java");
 
   private ClientLockstep() {
   }
@@ -55,8 +60,14 @@ public final class ClientLockstep {
       Path classes = compileRunner(root);
       if (rest.size() == 1 && "--compile-only".equals(rest.get(0)))
         return;
-      List<String> command = new ArrayList<>(List.of(javaTool("java"), "-Xmx1g", "-Djava.awt.headless=true",
-          "-cp", classes.toString(), "ClientstepRunner"));
+      List<String> command = new ArrayList<>(List.of(javaTool("java"), "-Xmx1g", "-Djava.awt.headless=true"));
+      Path runnerLog = root.resolve(".worldline/class-logs/client-runner.log");
+      if ("record".equals(System.getenv("WORLDLINE_CASE_DEPENDENCIES"))) { // the runner's own classes join each case
+        Files.createDirectories(runnerLog.getParent());
+        Files.deleteIfExists(runnerLog);
+        command.add("-Xlog:class+load=info:file=" + runnerLog);
+      }
+      command.addAll(List.of("-cp", classes.toString(), "ClientstepRunner"));
       command.addAll(rest);
       ProcessBuilder builder = new ProcessBuilder(command).directory(root.toFile()).inheritIO();
       Map<String, String> environment = builder.environment();
@@ -65,13 +76,28 @@ public final class ClientLockstep {
       environment.remove("XAUTHORITY");
       if (fast)
         environment.put("WORLDLINE_VERIFY", "fast");
-      int exit = waitFor(builder.start(), TIMEOUT_SECONDS);
+      if ("record".equals(System.getenv("WORLDLINE_CASE_DEPENDENCIES")))
+        environment.put("WORLDLINE_RUNNER_CLASS_LOG", runnerLog.toString());
+      int exit = waitFor(builder.start(), timeoutSeconds());
       if (exit != 0)
         System.exit(exit);
     } catch (Exception error) {
       System.err.println("client lockstep failed: " + error.getMessage());
       System.exit(1);
     }
+  }
+
+  /**
+   * The whole run's cap: {@code WORLDLINE_LOCKSTEP_TIMEOUT_SECONDS}, default four hours. Each case is
+   * recorded in the ledger as it finishes, so a run stopped by the cap resumes with the cases it did not
+   * finish; every game JVM keeps its own one-hour limit.
+   */
+  private static int timeoutSeconds() {
+    String raw = System.getenv("WORLDLINE_LOCKSTEP_TIMEOUT_SECONDS");
+    int value = raw == null || raw.isBlank() ? 14400 : Integer.parseInt(raw.trim());
+    if (value < 60 || value > 172800)
+      throw new IllegalArgumentException("WORLDLINE_LOCKSTEP_TIMEOUT_SECONDS must be 60 to 172800");
+    return value;
   }
 
   /** Compiles the runner into a cleared flat class directory when its stamp is stale. */
@@ -93,6 +119,8 @@ public final class ClientLockstep {
     sources.add(root.resolve("oracles/harness/GameJdk.java"));
     sources.add(root.resolve("oracles/harness/ObservedHashes.java"));
     sources.add(root.resolve("oracles/harness/FreezeProof.java"));
+    for (String ledger : CASE_LEDGER) // the per-case ledger (CaseSuiteRun) and its dependencies
+      sources.add(root.resolve(ledger));
     sources.add(root.resolve("oracles/server-simulation/ServerLockstepModConfig.java"));
     sources.add(root.resolve("oracles/server-simulation/ServerLockstepBridge.java"));
     Path output = root.resolve(".worldline/clientstep/runner");

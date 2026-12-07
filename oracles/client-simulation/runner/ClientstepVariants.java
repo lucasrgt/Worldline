@@ -41,10 +41,15 @@ final class ClientstepVariants {
     VerifyMode.require(System.getenv("CLIENTSTEP_COLLECT") == null, "CLIENTSTEP_COLLECT");
     if (only != null)
       cases.keySet().retainAll(Collections.singleton(only));
+    if (System.getenv("WORLDLINE_CASE_ONLY") != null && !ClientstepLedger.applies(w)) { // a fast subset
+      require(!freeze, "a freeze refuses WORLDLINE_CASE_ONLY");
+      cases.keySet().retainAll(CaseSuiteRun.selected(new ArrayList<String>(cases.keySet())));
+    }
     boolean check = !freeze && (only == null || VerifyMode.fast());
     Map<String, String> expected = check ? readHashes(traces)
         : Collections.<String, String>emptyMap();
-    require(!check || (only == null ? expected.keySet().equals(cases.keySet())
+    require(!check || (only == null && System.getenv("WORLDLINE_CASE_ONLY") == null
+        ? expected.keySet().equals(cases.keySet())
         : expected.keySet().containsAll(cases.keySet())),
         w.root.relativize(traces) + " does not list the cases " + cases.keySet());
     Map<String, String> produced = new TreeMap<String, String>();
@@ -60,9 +65,7 @@ final class ClientstepVariants {
         : ClientstepVariant.load(w.root, w.game.id, variant.bridge.nativeVariant);
     Map<String, String> names = nativeVariant == null ? null
         : ServerLockstepBridge.calamusToBabric(variant.mappings(), variant.archive(variant.bridge.mappings));
-    for (Map.Entry<String, Path> entry : cases.entrySet()) {
-      String name = entry.getKey();
-      Path script = entry.getValue();
+    ClientstepLedger.Check one = (name, script) -> { // one case: null when it passed, else why it failed
       if (variant.claim.equals("native-era")) {
         List<String> scriptLines = Files.readAllLines(script, StandardCharsets.UTF_8);
         require(scriptLines.contains("mod-config " + variant.configHash()),
@@ -70,7 +73,9 @@ final class ClientstepVariants {
       }
       String sha = variantTwins.agree(script, variant, agentJar);
       observed.put(name, sha);
-      completed.add(name);
+      if (!completed.contains(name))
+        completed.add(name);
+      String failure = null;
       if (nativeVariant != null) { // the bridged run must be the native run, read in Babric names
         Path nativeScript = nativeVariant.claim.equals("loader-neutral") ? script
             : nativeVariant.scriptsDir.resolve(script.getFileName());
@@ -80,25 +85,26 @@ final class ClientstepVariants {
         System.out.println("  " + id + " " + name + ": " + (translated.equals(frozen) ? "equals " : "DIFFERS from ")
             + nativeVariant.id + " " + frozen + " in Babric names");
         if (!translated.equals(frozen))
-          failures.add(id + " " + name + " differs from " + nativeVariant.id + " in Babric names: " + translated);
+          failure = id + " " + name + " differs from " + nativeVariant.id + " in Babric names: " + translated;
       }
       if (check && !expected.get(name).equals(sha))
         differ.put(name, expected.get(name));
+      else
+        differ.remove(name);
       if (variant.claim.equals("loader-neutral") && only == null) {
         try {
           checkNeutral(w, twins, variant, name, script, sha);
         } catch (IllegalStateException error) {
-          failures.add(error.getMessage());
           System.out.println("  " + id + " " + name + ": " + error.getMessage());
-          continue;
+          return error.getMessage();
         }
       } else if (variant.claim.equals("loader-neutral") && only != null) {
         reportNeutralSingle(w, twins, variant, name, script, sha);
       }
       if (check && !expected.get(name).equals(sha)) { // every case still runs; the run fails after the last
-        failures.add(id + " " + name + " diverged from its frozen sha256 " + expected.get(name) + ": " + sha);
-        System.out.println("  " + failures.get(failures.size() - 1));
-        continue;
+        String diverged = id + " " + name + " diverged from its frozen sha256 " + expected.get(name) + ": " + sha;
+        System.out.println("  " + diverged);
+        return diverged;
       }
       if (ClientstepEquivalence.applies(variant) && only == null)
         ClientstepEquivalence.check(w, classes, variantTwins, agentJar, variant, name, script, sha, freeze);
@@ -106,6 +112,25 @@ final class ClientstepVariants {
       System.out.println("  " + id + " " + name + ": "
           + VerifyMode.agreement("2 " + variant.twin() + " processes, MATCH")
           + ", sha256 " + sha);
+      return failure;
+    };
+    boolean ledger = check && only == null && ClientstepLedger.applies(w) && !variant.local;
+    boolean sealed = true;
+    if (ledger) { // verify: case by case through the entry's ledger
+      CaseSuiteRun.Outcome outcome = ClientstepLedger.verify(w, entryKey, "", cases, expected, true, one);
+      String failed = ClientstepLedger.failures(id, outcome);
+      if (failed != null)
+        failures.add(failed);
+      sealed = outcome.seal().sealed();
+      if (sealed)
+        for (String name : cases.keySet())
+          produced.putIfAbsent(name, expected.get(name));
+    } else {
+      for (Map.Entry<String, Path> item : cases.entrySet()) {
+        String failure = one.run(item.getKey(), item.getValue());
+        if (failure != null)
+          failures.add(failure);
+      }
     }
     ObservedHashes.write(w.root, entryKey, freeze ? "freeze" : "verify", w.twin.version(),
         observed, differ);
@@ -129,7 +154,7 @@ final class ClientstepVariants {
       if (variant.local)
         ClientstepLocalFiles.sealLocalPin(w.root, variant, traces, cases.values());
     }
-    if (!variant.local && only == null && !w.twin.isCustom())
+    if (!variant.local && only == null && !w.twin.isCustom() && sealed)
       VerifyReceipt.write(w.root, entryKey, freeze ? "freeze" : "verify",
           "2/2 " + variant.twin() + " MATCH", produced);
   }

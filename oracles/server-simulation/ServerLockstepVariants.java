@@ -39,10 +39,15 @@ final class ServerLockstepVariants {
         + " WORLDLINE_LOCKSTEP_CASE: a run that lists hazards is never checked or frozen");
     if (only != null)
       cases.keySet().retainAll(java.util.Set.of(only));
+    if (System.getenv("WORLDLINE_CASE_ONLY") != null && !ServerLockstepLedger.applies()) { // a fast subset
+      require(!freeze, "a freeze refuses WORLDLINE_CASE_ONLY");
+      cases.keySet().retainAll(CaseSuiteRun.selected(new java.util.ArrayList<>(cases.keySet())));
+    }
     VerifyMode.require(System.getenv("WORLDLINE_LOCKSTEP_COLLECT") == null, "WORLDLINE_LOCKSTEP_COLLECT");
     boolean check = !freeze && (only == null || VerifyMode.fast()); // fast checks even one case
     Map<String, String> expected = check ? read(traces) : Map.of(), produced = new TreeMap<>();
-    require(!check || (only == null ? expected.keySet().equals(cases.keySet())
+    require(!check || (only == null && System.getenv("WORLDLINE_CASE_ONLY") == null
+        ? expected.keySet().equals(cases.keySet())
         : expected.keySet().containsAll(cases.keySet())), root.relativize(traces)
         + " does not list the cases " + cases.keySet());
     List<String> failures = new java.util.ArrayList<>();
@@ -55,51 +60,50 @@ final class ServerLockstepVariants {
         variant.mappings(), variant.archive(variant.bridge.mappings));
     Map<String, String> nativeHashes = nativeVariant == null ? null
         : read(nativeVariant.pin.resolveSibling("traces.sha256"));
-    for (Map.Entry<String, Path> entry : cases.entrySet()) {
+    ServerLockstepLedger.Check one = (name, script) -> { // one case: null when it passed, else why it failed
       require(!variant.claim.equals("native-era")
-          || Files.readAllLines(entry.getValue()).contains("mod-config " + variant.configHash()),
-          root.relativize(entry.getValue()) + " does not name mod-config " + variant.configHash());
-      String name = entry.getKey(), sha = lockstep.agree(classes, entry.getValue(), variant,
-          check ? expected.get(name) : null);
-      completed.add(id + "-" + stem(entry.getValue()));
+          || Files.readAllLines(script).contains("mod-config " + variant.configHash()),
+          root.relativize(script) + " does not name mod-config " + variant.configHash());
+      String sha = lockstep.agree(classes, script, variant, check ? expected.get(name) : null);
+      if (!completed.contains(id + "-" + stem(script)))
+        completed.add(id + "-" + stem(script));
       observed.put(name, sha);
+      String failure = null;
       if (nativeVariant != null) { // the bridged run must be the native run, read in Babric names
-        Path nativeScript = nativeVariant.claim.equals("loader-neutral") ? entry.getValue()
-            : nativeVariant.scriptsDir.resolve(entry.getValue().getFileName());
-        String translated = ServerLockstepBridge.nativeHash(game.out(root).resolve(id + "-" + stem(entry.getValue())
-            + ".trace"), entry.getValue(), nativeScript, names);
+        Path nativeScript = nativeVariant.claim.equals("loader-neutral") ? script
+            : nativeVariant.scriptsDir.resolve(script.getFileName());
+        String translated = ServerLockstepBridge.nativeHash(game.out(root).resolve(id + "-" + stem(script)
+            + ".trace"), script, nativeScript, names);
         System.out.println("  " + id + " " + name + ": " + (translated.equals(nativeHashes.get(name))
             ? "equals " : "DIFFERS from ") + nativeVariant.id + " " + nativeHashes.get(name) + " in Babric names");
         if (!translated.equals(nativeHashes.get(name)))
-          failures.add(id + " " + name + " differs from " + nativeVariant.id + " in Babric names: " + translated);
+          failure = id + " " + name + " differs from " + nativeVariant.id + " in Babric names: " + translated;
       }
       if (check && !expected.get(name).equals(sha))
         differ.put(name, expected.get(name));
+      else
+        differ.remove(name);
       if (variant.claim.equals("loader-neutral") && lockstep.twin().recordsEvidence())
         try {
-          neutral(lockstep, root, classes, game, variant, name, entry.getValue(), sha);
+          neutral(lockstep, root, classes, game, variant, name, script, sha);
         } catch (IllegalStateException error) { // report every case before failing
-          failures.add(error.getMessage());
           System.out.println("  " + id + " " + name + ": " + error.getMessage());
-          continue;
+          return error.getMessage();
         }
       if (check && !expected.get(name).equals(sha)) {
         String msg = id + " " + name + " diverged from its frozen sha256 " + expected.get(name) + ": " + sha;
-        if (!lockstep.twin().isCustom())
-          require(false, msg);
         System.out.println("  [DIFF jdk" + lockstep.twin().major() + "] " + id + " " + name
             + ": 2 " + variant.twin() + " processes MATCH, jdk" + lockstep.twin().major()
             + " sha256 " + sha + ", frozen jdk21 " + expected.get(name));
-        failures.add(msg);
-        continue;
+        return msg;
       }
       if (ServerLockstepEquivalence.applies(variant) && only == null)
-        ServerLockstepEquivalence.check(lockstep, root, classes, game, variant, name, entry.getValue(), sha, freeze);
+        ServerLockstepEquivalence.check(lockstep, root, classes, game, variant, name, script, sha, freeze);
       produced.put(name, sha);
-      Path published = entry.getValue().resolveSibling(stem(entry.getValue()) + ".trace");
-      boolean publish = Files.readAllLines(entry.getValue()).contains("# lockstep: publish-trace");
+      Path published = script.resolveSibling(stem(script) + ".trace");
+      boolean publish = Files.readAllLines(script).contains("# lockstep: publish-trace");
       if (variant.claim.equals("native-era") && publish) {
-        Path trace = game.out(root).resolve(id + "-" + stem(entry.getValue()) + ".trace");
+        Path trace = game.out(root).resolve(id + "-" + stem(script) + ".trace");
         if (freeze)
           Files.copy(trace, published, StandardCopyOption.REPLACE_EXISTING);
         require(!check && !freeze || Files.mismatch(trace, published) == -1,
@@ -107,6 +111,23 @@ final class ServerLockstepVariants {
       }
       System.out.println("  " + id + " " + name + ": " + VerifyMode.agreement("2 " + variant.twin()
           + " processes, MATCH") + ", sha256 " + sha);
+      return failure;
+    };
+    boolean sealed = true;
+    if (check && only == null && ServerLockstepLedger.applies() && !variant.local) { // verify: case by case
+      ServerLockstepLedger.Outcome outcome = ServerLockstepLedger.verify(root, key, cases, expected, true,
+          lockstep.twin(), 1, one);
+      if (outcome.failure() != null)
+        failures.add(outcome.failure());
+      sealed = outcome.sealed();
+      if (sealed)
+        expected.forEach(produced::putIfAbsent);
+    } else {
+      for (Map.Entry<String, Path> item : cases.entrySet()) {
+        String failure = one.run(item.getKey(), item.getValue());
+        if (failure != null)
+          failures.add(failure);
+      }
     }
     ObservedHashes.write(root, key, freeze ? "freeze" : "verify", lockstep.twin().version(), observed, differ);
     require(failures.isEmpty(), String.join("; ", failures));
@@ -120,7 +141,7 @@ final class ServerLockstepVariants {
       if (variant.local)
         ServerLockstepBaseline.sealLocalPin(root, variant, traces, cases.values());
     }
-    if (only == null && !variant.local && lockstep.twin().recordsEvidence()) // after a freeze wrote traces.sha256
+    if (only == null && !variant.local && lockstep.twin().recordsEvidence() && sealed) // after a freeze wrote it
       VerifyReceipt.write(root, key, freeze ? "freeze" : "verify", "2/2 " + variant.twin() + " MATCH", produced);
   }
 

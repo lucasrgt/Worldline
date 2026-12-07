@@ -39,6 +39,11 @@ final class CaseDurations {
     return ordered;
   }
 
+  /** The recorded wall time of a case, or {@code fallback}. */
+  synchronized long millis(String name, long fallback) {
+    return millis.getOrDefault(name, fallback);
+  }
+
   /** Records one finished case and rewrites the file atomically. */
   synchronized void record(String name, long elapsedMillis) throws IOException {
     millis.put(name, elapsedMillis);

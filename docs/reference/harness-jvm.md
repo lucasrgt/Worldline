@@ -95,6 +95,16 @@ belongs under the ignored `.worldline/`, keyed by the game JAR hash and the JDK 
 never committed or distributed: the gate rejects tracked `*.jsa` files with the other game
 binaries (`OracleConsumerCheck`, self-tested by `OracleConsumerCheckTest`).
 
+## Class-load logs
+
+While a case runs with `WORLDLINE_CASE_DEPENDENCIES=record`, `JvmThroughput` adds class-load
+logging to every game JVM the case starts: `-XX:+TraceClassLoading` written through the VM log file
+with `-XX:-DisplayVMOutput` on JDK 8, and `-Xlog:class+load=info:file=...` on JDK 9 and later. The
+log goes to a file under `.worldline/class-logs/`, never to the process output, and logging does not
+change what the code computes. A java executable whose home has no readable `release` file fails the
+launch, so a case never records a partial set
+([case ledgers](evidence.md#case-ledgers)).
+
 ## Compile reuse
 
 The gate compiles the harness into `.worldline/gate/classes` once per source digest. Each oracle

@@ -4,7 +4,9 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.LinkedHashMap;
 import java.util.Map;
+import java.util.Properties;
 import java.util.Set;
 import java.util.concurrent.TimeUnit;
 
@@ -14,12 +16,17 @@ import java.util.concurrent.TimeUnit;
  *
  * <p>Each step is one freeze (or the protocol qualify) run with {@code WORLDLINE_TWIN_JAVA} on the canonical JDK
  * and {@code WORLDLINE_FREEZE_FULL=1}: a JDK change voids every 4/4 proof, so every case runs both twins twice.
- * Steps run in the order listed (vanilla server simulation before the loader variants it is compared with),
- * log to {@code .worldline/reseal-jdk/STEP.log} and leave {@code STEP.done}, so a stopped reseal resumes where
- * it stopped. Without arguments every step that runs headless on any host runs; {@code --local} adds the steps
- * that need the owner's PC (a real window and the pinned Mesa: window client cases and render). {@code --seal}
- * seals the entries all of whose steps are done ({@code EvidencePin seal}, which records the canonical JDK in the
- * PIN) and prints {@code GameJdk status}. Entries in {@code secondary.entries} are never touched.
+ * Steps run in the order listed (vanilla server simulation before the loader variants it is compared with) and
+ * log to {@code .worldline/reseal-jdk/STEP.log}. Each finished step is recorded in the step ledger
+ * {@code .worldline/reseal-jdk/ledger.tsv} ({@link CaseLedger}) under its input key ({@link #key}): the command,
+ * the canonical JDK, and the files of its entries' {@code producers} (never the evidence a freeze writes). A step
+ * is done when it holds a PASS under its current key, so a stopped reseal resumes where it stopped and a step
+ * whose inputs changed since it ran runs again. {@code --adopt-markers} records the old unkeyed {@code STEP.done}
+ * markers as passes under the current keys, once, by explicit request. Without arguments every step that runs
+ * headless on any host runs; {@code --local} adds the steps that need the owner's PC (a real window and the
+ * pinned Mesa: window client cases and render). {@code --seal} seals the entries all of whose steps are done
+ * ({@code EvidencePin seal}, which records the canonical JDK in the PIN) and prints {@code GameJdk status}.
+ * Entries in {@code secondary.entries} are never touched.
  */
 final class GameJdkReseal {
   private static final String L = "oracles/client-simulation/ClientLockstep.java";
@@ -71,26 +78,31 @@ final class GameJdkReseal {
     List<String> given = List.of(arguments);
     List<String> ids = given.stream().filter(name -> !name.startsWith("--")).toList();
     for (String name : given)
-      require(List.of("--plan", "--seal", "--local").contains(name)
+      require(List.of("--plan", "--seal", "--local", "--adopt-markers").contains(name)
           || STEPS.stream().anyMatch(step -> step.id().equals(name)), "unknown step " + name + "; --plan lists them");
     List<Step> selected = new ArrayList<>(); // no step named: every step that runs here, --local adds the PC's
     for (Step step : STEPS)
       if (ids.isEmpty() ? given.contains("--local") || !step.local() : ids.contains(step.id()))
         selected.add(step);
+    Steps steps = new Steps(root);
     if (given.contains("--plan")) {
       for (Step step : STEPS)
         System.out.printf("  %-30s %-6s %-5s %s%n", step.id(), step.local() ? "local" : "any",
-            done(root, step) ? "done" : "-", "java " + step.command());
+            steps.state(step), "java " + step.command());
+      return;
+    }
+    if (given.contains("--adopt-markers")) {
+      steps.adopt();
       return;
     }
     if (given.contains("--seal")) {
-      seal(root);
+      seal(root, steps);
       return;
     }
     Path java8 = canonical(root);
     for (Step step : selected)
-      if (!done(root, step))
-        run(root, java8, step);
+      if (!steps.done(step))
+        run(root, java8, step, steps);
     System.out.println("reseal-jdk: " + selected.size() + " steps done; next: --seal");
   }
 
@@ -107,7 +119,7 @@ final class GameJdkReseal {
     return home;
   }
 
-  private static void run(Path root, Path java8, Step step) throws Exception {
+  private static void run(Path root, Path java8, Step step, Steps steps) throws Exception {
     Path log = root.resolve(".worldline/reseal-jdk/" + step.id() + ".log");
     Files.createDirectories(log.getParent());
     List<String> command = new ArrayList<>(List.of(Path.of(System.getProperty("java.home"), "bin", "java")
@@ -129,18 +141,18 @@ final class GameJdkReseal {
     System.out.println("reseal-jdk: " + step.id() + ": java " + step.command() + " > " + root.relativize(log));
     int exit = builder.start().waitFor();
     long seconds = TimeUnit.NANOSECONDS.toSeconds(System.nanoTime() - started);
+    steps.record(step, exit == 0, "exit " + exit + " after " + seconds + "s; see " + root.relativize(log));
     require(exit == 0, step.id() + " failed (exit " + exit + ", " + seconds + "s); see " + root.relativize(log));
-    Files.writeString(marker(root, step), "seconds=" + seconds + "\n", StandardCharsets.UTF_8);
     System.out.println("reseal-jdk: " + step.id() + " done in " + seconds + "s");
   }
 
   /** Seals every entry all of whose steps are done; the PIN takes the canonical JDK from the freeze receipts. */
-  private static void seal(Path root) throws Exception {
+  private static void seal(Path root, Steps steps) throws Exception {
     GameJdk jdk = GameJdk.load(root);
     Set<String> entries = new LinkedHashSet<>(), waiting = new LinkedHashSet<>();
     for (Step step : STEPS)
       for (String entry : step.entries())
-        (done(root, step) ? entries : waiting).add(entry);
+        (steps.done(step) ? entries : waiting).add(entry);
     entries.removeAll(waiting);
     entries.removeAll(jdk.secondaryEntries());
     for (String entry : entries) {
@@ -151,12 +163,73 @@ final class GameJdkReseal {
     GameJdk.main(new String[] {"status"});
   }
 
-  private static boolean done(Path root, Step step) {
-    return Files.isRegularFile(marker(root, step));
+  /**
+   * The input key of a step: its command, the canonical JDK, and the path and blob id of every file of its
+   * entries' producers. A step without entries (the gate, the census, render) keys on the trees it builds and
+   * reads. The evidence a step writes is never an input, so a finished step stays current.
+   */
+  static String key(Path root, Step step, String canonical, Properties manifest) throws Exception {
+    List<String> paths = new ArrayList<>();
+    for (String entry : step.entries())
+      for (String producer : manifest.getProperty(entry + ".producers", "").split(","))
+        if (!producer.isBlank()) paths.add(producer.trim());
+    if (step.entries().isEmpty())
+      paths.addAll(List.of("gate/", "platform/", "playtest/", "games/", "loaders/", "toolchains/", "census/",
+          "oracles/"));
+    paths.add(step.command().split(" ")[0]);
+    Map<String, String> fields = new LinkedHashMap<>();
+    fields.put("command", step.command());
+    fields.put("canonical.jdk", canonical);
+    return CaseKeys.key("reseal-jdk", step.id(), fields, new CaseKeys(root, null).blobs(new ArrayList<>(
+        new java.util.TreeSet<>(paths))));
   }
 
-  private static Path marker(Path root, Step step) {
-    return root.resolve(".worldline/reseal-jdk/" + step.id() + ".done");
+  /** The step ledger and the current key of every step. */
+  static final class Steps {
+    private final Path root;
+    private final CaseLedger ledger;
+    private final Map<String, String> keys = new LinkedHashMap<>();
+    private final String canonical;
+
+    Steps(Path root) throws Exception {
+      this.root = root;
+      ledger = CaseLedger.load(root.resolve(".worldline/reseal-jdk/ledger.tsv"), "step", List.of(
+          "# JDK reseal steps: the latest result of each step under its input key."));
+      canonical = GameJdk.load(root).canonical();
+      Properties manifest = new Properties();
+      try (var in = Files.newInputStream(root.resolve("evidence/manifest.properties"))) {
+        manifest.load(in);
+      }
+      for (Step step : STEPS) keys.put(step.id(), key(root, step, canonical, manifest));
+    }
+
+    boolean done(Step step) {
+      return !CaseLedger.needsRun(ledger.get(step.id()), keys.get(step.id()), false);
+    }
+
+    String state(Step step) {
+      CaseLedger.Entry entry = ledger.get(step.id());
+      return entry == null ? "-" : done(step) ? "done" : entry.key().equals(keys.get(step.id()))
+          ? entry.result().toLowerCase(java.util.Locale.ROOT) : "stale";
+    }
+
+    void record(Step step, boolean passed, String detail) throws Exception {
+      ledger.record(new CaseLedger.Entry(step.id(), passed ? CaseLedger.PASS : CaseLedger.FAIL, keys.get(step.id()),
+          CaseLedger.head(root), canonical, CaseLedger.now(), passed ? CaseLedger.PASS : CaseLedger.FAIL,
+          passed ? "" : detail));
+    }
+
+    /** Records each step that has an old {@code STEP.done} marker and no ledger entry as a pass now. */
+    void adopt() throws Exception {
+      int adopted = 0;
+      for (Step step : STEPS)
+        if (ledger.get(step.id()) == null
+            && Files.isRegularFile(root.resolve(".worldline/reseal-jdk/" + step.id() + ".done"))) {
+          record(step, true, "");
+          adopted++;
+        }
+      System.out.println("reseal-jdk: adopted " + adopted + " unkeyed .done markers under the current keys");
+    }
   }
 
   private static void require(boolean condition, String message) {

@@ -52,7 +52,9 @@ final class RepositoryVerify {
                     "ConflictMarkerCheckTest", "CrossCheckTest",
                     "DocValueTest", "EvidencePinTest", "EvidencePinLegacyTest", "GameSlotsTest",
                     "HarnessRelease8CheckTest", "MiniJsonTest", "OracleConsumerCheckTest",
-                    "PlaytestParityCheckTest", "ProtocolLedgerTest", "ProtocolPreflightTest",
+                    "PlaytestParityCheckTest", "CaseLedgerTest", "CaseDependenciesTest", "ManifestCaseKeysTest",
+                    "GameJdkResealTest", "CaseFleetTest",
+                    "ProtocolLedgerTest", "ProtocolPreflightTest",
                     "RecompileDefectCheckTest", "SmokeRetryTest",
                     "SubsystemCensusCheckTest",
                     "TestReceiptCacheTest", "UnreachableLedgerCheckTest", "LockstepScriptTest",
@@ -76,6 +78,7 @@ final class RepositoryVerify {
         report.step("unreachable-ledger", () -> harness("UnreachableLedgerCheck"));
         report.step("playtest-parity", () -> harness("PlaytestParityCheck"));
         report.step("protocol-preflight", () -> harness("ProtocolPreflight"));
+        report.step("case-preflight", () -> harness("CasePreflight"));
         report.step("adapter-kinds", () -> harness("AdapterKindCheck"));
         report.step("wire-census", () -> harness("WireCensusCheck"));
         if (runtime) {

@@ -47,70 +47,42 @@ final class ProtocolQualify {
     if (selected.isEmpty()) throw new IllegalStateException("WORLDLINE_QUALIFY_ONLY selects no rows");
     ProtocolPreflight.require(host, selected);
     boolean compileOnly = "1".equals(System.getenv("WORLDLINE_QUALIFY_COMPILE_ONLY"));
-    boolean force = "1".equals(System.getenv("WORLDLINE_QUALIFY_FORCE"));
-    int retries = compileOnly ? 0 : retries();
+    boolean force = compileOnly || "1".equals(System.getenv("WORLDLINE_QUALIFY_FORCE"));
+    int retries = compileOnly ? 0 : CaseRun.retries("WORLDLINE_QUALIFY_RETRIES");
     TwinJava twin = TwinJava.resolve();
     boolean records = !compileOnly && twin.recordsEvidence();
     if (!compileOnly) requireServerJar(root);
     Map<String, String> keys = new ProtocolRowKeys(root, null).keys(replayable, twin.version());
-    ProtocolLedger ledger = ProtocolLedger.load(root.resolve(ProtocolLedger.PATH));
+    CaseLedger ledger = ProtocolLedger.load(root.resolve(ProtocolLedger.PATH));
     if (records) ledger.retain(suiteRows);
-    List<String> pending = new ArrayList<>();
-    for (String row : selected)
-      if (compileOnly || ProtocolLedger.needsRun(ledger.get(row), keys.get(row), force)) pending.add(row);
+    String commit = CaseLedger.head(root), jdk = twin.version();
+    CaseRun run = new CaseRun("protocol-b1.7.3", ledger, keys, commit, jdk, records,
+        CaseEvents.of(root, "protocol-b1.7.3"), CaseRun.durations(root, "protocol-b1.7.3"),
+        records ? CaseCache.configured(root) : null);
+    List<String> pending = run.pending(selected, force);
     System.out.println("protocol qualify: " + selected.size() + " rows selected, "
         + (selected.size() - pending.size()) + " already pass under their current key, " + pending.size()
         + " to replay");
-    String commit = ProtocolLedger.head(root), jdk = twin.version();
     Map<String, String> results = new TreeMap<>(), failed = new TreeMap<>();
     if (!pending.isEmpty()) {
-      host.beginQualify(twin, compileOnly, pending);
-      Map<String, List<String>> failures = new TreeMap<>();
-      Map<String, String> details = new TreeMap<>();
-      for (String line : host.execute(pending, line -> {
-        String[] cell = line.split("\t", 3);
-        if (records) record(ledger, cell[0], List.of(cell[1]), cell[2], keys, commit, jdk);
-      })) {
-        String[] cell = line.split("\t", 3);
-        results.put(cell[0], cell[1]);
-        if (!cell[1].equals(ProtocolLedger.PASS)) {
-          failures.put(cell[0], new ArrayList<>(List.of(cell[1])));
-          details.put(cell[0], cell[2]);
-        }
-      }
-      for (Map.Entry<String, List<String>> failure : failures.entrySet()) {
-        List<String> attempts = failure.getValue();
-        String last = details.get(failure.getKey());
-        while (attempts.size() <= retries && !attempts.contains(ProtocolLedger.PASS)) {
-          String[] cell = host.result(failure.getKey()).split("\t", 3);
-          System.out.println("protocol qualify: retry " + attempts.size() + " of " + failure.getKey() + " "
-              + cell[1]);
-          attempts.add(cell[1]);
-          if (!cell[1].equals(ProtocolLedger.PASS)) last = cell[2];
-        }
-        String result = ProtocolLedger.classify(attempts);
-        results.put(failure.getKey(), result);
-        if (records) record(ledger, failure.getKey(), attempts, last, keys, commit, jdk);
-      }
+      host.beginQualify(twin, compileOnly, run.order(pending));
+      results.putAll(run.run(pending, (ids, finished) -> host.execute(ids, line -> finished.accept(attempt(line))),
+          id -> attempt(host.result(id)), retries));
     }
-    results.forEach((id, result) -> { if (!result.equals(ProtocolLedger.PASS)) failed.put(id, "PASS"); });
+    results.forEach((id, result) -> { if (!result.equals(CaseLedger.PASS)) failed.put(id, "PASS"); });
     ObservedHashes.write(root, "vanilla/protocol", "qualify", jdk, results, failed);
     if (!records) return failed.isEmpty() ? 0 : 1;
     ProtocolReceipt.write(root, ProtocolReceipt.derive(suiteRows, keys, ledger.entries()), jdk, commit);
     for (String row : selected)
-      if (ProtocolLedger.needsRun(ledger.get(row), keys.get(row), false)) return 1;
+      if (CaseLedger.needsRun(ledger.get(row), keys.get(row), false)) return 1;
     return 0;
   }
 
-  private static void record(ProtocolLedger ledger, String row, List<String> attempts, String detail,
-      Map<String, String> keys, String commit, String jdk) {
-    String result = ProtocolLedger.classify(attempts);
-    try {
-      ledger.record(new ProtocolLedger.Entry(row, result, keys.get(row), commit, jdk, ProtocolLedger.now(),
-          String.join(",", attempts), result.equals(ProtocolLedger.PASS) ? "" : detail));
-    } catch (java.io.IOException error) {
-      throw new java.io.UncheckedIOException(error);
-    }
+  /** One ExternalConformance report line ({@code id}, PASS or FAIL, detail) as a case attempt. */
+  private static CaseRun.Attempt attempt(String line) {
+    String[] cell = line.split("\t", 3);
+    return new CaseRun.Attempt(cell[0], cell[1].equals(CaseLedger.PASS) ? CaseLedger.PASS : CaseLedger.FAIL,
+        cell.length > 2 ? cell[2] : "", -1);
   }
 
   /**
@@ -129,34 +101,27 @@ final class ProtocolQualify {
     List<String> passes = new ArrayList<>();
     for (String line : lines.subList(1, lines.size())) {
       String[] cell = line.split("\t", 3);
-      if (cell.length >= 2 && cell[1].equals(ProtocolLedger.PASS) && suiteRows.contains(cell[0]))
+      if (cell.length >= 2 && cell[1].equals(CaseLedger.PASS) && suiteRows.contains(cell[0]))
         passes.add(cell[0]);
     }
     Map<String, String> now = new ProtocolRowKeys(root, null).keys(suiteRows, gameJdk);
     Map<String, String> then = new ProtocolRowKeys(root, full).keys(passes, gameJdk);
     String time = Instant.ofEpochMilli(Files.getLastModifiedTime(report).toMillis())
         .truncatedTo(ChronoUnit.SECONDS).toString();
-    ProtocolLedger ledger = ProtocolLedger.load(root.resolve(ProtocolLedger.PATH));
+    CaseLedger ledger = ProtocolLedger.load(root.resolve(ProtocolLedger.PATH));
     int current = 0, stale = 0, kept = 0;
     for (String row : passes) {
-      ProtocolLedger.Entry entry = ledger.get(row);
+      CaseLedger.Entry entry = ledger.get(row);
       if (entry != null && entry.key().equals(now.get(row))) { kept++; continue; }
-      ledger.record(new ProtocolLedger.Entry(row, ProtocolLedger.PASS, then.get(row), full, gameJdk, time,
-          ProtocolLedger.PASS, ""));
+      ledger.record(new CaseLedger.Entry(row, CaseLedger.PASS, then.get(row), full, gameJdk, time,
+          CaseLedger.PASS, ""));
       if (then.get(row).equals(now.get(row))) current++;
       else stale++;
     }
     System.out.println("protocol import: " + passes.size() + " PASS rows from " + report + " at " + full + "; "
         + current + " current, " + stale + " stale (inputs changed since), " + kept + " kept (ledger is newer)");
     ProtocolReceipt.write(root, ProtocolReceipt.derive(suiteRows, now, ledger.entries()), gameJdk,
-        ProtocolLedger.head(root));
-  }
-
-  private static int retries() {
-    String raw = System.getenv("WORLDLINE_QUALIFY_RETRIES");
-    int value = raw == null || raw.isBlank() ? 2 : Integer.parseInt(raw.trim());
-    if (value < 0 || value > 5) throw new IllegalArgumentException("WORLDLINE_QUALIFY_RETRIES must be 0 to 5");
-    return value;
+        CaseLedger.head(root));
   }
 
   /** The local official server JAR must be the one the descriptor, and so every row key, names. */

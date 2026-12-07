@@ -96,7 +96,7 @@ writer oracles/client-simulation/driver125/ClientstepNet.java line\("([a-z]+) "
 reader playtest/runner/src/main/java/worldline/testkit/DomainTraceDiff.java subset (?:probe\.startsWith\("|CLIENT_SIMULATION \|\| header\.startsWith\(")([a-z-]+) "
 reader gate/crosscheck/CrossCheckLight.java subset line\.startsWith\("([a-z+-]+) "\)
 reader gate/crosscheck/CrossCheckBlocks.java subset basicsJoined\.contains\("([a-z]+)
-reader oracles/client-simulation/runner/ClientstepRunner.java subset line\.startsWith\("([a-z]+) "\)
+reader oracles/client-simulation/runner/ClientstepConnectRun.java subset line\.startsWith\("([a-z]+) "\)
 reader oracles/client-simulation/runner/ClientstepWindowAudit.java subset line\.startsWith\("([a-z]+) "\)
 # ---- preamble ---------------------------------------------------------------------------------
 line script once

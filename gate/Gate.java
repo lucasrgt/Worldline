@@ -60,7 +60,12 @@ public final class Gate {
         if (tool != null) { Path classes = compileHarness(); List<String> command = new ArrayList<>(List.of(
                 javaTool("java"), "-cp", classes.toString(), tool.main()));
             command.addAll(tool.args());
+            Path runnerLog = root.resolve(".worldline/class-logs/" + tool.main() + "-runner.log");
+            boolean record = "record".equals(System.getenv("WORLDLINE_CASE_DEPENDENCIES")); // CaseDependencies
+            if (record) { Files.createDirectories(runnerLog.getParent()); Files.deleteIfExists(runnerLog);
+                command.add(1, "-Xlog:class+load=info:file=" + runnerLog); }
             ProcessBuilder builder = new ProcessBuilder(command).directory(root.toFile()).inheritIO();
+            if (record) builder.environment().put("WORLDLINE_RUNNER_CLASS_LOG", runnerLog.toString());
             builder.environment().put("WORLDLINE_GATE_CONTROL", control.toString());
             if (fast) builder.environment().put("WORLDLINE_VERIFY", "fast");
             Process process = builder.start();
@@ -126,8 +131,10 @@ public final class Gate {
                 + " | --qualify DOMAIN [--variant ID] | --qualify protocol --preflight | --qualify-changed"
                 + " | --qualify-import REPORT COMMIT GAME-JDK"
                 + " | --server-lockstep NAME [--game ID] [--fast] | --changed [BASE-REF]"
-                + " | --external-conformance SELECTOR | --reseal-jdk [--plan|--local|--seal|STEP...]]");
+                + " | --external-conformance SELECTOR | --reseal-jdk [--plan|--local|--seal|STEP...]"
+                + " | --fleet COMMAND RUN ...]");
         for (int index = 1; index < arguments.length && !"--reseal-jdk".equals(arguments[0])
+                && !"--fleet".equals(arguments[0])
                 && !"--qualify-import".equals(arguments[0]); index += 2)
             if (!arguments[index].matches("[a-z0-9.]+(?:[-+][a-z0-9.]+)*"))
                 throw new IllegalArgumentException("invalid selector: " + arguments[index]);
@@ -143,6 +150,8 @@ public final class Gate {
                     3600);
         if (Arrays.equals(arguments, new String[] {"--qualify", "protocol", "--preflight"}))
             return new DirectTool("ProtocolPreflight", List.of(), 600);
+        if (arguments.length > 1 && "--fleet".equals(arguments[0])) // CaseFleetCommand checks its arguments
+            return new DirectTool("CaseFleetCommand", List.of(arguments).subList(1, arguments.length), 172800);
         if (arguments.length > 0 && "--reseal-jdk".equals(arguments[0])) // GameJdkReseal checks its arguments
             return new DirectTool("GameJdkReseal", List.of(arguments).subList(1, arguments.length), 259200);
         boolean game = arguments.length == 4 && "--server-lockstep".equals(arguments[0])

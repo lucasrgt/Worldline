@@ -166,6 +166,53 @@ never changes a frozen hash.
   `COMMIT`. A row whose inputs changed since then is recorded but counts as stale. An entry that
   already has the current key is kept.
 
+## Case ledgers
+
+The protocol ledger is one use of the shared case ledger (`oracles/harness/CaseLedger.java`). The
+client lockstep (`verify`, `connect-verify`, `verify-VARIANT`), the server lockstep (`verify`,
+`verify-VARIANT`) and the JDK reseal keep one each, in the same format with a `case` (or `step`)
+first column. A lockstep ledger is `ledger.tsv` beside the entry's PIN, outside the PIN's evidence
+list.
+
+- **Input key.** A lockstep case's key (`ManifestCaseKeys`) covers its own files (every file whose
+  path is the script's stem followed by `.`), the entry's `producers` and PIN, the runner sources
+  and the top-level harness sources they reach by class name, the game JDK, and for a variant its
+  line of `traces.sha256`. Files enter by path and git blob id. Ledger, receipt and cache classes
+  stay out.
+- **Replay, record, retry.** A verify skips a case that holds a `PASS` under its current key,
+  records each case as it finishes, keeps going after a divergence, and replays a failed case
+  alone up to `WORLDLINE_CASE_RETRIES` more times (default 2): `PASS`, `FLAKY` or `FAIL` as in the
+  protocol ledger. Cases whose last result was not `PASS` run first, then the longest.
+  `WORLDLINE_CASE_FORCE=1` replays current passes too.
+- **Seal.** The verify receipt is written only when every case of the list holds a `PASS` under its
+  current key; it then lists each skipped case's frozen hash. A run that does not seal fails and
+  names the cases to rerun.
+- **Subsets.** `WORLDLINE_CASE_ONLY` (a regex over case ids: the script name, `connect/NAME` for
+  connect scripts, the manifest case name for a loader-neutral variant) narrows the cases a run may
+  replay. Fast mode and coverage runs keep the plain loop and honour `WORLDLINE_CASE_ONLY`; a freeze
+  refuses it.
+- **Preflight.** Before a verify starts a JVM, and in the default gate as `case-preflight`, every
+  case has its script and frozen hash and every key computes.
+- **Shared cache.** With `WORLDLINE_CASE_STORE` set to a directory or a `gs://` prefix, every
+  first-attempt `PASS` is published once as `results/SUITE/KEY`, and a run on any host takes a
+  cached `PASS` for the same key instead of replaying the case. Only `PASS` is shared.
+- **Side under test.** With `WORLDLINE_SIDE_UNDER_TEST=1`, a vanilla lockstep case also keeps a key
+  per twin in `ledger-sides.tsv`: the case key without the paths only the other twin reads (the
+  server `official/` and `mapped/` sources, the RetroMCP descriptors). When only one twin's key
+  changed since the case last passed, its first attempt runs that twin twice against the frozen
+  hash. Retries run both twins.
+- **Dependencies.** With `WORLDLINE_CASE_DEPENDENCIES=record`, each passing attempt logs the classes
+  its game JVMs and the runner JVM load. The sources of those classes, closed over the class names
+  they use, are kept in `dependencies.tsv` beside the ledger. A case with a recorded set keys only
+  on the Java sources in it and on every non-Java input, so an edit of an unused source moves no
+  key. A case without a set keys on every source.
+- **Events.** Each start, finish, retry, skip, cache hit and seal is appended as one JSON object
+  to `.worldline/events/SUITE.jsonl`; `WORLDLINE_EVENTS=stdout` also prints it, `off` writes none.
+
+`--qualify-changed` replays a lockstep entry only when its ledger lacks a current `PASS`, and
+only those cases. The fleet (`java gate/Gate.java --fleet`, [Gate CLI](gate.md)) spreads the
+cases of several entries over workers through the same store.
+
 Every scenario boots its own official server in a fresh workspace. This is the isolation
 contract: a scenario may share a server with others only if its descriptor says
 `isolation=shared` and a replay shows the same signal and signature in shared and fresh mode.

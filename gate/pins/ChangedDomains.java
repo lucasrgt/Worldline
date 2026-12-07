@@ -42,9 +42,11 @@ public final class ChangedDomains {
         VerifyMode.require(false, "--qualify-changed");
         Properties manifest = EvidencePin.load(root.resolve(EvidencePin.MANIFEST));
         Map<String, String> plan = new LinkedHashMap<>();
+        String gameJdk = TwinJava.resolve().version();
         for (String entry : entries(manifest)) {
             Properties pin = EvidencePin.load(root.resolve(manifest.getProperty(entry + ".pin")));
-            String selection = selection(manifest, entry, pin.getProperty("qualified.commit", ""));
+            String selection = CaseSelection.ledgered(entry) ? ledger(entry, gameJdk)
+                    : selection(manifest, entry, pin.getProperty("qualified.commit", ""));
             if (selection != null) plan.put(entry, selection);
             System.out.println("qualify-changed: " + entry + " "
                     + (selection == null ? "unchanged" : selection.isEmpty() ? "all" : selection));
@@ -54,12 +56,28 @@ public final class ChangedDomains {
         for (Map.Entry<String, String> item : plan.entrySet()) {
             List<String> command = List.of(manifest.getProperty(item.getKey() + ".qualify").trim().split("\\s+"));
             ProcessBuilder builder = new ProcessBuilder(command).directory(root.toFile()).inheritIO();
-            if (!item.getValue().isEmpty()) builder.environment().put("WORLDLINE_QUALIFY_ONLY", item.getValue());
+            if (!item.getValue().isEmpty()) builder.environment().put(CaseSelection.ledgered(item.getKey())
+                    ? "WORLDLINE_CASE_ONLY" : "WORLDLINE_QUALIFY_ONLY", item.getValue());
             int exit = builder.start().waitFor();
             System.out.println("qualify-changed: " + item.getKey() + " exit " + exit);
             if (exit != 0) failures++;
         }
         return failures == 0 ? 0 : 1;
+    }
+
+    /**
+     * A ledger-backed entry (client and server lockstep): null when its ledger holds every case as a PASS
+     * under its current key, else a regex over the cases that need a run. A case list that cannot be built
+     * replays the whole entry.
+     */
+    String ledger(String entry, String gameJdk) {
+        try {
+            List<String> pending = CaseSelection.pending(root, entry, gameJdk);
+            return pending.isEmpty() ? null : CaseSelection.regex(pending);
+        } catch (Exception error) {
+            System.out.println("qualify-changed: " + entry + " case list failed (" + error.getMessage() + ")");
+            return "";
+        }
     }
 
     /**

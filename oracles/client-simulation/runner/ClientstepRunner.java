@@ -6,6 +6,7 @@ import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.Properties;
 import java.util.stream.Stream;
 
@@ -116,11 +117,17 @@ public final class ClientstepRunner {
       runOfficialCoverage(twins, isConnect ? connect : evidence, selector);
       return;
     }
-    if (selector.equals("verify") || selector.equals("freeze")) {
-      for (Path script : evidenceScripts(evidence))
+    boolean sealed = true; // a ledger verify writes its receipt only when every case holds a current PASS
+    if ((selector.equals("verify") || selector.equals("connect-verify")) && ClientstepLedger.applies(w)) {
+      List<Path> scripts = evidenceScripts(selector.startsWith("connect") ? connect : evidence);
+      sealed = ClientstepLedger.evidence(w, entry(), selector.startsWith("connect") ? "connect/" : "", scripts,
+          script -> evidence(twins, script, false), customDiffs, differ, checked);
+    } else if (selector.equals("verify") || selector.equals("freeze")) {
+      for (Path script : ClientstepLedger.only(evidenceScripts(evidence), "", selector.equals("freeze")))
         evidence(twins, script, selector.equals("freeze"));
     } else if (selector.equals("connect-verify") || selector.equals("connect-freeze")) {
-      for (Path script : evidenceScripts(connect)) // connect mode: each run is a server and client pair
+      for (Path script : ClientstepLedger.only(evidenceScripts(connect), "connect/", // a server and client pair
+          selector.equals("connect-freeze")))
         evidence(twins, script, selector.equals("connect-freeze"));
     } else if (selector.startsWith("connect-verify:") || selector.startsWith("connect-freeze:")) {
       Path script = connect.resolve(selector.substring(selector.indexOf(':') + 1) + ".script");
@@ -164,7 +171,7 @@ public final class ClientstepRunner {
     if (!customDiffs.isEmpty())
       throw new IllegalStateException("client lockstep (" + w.game.id + ") jdk" + w.twin.major()
           + ": " + customDiffs.size() + " script(s) diverged from their frozen hashes: " + customDiffs);
-    if (w.twin.recordsEvidence()
+    if (w.twin.recordsEvidence() && sealed
         && List.of("verify", "freeze", "connect-verify", "connect-freeze").contains(selector))
       VerifyReceipt.write(w.root, entry(), selector, "4/4 MATCH" + (confirmed.isEmpty() ? "" : " ("
           + (checked.size() - confirmed.size()) + " run 4/4, " + confirmed.size() + " confirmed against their 4/4"
@@ -256,7 +263,8 @@ public final class ClientstepRunner {
     require(!publish || Files.isRegularFile(trace) && Files.mismatch(trace, produced) == -1,
         "published " + w.root.relativize(trace) + " differs from the run");
     require(!net || Files.isRegularFile(packets) && Files.readString(packets, StandardCharsets.UTF_8)
-        .equals(packets(produced)), "published " + w.root.relativize(packets) + " differs from the run");
+        .equals(ClientstepConnectRun.packets(produced)),
+        "published " + w.root.relativize(packets) + " differs from the run");
     System.out.println("  " + name + ": " + label + ", frozen sha256 " + sha + " ("
         + Files.readAllLines(produced).size() + " lines)");
     return true;
@@ -288,28 +296,12 @@ public final class ClientstepRunner {
       if (publish)
         Files.copy(produced, trace, StandardCopyOption.REPLACE_EXISTING);
       if (net)
-        Files.writeString(packets, packets(produced), StandardCharsets.UTF_8);
+        Files.writeString(packets, ClientstepConnectRun.packets(produced), StandardCharsets.UTF_8);
       Files.writeString(frozen, sha + "\n", StandardCharsets.UTF_8);
       System.out.println("  froze " + name + ": " + sha);
       return;
     }
     verifyFrozen(script, name, sha, VerifyMode.agreement("4 processes, twins MATCH"));
-  }
-
-  /**
-   * "# clientstep: publish-net": the packet sequence of a connect-mode trace, one {@code TICK DIR ID
-   * SIZE} line per {@code net} line (DIR {@code <} server to client, {@code >} client to server).
-   */
-  private static String packets(Path trace) throws IOException {
-    StringBuilder text = new StringBuilder("client-net 1\n");
-    String tick = "0";
-    for (String line : Files.readAllLines(trace, StandardCharsets.UTF_8)) {
-      if (line.startsWith("t "))
-        tick = line.substring(2, line.indexOf(' ', 2));
-      else if (line.startsWith("net "))
-        text.append(tick).append(' ').append(line.substring(4)).append('\n');
-    }
-    return text.toString();
   }
 
   private void pin(Path file, String expected) throws Exception {
