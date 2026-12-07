@@ -110,7 +110,7 @@ final class UnreachableClassFile {
             switch (tag) {
                 case 1 -> utf8[i] = in.readUTF();
                 case 3, 4 -> first[i] = in.readInt();
-                case 5 -> { in.readLong(); i++; }
+                case 5 -> { long v = in.readLong(); first[i] = (int) v; second[i] = (int) (v >>> 32); i++; }
                 case 6 -> { doubles[i] = Double.longBitsToDouble(in.readLong()); i++; }
                 case 7, 8, 16, 19, 20 -> first[i] = in.readUnsignedShort();
                 case 9, 10, 11, 12, 17, 18 -> {
@@ -203,8 +203,9 @@ final class UnreachableClassFile {
         else if ((op >= 21 && op <= 25) || (op >= 54 && op <= 58) || op == 188) val = code[pc + 1] & 0xFF;
         else if (op == 132) { val = code[pc + 1] & 0xFF; aux = code[pc + 2]; }
         else if (op == 20) {
-            int idx = u16(code, pc + 1);
-            if (pool.tag(idx) == 6) { dblVal = pool.dblVal(idx); dblLdc = true; }
+            int idx = u16(code, pc + 1); aux = pool.tag(idx);
+            if (aux == 6) { dblVal = pool.dblVal(idx); dblLdc = true; }
+            else if (aux == 5) { val = pool.intVal(idx); dblVal = pool.longVal(idx); }
         } else if (op == 18 || op == 19) {
             int idx = op == 18 ? (code[pc + 1] & 0xFF) : u16(code, pc + 1);
             aux = pool.tag(idx);
@@ -303,13 +304,14 @@ final class UnreachableClassFile {
 
     private record ConstPool(int[] tags, String[] utf8, int[] first, int[] second, double[] doubles) {
         int tag(int index) { return tags[index]; }
-        int intVal(int index) { return first[index]; }
-        double dblVal(int index) { return doubles[index]; }
-        String utf8(int index) { return utf8[index]; }
-        String className(int index) { return utf8[first[index]]; }
-        String memberOwner(int index) { return className(first[index]); }
-        String memberName(int index) { return utf8[first[second[index]]]; }
-        String memberDesc(int index) { return utf8[second[second[index]]]; }
+        int intVal(int i) { return first[i]; }
+        long longVal(int i) { return (((long) second[i]) << 32) | (first[i] & 0xFFFFFFFFL); }
+        double dblVal(int i) { return doubles[i]; }
+        String utf8(int i) { return utf8[i]; }
+        String className(int i) { return utf8[first[i]]; }
+        String memberOwner(int i) { return className(first[i]); }
+        String memberName(int i) { return utf8[first[second[i]]]; }
+        String memberDesc(int i) { return utf8[second[second[i]]]; }
     }
 
     record ExEntry(int startPc, int endPc, int handlerPc, String catchType) { }

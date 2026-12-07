@@ -38,7 +38,8 @@ final class UnreachableNonNullProofs {
 
     static NonNullResult analyze(Map<String, UnreachableClassFile.Cls> classes,
             Set<String> reachable, Set<String> instantiated, Set<String> ldcClasses,
-            boolean unboundedReflection, Map<String, UnreachableCfg.CfgResult> cfgs,
+            Set<Integer> reflectedArities, boolean unboundedReflection,
+            Map<String, UnreachableCfg.CfgResult> cfgs,
             Map<String, Map<Integer, UnreachableCfg.GuardReason>> out) {
         if (unboundedReflection
                 || UnreachableFieldRangeProofs.usesReflectiveFieldWrite(classes, reachable)) {
@@ -46,7 +47,7 @@ final class UnreachableNonNullProofs {
         }
         Set<String> mayFields = UnreachableNonNullInit.findUninitRefFields(
                 classes, reachable, instantiated, ldcClasses, cfgs);
-        Set<String> mayParams = seedEntryParams(classes, reachable, ldcClasses);
+        Set<String> mayParams = seedEntryParams(classes, reachable, ldcClasses, reflectedArities);
         Set<String> mayReturns = seedExternalReturns(classes, reachable);
         Map<String, Set<String>> fieldReaders = collectFieldReaders(classes, reachable);
         Map<String, List<String>> dispatchCache = new HashMap<>();
@@ -167,7 +168,7 @@ final class UnreachableNonNullProofs {
     }
 
     private static Set<String> seedEntryParams(Map<String, UnreachableClassFile.Cls> classes,
-            Set<String> reachable, Set<String> ldcClasses) {
+            Set<String> reachable, Set<String> ldcClasses, Set<Integer> reflectedArities) {
         Set<String> out = new HashSet<>();
         for (String mkey : reachable) {
             String owner = mkey.substring(0, mkey.indexOf('#'));
@@ -175,7 +176,8 @@ final class UnreachableNonNullProofs {
             if (m == null) continue;
             boolean entry = UnreachableAnalyzer.isThirdParty(owner)
                     || ("main".equals(m.name()) && "([Ljava/lang/String;)V".equals(m.desc()))
-                    || ("<init>".equals(m.name()) && ldcClasses.contains(owner))
+                    || ("<init>".equals(m.name()) && ldcClasses.contains(owner)
+                            && reflectedArities.contains(UnreachableHierarchy.countArgs(m.desc())))
                     || UnreachableHierarchy.isSubtype(owner, "java/applet/Applet", classes)
                     || UnreachableHierarchy.isExternalOverride(owner, m.name(), m.desc(), classes);
             if (!entry) continue;

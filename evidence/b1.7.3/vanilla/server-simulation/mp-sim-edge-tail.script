@@ -1,0 +1,279 @@
+lockstep-script 2
+# Batch 28 edge tail:
+# - Snowballs (slot 2, flag1=false!) at Block 36 (325 blockId=0, 326 blockId=36, 327 te=null) -> BlockPistonMoving 100% (@13/@29/@35)!
+# - Ghast NBT with Motion=[0.2,-0.5,0.0] at y=118.1 over Stone -> onGround=true & j>0 -> EntityFlying 100% (@190/@289)!
+# - While p0 at chunk (20,0) (loaded [10,30], UNLOADED (9,0)!):
+#   * worldX=161 (161-2=159 in UNLOADED (9,0)!): BlockLog.b @39 & BlockLeaves.b @39 (BOTH 100%!)
+#   * worldX=184 (184+-8 loaded, 184-32=152 in UNLOADED (9,0)!): BlockSand.g @97/@107!
+# - 7x7 dark bedroom nightmare -> SpawnerAnimals.performSleepSpawning @426 (100%!)
+seed 17320110707
+rand-seed 17320581301
+dist-seed 17320581302
+math-seed 17320581303
+entity-seed 17320581304
+container-seed 17320581305
+nether-rand-seed 17320581311
+nether-dist-seed 17320581312
+mobs 1
+preload 196
+anchor none
+nether 0
+pvp 1
+spawn -34 64 -19
+time 15000
+rain 2000 1
+thunder 2000 1
+observe-every 40
+ticks 310
+digest-every 75
+@ 1 login 0 p0 1
+@ 1 login 1 p1 1
+@ 2 fill -2 117 -2 47 117 15 1 0
+@ 6 tp 0 -31.5 118 -16.5
+@ 6 tp 1 -32.5 118 -7.5
+@ 10 pitem 0 0 0 0 261 1 0
+@ 11 pitem 0 0 0 0 262 32 0
+@ 12 pitem 0 0 0 0 332 16 0
+@ 24 tp 0 325.5 118 4.5
+@ 26 fill 354 117 19 385 117 30 1 0
+@ 26 fill 357 0 23 357 127 23 0 0
+@ 27 set 358 118 25 0 0
+@ 27 fill 359 118 25 359 119 25 36 0
+@ 27 fill 360 119 25 361 119 25 36 0
+@ 27 set 374 115 25 1 0
+@ 27 fill 374 116 25 374 118 25 9 0
+@ 27 set 372 118 25 66 0
+@ 27 fill 377 0 25 377 1 25 9 0
+@ 27 fill 378 0 25 378 1 25 1 0
+@ 30 chat 0 /save-all
+@ 34 tp 0 -33.5 118 -18.5
+@ 72 nbt chunk:354:19 Level/TileEntities list
+@ 72 nbt chunk:354:19 Level/TileEntities/#0 compound
+@ 72 nbt chunk:354:19 Level/TileEntities/#0/id string Chest
+@ 72 nbt chunk:354:19 Level/TileEntities/#0/x int 324
+@ 72 nbt chunk:354:19 Level/TileEntities/#0/y int 118
+@ 72 nbt chunk:354:19 Level/TileEntities/#0/z int 6
+@ 72 nbt chunk:354:19 Level/TileEntities/#1 compound
+@ 72 nbt chunk:354:19 Level/TileEntities/#1/id string Piston
+@ 72 nbt chunk:354:19 Level/TileEntities/#1/x int 325
+@ 72 nbt chunk:354:19 Level/TileEntities/#1/y int 119
+@ 72 nbt chunk:354:19 Level/TileEntities/#1/z int 6
+@ 72 nbt chunk:354:19 Level/TileEntities/#1/blockId int 0
+@ 72 nbt chunk:354:19 Level/TileEntities/#1/blockData int 0
+@ 72 nbt chunk:354:19 Level/TileEntities/#1/facing int 0
+@ 72 nbt chunk:354:19 Level/TileEntities/#1/progress float -10.0
+@ 72 nbt chunk:354:19 Level/TileEntities/#1/extending byte 1
+@ 72 nbt chunk:354:19 Level/TileEntities/#2 compound
+@ 72 nbt chunk:354:19 Level/TileEntities/#2/id string Piston
+@ 72 nbt chunk:354:19 Level/TileEntities/#2/x int 326
+@ 72 nbt chunk:354:19 Level/TileEntities/#2/y int 119
+@ 72 nbt chunk:354:19 Level/TileEntities/#2/z int 6
+@ 72 nbt chunk:354:19 Level/TileEntities/#2/blockId int 36
+@ 72 nbt chunk:354:19 Level/TileEntities/#2/blockData int 0
+@ 72 nbt chunk:354:19 Level/TileEntities/#2/facing int 0
+@ 72 nbt chunk:354:19 Level/TileEntities/#2/progress float -10.0
+@ 72 nbt chunk:354:19 Level/TileEntities/#2/extending byte 1
+@ 72 nbt chunk:354:19 Level/TileEntities/#3 compound
+@ 72 nbt chunk:354:19 Level/TileEntities/#3/id string Chest
+@ 72 nbt chunk:354:19 Level/TileEntities/#3/x int 325
+@ 72 nbt chunk:354:19 Level/TileEntities/#3/y int 118
+@ 72 nbt chunk:354:19 Level/TileEntities/#3/z int 6
+@ 72 nbt chunk:370:19 Level/Entities list
+@ 72 nbt chunk:370:19 Level/Entities/#0 compound
+@ 72 nbt chunk:370:19 Level/Entities/#0/id string Minecart
+@ 72 nbt chunk:370:19 Level/Entities/#0/Type int 1
+@ 72 nbt chunk:370:19 Level/Entities/#0/Pos list
+@ 72 nbt chunk:370:19 Level/Entities/#0/Pos/#0 double 338.5
+@ 72 nbt chunk:370:19 Level/Entities/#0/Pos/#1 double 118.5
+@ 72 nbt chunk:370:19 Level/Entities/#0/Pos/#2 double 6.5
+@ 72 nbt chunk:370:19 Level/Entities/#0/Motion list
+@ 72 nbt chunk:370:19 Level/Entities/#0/Motion/#0 double 0.0
+@ 72 nbt chunk:370:19 Level/Entities/#0/Motion/#1 double 0.0
+@ 72 nbt chunk:370:19 Level/Entities/#0/Motion/#2 double 0.0
+@ 72 nbt chunk:370:19 Level/Entities/#0/Rotation list
+@ 72 nbt chunk:370:19 Level/Entities/#0/Rotation/#0 float 0.0
+@ 72 nbt chunk:370:19 Level/Entities/#0/Rotation/#1 float 0.0
+@ 72 nbt chunk:370:19 Level/Entities/#0/Items list
+@ 72 nbt chunk:370:19 Level/Entities/#0/Items/#0 compound
+@ 72 nbt chunk:370:19 Level/Entities/#0/Items/#0/Slot byte 0
+@ 72 nbt chunk:370:19 Level/Entities/#0/Items/#0/id short 1
+@ 72 nbt chunk:370:19 Level/Entities/#0/Items/#0/Count byte 99
+@ 72 nbt chunk:370:19 Level/Entities/#0/Items/#0/Damage short 0
+@ 72 nbt chunk:370:19 Level/Entities/#1 compound
+@ 72 nbt chunk:370:19 Level/Entities/#1/id string Pig
+@ 72 nbt chunk:370:19 Level/Entities/#1/Pos list
+@ 72 nbt chunk:370:19 Level/Entities/#1/Pos/#0 double 340.5
+@ 72 nbt chunk:370:19 Level/Entities/#1/Pos/#1 double 124.0
+@ 72 nbt chunk:370:19 Level/Entities/#1/Pos/#2 double 6.5
+@ 72 nbt chunk:370:19 Level/Entities/#1/Motion list
+@ 72 nbt chunk:370:19 Level/Entities/#1/Motion/#0 double 0.0
+@ 72 nbt chunk:370:19 Level/Entities/#1/Motion/#1 double -7.0
+@ 72 nbt chunk:370:19 Level/Entities/#1/Motion/#2 double 0.0
+@ 72 nbt chunk:370:19 Level/Entities/#1/Rotation list
+@ 72 nbt chunk:370:19 Level/Entities/#1/Rotation/#0 float 0.0
+@ 72 nbt chunk:370:19 Level/Entities/#1/Rotation/#1 float 0.0
+@ 72 nbt chunk:370:19 Level/Entities/#2 compound
+@ 72 nbt chunk:370:19 Level/Entities/#2/id string Item
+@ 72 nbt chunk:370:19 Level/Entities/#2/Pos list
+@ 72 nbt chunk:370:19 Level/Entities/#2/Pos/#0 double 344.5
+@ 72 nbt chunk:370:19 Level/Entities/#2/Pos/#1 double 118.5
+@ 72 nbt chunk:370:19 Level/Entities/#2/Pos/#2 double 6.5
+@ 72 nbt chunk:370:19 Level/Entities/#2/Motion list
+@ 72 nbt chunk:370:19 Level/Entities/#2/Motion/#0 double 0.0
+@ 72 nbt chunk:370:19 Level/Entities/#2/Motion/#1 double 0.0
+@ 72 nbt chunk:370:19 Level/Entities/#2/Motion/#2 double 0.0
+@ 72 nbt chunk:370:19 Level/Entities/#2/Rotation list
+@ 72 nbt chunk:370:19 Level/Entities/#2/Rotation/#0 float Infinity
+@ 72 nbt chunk:370:19 Level/Entities/#2/Rotation/#1 float Infinity
+@ 72 nbt chunk:370:19 Level/Entities/#2/Item compound
+@ 72 nbt chunk:370:19 Level/Entities/#2/Item/id short 1
+@ 72 nbt chunk:370:19 Level/Entities/#2/Item/Count byte 1
+@ 72 nbt chunk:370:19 Level/Entities/#2/Item/Damage short 0
+@ 72 nbt chunk:370:19 Level/Entities/#3 compound
+@ 72 nbt chunk:370:19 Level/Entities/#3/id string Snowball
+@ 72 nbt chunk:370:19 Level/Entities/#3/Pos list
+@ 72 nbt chunk:370:19 Level/Entities/#3/Pos/#0 double 345.5
+@ 72 nbt chunk:370:19 Level/Entities/#3/Pos/#1 double 119.5
+@ 72 nbt chunk:370:19 Level/Entities/#3/Pos/#2 double 6.5
+@ 72 nbt chunk:370:19 Level/Entities/#3/Motion list
+@ 72 nbt chunk:370:19 Level/Entities/#3/Motion/#0 double 1e308
+@ 72 nbt chunk:370:19 Level/Entities/#3/Motion/#1 double 0.0
+@ 72 nbt chunk:370:19 Level/Entities/#3/Motion/#2 double 1e308
+@ 72 nbt chunk:370:19 Level/Entities/#3/Rotation list
+@ 72 nbt chunk:370:19 Level/Entities/#3/Rotation/#0 float 0.0
+@ 72 nbt chunk:370:19 Level/Entities/#3/Rotation/#1 float 0.0
+@ 72 nbt chunk:370:19 Level/Entities/#4 compound
+@ 72 nbt chunk:370:19 Level/Entities/#4/id string Snowball
+@ 72 nbt chunk:370:19 Level/Entities/#4/Pos list
+@ 72 nbt chunk:370:19 Level/Entities/#4/Pos/#0 double 346.5
+@ 72 nbt chunk:370:19 Level/Entities/#4/Pos/#1 double 119.5
+@ 72 nbt chunk:370:19 Level/Entities/#4/Pos/#2 double 6.5
+@ 72 nbt chunk:370:19 Level/Entities/#4/Motion list
+@ 72 nbt chunk:370:19 Level/Entities/#4/Motion/#0 double 0.0
+@ 72 nbt chunk:370:19 Level/Entities/#4/Motion/#1 double 1e308
+@ 72 nbt chunk:370:19 Level/Entities/#4/Motion/#2 double 1e308
+@ 72 nbt chunk:370:19 Level/Entities/#4/Rotation list
+@ 72 nbt chunk:370:19 Level/Entities/#4/Rotation/#0 float 0.0
+@ 72 nbt chunk:370:19 Level/Entities/#4/Rotation/#1 float 0.0
+@ 72 nbt chunk:370:19 Level/Entities/#5 compound
+@ 72 nbt chunk:370:19 Level/Entities/#5/id string Ghast
+@ 72 nbt chunk:370:19 Level/Entities/#5/OnGround byte 1
+@ 72 nbt chunk:370:19 Level/Entities/#5/Pos list
+@ 72 nbt chunk:370:19 Level/Entities/#5/Pos/#0 double 346.5
+@ 72 nbt chunk:370:19 Level/Entities/#5/Pos/#1 double 118.0
+@ 72 nbt chunk:370:19 Level/Entities/#5/Pos/#2 double 6.5
+@ 72 nbt chunk:370:19 Level/Entities/#5/Motion list
+@ 72 nbt chunk:370:19 Level/Entities/#5/Motion/#0 double 0.2
+@ 72 nbt chunk:370:19 Level/Entities/#5/Motion/#1 double -0.5
+@ 72 nbt chunk:370:19 Level/Entities/#5/Motion/#2 double 0.0
+@ 72 nbt chunk:370:19 Level/Entities/#5/Rotation list
+@ 72 nbt chunk:370:19 Level/Entities/#5/Rotation/#0 float 0.0
+@ 72 nbt chunk:370:19 Level/Entities/#5/Rotation/#1 float 0.0
+@ 72 nbt chunk:370:19 Level/Entities/#6 compound
+@ 72 nbt chunk:370:19 Level/Entities/#6/id string Minecart
+@ 72 nbt chunk:370:19 Level/Entities/#6/Type int 0
+@ 72 nbt chunk:370:19 Level/Entities/#6/Pos list
+@ 72 nbt chunk:370:19 Level/Entities/#6/Pos/#0 double 345.5
+@ 72 nbt chunk:370:19 Level/Entities/#6/Pos/#1 double 118.5
+@ 72 nbt chunk:370:19 Level/Entities/#6/Pos/#2 double 10.5
+@ 72 nbt chunk:370:19 Level/Entities/#6/Motion list
+@ 72 nbt chunk:370:19 Level/Entities/#6/Motion/#0 double 0.0
+@ 72 nbt chunk:370:19 Level/Entities/#6/Motion/#1 double 0.0
+@ 72 nbt chunk:370:19 Level/Entities/#6/Motion/#2 double 0.0
+@ 72 nbt chunk:370:19 Level/Entities/#6/Rotation list
+@ 72 nbt chunk:370:19 Level/Entities/#6/Rotation/#0 float 0.0
+@ 72 nbt chunk:370:19 Level/Entities/#6/Rotation/#1 float 250.0
+@ 72 nbt chunk:370:19 Level/Entities/#7 compound
+@ 72 nbt chunk:370:19 Level/Entities/#7/id string Minecart
+@ 72 nbt chunk:370:19 Level/Entities/#7/Type int 0
+@ 72 nbt chunk:370:19 Level/Entities/#7/Pos list
+@ 72 nbt chunk:370:19 Level/Entities/#7/Pos/#0 double 350.5
+@ 72 nbt chunk:370:19 Level/Entities/#7/Pos/#1 double 118.5
+@ 72 nbt chunk:370:19 Level/Entities/#7/Pos/#2 double 10.5
+@ 72 nbt chunk:370:19 Level/Entities/#7/Motion list
+@ 72 nbt chunk:370:19 Level/Entities/#7/Motion/#0 double 0.0
+@ 72 nbt chunk:370:19 Level/Entities/#7/Motion/#1 double 0.0
+@ 72 nbt chunk:370:19 Level/Entities/#7/Motion/#2 double 0.0
+@ 72 nbt chunk:370:19 Level/Entities/#7/Rotation list
+@ 72 nbt chunk:370:19 Level/Entities/#7/Rotation/#0 float 0.0
+@ 72 nbt chunk:370:19 Level/Entities/#7/Rotation/#1 float -250.0
+@ 72 nbt chunk:370:19 Level/Entities/#8 compound
+@ 72 nbt chunk:370:19 Level/Entities/#8/id string Zombie
+@ 72 nbt chunk:370:19 Level/Entities/#8/Pos list
+@ 72 nbt chunk:370:19 Level/Entities/#8/Pos/#0 double 343.7
+@ 72 nbt chunk:370:19 Level/Entities/#8/Pos/#1 double -1.1
+@ 72 nbt chunk:370:19 Level/Entities/#8/Pos/#2 double 6.5
+@ 72 nbt chunk:370:19 Level/Entities/#8/Motion list
+@ 72 nbt chunk:370:19 Level/Entities/#8/Motion/#0 double 0.5
+@ 72 nbt chunk:370:19 Level/Entities/#8/Motion/#1 double 0.0
+@ 72 nbt chunk:370:19 Level/Entities/#8/Motion/#2 double 0.0
+@ 72 nbt chunk:370:19 Level/Entities/#8/Rotation list
+@ 72 nbt chunk:370:19 Level/Entities/#8/Rotation/#0 float 0.0
+@ 72 nbt chunk:370:19 Level/Entities/#8/Rotation/#1 float 0.0
+@ 77 slot 0 2
+@ 78 tp 0 325.5 118 4.5
+@ 79 move 0 0.01 0.0 0.0 1
+@ 81 set 358 118 25 33 5
+@ 81 set 362 118 25 76 5
+@ 81 set 361 118 25 29 4
+@ 81 look 0 0.0 0.0 1
+@ 81 use-air 0
+@ 81 set 528 118 23 17 0
+@ 81 set 528 119 23 18 0
+@ 81 fill 518 0 23 518 5 23 0 0
+@ 82 look 0 0.0 10.0 1
+@ 82 use-air 0
+@ 82 fill 528 118 23 528 119 23 0 0
+@ 82 set 518 2 23 12 0
+@ 84 tp 0 326.5 118 4.5
+@ 87 set 362 118 25 0 0
+@ 87 look 0 0.0 0.0 1
+@ 87 use-air 0
+@ 88 look 0 0.0 10.0 1
+@ 88 use-air 0
+@ 90 tp 0 327.5 118 4.5
+@ 93 look 0 0.0 0.0 1
+@ 93 use-air 0
+@ 94 look 0 0.0 10.0 1
+@ 94 use-air 0
+@ 96 tp 0 338.5 118 5.5
+@ 98 move 0 0.01 0.0 0.0 1
+@ 99 interact 0 Minecart
+@ 100 click 0 0 0 0
+@ 101 click 0 1 0 0
+@ 102 close 0
+@ 102 fill 357 0 27 357 127 27 0 0
+@ 103 tp 0 345.5 118 11.5
+@ 103 set 357 0 27 1 0
+@ 103 set 357 127 27 1 0
+@ 104 set 357 0 27 0 0
+@ 104 set 357 127 27 0 0
+@ 105 interact 0 Minecart
+@ 106 set 379 118 29 66 0
+@ 108 interact 0 Minecart
+@ 109 tp 0 350.5 118 11.5
+@ 111 interact 0 Minecart
+@ 112 set 384 118 29 66 0
+@ 114 interact 0 Minecart
+@ 116 tp 0 240.5 118 0.5
+@ 118 set 274 117 19 1 0
+@ 118 set 274 118 19 54 0
+@ 120 chat 0 /save-all
+@ 124 tp 0 -33.5 118 -18.5
+@ 164 fill 271 117 19 273 117 19 1 0
+@ 165 set 272 118 19 33 5
+@ 165 set 273 118 19 1 0
+@ 166 set 271 118 19 76 5
+@ 184 chat 0 /kick p1
+@ 186 logout 1
+@ 188 fill 17 117 -15 25 117 -6 1 0
+@ 188 fill 17 118 -15 17 121 -6 1 0
+@ 188 fill 18 118 -15 25 121 -15 1 0
+@ 188 fill 18 118 -6 25 121 -6 1 0
+@ 188 fill 18 121 -14 25 121 -7 1 0
+@ 188 fill 25 118 -14 25 120 -7 1 0
+@ 190 set 21 118 -11 26 0
+@ 190 set 21 118 -10 26 8
+@ 192 tp 0 -12.5 118 -30.5
+@ 194 chat 0 /time set 14000
+@ 196 place 0 0 0 1 1

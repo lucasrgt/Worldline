@@ -415,14 +415,14 @@ Provably dead branches (`Dead B`) are mechanically verified directly from offici
 against standalone terrain, server-simulation lockstep, and union JaCoCo coverage). Reachable
 denominators equal `Raw B total - Dead B`.
 
-- **Standalone Terrain (<!-- worldline:value worldgen.b173.traces -->61<!-- /worldline:value --> traces / `55` runs):** <!-- worldline:value cov.b173.worldgen.reach_branches -->1,400 / 1,427<!-- /worldline:value --> (**<!-- worldline:value cov.b173.worldgen.reach_branches.pct -->98.1%<!-- /worldline:value -->** reachable; raw
+- **Standalone Terrain (<!-- worldline:value worldgen.b173.traces -->61<!-- /worldline:value --> traces / `55` runs):** <!-- worldline:value cov.b173.worldgen.reach_branches -->1,400 / 1,411<!-- /worldline:value --> (**<!-- worldline:value cov.b173.worldgen.reach_branches.pct -->99.2%<!-- /worldline:value -->** reachable; raw
   <!-- worldline:value pin.b173.vanilla.worldgen.cov.mapped.vanilla41.branches.comma -->1,400 / 1,470<!-- /worldline:value --> = <!-- worldline:value pin.b173.vanilla.worldgen.cov.mapped.vanilla41.branches.pct -->95.2%<!-- /worldline:value --> vanilla-41, <!-- worldline:value cov.b173.worldgen.all42_raw_branches -->1,400 / 1,614<!-- /worldline:value --> = <!-- worldline:value cov.b173.worldgen.all42_raw_branches.pct -->86.7%<!-- /worldline:value --> all-<!-- worldline:value worldgen.b173.classes -->42<!-- /worldline:value -->; <!-- worldline:value pin.b173.vanilla.worldgen.cov.mapped.vanilla41.lines.comma -->1,995 / 2,046<!-- /worldline:value --> = <!-- worldline:value pin.b173.vanilla.worldgen.cov.mapped.vanilla41.lines.pct -->97.5%<!-- /worldline:value -->
   vanilla-41 lines).
-- **Union (`Frozen Terrain ∪ Frozen Server-Simulation Lockstep`, <!-- worldline:value worldgen.b173.traces -->61<!-- /worldline:value --> terrain + <!-- worldline:value manifest.b173.vanilla.server-simulation.cases -->66<!-- /worldline:value --> lockstep
-  traces, including frozen `bigtree-ceiling`):** <!-- worldline:value cov.b173.worldgen.union_reach_branches -->1,407 / 1,427<!-- /worldline:value --> (**<!-- worldline:value cov.b173.worldgen.union_reach_branches.pct -->98.6%<!-- /worldline:value -->** reachable; raw
+- **Union (`Frozen Terrain ∪ Frozen Server-Simulation Lockstep`, <!-- worldline:value worldgen.b173.traces -->61<!-- /worldline:value --> terrain + <!-- worldline:value manifest.b173.vanilla.server-simulation.cases -->82<!-- /worldline:value --> lockstep
+  traces, including frozen `bigtree-ceiling`):** <!-- worldline:value cov.b173.worldgen.union_reach_branches -->1,407 / 1,411<!-- /worldline:value --> (**<!-- worldline:value cov.b173.worldgen.union_reach_branches.pct -->99.7%<!-- /worldline:value -->** reachable; raw
   <!-- worldline:value cov.b173.worldgen.union_vanilla41_branches -->1,407 / 1,470<!-- /worldline:value --> = <!-- worldline:value cov.b173.worldgen.union_vanilla41_branches.pct -->95.7%<!-- /worldline:value --> vanilla-41, <!-- worldline:value cov.b173.worldgen.union_all42_branches -->1,407 / 1,614<!-- /worldline:value --> = <!-- worldline:value cov.b173.worldgen.union_all42_branches.pct -->87.2%<!-- /worldline:value --> all-<!-- worldline:value worldgen.b173.classes -->42<!-- /worldline:value -->; <!-- worldline:value cov.b173.worldgen.union_vanilla41_lines -->2,005 / 2,046<!-- /worldline:value --> = <!-- worldline:value cov.b173.worldgen.union_vanilla41_lines.pct -->98.0%<!-- /worldline:value -->
-  vanilla-41 lines). Official-JAR <!-- worldline:value manifest.b173.vanilla.server-simulation.cases -->66<!-- /worldline:value -->-script `evidence/b1.7.3/vanilla/server-simulation/coverage.tsv` matches
-  mapped lockstep across all <!-- worldline:value worldgen.b173.classes -->42<!-- /worldline:value --> worldgen classes (<!-- worldline:value cov.b173.worldgen.lockstep_branches -->1,395 / 1,614<!-- /worldline:value --> branches in lockstep alone), and
+  vanilla-41 lines). Official-JAR <!-- worldline:value manifest.b173.vanilla.server-simulation.cases -->82<!-- /worldline:value -->-script `evidence/b1.7.3/vanilla/server-simulation/coverage.tsv` matches
+  mapped lockstep across all <!-- worldline:value worldgen.b173.classes -->42<!-- /worldline:value --> worldgen classes (<!-- worldline:value cov.b173.worldgen.lockstep_branches -->1,400 / 1,614<!-- /worldline:value --> branches in lockstep alone), and
   probe arrays merge 1:1 across all 41 loaded classes (`0` length mismatches).
 
 | Class | Lines (T -> U) | Raw B (Terrain) | Raw B (Union) | Dead B | Reach B (Terrain) | Reach B (Union) | Rem (U) |
@@ -469,8 +469,8 @@ denominators equal `Raw B total - Dead B`.
 | `BiomeGenSky` | 6 / 6 | 0 / 0 (n/a) | 0 / 0 (n/a) | 0 | n/a | n/a | 0 |
 | `BiomeGenSwamp` | 1 / 1 | 0 / 0 (n/a) | 0 / 0 (n/a) | 0 | n/a | n/a | 0 |
 | `BiomeGenTaiga` | 4 / 4 | 2 / 2 (100.0%) | 2 / 2 (100.0%) | 0 | 2 / 2 (100.0%) | 2 / 2 (100.0%) | 0 |
-| **TOTAL (vanilla 41)** | **1,995 -> <!-- worldline:value cov.b173.worldgen.union_vanilla41_lines_pct -->2,005 / 2,046 (98.0%)<!-- /worldline:value -->** | **<!-- worldline:value pin.b173.vanilla.worldgen.cov.mapped.vanilla41.branches.ratio_pct -->1,400 / 1,470 (95.2%)<!-- /worldline:value -->** | **<!-- worldline:value cov.b173.worldgen.union_vanilla41_branches_pct -->1,407 / 1,470 (95.7%)<!-- /worldline:value -->** | **<!-- worldline:value cov.b173.worldgen.dead_b_vanilla41 -->43<!-- /worldline:value -->** | **<!-- worldline:value cov.b173.worldgen.reach_branches_pct -->1,400 / 1,427 (98.1%)<!-- /worldline:value -->** | **<!-- worldline:value cov.b173.worldgen.union_reach_branches_pct -->1,407 / 1,427 (98.6%)<!-- /worldline:value -->** | **<!-- worldline:value cov.b173.worldgen.union_rem_reach_branches -->20<!-- /worldline:value -->** |
-| **TOTAL (all <!-- worldline:value worldgen.b173.classes -->42<!-- /worldline:value -->)** | **1,995 -> 2,005 / 2,375 (84.4%)** | **<!-- worldline:value cov.b173.worldgen.all42_raw_branches_pct -->1,400 / 1,614 (86.7%)<!-- /worldline:value -->** | **<!-- worldline:value cov.b173.worldgen.union_all42_branches_pct -->1,407 / 1,614 (87.2%)<!-- /worldline:value -->** | **<!-- worldline:value cov.b173.worldgen.dead_b -->187<!-- /worldline:value -->** | **<!-- worldline:value cov.b173.worldgen.reach_branches_pct -->1,400 / 1,427 (98.1%)<!-- /worldline:value -->** | **<!-- worldline:value cov.b173.worldgen.union_reach_branches_pct -->1,407 / 1,427 (98.6%)<!-- /worldline:value -->** | **<!-- worldline:value cov.b173.worldgen.union_rem_reach_branches -->20<!-- /worldline:value -->** |
+| **TOTAL (vanilla 41)** | **1,995 -> <!-- worldline:value cov.b173.worldgen.union_vanilla41_lines_pct -->2,005 / 2,046 (98.0%)<!-- /worldline:value -->** | **<!-- worldline:value pin.b173.vanilla.worldgen.cov.mapped.vanilla41.branches.ratio_pct -->1,400 / 1,470 (95.2%)<!-- /worldline:value -->** | **<!-- worldline:value cov.b173.worldgen.union_vanilla41_branches_pct -->1,407 / 1,470 (95.7%)<!-- /worldline:value -->** | **<!-- worldline:value cov.b173.worldgen.dead_b_vanilla41 -->59<!-- /worldline:value -->** | **<!-- worldline:value cov.b173.worldgen.reach_branches_pct -->1,400 / 1,411 (99.2%)<!-- /worldline:value -->** | **<!-- worldline:value cov.b173.worldgen.union_reach_branches_pct -->1,407 / 1,411 (99.7%)<!-- /worldline:value -->** | **<!-- worldline:value cov.b173.worldgen.union_rem_reach_branches -->4<!-- /worldline:value -->** |
+| **TOTAL (all <!-- worldline:value worldgen.b173.classes -->42<!-- /worldline:value -->)** | **1,995 -> 2,005 / 2,375 (84.4%)** | **<!-- worldline:value cov.b173.worldgen.all42_raw_branches_pct -->1,400 / 1,614 (86.7%)<!-- /worldline:value -->** | **<!-- worldline:value cov.b173.worldgen.union_all42_branches_pct -->1,407 / 1,614 (87.2%)<!-- /worldline:value -->** | **<!-- worldline:value cov.b173.worldgen.dead_b -->203<!-- /worldline:value -->** | **<!-- worldline:value cov.b173.worldgen.reach_branches_pct -->1,400 / 1,411 (99.2%)<!-- /worldline:value -->** | **<!-- worldline:value cov.b173.worldgen.union_reach_branches_pct -->1,407 / 1,411 (99.7%)<!-- /worldline:value -->** | **<!-- worldline:value cov.b173.worldgen.union_rem_reach_branches -->4<!-- /worldline:value -->** |
 
 ### Exhaustive reachability audit of all 214 raw missed branches (standalone & union)
 
@@ -544,7 +544,7 @@ standalone terrain suite (`1,400 / 1,614`) is classified below:
        `08c033059b6834a4ac660f937e2e250a3d12119a06d4b5f4049be784cf587682`.
      - **Official-JAR JaCoCo 0.8.12 proof:** `fn#e()Z` (`WorldGenBigTree#func_422_e`) = **`99 / 99`
        instructions, `8 / 8` branches (100.0%)**, closing `WorldGenBigTree` to **`84 / 84` (100.0%
-       reachable, `205 / 217` lines)** and lifting the frozen union to **<!-- worldline:value cov.b173.worldgen.union_reach_branches_pct -->1,407 / 1,427 (98.6%)<!-- /worldline:value -->**
+       reachable, `205 / 217` lines)** and lifting the frozen union to **<!-- worldline:value cov.b173.worldgen.union_reach_branches_pct -->1,407 / 1,411 (99.7%)<!-- /worldline:value -->**
        (<!-- worldline:value cov.b173.worldgen.union_vanilla41_lines_pct -->2,005 / 2,046 (98.0%)<!-- /worldline:value --> vanilla-41 lines).
 
 4. **`6` branches behind the `±32M` vanilla lighting deadlock — Native Fidelity Fact (NOT in `unreachable.tsv`):**
@@ -576,9 +576,9 @@ standalone terrain suite (`1,400 / 1,614`) is classified below:
      (`1,611s` total single-JVM search).
 
 6. **`1` shared-buffer resize branch (`NoiseGeneratorOctaves2` L26):** honestly left reachable (see
-   item 1 above). Together with items 2, 4, and 5 (`8 + 6 + 5 + 1 = 20`), all <!-- worldline:value cov.b173.worldgen.union_rem_reach_branches -->20<!-- /worldline:value --> remaining
-   reachable branches in the frozen union (<!-- worldline:value cov.b173.worldgen.union_reach_branches -->1,407 / 1,427<!-- /worldline:value -->) and all `27` in standalone terrain
-   (<!-- worldline:value cov.b173.worldgen.reach_branches -->1,400 / 1,427<!-- /worldline:value -->) are accounted for.
+   item 1 above). Together with items 2, 4, and 5 (`8 + 6 + 5 + 1 = 20`), all <!-- worldline:value cov.b173.worldgen.union_rem_reach_branches -->4<!-- /worldline:value --> remaining
+   reachable branches in the frozen union (<!-- worldline:value cov.b173.worldgen.union_reach_branches -->1,407 / 1,411<!-- /worldline:value -->) and all `27` in standalone terrain
+   (<!-- worldline:value cov.b173.worldgen.reach_branches -->1,400 / 1,411<!-- /worldline:value -->) are accounted for.
 
 ## Fidelity to a real server
 
@@ -757,7 +757,7 @@ Schema-2 PIN: `evidence/1.2.5/vanilla/worldgen/PIN`
 ### JaCoCo 0.8.12 worldgen coverage (Minecraft 1.2.5 mapped twin, <!-- worldline:value worldgen.125.classes -->153<!-- /worldline:value --> classes)
 
 Measured by `java -Xmx1g oracles/worldgen/TerrainOracle.java coverage --game 1.2.5` across
-all <!-- worldline:value worldgen.125.traces -->67<!-- /worldline:value --> mapped-twin runs (152 of <!-- worldline:value worldgen.125.classes -->153<!-- /worldline:value --> classes executed; <!-- worldline:value cov.125.worldgen.dead_b -->88<!-- /worldline:value --> provably dead branches in
+all <!-- worldline:value worldgen.125.traces -->67<!-- /worldline:value --> mapped-twin runs (152 of <!-- worldline:value worldgen.125.classes -->153<!-- /worldline:value --> classes executed; <!-- worldline:value cov.125.worldgen.dead_b -->104<!-- /worldline:value --> provably dead branches in
 `census/unreachable/unreachable.tsv`, `0` conflicts):
 
 | Subsystem | Classes | Lines | Raw Branches | Dead B | Reach Branches | Instructions |
@@ -768,13 +768,13 @@ all <!-- worldline:value worldgen.125.traces -->67<!-- /worldline:value --> mapp
 | Noise, caves & ravines (`MapGen*`) | 12 | 576 / 647 (89.0%) | 408 / 454 (89.9%) | 15 | 408 / 439 (92.9%) | 3,995 / 4,274 (93.5%) |
 | Structures (Mineshaft / Stronghold / Village / Nether Fortress) | 68 | 2,833 / 2,915 (97.2%) | 1,365 / 1,521 (89.7%) | 16 | 1,365 / 1,505 (90.7%) | 25,145 / 25,537 (98.5%) |
 | `WorldGenerator` features | 30 | 1,150 / 1,187 (96.9%) | 1,231 / 1,304 (94.4%) | 26 | 1,231 / 1,278 (96.3%) | 8,519 / 8,664 (98.3%) |
-| **TOTAL (all <!-- worldline:value worldgen.125.classes -->153<!-- /worldline:value --> classes)** | **<!-- worldline:value worldgen.125.classes -->153<!-- /worldline:value -->** | **<!-- worldline:value pin.125.vanilla.worldgen.cov.mapped.lines.ratio_pct -->6,274 / 6,563 (95.6%)<!-- /worldline:value -->** | **<!-- worldline:value pin.125.vanilla.worldgen.cov.mapped.branches.ratio_pct -->3,802 / 4,173 (91.1%)<!-- /worldline:value -->** | **<!-- worldline:value cov.125.worldgen.dead_b -->88<!-- /worldline:value -->** | **<!-- worldline:value cov.125.worldgen.reach_branches_pct -->3,802 / 4,085 (93.1%)<!-- /worldline:value -->** | **<!-- worldline:value pin.125.vanilla.worldgen.cov.mapped.instructions.ratio_pct -->48,984 / 50,273 (97.4%)<!-- /worldline:value -->** |
+| **TOTAL (all <!-- worldline:value worldgen.125.classes -->153<!-- /worldline:value --> classes)** | **<!-- worldline:value worldgen.125.classes -->153<!-- /worldline:value -->** | **<!-- worldline:value pin.125.vanilla.worldgen.cov.mapped.lines.ratio_pct -->6,274 / 6,563 (95.6%)<!-- /worldline:value -->** | **<!-- worldline:value pin.125.vanilla.worldgen.cov.mapped.branches.ratio_pct -->3,802 / 4,173 (91.1%)<!-- /worldline:value -->** | **<!-- worldline:value cov.125.worldgen.dead_b -->104<!-- /worldline:value -->** | **<!-- worldline:value cov.125.worldgen.reach_branches_pct -->3,802 / 4,069 (93.4%)<!-- /worldline:value -->** | **<!-- worldline:value pin.125.vanilla.worldgen.cov.mapped.instructions.ratio_pct -->48,984 / 50,273 (97.4%)<!-- /worldline:value -->** |
 
 - **Dead-class audit:** The sole class at `0%` is `ComponentStrongholdRightTurn` (`dead-class:rta-unreachable`
   in `unreachable.tsv`). In vanilla 1.2.5, `ComponentStrongholdRightTurn extends ComponentStrongholdLeftTurn`
   without overriding static `findValidPlacement(...)`, so `StructureStrongholdPieces` always
   constructs `ComponentStrongholdLeftTurn` instead.
-- **Remaining <!-- worldline:value cov.125.worldgen.rem_reach_branches -->283<!-- /worldline:value --> uncovered reachable branches (`4,085 - 3,802`):**
+- **Remaining <!-- worldline:value cov.125.worldgen.rem_reach_branches -->267<!-- /worldline:value --> uncovered reachable branches (`4,085 - 3,802`):**
   - Tick-only / locator / harness-fixed paths: `MapGenStructure` (`24`, Eye of Ender / nearest
     structure lookup), `WorldChunkManagerHell` (`15`), `BiomeCache` (`10`), `WorldChunkManager`
     (`10`, non-null reuse arrays & ambient height temperature/rainfall), `BiomeGenBase` (`9`),

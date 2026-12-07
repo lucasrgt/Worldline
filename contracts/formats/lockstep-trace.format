@@ -73,7 +73,7 @@ enum simpleop logout look flying steer drop use-air close respawn wake swing abi
 enum moveop move movelook
 enum digop dig-start dig-finish dig-status
 enum targetop attack interact
-enum playerop tp logout eof move look movelook flying steer slot dig-start dig-finish dig-status drop place use-air attack interact click close respawn chat sneak wake swing sign pset pitem pspawn enchant stop-use sprint creative-slot abilities
+enum playerop tp logout eof move look movelook flying steer slot dig-start dig-finish dig-status drop place use-air attack interact click close respawn chat sneak wake swing sign pset pfill pitem pspawn enchant stop-use sprint creative-slot abilities
 enum flagop sneak sprint
 enum difficulty 0 1 2 3
 type savefile /level|level-new|ops|banned-players|banned-ips|white-list|player-tmp|player:[A-Za-z0-9_]+/
@@ -101,6 +101,7 @@ line seeds2 v2-4 once
   end-dist= long v4
 line config once
   mobs= bool01
+  animals= bool01 ?
   preload= uint
   ticks= uint
   digest-every= uint
@@ -378,6 +379,18 @@ line i pset v2-4
   x int
   y int
   z int
+  id int
+  meta int
+  ok bool01
+line i pfill v2-4 noscan
+  'pfill'
+  client uint
+  x1 int
+  y1 int
+  z1 int
+  x2 int
+  y2 int
+  z2 int
   id int
   meta int
   ok bool01

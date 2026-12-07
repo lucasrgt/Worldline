@@ -17,7 +17,7 @@ final class UnreachableBitmaskArgs {
 
     static void findAll(Map<String, UnreachableClassFile.Cls> classes, Set<String> reachable,
             Set<String> instantiated, Set<String> ldcClasses, boolean unboundedReflection,
-            Map<String, UnreachableCfg.CfgResult> cfgs,
+            Map<String, UnreachableCfg.CfgResult> cfgs, Map<String, int[]> retRange,
             Map<String, Map<Integer, UnreachableCfg.GuardReason>> out) {
         if (unboundedReflection) return;
         Map<String, int[]> paramRange = new HashMap<>();
@@ -35,7 +35,8 @@ final class UnreachableBitmaskArgs {
                 }
             }
         }
-        Map<String, Map<Integer, List<int[]>>> localBounds = collectBoundedLocals(classes, reachable);
+        Map<String, Map<Integer, List<int[]>>> localBounds = collectBoundedLocals(
+                classes, reachable, instantiated, cfgs, retRange);
         Map<String, List<String>> dispatchCache = new HashMap<>();
         for (int iter = 0; iter < 6; iter++) {
             boolean changed = false;
@@ -44,7 +45,7 @@ final class UnreachableBitmaskArgs {
                 UnreachableCfg.CfgResult cfg = cfgs.get(ck);
                 if (cm == null || cfg == null || UnreachableBounds.hasWide(cm.insns())) continue;
                 changed |= scanCaller(ck, cm, cfg, classes, instantiated,
-                        localBounds.getOrDefault(ck, Map.of()), dispatchCache, paramRange);
+                        localBounds.getOrDefault(ck, Map.of()), dispatchCache, retRange, paramRange);
             }
             if (!changed) break;
         }
@@ -74,7 +75,8 @@ final class UnreachableBitmaskArgs {
     private static boolean scanCaller(String ck, UnreachableClassFile.Mth cm,
             UnreachableCfg.CfgResult cfg, Map<String, UnreachableClassFile.Cls> classes,
             Set<String> instantiated, Map<Integer, List<int[]>> localBounds,
-            Map<String, List<String>> dispatchCache, Map<String, int[]> paramRange) {
+            Map<String, List<String>> dispatchCache, Map<String, int[]> retRange,
+            Map<String, int[]> paramRange) {
         boolean changed = false;
         List<UnreachableClassFile.Insn> insns = cm.insns();
         Set<Integer> targets = UnreachableHierarchy.allBranchTargets(cm);
@@ -97,8 +99,9 @@ final class UnreachableBitmaskArgs {
             int[] ends = locateArgEnds(insns, i, pds.size(), targets);
             for (int a = 0; a < pds.size(); a++) {
                 if (!"I".equals(pds.get(a))) continue;
-                int[] rng = ends != null
-                        ? evalArgRange(ck, insns, ends[a], targets, slotToParam, localBounds, paramRange)
+                int[] rng = ends[a] >= 0
+                        ? evalArgRange(ck, insns, ends[a], targets, slotToParam, localBounds,
+                                classes, instantiated, dispatchCache, retRange, paramRange)
                         : TOP;
                 for (String tk : callees) changed |= joinRange(paramRange, tk + "#" + a, rng);
             }
@@ -109,12 +112,13 @@ final class UnreachableBitmaskArgs {
     private static int[] locateArgEnds(List<UnreachableClassFile.Insn> insns, int callIdx,
             int arity, Set<Integer> targets) {
         int[] ends = new int[arity];
+        java.util.Arrays.fill(ends, -1);
         int pos = callIdx - 1;
         for (int a = arity - 1; a >= 0; a--) {
-            if (pos < 0 || targets.contains(insns.get(pos).pc())) return null;
+            if (pos < 0 || targets.contains(insns.get(pos).pc())) break;
             ends[a] = pos;
             int next = skipOneExpr(insns, pos, targets);
-            if (next < -1) return null;
+            if (next < -1) break;
             pos = next;
         }
         return ends;
@@ -124,11 +128,8 @@ final class UnreachableBitmaskArgs {
         UnreachableClassFile.Insn ins = insns.get(pos);
         int op = ins.op();
         if ((op >= 1 && op <= 45) || op == 178) return pos - 1;
-        if (op == 126 && pos >= 2 && !targets.contains(insns.get(pos - 1).pc())
-                && UnreachableHierarchy.intConstOf(insns.get(pos - 1)) != null) {
-            return skipOneExpr(insns, pos - 2, targets);
-        }
-        if ((op == 122 || op == 124) && pos >= 4 && !targets.contains(insns.get(pos - 1).pc())
+        if ((op == 96 || op == 100 || op == 126 || op == 122 || op == 124) && pos >= 2
+                && !targets.contains(insns.get(pos - 1).pc())
                 && UnreachableHierarchy.intConstOf(insns.get(pos - 1)) != null) {
             return skipOneExpr(insns, pos - 2, targets);
         }
@@ -137,11 +138,16 @@ final class UnreachableBitmaskArgs {
 
     private static int[] evalArgRange(String ck, List<UnreachableClassFile.Insn> insns, int pos,
             Set<Integer> targets, Map<Integer, Integer> slotToParam,
-            Map<Integer, List<int[]>> localBounds, Map<String, int[]> paramRange) {
+            Map<Integer, List<int[]>> localBounds, Map<String, UnreachableClassFile.Cls> classes,
+            Set<String> instantiated, Map<String, List<String>> dispatchCache,
+            Map<String, int[]> retRange, Map<String, int[]> paramRange) {
         Integer cv = UnreachableHierarchy.intConstOf(insns.get(pos));
         if (cv != null) return new int[] { cv, cv };
         Integer mask = UnreachableBitmaskProofs.bitmaskUpperAt(insns, pos, targets);
         if (mask != null) return new int[] { 0, mask };
+        int[] cr = UnreachableRetRangeProofs.callRetRange(
+                insns.get(pos), classes, instantiated, dispatchCache, retRange);
+        if (cr != null) return cr;
         Integer slot = UnreachableHierarchy.intLoadSlot(insns.get(pos));
         if (slot != null) {
             Integer pIdx = slotToParam.get(slot);
@@ -149,7 +155,7 @@ final class UnreachableBitmaskArgs {
             List<int[]> lbs = localBounds.get(slot);
             if (lbs != null) {
                 for (int[] lb : lbs) {
-                    if (pos >= lb[0] && pos < lb[1]) return new int[] { 0, lb[2] };
+                    if (pos >= lb[0] && pos < lb[1]) return new int[] { lb[3], lb[2] };
                 }
             }
         }
@@ -157,12 +163,23 @@ final class UnreachableBitmaskArgs {
     }
 
     private static Map<String, Map<Integer, List<int[]>>> collectBoundedLocals(
-            Map<String, UnreachableClassFile.Cls> classes, Set<String> reachable) {
+            Map<String, UnreachableClassFile.Cls> classes, Set<String> reachable,
+            Set<String> instantiated, Map<String, UnreachableCfg.CfgResult> cfgs,
+            Map<String, int[]> retRange) {
         Map<String, Map<Integer, List<int[]>>> out = new HashMap<>();
+        Map<String, List<String>> dc = new HashMap<>();
         for (String mk : reachable) {
             UnreachableClassFile.Mth m = UnreachableFreshInstanceProofs.methodOf(mk, classes);
-            if (m == null || UnreachableBounds.hasWide(m.insns())) continue;
+            UnreachableCfg.CfgResult cfg = cfgs.get(mk);
+            if (m == null || cfg == null || UnreachableBounds.hasWide(m.insns())) continue;
             Map<Integer, List<int[]>> bounds = findAllLoopBounds(m);
+            Map<Integer, int[]> retSlots = UnreachableRetRangeProofs.singleWriteRetSlots(
+                    m, m.insns(), UnreachableHierarchy.allBranchTargets(m), cfg,
+                    classes, instantiated, dc, retRange);
+            for (Map.Entry<Integer, int[]> e : retSlots.entrySet()) {
+                bounds.putIfAbsent(e.getKey(),
+                        List.of(new int[] { 0, m.insns().size(), e.getValue()[1], e.getValue()[0] }));
+            }
             if (!bounds.isEmpty()) out.put(mk, bounds);
         }
         return out;
@@ -205,7 +222,7 @@ final class UnreachableBitmaskArgs {
                     && noWritesInRange(insns, slot, i + 2, back - 1)
                     && !UnreachableBounds.hasExternalEntry(m, insns, pcToIdx, i + 2, back)) {
                 bounds.computeIfAbsent(slot, k -> new ArrayList<>())
-                        .add(new int[] { i + 5, back - 1, lim - 1 });
+                        .add(new int[] { i + 5, back - 1, lim - 1, 0 });
             }
         }
         return bounds;

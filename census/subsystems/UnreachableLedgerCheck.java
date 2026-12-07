@@ -155,6 +155,16 @@ public final class UnreachableLedgerCheck {
             problems.add("invalid proof syntax for " + row.key() + ": " + row.proof());
     }
 
+    private static final List<String> BRANCH_PROOFS = List.of(
+            "const-field-zero:", "const-field-init:", "dead-instanceof:", "const-nextint1:",
+            "const-nextint-range:", "int-range:", "double-bound:", "const-call-arg:",
+            "call-arg-range:", "fresh-single-use-zero:", "const-size-buffer:", "implied-can-place:",
+            "byte-array-value-set:", "int-field-range:", "const-ref-field:", "arg-type:",
+            "bitmask-range:", "bitmask-switch:", "nonnull-field:", "nonnull-ref:", "local-null:",
+            "enum-exhaustive:", "const-null-arg:", "always-instanceof:", "subclass-only-field:",
+            "const-call-ret:", "string-prefix:", "list-elem-id:", "load-excl-field:",
+            "const-list-id:", "const-literal:", "const-factory-arg:");
+
     private static boolean validProofSyntax(String kind, String proof) {
         return switch (kind) {
             case "class" -> proof.equals("dead-class:rta-unreachable")
@@ -163,33 +173,8 @@ public final class UnreachableLedgerCheck {
                     || proof.equals("dead-method:rta-zero-callers");
             case "handler" -> proof.startsWith("dead-handler:unthrowable-catch:");
             case "nonterm-branch" -> proof.startsWith("nonterm-branch:border-light-loop:");
-            case "branch" -> proof.startsWith("dead-branch:const-field-zero:")
-                    || proof.startsWith("dead-branch:const-field-init:")
-                    || proof.startsWith("dead-branch:dead-instanceof:")
-                    || proof.startsWith("dead-branch:const-nextint1:")
-                    || proof.startsWith("dead-branch:const-nextint-range:")
-                    || proof.startsWith("dead-branch:int-range:")
-                    || proof.startsWith("dead-branch:double-bound:")
-                    || proof.startsWith("dead-branch:const-call-arg:")
-                    || proof.startsWith("dead-branch:call-arg-range:")
-                    || proof.startsWith("dead-branch:fresh-single-use-zero:")
-                    || proof.startsWith("dead-branch:const-size-buffer:")
-                    || proof.startsWith("dead-branch:implied-can-place:")
-                    || proof.startsWith("dead-branch:byte-array-value-set:")
-                    || proof.startsWith("dead-branch:int-field-range:")
-                    || proof.startsWith("dead-branch:const-ref-field:")
-                    || proof.startsWith("dead-branch:arg-type:")
-                    || proof.startsWith("dead-branch:bitmask-range:")
-                    || proof.startsWith("dead-branch:bitmask-switch:")
-                    || proof.startsWith("dead-branch:nonnull-field:")
-                    || proof.startsWith("dead-branch:nonnull-ref:")
-                    || proof.startsWith("dead-branch:const-call-ret:")
-                    || proof.startsWith("dead-branch:string-prefix:")
-                    || proof.startsWith("dead-branch:list-elem-id:")
-                    || proof.startsWith("dead-branch:load-excl-field:")
-                    || proof.startsWith("dead-branch:const-list-id:")
-                    || proof.startsWith("dead-branch:const-literal:")
-                    || proof.startsWith("dead-branch:const-factory-arg:");
+            case "branch" -> proof.startsWith("dead-branch:")
+                    && BRANCH_PROOFS.stream().anyMatch(p -> proof.startsWith(p, 12));
             default -> false;
         };
     }

@@ -13,8 +13,8 @@ reproducible outputs as evidence.
   [evidence/manifest.properties](evidence/manifest.properties) seals <!-- worldline:value manifest.entries -->51<!-- /worldline:value --> entries: <!-- worldline:value manifest.b173.entries -->37<!-- /worldline:value --> for
   Beta 1.7.3 and <!-- worldline:value manifest.125.entries -->14<!-- /worldline:value --> for Minecraft 1.2.5.
 - **Nine domains** ([domains](docs/reference/domains.md)):
-  - `server-simulation`: <!-- worldline:value manifest.b173.vanilla.server-simulation.cases -->66<!-- /worldline:value --> Beta 1.7.3 cases (`evidence/manifest.properties`,
-    `receipts/seal.properties`; `PIN` records <!-- worldline:value cov.b173.server.all.raw_methods.compact -->2683/3288<!-- /worldline:value --> official methods across <!-- worldline:value manifest.b173.vanilla.server-simulation.cases -->66<!-- /worldline:value --> runs) and
+  - `server-simulation`: <!-- worldline:value manifest.b173.vanilla.server-simulation.cases -->82<!-- /worldline:value --> Beta 1.7.3 cases (`evidence/manifest.properties`,
+    `receipts/seal.properties`; `PIN` records <!-- worldline:value cov.b173.server.all.raw_methods.compact -->2709/3288<!-- /worldline:value --> official methods across <!-- worldline:value manifest.b173.vanilla.server-simulation.cases -->82<!-- /worldline:value --> runs) and
     <!-- worldline:value manifest.125.vanilla.server-simulation.cases -->32<!-- /worldline:value --> Minecraft 1.2.5 cases (<!-- worldline:value cov.125.server.all.raw_methods.compact -->4491/5587<!-- /worldline:value --> official methods; `-XX:hashCode=2`).
   - `client-simulation`: <!-- worldline:value manifest.b173.vanilla.client-simulation.cases -->89<!-- /worldline:value --> Beta 1.7.3 manifest entries (`controlled-client-tick`, <!-- worldline:value manifest.b173.vanilla.client-simulation.headless -->55<!-- /worldline:value --> headless
     scripts, <!-- worldline:value manifest.b173.vanilla.client-simulation.window -->14<!-- /worldline:value --> window entries, <!-- worldline:value manifest.b173.vanilla.client-simulation.connect -->20<!-- /worldline:value --> connect-mode
@@ -27,9 +27,9 @@ reproducible outputs as evidence.
     reachable) single-client, two-client and 16-client session transcripts, plus crossplay, wire-barrier models, and Beta 1.7.3 single-client lockstep replay.
   - `lighting`: <!-- worldline:value manifest.b173.vanilla.lighting.cases -->6<!-- /worldline:value --> Beta 1.7.3 server lighting cases
     ([PIN](evidence/b1.7.3/vanilla/lighting/PIN)).
-  - `worldgen`: <!-- worldline:value worldgen.b173.traces -->61<!-- /worldline:value --> Beta 1.7.3 terrain traces (<!-- worldline:value cov.b173.worldgen.reach_branches.compact -->1400/1427<!-- /worldline:value --> reachable mapped branches in
+  - `worldgen`: <!-- worldline:value worldgen.b173.traces -->61<!-- /worldline:value --> Beta 1.7.3 terrain traces (<!-- worldline:value cov.b173.worldgen.reach_branches.compact -->1400/1411<!-- /worldline:value --> reachable mapped branches in
     [PIN](evidence/b1.7.3/vanilla/worldgen/PIN)) and <!-- worldline:value worldgen.125.traces -->67<!-- /worldline:value --> Minecraft 1.2.5 terrain traces
-    (<!-- worldline:value cov.125.worldgen.reach_branches.compact -->3802/4085<!-- /worldline:value --> reachable mapped branches in [PIN](evidence/1.2.5/vanilla/worldgen/PIN)).
+    (<!-- worldline:value cov.125.worldgen.reach_branches.compact -->3802/4069<!-- /worldline:value --> reachable mapped branches in [PIN](evidence/1.2.5/vanilla/worldgen/PIN)).
   - `saves`: <!-- worldline:value saves.b173.cases -->27<!-- /worldline:value --> Beta 1.7.3 McRegion cases with <!-- worldline:value saves.b173.schemas -->36<!-- /worldline:value --> NBT schemas (`evidence/b1.7.3/vanilla/saves/`)
     and <!-- worldline:value saves.125.cases -->29<!-- /worldline:value --> Minecraft 1.2.5 Anvil/McRegion-upgrade cases with <!-- worldline:value saves.125.schemas -->57<!-- /worldline:value --> NBT schemas
     (`evidence/1.2.5/vanilla/saves/`).

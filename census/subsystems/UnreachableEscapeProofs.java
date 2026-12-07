@@ -14,18 +14,24 @@ final class UnreachableEscapeProofs {
 
     static EscapeResult analyze(Map<String, UnreachableClassFile.Cls> classes,
             Set<String> reachable, Set<String> instantiated, Set<String> ldcClasses,
-            Set<Integer> reflectedArities, boolean unboundedReflection, EscapeResult prev) {
+            Set<Integer> reflectedArities, boolean unboundedReflection,
+            Map<String, UnreachableCfg.CfgResult> cfgs, UnreachableClosedTypeProofs.TypeState ts,
+            EscapeResult prev, boolean graphChanged) {
         if (unboundedReflection
                 || UnreachableFieldRangeProofs.usesReflectiveFieldWrite(classes, reachable)) {
             return EscapeResult.EMPTY;
         }
         Set<String> blocked = new HashSet<>(prev.blockedMethods());
-        blocked.addAll(UnreachableVirtualGuardProofs.findBlocked(classes, reachable, instantiated));
-        blocked.addAll(UnreachableFieldTypeProofs.findBlocked(classes, reachable, instantiated, ldcClasses));
-        Set<String> hostLdc = reflectedCtors(classes, ldcClasses, reflectedArities);
-        blocked.addAll(UnreachableHostFieldProofs.findBlocked(
-                classes, reachable, instantiated, ldcClasses, hostLdc));
-        blocked.addAll(UnreachableShadowedCallerProofs.findBlocked(classes));
+        if (graphChanged) {
+            blocked.addAll(UnreachableVirtualGuardProofs.findBlocked(classes, reachable, instantiated));
+            blocked.addAll(UnreachableFieldTypeProofs.findBlocked(classes, reachable, instantiated, ldcClasses));
+            Set<String> hostLdc = reflectedCtors(classes, ldcClasses, reflectedArities);
+            blocked.addAll(UnreachableHostFieldProofs.findBlocked(
+                    classes, reachable, instantiated, ldcClasses, hostLdc));
+            blocked.addAll(UnreachableShadowedCallerProofs.findBlocked(classes));
+        }
+        blocked.addAll(UnreachableClosedTypeProofs.findBlocked(
+                classes, reachable, instantiated, ldcClasses, reflectedArities, ts, cfgs));
         Set<String> nonEscObj = new HashSet<>();
         Map<String, Set<String>> narrowIface = new HashMap<>();
         UnreachableWrappedIfaceProofs.findNarrowSigs(

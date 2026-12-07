@@ -23,39 +23,10 @@ final class UnreachableLocalConstProofs {
             if (m == null || cfg == null || UnreachableBounds.hasWide(m.insns())) continue;
             List<UnreachableClassFile.Insn> insns = m.insns();
             Set<Integer> targets = UnreachableHierarchy.allBranchTargets(m);
-            if (!cfg.guardReasons().isEmpty()) {
-                int ps = UnreachableBounds.paramSlotCount(m);
-                Map<Integer, Set<Integer>> liveKs = new HashMap<>();
-                Set<Integer> hasDead = new HashSet<>();
-                for (int i = 0; i < insns.size(); i++) {
-                    UnreachableClassFile.Insn ins = insns.get(i);
-                    int op = ins.op();
-                    Integer st = op == 132 ? Integer.valueOf(ins.intVal())
-                            : UnreachableHierarchy.intStoreSlot(ins);
-                    if (st == null || st < ps) continue;
-                    if (!cfg.live().get(i)) { hasDead.add(st); continue; }
-                    if (op != 132 && i > 0 && !targets.contains(ins.pc()) && cfg.live().get(i - 1)) {
-                        Integer cv = UnreachableHierarchy.intConstOf(insns.get(i - 1));
-                        if (cv != null) liveKs.computeIfAbsent(st, x -> new HashSet<>()).add(cv);
-                    }
-                }
-                hasDead.retainAll(liveKs.keySet());
-                if (!hasDead.isEmpty()) {
-                    Map<Integer, Integer> pcToIdx = new HashMap<>(insns.size() * 2);
-                    for (int i = 0; i < insns.size(); i++) pcToIdx.put(insns.get(i).pc(), i);
-                    Map<Integer, UnreachableCfg.GuardReason> found =
-                            out.computeIfAbsent(mkey, x -> new LinkedHashMap<>());
-                    for (int s : hasDead) {
-                        for (int k : liveKs.get(s)) {
-                            propConst(m, insns, targets, pcToIdx, cfg, s, k, found);
-                        }
-                    }
-                }
-            }
-            UnreachableLocalConstOnly.find(m, insns, targets, cfg,
-                    out.computeIfAbsent(mkey, x -> new LinkedHashMap<>()));
-            findImpliedEqReturns(m, insns, targets,
-                    out.computeIfAbsent(mkey, x -> new LinkedHashMap<>()));
+            Map<Integer, UnreachableCfg.GuardReason> found =
+                    out.computeIfAbsent(mkey, x -> new LinkedHashMap<>());
+            UnreachableLocalConstOnly.findAll(m, insns, targets, cfg, found);
+            findImpliedEqReturns(m, insns, targets, found);
             if ("([DIIIIII)[D".equals(m.desc())) {
                 findLoopFracClamps(mkey, m, insns, targets, classes, reachable, cfgs, out);
             }
@@ -117,9 +88,7 @@ final class UnreachableLocalConstProofs {
             UnreachableCfg.CfgResult cfg, int i, int slot, int kVal, int cur) {
         UnreachableClassFile.Insn ins = insns.get(i);
         int op = ins.op();
-        if ((op >= 55 && op <= 58 && ins.intVal() == slot)
-                || (op >= 63 && op <= 78 && (op - 63) % 4 == slot)
-                || (op == 132 && ins.intVal() == slot)) {
+        if (UnreachableLocalNullProofs.overwritesSlotNonInt(ins, slot) || (op == 132 && ins.intVal() == slot)) {
             return 1;
         }
         Integer st = UnreachableHierarchy.intStoreSlot(ins);

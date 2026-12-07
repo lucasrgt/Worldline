@@ -1,0 +1,930 @@
+lockstep-script 2
+# World, Chunk, PistonMoving, NBT MobSpawners (FIXED chunk z=-2 inside chunk (13,-2):
+# Slime@y=10 (@37), Slime@y=118 (@75), PigZombie (@7), Ghast (@26), Pig@y=0 (@76), Giant@dark (@43)),
+# PistonBase @284 (retract sticky piston facing Block36+Chest TE) & @289 (vertical piston),
+# BlockPistonMoving @29/@35 (Arrows onto blockId=0 & blockId=36),
+# EntityFlying @190/@289 (NBT Ghast on_g=1), Entity.onEntityUpdate @148 (NBT Pig MotionY=-8 into water),
+# 5x l_()Z @4 + World.checkIfAABBIsClear @36 (attack Boat + place stone same tick; TNT kills 5 entities before Arrows),
+# Chunk.needsSaving @32 (double /save-all on same tick), EntityPlayerMP @52 & @314, Chest Minecart Count=100 (@19) (v8).
+seed 17320110707
+rand-seed 17320580701
+dist-seed 17320580702
+math-seed 17320580703
+entity-seed 17320580704
+container-seed 17320580705
+nether-rand-seed 17320580711
+nether-dist-seed 17320580712
+mobs 0
+animals 1
+preload 196
+anchor client
+nether 0
+pvp 0
+spawn -34 64 -19
+time 14000
+observe-every 20
+ticks 240
+digest-every 60
+@ 1 login 1 vault 1
+@ 4 fill 22 117 -3 27 117 3 1 0
+@ 5 fill 10 0 0 10 127 0 0 0
+@ 5 fill 12 0 0 12 127 0 0 0
+@ 5 set 24 118 0 46 0
+@ 5 set 24 118 1 76 5
+@ 6 set 9 0 0 1 0
+@ 6 set 10 0 -1 1 0
+@ 6 set 10 0 1 1 0
+@ 6 set 11 0 0 1 0
+@ 6 set 10 0 0 9 0
+@ 6 set 14 0 0 89 0
+@ 6 set 14 127 0 89 0
+@ 6 set 16 117 0 1 0
+@ 6 set 16 121 0 10 0
+@ 6 set 15 119 0 1 0
+@ 6 set 16 119 -1 1 0
+@ 6 set 16 119 1 1 0
+@ 6 set 17 119 0 1 0
+@ 6 set 18 117 0 1 0
+@ 6 set 18 118 0 50 5
+@ 6 set 20 117 0 1 0
+@ 6 set 20 118 0 33 1
+@ 6 fill -4 117 -4 -1 117 -1 1 0
+@ 6 fill 20 119 0 20 120 0 1 0
+@ 6 fill 1 117 0 4 117 0 49 0
+@ 6 set 1 118 0 49 0
+@ 6 fill 1 121 0 4 121 0 49 0
+@ 6 set 4 118 0 49 0
+@ 6 fill 2 118 0 3 118 0 0 0
+@ 6 set 1 119 0 49 0
+@ 6 set 4 119 0 49 0
+@ 6 fill 2 119 0 3 119 0 0 0
+@ 6 set 1 120 0 49 0
+@ 6 set 4 120 0 49 0
+@ 6 fill 2 120 0 3 120 0 0 0
+@ 7 spawn 10 0 0 Pig 0
+@ 7 spawn 12 1 0 Boat 0
+@ 7 set 14 0 0 0 0
+@ 7 set 14 127 0 0 0
+@ 7 set 18 122 0 12 0
+@ 7 set 21 118 0 76 5
+@ 7 set 2 118 0 51 0
+@ 8 tp 1 219.5 118 -19.5
+@ 11 set 21 118 0 0 0
+@ 12 spawn 16 119 0 Pig 0
+@ 14 fill 248 117 -10 258 117 2 1 0
+@ 14 fill 248 118 -10 258 122 2 0 0
+@ 14 fill 248 9 -10 258 9 2 1 0
+@ 14 fill 248 10 -10 258 13 2 0 0
+@ 15 set 25 118 0 46 0
+@ 15 set 25 118 1 76 5
+@ 15 set 249 118 0 54 0
+@ 15 fill 250 118 0 252 118 0 36 0
+@ 15 set 253 118 0 1 0
+@ 15 fill 254 118 0 256 118 0 36 0
+@ 15 set 250 127 1 1 0
+@ 15 set 251 117 1 0 0
+@ 15 set 252 117 1 44 0
+@ 15 set 248 118 -5 76 5
+@ 15 set 249 118 -5 29 13
+@ 15 set 250 118 -5 34 13
+@ 15 set 251 118 -5 36 0
+@ 15 fill 255 118 -6 255 118 -4 1 0
+@ 15 set 256 118 -6 1 0
+@ 15 set 256 118 -5 9 0
+@ 15 fill 251 118 -10 255 122 -10 1 0
+@ 15 fill 251 118 -9 251 122 -7 1 0
+@ 15 fill 252 122 -9 255 122 -7 1 0
+@ 15 fill 255 118 -9 255 121 -7 1 0
+@ 15 fill 256 118 -4 257 118 -4 1 0
+@ 15 fill 257 118 -6 257 118 -5 1 0
+@ 15 set 250 10 -2 52 0
+@ 15 set 251 118 -2 52 0
+@ 15 set 252 0 -2 52 0
+@ 15 set 253 118 -2 52 0
+@ 15 set 255 118 -2 52 0
+@ 15 fill 252 1 -2 252 2 -2 0 0
+@ 15 fill 253 0 -2 253 1 -2 0 0
+@ 15 set 253 118 -8 52 0
+@ 15 set 256 118 1 66 1
+@ 22 chat 1 /save-all
+@ 22 chat 1 /save-all
+@ 26 pitem 1 0 0 0 1 16 0
+@ 26 spawn -2 118 -2 Boat 0
+@ 26 tp 1 -35.5 118 -21.5
+@ 30 fill -20 110 -24 -11 110 -14 12 0
+@ 30 fill -10 110 -24 -1 110 -14 13 0
+@ 30 fill -20 111 -24 -11 111 -14 12 0
+@ 30 fill -10 111 -24 -1 111 -14 13 0
+@ 30 fill -20 112 -24 -11 112 -14 12 0
+@ 30 fill -10 112 -24 -1 112 -14 13 0
+@ 30 fill -20 113 -24 -11 113 -14 12 0
+@ 30 fill -10 113 -24 -1 113 -14 13 0
+@ 30 fill -20 114 -24 -11 114 -14 12 0
+@ 30 fill -10 114 -24 -5 114 -14 13 0
+@ 30 fill -4 114 -24 -4 114 -21 13 0
+@ 31 fill -20 110 -24 -20 110 -14 0 0
+@ 31 fill -19 110 -24 -19 110 -21 0 0
+@ 38 slot 1 0
+@ 40 attack 1 Boat
+@ 40 place 1 0 -1 1 1
+@ 44 tp 1 -31.5 118 -18.5
+@ 60 nbt chunk:250:0 Level/Entities list
+@ 60 nbt chunk:250:0 Level/TileEntities list
+@ 60 nbt chunk:250:0 Level/Entities/#0 compound
+@ 60 nbt chunk:250:0 Level/Entities/#0/id string Arrow
+@ 60 nbt chunk:250:0 Level/Entities/#0/Pos list
+@ 60 nbt chunk:250:0 Level/Entities/#0/Pos/#0 double NaN
+@ 60 nbt chunk:250:0 Level/Entities/#0/Pos/#1 double 119.0
+@ 60 nbt chunk:250:0 Level/Entities/#0/Pos/#2 double -18.5
+@ 60 nbt chunk:250:0 Level/Entities/#0/Motion list
+@ 60 nbt chunk:250:0 Level/Entities/#0/Motion/#0 double 0.0
+@ 60 nbt chunk:250:0 Level/Entities/#0/Motion/#1 double 0.0
+@ 60 nbt chunk:250:0 Level/Entities/#0/Motion/#2 double 0.0
+@ 60 nbt chunk:250:0 Level/Entities/#0/Rotation list
+@ 60 nbt chunk:250:0 Level/Entities/#0/Rotation/#0 float 1.0
+@ 60 nbt chunk:250:0 Level/Entities/#0/Rotation/#1 float 1.0
+@ 60 nbt chunk:250:0 Level/Entities/#0/FallDistance float 0
+@ 60 nbt chunk:250:0 Level/Entities/#0/Fire short -1
+@ 60 nbt chunk:250:0 Level/Entities/#0/Air short 300
+@ 60 nbt chunk:250:0 Level/Entities/#0/OnGround byte 0
+@ 60 nbt chunk:250:0 Level/Entities/#0/xTile short 216
+@ 60 nbt chunk:250:0 Level/Entities/#0/yTile short 117
+@ 60 nbt chunk:250:0 Level/Entities/#0/zTile short -19
+@ 60 nbt chunk:250:0 Level/Entities/#0/inTile byte 1
+@ 60 nbt chunk:250:0 Level/Entities/#0/inData byte 0
+@ 60 nbt chunk:250:0 Level/Entities/#0/shake byte 0
+@ 60 nbt chunk:250:0 Level/Entities/#0/inGround byte 1
+@ 60 nbt chunk:250:0 Level/Entities/#0/player byte 0
+@ 60 nbt chunk:250:0 Level/Entities/#1 compound
+@ 60 nbt chunk:250:0 Level/Entities/#1/id string Arrow
+@ 60 nbt chunk:250:0 Level/Entities/#1/Pos list
+@ 60 nbt chunk:250:0 Level/Entities/#1/Pos/#0 double -Infinity
+@ 60 nbt chunk:250:0 Level/Entities/#1/Pos/#1 double 119.0
+@ 60 nbt chunk:250:0 Level/Entities/#1/Pos/#2 double -18.5
+@ 60 nbt chunk:250:0 Level/Entities/#1/Motion list
+@ 60 nbt chunk:250:0 Level/Entities/#1/Motion/#0 double 0.0
+@ 60 nbt chunk:250:0 Level/Entities/#1/Motion/#1 double 0.0
+@ 60 nbt chunk:250:0 Level/Entities/#1/Motion/#2 double 0.0
+@ 60 nbt chunk:250:0 Level/Entities/#1/Rotation list
+@ 60 nbt chunk:250:0 Level/Entities/#1/Rotation/#0 float 1.0
+@ 60 nbt chunk:250:0 Level/Entities/#1/Rotation/#1 float 1.0
+@ 60 nbt chunk:250:0 Level/Entities/#1/FallDistance float 0
+@ 60 nbt chunk:250:0 Level/Entities/#1/Fire short -1
+@ 60 nbt chunk:250:0 Level/Entities/#1/Air short 300
+@ 60 nbt chunk:250:0 Level/Entities/#1/OnGround byte 0
+@ 60 nbt chunk:250:0 Level/Entities/#1/xTile short 216
+@ 60 nbt chunk:250:0 Level/Entities/#1/yTile short 117
+@ 60 nbt chunk:250:0 Level/Entities/#1/zTile short -19
+@ 60 nbt chunk:250:0 Level/Entities/#1/inTile byte 1
+@ 60 nbt chunk:250:0 Level/Entities/#1/inData byte 0
+@ 60 nbt chunk:250:0 Level/Entities/#1/shake byte 0
+@ 60 nbt chunk:250:0 Level/Entities/#1/inGround byte 1
+@ 60 nbt chunk:250:0 Level/Entities/#1/player byte 0
+@ 60 nbt chunk:250:0 Level/Entities/#2 compound
+@ 60 nbt chunk:250:0 Level/Entities/#2/id string Arrow
+@ 60 nbt chunk:250:0 Level/Entities/#2/Pos list
+@ 60 nbt chunk:250:0 Level/Entities/#2/Pos/#0 double 216.5
+@ 60 nbt chunk:250:0 Level/Entities/#2/Pos/#1 double NaN
+@ 60 nbt chunk:250:0 Level/Entities/#2/Pos/#2 double -18.5
+@ 60 nbt chunk:250:0 Level/Entities/#2/Motion list
+@ 60 nbt chunk:250:0 Level/Entities/#2/Motion/#0 double 0.0
+@ 60 nbt chunk:250:0 Level/Entities/#2/Motion/#1 double 0.0
+@ 60 nbt chunk:250:0 Level/Entities/#2/Motion/#2 double 0.0
+@ 60 nbt chunk:250:0 Level/Entities/#2/Rotation list
+@ 60 nbt chunk:250:0 Level/Entities/#2/Rotation/#0 float 1.0
+@ 60 nbt chunk:250:0 Level/Entities/#2/Rotation/#1 float 1.0
+@ 60 nbt chunk:250:0 Level/Entities/#2/FallDistance float 0
+@ 60 nbt chunk:250:0 Level/Entities/#2/Fire short -1
+@ 60 nbt chunk:250:0 Level/Entities/#2/Air short 300
+@ 60 nbt chunk:250:0 Level/Entities/#2/OnGround byte 0
+@ 60 nbt chunk:250:0 Level/Entities/#2/xTile short 216
+@ 60 nbt chunk:250:0 Level/Entities/#2/yTile short 117
+@ 60 nbt chunk:250:0 Level/Entities/#2/zTile short -19
+@ 60 nbt chunk:250:0 Level/Entities/#2/inTile byte 1
+@ 60 nbt chunk:250:0 Level/Entities/#2/inData byte 0
+@ 60 nbt chunk:250:0 Level/Entities/#2/shake byte 0
+@ 60 nbt chunk:250:0 Level/Entities/#2/inGround byte 1
+@ 60 nbt chunk:250:0 Level/Entities/#2/player byte 0
+@ 60 nbt chunk:250:0 Level/Entities/#3 compound
+@ 60 nbt chunk:250:0 Level/Entities/#3/id string Arrow
+@ 60 nbt chunk:250:0 Level/Entities/#3/Pos list
+@ 60 nbt chunk:250:0 Level/Entities/#3/Pos/#0 double 216.5
+@ 60 nbt chunk:250:0 Level/Entities/#3/Pos/#1 double -Infinity
+@ 60 nbt chunk:250:0 Level/Entities/#3/Pos/#2 double -18.5
+@ 60 nbt chunk:250:0 Level/Entities/#3/Motion list
+@ 60 nbt chunk:250:0 Level/Entities/#3/Motion/#0 double 0.0
+@ 60 nbt chunk:250:0 Level/Entities/#3/Motion/#1 double 0.0
+@ 60 nbt chunk:250:0 Level/Entities/#3/Motion/#2 double 0.0
+@ 60 nbt chunk:250:0 Level/Entities/#3/Rotation list
+@ 60 nbt chunk:250:0 Level/Entities/#3/Rotation/#0 float 1.0
+@ 60 nbt chunk:250:0 Level/Entities/#3/Rotation/#1 float 1.0
+@ 60 nbt chunk:250:0 Level/Entities/#3/FallDistance float 0
+@ 60 nbt chunk:250:0 Level/Entities/#3/Fire short -1
+@ 60 nbt chunk:250:0 Level/Entities/#3/Air short 300
+@ 60 nbt chunk:250:0 Level/Entities/#3/OnGround byte 0
+@ 60 nbt chunk:250:0 Level/Entities/#3/xTile short 216
+@ 60 nbt chunk:250:0 Level/Entities/#3/yTile short 117
+@ 60 nbt chunk:250:0 Level/Entities/#3/zTile short -19
+@ 60 nbt chunk:250:0 Level/Entities/#3/inTile byte 1
+@ 60 nbt chunk:250:0 Level/Entities/#3/inData byte 0
+@ 60 nbt chunk:250:0 Level/Entities/#3/shake byte 0
+@ 60 nbt chunk:250:0 Level/Entities/#3/inGround byte 1
+@ 60 nbt chunk:250:0 Level/Entities/#3/player byte 0
+@ 60 nbt chunk:250:0 Level/Entities/#4 compound
+@ 60 nbt chunk:250:0 Level/Entities/#4/id string Arrow
+@ 60 nbt chunk:250:0 Level/Entities/#4/Pos list
+@ 60 nbt chunk:250:0 Level/Entities/#4/Pos/#0 double 216.5
+@ 60 nbt chunk:250:0 Level/Entities/#4/Pos/#1 double 119.0
+@ 60 nbt chunk:250:0 Level/Entities/#4/Pos/#2 double NaN
+@ 60 nbt chunk:250:0 Level/Entities/#4/Motion list
+@ 60 nbt chunk:250:0 Level/Entities/#4/Motion/#0 double 0.0
+@ 60 nbt chunk:250:0 Level/Entities/#4/Motion/#1 double 0.0
+@ 60 nbt chunk:250:0 Level/Entities/#4/Motion/#2 double 0.0
+@ 60 nbt chunk:250:0 Level/Entities/#4/Rotation list
+@ 60 nbt chunk:250:0 Level/Entities/#4/Rotation/#0 float 1.0
+@ 60 nbt chunk:250:0 Level/Entities/#4/Rotation/#1 float 1.0
+@ 60 nbt chunk:250:0 Level/Entities/#4/FallDistance float 0
+@ 60 nbt chunk:250:0 Level/Entities/#4/Fire short -1
+@ 60 nbt chunk:250:0 Level/Entities/#4/Air short 300
+@ 60 nbt chunk:250:0 Level/Entities/#4/OnGround byte 0
+@ 60 nbt chunk:250:0 Level/Entities/#4/xTile short 216
+@ 60 nbt chunk:250:0 Level/Entities/#4/yTile short 117
+@ 60 nbt chunk:250:0 Level/Entities/#4/zTile short -19
+@ 60 nbt chunk:250:0 Level/Entities/#4/inTile byte 1
+@ 60 nbt chunk:250:0 Level/Entities/#4/inData byte 0
+@ 60 nbt chunk:250:0 Level/Entities/#4/shake byte 0
+@ 60 nbt chunk:250:0 Level/Entities/#4/inGround byte 1
+@ 60 nbt chunk:250:0 Level/Entities/#4/player byte 0
+@ 60 nbt chunk:250:0 Level/Entities/#5 compound
+@ 60 nbt chunk:250:0 Level/Entities/#5/id string Arrow
+@ 60 nbt chunk:250:0 Level/Entities/#5/Pos list
+@ 60 nbt chunk:250:0 Level/Entities/#5/Pos/#0 double 216.5
+@ 60 nbt chunk:250:0 Level/Entities/#5/Pos/#1 double 119.0
+@ 60 nbt chunk:250:0 Level/Entities/#5/Pos/#2 double -Infinity
+@ 60 nbt chunk:250:0 Level/Entities/#5/Motion list
+@ 60 nbt chunk:250:0 Level/Entities/#5/Motion/#0 double 0.0
+@ 60 nbt chunk:250:0 Level/Entities/#5/Motion/#1 double 0.0
+@ 60 nbt chunk:250:0 Level/Entities/#5/Motion/#2 double 0.0
+@ 60 nbt chunk:250:0 Level/Entities/#5/Rotation list
+@ 60 nbt chunk:250:0 Level/Entities/#5/Rotation/#0 float 1.0
+@ 60 nbt chunk:250:0 Level/Entities/#5/Rotation/#1 float 1.0
+@ 60 nbt chunk:250:0 Level/Entities/#5/FallDistance float 0
+@ 60 nbt chunk:250:0 Level/Entities/#5/Fire short -1
+@ 60 nbt chunk:250:0 Level/Entities/#5/Air short 300
+@ 60 nbt chunk:250:0 Level/Entities/#5/OnGround byte 0
+@ 60 nbt chunk:250:0 Level/Entities/#5/xTile short 216
+@ 60 nbt chunk:250:0 Level/Entities/#5/yTile short 117
+@ 60 nbt chunk:250:0 Level/Entities/#5/zTile short -19
+@ 60 nbt chunk:250:0 Level/Entities/#5/inTile byte 1
+@ 60 nbt chunk:250:0 Level/Entities/#5/inData byte 0
+@ 60 nbt chunk:250:0 Level/Entities/#5/shake byte 0
+@ 60 nbt chunk:250:0 Level/Entities/#5/inGround byte 1
+@ 60 nbt chunk:250:0 Level/Entities/#5/player byte 0
+@ 60 nbt chunk:250:0 Level/Entities/#6 compound
+@ 60 nbt chunk:250:0 Level/Entities/#6/id string Arrow
+@ 60 nbt chunk:250:0 Level/Entities/#6/Pos list
+@ 60 nbt chunk:250:0 Level/Entities/#6/Pos/#0 double 216.5
+@ 60 nbt chunk:250:0 Level/Entities/#6/Pos/#1 double 119.0
+@ 60 nbt chunk:250:0 Level/Entities/#6/Pos/#2 double -18.5
+@ 60 nbt chunk:250:0 Level/Entities/#6/Motion list
+@ 60 nbt chunk:250:0 Level/Entities/#6/Motion/#0 double 0.0
+@ 60 nbt chunk:250:0 Level/Entities/#6/Motion/#1 double 0.0
+@ 60 nbt chunk:250:0 Level/Entities/#6/Motion/#2 double 0.0
+@ 60 nbt chunk:250:0 Level/Entities/#6/Rotation list
+@ 60 nbt chunk:250:0 Level/Entities/#6/Rotation/#0 float 1.0
+@ 60 nbt chunk:250:0 Level/Entities/#6/Rotation/#1 float NaN
+@ 60 nbt chunk:250:0 Level/Entities/#6/FallDistance float 0
+@ 60 nbt chunk:250:0 Level/Entities/#6/Fire short -1
+@ 60 nbt chunk:250:0 Level/Entities/#6/Air short 300
+@ 60 nbt chunk:250:0 Level/Entities/#6/OnGround byte 0
+@ 60 nbt chunk:250:0 Level/Entities/#6/xTile short 216
+@ 60 nbt chunk:250:0 Level/Entities/#6/yTile short 117
+@ 60 nbt chunk:250:0 Level/Entities/#6/zTile short -19
+@ 60 nbt chunk:250:0 Level/Entities/#6/inTile byte 1
+@ 60 nbt chunk:250:0 Level/Entities/#6/inData byte 0
+@ 60 nbt chunk:250:0 Level/Entities/#6/shake byte 0
+@ 60 nbt chunk:250:0 Level/Entities/#6/inGround byte 1
+@ 60 nbt chunk:250:0 Level/Entities/#6/player byte 0
+@ 60 nbt chunk:250:0 Level/Entities/#7 compound
+@ 60 nbt chunk:250:0 Level/Entities/#7/id string Arrow
+@ 60 nbt chunk:250:0 Level/Entities/#7/Pos list
+@ 60 nbt chunk:250:0 Level/Entities/#7/Pos/#0 double 216.5
+@ 60 nbt chunk:250:0 Level/Entities/#7/Pos/#1 double 119.0
+@ 60 nbt chunk:250:0 Level/Entities/#7/Pos/#2 double -18.5
+@ 60 nbt chunk:250:0 Level/Entities/#7/Motion list
+@ 60 nbt chunk:250:0 Level/Entities/#7/Motion/#0 double 0.0
+@ 60 nbt chunk:250:0 Level/Entities/#7/Motion/#1 double 0.0
+@ 60 nbt chunk:250:0 Level/Entities/#7/Motion/#2 double 0.0
+@ 60 nbt chunk:250:0 Level/Entities/#7/Rotation list
+@ 60 nbt chunk:250:0 Level/Entities/#7/Rotation/#0 float NaN
+@ 60 nbt chunk:250:0 Level/Entities/#7/Rotation/#1 float 1.0
+@ 60 nbt chunk:250:0 Level/Entities/#7/FallDistance float 0
+@ 60 nbt chunk:250:0 Level/Entities/#7/Fire short -1
+@ 60 nbt chunk:250:0 Level/Entities/#7/Air short 300
+@ 60 nbt chunk:250:0 Level/Entities/#7/OnGround byte 0
+@ 60 nbt chunk:250:0 Level/Entities/#7/xTile short 216
+@ 60 nbt chunk:250:0 Level/Entities/#7/yTile short 117
+@ 60 nbt chunk:250:0 Level/Entities/#7/zTile short -19
+@ 60 nbt chunk:250:0 Level/Entities/#7/inTile byte 1
+@ 60 nbt chunk:250:0 Level/Entities/#7/inData byte 0
+@ 60 nbt chunk:250:0 Level/Entities/#7/shake byte 0
+@ 60 nbt chunk:250:0 Level/Entities/#7/inGround byte 1
+@ 60 nbt chunk:250:0 Level/Entities/#7/player byte 0
+@ 60 nbt chunk:250:0 Level/Entities/#8 compound
+@ 60 nbt chunk:250:0 Level/Entities/#8/id string Arrow
+@ 60 nbt chunk:250:0 Level/Entities/#8/Pos list
+@ 60 nbt chunk:250:0 Level/Entities/#8/Pos/#0 double 216.5
+@ 60 nbt chunk:250:0 Level/Entities/#8/Pos/#1 double 119.0
+@ 60 nbt chunk:250:0 Level/Entities/#8/Pos/#2 double -18.5
+@ 60 nbt chunk:250:0 Level/Entities/#8/Motion list
+@ 60 nbt chunk:250:0 Level/Entities/#8/Motion/#0 double 0.0
+@ 60 nbt chunk:250:0 Level/Entities/#8/Motion/#1 double 0.0
+@ 60 nbt chunk:250:0 Level/Entities/#8/Motion/#2 double 0.0
+@ 60 nbt chunk:250:0 Level/Entities/#8/Rotation list
+@ 60 nbt chunk:250:0 Level/Entities/#8/Rotation/#0 float 1.0
+@ 60 nbt chunk:250:0 Level/Entities/#8/Rotation/#1 float -Infinity
+@ 60 nbt chunk:250:0 Level/Entities/#8/FallDistance float 0
+@ 60 nbt chunk:250:0 Level/Entities/#8/Fire short -1
+@ 60 nbt chunk:250:0 Level/Entities/#8/Air short 300
+@ 60 nbt chunk:250:0 Level/Entities/#8/OnGround byte 0
+@ 60 nbt chunk:250:0 Level/Entities/#8/xTile short 216
+@ 60 nbt chunk:250:0 Level/Entities/#8/yTile short 117
+@ 60 nbt chunk:250:0 Level/Entities/#8/zTile short -19
+@ 60 nbt chunk:250:0 Level/Entities/#8/inTile byte 1
+@ 60 nbt chunk:250:0 Level/Entities/#8/inData byte 0
+@ 60 nbt chunk:250:0 Level/Entities/#8/shake byte 0
+@ 60 nbt chunk:250:0 Level/Entities/#8/inGround byte 1
+@ 60 nbt chunk:250:0 Level/Entities/#8/player byte 0
+@ 60 nbt chunk:250:0 Level/Entities/#9 compound
+@ 60 nbt chunk:250:0 Level/Entities/#9/id string Arrow
+@ 60 nbt chunk:250:0 Level/Entities/#9/Pos list
+@ 60 nbt chunk:250:0 Level/Entities/#9/Pos/#0 double 216.5
+@ 60 nbt chunk:250:0 Level/Entities/#9/Pos/#1 double 119.0
+@ 60 nbt chunk:250:0 Level/Entities/#9/Pos/#2 double -18.5
+@ 60 nbt chunk:250:0 Level/Entities/#9/Motion list
+@ 60 nbt chunk:250:0 Level/Entities/#9/Motion/#0 double 0.0
+@ 60 nbt chunk:250:0 Level/Entities/#9/Motion/#1 double 0.0
+@ 60 nbt chunk:250:0 Level/Entities/#9/Motion/#2 double 0.0
+@ 60 nbt chunk:250:0 Level/Entities/#9/Rotation list
+@ 60 nbt chunk:250:0 Level/Entities/#9/Rotation/#0 float -Infinity
+@ 60 nbt chunk:250:0 Level/Entities/#9/Rotation/#1 float 1.0
+@ 60 nbt chunk:250:0 Level/Entities/#9/FallDistance float 0
+@ 60 nbt chunk:250:0 Level/Entities/#9/Fire short -1
+@ 60 nbt chunk:250:0 Level/Entities/#9/Air short 300
+@ 60 nbt chunk:250:0 Level/Entities/#9/OnGround byte 0
+@ 60 nbt chunk:250:0 Level/Entities/#9/xTile short 216
+@ 60 nbt chunk:250:0 Level/Entities/#9/yTile short 117
+@ 60 nbt chunk:250:0 Level/Entities/#9/zTile short -19
+@ 60 nbt chunk:250:0 Level/Entities/#9/inTile byte 1
+@ 60 nbt chunk:250:0 Level/Entities/#9/inData byte 0
+@ 60 nbt chunk:250:0 Level/Entities/#9/shake byte 0
+@ 60 nbt chunk:250:0 Level/Entities/#9/inGround byte 1
+@ 60 nbt chunk:250:0 Level/Entities/#9/player byte 0
+@ 60 nbt chunk:250:0 Level/Entities/#10 compound
+@ 60 nbt chunk:250:0 Level/Entities/#10/id string Arrow
+@ 60 nbt chunk:250:0 Level/Entities/#10/Pos list
+@ 60 nbt chunk:250:0 Level/Entities/#10/Pos/#0 double 217.5
+@ 60 nbt chunk:250:0 Level/Entities/#10/Pos/#1 double 121.0
+@ 60 nbt chunk:250:0 Level/Entities/#10/Pos/#2 double -17.5
+@ 60 nbt chunk:250:0 Level/Entities/#10/Motion list
+@ 60 nbt chunk:250:0 Level/Entities/#10/Motion/#0 double 0.0
+@ 60 nbt chunk:250:0 Level/Entities/#10/Motion/#1 double 0.0
+@ 60 nbt chunk:250:0 Level/Entities/#10/Motion/#2 double 0.5
+@ 60 nbt chunk:250:0 Level/Entities/#10/Rotation list
+@ 60 nbt chunk:250:0 Level/Entities/#10/Rotation/#0 float 350.0
+@ 60 nbt chunk:250:0 Level/Entities/#10/Rotation/#1 float 350.0
+@ 60 nbt chunk:250:0 Level/Entities/#10/FallDistance float 0
+@ 60 nbt chunk:250:0 Level/Entities/#10/Fire short -1
+@ 60 nbt chunk:250:0 Level/Entities/#10/Air short 300
+@ 60 nbt chunk:250:0 Level/Entities/#10/OnGround byte 0
+@ 60 nbt chunk:250:0 Level/Entities/#10/xTile short -1
+@ 60 nbt chunk:250:0 Level/Entities/#10/yTile short -1
+@ 60 nbt chunk:250:0 Level/Entities/#10/zTile short -1
+@ 60 nbt chunk:250:0 Level/Entities/#10/inTile byte 0
+@ 60 nbt chunk:250:0 Level/Entities/#10/inData byte 0
+@ 60 nbt chunk:250:0 Level/Entities/#10/shake byte 0
+@ 60 nbt chunk:250:0 Level/Entities/#10/inGround byte 0
+@ 60 nbt chunk:250:0 Level/Entities/#10/player byte 0
+@ 60 nbt chunk:250:0 Level/Entities/#11 compound
+@ 60 nbt chunk:250:0 Level/Entities/#11/id string Arrow
+@ 60 nbt chunk:250:0 Level/Entities/#11/Pos list
+@ 60 nbt chunk:250:0 Level/Entities/#11/Pos/#0 double 218.5
+@ 60 nbt chunk:250:0 Level/Entities/#11/Pos/#1 double 121.0
+@ 60 nbt chunk:250:0 Level/Entities/#11/Pos/#2 double -17.5
+@ 60 nbt chunk:250:0 Level/Entities/#11/Motion list
+@ 60 nbt chunk:250:0 Level/Entities/#11/Motion/#0 double 0.0
+@ 60 nbt chunk:250:0 Level/Entities/#11/Motion/#1 double 0.0
+@ 60 nbt chunk:250:0 Level/Entities/#11/Motion/#2 double 0.5
+@ 60 nbt chunk:250:0 Level/Entities/#11/Rotation list
+@ 60 nbt chunk:250:0 Level/Entities/#11/Rotation/#0 float -350.0
+@ 60 nbt chunk:250:0 Level/Entities/#11/Rotation/#1 float -350.0
+@ 60 nbt chunk:250:0 Level/Entities/#11/FallDistance float 0
+@ 60 nbt chunk:250:0 Level/Entities/#11/Fire short -1
+@ 60 nbt chunk:250:0 Level/Entities/#11/Air short 300
+@ 60 nbt chunk:250:0 Level/Entities/#11/OnGround byte 0
+@ 60 nbt chunk:250:0 Level/Entities/#11/xTile short -1
+@ 60 nbt chunk:250:0 Level/Entities/#11/yTile short -1
+@ 60 nbt chunk:250:0 Level/Entities/#11/zTile short -1
+@ 60 nbt chunk:250:0 Level/Entities/#11/inTile byte 0
+@ 60 nbt chunk:250:0 Level/Entities/#11/inData byte 0
+@ 60 nbt chunk:250:0 Level/Entities/#11/shake byte 0
+@ 60 nbt chunk:250:0 Level/Entities/#11/inGround byte 0
+@ 60 nbt chunk:250:0 Level/Entities/#11/player byte 0
+@ 60 nbt chunk:250:0 Level/Entities/#12 compound
+@ 60 nbt chunk:250:0 Level/Entities/#12/id string Snowball
+@ 60 nbt chunk:250:0 Level/Entities/#12/Pos list
+@ 60 nbt chunk:250:0 Level/Entities/#12/Pos/#0 double 217.5
+@ 60 nbt chunk:250:0 Level/Entities/#12/Pos/#1 double 121.0
+@ 60 nbt chunk:250:0 Level/Entities/#12/Pos/#2 double -17.5
+@ 60 nbt chunk:250:0 Level/Entities/#12/Motion list
+@ 60 nbt chunk:250:0 Level/Entities/#12/Motion/#0 double 0.0
+@ 60 nbt chunk:250:0 Level/Entities/#12/Motion/#1 double 0.0
+@ 60 nbt chunk:250:0 Level/Entities/#12/Motion/#2 double 0.5
+@ 60 nbt chunk:250:0 Level/Entities/#12/Rotation list
+@ 60 nbt chunk:250:0 Level/Entities/#12/Rotation/#0 float 350.0
+@ 60 nbt chunk:250:0 Level/Entities/#12/Rotation/#1 float 350.0
+@ 60 nbt chunk:250:0 Level/Entities/#12/FallDistance float 0
+@ 60 nbt chunk:250:0 Level/Entities/#12/Fire short -1
+@ 60 nbt chunk:250:0 Level/Entities/#12/Air short 300
+@ 60 nbt chunk:250:0 Level/Entities/#12/OnGround byte 0
+@ 60 nbt chunk:250:0 Level/Entities/#13 compound
+@ 60 nbt chunk:250:0 Level/Entities/#13/id string Snowball
+@ 60 nbt chunk:250:0 Level/Entities/#13/Pos list
+@ 60 nbt chunk:250:0 Level/Entities/#13/Pos/#0 double 218.5
+@ 60 nbt chunk:250:0 Level/Entities/#13/Pos/#1 double 121.0
+@ 60 nbt chunk:250:0 Level/Entities/#13/Pos/#2 double -17.5
+@ 60 nbt chunk:250:0 Level/Entities/#13/Motion list
+@ 60 nbt chunk:250:0 Level/Entities/#13/Motion/#0 double 0.0
+@ 60 nbt chunk:250:0 Level/Entities/#13/Motion/#1 double 0.0
+@ 60 nbt chunk:250:0 Level/Entities/#13/Motion/#2 double 0.5
+@ 60 nbt chunk:250:0 Level/Entities/#13/Rotation list
+@ 60 nbt chunk:250:0 Level/Entities/#13/Rotation/#0 float -350.0
+@ 60 nbt chunk:250:0 Level/Entities/#13/Rotation/#1 float -350.0
+@ 60 nbt chunk:250:0 Level/Entities/#13/FallDistance float 0
+@ 60 nbt chunk:250:0 Level/Entities/#13/Fire short -1
+@ 60 nbt chunk:250:0 Level/Entities/#13/Air short 300
+@ 60 nbt chunk:250:0 Level/Entities/#13/OnGround byte 0
+@ 60 nbt chunk:250:0 Level/Entities/#14 compound
+@ 60 nbt chunk:250:0 Level/Entities/#14/id string Snowball
+@ 60 nbt chunk:250:0 Level/Entities/#14/Pos list
+@ 60 nbt chunk:250:0 Level/Entities/#14/Pos/#0 double NaN
+@ 60 nbt chunk:250:0 Level/Entities/#14/Pos/#1 double 120.0
+@ 60 nbt chunk:250:0 Level/Entities/#14/Pos/#2 double -18.5
+@ 60 nbt chunk:250:0 Level/Entities/#14/Motion list
+@ 60 nbt chunk:250:0 Level/Entities/#14/Motion/#0 double 0.0
+@ 60 nbt chunk:250:0 Level/Entities/#14/Motion/#1 double 0.0
+@ 60 nbt chunk:250:0 Level/Entities/#14/Motion/#2 double 0.0
+@ 60 nbt chunk:250:0 Level/Entities/#14/Rotation list
+@ 60 nbt chunk:250:0 Level/Entities/#14/Rotation/#0 float 0.0
+@ 60 nbt chunk:250:0 Level/Entities/#14/Rotation/#1 float 0.0
+@ 60 nbt chunk:250:0 Level/Entities/#14/FallDistance float 0
+@ 60 nbt chunk:250:0 Level/Entities/#14/Fire short -1
+@ 60 nbt chunk:250:0 Level/Entities/#14/Air short 300
+@ 60 nbt chunk:250:0 Level/Entities/#14/OnGround byte 0
+@ 60 nbt chunk:250:0 Level/Entities/#15 compound
+@ 60 nbt chunk:250:0 Level/Entities/#15/id string Snowball
+@ 60 nbt chunk:250:0 Level/Entities/#15/Pos list
+@ 60 nbt chunk:250:0 Level/Entities/#15/Pos/#0 double 216.5
+@ 60 nbt chunk:250:0 Level/Entities/#15/Pos/#1 double NaN
+@ 60 nbt chunk:250:0 Level/Entities/#15/Pos/#2 double -18.5
+@ 60 nbt chunk:250:0 Level/Entities/#15/Motion list
+@ 60 nbt chunk:250:0 Level/Entities/#15/Motion/#0 double 0.0
+@ 60 nbt chunk:250:0 Level/Entities/#15/Motion/#1 double 0.0
+@ 60 nbt chunk:250:0 Level/Entities/#15/Motion/#2 double 0.0
+@ 60 nbt chunk:250:0 Level/Entities/#15/Rotation list
+@ 60 nbt chunk:250:0 Level/Entities/#15/Rotation/#0 float 0.0
+@ 60 nbt chunk:250:0 Level/Entities/#15/Rotation/#1 float 0.0
+@ 60 nbt chunk:250:0 Level/Entities/#15/FallDistance float 0
+@ 60 nbt chunk:250:0 Level/Entities/#15/Fire short -1
+@ 60 nbt chunk:250:0 Level/Entities/#15/Air short 300
+@ 60 nbt chunk:250:0 Level/Entities/#15/OnGround byte 0
+@ 60 nbt chunk:250:0 Level/Entities/#16 compound
+@ 60 nbt chunk:250:0 Level/Entities/#16/id string Snowball
+@ 60 nbt chunk:250:0 Level/Entities/#16/Pos list
+@ 60 nbt chunk:250:0 Level/Entities/#16/Pos/#0 double 216.5
+@ 60 nbt chunk:250:0 Level/Entities/#16/Pos/#1 double 120.0
+@ 60 nbt chunk:250:0 Level/Entities/#16/Pos/#2 double NaN
+@ 60 nbt chunk:250:0 Level/Entities/#16/Motion list
+@ 60 nbt chunk:250:0 Level/Entities/#16/Motion/#0 double 0.0
+@ 60 nbt chunk:250:0 Level/Entities/#16/Motion/#1 double 0.0
+@ 60 nbt chunk:250:0 Level/Entities/#16/Motion/#2 double 0.0
+@ 60 nbt chunk:250:0 Level/Entities/#16/Rotation list
+@ 60 nbt chunk:250:0 Level/Entities/#16/Rotation/#0 float 0.0
+@ 60 nbt chunk:250:0 Level/Entities/#16/Rotation/#1 float 0.0
+@ 60 nbt chunk:250:0 Level/Entities/#16/FallDistance float 0
+@ 60 nbt chunk:250:0 Level/Entities/#16/Fire short -1
+@ 60 nbt chunk:250:0 Level/Entities/#16/Air short 300
+@ 60 nbt chunk:250:0 Level/Entities/#16/OnGround byte 0
+@ 60 nbt chunk:250:0 Level/Entities/#17 compound
+@ 60 nbt chunk:250:0 Level/Entities/#17/id string Snowball
+@ 60 nbt chunk:250:0 Level/Entities/#17/Pos list
+@ 60 nbt chunk:250:0 Level/Entities/#17/Pos/#0 double 216.5
+@ 60 nbt chunk:250:0 Level/Entities/#17/Pos/#1 double 120.0
+@ 60 nbt chunk:250:0 Level/Entities/#17/Pos/#2 double -18.5
+@ 60 nbt chunk:250:0 Level/Entities/#17/Motion list
+@ 60 nbt chunk:250:0 Level/Entities/#17/Motion/#0 double NaN
+@ 60 nbt chunk:250:0 Level/Entities/#17/Motion/#1 double 0.0
+@ 60 nbt chunk:250:0 Level/Entities/#17/Motion/#2 double 0.0
+@ 60 nbt chunk:250:0 Level/Entities/#17/Rotation list
+@ 60 nbt chunk:250:0 Level/Entities/#17/Rotation/#0 float 0.0
+@ 60 nbt chunk:250:0 Level/Entities/#17/Rotation/#1 float 0.0
+@ 60 nbt chunk:250:0 Level/Entities/#17/FallDistance float 0
+@ 60 nbt chunk:250:0 Level/Entities/#17/Fire short -1
+@ 60 nbt chunk:250:0 Level/Entities/#17/Air short 300
+@ 60 nbt chunk:250:0 Level/Entities/#17/OnGround byte 0
+@ 60 nbt chunk:250:0 Level/Entities/#18 compound
+@ 60 nbt chunk:250:0 Level/Entities/#18/id string Snowball
+@ 60 nbt chunk:250:0 Level/Entities/#18/Pos list
+@ 60 nbt chunk:250:0 Level/Entities/#18/Pos/#0 double 217.5
+@ 60 nbt chunk:250:0 Level/Entities/#18/Pos/#1 double 120.0
+@ 60 nbt chunk:250:0 Level/Entities/#18/Pos/#2 double -18.5
+@ 60 nbt chunk:250:0 Level/Entities/#18/Motion list
+@ 60 nbt chunk:250:0 Level/Entities/#18/Motion/#0 double 0.0
+@ 60 nbt chunk:250:0 Level/Entities/#18/Motion/#1 double NaN
+@ 60 nbt chunk:250:0 Level/Entities/#18/Motion/#2 double 0.0
+@ 60 nbt chunk:250:0 Level/Entities/#18/Rotation list
+@ 60 nbt chunk:250:0 Level/Entities/#18/Rotation/#0 float 0.0
+@ 60 nbt chunk:250:0 Level/Entities/#18/Rotation/#1 float 0.0
+@ 60 nbt chunk:250:0 Level/Entities/#18/FallDistance float 0
+@ 60 nbt chunk:250:0 Level/Entities/#18/Fire short -1
+@ 60 nbt chunk:250:0 Level/Entities/#18/Air short 300
+@ 60 nbt chunk:250:0 Level/Entities/#18/OnGround byte 0
+@ 60 nbt chunk:250:0 Level/Entities/#19 compound
+@ 60 nbt chunk:250:0 Level/Entities/#19/id string Snowball
+@ 60 nbt chunk:250:0 Level/Entities/#19/Pos list
+@ 60 nbt chunk:250:0 Level/Entities/#19/Pos/#0 double 218.5
+@ 60 nbt chunk:250:0 Level/Entities/#19/Pos/#1 double 120.0
+@ 60 nbt chunk:250:0 Level/Entities/#19/Pos/#2 double -18.5
+@ 60 nbt chunk:250:0 Level/Entities/#19/Motion list
+@ 60 nbt chunk:250:0 Level/Entities/#19/Motion/#0 double 0.0
+@ 60 nbt chunk:250:0 Level/Entities/#19/Motion/#1 double 0.0
+@ 60 nbt chunk:250:0 Level/Entities/#19/Motion/#2 double NaN
+@ 60 nbt chunk:250:0 Level/Entities/#19/Rotation list
+@ 60 nbt chunk:250:0 Level/Entities/#19/Rotation/#0 float 0.0
+@ 60 nbt chunk:250:0 Level/Entities/#19/Rotation/#1 float 0.0
+@ 60 nbt chunk:250:0 Level/Entities/#19/FallDistance float 0
+@ 60 nbt chunk:250:0 Level/Entities/#19/Fire short -1
+@ 60 nbt chunk:250:0 Level/Entities/#19/Air short 300
+@ 60 nbt chunk:250:0 Level/Entities/#19/OnGround byte 0
+@ 60 nbt chunk:250:0 Level/Entities/#20 compound
+@ 60 nbt chunk:250:0 Level/Entities/#20/id string Snowball
+@ 60 nbt chunk:250:0 Level/Entities/#20/Pos list
+@ 60 nbt chunk:250:0 Level/Entities/#20/Pos/#0 double 216.5
+@ 60 nbt chunk:250:0 Level/Entities/#20/Pos/#1 double -Infinity
+@ 60 nbt chunk:250:0 Level/Entities/#20/Pos/#2 double -18.5
+@ 60 nbt chunk:250:0 Level/Entities/#20/Motion list
+@ 60 nbt chunk:250:0 Level/Entities/#20/Motion/#0 double 1.0
+@ 60 nbt chunk:250:0 Level/Entities/#20/Motion/#1 double 0.0
+@ 60 nbt chunk:250:0 Level/Entities/#20/Motion/#2 double 0.0
+@ 60 nbt chunk:250:0 Level/Entities/#20/Rotation list
+@ 60 nbt chunk:250:0 Level/Entities/#20/Rotation/#0 float 0.0
+@ 60 nbt chunk:250:0 Level/Entities/#20/Rotation/#1 float 0.0
+@ 60 nbt chunk:250:0 Level/Entities/#20/FallDistance float 0
+@ 60 nbt chunk:250:0 Level/Entities/#20/Fire short -1
+@ 60 nbt chunk:250:0 Level/Entities/#20/Air short 300
+@ 60 nbt chunk:250:0 Level/Entities/#20/OnGround byte 0
+@ 60 nbt chunk:250:0 Level/Entities/#21 compound
+@ 60 nbt chunk:250:0 Level/Entities/#21/id string Arrow
+@ 60 nbt chunk:250:0 Level/Entities/#21/Pos list
+@ 60 nbt chunk:250:0 Level/Entities/#21/Pos/#0 double 216.5
+@ 60 nbt chunk:250:0 Level/Entities/#21/Pos/#1 double 118.9
+@ 60 nbt chunk:250:0 Level/Entities/#21/Pos/#2 double -18.5
+@ 60 nbt chunk:250:0 Level/Entities/#21/Motion list
+@ 60 nbt chunk:250:0 Level/Entities/#21/Motion/#0 double 0.0
+@ 60 nbt chunk:250:0 Level/Entities/#21/Motion/#1 double -0.8
+@ 60 nbt chunk:250:0 Level/Entities/#21/Motion/#2 double 0.0
+@ 60 nbt chunk:250:0 Level/Entities/#21/Rotation list
+@ 60 nbt chunk:250:0 Level/Entities/#21/Rotation/#0 float 0.0
+@ 60 nbt chunk:250:0 Level/Entities/#21/Rotation/#1 float 0.0
+@ 60 nbt chunk:250:0 Level/Entities/#21/FallDistance float 0
+@ 60 nbt chunk:250:0 Level/Entities/#21/Fire short -1
+@ 60 nbt chunk:250:0 Level/Entities/#21/Air short 300
+@ 60 nbt chunk:250:0 Level/Entities/#21/OnGround byte 0
+@ 60 nbt chunk:250:0 Level/Entities/#22 compound
+@ 60 nbt chunk:250:0 Level/Entities/#22/id string Arrow
+@ 60 nbt chunk:250:0 Level/Entities/#22/Pos list
+@ 60 nbt chunk:250:0 Level/Entities/#22/Pos/#0 double 217.5
+@ 60 nbt chunk:250:0 Level/Entities/#22/Pos/#1 double 118.9
+@ 60 nbt chunk:250:0 Level/Entities/#22/Pos/#2 double -18.5
+@ 60 nbt chunk:250:0 Level/Entities/#22/Motion list
+@ 60 nbt chunk:250:0 Level/Entities/#22/Motion/#0 double 0.0
+@ 60 nbt chunk:250:0 Level/Entities/#22/Motion/#1 double -0.8
+@ 60 nbt chunk:250:0 Level/Entities/#22/Motion/#2 double 0.0
+@ 60 nbt chunk:250:0 Level/Entities/#22/Rotation list
+@ 60 nbt chunk:250:0 Level/Entities/#22/Rotation/#0 float 0.0
+@ 60 nbt chunk:250:0 Level/Entities/#22/Rotation/#1 float 0.0
+@ 60 nbt chunk:250:0 Level/Entities/#22/FallDistance float 0
+@ 60 nbt chunk:250:0 Level/Entities/#22/Fire short -1
+@ 60 nbt chunk:250:0 Level/Entities/#22/Air short 300
+@ 60 nbt chunk:250:0 Level/Entities/#22/OnGround byte 0
+@ 60 nbt chunk:250:0 Level/Entities/#23 compound
+@ 60 nbt chunk:250:0 Level/Entities/#23/id string Arrow
+@ 60 nbt chunk:250:0 Level/Entities/#23/Pos list
+@ 60 nbt chunk:250:0 Level/Entities/#23/Pos/#0 double 218.5
+@ 60 nbt chunk:250:0 Level/Entities/#23/Pos/#1 double 118.9
+@ 60 nbt chunk:250:0 Level/Entities/#23/Pos/#2 double -18.5
+@ 60 nbt chunk:250:0 Level/Entities/#23/Motion list
+@ 60 nbt chunk:250:0 Level/Entities/#23/Motion/#0 double 0.0
+@ 60 nbt chunk:250:0 Level/Entities/#23/Motion/#1 double -0.8
+@ 60 nbt chunk:250:0 Level/Entities/#23/Motion/#2 double 0.0
+@ 60 nbt chunk:250:0 Level/Entities/#23/Rotation list
+@ 60 nbt chunk:250:0 Level/Entities/#23/Rotation/#0 float 0.0
+@ 60 nbt chunk:250:0 Level/Entities/#23/Rotation/#1 float 0.0
+@ 60 nbt chunk:250:0 Level/Entities/#23/FallDistance float 0
+@ 60 nbt chunk:250:0 Level/Entities/#23/Fire short -1
+@ 60 nbt chunk:250:0 Level/Entities/#23/Air short 300
+@ 60 nbt chunk:250:0 Level/Entities/#23/OnGround byte 0
+@ 60 nbt chunk:250:0 Level/Entities/#24 compound
+@ 60 nbt chunk:250:0 Level/Entities/#24/id string Arrow
+@ 60 nbt chunk:250:0 Level/Entities/#24/Pos list
+@ 60 nbt chunk:250:0 Level/Entities/#24/Pos/#0 double 220.5
+@ 60 nbt chunk:250:0 Level/Entities/#24/Pos/#1 double 118.9
+@ 60 nbt chunk:250:0 Level/Entities/#24/Pos/#2 double -18.5
+@ 60 nbt chunk:250:0 Level/Entities/#24/Motion list
+@ 60 nbt chunk:250:0 Level/Entities/#24/Motion/#0 double 0.0
+@ 60 nbt chunk:250:0 Level/Entities/#24/Motion/#1 double -0.8
+@ 60 nbt chunk:250:0 Level/Entities/#24/Motion/#2 double 0.0
+@ 60 nbt chunk:250:0 Level/Entities/#24/Rotation list
+@ 60 nbt chunk:250:0 Level/Entities/#24/Rotation/#0 float 0.0
+@ 60 nbt chunk:250:0 Level/Entities/#24/Rotation/#1 float 0.0
+@ 60 nbt chunk:250:0 Level/Entities/#24/FallDistance float 0
+@ 60 nbt chunk:250:0 Level/Entities/#24/Fire short -1
+@ 60 nbt chunk:250:0 Level/Entities/#24/Air short 300
+@ 60 nbt chunk:250:0 Level/Entities/#24/OnGround byte 0
+@ 60 nbt chunk:250:0 Level/Entities/#25 compound
+@ 60 nbt chunk:250:0 Level/Entities/#25/id string Arrow
+@ 60 nbt chunk:250:0 Level/Entities/#25/Pos list
+@ 60 nbt chunk:250:0 Level/Entities/#25/Pos/#0 double 215.5
+@ 60 nbt chunk:250:0 Level/Entities/#25/Pos/#1 double 117.5
+@ 60 nbt chunk:250:0 Level/Entities/#25/Pos/#2 double -18.5
+@ 60 nbt chunk:250:0 Level/Entities/#25/Motion list
+@ 60 nbt chunk:250:0 Level/Entities/#25/Motion/#0 double 0.5
+@ 60 nbt chunk:250:0 Level/Entities/#25/Motion/#1 double 0.0
+@ 60 nbt chunk:250:0 Level/Entities/#25/Motion/#2 double 0.0
+@ 60 nbt chunk:250:0 Level/Entities/#25/Rotation list
+@ 60 nbt chunk:250:0 Level/Entities/#25/Rotation/#0 float 0.0
+@ 60 nbt chunk:250:0 Level/Entities/#25/Rotation/#1 float 0.0
+@ 60 nbt chunk:250:0 Level/Entities/#25/FallDistance float 0
+@ 60 nbt chunk:250:0 Level/Entities/#25/Fire short -1
+@ 60 nbt chunk:250:0 Level/Entities/#25/Air short 300
+@ 60 nbt chunk:250:0 Level/Entities/#25/OnGround byte 0
+@ 60 nbt chunk:250:0 Level/Entities/#26 compound
+@ 60 nbt chunk:250:0 Level/Entities/#26/id string Ghast
+@ 60 nbt chunk:250:0 Level/Entities/#26/Pos list
+@ 60 nbt chunk:250:0 Level/Entities/#26/Pos/#0 double 220.5
+@ 60 nbt chunk:250:0 Level/Entities/#26/Pos/#1 double 118.0
+@ 60 nbt chunk:250:0 Level/Entities/#26/Pos/#2 double -22.5
+@ 60 nbt chunk:250:0 Level/Entities/#26/Motion list
+@ 60 nbt chunk:250:0 Level/Entities/#26/Motion/#0 double 0.2
+@ 60 nbt chunk:250:0 Level/Entities/#26/Motion/#1 double 0.0
+@ 60 nbt chunk:250:0 Level/Entities/#26/Motion/#2 double 0.2
+@ 60 nbt chunk:250:0 Level/Entities/#26/Rotation list
+@ 60 nbt chunk:250:0 Level/Entities/#26/Rotation/#0 float 0.0
+@ 60 nbt chunk:250:0 Level/Entities/#26/Rotation/#1 float 0.0
+@ 60 nbt chunk:250:0 Level/Entities/#26/FallDistance float 0
+@ 60 nbt chunk:250:0 Level/Entities/#26/Fire short -1
+@ 60 nbt chunk:250:0 Level/Entities/#26/Air short 300
+@ 60 nbt chunk:250:0 Level/Entities/#26/OnGround byte 1
+@ 60 nbt chunk:250:0 Level/Entities/#27 compound
+@ 60 nbt chunk:250:0 Level/Entities/#27/id string Pig
+@ 60 nbt chunk:250:0 Level/Entities/#27/Pos list
+@ 60 nbt chunk:250:0 Level/Entities/#27/Pos/#0 double 222.5
+@ 60 nbt chunk:250:0 Level/Entities/#27/Pos/#1 double 120.5
+@ 60 nbt chunk:250:0 Level/Entities/#27/Pos/#2 double -23.5
+@ 60 nbt chunk:250:0 Level/Entities/#27/Motion list
+@ 60 nbt chunk:250:0 Level/Entities/#27/Motion/#0 double 0.0
+@ 60 nbt chunk:250:0 Level/Entities/#27/Motion/#1 double -8.0
+@ 60 nbt chunk:250:0 Level/Entities/#27/Motion/#2 double 0.0
+@ 60 nbt chunk:250:0 Level/Entities/#27/Rotation list
+@ 60 nbt chunk:250:0 Level/Entities/#27/Rotation/#0 float 0.0
+@ 60 nbt chunk:250:0 Level/Entities/#27/Rotation/#1 float 0.0
+@ 60 nbt chunk:250:0 Level/Entities/#27/FallDistance float 0
+@ 60 nbt chunk:250:0 Level/Entities/#27/Fire short -1
+@ 60 nbt chunk:250:0 Level/Entities/#27/Air short 300
+@ 60 nbt chunk:250:0 Level/Entities/#27/OnGround byte 0
+@ 60 nbt chunk:250:0 Level/Entities/#28 compound
+@ 60 nbt chunk:250:0 Level/Entities/#28/id string Pig
+@ 60 nbt chunk:250:0 Level/Entities/#28/Pos list
+@ 60 nbt chunk:250:0 Level/Entities/#28/Pos/#0 double 217.5
+@ 60 nbt chunk:250:0 Level/Entities/#28/Pos/#1 double 118.0
+@ 60 nbt chunk:250:0 Level/Entities/#28/Pos/#2 double -21.5
+@ 60 nbt chunk:250:0 Level/Entities/#28/Motion list
+@ 60 nbt chunk:250:0 Level/Entities/#28/Motion/#0 double 0.0
+@ 60 nbt chunk:250:0 Level/Entities/#28/Motion/#1 double 0.0
+@ 60 nbt chunk:250:0 Level/Entities/#28/Motion/#2 double 0.0
+@ 60 nbt chunk:250:0 Level/Entities/#28/Rotation list
+@ 60 nbt chunk:250:0 Level/Entities/#28/Rotation/#0 float 350.0
+@ 60 nbt chunk:250:0 Level/Entities/#28/Rotation/#1 float 350.0
+@ 60 nbt chunk:250:0 Level/Entities/#28/FallDistance float 0
+@ 60 nbt chunk:250:0 Level/Entities/#28/Fire short -1
+@ 60 nbt chunk:250:0 Level/Entities/#28/Air short 300
+@ 60 nbt chunk:250:0 Level/Entities/#28/OnGround byte 0
+@ 60 nbt chunk:250:0 Level/Entities/#28/Saddle byte 1
+@ 60 nbt chunk:250:0 Level/Entities/#29 compound
+@ 60 nbt chunk:250:0 Level/Entities/#29/id string Pig
+@ 60 nbt chunk:250:0 Level/Entities/#29/Pos list
+@ 60 nbt chunk:250:0 Level/Entities/#29/Pos/#0 double 220.5
+@ 60 nbt chunk:250:0 Level/Entities/#29/Pos/#1 double 118.0
+@ 60 nbt chunk:250:0 Level/Entities/#29/Pos/#2 double -21.5
+@ 60 nbt chunk:250:0 Level/Entities/#29/Motion list
+@ 60 nbt chunk:250:0 Level/Entities/#29/Motion/#0 double 0.0
+@ 60 nbt chunk:250:0 Level/Entities/#29/Motion/#1 double 0.0
+@ 60 nbt chunk:250:0 Level/Entities/#29/Motion/#2 double 0.0
+@ 60 nbt chunk:250:0 Level/Entities/#29/Rotation list
+@ 60 nbt chunk:250:0 Level/Entities/#29/Rotation/#0 float -350.0
+@ 60 nbt chunk:250:0 Level/Entities/#29/Rotation/#1 float -350.0
+@ 60 nbt chunk:250:0 Level/Entities/#29/FallDistance float 0
+@ 60 nbt chunk:250:0 Level/Entities/#29/Fire short -1
+@ 60 nbt chunk:250:0 Level/Entities/#29/Air short 300
+@ 60 nbt chunk:250:0 Level/Entities/#29/OnGround byte 0
+@ 60 nbt chunk:250:0 Level/Entities/#29/Saddle byte 1
+@ 60 nbt chunk:250:0 Level/Entities/#30 compound
+@ 60 nbt chunk:250:0 Level/Entities/#30/id string FallingSand
+@ 60 nbt chunk:250:0 Level/Entities/#30/Pos list
+@ 60 nbt chunk:250:0 Level/Entities/#30/Pos/#0 double 216.5
+@ 60 nbt chunk:250:0 Level/Entities/#30/Pos/#1 double 128.6
+@ 60 nbt chunk:250:0 Level/Entities/#30/Pos/#2 double -17.5
+@ 60 nbt chunk:250:0 Level/Entities/#30/Motion list
+@ 60 nbt chunk:250:0 Level/Entities/#30/Motion/#0 double 0.0
+@ 60 nbt chunk:250:0 Level/Entities/#30/Motion/#1 double -0.2
+@ 60 nbt chunk:250:0 Level/Entities/#30/Motion/#2 double 0.0
+@ 60 nbt chunk:250:0 Level/Entities/#30/Rotation list
+@ 60 nbt chunk:250:0 Level/Entities/#30/Rotation/#0 float 0.0
+@ 60 nbt chunk:250:0 Level/Entities/#30/Rotation/#1 float 0.0
+@ 60 nbt chunk:250:0 Level/Entities/#30/FallDistance float 0
+@ 60 nbt chunk:250:0 Level/Entities/#30/Fire short -1
+@ 60 nbt chunk:250:0 Level/Entities/#30/Air short 300
+@ 60 nbt chunk:250:0 Level/Entities/#30/OnGround byte 0
+@ 60 nbt chunk:250:0 Level/Entities/#30/Tile byte 12
+@ 60 nbt chunk:250:0 Level/Entities/#31 compound
+@ 60 nbt chunk:250:0 Level/Entities/#31/id string FallingSand
+@ 60 nbt chunk:250:0 Level/Entities/#31/Pos list
+@ 60 nbt chunk:250:0 Level/Entities/#31/Pos/#0 double 217.95
+@ 60 nbt chunk:250:0 Level/Entities/#31/Pos/#1 double 117.6
+@ 60 nbt chunk:250:0 Level/Entities/#31/Pos/#2 double -17.5
+@ 60 nbt chunk:250:0 Level/Entities/#31/Motion list
+@ 60 nbt chunk:250:0 Level/Entities/#31/Motion/#0 double 0.0
+@ 60 nbt chunk:250:0 Level/Entities/#31/Motion/#1 double -0.1
+@ 60 nbt chunk:250:0 Level/Entities/#31/Motion/#2 double 0.0
+@ 60 nbt chunk:250:0 Level/Entities/#31/Rotation list
+@ 60 nbt chunk:250:0 Level/Entities/#31/Rotation/#0 float 0.0
+@ 60 nbt chunk:250:0 Level/Entities/#31/Rotation/#1 float 0.0
+@ 60 nbt chunk:250:0 Level/Entities/#31/FallDistance float 0
+@ 60 nbt chunk:250:0 Level/Entities/#31/Fire short -1
+@ 60 nbt chunk:250:0 Level/Entities/#31/Air short 300
+@ 60 nbt chunk:250:0 Level/Entities/#31/OnGround byte 0
+@ 60 nbt chunk:250:0 Level/Entities/#31/Tile byte 12
+@ 60 nbt chunk:250:0 Level/Entities/#32 compound
+@ 60 nbt chunk:250:0 Level/Entities/#32/id string Minecart
+@ 60 nbt chunk:250:0 Level/Entities/#32/Pos list
+@ 60 nbt chunk:250:0 Level/Entities/#32/Pos/#0 double 222.5
+@ 60 nbt chunk:250:0 Level/Entities/#32/Pos/#1 double 118.5
+@ 60 nbt chunk:250:0 Level/Entities/#32/Pos/#2 double -17.5
+@ 60 nbt chunk:250:0 Level/Entities/#32/Motion list
+@ 60 nbt chunk:250:0 Level/Entities/#32/Motion/#0 double 0.0
+@ 60 nbt chunk:250:0 Level/Entities/#32/Motion/#1 double 0.0
+@ 60 nbt chunk:250:0 Level/Entities/#32/Motion/#2 double 0.0
+@ 60 nbt chunk:250:0 Level/Entities/#32/Rotation list
+@ 60 nbt chunk:250:0 Level/Entities/#32/Rotation/#0 float 0.0
+@ 60 nbt chunk:250:0 Level/Entities/#32/Rotation/#1 float 0.0
+@ 60 nbt chunk:250:0 Level/Entities/#32/FallDistance float 0
+@ 60 nbt chunk:250:0 Level/Entities/#32/Fire short -1
+@ 60 nbt chunk:250:0 Level/Entities/#32/Air short 300
+@ 60 nbt chunk:250:0 Level/Entities/#32/OnGround byte 1
+@ 60 nbt chunk:250:0 Level/Entities/#32/Type int 1
+@ 60 nbt chunk:250:0 Level/Entities/#32/Items list
+@ 60 nbt chunk:250:0 Level/Entities/#32/Items/#0 compound
+@ 60 nbt chunk:250:0 Level/Entities/#32/Items/#0/Slot byte 0
+@ 60 nbt chunk:250:0 Level/Entities/#32/Items/#0/id short 1
+@ 60 nbt chunk:250:0 Level/Entities/#32/Items/#0/Count byte 100
+@ 60 nbt chunk:250:0 Level/Entities/#32/Items/#0/Damage short 0
+@ 60 nbt chunk:250:0 Level/TileEntities/#0 compound
+@ 60 nbt chunk:250:0 Level/TileEntities/#0/id string Piston
+@ 60 nbt chunk:250:0 Level/TileEntities/#0/x int 216
+@ 60 nbt chunk:250:0 Level/TileEntities/#0/y int 118
+@ 60 nbt chunk:250:0 Level/TileEntities/#0/z int -19
+@ 60 nbt chunk:250:0 Level/TileEntities/#0/blockId int 0
+@ 60 nbt chunk:250:0 Level/TileEntities/#0/blockData int 0
+@ 60 nbt chunk:250:0 Level/TileEntities/#0/facing int 5
+@ 60 nbt chunk:250:0 Level/TileEntities/#0/progress float -5.0
+@ 60 nbt chunk:250:0 Level/TileEntities/#0/extending byte 1
+@ 60 nbt chunk:250:0 Level/TileEntities/#1 compound
+@ 60 nbt chunk:250:0 Level/TileEntities/#1/id string Piston
+@ 60 nbt chunk:250:0 Level/TileEntities/#1/x int 217
+@ 60 nbt chunk:250:0 Level/TileEntities/#1/y int 118
+@ 60 nbt chunk:250:0 Level/TileEntities/#1/z int -19
+@ 60 nbt chunk:250:0 Level/TileEntities/#1/blockId int 36
+@ 60 nbt chunk:250:0 Level/TileEntities/#1/blockData int 0
+@ 60 nbt chunk:250:0 Level/TileEntities/#1/facing int 5
+@ 60 nbt chunk:250:0 Level/TileEntities/#1/progress float -5.0
+@ 60 nbt chunk:250:0 Level/TileEntities/#1/extending byte 1
+@ 60 nbt chunk:250:0 Level/TileEntities/#2 compound
+@ 60 nbt chunk:250:0 Level/TileEntities/#2/id string Chest
+@ 60 nbt chunk:250:0 Level/TileEntities/#2/x int 218
+@ 60 nbt chunk:250:0 Level/TileEntities/#2/y int 118
+@ 60 nbt chunk:250:0 Level/TileEntities/#2/z int -19
+@ 60 nbt chunk:250:0 Level/TileEntities/#3 compound
+@ 60 nbt chunk:250:0 Level/TileEntities/#3/id string Chest
+@ 60 nbt chunk:250:0 Level/TileEntities/#3/x int 219
+@ 60 nbt chunk:250:0 Level/TileEntities/#3/y int 118
+@ 60 nbt chunk:250:0 Level/TileEntities/#3/z int -19
+@ 60 nbt chunk:250:0 Level/TileEntities/#4 compound
+@ 60 nbt chunk:250:0 Level/TileEntities/#4/id string Piston
+@ 60 nbt chunk:250:0 Level/TileEntities/#4/x int 221
+@ 60 nbt chunk:250:0 Level/TileEntities/#4/y int 118
+@ 60 nbt chunk:250:0 Level/TileEntities/#4/z int -19
+@ 60 nbt chunk:250:0 Level/TileEntities/#4/blockId int 54
+@ 60 nbt chunk:250:0 Level/TileEntities/#4/blockData int 0
+@ 60 nbt chunk:250:0 Level/TileEntities/#4/facing int 5
+@ 60 nbt chunk:250:0 Level/TileEntities/#4/progress float 0.0
+@ 60 nbt chunk:250:0 Level/TileEntities/#4/extending byte 1
+@ 60 nbt chunk:250:0 Level/TileEntities/#5 compound
+@ 60 nbt chunk:250:0 Level/TileEntities/#5/id string Piston
+@ 60 nbt chunk:250:0 Level/TileEntities/#5/x int 222
+@ 60 nbt chunk:250:0 Level/TileEntities/#5/y int 118
+@ 60 nbt chunk:250:0 Level/TileEntities/#5/z int -19
+@ 60 nbt chunk:250:0 Level/TileEntities/#5/blockId int 1
+@ 60 nbt chunk:250:0 Level/TileEntities/#5/blockData int 0
+@ 60 nbt chunk:250:0 Level/TileEntities/#5/facing int 3
+@ 60 nbt chunk:250:0 Level/TileEntities/#5/progress float -5.0
+@ 60 nbt chunk:250:0 Level/TileEntities/#5/extending byte 0
+@ 60 nbt chunk:250:0 Level/TileEntities/#6 compound
+@ 60 nbt chunk:250:0 Level/TileEntities/#6/id string Chest
+@ 60 nbt chunk:250:0 Level/TileEntities/#6/x int 217
+@ 60 nbt chunk:250:0 Level/TileEntities/#6/y int 118
+@ 60 nbt chunk:250:0 Level/TileEntities/#6/z int -24
+@ 60 nbt chunk:250:0 Level/TileEntities/#7 compound
+@ 60 nbt chunk:250:0 Level/TileEntities/#7/id string MobSpawner
+@ 60 nbt chunk:250:0 Level/TileEntities/#7/x int 216
+@ 60 nbt chunk:250:0 Level/TileEntities/#7/y int 10
+@ 60 nbt chunk:250:0 Level/TileEntities/#7/z int -21
+@ 60 nbt chunk:250:0 Level/TileEntities/#7/EntityId string Slime
+@ 60 nbt chunk:250:0 Level/TileEntities/#7/Delay short 1
+@ 60 nbt chunk:250:0 Level/TileEntities/#8 compound
+@ 60 nbt chunk:250:0 Level/TileEntities/#8/id string MobSpawner
+@ 60 nbt chunk:250:0 Level/TileEntities/#8/x int 217
+@ 60 nbt chunk:250:0 Level/TileEntities/#8/y int 118
+@ 60 nbt chunk:250:0 Level/TileEntities/#8/z int -21
+@ 60 nbt chunk:250:0 Level/TileEntities/#8/EntityId string Slime
+@ 60 nbt chunk:250:0 Level/TileEntities/#8/Delay short 1
+@ 60 nbt chunk:250:0 Level/TileEntities/#9 compound
+@ 60 nbt chunk:250:0 Level/TileEntities/#9/id string MobSpawner
+@ 60 nbt chunk:250:0 Level/TileEntities/#9/x int 219
+@ 60 nbt chunk:250:0 Level/TileEntities/#9/y int 118
+@ 60 nbt chunk:250:0 Level/TileEntities/#9/z int -21
+@ 60 nbt chunk:250:0 Level/TileEntities/#9/EntityId string PigZombie
+@ 60 nbt chunk:250:0 Level/TileEntities/#9/Delay short 1
+@ 60 nbt chunk:250:0 Level/TileEntities/#10 compound
+@ 60 nbt chunk:250:0 Level/TileEntities/#10/id string MobSpawner
+@ 60 nbt chunk:250:0 Level/TileEntities/#10/x int 221
+@ 60 nbt chunk:250:0 Level/TileEntities/#10/y int 118
+@ 60 nbt chunk:250:0 Level/TileEntities/#10/z int -21
+@ 60 nbt chunk:250:0 Level/TileEntities/#10/EntityId string Ghast
+@ 60 nbt chunk:250:0 Level/TileEntities/#10/Delay short 1
+@ 60 nbt chunk:250:0 Level/TileEntities/#11 compound
+@ 60 nbt chunk:250:0 Level/TileEntities/#11/id string MobSpawner
+@ 60 nbt chunk:250:0 Level/TileEntities/#11/x int 218
+@ 60 nbt chunk:250:0 Level/TileEntities/#11/y int 0
+@ 60 nbt chunk:250:0 Level/TileEntities/#11/z int -21
+@ 60 nbt chunk:250:0 Level/TileEntities/#11/EntityId string Pig
+@ 60 nbt chunk:250:0 Level/TileEntities/#11/Delay short 1
+@ 60 nbt chunk:250:0 Level/TileEntities/#12 compound
+@ 60 nbt chunk:250:0 Level/TileEntities/#12/id string MobSpawner
+@ 60 nbt chunk:250:0 Level/TileEntities/#12/x int 219
+@ 60 nbt chunk:250:0 Level/TileEntities/#12/y int 118
+@ 60 nbt chunk:250:0 Level/TileEntities/#12/z int -27
+@ 60 nbt chunk:250:0 Level/TileEntities/#12/EntityId string Giant
+@ 60 nbt chunk:250:0 Level/TileEntities/#12/Delay short 1
+@ 75 tp 1 219.5 118 -19.5
+@ 76 spawn 250 119 0 Arrow 0
+@ 76 spawn 251 119 0 Arrow 0
+@ 77 set 248 118 -5 0 0
+@ 78 set 252 118 0 0 0
+@ 80 spawn 24 118 -1 Boat 0
+@ 80 spawn 25 118 -1 Minecart 0
+@ 80 spawn 23 118 0 Pig 0
+@ 81 set 24 123 0 12 0
+@ 83 spawn 23 119 0 Arrow 0
+@ 83 spawn 24 119 0 Arrow 0
+@ 83 spawn 25 119 0 Arrow 0
+@ 84 spawn 23 119 0 Arrow 0
+@ 84 spawn 24 119 0 Arrow 0
+@ 84 spawn 25 119 0 Arrow 0
+@ 86 tp 1 222.5 118 -18.5
+@ 90 interact 1 Minecart
+@ 92 click 1 0 0 0
+@ 94 click 1 1 0 0
+@ 96 close 1
+@ 100 tp 1 216.5 10 -20.5
+@ 126 tp 1 218.5 1 -20.5
+@ 150 tp 1 219.5 118 -19.5
+@ 152 pitem 1 0 0 0 358 1 0
+@ 166 set 450 119 0 1 0
+@ 168 tp 1 416.5 120 -18.5
+@ 170 flying 1 1
+@ 170 flying 1 1
+@ 170 flying 1 1
+@ 170 flying 1 1
+@ 170 flying 1 1
+@ 170 flying 1 1
+@ 180 logout 1

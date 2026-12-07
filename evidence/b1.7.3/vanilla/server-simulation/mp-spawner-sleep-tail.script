@@ -1,0 +1,273 @@
+lockstep-script 2
+# SpawnerAnimals (mobs 1 + animals 0 -> @192/@204; performSleepSpawning @426 path<=1 & @499 |dy|>=1.5),
+# Chunk.needsSaving @32 (double /save-all on SAME tick),
+# PigZombie MobSpawner over water, Giant MobSpawner in dark box (EntityCreature.d @43),
+# Slime MobSpawner at y=10 (EntitySlime.d @75) (v5).
+seed 17320110707
+rand-seed 17320581001
+dist-seed 17320581002
+math-seed 17320581003
+entity-seed 17320581004
+container-seed 17320581005
+nether-rand-seed 17320581011
+nether-dist-seed 17320581012
+mobs 1
+animals 0
+preload 196
+anchor none
+nether 0
+pvp 1
+spawn -34 64 -19
+time 14000
+observe-every 40
+ticks 380
+digest-every 95
+@ 1 login 0 sleeper 1
+@ 1 login 1 helper 1
+@ 3 fill -12 118 -12 12 118 12 1 0
+@ 3 fill -12 125 -12 12 125 12 1 0
+@ 4 fill 0 119 -1 0 120 1 1 0
+@ 4 set 0 121 0 26 0
+@ 4 set 0 121 1 26 8
+@ 4 set -65 118 0 1 0
+@ 4 set -64 117 0 1 0
+@ 4 set -64 118 -1 1 0
+@ 4 set -64 118 1 1 0
+@ 4 set -63 118 0 1 0
+@ 5 fill 16 117 -4 16 121 5 1 0
+@ 5 fill 17 117 -4 17 121 -4 1 0
+@ 5 set 17 117 -3 1 0
+@ 5 set 17 121 -3 1 0
+@ 5 fill 17 118 -3 17 120 -3 0 0
+@ 5 set 17 117 -2 1 0
+@ 5 set 17 121 -2 1 0
+@ 5 fill 17 118 -2 17 120 -2 0 0
+@ 5 set 17 117 -1 1 0
+@ 5 set 17 121 -1 1 0
+@ 5 fill 17 118 -1 17 120 -1 0 0
+@ 5 set 17 117 0 1 0
+@ 5 set 17 121 0 1 0
+@ 5 fill 17 118 0 17 120 0 0 0
+@ 5 set 17 117 1 1 0
+@ 5 set 17 121 1 1 0
+@ 5 fill 17 118 1 17 120 1 0 0
+@ 5 set 17 117 2 1 0
+@ 5 set 17 121 2 1 0
+@ 5 fill 17 118 2 17 120 2 0 0
+@ 5 set 17 117 3 1 0
+@ 5 set 17 121 3 1 0
+@ 5 fill 17 118 3 17 120 3 0 0
+@ 5 set 17 117 4 1 0
+@ 5 set 17 121 4 1 0
+@ 5 fill 17 118 4 17 120 4 0 0
+@ 5 fill 17 117 5 17 121 5 1 0
+@ 5 fill 18 117 -4 18 121 -4 1 0
+@ 5 set 18 117 -3 1 0
+@ 5 set 18 121 -3 1 0
+@ 5 fill 18 118 -3 18 120 -3 0 0
+@ 5 set 18 117 -2 1 0
+@ 5 set 18 121 -2 1 0
+@ 5 fill 18 118 -2 18 120 -2 0 0
+@ 5 set 18 117 -1 1 0
+@ 5 set 18 121 -1 1 0
+@ 5 fill 18 118 -1 18 120 -1 0 0
+@ 5 set 18 117 0 1 0
+@ 5 set 18 121 0 1 0
+@ 5 fill 18 118 0 18 120 0 0 0
+@ 5 set 18 117 1 1 0
+@ 5 set 18 121 1 1 0
+@ 5 fill 18 118 1 18 120 1 0 0
+@ 5 set 18 117 2 1 0
+@ 5 set 18 121 2 1 0
+@ 5 fill 18 118 2 18 120 2 0 0
+@ 5 set 18 117 3 1 0
+@ 5 set 18 121 3 1 0
+@ 5 fill 18 118 3 18 120 3 0 0
+@ 5 set 18 117 4 1 0
+@ 5 set 18 121 4 1 0
+@ 5 fill 18 118 4 18 120 4 0 0
+@ 5 fill 18 117 5 18 121 5 1 0
+@ 5 fill 19 117 -4 19 121 -4 1 0
+@ 5 set 19 117 -3 1 0
+@ 5 set 19 121 -3 1 0
+@ 5 fill 19 118 -3 19 120 -3 0 0
+@ 5 set 19 117 -2 1 0
+@ 5 set 19 121 -2 1 0
+@ 5 fill 19 118 -2 19 120 -2 0 0
+@ 5 set 19 117 -1 1 0
+@ 5 set 19 121 -1 1 0
+@ 5 fill 19 118 -1 19 120 -1 0 0
+@ 5 set 19 117 0 1 0
+@ 5 set 19 121 0 1 0
+@ 5 fill 19 118 0 19 120 0 0 0
+@ 5 set 19 117 1 1 0
+@ 5 set 19 121 1 1 0
+@ 5 fill 19 118 1 19 120 1 0 0
+@ 5 set 19 117 2 1 0
+@ 5 set 19 121 2 1 0
+@ 5 fill 19 118 2 19 120 2 0 0
+@ 5 set 19 117 3 1 0
+@ 5 set 19 121 3 1 0
+@ 5 fill 19 118 3 19 120 3 0 0
+@ 5 set 19 117 4 1 0
+@ 5 set 19 121 4 1 0
+@ 5 fill 19 118 4 19 120 4 0 0
+@ 5 fill 19 117 5 19 121 5 1 0
+@ 5 fill 20 117 -4 20 121 -4 1 0
+@ 5 set 20 117 -3 1 0
+@ 5 set 20 121 -3 1 0
+@ 5 fill 20 118 -3 20 120 -3 0 0
+@ 5 set 20 117 -2 1 0
+@ 5 set 20 121 -2 1 0
+@ 5 fill 20 118 -2 20 120 -2 0 0
+@ 5 set 20 117 -1 1 0
+@ 5 set 20 121 -1 1 0
+@ 5 fill 20 118 -1 20 120 -1 0 0
+@ 5 set 20 117 0 1 0
+@ 5 set 20 121 0 1 0
+@ 5 fill 20 118 0 20 120 0 0 0
+@ 5 set 20 117 1 1 0
+@ 5 set 20 121 1 1 0
+@ 5 fill 20 118 1 20 120 1 0 0
+@ 5 set 20 117 2 1 0
+@ 5 set 20 121 2 1 0
+@ 5 fill 20 118 2 20 120 2 0 0
+@ 5 set 20 117 3 1 0
+@ 5 set 20 121 3 1 0
+@ 5 fill 20 118 3 20 120 3 0 0
+@ 5 set 20 117 4 1 0
+@ 5 set 20 121 4 1 0
+@ 5 fill 20 118 4 20 120 4 0 0
+@ 5 fill 20 117 5 20 121 5 1 0
+@ 5 fill 21 117 -4 21 121 -4 1 0
+@ 5 set 21 117 -3 1 0
+@ 5 set 21 121 -3 1 0
+@ 5 fill 21 118 -3 21 120 -3 0 0
+@ 5 set 21 117 -2 1 0
+@ 5 set 21 121 -2 1 0
+@ 5 fill 21 118 -2 21 120 -2 0 0
+@ 5 set 21 117 -1 1 0
+@ 5 set 21 121 -1 1 0
+@ 5 fill 21 118 -1 21 120 -1 0 0
+@ 5 set 21 117 0 1 0
+@ 5 set 21 121 0 1 0
+@ 5 fill 21 118 0 21 120 0 0 0
+@ 5 set 21 117 1 1 0
+@ 5 set 21 121 1 1 0
+@ 5 fill 21 118 1 21 120 1 0 0
+@ 5 set 21 117 2 1 0
+@ 5 set 21 121 2 1 0
+@ 5 fill 21 118 2 21 120 2 0 0
+@ 5 set 21 117 3 1 0
+@ 5 set 21 121 3 1 0
+@ 5 fill 21 118 3 21 120 3 0 0
+@ 5 set 21 117 4 1 0
+@ 5 set 21 121 4 1 0
+@ 5 fill 21 118 4 21 120 4 0 0
+@ 5 fill 21 117 5 21 121 5 1 0
+@ 5 fill 22 117 -4 22 121 -4 1 0
+@ 5 set 22 117 -3 1 0
+@ 5 set 22 121 -3 1 0
+@ 5 fill 22 118 -3 22 120 -3 0 0
+@ 5 set 22 117 -2 1 0
+@ 5 set 22 121 -2 1 0
+@ 5 fill 22 118 -2 22 120 -2 0 0
+@ 5 set 22 117 -1 1 0
+@ 5 set 22 121 -1 1 0
+@ 5 fill 22 118 -1 22 120 -1 0 0
+@ 5 set 22 117 0 1 0
+@ 5 set 22 121 0 1 0
+@ 5 fill 22 118 0 22 120 0 0 0
+@ 5 set 22 117 1 1 0
+@ 5 set 22 121 1 1 0
+@ 5 fill 22 118 1 22 120 1 0 0
+@ 5 set 22 117 2 1 0
+@ 5 set 22 121 2 1 0
+@ 5 fill 22 118 2 22 120 2 0 0
+@ 5 set 22 117 3 1 0
+@ 5 set 22 121 3 1 0
+@ 5 fill 22 118 3 22 120 3 0 0
+@ 5 set 22 117 4 1 0
+@ 5 set 22 121 4 1 0
+@ 5 fill 22 118 4 22 120 4 0 0
+@ 5 fill 22 117 5 22 121 5 1 0
+@ 5 fill 23 117 -4 23 121 -4 1 0
+@ 5 set 23 117 -3 1 0
+@ 5 set 23 121 -3 1 0
+@ 5 fill 23 118 -3 23 120 -3 0 0
+@ 5 set 23 117 -2 1 0
+@ 5 set 23 121 -2 1 0
+@ 5 fill 23 118 -2 23 120 -2 0 0
+@ 5 set 23 117 -1 1 0
+@ 5 set 23 121 -1 1 0
+@ 5 fill 23 118 -1 23 120 -1 0 0
+@ 5 set 23 117 0 1 0
+@ 5 set 23 121 0 1 0
+@ 5 fill 23 118 0 23 120 0 0 0
+@ 5 set 23 117 1 1 0
+@ 5 set 23 121 1 1 0
+@ 5 fill 23 118 1 23 120 1 0 0
+@ 5 set 23 117 2 1 0
+@ 5 set 23 121 2 1 0
+@ 5 fill 23 118 2 23 120 2 0 0
+@ 5 set 23 117 3 1 0
+@ 5 set 23 121 3 1 0
+@ 5 fill 23 118 3 23 120 3 0 0
+@ 5 set 23 117 4 1 0
+@ 5 set 23 121 4 1 0
+@ 5 fill 23 118 4 23 120 4 0 0
+@ 5 fill 23 117 5 24 121 5 1 0
+@ 5 fill 24 117 -4 24 121 4 1 0
+@ 6 set 20 118 0 26 0
+@ 6 set 20 118 1 26 8
+@ 8 spawn -64 118 0 Pig 0
+@ 16 chat 0 /save-all
+@ 16 chat 0 /save-all
+@ 18 tp 0 -33.5 121 -19.5
+@ 18 tp 1 -13.5 118 -19.5
+@ 22 place 0 0 0 1 1
+@ 22 place 1 0 0 1 1
+@ 140 wake 0
+@ 140 wake 1
+@ 144 chat 0 /time set 14000
+@ 148 place 0 0 0 1 1
+@ 148 place 1 0 0 1 1
+@ 250 wake 0
+@ 250 wake 1
+@ 254 tp 1 216.5 118 -18.5
+@ 258 fill 246 117 -4 255 117 5 1 0
+@ 258 fill 246 118 -4 255 119 5 9 0
+@ 259 fill 244 100 -6 256 114 6 1 0
+@ 259 fill 245 101 -5 255 113 5 0 0
+@ 259 fill 244 8 -6 256 15 6 1 0
+@ 259 fill 245 9 -5 255 14 5 0 0
+@ 260 set 250 10 0 52 0
+@ 260 set 250 102 0 52 0
+@ 260 set 250 118 0 52 0
+@ 264 chat 1 /save-all
+@ 268 tp 1 -13.5 118 -19.5
+@ 304 nbt chunk:250:0 Level/TileEntities list
+@ 304 nbt chunk:250:0 Level/TileEntities/#0 compound
+@ 304 nbt chunk:250:0 Level/TileEntities/#0/id string MobSpawner
+@ 304 nbt chunk:250:0 Level/TileEntities/#0/x int 216
+@ 304 nbt chunk:250:0 Level/TileEntities/#0/y int 118
+@ 304 nbt chunk:250:0 Level/TileEntities/#0/z int -19
+@ 304 nbt chunk:250:0 Level/TileEntities/#0/EntityId string PigZombie
+@ 304 nbt chunk:250:0 Level/TileEntities/#0/Delay short 1
+@ 304 nbt chunk:250:0 Level/TileEntities/#1 compound
+@ 304 nbt chunk:250:0 Level/TileEntities/#1/id string MobSpawner
+@ 304 nbt chunk:250:0 Level/TileEntities/#1/x int 216
+@ 304 nbt chunk:250:0 Level/TileEntities/#1/y int 102
+@ 304 nbt chunk:250:0 Level/TileEntities/#1/z int -19
+@ 304 nbt chunk:250:0 Level/TileEntities/#1/EntityId string Giant
+@ 304 nbt chunk:250:0 Level/TileEntities/#1/Delay short 1
+@ 304 nbt chunk:250:0 Level/TileEntities/#2 compound
+@ 304 nbt chunk:250:0 Level/TileEntities/#2/id string MobSpawner
+@ 304 nbt chunk:250:0 Level/TileEntities/#2/x int 216
+@ 304 nbt chunk:250:0 Level/TileEntities/#2/y int 10
+@ 304 nbt chunk:250:0 Level/TileEntities/#2/z int -19
+@ 304 nbt chunk:250:0 Level/TileEntities/#2/EntityId string Slime
+@ 304 nbt chunk:250:0 Level/TileEntities/#2/Delay short 1
+@ 314 tp 1 216.5 120 -18.5
+@ 340 tp 1 216.5 103 -18.5
+@ 360 tp 1 216.5 11 -18.5

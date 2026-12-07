@@ -56,4 +56,54 @@ final class UnreachableLocalConstOnly {
                     g.detail().replace("local-const:", "local-const-only:"), g.taken()));
         }
     }
+
+    /** Runs dead-guarded {@code local-const}, {@code local-const-only}, and general {@code local-const}. */
+    static void findAll(UnreachableClassFile.Mth m, List<UnreachableClassFile.Insn> insns,
+            Set<Integer> targets, UnreachableCfg.CfgResult cfg,
+            Map<Integer, UnreachableCfg.GuardReason> found) {
+        int ps = UnreachableBounds.paramSlotCount(m);
+        Map<Integer, Set<Integer>> liveKs = new HashMap<>();
+        Set<Integer> hasDead = new HashSet<>();
+        for (int i = 0; i < insns.size(); i++) {
+            UnreachableClassFile.Insn ins = insns.get(i);
+            int op = ins.op();
+            Integer st = op == 132 ? Integer.valueOf(ins.intVal()) : UnreachableHierarchy.intStoreSlot(ins);
+            if (st == null || st < ps) continue;
+            if (!cfg.live().get(i)) { hasDead.add(st); continue; }
+            if (op != 132 && i > 0 && !targets.contains(ins.pc()) && cfg.live().get(i - 1)) {
+                Integer cv = UnreachableHierarchy.intConstOf(insns.get(i - 1));
+                if (cv != null) liveKs.computeIfAbsent(st, x -> new HashSet<>()).add(cv);
+            }
+        }
+        if (liveKs.isEmpty()) return;
+        Map<Integer, Integer> pcToIdx = new HashMap<>(insns.size() * 2);
+        for (int i = 0; i < insns.size(); i++) pcToIdx.put(insns.get(i).pc(), i);
+        if (!cfg.guardReasons().isEmpty()) {
+            for (int s : hasDead) {
+                Set<Integer> ks = liveKs.get(s);
+                if (ks != null && hasSlotCmp(insns, targets, cfg, s)) {
+                    for (int k : ks) {
+                        UnreachableLocalConstProofs.propConst(m, insns, targets, pcToIdx, cfg, s, k, found);
+                    }
+                }
+            }
+        }
+        find(m, insns, targets, cfg, found);
+        for (Map.Entry<Integer, Set<Integer>> e : liveKs.entrySet()) {
+            if (!hasSlotCmp(insns, targets, cfg, e.getKey())) continue;
+            for (int k : e.getValue()) {
+                UnreachableLocalConstProofs.propConst(m, insns, targets, pcToIdx, cfg, e.getKey(), k, found);
+            }
+        }
+    }
+
+    private static boolean hasSlotCmp(List<UnreachableClassFile.Insn> insns, Set<Integer> targets,
+            UnreachableCfg.CfgResult cfg, int slot) {
+        for (int i = 1; i < insns.size(); i++) {
+            int op = insns.get(i).op();
+            if (cfg.live().get(i) && op >= 153 && op <= 164
+                    && UnreachableBounds.matchSlotCmpConst(insns, i, slot, targets) != null) return true;
+        }
+        return false;
+    }
 }

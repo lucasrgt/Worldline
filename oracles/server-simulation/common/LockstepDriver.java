@@ -66,8 +66,9 @@ final class LockstepDriver {
     if (v2)
       trace.line("seeds2 nether-rand=" + script.netherRandSeed + " nether-dist=" + script.netherDistSeed
           + (v4 ? " end-rand=" + script.endRandSeed + " end-dist=" + script.endDistSeed : ""));
-    trace.line("config mobs=" + (script.mobs ? 1 : 0) + " preload=" + script.preload + " ticks="
-        + script.ticks + " digest-every=" + script.digestEvery
+    trace.line("config mobs=" + (script.mobs ? 1 : 0)
+        + (script.animals != script.mobs ? " animals=" + (script.animals ? 1 : 0) : "")
+        + " preload=" + script.preload + " ticks=" + script.ticks + " digest-every=" + script.digestEvery
         + (script.observeEvery > 1 ? " observe-every=" + script.observeEvery : ""));
     if (v4)
       trace.line("config2 nether=" + (script.nether ? 1 : 0) + " end=" + (script.end ? 1 : 0) + " pvp="
@@ -205,7 +206,7 @@ final class LockstepDriver {
   private String serverProperties(boolean v4) {
     String base = "level-name=world\nlevel-seed=" + script.seed + "\nonline-mode=false\nallow-nether="
         + script.nether + "\npvp=" + script.pvp + "\nspawn-monsters=" + script.mobs + "\nspawn-animals="
-        + script.mobs + "\nallow-flight=false\nview-distance=10\nmax-players=" + script.maxPlayers
+        + script.animals + "\nallow-flight=false\nview-distance=10\nmax-players=" + script.maxPlayers
         + "\nwhite-list=false\n"
         + "server-ip=\nserver-port=25565\n";
     if (!v4)

@@ -17,18 +17,41 @@ final class UnreachableNewProofs {
     private UnreachableNewProofs() { }
 
     static ExtraState runAll(Map<String, UnreachableClassFile.Cls> classes, Set<String> reachable,
-            Set<String> instantiated, Set<String> ldcClasses, boolean unboundedReflection,
-            Map<String, UnreachableCfg.CfgResult> cfgs,
+            Set<String> instantiated, Set<String> ldcClasses, Set<Integer> reflectedArities,
+            boolean unboundedReflection, Map<String, UnreachableCfg.CfgResult> cfgs,
+            UnreachableClosedTypeProofs.TypeState ts,
             Map<String, Map<Integer, UnreachableCfg.GuardReason>> out) {
+        Map<String, int[]> fieldRanges = UnreachableIntFieldRange.findAll(
+                classes, reachable, instantiated, ldcClasses, unboundedReflection, cfgs, out);
+        Map<String, int[]> retRange = UnreachableRetRangeProofs.findAll(
+                classes, reachable, instantiated, unboundedReflection, cfgs, fieldRanges, out);
         UnreachableBitmaskArgs.findAll(
-                classes, reachable, instantiated, ldcClasses, unboundedReflection, cfgs, out);
+                classes, reachable, instantiated, ldcClasses, unboundedReflection, cfgs, retRange, out);
         UnreachableNonNullProofs.NonNullResult nn = UnreachableNonNullProofs.analyze(
-                classes, reachable, instantiated, ldcClasses, unboundedReflection, cfgs, out);
+                classes, reachable, instantiated, ldcClasses, reflectedArities, unboundedReflection, cfgs, out);
         UnreachableRegistryProofs.RegistryResult reg = UnreachableRegistryProofs.analyze(
                 classes, reachable, instantiated, unboundedReflection, cfgs);
+        reg = UnreachablePhase4DispatchProofs.narrow(
+                classes, reachable, instantiated, unboundedReflection, cfgs, reg);
         UnreachableLifecycleProofs.findAll(
                 classes, reachable, instantiated, cfgs, reg, nn.nonNullParams(), out);
         UnreachableConstRetProofs.findAll(classes, reachable, instantiated, cfgs, out);
+        UnreachableLocalNullProofs.findAll(classes, reachable, cfgs, out);
+        UnreachableEnumExhaustiveProofs.findAll(
+                classes, reachable, instantiated, ldcClasses, unboundedReflection, cfgs, nn, out);
+        UnreachableSimProofs.findAll(classes, reachable, instantiated, cfgs, out);
+        UnreachableFloatArgProofs.findAll(
+                classes, reachable, instantiated, ldcClasses, unboundedReflection, cfgs, out);
+        UnreachableFreshCallProofs.findAll(
+                classes, reachable, instantiated, unboundedReflection, cfgs, out);
+        UnreachableStaticArrayProofs.findAll(classes, reachable, cfgs, out);
+        UnreachableRefInterprocProofs.findAll(
+                classes, reachable, instantiated, ldcClasses, unboundedReflection, cfgs, nn, out);
+        UnreachableClosedTypeProofs.findGuards(classes, reachable, instantiated, ts, cfgs, nn, out);
+        UnreachablePhase3Proofs.findAll(classes, reachable, instantiated, ldcClasses,
+                reflectedArities, unboundedReflection, cfgs, retRange, out);
+        UnreachablePhase4Proofs.findAll(classes, reachable, instantiated, ldcClasses,
+                reflectedArities, unboundedReflection, cfgs, fieldRanges, retRange, ts, out);
         UnreachableButtonListProofs.findGuards(
                 classes, reachable, instantiated, ldcClasses, unboundedReflection, cfgs, out);
         UnreachableStringPrefixProofs.findAll(
