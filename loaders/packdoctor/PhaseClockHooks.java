@@ -1,5 +1,3 @@
-package worldline.lab;
-
 import java.io.IOException;
 import java.io.PrintWriter;
 import java.lang.management.GarbageCollectorMXBean;
@@ -13,9 +11,13 @@ import java.util.List;
  * Exclusive wall time per phase inside the root calls of one thread (the game thread), one record per closing
  * root: a server tick or a client frame. The agent injects enter and exit calls; this class only reads the clock,
  * the thread's allocated bytes and the collectors' counters, never game state. Bootstrap-loaded, so every class
- * loader sees it.
+ * loader sees it. With mark rules, each record also carries how many marks (game ticks, journey steps) the
+ * owner thread had passed when it closed, so records can be tied to ticks.
+ *
+ * <p>It lives in the default package with a name ending in {@code Hooks}: the render launcher hands exactly such
+ * classes to its parent, so game code instrumented there reaches this bootstrap copy too.
  */
-public final class PhaseClock {
+public final class PhaseClockHooks {
     private static String[] names = {"other"};
     private static Path out;
     private static Thread owner;
@@ -25,8 +27,11 @@ public final class PhaseClock {
     private static long[] current = new long[1];
     private static final List<long[]> RECORDS = new ArrayList<>();
     private static int[] matched = new int[1];
+    private static boolean marking;
+    private static long marks;
+    private static int markRules;
 
-    private PhaseClock() {
+    private PhaseClockHooks() {
     }
 
     /** Called once by the agent before any game class loads. */
@@ -35,11 +40,25 @@ public final class PhaseClock {
         out = output;
         current = new long[phases.length];
         matched = new int[phases.length];
-        Runtime.getRuntime().addShutdownHook(new Thread(PhaseClock::write, "worldline-phaseclock"));
+        Runtime.getRuntime().addShutdownHook(new Thread(PhaseClockHooks::write, "worldline-phaseclock"));
     }
 
     public static synchronized void matched(int phase) {
         matched[phase]++;
+    }
+
+    public static void useMarks() {
+        marking = true;
+    }
+
+    public static synchronized void markMatched() {
+        markRules++;
+    }
+
+    public static void mark() {
+        Thread thread = Thread.currentThread();
+        if (owner == null || thread == owner)
+            marks++;
     }
 
     public static void rootEnter() {
@@ -99,11 +118,13 @@ public final class PhaseClock {
     }
 
     private static void close() {
-        long[] record = new long[current.length + 3];
+        long[] record = new long[current.length + (marking ? 4 : 3)];
         record[0] = allocated() - allocStart;
         record[1] = gcCount() - gcCountStart;
         record[2] = gcTime() - gcTimeStart;
         System.arraycopy(current, 0, record, 3, current.length);
+        if (marking)
+            record[record.length - 1] = marks;
         RECORDS.add(record);
         current = new long[current.length];
     }
@@ -135,6 +156,8 @@ public final class PhaseClock {
             writer.println("phases " + String.join(" ", names));
             for (int index = 0; index < names.length; index++)
                 writer.println("matched " + names[index] + " " + matched[index]);
+            if (marking)
+                writer.println("marked " + markRules);
             for (long[] record : RECORDS) {
                 StringBuilder line = new StringBuilder("r");
                 for (long value : record)

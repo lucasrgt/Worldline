@@ -146,6 +146,9 @@ mappings downloaded into `local/mappings/`.
   Beta mods, which shaped Worldline's item-reference work.
 - **[Lazuli](https://github.com/lucasrgt/lazuli-mc)**: the reimplementation that tests itself
   against Worldline's evidence.
+- **[AeroModelLib](https://github.com/lucasrgt/AeroModelLib)**: its ablation matrix (counterbalanced
+  A,B,B,A rounds per optimization switch) and its ten-phase camera journey are the prior art the
+  Doctor's [optimization lab](pack-doctor.md#optimization-lab) generalises to any mod.
 
 ## Mod authors
 

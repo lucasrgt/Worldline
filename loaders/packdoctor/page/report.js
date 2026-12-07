@@ -19,7 +19,7 @@
       else if (key === "class") node.className = value;
       else node.setAttribute(key, value === true ? "" : value);
     }
-    for (const child of children.flat()) {
+    for (const child of children.flat(Infinity)) {
       if (child === null || child === undefined || child === false) continue;
       node.append(child instanceof Node ? child : document.createTextNode(String(child)));
     }
@@ -202,7 +202,8 @@
     const s = readState();
     const main = document.getElementById("main");
     const lab = window.profileSection ? window.profileSection(data, el) : null;
-    main.replaceChildren(summary(s), ...(lab ? [lab] : []), filters(s), el("div", {}, body(s)));
+    const health = window.healthSection ? window.healthSection(data, el) : null;
+    main.replaceChildren(summary(s), ...[lab, health].filter(Boolean), filters(s), el("div", {}, body(s)));
     if (s.focus) {
       const target = document.getElementById("f-" + s.focus);
       if (target) target.scrollIntoView({ block: "center" });

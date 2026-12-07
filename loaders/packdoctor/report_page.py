@@ -12,7 +12,8 @@ def html(report):
     data = json.dumps(report, sort_keys=True, ensure_ascii=True).replace("</", "<\\/")
     scope = report["scope"]
     title = f"Doctor · {report['pack']['name']}" + (f" · {scope['author']}" if scope else "")
-    subtitle = (f"Private report for {scope['author']}" if scope else ("Optimization lab" if report.get("profile") else "Checkup")) + \
+    kind = "Optimization lab" if report.get("profile") else "Render health" if report.get("health") else "Checkup"
+    subtitle = (f"Private report for {scope['author']}" if scope else kind) + \
         f" · {report['pack']['era']} · base {report['pack']['base']}"
     if report["baseline"]:
         subtitle += f" · compared with {report['baseline']['pack']}"
@@ -26,7 +27,9 @@ def html(report):
             "<div class=\"wrap\"><main id=\"main\"><noscript>This report needs JavaScript; report.json holds the same "
             "data.</noscript></main></div>"
             f"<script type=\"application/json\" id=\"report-data\">{data}</script>"
+            f"<script>{(PAGE / 'journey.js').read_text()}</script>"
             f"<script>{(PAGE / 'profile.js').read_text()}</script>"
+            f"<script>{(PAGE / 'health.js').read_text()}</script>"
             f"<script>{(PAGE / 'report.js').read_text()}</script></body></html>\n")
 
 

@@ -55,8 +55,9 @@ class Verdict:
     instrumentation: str = "n/a"
 
 
-LAB_KEYS = {"name", "base", "a", "b", "rounds", "ticks", "script", "activation", "journey", "phases", "flame"}
-LAB_CHOICES = {"journey": ("server", "client"), "phases": ("on", "off"), "flame": ("on", "off")}
+LAB_KEYS = {"name", "base", "a", "b", "rounds", "ticks", "script", "activation", "journey", "phases", "flame",
+            "scene", "focus"}
+LAB_CHOICES = {"journey": ("server", "client", "render"), "phases": ("on", "off"), "flame": ("on", "off")}
 
 
 def load_lab(path):
@@ -80,7 +81,9 @@ def load_lab(path):
     for key, choices in LAB_CHOICES.items():
         if key in lab and lab[key] not in choices:
             raise ValueError(f"{path}: {key} must be one of {', '.join(choices)}: {lab[key]}")
-    for key in ("a", "b", "script"):
+    if "focus" in lab and len(lab["focus"].split()) != 3:
+        raise ValueError(f"{path}: focus takes X Y Z: {lab['focus']}")
+    for key in ("a", "b", "script", "scene"):
         if key in lab:
             lab[key] = str((path.parent / lab[key]).resolve())
     for key in ("rounds", "ticks"):
@@ -192,8 +195,8 @@ def neutrality(verdict, samples, plain):
 
 def run(pack_a, pack_b, args, trial_fn, measure_fn, extra_fn=None, plain_fn=None):
     """Run the rounds with TRIAL_FN(pack, label) -> Trial, MEASURE_FN(trial) -> dict and, with the phase clock
-    or JFR on, EXTRA_FN(trial, side) -> (metrics, attribution, folded, ticks) and one PLAIN_FN(pack, label) run of
-    A without them; write profile.json and the page."""
+    or JFR on, EXTRA_FN(trial, side) -> {metrics, attribution, folded, ticks, frames} and one PLAIN_FN(pack, label)
+    run of A without them; write profile.json and the page."""
     import profile_report
     out = Path(args.out)
     out.mkdir(parents=True, exist_ok=True)
@@ -204,11 +207,12 @@ def run(pack_a, pack_b, args, trial_fn, measure_fn, extra_fn=None, plain_fn=None
             trials.setdefault(side, trial)
             sample = sample_of(side, round_, trial, measure_fn(trial), args.activation)
             if extra_fn:
-                metrics, attribution, folded, ticks = extra_fn(trial, side)
-                sample.metrics.update(metrics)
-                if ticks:  # the phase clock's tick roots: game time without the harness between ticks
-                    sample.ticks_ms = ticks
-                runs.append({"side": side, "attribution": attribution, "folded": folded})
+                extra = extra_fn(trial, side)
+                sample.metrics.update(extra["metrics"])
+                if extra["ticks"]:  # the phase clock's roots, or the journey's frames: no harness time between
+                    sample.ticks_ms = extra["ticks"]
+                runs.append({"side": side, "attribution": extra["attribution"], "folded": extra["folded"],
+                             "frames": extra.get("frames", ""), "health": extra.get("health")})
             samples.append(sample)
     difference = None
     if {s.trace_hash for s in samples if s.side == "A"} != {s.trace_hash for s in samples if s.side == "B"}:

@@ -20,6 +20,9 @@ writer loaders/packdoctor/profile_report.py "([a-zA-Z][a-zA-Z0-9]*)":\x20
 writer loaders/packdoctor/lab_metrics.py "([a-zA-Z][a-zA-Z0-9]*)":\x20
 reader loaders/packdoctor/page/report.js subset (?<![\w"])(?:f|m|c|row)\.([a-zA-Z]+)\b
 reader loaders/packdoctor/page/profile.js subset (?<![\w"])(?:p|v|r)\.([a-zA-Z]+)\b
+writer loaders/packdoctor/health_verdict.py "([a-zA-Z][a-zA-Z0-9]*)":\x20
+writer loaders/packdoctor/health_run.py "([a-zA-Z][a-zA-Z0-9]*)":\x20
+reader loaders/packdoctor/page/health.js subset (?<![\w"])(?:h|r|l|p|c|x)\.([a-zA-Z]+)\b
 
 type object /\{\}/
 type array /\[\]/
@@ -42,7 +45,10 @@ enum lab-cost robust contextual inconclusive negligible
 enum baseline-mark better worse same new
 enum journey server client
 enum lab-side a b
+enum health-verdict clean leaking erroring throwing
+enum culprit-kind leak error throw caught
 param severity /broken|warning|info/
+param gl-error /GL_[A-Z_]+|0x[0-9a-f]+/
 
 key format /pack-doctor-report/ required
 key pack object required
@@ -240,3 +246,72 @@ key profile.flame.a.svg text required
 key profile.flame.b object optional
 key profile.flame.b.folded text required
 key profile.flame.b.svg text required
+key health object optional
+key health.runs array required
+key health.runs[] object optional
+key health.runs[].label text required
+key health.runs[].verdicts array required
+key health.runs[].verdicts[] health-verdict optional
+key health.runs[].frames uint required
+key health.runs[].gl text required
+key health.runs[].unmatched array required
+key health.runs[].unmatched[] text optional
+key health.runs[].leaks array required
+key health.runs[].leaks[] object optional
+key health.runs[].leaks[].stack text required
+key health.runs[].leaks[].firstFrame uint required
+key health.runs[].leaks[].from uint required
+key health.runs[].leaks[].to uint required
+key health.runs[].leaks[].growth uint required
+key health.runs[].leaks[].ratePerFrame number required
+key health.runs[].leaks[].peakFrame uint required
+key health.runs[].errors array required
+key health.runs[].errors[] object optional
+key health.runs[].errors[].phase text required
+key health.runs[].errors[].where text required
+key health.runs[].errors[].code uint required
+key health.runs[].errors[].name text required
+key health.runs[].errors[].count uint required
+key health.runs[].errors[].firstFrame uint required
+key health.runs[].throws array required
+key health.runs[].throws[] object optional
+key health.runs[].throws[].where text required
+key health.runs[].throws[].type text required
+key health.runs[].throws[].message text required
+key health.runs[].throws[].count uint required
+key health.runs[].throws[].firstFrame uint required
+key health.runs[].throws[].owner text required
+key health.runs[].throws[].trace array required
+key health.runs[].throws[].trace[] text optional
+key health.runs[].uneven array required
+key health.runs[].uneven[] object optional
+key health.runs[].uneven[].where text required
+key health.runs[].uneven[].stack text required
+key health.runs[].uneven[].delta int required
+key health.runs[].uneven[].count uint required
+key health.runs[].uneven[].firstFrame uint required
+key health.runs[].firstSite object-or-null required
+key health.runs[].firstSite.where text required
+key health.runs[].firstSite.owner text required
+key health.runs[].firstSite.frame uint required
+key health.runs[].firstSite.stack text required
+key health.runs[].firstSite.delta int required
+key health.runs[].phases array required
+key health.runs[].phases[] object optional
+key health.runs[].phases[].phase text required
+key health.runs[].phases[].errors object required
+key health.runs[].phases[].errors.{gl-error} uint optional
+key health.runs[].phases[].uneven uint required
+key health.runs[].culprits array required
+key health.runs[].culprits[] object optional
+key health.runs[].culprits[].kind culprit-kind required
+key health.runs[].culprits[].where text required
+key health.runs[].culprits[].owner text required
+key health.runs[].culprits[].detail text required
+key health.runs[].culprits[].count uint required
+key health.runs[].culprits[].firstFrame uint required
+key health.runs[].culprits[].first bool optional
+key health.proof object-or-null required
+key health.proof.frames uint required
+key health.proof.identical bool required
+key health.proof.firstDifference text optional

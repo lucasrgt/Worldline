@@ -1,6 +1,7 @@
 """Worldline Doctor: check a mod or a pack (one archive, a folder or a manifest), export a private report per
-author, diff two builds, run the runtime checks on the official JAR, heal a world across an ID change, and A/B two
-builds in the optimization lab. Every output stays under local/pack-doctor/."""
+author, diff two builds, run the runtime checks on the official JAR, heal a world across an ID change, A/B two
+builds in the optimization lab, and check render health (GL errors, stack leaks, render exceptions). Every output
+stays under local/pack-doctor/."""
 
 import argparse
 import os
@@ -113,6 +114,11 @@ def cmd_profile(args):
     return lab_run.run(args, out_dir, base_report)
 
 
+def cmd_health(args):
+    import health_run
+    return health_run.main(args, out_dir)
+
+
 def parser(prog="worldline doctor"):
     cli = argparse.ArgumentParser(prog=prog, description=__doc__)
     sub = cli.add_subparsers(dest="command", required=True)
@@ -180,14 +186,37 @@ def parser(prog="worldline doctor"):
     profile.add_argument("--ticks", type=int, default=200, help="ticks per run (default 200)")
     profile.add_argument("--script", help="a lockstep script to run instead of the default smoke or journey")
     profile.add_argument("--activation", default="", help="regex every B run's log must contain")
-    profile.add_argument("--journey", choices=("server", "client"), default="server",
-                         help="official server ticks, or the client lockstep's ten-phase camera journey")
+    profile.add_argument("--journey", choices=("server", "client", "render"), default="server",
+                         help="official server ticks, or the ten-phase camera journey through the client "
+                         "lockstep or on headless Mesa")
+    profile.add_argument("--scene", help="render journey: a render-scene file to fly around instead of the arena")
+    profile.add_argument("--focus", help="render journey: the point the camera circles, as 'X Y Z'")
     profile.add_argument("--phases", action="store_true", help="time each tick or frame phase (phase clock)")
     profile.add_argument("--flame", action="store_true", help="JFR sampling: mods, types, GC and flame graphs")
     profile.add_argument("--baseline", help="an earlier profile.json (or its directory): mark each metric "
                          "better, worse or same")
     profile.add_argument("--out", help="output directory")
     profile.set_defaults(run=cmd_profile)
+    health = sub.add_parser("health", help="render health: GL errors, stack leaks and render exceptions per frame")
+    health.add_argument("target", nargs="?", help="a mod archive, a folder or a manifest (headless Mesa journey)")
+    health.add_argument("--base", default="", help="Worldline variant whose jar-mod loaders the pack runs on")
+    health.add_argument("--frames", type=int, default=60, help="journey frames, spread over its phases (default 60)")
+    health.add_argument("--deep", action="store_true", help="also bracket every mod hook site with a depth check")
+    health.add_argument("--prove", action="store_true", help="one more run with every probe off: same frame hashes")
+    health.add_argument("--scene", help="a render-scene file to fly around instead of the arena")
+    health.add_argument("--focus", help="the point the camera circles, as 'X Y Z'")
+    health.add_argument("--attach", metavar="DIR", help="print the JVM options that record into DIR for any launch")
+    health.add_argument("--java", help="--attach: the java the game runs on (default the game JDK)")
+    health.add_argument("--base-jar", help="--attach: the base game JAR (default the official b1.7.3 client)")
+    health.add_argument("--skip", action="append", default=[], help="--attach: a class or package/ deep mode leaves alone")
+    health.add_argument("--limit", type=int, default=0, help="--attach: stop probing after N frames")
+    health.add_argument("--read", metavar="DIR", help="judge the records an attached run wrote into DIR")
+    health.add_argument("--mods", action="append", default=[],
+                        help="--read: a mods or jarmods folder, to name the mod behind each culprit (repeatable)")
+    health.add_argument("--name", help="--read: the pack name for the report")
+    health.add_argument("--self-test", action="store_true", help="the synthetic faulty renderer on Mesa")
+    health.add_argument("--out", help="output directory")
+    health.set_defaults(run=cmd_health)
     return cli
 
 

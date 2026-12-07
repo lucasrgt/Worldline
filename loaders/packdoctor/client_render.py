@@ -58,7 +58,8 @@ def _driver():
         subprocess.run(["java", "-Xmx1g", str(ROOT / "oracles/rendering/RenderOracle.java"),
                         "--compile-only"], cwd=ROOT, check=True)
     driver_src = [HERE / "PackRenderTrial.java", HERE / "OfficialPackRenderMain.java",
-                  HERE / "OfficialPackRenderGame.java", HERE / "OfficialPackRenderReflect.java"]
+                  HERE / "OfficialPackRenderGame.java", HERE / "OfficialPackRenderReflect.java",
+                  HERE / "PackJourneyMain.java", HERE / "RenderHealthFrame.java"]
     key = sha256(b"".join(p.read_bytes() for p in driver_src) + str(runner_classes.stat().st_mtime_ns).encode()).hexdigest()[:16]
     out = RENDER_DRIVER / key
     if not (out / "PackRenderTrial.class").is_file():
