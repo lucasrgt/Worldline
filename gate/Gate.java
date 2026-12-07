@@ -137,20 +137,16 @@ public final class Gate {
                 + " | --server-lockstep NAME [--game ID] [--fast] | --changed [BASE-REF] [--plan]"
                 + " | --external-conformance SELECTOR | --reseal-jdk [--plan|--local|--seal|STEP...]"
                 + " | --fleet COMMAND RUN ...]");
-        for (int index = 1; index < arguments.length && !"--reseal-jdk".equals(arguments[0])
-                && !"--fleet".equals(arguments[0])
-                && !"--qualify-import".equals(arguments[0]) && !"--package-engine".equals(arguments[0])
-                && !"package-engine".equals(arguments[0]); index += 2)
+        for (int index = 1; index < arguments.length && !List.of("--reseal-jdk", "--fleet", "--qualify-import",
+                "--package-engine", "package-engine").contains(arguments[0]); index += 2)
             if (!arguments[index].matches("[a-z0-9.]+(?:[-+][a-z0-9.]+)*"))
                 throw new IllegalArgumentException("invalid selector: " + arguments[index]);
     }
 
     private static DirectTool directTool(String[] arguments) {
-        if (arguments.length >= 1 && ("--package-engine".equals(arguments[0])
-                || "package-engine".equals(arguments[0]))) {
-            List<String> args = new ArrayList<>();
-            args.add("--compile");
-            for (int i = 1; i < arguments.length; i++) args.add(arguments[i]);
+        if (arguments.length >= 1 && List.of("--package-engine", "package-engine").contains(arguments[0])) {
+            List<String> args = new ArrayList<>(List.of("--compile"));
+            args.addAll(Arrays.asList(arguments).subList(1, arguments.length));
             return new DirectTool("EnginePackage", args, 600);
         }
         boolean variant = arguments.length == 4 && "--qualify".equals(arguments[0])
