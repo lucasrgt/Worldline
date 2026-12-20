@@ -40,6 +40,7 @@ final class SourceQualityCheck {
             TestSurfaceCheck.execute(root);
             DuplicatePatternCheck.execute(root);
             JdkPinCheck.execute(root);
+            WorkflowCheck.execute(root);
         }
         catch (IOException error) { throw error; }
         catch (Exception error) { throw new IllegalStateException(error); }

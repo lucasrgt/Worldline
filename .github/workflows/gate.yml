@@ -70,12 +70,9 @@ jobs:
             worldline-cache-${{ runner.os }}-${{ hashFiles(
               'gate/**/*.java',
               'gate/**/*.properties',
-              'layers/**/*.java',
               'platform/**/*.java',
               'playtest/**/*.java',
-              'testkit/**/*.java',
-              'loaders/**/*.java',
-              'mod-scripts/**/*.java'
+              'loaders/**/*.java'
             ) }}
           restore-keys: |
             worldline-cache-${{ runner.os }}-
@@ -227,9 +224,9 @@ jobs:
             fi
           fi
 
-          if git ls-files | grep -Eq 'modscan/reports|^mod-scripts/.*\.cfg$'; then
+          if git ls-files | grep -Eq 'modscan/reports|(^|/)mod-scripts/.*\.cfg$'; then
             echo "ERROR: tracked files include forbidden mirror-stripped paths"
-            git ls-files | grep -E 'modscan/reports|^mod-scripts/.*\.cfg$' || true
+            git ls-files | grep -E 'modscan/reports|(^|/)mod-scripts/.*\.cfg$' || true
             bad=1
           fi
 
