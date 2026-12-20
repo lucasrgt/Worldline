@@ -24,6 +24,7 @@ Run every command from the repository root on JDK 21.
 | `java gate/Gate.java --fleet COMMAND RUN ...` | Spreads ledger cases over workers; see below | Yes, for `work` |
 | `java gate/Gate.java install-hooks` | Points `core.hooksPath` at `.githooks/` | No |
 | `java gate/RunHistory.java [N]` | Lists the last recorded gate runs and compares the step times of the newest; see below | No |
+| `java gate/FlakeHistory.java [DAYS]` | Lists the cases that were flaky or failed in the case events of the last `DAYS` days; see [diagnosing harness failures](../guides/diagnosing-harness-failures.md#flaky-cases) | No |
 | `java gate/Prerequisites.java [--json]` | Lists what the default gate needs from this machine and what is missing; see below | No |
 | `java oracles/worldgen/TerrainOracle.java verify` | World generation twins; see [terrain oracle](worldgen.md) | Yes |
 | `java oracles/saves/SavesOracle.java verify` | Save-format twins; see [saves oracle](saves.md) | Yes |

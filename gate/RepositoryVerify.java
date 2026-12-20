@@ -54,7 +54,7 @@ final class RepositoryVerify {
             for (String test : List.of("AdapterKindCheckTest", "ChangedPlanTest", "CollectionSwapCheckTest",
                     "CommitPolicyTest", "ConflictMarkerCheckTest", "CrossCheckTest",
                     "DocValueTest", "EnvReferenceCheckTest", "EvidencePinTest", "EvidencePinLegacyTest",
-                    "GameSlotsTest",
+                    "FlakeHistoryTest", "GameSlotsTest",
                     "HarnessRelease8CheckTest", "LineEndingCheckTest", "MiniJsonTest", "OracleConsumerCheckTest",
                     "PlaytestParityCheckTest", "PrerequisitesTest", "CaseLedgerTest", "CaseDependenciesTest",
                     "ManifestCaseKeysTest",

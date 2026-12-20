@@ -165,13 +165,13 @@ protocol receipt: N/N pass under their current keys; N flaky, N failed, N stale,
 | --- | --- | --- |
 | `protocol preflight: ID: PROBLEM` lines, then `external conformance failed: N problems in N rows` | The static preflight (`ProtocolPreflight.java`) failed before any JVM started. It lists every bad row | The `smoke.properties` of the row. `--qualify protocol --preflight` runs the preflight alone on every row |
 | `signal=VALUE`, `signature=VALUE` or both | The child printed a value that is not the frozen one. `VALUE` is the observed value. The expected value is not printed | `expected.signal` and `expected.signature` in `evidence/b1.7.3/vanilla/protocol/smokes/ID/smoke.properties` |
-| `smoke failed: LINE \| LINE ...` | The child exited with a non-zero status. Kept from its output: up to four lines that contain `Exception` or start with `Caused by`, then its last three lines | Rerun the row |
-| `timed out after Ns at FRAMES` | The child ran longer than `child.timeout.seconds` of the row (300 when unset). `jstack` runs on the smoke JVM, then the process tree is killed. `FRAMES` is at most four `worldline.` frames, innermost first and joined by ` < `, of the first thread whose innermost such frame starts with `worldline.b173` and does not name `ServerLog`; `unknown` when there is none. The dump is not saved | Rerun the row |
+| `smoke failed: LINE \| LINE ... (child log: PATH)` | The child exited with a non-zero status. Kept from its output: up to four lines that contain `Exception` or start with `Caused by`, then its last three lines | The whole output, in the kept child log at `PATH` |
+| `timed out after Ns at FRAMES` | The child ran longer than `child.timeout.seconds` of the row (300 when unset). `jstack` runs on the smoke JVM, then the process tree is killed. `FRAMES` is at most four `worldline.` frames, innermost first and joined by ` < `, of the first thread whose innermost such frame starts with `worldline.b173` and does not name `ServerLog`; `unknown` when there is none. The dump is not saved. The detail ends with ` (child log: PATH)` | What the child printed before it stopped, in the kept child log at `PATH` |
 
 | Record | Content |
 | --- | --- |
 | `DETAIL` | A detail that comes from an exception and is longer than 600 characters is cut to its first 200 and its last 400 characters, joined by ` ... `. Tabs and line breaks become spaces |
-| Child log | A temporary file, deleted when the child ends |
+| Child log | A temporary file. When the child fails or times out it moves to `.worldline/failures/protocol/ID.log`, which holds the last failure of the row and outlives a retry that passes; when the child passes it is deleted. With `WORLDLINE_PROTOCOL_CAPTURE` set it is `child.log` in the case directory and the detail names no path |
 | `.worldline/external-conformance/ID/` | Deleted and created again at the start of every attempt, so it holds the build and workspace of the last attempt only |
 | `.worldline/external-conformance/report.tsv` | `smoke`, `result`, `detail` of the first pass, written when that pass ends. Retries do not change it |
 | `evidence/b1.7.3/vanilla/protocol/ledger.tsv` | One line per row: `row`, `result`, `key`, `commit`, `game.jdk`, `time`, `attempts`, `detail` ([protocol ledger](../reference/evidence.md#protocol-ledger)). `attempts` lists each attempt in order, such as `FAIL,PASS`. `detail` is the last failure and is empty for a first-attempt pass |
@@ -198,12 +198,15 @@ none did.
 
 Each ledger-backed run appends JSON lines to `.worldline/events/SUITE.jsonl`
 (`oracles/harness/CaseEvents.java`); `SUITE` is `protocol-b1.7.3` or a lockstep suite such as
-`vanilla-server-simulation`. Every line has `ts` (UTC), `suite` and `event`:
+`vanilla-server-simulation`. Every line has `ts` (UTC), `run`, `suite` and `event`. `run` names
+the JVM that wrote the line, or `WORLDLINE_RUN_ID` when it is set, so one value can mark the
+commands of a round:
 
 | `event` | Other members |
 | --- | --- |
 | `start`, `retry` | `case`; `case` and `attempt`. `start` is not written for the first pass of protocol rows |
 | `finish` | `case`, `result`, `millis` (`-1` when the attempt was not timed) and `detail`; first attempts only |
+| `attempt` | `case`, `attempt` (2 for the first replay), `result`, `millis` and `detail`; one per isolated replay, so the detail of a failed attempt stays when a later one passes |
 | `classified`, `seal` | `case`, `result` and `attempts`; `cases`, `passed`, `flaky`, `failed`, `stale`, `missing` and `sealed` |
 | `skip`, `cached`, `side`, `dependencies` | `case` with `reason`, `commit`, `side` or `sources` |
 
@@ -211,6 +214,16 @@ Each ledger-backed run appends JSON lines to `.worldline/events/SUITE.jsonl`
 `worldline-event `) or `off`. The ledger line, the twin logs, `report.tsv` and the observed-hash
 file are replaced by the next run of the same case. The event log is only appended to, so it is
 the local record of earlier attempts.
+
+`java gate/FlakeHistory.java [DAYS]` reads those logs and lists each case that was `FLAKY` or
+`FAIL` in the last `DAYS` days (30 without `DAYS`), the most unstable first: how many times it
+ran, how many of those were flaky or failed, when it last did not pass, and the detail of its
+last failed attempt.
+
+```text
+cases that did not pass at once in .worldline/events (last 30 days, N case runs)
+  SUITE CASE: N runs, N flaky, N failed, last TIME: DETAIL
+```
 
 ## Waiting, not failing
 

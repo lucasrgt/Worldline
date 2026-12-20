@@ -20,10 +20,26 @@ public final class ProtocolLedgerTest {
     try {
       ledgerFile(directory.resolve("ledger.tsv"));
       treeKeys(Files.createDirectories(directory.resolve("repository")));
+      failedLog(Files.createDirectories(directory.resolve("failed")));
     } finally {
       SafeTreeDelete.delete(directory);
     }
     System.out.println("  protocol ledger self-test: passed");
+  }
+
+  /** Outside a capture a failed child's log moves to one kept file per smoke, which the detail names. */
+  private static void failedLog(Path root) throws Exception {
+    ProtocolCandidateRun run = new ProtocolCandidateRun(root);
+    if (run.enabled) return;
+    Path build = root.resolve("builds/m111-oak-log"), log = Files.writeString(root.resolve("child.tmp"), "first\n");
+    require(run.kept(build).equals(" (child log: .worldline/failures/protocol/m111-oak-log.log)"),
+        "the detail names another log: " + run.kept(build));
+    run.keepFailed(log, build);
+    run.keepFailed(Files.writeString(root.resolve("again.tmp"), "second\n"), build);
+    require(!Files.exists(log) && Files.readString(run.failedLog(build)).equals("second\n"),
+        "the last failed log was not kept");
+    run.keepFailed(root.resolve("never-written.tmp"), build);
+    require(Files.readString(run.failedLog(build)).equals("second\n"), "a missing log replaced the kept one");
   }
 
   private static void keys() throws Exception {

@@ -140,6 +140,8 @@ final class CaseRun {
         Attempt again = attempt(single, id);
         System.out.println(suite + ": retry " + tried.size() + " of " + id + " " + again.result());
         tried.add(again.result());
+        events.emit("attempt", "case", id, "attempt", tried.size(), "result", again.result(), "millis",
+            again.millis(), "detail", again.detail());
         if (!again.result().equals(CaseLedger.PASS)) last = again.detail();
         if (durations != null && again.millis() >= 0) durations.record(id, again.millis());
       }

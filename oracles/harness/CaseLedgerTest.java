@@ -57,6 +57,25 @@ public final class CaseLedgerTest {
     values.put("ok", true);
     require(CaseEvents.json(values).equals("{\"case\":\"a\\\"b\\\\c\\nd\\u0001\",\"millis\":12,\"ok\":true}"),
         "event JSON drifted: " + CaseEvents.json(values));
+    require(CaseEvents.runId("round-7").equals("round-7") && CaseEvents.runId(" ").matches("\\d+-\\d+")
+        && CaseEvents.runId(null).matches("\\d+-\\d+"), "run id drifted");
+  }
+
+  /** The events of the fake suite: each names its run, and each retried attempt leaves its own result. */
+  private static void attemptEvents(Path directory) throws Exception {
+    String mode = System.getenv().getOrDefault(CaseEvents.ENV, "file");
+    if (mode.equals("off")) return;
+    List<String> lines = Files.readAllLines(directory.resolve(".worldline/events/suite.jsonl"),
+        StandardCharsets.UTF_8);
+    require(lines.stream().allMatch(line -> line.matches("\\{\"ts\":\"[^\"]+\",\"run\":\"[^\"]+\",.*")),
+        "an event names no run: " + lines);
+    require(lines.stream().anyMatch(line -> line.contains(
+        "\"event\":\"attempt\",\"case\":\"flaky\",\"attempt\":2,\"result\":\"PASS\"")), "no passing retry event");
+    require(lines.stream().anyMatch(line -> line.contains("\"event\":\"attempt\",\"case\":\"fail\",\"attempt\":3,"
+        + "\"result\":\"FAIL\"") && line.endsWith("\"detail\":\"differs 3\"}")), "no failing retry event: " + lines);
+    require(lines.stream().anyMatch(line -> line.contains(
+        "\"event\":\"classified\",\"case\":\"flaky\",\"result\":\"FLAKY\",\"attempts\":\"FAIL,PASS\"")),
+        "no classification event");
   }
 
   /** A suite of six fake cases: pass, flaky, fail, throws, stale and a current pass that is skipped. */
@@ -71,7 +90,8 @@ public final class CaseLedgerTest {
     CaseDurations durations = CaseRun.durations(directory, "suite");
     durations.record("pass", 10);
     durations.record("stale", 99);
-    CaseRun run = new CaseRun("suite", ledger, keys, "c".repeat(40), "21", true, CaseEvents.NONE, durations, cache);
+    CaseRun run = new CaseRun("suite", ledger, keys, "c".repeat(40), "21", true, CaseEvents.of(directory, "suite"),
+        durations, cache);
     List<String> all = List.of("pass", "flaky", "fail", "throws", "stale", "done");
     List<String> pending = run.pending(all, false);
     require(pending.equals(List.of("pass", "flaky", "fail", "throws", "stale")), "skip drifted: " + pending);
@@ -89,6 +109,7 @@ public final class CaseLedgerTest {
     Map<String, String> results = run.run(pending, null, single, 2);
     require(results.equals(Map.of("pass", "PASS", "flaky", "FLAKY", "fail", "FAIL", "throws", "FAIL",
         "stale", "PASS")), "results drifted: " + results);
+    attemptEvents(directory);
     require(calls.get("pass").get() == 1 && calls.get("flaky").get() == 2 && calls.get("fail").get() == 3
         && calls.get("throws").get() == 3 && !calls.containsKey("done"), "attempt counts drifted: " + calls);
     require(seenWhileRunning.get(3).equals("flaky:4"), "a finished case was not recorded at once: "

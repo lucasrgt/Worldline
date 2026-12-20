@@ -14,11 +14,13 @@ import java.util.Map;
  * line prefixed with {@code worldline-event }, so a fleet worker's log carries them; {@code off} writes
  * nothing. Events are observations only: no result is ever read back from them.
  *
- * <p>Every object has {@code ts} (UTC), {@code suite} and {@code event}; the rest are the call's fields,
- * strings or numbers, in the order given.
+ * <p>Every object has {@code ts} (UTC), {@code run}, {@code suite} and {@code event}; the rest are the
+ * call's fields, strings or numbers, in the order given. {@code run} names the JVM that wrote the event,
+ * or {@code WORLDLINE_RUN_ID} when it is set, so one id can join the commands of a round.
  */
 final class CaseEvents {
   static final String ENV = "WORLDLINE_EVENTS";
+  private static final String RUN = runId(System.getenv("WORLDLINE_RUN_ID"));
   static final CaseEvents NONE = new CaseEvents(null, "none", false);
   private final Path file;
   private final String suite;
@@ -46,6 +48,7 @@ final class CaseEvents {
     if (fields.length % 2 != 0) throw new IllegalArgumentException("fields come in name and value pairs");
     Map<String, Object> values = new LinkedHashMap<>();
     values.put("ts", Instant.now().toString());
+    values.put("run", RUN);
     values.put("suite", suite);
     values.put("event", event);
     for (int index = 0; index < fields.length; index += 2) values.put((String) fields[index], fields[index + 1]);
@@ -58,6 +61,12 @@ final class CaseEvents {
     } catch (IOException error) {
       System.err.println("case events: " + error.getMessage());
     }
+  }
+
+  /** The id of this run: {@code given} when it names one, else this JVM's start time and process id. */
+  static String runId(String given) {
+    if (given != null && !given.isBlank()) return given;
+    return Instant.now().toEpochMilli() + "-" + ProcessHandle.current().pid();
   }
 
   /** One flat JSON object: numbers and booleans as they are, everything else as an escaped string. */

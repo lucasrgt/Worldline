@@ -121,6 +121,27 @@ final class ProtocolCandidateRun {
     return enabled ? build.resolve("child.log") : Files.createTempFile("worldline-external-", ".log");
   }
 
+  /** Where the log of a smoke child that failed outside a capture is kept: one file per smoke, its last failure. */
+  Path failedLog(Path build) {
+    return root.resolve(".worldline/failures/protocol").resolve(build.getFileName() + ".log");
+  }
+
+  /** What a failure's detail says about the child log: where it is kept, or nothing inside a capture. */
+  String kept(Path build) {
+    return enabled ? "" : " (child log: " + root.relativize(failedLog(build)).toString().replace('\\', '/') + ")";
+  }
+
+  /** Moves a failed child's log to {@link #failedLog}; a log that cannot be kept is dropped and the run goes on. */
+  void keepFailed(Path log, Path build) {
+    try {
+      Path kept = failedLog(build);
+      Files.createDirectories(kept.getParent());
+      Files.move(log, kept, java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+    } catch (IOException error) {
+      log.toFile().delete();
+    }
+  }
+
   void timing(Path build, long queueNanos, long runNanos, int timeout, boolean expired) throws IOException {
     Files.writeString(build.resolve("timing.properties"), String.join("\n",
         "queueWaitMs=" + TimeUnit.NANOSECONDS.toMillis(queueNanos),

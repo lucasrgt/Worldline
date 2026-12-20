@@ -186,7 +186,7 @@ public final class ExternalConformance {
     long queued = System.nanoTime(), started = 0, finished = 0;
     GameSlots.Reservation slots = GameSlots.reserve(weight, label);
     long reserved = System.nanoTime();
-    boolean expired = false;
+    boolean expired = false, passed = false;
     try {
       Process process = GameSlots.start(builder, label);
       started = System.nanoTime();
@@ -198,16 +198,19 @@ public final class ExternalConformance {
         tree.forEach(ProcessHandle::destroyForcibly);
         process.destroyForcibly();
         process.waitFor(10, TimeUnit.SECONDS);
-        throw new IllegalStateException("timed out after " + timeout + "s at " + stuck);
+        throw new IllegalStateException("timed out after " + timeout + "s at " + stuck + capture.kept(build));
       }
       String output = Files.readString(log, StandardCharsets.UTF_8);
       if (process.exitValue() != 0)
-        throw new IllegalStateException("smoke failed: " + ProtocolCandidateRun.tail(output));
+        throw new IllegalStateException("smoke failed: " + ProtocolCandidateRun.tail(output)
+            + capture.kept(build));
+      passed = true;
       return output;
     } finally {
       slots.close();
       if (capture.enabled) capture.timing(build, reserved - queued, finished - started, timeout, expired);
-      else Files.deleteIfExists(log);
+      else if (passed) Files.deleteIfExists(log);
+      else capture.keepFailed(log, build);
     }
   }
 
