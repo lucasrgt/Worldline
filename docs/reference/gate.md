@@ -23,6 +23,7 @@ Run every command from the repository root on JDK 21.
 | `java gate/Gate.java --reseal-jdk [--plan\|--local\|--seal\|STEP...]` | Freezes every domain again on the canonical game JDK and seals the finished entries; see [game JDK](game-jdk.md#reseal) | Yes |
 | `java gate/Gate.java --fleet COMMAND RUN ...` | Spreads ledger cases over workers; see below | Yes, for `work` |
 | `java gate/Gate.java install-hooks` | Points `core.hooksPath` at `.githooks/` | No |
+| `java gate/Prerequisites.java [--json]` | Lists what the default gate needs from this machine and what is missing; see below | No |
 | `java oracles/worldgen/TerrainOracle.java verify` | World generation twins; see [terrain oracle](worldgen.md) | Yes |
 | `java oracles/saves/SavesOracle.java verify` | Save-format twins; see [saves oracle](saves.md) | Yes |
 | `java oracles/realtime/RealtimeOracle.java verify [--server EXE]` | Wall-clock timing against the frozen tolerance bands; see [real-time](realtime.md) | Yes |
@@ -94,6 +95,10 @@ VM runs `--jobs` workers (default 4), each in its own clone, and deletes itself 
 The default gate runs these steps in order and stops at the first failure; `--runtime` adds the
 JAR, mapping and toolchain checks and `mapping-batches`.
 
+0. `prerequisites`: a full git history, an LF checkout, the gate's own JDK as the `java` on `PATH`,
+   `python3`, `tokei`, and on Windows a checkout path short enough for the longest tracked file. It
+   lists everything that is missing at once. A `tokei` version other than the pinned one and a
+   Windows host are notes and do not fail. `WORLDLINE_PREREQUISITES=skip` turns the step off.
 1. `conflict-markers`, `line-endings`, `configuration`, `oracle-consumers`, `evidence-pins`, `docs`,
    `doc-values`, `responsibilities`, `commit-policy`, `ratchets`: conflict marker hygiene, tool code
    that would write a file with the platform line separator, configuration, the consumer contract,

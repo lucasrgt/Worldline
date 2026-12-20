@@ -38,6 +38,7 @@ final class RepositoryVerify {
 
     private void execute() throws Exception {
         System.out.println("Worldline repository verification");
+        report.step("prerequisites", () -> Prerequisites.execute(root));
         report.step("conflict-markers", () -> ConflictMarkerCheck.execute(root));
         report.step("line-endings", () -> LineEndingCheck.execute(root));
         report.step("configuration", config::load);
@@ -53,7 +54,8 @@ final class RepositoryVerify {
                     "CommitPolicyTest", "ConflictMarkerCheckTest", "CrossCheckTest",
                     "DocValueTest", "EvidencePinTest", "EvidencePinLegacyTest", "GameSlotsTest",
                     "HarnessRelease8CheckTest", "LineEndingCheckTest", "MiniJsonTest", "OracleConsumerCheckTest",
-                    "PlaytestParityCheckTest", "CaseLedgerTest", "CaseDependenciesTest", "ManifestCaseKeysTest",
+                    "PlaytestParityCheckTest", "PrerequisitesTest", "CaseLedgerTest", "CaseDependenciesTest",
+                    "ManifestCaseKeysTest",
                     "GameJdkResealTest", "CaseFleetTest", "NoticesCheckTest", "PublishGraphCheckTest",
                     "ProtocolLedgerTest", "ProtocolPreflightTest",
                     "RecompileDefectCheckTest", "SmokeRetryTest",

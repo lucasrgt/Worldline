@@ -38,7 +38,8 @@ variants (`modloadermp`, `forge-1.0.6`, `forge-1.2.5`, `stationapi`, `ornithe`, 
 
 ## Run `verify-fast` in five minutes
 
-1. Check the repository without game JARs (needs JDK 21 and `tokei` on `PATH`):
+1. Check the repository without game JARs (needs JDK 21, `python3` and `tokei` on `PATH`;
+   `java gate/Prerequisites.java` lists what a machine still lacks):
 
 ```text
 java -Xmx1g contracts/tools/Contracts.java check

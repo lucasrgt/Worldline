@@ -23,9 +23,13 @@ java -Xmx1g gate/Gate.java
 
 ## System requirements
 
-- JDK 21.
+- JDK 21, as the `java` on `PATH`.
 - [`tokei`](https://github.com/XAMPPRocky/tokei), for the gate's code-size checks.
+- `python3`, for the Pack Doctor tests the gate runs.
 - Git, with full history (not a shallow clone).
+- Linux, or WSL2 on Windows. The gate is verified on Linux.
+
+`java gate/Prerequisites.java` checks these and lists what is missing.
 
 ## Add your game files
 

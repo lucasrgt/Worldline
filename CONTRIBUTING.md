@@ -27,6 +27,11 @@
 
 The gate audits every commit after the baseline in `gate/architecture/commit-policy.properties`.
 
+## Platform
+
+The gate is verified on Linux, in CI. On Windows, run it under WSL2. `java gate/Prerequisites.java`
+lists what a machine still lacks for the default gate; the gate runs it as its first step.
+
 ## JDK set
 
 | Role | Release |
