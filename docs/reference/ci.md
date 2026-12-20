@@ -32,6 +32,9 @@ The workflow in [gate.yml](../../.github/workflows/gate.yml) pins every third-pa
    - `.worldline/gate` keyed by the gate, oracle-harness, protocol, and census Java sources plus `gate/quality/jdk-pins.properties`.
    - `.worldline/control/cache` (via `WORLDLINE_CONTROL_DIR=${{ github.workspace }}/.worldline/control`) storing compiled module classes and `TestReceiptCache` evidence receipts, keyed on gate and module Java sources with a runner-OS restore prefix.
 
+   After the gate, also when it fails, the job writes `java gate/RunHistory.java 1` to the job summary: the
+   result and the step times of that run.
+
 2. **`changed-plan` prints affected oracles on pull requests.**
    It restores `.worldline/gate` and runs `java -Xmx1g gate/Gate.java --changed "${{ github.event.pull_request.base.sha }}" --plan`, writing the oracle plan to both the job log and `$GITHUB_STEP_SUMMARY`. Unlike `Gate.java --changed BASE`, `--plan` skips static gate re-execution and runs no game processes.
 

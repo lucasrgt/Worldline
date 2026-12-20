@@ -81,6 +81,18 @@ jobs:
             worldline-cache-${{ runner.os }}-
       - name: Static gate
         run: java -Xmx1g gate/Gate.java
+      - name: Publish the run record
+        if: always()
+        run: |
+          if [ -f .worldline/reports/runs.jsonl ]; then
+            {
+              echo "## Gate run"
+              echo ""
+              echo '```text'
+              java gate/RunHistory.java 1
+              echo '```'
+            } >> "$GITHUB_STEP_SUMMARY"
+          fi
 
   changed-plan:
     if: github.event_name == 'pull_request'
