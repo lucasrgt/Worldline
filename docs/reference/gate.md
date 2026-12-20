@@ -120,12 +120,16 @@ JAR, mapping and toolchain checks and `mapping-batches`.
    census, the bytecode-verified census tables, the
    [Playtest capability matrix](playtest/capability-parity.md), the protocol preflight and the
    lockstep case preflight.
-4. `adapter-kinds`, `runtime-inputs`, `recompile-defects`, `collection-swaps`, `source-policy`:
-   adapter manifests, runtime input descriptors, recompile defects, collection type swaps in
-   harness code, and file budgets and source quality.
-5. `smoke-runners`, `modules`, `portable-adapters`, `foreign-ui-contract`, `release-artifacts`:
-   builds of the smoke runners, modules and adapters, the [foreign UI
-   contract](../guides/foreign-ui.md) and the TestKit release lock. `foreign-ui-contract`
+4. `adapter-kinds`, `wire-census`, `runtime-inputs`, `recompile-defects`, `collection-swaps`,
+   `source-policy`: adapter manifests, the packet-direction coverage of the frozen wire transcripts,
+   runtime input descriptors, recompile defects, collection type swaps in harness code, and file
+   budgets and source quality. `source-policy` also checks that each path a workflow hashes for a
+   cache key matches a tracked file.
+5. `harness-release-8`, `smoke-runners`, `modules`, `portable-adapters`, `foreign-ui-contract`,
+   `release-artifacts`, `notices`: a `--release 8` compile of the harness units that run inside the
+   game JVM, builds of the smoke runners, modules and adapters, the [foreign UI
+   contract](../guides/foreign-ui.md), the TestKit release lock and the third-party notices of the
+   packaged archives. `foreign-ui-contract`
    (`gate/ForeignUiContractCheck.java`) compiles the client bridge (`B173ForeignUi.java` and
    `B173ForeignUiHosts.java` in `games/b1.7.3/adapters/client/src/main/java/worldline/b173/`)
    against `worldline.api` only, then runs `B173ForeignUiContract` twice: with the default
