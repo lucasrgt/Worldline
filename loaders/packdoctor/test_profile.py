@@ -65,7 +65,8 @@ class LabFiles(unittest.TestCase):
     def test_lab_file_resolves_paths(self):
         lab = load_lab(self.write("worldline-lab 1\n# coral reef\nbase modloadermp\na v1\nb v2\nrounds 3\n"))
         self.assertEqual((lab["base"], lab["rounds"]), ("modloadermp", 3))
-        self.assertTrue(lab["a"].endswith("/v1"))
+        self.assertTrue(Path(lab["a"]).is_absolute())
+        self.assertEqual(Path(lab["a"]).name, "v1")
 
     def test_lab_file_fails_closed(self):
         for text in ("base x\n", "worldline-lab 1\nbase x\na v1\nb v2\nspeed fast\n",

@@ -178,7 +178,8 @@ class LabKeysAndJourney(unittest.TestCase):
         lab = load_lab(self.write("worldline-lab 1\nbase m\na v1\nb v2\njourney render\nscene my.scene\n"
                                   "focus 0.5 70 4.5\n"))
         self.assertEqual(lab["journey"], "render")
-        self.assertTrue(lab["scene"].endswith("/my.scene"))
+        self.assertTrue(Path(lab["scene"]).is_absolute())
+        self.assertEqual(Path(lab["scene"]).name, "my.scene")
         with self.assertRaises(ValueError):
             load_lab(self.write("worldline-lab 1\nbase m\na v1\nb v2\nfocus 1 2\n"))
 
