@@ -106,10 +106,11 @@ JAR, mapping and toolchain checks and `mapping-batches`.
    lists everything that is missing at once. A `tokei` version other than the pinned one and a
    Windows host are notes and do not fail. `WORLDLINE_PREREQUISITES=skip` turns the step off.
 1. `conflict-markers`, `line-endings`, `configuration`, `oracle-consumers`, `evidence-pins`, `docs`,
-   `doc-values`, `responsibilities`, `commit-policy`, `ratchets`: conflict marker hygiene, tool code
-   that would write a file with the platform line separator, configuration, the consumer contract,
-   PIN hashes, the docs index, computed documentation values, package owners, commit history and
-   one-way counts.
+   `doc-values`, `env-reference`, `responsibilities`, `commit-policy`, `ratchets`: conflict marker
+   hygiene, tool code that would write a file with the platform line separator, configuration, the
+   consumer contract, PIN hashes, the docs index, computed documentation values, the
+   [environment variable reference](environment.md), package owners, commit history and one-way
+   counts.
 2. `harness-self-tests`, `cross-oracle`, `realtime-bands`, `contracts`, `pack-doctor`, `optimization`:
    the harness's own tests, the cross-oracle checks, the [real-time bands check](realtime.md#gate),
    the [contracts drift check](contracts.md#drift-check), the

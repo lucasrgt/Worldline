@@ -46,13 +46,15 @@ final class RepositoryVerify {
         report.step("evidence-pins", () -> EvidencePin.verify(root));
         report.step("docs", () -> DocsCheck.execute(root));
         report.step("doc-values", () -> DocValueSync.execute(root));
+        report.step("env-reference", () -> EnvReferenceCheck.execute(root));
         report.step("responsibilities", () -> ResponsibilityCheck.execute(root));
         report.step("commit-policy", () -> CommitPolicy.execute(root));
         report.step("ratchets", () -> RatchetCheck.execute(root));
         report.step("harness-self-tests", () -> {
             for (String test : List.of("AdapterKindCheckTest", "ChangedPlanTest", "CollectionSwapCheckTest",
                     "CommitPolicyTest", "ConflictMarkerCheckTest", "CrossCheckTest",
-                    "DocValueTest", "EvidencePinTest", "EvidencePinLegacyTest", "GameSlotsTest",
+                    "DocValueTest", "EnvReferenceCheckTest", "EvidencePinTest", "EvidencePinLegacyTest",
+                    "GameSlotsTest",
                     "HarnessRelease8CheckTest", "LineEndingCheckTest", "MiniJsonTest", "OracleConsumerCheckTest",
                     "PlaytestParityCheckTest", "PrerequisitesTest", "CaseLedgerTest", "CaseDependenciesTest",
                     "ManifestCaseKeysTest",
