@@ -8,7 +8,6 @@ import java.util.HexFormat;
 import java.util.List;
 import java.util.Properties;
 import java.util.Set;
-import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 /** Exact explainable input graph for one immutable compiled-module cache entry. */
@@ -26,10 +25,15 @@ final class ModuleInputGraph {
 
     static List<Path> sources(Path root, String module) throws Exception {
         Path directory = HarnessLayout.module(root, module).resolve("src/main/java");
-        try (Stream<Path> paths = Files.walk(directory)) {
-            List<Path> files = paths.filter(path -> path.toString().endsWith(".java"))
-                    .sorted().collect(Collectors.toList());
-            require(!files.isEmpty(), "no Java sources under " + directory); return files;
+        List<Path> files = inputFiles(directory).stream().filter(path -> path.toString().endsWith(".java")).toList();
+        require(!files.isEmpty(), "no Java sources under " + directory);
+        return files;
+    }
+
+    /** The same path ordering for module source fingerprints and declared test inputs. */
+    static List<Path> inputFiles(Path input) throws java.io.IOException {
+        try (Stream<Path> paths = Files.walk(input)) {
+            return paths.filter(Files::isRegularFile).sorted().toList();
         }
     }
 

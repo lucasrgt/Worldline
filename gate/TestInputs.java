@@ -7,7 +7,6 @@ import java.util.ArrayList;
 import java.util.HexFormat;
 import java.util.List;
 import java.util.Properties;
-import java.util.stream.Stream;
 
 /**
  * The repository files a unit suite reads when it runs, from {@value #FILE}. A suite's test classes and
@@ -51,13 +50,11 @@ final class TestInputs {
             Path path = root.resolve(input);
             if (!Files.exists(path))
                 throw new IllegalStateException(FILE + ": " + suite + " names the missing " + input);
-            try (Stream<Path> files = Files.walk(path)) {
-                for (Path file : files.filter(Files::isRegularFile).sorted().toList()) {
-                    String name = root.relativize(file).toString().replace('\\', '/');
-                    digest.update(name.getBytes(StandardCharsets.UTF_8));
-                    digest.update((byte) 0);
-                    digest.update(Files.readAllBytes(file));
-                }
+            for (Path file : ModuleInputGraph.inputFiles(path)) {
+                String name = root.relativize(file).toString().replace('\\', '/');
+                digest.update(name.getBytes(StandardCharsets.UTF_8));
+                digest.update((byte) 0);
+                digest.update(Files.readAllBytes(file));
             }
         }
         return HexFormat.of().formatHex(digest.digest());
