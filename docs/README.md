@@ -30,6 +30,7 @@ Every page under `docs/` outside `docs/history/` is listed here; the gate fails 
 - [Minecraft 1.2.5 mod-scoped Protocol 29 suite](reference/protocol-1.2.5.md)
 - [Oracle interface](reference/oracle-interface.md)
 - [Gate CLI](reference/gate.md)
+- [Environment variables](reference/environment.md): every `WORLDLINE_` variable the code reads, its default and its effect
 - [Continuous integration](reference/ci.md): GitHub Actions jobs, caching, changed-oracle planning and game lanes
 - [Release packaging and distribution](reference/releases.md): engine jars, source provider bundles, Central dry-run validation, CLI zip, and notices audit
 - [Harness JVM flags](reference/harness-jvm.md): default game JVM flags, class data sharing and compile reuse
