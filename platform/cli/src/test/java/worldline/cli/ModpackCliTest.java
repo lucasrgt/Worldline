@@ -204,7 +204,16 @@ final class ModpackCliTest {
         }
     }
 
-    private static void delete(Path root) throws Exception { RuntimeAcquisition.deleteTree(root); }
+    private static void delete(Path root) throws Exception {
+        // Git marks loose objects read-only on Windows, including this test's temporary repository.
+        if (java.io.File.separatorChar == '\\') {
+            try (var files = Files.walk(root)) {
+                for (Path file : files.filter(f -> Files.isRegularFile(f, java.nio.file.LinkOption.NOFOLLOW_LINKS))
+                        .toList()) Files.setAttribute(file, "dos:readonly", false);
+            }
+        }
+        RuntimeAcquisition.deleteTree(root);
+    }
 
     private static void require(boolean condition, String message) {
         if (!condition) throw new AssertionError(message);

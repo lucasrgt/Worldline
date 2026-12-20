@@ -161,8 +161,8 @@ final class ModpackSupport {
         List<PathMatcher> excMatchers = matchers(fs, excludes);
         Set<Path> matched = new LinkedHashSet<>();
         for (String pattern : includes) {
-            Path direct = root.resolve(pattern).normalize();
             if (!pattern.contains("*") && !pattern.contains("?") && !pattern.contains("{")) {
+                Path direct = root.resolve(pattern).normalize();
                 if (!Files.exists(direct)) throw new IllegalArgumentException("mod archive is absent: " + direct);
                 matched.add(direct); continue;
             }

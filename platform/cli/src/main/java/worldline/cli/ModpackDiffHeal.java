@@ -99,9 +99,10 @@ final class ModpackDiffHeal {
     }
 
     private static void extractGitRef(Path project, String ref, Path target) throws Exception {
-        Process p = new ProcessBuilder("bash", "-c",
-                "git -C \"$1\" archive --format=tar \"$2\" | tar -xf - -C \"$3\"",
-                "playtest-git", project.toString(), ref, target.toString()).redirectErrorStream(true).start();
+        Process p = new ProcessBuilder("bash", "-o", "pipefail", "-c",
+                "git -C \"$1\" archive --format=tar \"$2\" | tar -xf -",
+                "playtest-git", project.toAbsolutePath().toString(), ref)
+                .directory(target.toFile()).redirectErrorStream(true).start();
         String out = new String(p.getInputStream().readAllBytes(), StandardCharsets.UTF_8);
         if (p.waitFor() != 0) throw new IllegalStateException("cannot read ref " + ref + ": " + out.trim());
     }
