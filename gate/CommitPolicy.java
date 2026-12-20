@@ -18,7 +18,8 @@ final class CommitPolicy {
             "(feat|fix|refactor|docs|test|chore|ci|perf|build)(\\([a-z0-9.-]+\\))?!?: [a-z0-9`].*");
     private static final List<String> HYPE = List.of("100%", "complete", "full", "zero", "all",
             "perfect", "exact", "identical", "parity", "massive", "huge", "ultimate");
-    private static final List<String> ARCHITECTURE = List.of("gate/", "oracles/", "census/",
+    /** The gate and its policies. Recorders, scripts, scenario sources and census tools are not rules. */
+    private static final List<String> ARCHITECTURE = List.of("gate/", "oracles/harness/",
             ".githooks/", ".github/", "AGENTS.md");
     private static final List<String> EVIDENCE = List.of("evidence/");
     /** The lines the CI job {@code attribution} rejects after a push; keep it equal to its grep. */
@@ -31,11 +32,7 @@ final class CommitPolicy {
         List<String> problems = switch (arguments.length == 0 ? "" : arguments[0]) {
             // A merge joins commits that each passed these rules, and the history audit skips merges
             // too, so a merge is checked only for its subject.
-            case "message" -> merging(root)
-                    ? check(root, Files.readString(Path.of(arguments[1]), StandardCharsets.UTF_8), "", "")
-                    : check(root, Files.readString(Path.of(arguments[1]), StandardCharsets.UTF_8),
-                            git(root, "diff", "--cached", "--numstat", "--no-renames"),
-                            git(root, "diff", "--cached", "--numstat", "-M"));
+            case "message" -> pending(root, Files.readString(Path.of(arguments[1]), StandardCharsets.UTF_8));
             case "staged" -> merging(root) ? List.of() : size(git(root, "diff", "--cached", "--numstat", "-M"));
             case "history" -> history(root);
             default -> throw new IllegalArgumentException("usage: CommitPolicy message FILE|staged|history");
@@ -43,6 +40,25 @@ final class CommitPolicy {
         if (!problems.isEmpty()) {
             System.err.println("commit policy: " + String.join("; ", problems)); System.exit(1);
         }
+    }
+
+    /** A commit in progress: the rules the history audit applies, and a written reason on each trailer. */
+    private static List<String> pending(Path root, String message) throws Exception {
+        List<String> problems = new ArrayList<>(merging(root) ? check(root, message, "", "")
+                : check(root, message, git(root, "diff", "--cached", "--numstat", "--no-renames"),
+                        git(root, "diff", "--cached", "--numstat", "-M")));
+        problems.addAll(reasons(message));
+        return problems;
+    }
+
+    /** Older commits hold trailers with one word for a reason, so only a new commit must say why. */
+    static List<String> reasons(String message) {
+        List<String> problems = new ArrayList<>();
+        for (String line : message.split("\n"))
+            for (String trailer : List.of("Architecture-Change:", "Evidence-Change:"))
+                if (line.startsWith(trailer) && line.substring(trailer.length()).strip().length() < 20)
+                    problems.add(trailer + " needs a reason of at least 20 characters");
+        return problems;
     }
 
     private static boolean merging(Path root) {

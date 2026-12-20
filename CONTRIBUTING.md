@@ -14,9 +14,9 @@
    - at most 30 files with five or more new lines and 1,200 new lines; moves and deletions are
      free;
    - no `Co-Authored-By:` trailer and no text `generated with` in the message.
-3. Add the trailers the paths need:
-   - `Architecture-Change: <why>` for changes under `gate/`, `oracles/`, `census/`,
-     `.githooks/`, `.github/` or to `AGENTS.md`;
+3. Add the trailers the paths need, each with a reason of at least 20 characters:
+   - `Architecture-Change: <why>` for changes to the gate and its policies: `gate/`,
+     `oracles/harness/`, `.githooks/`, `.github/` or `AGENTS.md`;
    - `Evidence-Change: <why>` for changes under `evidence/`, including the recorded smoke data in
      `evidence/b1.7.3/vanilla/protocol/smokes/`.
 4. Run `java gate/Gate.java` before pushing. When a change can touch recorded behavior,

@@ -18,6 +18,7 @@ public final class CommitPolicyTest {
             testCleanAndMirrorTwin(root);
             testShallowAndAmbiguousFailClosed(root);
             testAttributionLines(root);
+            testGuardedPathsAndReasons(root);
         } finally {
             SafeTreeDelete.delete(root);
         }
@@ -56,6 +57,24 @@ public final class CommitPolicyTest {
                 "  co-authored-by: someone", "Generated with a tool", "The table was regenerated with the census."))
             require(CommitPolicy.check(root, clean + "\n" + line + "\n", "", "").stream()
                     .anyMatch(problem -> problem.contains("credits a co-author")), "attribution passed: " + line);
+    }
+
+    private static void testGuardedPathsAndReasons(Path root) {
+        String plain = "fix(gate): keep the report\n\nBody.\n";
+        String reasoned = plain + "\nArchitecture-Change: the report keeps its header\n";
+        for (String path : List.of("gate/Check.java", "oracles/harness/CaseRun.java", ".github/workflows/gate.yml",
+                "AGENTS.md")) {
+            require(CommitPolicy.check(root, plain, "1\t0\t" + path + "\n", "").stream()
+                    .anyMatch(problem -> problem.contains("Architecture-Change")), "unguarded: " + path);
+            require(CommitPolicy.check(root, reasoned, "1\t0\t" + path + "\n", "").isEmpty(), "refused: " + path);
+        }
+        for (String path : List.of("oracles/server-simulation/ServerLockstep.java", "census/functional/table.tsv",
+                "oracles/protocol/scenarios/m1/src/Smoke.java", "docs/reference/gate.md"))
+            require(CommitPolicy.check(root, plain, "1\t0\t" + path + "\n", "").isEmpty(), "guarded: " + path);
+        require(CommitPolicy.reasons(reasoned).isEmpty(), "a written reason was refused");
+        require(CommitPolicy.reasons(plain + "\nArchitecture-Change: none\n").size() == 1
+                && CommitPolicy.reasons(plain + "\nEvidence-Change: reseal\n").size() == 1,
+                "a one-word reason passed");
     }
 
     private static void testShallowAndAmbiguousFailClosed(Path root) throws Exception {

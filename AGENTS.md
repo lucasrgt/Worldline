@@ -45,10 +45,12 @@ Run `java gate/Gate.java install-hooks` once per clone.
   ignores case and also hits `regenerated with`). The `commit-msg` hook, the gate's history audit
   and the CI job `attribution` reject them.
 - At most 30 files with five or more new lines and 1,200 new lines; moves and deletions are free.
-- Changes under `gate/`, `oracles/`, `census/`, `.githooks/`, `.github/` or to this file
-  need an `Architecture-Change: <why>` trailer.
-- Changes under `evidence/` need an `Evidence-Change: <why>` trailer. Scenario sources live under
-  `oracles/protocol/scenarios/`, so they need `Architecture-Change:`.
+- Changes to the gate and its policies need an `Architecture-Change: <why>` trailer: anything under
+  `gate/`, `oracles/harness/`, `.githooks/` or `.github/`, and this file. Oracle recorders, scripts,
+  scenario sources and census tools do not, so `git log --grep=Architecture-Change` lists the
+  changes of rules.
+- Changes under `evidence/` need an `Evidence-Change: <why>` trailer.
+- The reason of a trailer has at least 20 characters.
 - The gate audits every commit after the baseline in `gate/architecture/commit-policy.properties`.
 
 ## Docs
