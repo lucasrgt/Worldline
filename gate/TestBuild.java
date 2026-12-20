@@ -129,6 +129,8 @@ final class TestBuild {
 
     private void runSuites(Set<String> selected) throws Exception {
         Map<String, String> owners = suiteOwners();
+        for (String suite : values("test.suites")) // before the filter: it would drop the name in silence
+            require(owners.containsKey(suite), "test.suites names a suite with no source: " + suite);
         ExecutorService pool = Executors.newFixedThreadPool(workers());
         List<String> suites = values("test.suites").stream()
                 .filter(suite -> selected.contains(owners.get(suite))).collect(Collectors.toList());

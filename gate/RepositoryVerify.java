@@ -58,7 +58,8 @@ final class RepositoryVerify {
                     "ProtocolLedgerTest", "ProtocolPreflightTest",
                     "RecompileDefectCheckTest", "SmokeRetryTest",
                     "SubsystemCensusCheckTest",
-                    "TestReceiptCacheTest", "UnreachableLedgerCheckTest", "LockstepScriptTest",
+                    "TestReceiptCacheTest", "TestSurfaceCheckTest", "UnreachableLedgerCheckTest",
+                    "LockstepScriptTest",
                     "VerifyFastTest", "FreezeProofTest", "WireCensusCheckTest", "WireClientTimeoutTest"))
                 harness(test);
             run(Arrays.asList("java", "-Xmx1g", "census/mod-surface/modscan/ModScan.java", "self-test")); });
