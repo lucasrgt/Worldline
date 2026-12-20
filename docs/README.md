@@ -99,6 +99,7 @@ Every page under `docs/` outside `docs/history/` is listed here; the gate fails 
 - [Getting started](guides/getting-started.md): fresh clone to passing `verify-fast`, and every `local/` input
 - [Running the oracle](guides/running-the-oracle.md)
 - [Verifying changes quickly](guides/verifying-changes-quickly.md): verify-fast, the incremental gate and receipts
+- [Diagnosing harness failures](guides/diagnosing-harness-failures.md): what each gate, lockstep and protocol failure prints, where its logs are, and how to rerun one case
 - [Rendering frames on the oracle](guides/rendering-frames.md): render scenes on the official client, read render evidence and freeze a frame
 - [Using Worldline for your mod](guides/use-it-for-your-mod.md): the Doctor and scenario scripts across ModLoader, Forge, StationAPI, and Ornithe
 - [How Lazuli consumes the evidence](guides/lazuli.md)
