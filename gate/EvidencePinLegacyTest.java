@@ -174,7 +174,7 @@ public final class EvidencePinLegacyTest {
         List<String> lines = new ArrayList<>(Files.readAllLines(path, StandardCharsets.UTF_8));
         lines.removeIf(line -> line.startsWith(key + "="));
         if (value != null) lines.add(key + "=" + value);
-        Files.write(path, lines, StandardCharsets.UTF_8);
+        Files.writeString(path, String.join("\n", lines) + "\n", StandardCharsets.UTF_8);
     }
 
     private static void copy(Path from, Path to, String relative) throws Exception {

@@ -133,7 +133,7 @@ final class LegacyLoaderWorkspace {
                 }
             require(found == 1, "RetroMCP option drifted: " + replacement.getKey());
         }
-        Files.write(path, lines, StandardCharsets.UTF_8);
+        Files.write(path, (String.join("\n", lines) + "\n").getBytes(StandardCharsets.UTF_8));
     }
 
     static void overlayJar(Path vanilla, Path modLoader, Path forge, Path output) throws Exception {

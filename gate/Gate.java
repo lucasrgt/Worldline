@@ -210,7 +210,7 @@ public final class Gate {
         List<String> arguments = new ArrayList<>(List.of("-encoding", "UTF-8", "--release", "21",
                 "-Xlint:all,-options", "-Werror", "-d", quote(output.toString())));
         sources.forEach(path -> arguments.add(quote(path.toString())));
-        Path args = output.getParent().resolve("javac.args"); Files.write(args, arguments, StandardCharsets.UTF_8);
+        Path args = output.getParent().resolve("javac.args"); Files.writeString(args, String.join("\n", arguments));
         run(List.of(javaTool("javac"), "@" + args), root, 180); Files.delete(args);
         Files.writeString(marker, digest + "\n", StandardCharsets.UTF_8,
                 StandardOpenOption.CREATE, StandardOpenOption.TRUNCATE_EXISTING);

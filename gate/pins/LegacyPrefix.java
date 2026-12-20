@@ -66,7 +66,7 @@ final class LegacyPrefix {
             else require(!trimmed.endsWith("\\"), key + " must fit on one line");
         }
         if (kept.size() == lines.size()) return;
-        Files.write(manifest, kept, StandardCharsets.UTF_8);
+        Files.writeString(manifest, String.join("\n", kept) + "\n", StandardCharsets.UTF_8);
         System.out.println("  dropped " + key + " (the seal hashed the real paths)");
     }
 

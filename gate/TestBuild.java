@@ -113,7 +113,7 @@ final class TestBuild {
                         "-d", quote(temporary.toString()), "-classpath", quote(join(classpath))));
                 sources.forEach(path -> arguments.add(quote(path.toString())));
                 Path argumentFile = temporary.resolve("javac.args");
-                Files.write(argumentFile, arguments, StandardCharsets.UTF_8);
+                Files.writeString(argumentFile, String.join("\n", arguments) + "\n", StandardCharsets.UTF_8);
                 Result result = execute(List.of(javaTool("javac"), "@" + argumentFile),
                         180, cache.resolve(module));
                 Files.delete(argumentFile);

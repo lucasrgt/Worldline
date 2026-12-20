@@ -63,10 +63,10 @@ public final class PlaytestPackage {
         maven(output.resolve("maven"), provider,
                 "worldline-test-provider-b173-server-lifecycle", true);
         String apiHash = sha256(api), runnerHash = sha256(runner), providerHash = sha256(provider);
-        Files.write(output.resolve("checksums.properties"), Arrays.asList(
+        Files.writeString(output.resolve("checksums.properties"), String.join("\n",
                 "format=1", api.getFileName() + "=" + apiHash,
                 runner.getFileName() + "=" + runnerHash,
-                provider.getFileName() + "=" + providerHash), StandardCharsets.US_ASCII);
+                provider.getFileName() + "=" + providerHash) + "\n", StandardCharsets.US_ASCII);
         writeLaunchers(output, runner.getFileName().toString());
         System.out.println("WORLDLINE_PLAYTEST_PACKAGE=PASS");
         System.out.println("api=" + api); System.out.println("runner=" + runner);
@@ -154,18 +154,19 @@ public final class PlaytestPackage {
     }
 
     private static void writeLaunchers(Path output, String runnerJar) throws IOException {
-        Files.write(output.resolve("worldline-test.ps1"), Arrays.asList(
+        Files.writeString(output.resolve("worldline-test.ps1"), String.join("\n",
                 "$ErrorActionPreference = 'Stop'",
                 "java -jar (Join-Path $PSScriptRoot '" + runnerJar + "') @args",
-                "exit $LASTEXITCODE"), StandardCharsets.UTF_8);
-        Files.write(output.resolve("worldline-test.cmd"), Arrays.asList("@echo off",
-                "java -jar \"%~dp0" + runnerJar + "\" %*"), StandardCharsets.US_ASCII);
-        Files.write(output.resolve("playtest.ps1"), Arrays.asList(
+                "exit $LASTEXITCODE") + "\n", StandardCharsets.UTF_8);
+        Files.writeString(output.resolve("worldline-test.cmd"), String.join("\n", "@echo off",
+                "java -jar \"%~dp0" + runnerJar + "\" %*") + "\n", StandardCharsets.US_ASCII);
+        Files.writeString(output.resolve("playtest.ps1"), String.join("\n",
                 "$ErrorActionPreference = 'Stop'",
                 "java -cp (Join-Path $PSScriptRoot '" + runnerJar + "') worldline.cli.SpecRun @args",
-                "exit $LASTEXITCODE"), StandardCharsets.UTF_8);
-        Files.write(output.resolve("playtest.cmd"), Arrays.asList("@echo off",
-                "java -cp \"%~dp0" + runnerJar + "\" worldline.cli.SpecRun %*"), StandardCharsets.US_ASCII);
+                "exit $LASTEXITCODE") + "\n", StandardCharsets.UTF_8);
+        Files.writeString(output.resolve("playtest.cmd"), String.join("\n", "@echo off",
+                "java -cp \"%~dp0" + runnerJar + "\" worldline.cli.SpecRun %*") + "\n",
+                StandardCharsets.US_ASCII);
         writePosix(output.resolve("worldline-test"),
                 "#!/usr/bin/env sh\nset -eu\nDIR=$(CDPATH= cd -- \"$(dirname -- \"$0\")\" && pwd)\n"
                 + "exec java -jar \"$DIR/" + runnerJar + "\" \"$@\"\n");

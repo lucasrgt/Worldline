@@ -208,7 +208,7 @@ final class EvidencePin {
         String hash = evidenceHash(root, list(manifest, match.keyPrefix + ".evidence"));
         List<String> lines = new ArrayList<>(Files.readAllLines(path, StandardCharsets.UTF_8));
         lines.replaceAll(line -> line.startsWith("evidence.sha256=") ? "evidence.sha256=" + hash : line);
-        Files.write(path, lines, StandardCharsets.UTF_8);
+        Files.writeString(path, String.join("\n", lines) + "\n", StandardCharsets.UTF_8);
         System.out.println(match.keyPrefix + " evidence.sha256=" + hash);
         LegacyPrefix.drop(root, match.keyPrefix);
         Path receipts = path.resolveSibling("receipts"); // receipts of the old evidence no longer apply

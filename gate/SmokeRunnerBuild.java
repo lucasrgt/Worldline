@@ -82,7 +82,7 @@ final class SmokeRunnerBuild {
         List<String> lines = new ArrayList<>(List.of("-encoding", "UTF-8", "--release", "21",
                 "-Xlint:all,-options", "-Werror", "-classpath", quote(harnessClasspath()),
                 "-d", quote(output.toString()), quote(source.toString())));
-        Files.write(arguments, lines, StandardCharsets.UTF_8);
+        Files.writeString(arguments, String.join("\n", lines) + "\n", StandardCharsets.UTF_8);
         ProcessCapture.Result result = ProcessCapture.run(root,
                 List.of(javaTool("javac"), "@" + arguments), 300);
         if (result.timedOut()) throw new IllegalStateException("smoke runner compilation timed out: "
