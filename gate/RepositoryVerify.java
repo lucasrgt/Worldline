@@ -62,7 +62,7 @@ final class RepositoryVerify {
                     "ProtocolLedgerTest", "ProtocolPreflightTest",
                     "RecompileDefectCheckTest", "RunHistoryTest", "SmokeRetryTest",
                     "SubsystemCensusCheckTest",
-                    "TestReceiptCacheTest", "TestSurfaceCheckTest", "UnreachableLedgerCheckTest",
+                    "TestInputsTest", "TestReceiptCacheTest", "TestSurfaceCheckTest", "UnreachableLedgerCheckTest",
                     "LockstepScriptTest",
                     "VerifyFastTest", "FreezeProofTest", "WireCensusCheckTest", "WireClientTimeoutTest"))
                 harness(test);

@@ -137,12 +137,13 @@ final class TestBuild {
         List<Future<Result>> futures = new ArrayList<>();
         List<String> fingerprints = new ArrayList<>();
         TestReceiptCache receipts = new TestReceiptCache(root, cache.resolve("suite-results"));
+        TestInputs inputs = TestInputs.load(root);
         try {
             for (String suite : suites) {
                 String module = owners.get(suite);
                 require(module != null && tests.containsKey(module), "test suite has no owning module: " + suite);
                 List<Path> classpath = classpath(module); classpath.add(build.resolve("test-classes"));
-                String fingerprint = receipts.fingerprint(suite, testDigests.get(module));
+                String fingerprint = receipts.fingerprint(suite, testDigests.get(module) + inputs.digest(suite));
                 fingerprints.add(fingerprint);
                 if (receipts.restore(suite, fingerprint)) futures.add(null);
                 else futures.add(pool.submit(() -> execute(List.of(javaTool("java"), "-ea",

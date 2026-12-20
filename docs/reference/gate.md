@@ -132,7 +132,9 @@ JAR, mapping and toolchain checks and `mapping-batches`.
    `worldline.ui.hosts` list, where an unlisted host must stay unbound, and with the test host in
    `games/b1.7.3/adapters/client/contract-src/foreignui/testing/` listed, where text, focus, secondary click, value, keyboard and attributes must all work.
 6. `atlas-synchronization`, then the Atlas and TestKit surface check of every smoke descriptor,
-   then `tests`, the host test suite.
+   then `tests`, the host test suite. A suite's pass is restored from the cache while its test
+   classes, its class path and the repository files that `gate/quality/test-inputs.properties`
+   gives it are unchanged; `WORLDLINE_TEST_CACHE=off` runs every suite.
 
 ## Game JVM slots
 

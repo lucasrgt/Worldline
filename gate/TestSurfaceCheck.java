@@ -14,6 +14,7 @@ import java.util.regex.Pattern;
 /** Rejects unit suites that never run, silently unregistered remote tests and unowned tracked snapshots. */
 final class TestSurfaceCheck {
     private static final String TEST_ROOT = "/src/test/java/";
+    private static final Pattern PATH_LITERAL = Pattern.compile("\"([a-z][a-z0-9-]*/[A-Za-z0-9_./+-]*)\"");
 
     static void execute(Path root) throws Exception {
         List<Path> tracked = SmokeTrackedFiles.read(root).stream().sorted().toList();
@@ -36,6 +37,42 @@ final class TestSurfaceCheck {
         require(unreached.isEmpty(), "test classes with a main method that no listed suite reaches: " + unreached);
         System.out.println("  unit suites: " + listed.size() + " listed, each with a source; no runnable test class"
                 + " is left out");
+        Set<String> paths = new TreeSet<>();
+        for (Path path : tracked) {
+            String file = root.relativize(path).toString().replace('\\', '/');
+            for (int slash = file.indexOf('/'); slash > 0; slash = file.indexOf('/', slash + 1))
+                paths.add(file.substring(0, slash));
+            paths.add(file);
+        }
+        TestInputs inputs = TestInputs.load(root);
+        List<String> undeclared = undeclared(listed, sources, paths, inputs);
+        require(undeclared.isEmpty(), "unit suites read tracked paths that " + TestInputs.FILE
+                + " does not give them, so the PASS cache would not see an edit: " + undeclared);
+        for (String suite : inputs.suites()) {
+            require(listed.contains(suite), TestInputs.FILE + " names " + suite + ", which is not in test.suites");
+            inputs.digest(suite);
+        }
+        System.out.println("  unit suite inputs: " + inputs.suites().size() + " suites declare the tracked paths"
+                + " they read");
+    }
+
+    /** "suite: path" for each tracked path a suite's test code names and its declared inputs do not cover. */
+    static List<String> undeclared(List<String> listed, Map<String, String> sources, Set<String> paths,
+            TestInputs inputs) {
+        List<String> missing = new java.util.ArrayList<>();
+        for (String suite : listed) {
+            Set<String> reached = new TreeSet<>(sources.keySet());
+            reached.removeAll(unreachedFrom(List.of(suite), sources));
+            for (String type : reached) {
+                java.util.regex.Matcher literal = PATH_LITERAL.matcher(sources.get(type));
+                while (literal.find()) {
+                    String path = literal.group(1).replaceAll("/+$", "");
+                    if (paths.contains(path) && !inputs.covers(suite, path) && !missing.contains(suite + ": " + path))
+                        missing.add(suite + ": " + path);
+                }
+            }
+        }
+        return missing;
     }
 
     /**
@@ -43,6 +80,17 @@ final class TestSurfaceCheck {
      * directly or through other test classes, by a listed suite. A listed name without a source fails.
      */
     static List<String> unreached(List<String> listed, Map<String, String> sources) {
+        Set<String> seen = new TreeSet<>();
+        for (String suite : listed) {
+            require(sources.containsKey(suite), "test.suites names a suite with no source: " + suite);
+            require(seen.add(suite), "test.suites lists a suite twice: " + suite);
+        }
+        return unreachedFrom(listed, sources).stream()
+                .filter(type -> sources.get(type).contains("static void main(")).toList();
+    }
+
+    /** The test classes that none of {@code starts} names, directly or through other test classes. */
+    static List<String> unreachedFrom(List<String> starts, Map<String, String> sources) {
         Map<String, Pattern> names = new TreeMap<>();
         for (String type : sources.keySet()) {
             String simple = type.substring(type.lastIndexOf('.') + 1);
@@ -50,11 +98,8 @@ final class TestSurfaceCheck {
         }
         Set<String> reached = new TreeSet<>();
         Deque<String> queue = new ArrayDeque<>();
-        for (String suite : listed) {
-            require(sources.containsKey(suite), "test.suites names a suite with no source: " + suite);
-            require(reached.add(suite), "test.suites lists a suite twice: " + suite);
-            queue.add(suite);
-        }
+        for (String start : starts)
+            if (reached.add(start)) queue.add(start);
         while (!queue.isEmpty()) {
             String text = sources.get(queue.poll());
             for (Map.Entry<String, Pattern> name : names.entrySet())
@@ -62,8 +107,7 @@ final class TestSurfaceCheck {
                     reached.add(name.getKey()); queue.add(name.getKey());
                 }
         }
-        return sources.entrySet().stream().filter(source -> !reached.contains(source.getKey()))
-                .filter(source -> source.getValue().contains("static void main(")).map(Map.Entry::getKey).toList();
+        return sources.keySet().stream().filter(type -> !reached.contains(type)).toList();
     }
 
     private static void remoteTests(Path root, List<Path> tracked) throws Exception {
