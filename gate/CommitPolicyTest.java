@@ -17,6 +17,7 @@ public final class CommitPolicyTest {
         try {
             testCleanAndMirrorTwin(root);
             testShallowAndAmbiguousFailClosed(root);
+            testAttributionLines(root);
         } finally {
             SafeTreeDelete.delete(root);
         }
@@ -45,6 +46,16 @@ public final class CommitPolicyTest {
         List<String> bad = CommitPolicy.checkHistory(mirror);
         require(bad.size() == 1 && bad.get(0).contains("subject is not 'type(scope): summary'"),
                 "expected violation after baseline, got: " + bad);
+    }
+
+    private static void testAttributionLines(Path root) {
+        String clean = "fix(gate): keep the report\n\nThe report lost its header; a co-author found it.\n";
+        require(CommitPolicy.check(root, clean, "", "").isEmpty(), "a clean message failed");
+        // The CI grep is a plain "generated with": it also rejects "regenerated with" in a body.
+        for (String line : List.of("Co-Authored-By: Someone <someone@example.invalid>",
+                "  co-authored-by: someone", "Generated with a tool", "The table was regenerated with the census."))
+            require(CommitPolicy.check(root, clean + "\n" + line + "\n", "", "").stream()
+                    .anyMatch(problem -> problem.contains("credits a co-author")), "attribution passed: " + line);
     }
 
     private static void testShallowAndAmbiguousFailClosed(Path root) throws Exception {

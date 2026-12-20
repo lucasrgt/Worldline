@@ -12,7 +12,8 @@
    - no lists in the subject (`,` `;` `&` `+`) and no claim words such as `complete`, `full`,
      `all`, `exact`, `identical` or `parity`;
    - at most 30 files with five or more new lines and 1,200 new lines; moves and deletions are
-     free.
+     free;
+   - no `Co-Authored-By:` trailer and no text `generated with` in the message.
 3. Add the trailers the paths need:
    - `Architecture-Change: <why>` for changes under `gate/`, `oracles/`, `census/`,
      `.githooks/`, `.github/` or to `AGENTS.md`;

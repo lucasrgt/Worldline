@@ -21,6 +21,8 @@ final class CommitPolicy {
     private static final List<String> ARCHITECTURE = List.of("gate/", "oracles/", "census/",
             ".githooks/", ".github/", "AGENTS.md");
     private static final List<String> EVIDENCE = List.of("evidence/");
+    /** The lines the CI job {@code attribution} rejects after a push; keep it equal to its grep. */
+    private static final Pattern ATTRIBUTION = Pattern.compile("(?im)^[ \\t]*co-authored-by:|generated with");
 
     private CommitPolicy() { }
 
@@ -127,6 +129,8 @@ final class CommitPolicy {
         String subject = message.lines().findFirst().orElse("").trim();
         if (subject.length() > 72) problems.add("subject longer than 72 characters");
         if (!SUBJECT.matcher(subject).matches()) problems.add("subject is not 'type(scope): summary'");
+        if (ATTRIBUTION.matcher(message).find())
+            problems.add("message credits a co-author or a tool (Co-Authored-By: or 'generated with')");
         String summary = subject.substring(subject.indexOf(':') + 1).toLowerCase(Locale.ROOT);
         if (summary.matches(".*[,;&+].*")) problems.add("subject names more than one topic");
         for (String word : HYPE)

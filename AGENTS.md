@@ -41,6 +41,9 @@ Run `java gate/Gate.java install-hooks` once per clone.
 
 - Subject `type(scope): summary`, at most 72 characters, one topic (no `,` `;` `&` `+` lists),
   no claims such as `complete`, `full`, `all`, `exact`, `identical` or `parity`.
+- No `Co-Authored-By:` trailer and no text `generated with` anywhere in the message (the match
+  ignores case and also hits `regenerated with`). The `commit-msg` hook, the gate's history audit
+  and the CI job `attribution` reject them.
 - At most 30 files with five or more new lines and 1,200 new lines; moves and deletions are free.
 - Changes under `gate/`, `oracles/`, `census/`, `.githooks/`, `.github/` or to this file
   need an `Architecture-Change: <why>` trailer.
