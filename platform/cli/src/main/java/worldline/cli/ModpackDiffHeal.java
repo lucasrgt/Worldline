@@ -99,12 +99,22 @@ final class ModpackDiffHeal {
     }
 
     private static void extractGitRef(Path project, String ref, Path target) throws Exception {
-        Process p = new ProcessBuilder("bash", "-o", "pipefail", "-c",
-                "git -C \"$1\" archive --format=tar \"$2\" | tar -xf -",
-                "playtest-git", project.toAbsolutePath().toString(), ref)
-                .directory(target.toFile()).redirectErrorStream(true).start();
-        String out = new String(p.getInputStream().readAllBytes(), StandardCharsets.UTF_8);
-        if (p.waitFor() != 0) throw new IllegalStateException("cannot read ref " + ref + ": " + out.trim());
+        Path log = Files.createTempFile("playtest-archive-", ".log");
+        try {
+            ProcessBuilder archive = new ProcessBuilder("git", "archive", "--format=tar", "--", ref)
+                    .directory(project.toFile()).redirectError(log.toFile());
+            ProcessBuilder unpack = new ProcessBuilder("tar", "-xf", "-")
+                    .directory(target.toFile()).redirectErrorStream(true);
+            List<Process> pipeline = ProcessBuilder.startPipeline(List.of(archive, unpack));
+            try {
+                String out = new String(pipeline.get(1).getInputStream().readAllBytes(), StandardCharsets.UTF_8);
+                int git = pipeline.get(0).waitFor(), tar = pipeline.get(1).waitFor();
+                if (git != 0 || tar != 0) throw new IllegalStateException("cannot read ref " + ref
+                        + " (git " + git + ", tar " + tar + "): " + Files.readString(log).trim() + " " + out.trim());
+            } finally {
+                for (Process process : pipeline) if (process.isAlive()) process.destroyForcibly();
+            }
+        } finally { Files.deleteIfExists(log); }
     }
 
     static double parseMs(String spec) {

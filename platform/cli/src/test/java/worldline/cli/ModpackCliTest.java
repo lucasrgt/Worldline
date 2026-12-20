@@ -140,7 +140,7 @@ final class ModpackCliTest {
     }
 
     private static void testDoctorAllowAndAgainstDiff(Path root) throws Exception {
-        Path repo = Files.createDirectories(root.resolve("git-pack"));
+        Path repo = Files.createDirectories(root.resolve("git pack"));
         Files.createDirectories(repo.resolve("mods"));
         writeJar(repo.resolve("mods/one.jar"), "mod_One.class", new byte[] {1});
         Files.writeString(repo.resolve("playtest.toml"),
@@ -159,6 +159,12 @@ final class ModpackCliTest {
         require(docExit == 0 && doctorText.contains("DOCTOR  v0.3.1")
                 && doctorText.contains("Findings  0 broken"),
                 "doctor --against failed exit=" + docExit + " out=" + doctorText + " err=" + err);
+        err.reset();
+        int missing = SpecRun.run(new String[] {"doctor", "--root=" + repo, "--against", "missing-ref"},
+                new PrintStream(out, true, StandardCharsets.UTF_8),
+                new PrintStream(err, true, StandardCharsets.UTF_8));
+        require(missing != 0 && err.toString(StandardCharsets.UTF_8).contains("cannot read ref missing-ref"),
+                "missing ref should fail before diffing: " + err);
     }
 
     private static void testMatrixAndSeedParsing(Path root) throws Exception {
