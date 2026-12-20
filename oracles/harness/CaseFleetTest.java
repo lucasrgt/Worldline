@@ -7,6 +7,7 @@ import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicLong;
+import java.util.concurrent.atomic.AtomicReference;
 
 /**
  * Proves the fleet on a local store with fake case runners: run order, one claim per lease epoch, a preempted
@@ -81,8 +82,10 @@ public final class CaseFleetTest {
     for (int index = 0; index < 10; index++)
       tasks.add(new CaseQueue.Task("vanilla/demo/c" + index, "vanilla/demo", "c" + index, A, 10 - index));
     queue.publish(tasks);
-    AtomicLong clock = new AtomicLong(1_000);
-    CaseLedgerTest.require(queue.claim(tasks.get(0), "preempted", clock.get(), 60_000) != null, "no lease");
+    // Only the abandoned lease should expire. Advancing once per concurrent batch
+    // used to age live claims faster than their real-time renewal timer.
+    AtomicLong clock = new AtomicLong(59_999);
+    CaseLedgerTest.require(queue.claim(tasks.get(0), "preempted", 0, 60_000) != null, "no lease");
     Map<String, AtomicInteger> runs = new ConcurrentHashMap<>();
     Map<String, CaseLedger.Entry> results = new ConcurrentHashMap<>();
     CaseFleet.Executor executor = (entry, ids) -> {
@@ -90,23 +93,28 @@ public final class CaseFleetTest {
         runs.computeIfAbsent(id, name -> new AtomicInteger()).incrementAndGet();
         results.put(id, new CaseLedger.Entry(id, "PASS", id.equals("c9") ? B : A, C, "8", "t", "PASS", ""));
       }
-      clock.addAndGet(20_000); // each batch takes simulated time, so the preempted lease expires
+      clock.compareAndSet(59_999, 60_000); // the first batch frees the abandoned task
       return 0;
     };
     List<Thread> threads = new ArrayList<>();
     AtomicInteger finished = new AtomicInteger();
+    AtomicReference<Throwable> failure = new AtomicReference<>();
     for (int worker = 0; worker < 3; worker++) {
       String name = "w" + worker;
       threads.add(Thread.ofPlatform().start(() -> {
         try {
           finished.addAndGet(new CaseFleet(queue, name, clock::get, 60_000).work(executor,
               (entry, id) -> results.get(id), 2, 5, C, "8"));
-        } catch (Exception error) {
-          throw new IllegalStateException(error);
+        } catch (Throwable error) {
+          failure.compareAndSet(null, error);
         }
       }));
     }
-    for (Thread thread : threads) thread.join(60_000);
+    for (Thread thread : threads) {
+      thread.join(60_000);
+      CaseLedgerTest.require(!thread.isAlive(), "fleet worker timed out");
+    }
+    if (failure.get() != null) throw new IllegalStateException("fleet worker failed", failure.get());
     Map<String, String> done = queue.done();
     CaseLedgerTest.require(done.size() == 10 && finished.get() == 10, "the queue did not drain: " + done.keySet());
     CaseLedgerTest.require(runs.values().stream().allMatch(count -> count.get() == 1) && runs.size() == 10,
