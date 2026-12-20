@@ -94,7 +94,7 @@ final class ModuleBuild {
                 }
                 sources.forEach(source -> arguments.add(quote(source.toString())));
                 Path argumentFile = temporary.resolve("javac.args");
-                Files.write(argumentFile, arguments, StandardCharsets.UTF_8);
+                Files.writeString(argumentFile, String.join("\n", arguments) + "\n", StandardCharsets.UTF_8);
                 run(List.of(javaTool("javac"), "@" + argumentFile), 180, cache.resolve(module));
                 Files.delete(argumentFile);
                 Files.writeString(temporary.resolve(".complete"), digest + "\n", StandardCharsets.UTF_8);

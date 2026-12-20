@@ -169,7 +169,7 @@ final class CaseLedger {
     lines.add(header);
     for (Entry entry : current.values()) lines.add(entry.line());
     Path temporary = file.resolveSibling(file.getFileName() + ".tmp");
-    Files.write(temporary, lines, StandardCharsets.UTF_8);
+    Files.writeString(temporary, String.join("\n", lines) + "\n", StandardCharsets.UTF_8);
     Files.move(temporary, file, StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
   }
 

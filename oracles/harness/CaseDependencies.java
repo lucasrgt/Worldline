@@ -101,7 +101,7 @@ final class CaseDependencies {
     sets.forEach((name, paths) -> lines.add("set\t" + name + "\t" + String.join(",", paths)));
     cases.forEach((name, setId) -> lines.add("case\t" + name + "\t" + setId));
     Path temporary = file.resolveSibling(file.getFileName() + ".tmp");
-    Files.write(temporary, lines, StandardCharsets.UTF_8);
+    Files.writeString(temporary, String.join("\n", lines) + "\n", StandardCharsets.UTF_8);
     Files.move(temporary, file, StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
   }
 

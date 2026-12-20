@@ -102,7 +102,7 @@ final class RealtimeBands {
     values.forEach((id, byRun) -> byRun.forEach((tag, value) -> lines.add("value " + id + " " + tag + " "
         + number(value))));
     Files.createDirectories(file.getParent());
-    Files.write(file, lines, StandardCharsets.UTF_8);
+    Files.writeString(file, String.join("\n", lines) + "\n", StandardCharsets.UTF_8);
   }
 
   static RealtimeBands read(Path file) throws IOException {

@@ -53,7 +53,7 @@ final class ServerLockstepAgent {
     game.forEach(path -> lines.add("game " + path));
     lines.addAll(variant);
     Path policy = world.resolve("lockstep.policy");
-    Files.write(policy, lines, StandardCharsets.UTF_8);
+    Files.writeString(policy, String.join("\n", lines) + "\n", StandardCharsets.UTF_8);
     return List.of("-javaagent:" + agentJar + "=" + policy);
   }
 }

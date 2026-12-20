@@ -51,7 +51,7 @@ final class ClientstepClickLatency {
       mc.sndManager.closeMinecraft();
       finishSampler();
       frames.addAll(pcm);
-      Files.write(trace, frames, StandardCharsets.UTF_8);
+      Files.write(trace, (String.join("\n", frames) + "\n").getBytes(StandardCharsets.UTF_8));
       ClientstepWindowScene.proof();
       Runtime.getRuntime().halt(0);
     }

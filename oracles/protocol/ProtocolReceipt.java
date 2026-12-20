@@ -42,7 +42,7 @@ final class ProtocolReceipt {
         "replayed=" + seal.replayed(), "passed=" + seal.passed(), "flaky=" + seal.flaky(),
         "failed=" + seal.failed(), "stale=" + seal.stale(), "missing=" + seal.missing(),
         "sealed=" + seal.sealed(), "subset=none", "commit=" + commit);
-    Files.write(root.resolve(PATH), receipt, StandardCharsets.UTF_8);
+    Files.writeString(root.resolve(PATH), String.join("\n", receipt) + "\n", StandardCharsets.UTF_8);
     System.out.println("protocol receipt: " + seal.summary());
   }
 }

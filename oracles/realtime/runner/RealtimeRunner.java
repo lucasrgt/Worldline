@@ -157,7 +157,8 @@ public final class RealtimeRunner {
       System.out.println(line);
     }
     Files.createDirectories(out);
-    Files.write(out.resolve("report.txt"), lines, StandardCharsets.UTF_8);
+    Files.writeString(out.resolve("report.txt"), lines.isEmpty() ? "" : String.join("\n", lines) + "\n",
+        StandardCharsets.UTF_8);
     return failed;
   }
 
@@ -199,7 +200,7 @@ public final class RealtimeRunner {
     runs.add(new RealtimeBands.Run(tag, load));
     List<String> lines = new ArrayList<>(List.of("# " + tag + " " + load));
     values.forEach((id, value) -> lines.add(id + " " + RealtimeBands.number(value)));
-    Files.write(directory.resolve("values.txt"), lines, StandardCharsets.UTF_8);
+    Files.writeString(directory.resolve("values.txt"), String.join("\n", lines) + "\n", StandardCharsets.UTF_8);
     System.out.println("realtime run " + tag + ": " + values.size() + " values, " + load);
     return values;
   }
@@ -220,7 +221,8 @@ public final class RealtimeRunner {
       for (RealtimeProbe.Arrival arrival : session.observer.arrivals())
         arrivals.add((arrival.nanos() - session.start) + "\t" + arrival.id() + (arrival.id() != 0x33 ? ""
             : "\t" + java.util.HexFormat.of().formatHex(arrival.raw(), 1, Math.min(14, arrival.raw().length))));
-      Files.write(directory.resolve("observer.tsv"), arrivals, StandardCharsets.UTF_8);
+      Files.writeString(directory.resolve("observer.tsv"),
+          arrivals.isEmpty() ? "" : String.join("\n", arrivals) + "\n", StandardCharsets.UTF_8);
       return RealtimeMeasures.of(session);
     }
   }

@@ -106,7 +106,7 @@ public final class FernflowerBuild {
                 required("java.release"), "-Xlint:none", "-d", quote(classes)));
         for (Path source : sources) args.add(quote(source));
         Path argFile = work.resolve("javac.args");
-        Files.write(argFile, args, StandardCharsets.UTF_8);
+        Files.write(argFile, (String.join("\n", args) + "\n").getBytes(StandardCharsets.UTF_8));
         capture(work, javaTool("javac"), "@" + argFile);
         Files.createDirectories(target.getParent());
         Path temp = target.resolveSibling(target.getFileName() + ".tmp");

@@ -95,7 +95,8 @@ final class ClientstepWindowRunner {
       List<String> lines = ClientstepWindowPixels.compare(Files.readAllBytes(twins.out.resolve(name + ".trace")),
           Files.readAllLines(frozen));
       lines.add(0, "scene " + name + " window-raw-sha256 " + sha);
-      Files.write(twins.out.resolve(name + ".scene-audit"), lines, StandardCharsets.UTF_8);
+      Files.writeString(twins.out.resolve(name + ".scene-audit"), String.join("\n", lines) + "\n",
+          StandardCharsets.UTF_8);
       lines.forEach(line -> System.out.println("  " + line));
     } else if (selector.startsWith("window-audit:")) {
       ClientstepTwins headless = new ClientstepTwins(w, classes);
@@ -128,7 +129,7 @@ final class ClientstepWindowRunner {
     Path report = out.resolve(name + ".audit");
     List<String> lines = ClientstepWindowAudit.compare(w.out.resolve(name + ".trace"), out.resolve(name + ".trace"));
     lines.add(0, "audit " + name + " headless=" + plain + " window=" + window);
-    Files.write(report, lines, StandardCharsets.UTF_8);
+    Files.writeString(report, String.join("\n", lines) + "\n", StandardCharsets.UTF_8);
     System.out.println("  " + name + ": window twins MATCH " + window + ", headless " + plain + ", "
         + (lines.size() - 1) + " audit lines in " + w.root.relativize(report));
   }

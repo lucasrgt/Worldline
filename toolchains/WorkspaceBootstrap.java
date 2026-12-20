@@ -132,7 +132,7 @@ public final class WorkspaceBootstrap {
             if (lines.get(i).startsWith("workingDir=")) { lines.set(i, expected); found++; }
         }
         require(found == 1, "expected exactly one workingDir= entry in " + optionsCfg);
-        Files.write(optionsCfg, lines, StandardCharsets.UTF_8);
+        Files.write(optionsCfg, (String.join("\n", lines) + "\n").getBytes(StandardCharsets.UTF_8));
     }
 
     private void runDecompile(Path workspace, String classpath, String side) throws Exception {

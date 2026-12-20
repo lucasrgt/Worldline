@@ -146,7 +146,7 @@ final class ClientstepLocalFiles {
         Files.readAllLines(variant.pin, StandardCharsets.UTF_8));
     lines.removeIf(line -> line.startsWith("evidence.sha256="));
     lines.add("evidence.sha256=" + hash);
-    Files.write(variant.pin, lines, StandardCharsets.UTF_8);
+    Files.writeString(variant.pin, String.join("\n", lines) + "\n", StandardCharsets.UTF_8);
     System.out.println("  sealed local PIN " + rel(root, variant.pin)
         + " evidence.sha256=" + hash);
   }

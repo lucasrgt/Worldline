@@ -86,6 +86,7 @@ final class WireLoginMarker {
   private static void report(Path out, String name, String direction, List<WirePacket> stream) throws IOException {
     var rows = new ArrayList<String>();
     for (var p : stream) rows.add(p.dirSeq() + "\t" + p.name() + "\t" + p.rawLength() + "\t" + p.rawSha256());
-    Files.write(out.resolve(name + "-" + direction + ".tsv"), rows, StandardCharsets.UTF_8);
+    Files.writeString(out.resolve(name + "-" + direction + ".tsv"),
+        rows.isEmpty() ? "" : String.join("\n", rows) + "\n", StandardCharsets.UTF_8);
   }
 }

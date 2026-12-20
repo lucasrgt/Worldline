@@ -153,7 +153,7 @@ public final class TwinJava {
     if (!cp.isEmpty()) { args.add("-cp"); args.add(String.join(File.pathSeparator, cp)); }
     for (Path p : sources) args.add(p.toString());
     Path argFile = outDir.getParent().resolve(outDir.getFileName() + ".javac.args");
-    Files.write(argFile, args, StandardCharsets.UTF_8);
+    Files.writeString(argFile, String.join("\n", args) + "\n", StandardCharsets.UTF_8);
     try {
       runHost(root, List.of(harnessTool("javac").toString(), "-J-Xmx1g", "@" + argFile), 300);
     } finally { Files.deleteIfExists(argFile); }

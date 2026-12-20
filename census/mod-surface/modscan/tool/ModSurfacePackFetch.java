@@ -134,9 +134,11 @@ final class ModSurfacePackFetch {
     }
     java.util.Collections.sort(index);
     index.add(0, HEADER);
-    Files.write(out.resolve(era).resolve("index.tsv"), index, StandardCharsets.UTF_8);
+    Files.writeString(out.resolve(era).resolve("index.tsv"), String.join("\n", index) + "\n",
+        StandardCharsets.UTF_8);
     skipped.add(0, "pack\tbuild\tmod\turl\treason");
-    Files.write(out.resolve(era).resolve("skipped.tsv"), skipped, StandardCharsets.UTF_8);
+    Files.writeString(out.resolve(era).resolve("skipped.tsv"), String.join("\n", skipped) + "\n",
+        StandardCharsets.UTF_8);
     System.out.println(era + " builds=" + builds.size() + " unique-files=" + uniqueUnits.size()
         + " downloaded-bytes=" + uniqueBytes + " requests=" + http.requests()
         + (dryRun ? " (dry run)" : ""));

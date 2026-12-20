@@ -122,7 +122,7 @@ final class CaseKeys {
     if (files.isEmpty()) return blobs;
     Path input = Files.createTempFile("worldline-case-keys-", ".txt");
     try {
-      Files.write(input, files, StandardCharsets.UTF_8);
+      Files.writeString(input, String.join("\n", files) + "\n", StandardCharsets.UTF_8);
       List<String> ids = git(List.of("hash-object", "--stdin-paths"), input).lines().toList();
       if (ids.size() != files.size()) throw new IllegalStateException("git hash-object returned " + ids.size()
           + " ids for " + files.size() + " files");

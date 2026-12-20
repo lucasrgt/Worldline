@@ -74,7 +74,7 @@ final class VerifyReceipt {
     new TreeMap<>(confirmed).forEach((name, commit) -> lines.add("confirmed." + name + "=" + commit));
     Path receipt = receipts(root, key).resolve(command.replaceAll("[^a-z0-9.+-]", "-") + ".properties");
     Files.createDirectories(receipt.getParent());
-    Files.write(receipt, lines, StandardCharsets.UTF_8);
+    Files.writeString(receipt, String.join("\n", lines) + "\n", StandardCharsets.UTF_8);
     System.out.println("receipt: " + root.relativize(receipt) + " (" + result + ", " + cases.size() + " cases)");
   }
 

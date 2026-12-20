@@ -232,7 +232,7 @@ final class ModSurfaceFetch {
   private static void writeIndex(Path file, Map<String, String> index) throws IOException {
     List<String> lines = new ArrayList<>(List.of(HEADER));
     lines.addAll(index.values());
-    Files.write(file, lines, StandardCharsets.UTF_8);
+    Files.writeString(file, String.join("\n", lines) + "\n", StandardCharsets.UTF_8);
   }
 
   private static String sha512(byte[] data) throws Exception {

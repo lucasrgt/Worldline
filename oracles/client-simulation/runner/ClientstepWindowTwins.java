@@ -102,7 +102,8 @@ final class ClientstepWindowTwins {
           + " vs " + trace + (scene ? "" : " (first line " + firstDifference(traces.get(0), trace) + ")"));
     String sha = HexDigest.sha256Hex(Files.readAllBytes(traces.get(0)));
     Files.move(traces.get(0), out.resolve(name + ".trace"), StandardCopyOption.REPLACE_EXISTING);
-    Files.write(out.resolve(name + ".audio"), audio, StandardCharsets.UTF_8);
+    Files.writeString(out.resolve(name + ".audio"), audio.isEmpty() ? "" : String.join("\n", audio) + "\n",
+        StandardCharsets.UTF_8);
     for (Path trace : traces) {
       Files.deleteIfExists(trace);
       Files.deleteIfExists(log(trace));

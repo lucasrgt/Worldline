@@ -15,7 +15,7 @@ public final class CandidateCompiler {
             for (String value : command.subList(1, command.size())) {
                 lines.add("\"" + value.replace("\\", "\\\\").replace("\"", "\\\"") + "\"");
             }
-            Files.write(arguments, lines, StandardCharsets.UTF_8);
+            Files.writeString(arguments, String.join("\n", lines) + "\n", StandardCharsets.UTF_8);
             return ProcessCapture.require(root, List.of(command.get(0), "@" + arguments), timeout);
         } finally { Files.deleteIfExists(arguments); }
     }

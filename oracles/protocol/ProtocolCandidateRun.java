@@ -122,10 +122,10 @@ final class ProtocolCandidateRun {
   }
 
   void timing(Path build, long queueNanos, long runNanos, int timeout, boolean expired) throws IOException {
-    Files.write(build.resolve("timing.properties"), List.of(
+    Files.writeString(build.resolve("timing.properties"), String.join("\n",
         "queueWaitMs=" + TimeUnit.NANOSECONDS.toMillis(queueNanos),
         "childRunMs=" + TimeUnit.NANOSECONDS.toMillis(Math.max(0, runNanos)),
-        "timeoutSeconds=" + timeout, "timeoutExpired=" + expired));
+        "timeoutSeconds=" + timeout, "timeoutExpired=" + expired) + "\n");
   }
 
   ProcessBuilder child(List<String> command, Path build, Path log) {

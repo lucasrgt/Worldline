@@ -181,7 +181,7 @@ final class GameJdk {
     if (!sealed.equals(current)) {
       List<String> lines = new ArrayList<>(Files.readAllLines(pin));
       lines.replaceAll(line -> line.startsWith("jdk=") ? "jdk=" + sealed : line);
-      Files.write(pin, lines);
+      Files.writeString(pin, String.join("\n", lines) + "\n");
       System.out.println(pin + " jdk=" + sealed + " (was " + current + ")");
     }
     return sealed;

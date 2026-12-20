@@ -131,7 +131,7 @@ final class RealtimeServer implements AutoCloseable {
     } finally {
       close();
       synchronized (log) {
-        Files.write(logFile, log, StandardCharsets.UTF_8);
+        Files.writeString(logFile, log.isEmpty() ? "" : String.join("\n", log) + "\n", StandardCharsets.UTF_8);
       }
     }
   }

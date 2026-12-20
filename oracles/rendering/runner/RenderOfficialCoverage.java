@@ -126,7 +126,7 @@ final class RenderOfficialCoverage {
     for (Path scene : scenes) {
       names.add(scene.getFileName().toString());
     }
-    Files.write(list, names, StandardCharsets.UTF_8);
+    Files.writeString(list, names.isEmpty() ? "" : String.join("\n", names) + "\n", StandardCharsets.UTF_8);
     return names.size();
   }
 

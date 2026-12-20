@@ -271,7 +271,7 @@ final class ModSurfaceMcArchiveFetch {
     List<String> lines = new ArrayList<>(List.of(HEADER));
     lines.addAll(index.values());
     Path tmp = file.resolveSibling(".index.tsv.part");
-    Files.write(tmp, lines, StandardCharsets.UTF_8);
+    Files.writeString(tmp, String.join("\n", lines) + "\n", StandardCharsets.UTF_8);
     Files.move(tmp, file, StandardCopyOption.REPLACE_EXISTING);
   }
 

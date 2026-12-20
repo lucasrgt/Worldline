@@ -258,7 +258,7 @@ final class WireServerHandle implements AutoCloseable {
       if (process.exitValue() != 0) throw new IOException("server exit " + process.exitValue() + " in " + runDir);
     } finally {
       synchronized (logLines) {
-        Files.write(log, logLines, StandardCharsets.UTF_8);
+        Files.writeString(log, logLines.isEmpty() ? "" : String.join("\n", logLines) + "\n", StandardCharsets.UTF_8);
       }
     }
   }

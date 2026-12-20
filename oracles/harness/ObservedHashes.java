@@ -47,7 +47,7 @@ final class ObservedHashes {
         lines.add("frozen." + entry.getKey() + "=" + entry.getValue());
       Path file = file(root, target, command);
       Files.createDirectories(file.getParent());
-      Files.write(file, lines, StandardCharsets.UTF_8);
+      Files.writeString(file, String.join("\n", lines) + "\n", StandardCharsets.UTF_8);
       System.out.println("observed: " + root.relativize(file) + " (" + cases.size() + " cases, "
           + mismatches.size() + " differ from frozen)");
     } catch (IOException | RuntimeException error) {

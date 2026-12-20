@@ -199,7 +199,7 @@ final class ServerLockstepVariant {
       lines.addAll(bridge.policy(world, archives.stream().collect(java.util.stream.Collectors.toMap(Archive::id,
           Archive::file))));
     if (!jarMods.isEmpty())
-      Files.write(world.resolve("jarmods.list"), jarMods, StandardCharsets.UTF_8);
+      Files.writeString(world.resolve("jarmods.list"), String.join("\n", jarMods) + "\n", StandardCharsets.UTF_8);
     lines.add("remapped " + value("loader.remapped.sha256") + " " + world.resolve(value("loader.remapped")));
     lines.add("nested " + world.resolve(".fabric/processedMods"));
     for (int index = 1; properties.containsKey("loader.derived." + index); index++) {
