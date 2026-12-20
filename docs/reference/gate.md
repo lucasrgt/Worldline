@@ -23,6 +23,7 @@ Run every command from the repository root on JDK 21.
 | `java gate/Gate.java --reseal-jdk [--plan\|--local\|--seal\|STEP...]` | Freezes every domain again on the canonical game JDK and seals the finished entries; see [game JDK](game-jdk.md#reseal) | Yes |
 | `java gate/Gate.java --fleet COMMAND RUN ...` | Spreads ledger cases over workers; see below | Yes, for `work` |
 | `java gate/Gate.java install-hooks` | Points `core.hooksPath` at `.githooks/` | No |
+| `java gate/RunHistory.java [N]` | Lists the last recorded gate runs and compares the step times of the newest; see below | No |
 | `java gate/Prerequisites.java [--json]` | Lists what the default gate needs from this machine and what is missing; see below | No |
 | `java oracles/worldgen/TerrainOracle.java verify` | World generation twins; see [terrain oracle](worldgen.md) | Yes |
 | `java oracles/saves/SavesOracle.java verify` | Save-format twins; see [saves oracle](saves.md) | Yes |
@@ -52,7 +53,12 @@ stops if one fails. For each row the preflight:
 It lists every bad row and takes seconds. `--qualify protocol --preflight` runs it alone on every
 row, and the default gate runs it as the `protocol-preflight` step.
 
-The default gate never starts Minecraft. It writes `reports/verify.json`.
+The default gate never starts Minecraft. It writes `.worldline/reports/verify.json`: the result, the
+commit, the branch, whether the tree was dirty, the result and wall time of each step, and how many
+modules and test suites it had to compile or run instead of restoring them from the cache. Each run
+also appends one line to `.worldline/reports/runs.jsonl`. `java gate/RunHistory.java [N]` lists the
+last `N` runs (10 without `N`) and prints the step times of the newest run, each with its change
+from the run before it that had the same profile.
 
 A client or server lockstep entry keeps a [case ledger](evidence.md#case-ledgers):
 `--qualify-changed` replays it only when the ledger lacks a current `PASS`, and only those cases,

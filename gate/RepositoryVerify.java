@@ -58,7 +58,7 @@ final class RepositoryVerify {
                     "ManifestCaseKeysTest",
                     "GameJdkResealTest", "CaseFleetTest", "NoticesCheckTest", "PublishGraphCheckTest",
                     "ProtocolLedgerTest", "ProtocolPreflightTest",
-                    "RecompileDefectCheckTest", "SmokeRetryTest",
+                    "RecompileDefectCheckTest", "RunHistoryTest", "SmokeRetryTest",
                     "SubsystemCensusCheckTest",
                     "TestReceiptCacheTest", "TestSurfaceCheckTest", "UnreachableLedgerCheckTest",
                     "LockstepScriptTest",
