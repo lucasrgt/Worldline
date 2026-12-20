@@ -67,12 +67,15 @@ public final class ProjectConfigTest {
 
     private static void layersApplyInOrder(Path root) throws Exception {
         Path home = root.resolve("home-layers");
-        write(home.resolve(".config/playtest"), "config.toml", "cache = \"~/cache\"\ngame_jdk = \"/jdk/user\"\n");
+        String userJdk = root.resolve("jdk/user").toString().replace('\\', '/');
+        Path projectJdk = root.resolve("jdk/project");
+        write(home.resolve(".config/playtest"), "config.toml",
+                "cache = \"~/cache\"\ngame_jdk = \"" + userJdk + "\"\n");
         Path project = write(root.resolve("layers"), "playtest.toml",
-                "game_jdk = \"/jdk/project\"\n[runtime]\nseed = 42\n");
+                "game_jdk = \"" + projectJdk.toString().replace('\\', '/') + "\"\n[runtime]\nseed = 42\n");
         ProjectConfig config = ConfigLoader.load(project, locationsAt(home, "linux"));
         require(config.string("cache").equals(home.resolve("cache").toString()), "user config over default");
-        require(config.string("game_jdk").equals(Paths.get("/jdk/project").toString()), "project over user");
+        require(config.string("game_jdk").equals(projectJdk.toString()), "project over user");
         require(config.integer("runtime.seed") == 42, "project over default");
         Map<String, Object> flags = new HashMap<String, Object>();
         flags.put("runtime.seed", Long.valueOf(7));
@@ -87,9 +90,10 @@ public final class ProjectConfigTest {
         Map<String, String> env = new HashMap<String, String>();
         require(new ConfigLocations(env, "Linux", home).userConfig()
                 .equals(Paths.get("/home/u/.config/playtest/config.toml")), "XDG default");
-        env.put("XDG_CONFIG_HOME", "/xdg");
+        Path xdg = home.toAbsolutePath().resolve("xdg");
+        env.put("XDG_CONFIG_HOME", xdg.toString());
         require(new ConfigLocations(env, "Linux", home).userConfig()
-                .equals(Paths.get("/xdg/playtest/config.toml")), "XDG_CONFIG_HOME");
+                .equals(xdg.resolve("playtest/config.toml")), "XDG_CONFIG_HOME");
         env.put("XDG_CONFIG_HOME", "relative");
         require(new ConfigLocations(env, "Mac OS X", home).userConfig()
                 .equals(Paths.get("/home/u/.config/playtest/config.toml")), "relative XDG is ignored");
@@ -155,23 +159,27 @@ public final class ProjectConfigTest {
 
     private static void gameFilesFollowPrecedence(Path root) throws Exception {
         Path home = root.resolve("home-game"), project = write(root.resolve("game"), "playtest.toml", "");
-        write(home.resolve(".worldline"), "config.toml", "[profiles.b173-local]\nclientJar = \"/old/client.jar\"\n");
+        Path old = root.resolve("old/client.jar"), games = root.resolve("games/b173");
+        Path envJar = root.resolve("env/client.jar"), flagJar = root.resolve("flag/client.jar");
+        write(home.resolve(".worldline"), "config.toml",
+                "[profiles.b173-local]\nclientJar = \"" + old.toString().replace('\\', '/') + "\"\n");
         ProjectConfig config = ConfigLoader.load(project, locationsAt(home, "linux"));
         GameFiles files = GameFiles.resolve(config, locationsAt(home, "linux"), null, null, null);
-        require(files.client.equals(Paths.get("/old/client.jar")), "old profile when no user config");
+        require(files.client.equals(old), "old profile when no user config");
         require(files.server.equals(project.toAbsolutePath().resolve(".local/oracles/b1.7.3/minecraft_server.jar")),
                 "local fallback");
         require(config.warnings().size() == 1, "old user config warning: " + config.warnings());
-        write(home.resolve(".config/playtest"), "config.toml", "game_files = \"/games/b173\"\n");
+        write(home.resolve(".config/playtest"), "config.toml",
+                "game_files = \"" + games.toString().replace('\\', '/') + "\"\n");
         config = ConfigLoader.load(project, locationsAt(home, "linux"));
         files = GameFiles.resolve(config, locationsAt(home, "linux"), null, null, null);
-        require(files.client.equals(Paths.get("/games/b173/minecraft.jar")), "user config game_files");
-        Map<String, String> env = Collections.singletonMap("WORLDLINE_CLIENT_JAR", "/env/client.jar");
+        require(files.client.equals(games.resolve("minecraft.jar")), "user config game_files");
+        Map<String, String> env = Collections.singletonMap("WORLDLINE_CLIENT_JAR", envJar.toString());
         ConfigLocations withEnv = new ConfigLocations(env, "linux", home);
         files = GameFiles.resolve(config, withEnv, null, null, null);
-        require(files.client.equals(Paths.get("/env/client.jar")), "environment over game_files");
-        files = GameFiles.resolve(config, withEnv, "/flag/client.jar", null, null);
-        require(files.client.equals(Paths.get("/flag/client.jar")), "explicit over environment");
+        require(files.client.equals(envJar), "environment over game_files");
+        files = GameFiles.resolve(config, withEnv, flagJar.toString(), null, null);
+        require(files.client.equals(flagJar), "explicit over environment");
     }
 
     private static void seedAndModpackKeysParseAndValidate(Path root) throws Exception {
