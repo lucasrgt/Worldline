@@ -55,10 +55,11 @@ enum dim2 0 -1
 enum dim4 0 -1 1
 enum overworld 0
 enum badflag bad
-enum simpleop logout drop use-air close respawn swing wake eof
+enum simpleop logout drop use-air close respawn swing wake eof mute
 enum digop dig-start dig-finish
 enum targetop attack interact
 type savefile /level|level-new|ops|banned-players|banned-ips|white-list|player-tmp|player:[A-Za-z0-9_]+/
+type listfile /ops|banned-players|banned-ips|white-list/
 type savetarget /level|level-new|player:[A-Za-z0-9_]+|chunk:-?[0-9]+:-?[0-9]+/
 type nbtpath /[^ ]+/
 enum nbtscalar byte short int long float double string
@@ -121,6 +122,9 @@ line animals v2-4 once noscan
 # set it, so no generator writes it: noscan.
 line max-players v2-4 once noscan
   players positive
+# Optional: the server.properties white-list (default 0); only hand-written cases set it: noscan.
+line white-list v2-4 once noscan
+  on bool01
 line time v2-4 once
   time long
 line rain v2-4 once
@@ -245,6 +249,12 @@ line @ item
   dim= dim2 ? v2-3
   dim= dim4 ? v4
 
+# a line typed at the server's own console, `_` for a space (Beta 1.7.3 twins only)
+line @ console v2-3 noscan
+  tick ticks
+  'console'
+  command text ...
+
 # ---- client inputs (v2+): @ TICK OP P ARGS
 line @ login v2-4
   tick ticks
@@ -252,6 +262,7 @@ line @ login v2-4
   client clients
   name token
   op bool01
+  version positive ?
 line @ simple v2-4
   tick ticks
   op simpleop
@@ -474,6 +485,12 @@ line @ fault-file v2-3
   'fault-file'
   target savefile
   mode filefault
+line @ fault-list v2-3
+  tick uint
+  'fault-file'
+  target listfile
+  'lines'
+  names text ...
 line @ fault-chunk v2-3
   tick ticks
   'fault-chunk'
