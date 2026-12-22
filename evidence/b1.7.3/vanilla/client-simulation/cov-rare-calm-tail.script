@@ -1,0 +1,103 @@
+client-script 1
+# a peaceful world: a dispenser that shoots at the player, whole nights slept through, a death with
+# a bed to return to and one without, a world made with an empty name
+seed 17320110709
+world flat
+render frames
+rand-seed 17320702600
+dist-seed 17320702601
+math-seed 17320702602
+entity-seed 17320702603
+container-seed 17320702604
+display-seed 17320702605
+difficulty 0
+ticks 522
+digest-every 130
+entity-radius 16
+trace 5
+@ 0 fill -44 9 -44 44 9 44 1 0
+@ 0 fill -44 10 -44 44 18 44 0 0
+@ 0 clear
+@ 0 tp 0.5 10 0.5
+@ 0 time 1000
+@ 0 key h1 down
+@ 1 key h1 up
+@ 4 give 36 313 1 0
+@ 4 give 37 312 1 0
+@ 4 give 38 311 1 0
+@ 4 give 39 310 1 0
+@ 4 set 0 11 6 23 2
+@ 4 set 0 10 6 1 0
+@ 4 give 0 262 20 0
+@ 4 tp 0.5 10 3.8
+@ 4 look -0.0 3.12
+@ 5 mouse 1 down
+@ 6 mouse 1 up
+@ 10 slot 36 0
+@ 11 slot 4 0
+@ 12 key escape down
+@ 13 key escape up
+@ 15 set 1 11 6 76 5
+@ 20 set 1 11 6 0 0
+@ 25 set 1 11 6 76 5
+@ 30 set 1 11 6 0 0
+@ 35 set 1 11 6 76 5
+@ 40 set 1 11 6 0 0
+@ 45 set 1 11 6 76 5
+@ 50 set 1 11 6 0 0
+@ 55 set 1 11 6 76 5
+@ 60 set 1 11 6 0 0
+@ 65 set 1 11 6 76 5
+@ 70 set 1 11 6 0 0
+@ 75 time 14000
+@ 75 set 0 10 -3 26 2
+@ 75 set 0 10 -4 26 10
+@ 75 tp 0.5 10 -1.4
+@ 75 look -180.0 32.7
+@ 76 mouse 1 down
+@ 77 mouse 1 up
+@ 208 time 14000
+@ 208 mouse 1 down
+@ 209 mouse 1 up
+@ 340 health 1
+@ 340 tp .5 42 .5
+@ 390 respawn
+@ 400 health 20
+@ 400 fill 0 10 -4 0 10 -3 0 0
+@ 400 health 1
+@ 400 tp .5 42 .5
+@ 450 respawn
+@ 460 health 20
+@ 460 key escape down
+@ 461 key escape up
+@ 464 button 1
+@ 473 button 1
+@ 477 button 3
+@ 480 key 14 down
+@ 481 key 14 up
+@ 482 key 14 down
+@ 483 key 14 up
+@ 484 key 14 down
+@ 485 key 14 up
+@ 486 key 14 down
+@ 487 key 14 up
+@ 488 key 14 down
+@ 489 key 14 up
+@ 490 key 14 down
+@ 491 key 14 up
+@ 492 key 14 down
+@ 493 key 14 up
+@ 494 key 14 down
+@ 495 key 14 up
+@ 496 key 14 down
+@ 497 key 14 up
+@ 498 key 14 down
+@ 499 key 14 up
+@ 500 key 14 down
+@ 501 key 14 up
+@ 502 key 14 down
+@ 503 key 14 up
+@ 504 key 28 down
+@ 505 key 28 up
+@ 507 key escape down
+@ 508 key escape up

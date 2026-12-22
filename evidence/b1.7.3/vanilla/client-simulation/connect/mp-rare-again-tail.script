@@ -1,0 +1,191 @@
+client-script 1
+# connect mode: a night beside one who stays awake, bones that a wolf takes without yielding, a slime
+# that splits, seeds, dye and discs used on blocks of the server, a blast that takes a jukebox, a chat
+# line wiped to nothing
+seed 17320110709
+world connect
+render frames
+rand-seed 17320702800
+dist-seed 17320702801
+math-seed 17320702802
+entity-seed 17320702803
+container-seed 17320702804
+display-seed 17320702805
+difficulty 2
+ticks 729
+digest-every 182
+entity-radius 16
+trace 5
+spawn 0,100,0
+time 1000
+monsters true
+@ 0 server fill -12 99 -14 60 99 14 1 0
+@ 0 server fill -12 100 -14 60 107 14 0 0
+@ 20 key h1 down
+@ 21 key h1 up
+@ 22 server tp Worldline 30 100 0
+@ 27 look -0.0 29.25
+@ 28 peer connect Peer1
+@ 70 server tp Peer1 40 100 6
+@ 70 key 20 down
+@ 71 key 20 up
+@ 73 key 14 down
+@ 74 key 14 up
+@ 75 type ab
+@ 76 key 14 down
+@ 77 key 14 up
+@ 78 key 14 down
+@ 79 key 14 up
+@ 80 key 14 down
+@ 81 key 14 up
+@ 82 key 14 down
+@ 83 key 14 up
+@ 84 key escape down
+@ 85 key escape up
+@ 88 server tp Worldline 30 100 -3
+@ 93 server set 30 99 -1 60 0
+@ 93 server set 30 100 -1 59 0
+@ 93 server give Worldline 0 351 3 15
+@ 101 look -0.0 39.57
+@ 102 mouse 1 down
+@ 103 mouse 1 up
+@ 110 server set 30 99 -1 60 0
+@ 110 server set 30 100 -1 0 0
+@ 110 server give Worldline 0 295 3 0
+@ 118 look -0.0 39.57
+@ 119 mouse 1 down
+@ 120 mouse 1 up
+@ 127 server set 30 99 -1 1 0
+@ 127 server set 30 100 -1 84 0
+@ 127 server give Worldline 0 2256 3 0
+@ 135 look -0.0 30.52
+@ 136 mouse 1 down
+@ 137 mouse 1 up
+@ 144 server set 30 99 -1 2 0
+@ 144 server set 30 100 -1 6 0
+@ 144 server give Worldline 0 351 3 15
+@ 152 look -0.0 30.52
+@ 153 mouse 1 down
+@ 154 mouse 1 up
+@ 161 server set 30 100 -1 0 0
+@ 161 server fill 29 100 1 31 100 3 20 0
+@ 161 server set 30 100 2 0 0
+@ 161 server set 30 100 0 1 0
+@ 161 server tp Worldline 30 101 0
+@ 166 look -0.0 45.29
+@ 167 server spawn Wolf 30 100 2
+@ 167 server give Worldline 0 352 40 0
+@ 173 look -0.0 45.29
+@ 173 mouse 1 down
+@ 174 mouse 1 up
+@ 180 look -0.0 45.29
+@ 180 mouse 1 down
+@ 181 mouse 1 up
+@ 187 look -0.0 45.29
+@ 187 mouse 1 down
+@ 188 mouse 1 up
+@ 194 look -0.0 45.29
+@ 194 mouse 1 down
+@ 195 mouse 1 up
+@ 201 look -0.0 45.29
+@ 201 mouse 1 down
+@ 202 mouse 1 up
+@ 208 server tp Worldline 44 100 8
+@ 212 server fill 29 100 0 31 101 3 0 0
+@ 212 server fill 29 100 1 31 100 3 20 0
+@ 212 server set 30 100 2 0 0
+@ 212 server set 30 100 0 1 0
+@ 212 server tp Worldline 30 101 0
+@ 217 look -0.0 45.29
+@ 218 server spawn Wolf 30 100 2
+@ 218 server give Worldline 0 352 40 0
+@ 224 look -0.0 45.29
+@ 224 mouse 1 down
+@ 225 mouse 1 up
+@ 231 look -0.0 45.29
+@ 231 mouse 1 down
+@ 232 mouse 1 up
+@ 238 look -0.0 45.29
+@ 238 mouse 1 down
+@ 239 mouse 1 up
+@ 245 look -0.0 45.29
+@ 245 mouse 1 down
+@ 246 mouse 1 up
+@ 252 look -0.0 45.29
+@ 252 mouse 1 down
+@ 253 mouse 1 up
+@ 259 server tp Worldline 44 100 8
+@ 263 server fill 29 100 0 31 101 3 0 0
+@ 263 server fill 29 100 1 31 100 3 20 0
+@ 263 server set 30 100 2 0 0
+@ 263 server set 30 100 0 1 0
+@ 263 server tp Worldline 30 101 0
+@ 268 look -0.0 45.29
+@ 269 server spawn Wolf 30 100 2
+@ 269 server give Worldline 0 352 40 0
+@ 275 look -0.0 45.29
+@ 275 mouse 1 down
+@ 276 mouse 1 up
+@ 282 look -0.0 45.29
+@ 282 mouse 1 down
+@ 283 mouse 1 up
+@ 289 look -0.0 45.29
+@ 289 mouse 1 down
+@ 290 mouse 1 up
+@ 296 look -0.0 45.29
+@ 296 mouse 1 down
+@ 297 mouse 1 up
+@ 303 look -0.0 45.29
+@ 303 mouse 1 down
+@ 304 mouse 1 up
+@ 310 server tp Worldline 44 100 8
+@ 314 server fill 29 100 0 31 101 3 0 0
+@ 314 server tp Worldline 50 100 0
+@ 319 server give Worldline 0 276 1 0
+@ 319 server spawn Slime 50 100 3
+@ 319 server spawn Slime 51 100 3
+@ 324 look -0.0 20.47
+@ 324 mouse 0 down
+@ 325 mouse 0 up
+@ 336 look -18.43 19.5
+@ 336 mouse 0 down
+@ 337 mouse 0 up
+@ 348 look -0.0 20.47
+@ 348 mouse 0 down
+@ 349 mouse 0 up
+@ 360 look -18.43 19.5
+@ 360 mouse 0 down
+@ 361 mouse 0 up
+@ 372 look -0.0 20.47
+@ 372 mouse 0 down
+@ 373 mouse 0 up
+@ 384 look -18.43 19.5
+@ 384 mouse 0 down
+@ 385 mouse 0 up
+@ 396 look -0.0 20.47
+@ 396 mouse 0 down
+@ 397 mouse 0 up
+@ 408 look -18.43 19.5
+@ 408 mouse 0 down
+@ 409 mouse 0 up
+@ 420 look -0.0 20.47
+@ 420 mouse 0 down
+@ 421 mouse 0 up
+@ 432 look -18.43 19.5
+@ 432 mouse 0 down
+@ 433 mouse 0 up
+@ 444 server fill 40 100 3 44 100 3 59 7
+@ 444 server set 42 100 4 84 0
+@ 444 server set 43 100 4 17 0
+@ 444 server set 41 100 4 27 0
+@ 444 server tp Worldline 36 100 3
+@ 448 look -90.0 10.57
+@ 449 server spawn PrimedTnt 42 100 5
+@ 549 server time 14000
+@ 549 server set 30 100 2 26 0
+@ 549 server set 30 100 3 26 8
+@ 549 server tp Worldline 30 100 0
+@ 554 look -0.0 31.38
+@ 555 mouse 1 down
+@ 556 mouse 1 up
+@ 707 server time 1000
