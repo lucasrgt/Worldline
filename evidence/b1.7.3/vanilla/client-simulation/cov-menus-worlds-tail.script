@@ -1,0 +1,579 @@
+client-script 1
+# menus by mouse and keyboard: options and their sliders dragged, other buttons and stray clicks,
+# the achievements page dragged past its edges, statistics lists scrolled and sorted, chat edited,
+# worlds created with names and seeds of every form, renamed, selected twice, deleted, refused;
+# text fields clicked, filled and cut; peaceful difficulty; keys held while a screen opens
+seed 17320110709
+world flat
+render frames
+rand-seed 621
+dist-seed 622
+math-seed 623
+entity-seed 624
+container-seed 625
+display-seed 626
+difficulty 2
+ticks 825
+digest-every 214
+entity-radius 16
+trace 5
+@ 0 fill -12 9 -12 12 9 12 1 0
+@ 0 fill -12 10 -12 12 15 12 0 0
+@ 0 tp 0.5 10 0.5
+@ 0 clear
+@ 4 time 14000
+@ 4 spawn Zombie 8 10 8
+@ 4 spawn Slime -8 10 8
+@ 4 spawn Ghast 8 10 -8
+@ 4 spawn Spider -8 10 -8
+@ 4 spawn PigZombie 0 10 9
+@ 4 spawn Creeper 9 10 0
+@ 6 key escape down
+@ 7 key escape up
+@ 9 gui click 5 5 0
+@ 11 gui click 5 5 1
+@ 13 button 0
+@ 15 gui down 80 58 0
+@ 16 gui move 20 58
+@ 17 gui move 400 58
+@ 18 gui move 120 58
+@ 19 gui up 120 58 0
+@ 20 gui down 240 58 0
+@ 21 gui move 200 58
+@ 22 gui move 420 58
+@ 23 gui move 300 58
+@ 24 gui up 300 58 0
+@ 25 gui down 80 82 0
+@ 26 gui move 10 82
+@ 27 gui move 200 82
+@ 28 gui up 200 82 0
+@ 29 gui click 300 82 0
+@ 31 gui click 300 82 1
+@ 33 gui click 5 200 0
+@ 35 gui click 300 106 0
+@ 37 gui click 60 106 0
+@ 39 gui click 300 106 0
+@ 41 gui click 60 106 0
+@ 43 gui click 300 106 0
+@ 45 gui click 60 106 0
+@ 47 gui click 300 106 0
+@ 49 gui click 60 106 0
+@ 51 button 101
+@ 53 gui click 60 50 0
+@ 55 gui click 60 50 0
+@ 57 gui click 280 50 0
+@ 59 gui click 280 50 0
+@ 61 gui click 60 74 0
+@ 63 gui click 60 74 0
+@ 65 gui click 280 74 0
+@ 67 gui click 280 74 0
+@ 69 gui click 60 98 0
+@ 71 gui click 60 98 0
+@ 73 gui click 280 98 0
+@ 75 gui click 280 98 0
+@ 77 gui click 60 122 0
+@ 79 gui click 60 122 0
+@ 81 gui click 280 122 0
+@ 83 gui click 280 122 0
+@ 85 gui click 5 5 0
+@ 87 button 200
+@ 89 button 100
+@ 91 gui click 60 50 0
+@ 93 key 17 down
+@ 94 key 17 up
+@ 95 gui click 280 50 0
+@ 97 key 17 down
+@ 98 key 17 up
+@ 99 gui click 60 74 0
+@ 101 key 17 down
+@ 102 key 17 up
+@ 103 gui click 280 74 0
+@ 105 key 32 down
+@ 106 key 32 up
+@ 107 gui click 60 98 0
+@ 109 key 17 down
+@ 110 key 17 up
+@ 111 gui click 280 98 0
+@ 113 key 17 down
+@ 114 key 17 up
+@ 115 gui click 60 122 0
+@ 117 key 17 down
+@ 118 key 17 up
+@ 119 gui click 280 122 0
+@ 121 key 17 down
+@ 122 key 17 up
+@ 123 gui click 60 146 0
+@ 125 key 17 down
+@ 126 key 17 up
+@ 127 gui click 280 146 0
+@ 129 key 17 down
+@ 130 key 17 up
+@ 131 key 30 down
+@ 132 key 30 up
+@ 133 gui click 60 50 0
+@ 135 mouse 2 down
+@ 136 mouse 2 up
+@ 137 button 200
+@ 139 button 200
+@ 145 settings
+@ 145 key escape down
+@ 146 key escape up
+@ 158 key escape down
+@ 159 key escape up
+@ 161 button 0
+@ 163 gui click 300 106 0
+@ 165 gui click 300 106 0
+@ 167 gui click 300 106 0
+@ 169 gui click 300 106 0
+@ 171 button 200
+@ 173 key escape down
+@ 174 key escape up
+@ 181 key escape down
+@ 182 key escape up
+@ 184 button 5
+@ 186 gui down 213 120 0
+@ 187 gui move 166 70
+@ 188 gui move 120 20
+@ 189 gui up 120 20 0
+@ 190 gui down 213 120 0
+@ 191 gui move 316 170
+@ 192 gui move 420 220
+@ 193 gui up 420 220 0
+@ 194 gui down 213 120 0
+@ 195 gui move 109 62
+@ 196 gui move 5 5
+@ 197 gui up 5 5 0
+@ 198 gui down 213 120 0
+@ 199 gui move 316 70
+@ 200 gui move 420 20
+@ 201 gui up 420 20 0
+@ 202 gui down 213 120 0
+@ 203 gui move 109 170
+@ 204 gui move 5 220
+@ 205 gui up 5 220 0
+@ 206 gui move 110 70
+@ 207 gui move 110 110
+@ 208 gui move 110 150
+@ 209 gui move 132 70
+@ 210 gui move 132 110
+@ 211 gui move 132 150
+@ 212 gui move 154 70
+@ 213 gui move 154 110
+@ 214 gui move 154 150
+@ 215 gui move 176 70
+@ 216 gui move 176 110
+@ 217 gui move 176 150
+@ 218 gui move 198 70
+@ 219 gui move 198 110
+@ 220 gui move 198 150
+@ 221 gui move 220 70
+@ 222 gui move 220 110
+@ 223 gui move 220 150
+@ 224 gui move 242 70
+@ 225 gui move 242 110
+@ 226 gui move 242 150
+@ 227 gui move 264 70
+@ 228 gui move 264 110
+@ 229 gui move 264 150
+@ 230 gui move 286 70
+@ 231 gui move 286 110
+@ 232 gui move 286 150
+@ 233 gui move 308 70
+@ 234 gui move 308 110
+@ 235 gui move 308 150
+@ 236 gui down 5 5 0
+@ 237 gui up 5 5 0
+@ 238 key 30 down
+@ 239 key 30 up
+@ 240 key inventory down
+@ 241 key inventory up
+@ 244 key escape down
+@ 245 key escape up
+@ 247 button 5
+@ 249 button 1
+@ 253 key escape down
+@ 254 key escape up
+@ 256 button 6
+@ 258 button 1
+@ 260 wheel -1
+@ 261 wheel -1
+@ 262 wheel 1
+@ 263 wheel 1
+@ 264 wheel 1
+@ 265 gui down 420 60 0
+@ 266 gui move 420 140
+@ 267 gui move 420 20
+@ 268 gui up 420 20 0
+@ 269 gui click 200 30 0
+@ 271 gui click 250 30 0
+@ 273 gui click 250 30 0
+@ 275 gui click 300 30 1
+@ 277 gui move 250 90
+@ 278 gui click 200 90 0
+@ 280 key 200 down
+@ 281 key 200 up
+@ 282 key 208 down
+@ 283 key 208 up
+@ 284 button 2
+@ 286 wheel -1
+@ 287 wheel -1
+@ 288 wheel 1
+@ 289 wheel 1
+@ 290 wheel 1
+@ 291 gui down 420 60 0
+@ 292 gui move 420 140
+@ 293 gui move 420 20
+@ 294 gui up 420 20 0
+@ 295 gui click 200 30 0
+@ 297 gui click 250 30 0
+@ 299 gui click 250 30 0
+@ 301 gui click 300 30 1
+@ 303 gui move 250 90
+@ 304 gui click 200 90 0
+@ 306 key 200 down
+@ 307 key 200 up
+@ 308 key 208 down
+@ 309 key 208 up
+@ 310 button 3
+@ 312 wheel -1
+@ 313 wheel -1
+@ 314 wheel 1
+@ 315 wheel 1
+@ 316 wheel 1
+@ 317 gui down 420 60 0
+@ 318 gui move 420 140
+@ 319 gui move 420 20
+@ 320 gui up 420 20 0
+@ 321 gui click 200 30 0
+@ 323 gui click 250 30 0
+@ 325 gui click 250 30 0
+@ 327 gui click 300 30 1
+@ 329 gui move 250 90
+@ 330 gui click 200 90 0
+@ 332 key 200 down
+@ 333 key 200 up
+@ 334 key 208 down
+@ 335 key 208 up
+@ 336 button 0
+@ 340 key escape down
+@ 341 key escape up
+@ 343 set 0 9 3 1 0
+@ 343 give 0 323 4 0
+@ 343 look 0 40
+@ 344 key h1 down
+@ 345 key h1 up
+@ 346 mouse 1 down
+@ 347 mouse 1 up
+@ 350 type abcdefghijklmnopqrstuvwxyz
+@ 353 key 28 down
+@ 354 key 28 up
+@ 355 key 200 down
+@ 356 key 200 up
+@ 357 key 208 down
+@ 358 key 208 up
+@ 359 key 14 down
+@ 360 key 14 up
+@ 361 key 59 down
+@ 362 key 59 up
+@ 363 key 1 down
+@ 364 key 1 up
+@ 365 gui click 5 5 0
+@ 367 button 0
+@ 371 key escape down
+@ 372 key escape up
+@ 374 button 1
+@ 378 gui click 5 5 0
+@ 380 key 30 down
+@ 381 key 30 up
+@ 382 button 1
+@ 386 gui click 5 5 0
+@ 388 key 30 down
+@ 389 key 30 up
+@ 390 button 3
+@ 392 button 1
+@ 394 button 3
+@ 396 gui click 213 70 0
+@ 398 key 14 down
+@ 399 key 14 up
+@ 400 key 14 down
+@ 401 key 14 up
+@ 402 key 14 down
+@ 403 key 14 up
+@ 404 key 14 down
+@ 405 key 14 up
+@ 406 key 14 down
+@ 407 key 14 up
+@ 408 key 14 down
+@ 409 key 14 up
+@ 410 key 14 down
+@ 411 key 14 up
+@ 412 key 14 down
+@ 413 key 14 up
+@ 414 key 14 down
+@ 415 key 14 up
+@ 416 key 14 down
+@ 417 key 14 up
+@ 418 key 14 down
+@ 419 key 14 up
+@ 420 key 14 down
+@ 421 key 14 up
+@ 422 key 14 down
+@ 423 key 14 up
+@ 424 key 28 down
+@ 425 key 28 up
+@ 426 button 0
+@ 428 gui click 213 70 0
+@ 430 type CON/a:b*?
+@ 432 gui click 213 125 0
+@ 434 type 12345
+@ 436 gui click 5 5 0
+@ 438 key 15 down
+@ 439 key 15 up
+@ 440 key 15 down
+@ 441 key 15 up
+@ 442 key 29 down
+@ 443 key 47 down
+@ 444 key 47 up
+@ 445 key 29 up
+@ 446 button 1
+@ 448 button 3
+@ 450 gui click 213 70 0
+@ 452 key 14 down
+@ 453 key 14 up
+@ 454 key 14 down
+@ 455 key 14 up
+@ 456 key 14 down
+@ 457 key 14 up
+@ 458 key 14 down
+@ 459 key 14 up
+@ 460 key 14 down
+@ 461 key 14 up
+@ 462 key 14 down
+@ 463 key 14 up
+@ 464 key 14 down
+@ 465 key 14 up
+@ 466 key 14 down
+@ 467 key 14 up
+@ 468 key 14 down
+@ 469 key 14 up
+@ 470 key 14 down
+@ 471 key 14 up
+@ 472 key 14 down
+@ 473 key 14 up
+@ 474 key 14 down
+@ 475 key 14 up
+@ 476 type com1
+@ 478 gui click 213 125 0
+@ 480 type 0
+@ 482 button 1
+@ 484 button 3
+@ 486 gui click 213 70 0
+@ 488 key 14 down
+@ 489 key 14 up
+@ 490 key 14 down
+@ 491 key 14 up
+@ 492 key 14 down
+@ 493 key 14 up
+@ 494 key 14 down
+@ 495 key 14 up
+@ 496 key 14 down
+@ 497 key 14 up
+@ 498 key 14 down
+@ 499 key 14 up
+@ 500 key 14 down
+@ 501 key 14 up
+@ 502 key 14 down
+@ 503 key 14 up
+@ 504 key 14 down
+@ 505 key 14 up
+@ 506 key 14 down
+@ 507 key 14 up
+@ 508 key 14 down
+@ 509 key 14 up
+@ 510 key 14 down
+@ 511 key 14 up
+@ 512 type New.World
+@ 514 gui click 213 125 0
+@ 516 type some words that are far too long for the box and stop at the limit
+@ 518 key 203 down
+@ 519 key 203 up
+@ 520 key 205 down
+@ 521 key 205 up
+@ 522 key 14 down
+@ 523 key 14 up
+@ 524 button 0
+@ 532 health 15
+@ 535 key 59 down
+@ 536 key 59 up
+@ 537 key 61 down
+@ 538 key 61 up
+@ 539 key 63 down
+@ 540 key 63 up
+@ 541 key 63 down
+@ 542 key 63 up
+@ 543 key 66 down
+@ 544 key 66 up
+@ 545 key 66 down
+@ 546 key 66 up
+@ 547 key 68 down
+@ 548 key 68 up
+@ 549 key 33 down
+@ 550 key 33 up
+@ 551 key 33 down
+@ 552 key 33 up
+@ 553 key sneak down
+@ 553 key 33 down
+@ 554 key 33 up
+@ 554 key sneak up
+@ 555 mouse 0 down
+@ 558 key inventory down
+@ 559 key inventory up
+@ 562 mouse 0 up
+@ 562 key escape down
+@ 563 key escape up
+@ 567 settings
+@ 567 health 0
+@ 592 button 1
+@ 597 key escape down
+@ 598 key escape up
+@ 600 button 1
+@ 604 button 1
+@ 606 wheel -1
+@ 607 wheel 1
+@ 608 gui down 213 52 0
+@ 609 gui up 213 52 0
+@ 611 gui click 213 52 0
+@ 625 gui down 213 196 0
+@ 626 gui up 213 196 0
+@ 628 gui down 213 52 0
+@ 629 gui up 213 52 0
+@ 631 button 6
+@ 633 gui click 213 70 0
+@ 635 key 14 down
+@ 636 key 14 up
+@ 637 key 14 down
+@ 638 key 14 up
+@ 639 key 14 down
+@ 640 key 14 up
+@ 641 key 14 down
+@ 642 key 14 up
+@ 643 key 14 down
+@ 644 key 14 up
+@ 645 key 14 down
+@ 646 key 14 up
+@ 647 key 14 down
+@ 648 key 14 up
+@ 649 key 14 down
+@ 650 key 14 up
+@ 651 key 14 down
+@ 652 key 14 up
+@ 653 key 14 down
+@ 654 key 14 up
+@ 655 key 14 down
+@ 656 key 14 up
+@ 657 key 14 down
+@ 658 key 14 up
+@ 659 key 14 down
+@ 660 key 14 up
+@ 661 key 14 down
+@ 662 key 14 up
+@ 663 key 14 down
+@ 664 key 14 up
+@ 665 key 14 down
+@ 666 key 14 up
+@ 667 key 14 down
+@ 668 key 14 up
+@ 669 key 14 down
+@ 670 key 14 up
+@ 671 key 14 down
+@ 672 key 14 up
+@ 673 key 14 down
+@ 674 key 14 up
+@ 675 key 30 down
+@ 676 key 30 up
+@ 677 key 28 down
+@ 678 key 28 up
+@ 681 gui click 5 5 0
+@ 683 button 1
+@ 685 gui down 213 52 0
+@ 686 gui up 213 52 0
+@ 688 button 6
+@ 690 gui click 213 70 0
+@ 692 key 14 down
+@ 693 key 14 up
+@ 694 key 14 down
+@ 695 key 14 up
+@ 696 key 14 down
+@ 697 key 14 up
+@ 698 key 14 down
+@ 699 key 14 up
+@ 700 key 14 down
+@ 701 key 14 up
+@ 702 key 14 down
+@ 703 key 14 up
+@ 704 key 14 down
+@ 705 key 14 up
+@ 706 key 14 down
+@ 707 key 14 up
+@ 708 key 14 down
+@ 709 key 14 up
+@ 710 key 14 down
+@ 711 key 14 up
+@ 712 key 14 down
+@ 713 key 14 up
+@ 714 key 14 down
+@ 715 key 14 up
+@ 716 key 14 down
+@ 717 key 14 up
+@ 718 key 14 down
+@ 719 key 14 up
+@ 720 key 14 down
+@ 721 key 14 up
+@ 722 key 14 down
+@ 723 key 14 up
+@ 724 key 14 down
+@ 725 key 14 up
+@ 726 key 14 down
+@ 727 key 14 up
+@ 728 key 14 down
+@ 729 key 14 up
+@ 730 key 14 down
+@ 731 key 14 up
+@ 732 type Renamed
+@ 734 button 0
+@ 738 gui down 213 52 0
+@ 739 gui up 213 52 0
+@ 741 button 2
+@ 743 gui click 5 5 0
+@ 745 button 1
+@ 747 gui down 213 52 0
+@ 748 gui up 213 52 0
+@ 750 button 2
+@ 752 button 0
+@ 756 gui down 213 52 0
+@ 757 gui up 213 52 0
+@ 759 button 0
+@ 761 button 2
+@ 764 gui click 213 130 0
+@ 766 key 28 down
+@ 767 key 28 up
+@ 768 type local.invalid:x
+@ 770 key 15 down
+@ 771 key 15 up
+@ 772 gui click 5 5 0
+@ 774 button 1
+@ 776 button 3
+@ 781 gui click 5 5 0
+@ 783 gui click 213 60 0
+@ 785 wheel 1
+@ 786 wheel -1
+@ 787 button 6
+@ 789 button 0
+@ 791 gui click 5 5 0
+@ 793 button 200
+@ 797 button 1
+@ 799 gui down 213 52 0
+@ 800 gui up 213 52 0
+@ 802 gui click 213 52 0
+@ 804 gui click 213 52 0
+@ 805 gui click 213 52 0
