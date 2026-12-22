@@ -18,15 +18,8 @@ final class UnreachableShadowedCallerProofs {
 
     private record Site(UnreachableClassFile.Cls cls, UnreachableClassFile.Mth mth, int idx) { }
 
-    private static Map<String, UnreachableClassFile.Cls> cachedFor;
-    private static Set<String> cached;
-
-    static synchronized Set<String> findBlocked(Map<String, UnreachableClassFile.Cls> classes) {
-        if (cachedFor != classes) {
-            cached = compute(classes);
-            cachedFor = classes;
-        }
-        return cached;
+    static Set<String> findBlocked(Map<String, UnreachableClassFile.Cls> classes) {
+        return UnreachableMemo.of(classes).shadowedCallers(() -> compute(classes));
     }
 
     private static Set<String> compute(Map<String, UnreachableClassFile.Cls> classes) {

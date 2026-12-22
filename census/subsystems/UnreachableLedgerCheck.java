@@ -8,6 +8,10 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
+import java.util.concurrent.ExecutionException;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
 
 /**
  * Gate check and generator for the provably unreachable bytecode ledger
@@ -60,15 +64,16 @@ public final class UnreachableLedgerCheck {
 
     static void execute(Path root, boolean strict) throws IOException {
         List<Row> rows = readRows(root.resolve(LEDGER_PATH));
-        Map<String, UnreachableAnalyzer.Result> analyzed = new LinkedHashMap<>();
+        Map<String, Path> jars = new LinkedHashMap<>();
         for (Target target : TARGETS) {
             Path jar = SubsystemExtractor.officialJar(root, target.descriptor());
             if (jar != null && Files.isRegularFile(jar)) {
-                analyzed.put(target.key(), UnreachableAnalyzer.analyze(UnreachableClassFile.readJar(jar)));
+                jars.put(target.key(), jar);
             } else if (strict) {
                 throw new IllegalStateException("missing official JAR for --strict: " + target.key());
             }
         }
+        Map<String, UnreachableAnalyzer.Result> analyzed = analyze(jars);
         List<String> problems = verify(rows, analyzed);
         if (!problems.isEmpty()) throw new IllegalStateException(String.join("; ", problems));
         int classes = 0, methods = 0, branches = 0, handlers = 0, nonterm = 0;
@@ -85,6 +90,25 @@ public final class UnreachableLedgerCheck {
         System.out.println("  unreachable ledger (" + mode + "): " + rows.size() + " rows ("
                 + classes + " classes, " + methods + " methods, " + branches + " branch guards, "
                 + handlers + " handlers, " + nonterm + " nonterm guards)");
+    }
+
+    /** Analyses each JAR on its own thread and keeps the results in the order of {@code jars}. */
+    private static Map<String, UnreachableAnalyzer.Result> analyze(Map<String, Path> jars) throws IOException {
+        Map<String, UnreachableAnalyzer.Result> analyzed = new LinkedHashMap<>();
+        ExecutorService threads = Executors.newFixedThreadPool(Math.max(1, jars.size()));
+        try {
+            Map<String, Future<UnreachableAnalyzer.Result>> running = new LinkedHashMap<>();
+            jars.forEach((key, jar) -> running.put(key, threads.submit(
+                    () -> UnreachableAnalyzer.analyze(UnreachableClassFile.readJar(jar)))));
+            for (Map.Entry<String, Future<UnreachableAnalyzer.Result>> entry : running.entrySet()) {
+                analyzed.put(entry.getKey(), entry.getValue().get());
+            }
+        } catch (InterruptedException | ExecutionException error) {
+            throw new IOException("unreachable analysis failed: " + error, error);
+        } finally {
+            threads.shutdownNow();
+        }
+        return analyzed;
     }
 
     static List<String> verify(List<Row> rows, Map<String, UnreachableAnalyzer.Result> analyzed) {

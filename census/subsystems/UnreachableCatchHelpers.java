@@ -14,7 +14,6 @@ import java.util.Set;
  */
 final class UnreachableCatchHelpers {
     private static final int ACC_PUBLIC = 0x0001;
-    private static final Map<String, Boolean> CHECKED_CACHE = new HashMap<>();
 
     private UnreachableCatchHelpers() { }
 
@@ -205,7 +204,7 @@ final class UnreachableCatchHelpers {
     }
 
     static boolean isCheckedException(String ct, Map<String, UnreachableClassFile.Cls> classes) {
-        return CHECKED_CACHE.computeIfAbsent(ct, k -> {
+        return UnreachableMemo.of(classes).checkedExceptions.computeIfAbsent(ct, k -> {
             if ("java/lang/Exception".equals(k) || "java/lang/RuntimeException".equals(k)) return false;
             if (classes.containsKey(k)) {
                 return !UnreachableHierarchy.isSubtype(k, "java/lang/RuntimeException", classes);

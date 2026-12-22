@@ -1,17 +1,17 @@
 import java.lang.reflect.Method;
 import java.util.ArrayDeque;
 import java.util.Deque;
-import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Map;
 import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * Class-hierarchy queries, member resolution, and external/JDK override checks over decoded
  * official JAR bytecode.
  */
 final class UnreachableHierarchy {
-    private static final Map<String, Boolean> EXT_CACHE = new HashMap<>();
+    private static final Map<String, Boolean> EXT_CACHE = new ConcurrentHashMap<>();
 
     private UnreachableHierarchy() { }
 
@@ -43,21 +43,7 @@ final class UnreachableHierarchy {
     }
 
     static boolean isSubtype(String sub, String sup, Map<String, UnreachableClassFile.Cls> classes) {
-        if (sub.equals(sup)) return true;
-        Deque<String> q = new ArrayDeque<>();
-        Set<String> seen = new HashSet<>();
-        q.add(sub);
-        while (!q.isEmpty()) {
-            String cur = q.poll();
-            if (!seen.add(cur)) continue;
-            if (cur.equals(sup)) return true;
-            UnreachableClassFile.Cls c = classes.get(cur);
-            if (c != null) {
-                if (c.superName() != null) q.add(c.superName());
-                q.addAll(c.interfaces());
-            }
-        }
-        return false;
+        return sub.equals(sup) || UnreachableMemo.of(classes).ancestors(sub).contains(sup);
     }
 
     static boolean hasInstantiatedSubtype(String cls, Set<String> instantiated,
