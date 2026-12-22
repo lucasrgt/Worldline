@@ -95,8 +95,8 @@ ordering instead.
 - Refrozen to two identical official outputs: m112, m317, m361 and m365 (stale frozen values), and
   m415 (frozen with the lossy cache). m415's trace literal `packet53-flowing-lava10-as-11:2` is now
   inaccurate: the 10:2 state arrives in a Packet51 sub-volume.
-- Next: convert m571, m343 and m594 from fixed windows to polling now that their outcome reaches
-  the client.
+- m571, m343 and m594 poll for their outcome. m594 also keeps a fixed 2,400-tick hold, because the
+  netherrack fire must outlast it.
 - Lazuli passes `m156`, so it sends a farmland-hydration BlockChange the official server never
   sends (`requiresSelfNotify[60]` is false); a scenario that pins the absent Packet53 is unwritten.
 - `--qualify-changed` replays only what changed: with the PIN at HEAD the plan reads `unchanged`, and
