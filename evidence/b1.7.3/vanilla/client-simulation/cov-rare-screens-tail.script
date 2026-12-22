@@ -1,0 +1,548 @@
+client-script 1
+# the debug screen with animals near, both-colour glasses in front of water, plants, maps and signs, the
+# smooth camera turned back, the outside view with odd things in the hand and on the head; a full pack,
+# a large chest from its lower half, names of nothing but spaces, lists clicked beside their lines
+seed 17320110709
+world flat
+render frames
+rand-seed 17320701400
+dist-seed 17320701401
+math-seed 17320701402
+entity-seed 17320701403
+container-seed 17320701404
+display-seed 17320701405
+difficulty 2
+ticks 693
+digest-every 173
+entity-radius 16
+trace 5
+@ 0 fill -44 9 -44 44 9 44 1 0
+@ 0 fill -44 10 -44 44 18 44 0 0
+@ 0 clear
+@ 0 tp 0.5 10 0.5
+@ 0 time 1000
+@ 0 key h1 down
+@ 1 key h1 up
+@ 4 spawn Cow -6 10 9
+@ 4 spawn Spider -4 10 9
+@ 4 spawn Creeper -2 10 9
+@ 4 spawn Wolf 0 10 9
+@ 4 spawn Slime 2 10 9
+@ 4 spawn Ghast 4 10 9
+@ 4 spawn Sheep 6 10 9
+@ 4 spawn Squid 8 10 9
+@ 4 lightning -2 10 9
+@ 6 tp 0.5 10 0.5
+@ 6 look -0.0 7.51
+@ 7 key 61 down
+@ 8 key 61 up
+@ 19 key 61 down
+@ 20 key 61 up
+@ 26 lightning 0 10 2
+@ 28 lightning 0 10 2
+@ 30 lightning 0 10 2
+@ 32 health 20
+@ 32 kill 60
+@ 33 health 20
+@ 33 spawn Creeper 0 10 3
+@ 33 spawn Spider 2 10 3
+@ 34 lightning 0 10 3
+@ 37 give 0 280 1 0
+@ 37 tp 0.5 10 0.9
+@ 37 look -0.0 17.5
+@ 38 mouse 0 down
+@ 39 mouse 0 up
+@ 42 look -37.57 20.4
+@ 42 mouse 0 down
+@ 43 mouse 0 up
+@ 48 kill 60
+@ 48 health 20
+@ 48 key 66 down
+@ 49 key 66 up
+@ 51 turn 60 10
+@ 53 turn -60 -10
+@ 55 turn -20 -30
+@ 57 turn 80 40
+@ 59 turn -5 -5
+@ 61 turn 0 0
+@ 63 turn -90 -50
+@ 65 turn -10 -3
+@ 67 turn 30 1
+@ 69 key 66 down
+@ 70 key 66 up
+@ 72 key 63 down
+@ 73 key 63 up
+@ 75 give 0 50 1 0
+@ 77 key sneak down
+@ 79 key sneak up
+@ 80 give 0 6 1 0
+@ 82 key sneak down
+@ 84 key sneak up
+@ 85 give 0 1 1 0
+@ 87 key sneak down
+@ 89 key sneak up
+@ 90 give 0 44 1 0
+@ 92 key sneak down
+@ 94 key sneak up
+@ 95 give 0 280 1 0
+@ 97 key sneak down
+@ 99 key sneak up
+@ 100 give 0 346 1 0
+@ 102 key sneak down
+@ 104 key sneak up
+@ 105 give 0 261 1 0
+@ 107 key sneak down
+@ 109 key sneak up
+@ 110 give 0 85 1 0
+@ 112 key sneak down
+@ 114 key sneak up
+@ 115 give 0 53 1 0
+@ 117 key sneak down
+@ 119 key sneak up
+@ 120 give 0 0 0 0
+@ 122 key sneak down
+@ 124 key sneak up
+@ 125 give 0 58 1 0
+@ 127 key sneak down
+@ 129 key sneak up
+@ 130 give 0 69 1 0
+@ 132 key sneak down
+@ 134 key sneak up
+@ 135 give 0 276 1 0
+@ 137 key sneak down
+@ 139 key sneak up
+@ 140 give 39 6 1 0
+@ 142 give 39 1 1 0
+@ 144 give 39 44 1 0
+@ 146 give 39 50 1 0
+@ 148 give 39 86 1 0
+@ 150 give 39 85 1 0
+@ 152 give 39 287 1 0
+@ 154 key 63 down
+@ 155 key 63 up
+@ 157 key 63 down
+@ 158 key 63 up
+@ 159 clear
+@ 161 fill -6 7 6 6 9 12 9 0
+@ 161 set 0 10 4 83 0
+@ 161 set 2 10 4 81 0
+@ 161 set 1 10 4 55 0
+@ 161 set -1 10 4 63 0
+@ 161 set -2 10 4 90 0
+@ 161 set -3 10 4 31 1
+@ 161 set 3 10 4 92 0
+@ 161 set 4 10 4 91 0
+@ 161 tp 0.5 10 1
+@ 161 look -0.0 17.95
+@ 163 key escape down
+@ 164 key escape up
+@ 167 button 0
+@ 169 button 101
+@ 171 button 6
+@ 173 button 200
+@ 175 button 200
+@ 177 key escape down
+@ 178 key escape up
+@ 182 give 0 358 1 0
+@ 182 give 1 351 1 0
+@ 188 tp 0.5 7.8 8.5
+@ 188 look -0.0 -9.41
+@ 193 clear
+@ 193 set 0 8 14 10 0
+@ 193 set 0 9 14 10 0
+@ 193 tp 0.5 8 14.5
+@ 196 set 0 8 14 1 0
+@ 196 set 0 9 14 1 0
+@ 196 health 20
+@ 196 tp 0.5 10 1
+@ 196 look -0.0 17.95
+@ 198 time 14000
+@ 202 time 1000
+@ 202 set 0 10 5 1 0
+@ 204 look -0.0 15.64
+@ 204 mouse 0 down
+@ 213 mouse 0 up
+@ 213 weather rain 900
+@ 225 weather clear
+@ 225 key escape down
+@ 226 key escape up
+@ 229 button 0
+@ 231 button 101
+@ 233 button 10
+@ 235 button 200
+@ 237 button 200
+@ 239 key escape down
+@ 240 key escape up
+@ 252 key escape down
+@ 253 key escape up
+@ 256 button 0
+@ 258 button 101
+@ 260 button 10
+@ 262 button 11
+@ 264 button 200
+@ 266 button 200
+@ 268 key escape down
+@ 269 key escape up
+@ 281 key escape down
+@ 282 key escape up
+@ 285 button 0
+@ 287 button 101
+@ 289 button 11
+@ 291 button 6
+@ 293 button 200
+@ 295 button 200
+@ 297 key escape down
+@ 298 key escape up
+@ 305 key escape down
+@ 306 key escape up
+@ 309 button 0
+@ 311 button 101
+@ 313 button 4
+@ 315 button 4
+@ 317 button 4
+@ 319 button 200
+@ 321 button 200
+@ 323 key escape down
+@ 324 key escape up
+@ 333 tp 0.5 60 0.5
+@ 333 look -45.0 51.05
+@ 339 tp 0.5 10 1
+@ 339 look -0.0 17.95
+@ 340 key escape down
+@ 341 key escape up
+@ 344 button 0
+@ 346 button 101
+@ 348 button 4
+@ 350 button 200
+@ 352 button 200
+@ 354 key escape down
+@ 355 key escape up
+@ 362 give 0 1 64 0
+@ 362 give 1 1 64 0
+@ 362 give 2 1 64 0
+@ 362 give 3 1 64 0
+@ 362 give 4 1 64 0
+@ 362 give 5 1 64 0
+@ 362 give 6 1 64 0
+@ 362 give 7 1 64 0
+@ 362 give 8 1 64 0
+@ 362 give 9 1 64 0
+@ 362 give 10 1 64 0
+@ 362 give 11 1 64 0
+@ 362 give 12 1 64 0
+@ 362 give 13 1 64 0
+@ 362 give 14 1 64 0
+@ 362 give 15 1 64 0
+@ 362 give 16 1 64 0
+@ 362 give 17 1 64 0
+@ 362 give 18 1 64 0
+@ 362 give 19 1 64 0
+@ 362 give 20 1 64 0
+@ 362 give 21 1 64 0
+@ 362 give 22 1 64 0
+@ 362 give 23 1 64 0
+@ 362 give 24 1 64 0
+@ 362 give 25 1 64 0
+@ 362 give 26 1 64 0
+@ 362 give 27 1 64 0
+@ 362 give 28 1 64 0
+@ 362 give 29 1 64 0
+@ 362 give 30 1 64 0
+@ 362 give 31 1 64 0
+@ 362 give 32 1 64 0
+@ 362 give 33 1 64 0
+@ 362 give 34 1 64 0
+@ 362 give 35 1 64 0
+@ 362 give 36 313 1 0
+@ 362 give 37 312 1 0
+@ 362 give 38 311 1 0
+@ 362 give 39 310 1 0
+@ 362 item 0 10 1 276 1 9
+@ 376 kill 9
+@ 376 health 0
+@ 380 respawn
+@ 384 health 20
+@ 384 clear
+@ 384 kill 40
+@ 384 give 0 263 5 1
+@ 384 give 1 263 5 0
+@ 384 give 9 86 1 0
+@ 384 give 10 1 5 0
+@ 384 give 11 298 1 0
+@ 384 give 12 352 3 0
+@ 384 give 13 351 5 1
+@ 384 give 14 351 5 15
+@ 384 give 15 276 1 9
+@ 384 key inventory down
+@ 385 key inventory up
+@ 388 slot 36 0
+@ 389 slot 36 0
+@ 390 slot 37 0
+@ 391 slot 37 0
+@ 392 slot 9 0
+@ 393 slot 6 0
+@ 394 slot 5 0
+@ 395 slot 5 0
+@ 396 slot 9 0
+@ 397 slot 10 0
+@ 398 slot 5 0
+@ 399 slot 6 0
+@ 400 slot 10 0
+@ 401 slot 11 0
+@ 402 slot 7 0
+@ 403 slot 11 0
+@ 404 slot 12 0
+@ 405 slot 1 0
+@ 406 slot 13 0
+@ 407 slot 0 0
+@ 408 slot 13 0
+@ 409 slot 14 0
+@ 410 slot 0 0
+@ 411 slot 0 0
+@ 412 slot 14 0
+@ 413 slot 15 0
+@ 414 slot 1 0
+@ 415 slot 15 0
+@ 416 slot 5 1
+@ 417 slot 7 1
+@ 418 slot 9 1
+@ 419 slot 11 1
+@ 420 slot 13 1
+@ 421 slot 15 1
+@ 422 slot 17 1
+@ 423 slot 19 1
+@ 424 slot 21 1
+@ 425 slot 23 1
+@ 426 slot 25 1
+@ 427 slot 27 1
+@ 428 slot 29 1
+@ 429 slot 31 1
+@ 430 slot 33 1
+@ 431 slot 35 1
+@ 432 slot 37 1
+@ 433 slot 39 1
+@ 434 slot 41 1
+@ 435 slot 43 1
+@ 436 key escape down
+@ 437 key escape up
+@ 440 set 0 10 4 54 0
+@ 440 set 1 10 4 54 0
+@ 440 clear
+@ 440 give 0 1 40 0
+@ 440 give 1 3 9 0
+@ 441 tp 1 10 1
+@ 441 look 0.0 20.47
+@ 442 mouse 1 down
+@ 443 mouse 1 up
+@ 447 slot 81 0
+@ 448 slot 30 0
+@ 449 slot 30 1
+@ 450 slot 40 1
+@ 451 slot 40 0
+@ 452 slot 30 0
+@ 453 slot 82 1
+@ 454 slot 50 0
+@ 455 slot 50 1
+@ 456 slot 50 1
+@ 457 key 42 down
+@ 458 slot 30 0
+@ 459 slot 50 0
+@ 460 slot 82 0
+@ 461 key 42 up
+@ 461 tp -6.8 10 4.5
+@ 465 key escape down
+@ 466 key escape up
+@ 469 time 1000
+@ 469 key 20 down
+@ 470 key 20 up
+@ 472 gui click 60 200 0
+@ 473 gui click 4 236 0
+@ 474 type 0123456789 abcdefghij klmno
+@ 475 type 0123456789 abcdefghij klmno
+@ 476 type 0123456789 abcdefghij klmno
+@ 477 type 0123456789 abcdefghij klmno
+@ 478 type 0123456789 abcdefghij klmno
+@ 479 key 28 down
+@ 480 key 28 up
+@ 483 key 20 down
+@ 484 key 20 up
+@ 485 chat first
+@ 487 gui click 3 226 0
+@ 489 gui click 200 226 0
+@ 490 key escape down
+@ 491 key escape up
+@ 494 key escape down
+@ 495 key escape up
+@ 498 button 5
+@ 500 gui down 213 120 0
+@ 501 gui move 183 100
+@ 502 gui move 243 155
+@ 503 gui up 243 155 0
+@ 504 gui down 213 200 0
+@ 505 gui move 183 180
+@ 506 gui move 243 235
+@ 507 gui up 243 235 0
+@ 508 gui down 90 30 0
+@ 509 gui move 60 10
+@ 510 gui move 120 65
+@ 511 gui up 120 65 0
+@ 512 gui down 330 205 0
+@ 513 gui move 300 185
+@ 514 gui move 360 239
+@ 515 gui up 360 239 0
+@ 516 gui down 213 204 0
+@ 517 gui move 183 184
+@ 518 gui move 243 239
+@ 519 gui up 243 239 0
+@ 520 gui down 213 210 0
+@ 521 gui move 183 190
+@ 522 gui move 243 239
+@ 523 gui up 243 239 0
+@ 524 gui move 95 40
+@ 525 gui move 95 90
+@ 526 gui move 95 140
+@ 527 gui move 95 190
+@ 528 gui move 95 200
+@ 529 gui move 119 40
+@ 530 gui move 119 90
+@ 531 gui move 119 140
+@ 532 gui move 119 190
+@ 533 gui move 119 200
+@ 534 gui move 143 40
+@ 535 gui move 143 90
+@ 536 gui move 143 140
+@ 537 gui move 143 190
+@ 538 gui move 143 200
+@ 539 gui move 167 40
+@ 540 gui move 167 90
+@ 541 gui move 167 140
+@ 542 gui move 167 190
+@ 543 gui move 167 200
+@ 544 gui move 191 40
+@ 545 gui move 191 90
+@ 546 gui move 191 140
+@ 547 gui move 191 190
+@ 548 gui move 191 200
+@ 549 gui move 215 40
+@ 550 gui move 215 90
+@ 551 gui move 215 140
+@ 552 gui move 215 190
+@ 553 gui move 215 200
+@ 554 gui move 239 40
+@ 555 gui move 239 90
+@ 556 gui move 239 140
+@ 557 gui move 239 190
+@ 558 gui move 239 200
+@ 559 gui move 263 40
+@ 560 gui move 263 90
+@ 561 gui move 263 140
+@ 562 gui move 263 190
+@ 563 gui move 263 200
+@ 564 gui move 287 40
+@ 565 gui move 287 90
+@ 566 gui move 287 140
+@ 567 gui move 287 190
+@ 568 gui move 287 200
+@ 569 gui move 311 40
+@ 570 gui move 311 90
+@ 571 gui move 311 140
+@ 572 gui move 311 190
+@ 573 gui move 311 200
+@ 574 button 1
+@ 577 key escape down
+@ 578 key escape up
+@ 581 button 6
+@ 583 button 0
+@ 585 gui click 20 100 0
+@ 586 gui click 400 100 0
+@ 587 gui click 213 40 0
+@ 588 gui click 213 190 0
+@ 589 gui down 213 30 0
+@ 590 gui move 213 36
+@ 591 gui up 213 36 0
+@ 592 gui down 340 60 0
+@ 593 gui move 340 235
+@ 594 gui move 340 5
+@ 595 gui up 340 5 0
+@ 596 gui move 155 44
+@ 597 gui move 155 200
+@ 598 gui move 200 44
+@ 599 gui move 200 200
+@ 600 gui move 250 44
+@ 601 gui move 250 200
+@ 602 gui move 300 44
+@ 603 gui move 300 200
+@ 604 gui move 330 44
+@ 605 gui move 330 200
+@ 606 gui move 213 100
+@ 606 wheel -1
+@ 607 wheel -1
+@ 608 wheel -1
+@ 609 wheel 1
+@ 610 wheel 1
+@ 611 wheel 1
+@ 612 wheel 1
+@ 613 button 1
+@ 615 gui click 20 100 0
+@ 616 gui click 400 100 0
+@ 617 gui click 213 40 0
+@ 618 gui click 213 190 0
+@ 619 gui down 213 30 0
+@ 620 gui move 213 36
+@ 621 gui up 213 36 0
+@ 622 gui down 340 60 0
+@ 623 gui move 340 235
+@ 624 gui move 340 5
+@ 625 gui up 340 5 0
+@ 626 gui move 155 44
+@ 627 gui move 155 200
+@ 628 gui move 200 44
+@ 629 gui move 200 200
+@ 630 gui move 250 44
+@ 631 gui move 250 200
+@ 632 gui move 300 44
+@ 633 gui move 300 200
+@ 634 gui move 330 44
+@ 635 gui move 330 200
+@ 636 gui move 213 100
+@ 636 wheel -1
+@ 637 wheel -1
+@ 638 wheel -1
+@ 639 wheel 1
+@ 640 wheel 1
+@ 641 wheel 1
+@ 642 wheel 1
+@ 643 button 2
+@ 645 gui click 20 100 0
+@ 646 gui click 400 100 0
+@ 647 gui click 213 40 0
+@ 648 gui click 213 190 0
+@ 649 gui down 213 30 0
+@ 650 gui move 213 36
+@ 651 gui up 213 36 0
+@ 652 gui down 340 60 0
+@ 653 gui move 340 235
+@ 654 gui move 340 5
+@ 655 gui up 340 5 0
+@ 656 gui move 155 44
+@ 657 gui move 155 200
+@ 658 gui move 200 44
+@ 659 gui move 200 200
+@ 660 gui move 250 44
+@ 661 gui move 250 200
+@ 662 gui move 300 44
+@ 663 gui move 300 200
+@ 664 gui move 330 44
+@ 665 gui move 330 200
+@ 666 gui move 213 100
+@ 666 wheel -1
+@ 667 wheel -1
+@ 668 wheel -1
+@ 669 wheel 1
+@ 670 wheel 1
+@ 671 wheel 1
+@ 672 wheel 1
+@ 673 key escape down
+@ 674 key escape up
+@ 678 key escape down
+@ 679 key escape up
