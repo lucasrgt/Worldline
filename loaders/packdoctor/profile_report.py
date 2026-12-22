@@ -99,7 +99,7 @@ def section(args, verdict, samples, runs, names=None):
         if not att:
             continue
         for mod, share in att["mods"].most_common():
-            top = [label for label, _ in att["hooks"][mod].most_common(3)]
+            top = [frame for frame, _ in att["hooks"][mod].most_common(3)]
             profile["mods"].append({"mod": mod, "side": key, "share": share,
                                     "allocShare": att["alloc"].get(mod, 0.0), "allocMBps": att["rate"].get(mod, 0.0),
                                     "hooks": [label(h, names) for h in top]})
