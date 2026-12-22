@@ -7,8 +7,8 @@ import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.TreeMap;
-import java.util.concurrent.ExecutionException;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
@@ -73,7 +73,7 @@ public final class UnreachableLedgerCheck {
                 throw new IllegalStateException("missing official JAR for --strict: " + target.key());
             }
         }
-        Map<String, UnreachableAnalyzer.Result> analyzed = analyze(jars);
+        Map<String, UnreachableAnalyzer.Result> analyzed = analyze(root, jars);
         List<String> problems = verify(rows, analyzed);
         if (!problems.isEmpty()) throw new IllegalStateException(String.join("; ", problems));
         int classes = 0, methods = 0, branches = 0, handlers = 0, nonterm = 0;
@@ -93,17 +93,21 @@ public final class UnreachableLedgerCheck {
     }
 
     /** Analyses each JAR on its own thread and keeps the results in the order of {@code jars}. */
-    private static Map<String, UnreachableAnalyzer.Result> analyze(Map<String, Path> jars) throws IOException {
+    private static Map<String, UnreachableAnalyzer.Result> analyze(Path root, Map<String, Path> jars)
+            throws IOException {
         Map<String, UnreachableAnalyzer.Result> analyzed = new LinkedHashMap<>();
         ExecutorService threads = Executors.newFixedThreadPool(Math.max(1, jars.size()));
         try {
+            UnreachableFindingsCache cache = UnreachableFindingsCache.of(root);
             Map<String, Future<UnreachableAnalyzer.Result>> running = new LinkedHashMap<>();
             jars.forEach((key, jar) -> running.put(key, threads.submit(
-                    () -> UnreachableAnalyzer.analyze(UnreachableClassFile.readJar(jar)))));
+                    () -> new UnreachableAnalyzer.Result(cache.findings(jar), Set.of(), Set.of()))));
             for (Map.Entry<String, Future<UnreachableAnalyzer.Result>> entry : running.entrySet()) {
                 analyzed.put(entry.getKey(), entry.getValue().get());
             }
-        } catch (InterruptedException | ExecutionException error) {
+        } catch (IOException error) {
+            throw error;
+        } catch (Exception error) {
             throw new IOException("unreachable analysis failed: " + error, error);
         } finally {
             threads.shutdownNow();
