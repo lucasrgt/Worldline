@@ -8,6 +8,7 @@ import java.io.InputStream;
 import java.io.OutputStream;
 import java.io.RandomAccessFile;
 import java.io.UncheckedIOException;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -134,7 +135,10 @@ final class LockstepFaults {
   /** {@code lines A B}: a list file with these entries, as an administrator's editor leaves it. */
   private static boolean lines(Object target, String[] op) throws IOException {
     LockstepScript.require(LISTS.contains(op[1]), "fault-file lines writes a list file: " + op[1]);
-    Files.write(((File) target).toPath(), Arrays.asList(op).subList(3, op.length));
+    StringBuilder text = new StringBuilder();
+    for (String entry : Arrays.asList(op).subList(3, op.length))
+      text.append(entry).append('\n'); // the same bytes on every system
+    Files.write(((File) target).toPath(), text.toString().getBytes(StandardCharsets.UTF_8));
     return true;
   }
 
