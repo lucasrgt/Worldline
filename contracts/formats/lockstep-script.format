@@ -418,7 +418,7 @@ line @ sprint v4
 # C2S custom payload through the server's packet codec (LockstepModPackets): CHANNEL is
 # modloadermp:MOD/TYPE, stationapi:ID, stationapi:TYPE/MESSAGE, custom:NAME or raw:HEXID;
 # PAYLOAD is lowercase hex, `-` for none
-line @ mpkt v3-4
+line @ mpkt v2-4
   tick ticks
   'mpkt'
   client clients
