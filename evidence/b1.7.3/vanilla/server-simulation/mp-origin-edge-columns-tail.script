@@ -1,0 +1,59 @@
+lockstep-script 2
+# Places where numbers meet: a player at the origin at y 0, two ticks 128 and 131072 blocks apart that
+# share a hash and a chest the three-block update takes for its own.
+seed 17320110707
+rand-seed 17320600901
+dist-seed 17320600902
+math-seed 17320600903
+entity-seed 17320600904
+container-seed 17320600905
+nether-rand-seed 17320600911
+nether-dist-seed 17320600912
+mobs 1
+preload 196
+anchor client
+nether 0
+pvp 1
+spawn -34 64 -19
+time 6000
+ticks 120
+observe-every 5
+digest-every 30
+@ 4 login 1 bob 1
+@ 4 login 2 cid 1
+@ 8 fill 33 0 18 35 3 20 0 0
+@ 10 tp 1 0.1 7.0 0.1
+@ 12 set -60 120 0 12 0
+@ 12 set 68 120 0 12 0
+@ 12 tp 2 -33.5 100 131060.5
+@ 14 tp 1 0.1 3.5 0.1
+@ 14 set 66 3 19 54 0
+@ 18 tp 1 0.1 1.0 0.1
+@ 20 set 68 100 21 1 0
+@ 20 set 69 100 21 1 0
+@ 20 set 70 100 21 1 0
+@ 22 tp 1 0.1 0.1 0.1
+@ 28 movelook 1 0 0 0 40 0 1
+@ 29 movelook 1 0 0 0 80 0 1
+@ 30 movelook 1 0 0 0 120 0 1
+@ 30 set 0 120 0 12 0
+@ 30 set 0 120 131072 12 0
+@ 31 movelook 1 0 0 0 160 0 1
+@ 32 movelook 1 0 0 0 200 0 1
+@ 33 movelook 1 0 0 0 240 0 1
+@ 34 movelook 1 0 0 0 280 0 1
+@ 35 movelook 1 0 0 0 320 0 1
+@ 36 movelook 1 0 0 0 0 0 1
+@ 37 movelook 1 0 0 0 40 0 1
+@ 38 movelook 1 0 0 0 0 0 1
+@ 39 movelook 1 0 0 0 0 0 1
+@ 40 movelook 1 0 0 0 0 0 1
+@ 41 movelook 1 0 0 0 0 0 1
+@ 42 movelook 1 0 0 0 0 0 1
+@ 43 movelook 1 0 0 0 0 0 1
+@ 44 movelook 1 0 0 0 0 0 1
+@ 45 movelook 1 0 0 0 0 0 1
+@ 46 movelook 1 0 0 0 0 0 1
+@ 47 movelook 1 0 0 0 0 0 1
+@ 50 tp 1 0.1 0.1 2.0
+@ 60 tp 1 0.5 90 0.5

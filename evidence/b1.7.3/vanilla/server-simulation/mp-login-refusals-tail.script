@@ -1,0 +1,41 @@
+lockstep-script 2
+# A server with a white-list and ban lists that hold names from its last run: a listed player, an op and
+# a stranger, two clients of other protocol versions, one that connects and stays silent, one
+# that hangs while it plays, and packets a client never writes.
+seed 17320110707
+rand-seed 17320601001
+dist-seed 17320601002
+math-seed 17320601003
+entity-seed 17320601004
+container-seed 17320601005
+nether-rand-seed 17320601011
+nether-dist-seed 17320601012
+mobs 0
+preload 196
+anchor client
+nether 0
+pvp 1
+white-list 1
+spawn -34 64 -19
+time 6000
+ticks 1300
+observe-every 100
+digest-every 650
+@ 0 fault-file banned-players lines mallory trudy
+@ 0 fault-file banned-ips lines 10.9.8.7
+@ 0 fault-file white-list lines amy ned
+@ 6 login 1 amy 0
+@ 8 login 2 zoe 0
+@ 10 login 3 kim 1
+@ 12 login 4 ned 0 13
+@ 14 login 5 ned 0 15
+@ 16 login 6 mallory 0
+@ 20 login 7 ned 0
+@ 20 mute 7
+@ 22 login 8 ned 0
+@ 30 mpkt 1 raw:6a 00000100
+@ 40 mute 1
+@ 50 mpkt 3 raw:03 ffff
+@ 60 click 8 500 0 0
+@ 70 login 9 kim 1
+@ 80 mpkt 9 raw:fe -
