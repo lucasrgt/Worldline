@@ -1,0 +1,1068 @@
+client-script 1
+# long jumps that leave whole areas behind with their animals, carts, chests and waiting changes, and
+# come back; lightning, sand, trees and particles at the end of the loaded area and at the top and the
+# bottom of the world; a pig that outruns its rider's chunk
+seed 17320110709
+world flat
+render frames
+rand-seed 17320700700
+dist-seed 17320700701
+math-seed 17320700702
+entity-seed 17320700703
+container-seed 17320700704
+display-seed 17320700705
+difficulty 2
+ticks 650
+digest-every 162
+entity-radius 16
+trace 5
+@ 0 fill -44 9 -44 44 9 44 1 0
+@ 0 fill -44 10 -44 44 18 44 0 0
+@ 0 clear
+@ 0 tp 0.5 10 0.5
+@ 0 time 1000
+@ 0 key h1 down
+@ 1 key h1 up
+@ 4 fill 20 -64 20 26 9 26 0 0
+@ 4 fill 20 -64 20 21 -64 26 73 0
+@ 4 item 24 12 24 4 64 0
+@ 4 item 25 -60 25 5 3 0
+@ 4 tp 22.5 10 18.5
+@ 4 look -11.31 86.14
+@ 8 spawn Pig 24 -50 24
+@ 18 tp 21.5 -63 23.5
+@ 18 look -0.0 59.83
+@ 20 mouse 0 down
+@ 21 mouse 0 up
+@ 25 tp 21.5 -63 23.5
+@ 25 look 165.96 39.84
+@ 45 tp 0.5 10 0.5
+@ 47 fill 30 -64 30 30 9 30 0 0
+@ 47 set 30 13 30 12 0
+@ 47 set 30 15 30 13 0
+@ 47 fill 33 -64 30 33 9 30 0 0
+@ 47 set 33 13 30 12 0
+@ 47 set 33 15 30 13 0
+@ 47 fill 125 -64 0 125 10 0 0 0
+@ 47 set 125 12 0 12 0
+@ 47 set 127 16 0 12 0
+@ 47 set 129 13 0 13 0
+@ 51 fill 0 -64 125 0 10 125 0 0
+@ 51 set 0 12 125 12 0
+@ 51 set 2 16 125 12 0
+@ 51 set 4 13 125 13 0
+@ 55 fill -125 -64 8 -125 10 8 0 0
+@ 55 set -125 12 8 12 0
+@ 55 set -123 16 8 12 0
+@ 55 set -121 13 8 13 0
+@ 59 set 141 10 0 17 0
+@ 59 set 142 10 2 18 0
+@ 60 set 141 10 0 0 0
+@ 60 set 142 10 2 0 0
+@ 61 lightning 138 10 0
+@ 61 lightning 0 10 -126
+@ 61 spawn Pig 300 10 0
+@ 61 particle footstep 1 11 3 0 0 0
+@ 91 particle snowshovel -4 12 5 0 0.1 0
+@ 91 particle snowshovel -3 12 5 0 0.1 0
+@ 91 particle snowshovel -2 12 5 0 0.1 0
+@ 91 particle snowshovel -1 12 5 0 0.1 0
+@ 91 particle snowshovel 0 12 5 0 0.1 0
+@ 91 particle snowshovel 1 12 5 0 0.1 0
+@ 91 particle snowshovel 2 12 5 0 0.1 0
+@ 91 particle snowshovel 3 12 5 0 0.1 0
+@ 91 particle snowshovel -4 12 5 0 0.1 0
+@ 91 particle snowshovel -3 12 5 0 0.1 0
+@ 91 particle snowshovel -2 12 5 0 0.1 0
+@ 91 particle snowshovel -1 12 5 0 0.1 0
+@ 91 particle snowshovel 0 12 5 0 0.1 0
+@ 91 particle snowshovel 1 12 5 0 0.1 0
+@ 91 particle snowshovel 2 12 5 0 0.1 0
+@ 91 particle snowshovel 3 12 5 0 0.1 0
+@ 91 particle snowshovel -4 12 5 0 0.1 0
+@ 91 particle snowshovel -3 12 5 0 0.1 0
+@ 91 particle snowshovel -2 12 5 0 0.1 0
+@ 91 particle snowshovel -1 12 5 0 0.1 0
+@ 91 particle snowshovel 0 12 5 0 0.1 0
+@ 91 particle snowshovel 1 12 5 0 0.1 0
+@ 91 particle snowshovel 2 12 5 0 0.1 0
+@ 91 particle snowshovel 3 12 5 0 0.1 0
+@ 91 particle snowshovel -4 12 5 0 0.1 0
+@ 91 particle snowshovel -3 12 5 0 0.1 0
+@ 91 particle snowshovel -2 12 5 0 0.1 0
+@ 91 particle snowshovel -1 12 5 0 0.1 0
+@ 91 particle snowshovel 0 12 5 0 0.1 0
+@ 91 particle snowshovel 1 12 5 0 0.1 0
+@ 91 particle snowshovel 2 12 5 0 0.1 0
+@ 91 particle snowshovel 3 12 5 0 0.1 0
+@ 91 particle snowshovel -4 12 5 0 0.1 0
+@ 91 particle snowshovel -3 12 5 0 0.1 0
+@ 91 particle snowshovel -2 12 5 0 0.1 0
+@ 91 particle snowshovel -1 12 5 0 0.1 0
+@ 91 particle snowshovel 0 12 5 0 0.1 0
+@ 91 particle snowshovel 1 12 5 0 0.1 0
+@ 91 particle snowshovel 2 12 5 0 0.1 0
+@ 91 particle snowshovel 3 12 5 0 0.1 0
+@ 91 particle snowshovel -4 12 5 0 0.1 0
+@ 91 particle snowshovel -3 12 5 0 0.1 0
+@ 91 particle snowshovel -2 12 5 0 0.1 0
+@ 91 particle snowshovel -1 12 5 0 0.1 0
+@ 91 particle snowshovel 0 12 5 0 0.1 0
+@ 91 particle snowshovel 1 12 5 0 0.1 0
+@ 91 particle snowshovel 2 12 5 0 0.1 0
+@ 91 particle snowshovel 3 12 5 0 0.1 0
+@ 91 particle snowshovel -4 12 5 0 0.1 0
+@ 91 particle snowshovel -3 12 5 0 0.1 0
+@ 91 particle snowshovel -2 12 5 0 0.1 0
+@ 91 particle snowshovel -1 12 5 0 0.1 0
+@ 91 particle snowshovel 0 12 5 0 0.1 0
+@ 91 particle snowshovel 1 12 5 0 0.1 0
+@ 91 particle snowshovel 2 12 5 0 0.1 0
+@ 91 particle snowshovel 3 12 5 0 0.1 0
+@ 91 particle snowshovel -4 12 5 0 0.1 0
+@ 91 particle snowshovel -3 12 5 0 0.1 0
+@ 91 particle snowshovel -2 12 5 0 0.1 0
+@ 91 particle snowshovel -1 12 5 0 0.1 0
+@ 91 particle flame -4 10.1 5 0 -0.3 0
+@ 91 particle reddust -4 10.13 5 0.1 0 0
+@ 91 particle splash -4 12 5 0.1 0 0
+@ 91 particle splash -4 12 5 0 0 0.1
+@ 91 particle flame -3 10.1 5 0 -0.3 0
+@ 91 particle reddust -3 10.13 5 0.1 0 0
+@ 91 particle splash -3 12 5 0.1 0 0
+@ 91 particle splash -3 12 5 0 0 0.1
+@ 91 particle flame -2 10.1 5 0 -0.3 0
+@ 91 particle reddust -2 10.13 5 0.1 0 0
+@ 91 particle splash -2 12 5 0.1 0 0
+@ 91 particle splash -2 12 5 0 0 0.1
+@ 91 particle flame -1 10.1 5 0 -0.3 0
+@ 91 particle reddust -1 10.13 5 0.1 0 0
+@ 91 particle splash -1 12 5 0.1 0 0
+@ 91 particle splash -1 12 5 0 0 0.1
+@ 91 particle flame 0 10.1 5 0 -0.3 0
+@ 91 particle reddust 0 10.13 5 0.1 0 0
+@ 91 particle splash 0 12 5 0.1 0 0
+@ 91 particle splash 0 12 5 0 0 0.1
+@ 91 particle flame 1 10.1 5 0 -0.3 0
+@ 91 particle reddust 1 10.13 5 0.1 0 0
+@ 91 particle splash 1 12 5 0.1 0 0
+@ 91 particle splash 1 12 5 0 0 0.1
+@ 91 particle flame 2 10.1 5 0 -0.3 0
+@ 91 particle reddust 2 10.13 5 0.1 0 0
+@ 91 particle splash 2 12 5 0.1 0 0
+@ 91 particle splash 2 12 5 0 0 0.1
+@ 91 particle flame 3 10.1 5 0 -0.3 0
+@ 91 particle reddust 3 10.13 5 0.1 0 0
+@ 91 particle splash 3 12 5 0.1 0 0
+@ 91 particle splash 3 12 5 0 0 0.1
+@ 91 particle flame -4 10.1 5 0 -0.3 0
+@ 91 particle reddust -4 10.13 5 0.1 0 0
+@ 91 particle splash -4 12 5 0.1 0 0
+@ 91 particle splash -4 12 5 0 0 0.1
+@ 91 particle flame -3 10.1 5 0 -0.3 0
+@ 91 particle reddust -3 10.13 5 0.1 0 0
+@ 91 particle splash -3 12 5 0.1 0 0
+@ 91 particle splash -3 12 5 0 0 0.1
+@ 91 particle flame -2 10.1 5 0 -0.3 0
+@ 91 particle reddust -2 10.13 5 0.1 0 0
+@ 91 particle splash -2 12 5 0.1 0 0
+@ 91 particle splash -2 12 5 0 0 0.1
+@ 91 particle flame -1 10.1 5 0 -0.3 0
+@ 91 particle reddust -1 10.13 5 0.1 0 0
+@ 91 particle splash -1 12 5 0.1 0 0
+@ 91 particle splash -1 12 5 0 0 0.1
+@ 91 particle flame 0 10.1 5 0 -0.3 0
+@ 91 particle reddust 0 10.13 5 0.1 0 0
+@ 91 particle splash 0 12 5 0.1 0 0
+@ 91 particle splash 0 12 5 0 0 0.1
+@ 91 particle flame 1 10.1 5 0 -0.3 0
+@ 91 particle reddust 1 10.13 5 0.1 0 0
+@ 91 particle splash 1 12 5 0.1 0 0
+@ 91 particle splash 1 12 5 0 0 0.1
+@ 91 particle flame 2 10.1 5 0 -0.3 0
+@ 91 particle reddust 2 10.13 5 0.1 0 0
+@ 91 particle splash 2 12 5 0.1 0 0
+@ 91 particle splash 2 12 5 0 0 0.1
+@ 91 particle flame 3 10.1 5 0 -0.3 0
+@ 91 particle reddust 3 10.13 5 0.1 0 0
+@ 91 particle splash 3 12 5 0.1 0 0
+@ 91 particle splash 3 12 5 0 0 0.1
+@ 91 particle flame -4 10.1 5 0 -0.3 0
+@ 91 particle reddust -4 10.13 5 0.1 0 0
+@ 91 particle splash -4 12 5 0.1 0 0
+@ 91 particle splash -4 12 5 0 0 0.1
+@ 91 particle flame -3 10.1 5 0 -0.3 0
+@ 91 particle reddust -3 10.13 5 0.1 0 0
+@ 91 particle splash -3 12 5 0.1 0 0
+@ 91 particle splash -3 12 5 0 0 0.1
+@ 91 particle flame -2 10.1 5 0 -0.3 0
+@ 91 particle reddust -2 10.13 5 0.1 0 0
+@ 91 particle splash -2 12 5 0.1 0 0
+@ 91 particle splash -2 12 5 0 0 0.1
+@ 91 particle flame -1 10.1 5 0 -0.3 0
+@ 91 particle reddust -1 10.13 5 0.1 0 0
+@ 91 particle splash -1 12 5 0.1 0 0
+@ 91 particle splash -1 12 5 0 0 0.1
+@ 271 fill -1 40 -1 1 40 1 20 0
+@ 271 set 0 41 3 3 0
+@ 271 set 0 42 3 6 0
+@ 271 give 0 351 9 15
+@ 271 tp 0.5 41 0.8
+@ 271 look -0.0 4.66
+@ 272 set 0 40 0 1 0
+@ 273 mouse 1 down
+@ 274 mouse 1 up
+@ 275 fill -4 41 -1 5 63 8 0 0
+@ 275 set 0 40 0 0 0
+@ 275 set 0 42 3 3 0
+@ 275 set 0 43 3 6 1
+@ 275 give 0 351 9 15
+@ 275 tp 0.5 42 0.8
+@ 275 look -0.0 4.66
+@ 276 set 0 41 0 1 0
+@ 277 mouse 1 down
+@ 278 mouse 1 up
+@ 279 fill -4 42 -1 5 63 8 0 0
+@ 279 set 0 41 0 0 0
+@ 279 set 0 43 3 3 0
+@ 279 set 0 44 3 6 2
+@ 279 give 0 351 9 15
+@ 279 tp 0.5 43 0.8
+@ 279 look -0.0 4.66
+@ 280 set 0 42 0 1 0
+@ 281 mouse 1 down
+@ 282 mouse 1 up
+@ 283 fill -4 43 -1 5 63 8 0 0
+@ 283 set 0 42 0 0 0
+@ 283 set 0 44 3 3 0
+@ 283 set 0 45 3 6 0
+@ 283 give 0 351 9 15
+@ 283 tp 0.5 44 0.8
+@ 283 look -0.0 4.66
+@ 284 set 0 43 0 1 0
+@ 285 mouse 1 down
+@ 286 mouse 1 up
+@ 287 fill -4 44 -1 5 63 8 0 0
+@ 287 set 0 43 0 0 0
+@ 287 set 0 45 3 3 0
+@ 287 set 0 46 3 6 1
+@ 287 give 0 351 9 15
+@ 287 tp 0.5 45 0.8
+@ 287 look -0.0 4.66
+@ 288 set 0 44 0 1 0
+@ 289 mouse 1 down
+@ 290 mouse 1 up
+@ 291 fill -4 45 -1 5 63 8 0 0
+@ 291 set 0 44 0 0 0
+@ 291 set 0 46 3 3 0
+@ 291 set 0 47 3 6 2
+@ 291 give 0 351 9 15
+@ 291 tp 0.5 46 0.8
+@ 291 look -0.0 4.66
+@ 292 set 0 45 0 1 0
+@ 293 mouse 1 down
+@ 294 mouse 1 up
+@ 295 fill -4 46 -1 5 63 8 0 0
+@ 295 set 0 45 0 0 0
+@ 295 set 0 47 3 3 0
+@ 295 set 0 48 3 6 0
+@ 295 give 0 351 9 15
+@ 295 tp 0.5 47 0.8
+@ 295 look -0.0 4.66
+@ 296 set 0 46 0 1 0
+@ 297 mouse 1 down
+@ 298 mouse 1 up
+@ 299 fill -4 47 -1 5 63 8 0 0
+@ 299 set 0 46 0 0 0
+@ 299 set 0 48 3 3 0
+@ 299 set 0 49 3 6 1
+@ 299 give 0 351 9 15
+@ 299 tp 0.5 48 0.8
+@ 299 look -0.0 4.66
+@ 300 set 0 47 0 1 0
+@ 301 mouse 1 down
+@ 302 mouse 1 up
+@ 303 fill -4 48 -1 5 63 8 0 0
+@ 303 set 0 47 0 0 0
+@ 303 set 0 49 3 3 0
+@ 303 set 0 50 3 6 2
+@ 303 give 0 351 9 15
+@ 303 tp 0.5 49 0.8
+@ 303 look -0.0 4.66
+@ 304 set 0 48 0 1 0
+@ 305 mouse 1 down
+@ 306 mouse 1 up
+@ 307 fill -4 49 -1 5 63 8 0 0
+@ 307 set 0 48 0 0 0
+@ 307 set 0 50 3 3 0
+@ 307 set 0 51 3 6 0
+@ 307 give 0 351 9 15
+@ 307 tp 0.5 50 0.8
+@ 307 look -0.0 4.66
+@ 308 set 0 49 0 1 0
+@ 309 mouse 1 down
+@ 310 mouse 1 up
+@ 311 fill -4 50 -1 5 63 8 0 0
+@ 311 set 0 49 0 0 0
+@ 311 set 0 51 3 3 0
+@ 311 set 0 52 3 6 1
+@ 311 give 0 351 9 15
+@ 311 tp 0.5 51 0.8
+@ 311 look -0.0 4.66
+@ 312 set 0 50 0 1 0
+@ 313 mouse 1 down
+@ 314 mouse 1 up
+@ 315 fill -4 51 -1 5 63 8 0 0
+@ 315 set 0 50 0 0 0
+@ 315 set 0 52 3 3 0
+@ 315 set 0 53 3 6 2
+@ 315 give 0 351 9 15
+@ 315 tp 0.5 52 0.8
+@ 315 look -0.0 4.66
+@ 316 set 0 51 0 1 0
+@ 317 mouse 1 down
+@ 318 mouse 1 up
+@ 319 fill -4 52 -1 5 63 8 0 0
+@ 319 set 0 51 0 0 0
+@ 319 set 0 53 3 3 0
+@ 319 set 0 54 3 6 0
+@ 319 give 0 351 9 15
+@ 319 tp 0.5 53 0.8
+@ 319 look -0.0 4.66
+@ 320 set 0 52 0 1 0
+@ 321 mouse 1 down
+@ 322 mouse 1 up
+@ 323 fill -4 53 -1 5 63 8 0 0
+@ 323 set 0 52 0 0 0
+@ 323 set 0 54 3 3 0
+@ 323 set 0 55 3 6 1
+@ 323 give 0 351 9 15
+@ 323 tp 0.5 54 0.8
+@ 323 look -0.0 4.66
+@ 324 set 0 53 0 1 0
+@ 325 mouse 1 down
+@ 326 mouse 1 up
+@ 327 fill -4 54 -1 5 63 8 0 0
+@ 327 set 0 53 0 0 0
+@ 327 set 0 55 3 3 0
+@ 327 set 0 56 3 6 2
+@ 327 give 0 351 9 15
+@ 327 tp 0.5 55 0.8
+@ 327 look -0.0 4.66
+@ 328 set 0 54 0 1 0
+@ 329 mouse 1 down
+@ 330 mouse 1 up
+@ 331 fill -4 55 -1 5 63 8 0 0
+@ 331 set 0 54 0 0 0
+@ 331 set 0 56 3 3 0
+@ 331 set 0 57 3 6 0
+@ 331 give 0 351 9 15
+@ 331 tp 0.5 56 0.8
+@ 331 look -0.0 4.66
+@ 332 set 0 55 0 1 0
+@ 333 mouse 1 down
+@ 334 mouse 1 up
+@ 335 fill -4 56 -1 5 63 8 0 0
+@ 335 set 0 55 0 0 0
+@ 335 set 0 57 3 3 0
+@ 335 set 0 58 3 6 1
+@ 335 give 0 351 9 15
+@ 335 tp 0.5 57 0.8
+@ 335 look -0.0 4.66
+@ 336 set 0 56 0 1 0
+@ 337 mouse 1 down
+@ 338 mouse 1 up
+@ 339 fill -4 57 -1 5 63 8 0 0
+@ 339 set 0 56 0 0 0
+@ 339 set 0 58 3 3 0
+@ 339 set 0 59 3 6 2
+@ 339 give 0 351 9 15
+@ 339 tp 0.5 58 0.8
+@ 339 look -0.0 4.66
+@ 340 set 0 57 0 1 0
+@ 341 mouse 1 down
+@ 342 mouse 1 up
+@ 343 fill -4 58 -1 5 63 8 0 0
+@ 343 set 0 57 0 0 0
+@ 343 set 0 59 3 3 0
+@ 343 set 0 60 3 6 0
+@ 343 give 0 351 9 15
+@ 343 tp 0.5 59 0.8
+@ 343 look -0.0 4.66
+@ 344 set 0 58 0 1 0
+@ 345 mouse 1 down
+@ 346 mouse 1 up
+@ 347 fill -4 59 -1 5 63 8 0 0
+@ 347 set 0 58 0 0 0
+@ 347 set 0 60 3 3 0
+@ 347 set 0 61 3 6 1
+@ 347 give 0 351 9 15
+@ 347 tp 0.5 60 0.8
+@ 347 look -0.0 4.66
+@ 348 set 0 59 0 1 0
+@ 349 mouse 1 down
+@ 350 mouse 1 up
+@ 351 fill -4 60 -1 5 63 8 0 0
+@ 351 set 0 59 0 0 0
+@ 351 set 0 61 3 3 0
+@ 351 set 0 62 3 6 2
+@ 351 give 0 351 9 15
+@ 351 tp 0.5 61 0.8
+@ 351 look -0.0 4.66
+@ 352 set 0 60 0 1 0
+@ 353 mouse 1 down
+@ 354 mouse 1 up
+@ 355 fill -4 61 -1 5 63 8 0 0
+@ 355 set 0 60 0 0 0
+@ 355 set 0 62 3 3 0
+@ 355 set 0 63 3 6 0
+@ 355 give 0 351 9 15
+@ 355 tp 0.5 62 0.8
+@ 355 look -0.0 4.66
+@ 356 set 0 61 0 1 0
+@ 357 mouse 1 down
+@ 358 mouse 1 up
+@ 359 fill -4 62 -1 5 63 8 0 0
+@ 359 set 0 61 0 0 0
+@ 359 fill -6 41 -6 6 63 6 0 0
+@ 359 set 0 41 3 3 0
+@ 359 set 0 42 3 6 1
+@ 359 give 0 351 9 15
+@ 359 tp 0.5 41 0.8
+@ 359 look -0.0 4.66
+@ 360 set 0 40 0 1 0
+@ 361 mouse 1 down
+@ 362 mouse 1 up
+@ 363 fill -4 41 -1 5 63 8 0 0
+@ 363 set 0 40 0 0 0
+@ 363 set 0 42 3 3 0
+@ 363 set 0 43 3 6 2
+@ 363 give 0 351 9 15
+@ 363 tp 0.5 42 0.8
+@ 363 look -0.0 4.66
+@ 364 set 0 41 0 1 0
+@ 365 mouse 1 down
+@ 366 mouse 1 up
+@ 367 fill -4 42 -1 5 63 8 0 0
+@ 367 set 0 41 0 0 0
+@ 367 set 0 43 3 3 0
+@ 367 set 0 44 3 6 0
+@ 367 give 0 351 9 15
+@ 367 tp 0.5 43 0.8
+@ 367 look -0.0 4.66
+@ 368 set 0 42 0 1 0
+@ 369 mouse 1 down
+@ 370 mouse 1 up
+@ 371 fill -4 43 -1 5 63 8 0 0
+@ 371 set 0 42 0 0 0
+@ 371 set 0 44 3 3 0
+@ 371 set 0 45 3 6 1
+@ 371 give 0 351 9 15
+@ 371 tp 0.5 44 0.8
+@ 371 look -0.0 4.66
+@ 372 set 0 43 0 1 0
+@ 373 mouse 1 down
+@ 374 mouse 1 up
+@ 375 fill -4 44 -1 5 63 8 0 0
+@ 375 set 0 43 0 0 0
+@ 375 set 0 45 3 3 0
+@ 375 set 0 46 3 6 2
+@ 375 give 0 351 9 15
+@ 375 tp 0.5 45 0.8
+@ 375 look -0.0 4.66
+@ 376 set 0 44 0 1 0
+@ 377 mouse 1 down
+@ 378 mouse 1 up
+@ 379 fill -4 45 -1 5 63 8 0 0
+@ 379 set 0 44 0 0 0
+@ 379 set 0 46 3 3 0
+@ 379 set 0 47 3 6 0
+@ 379 give 0 351 9 15
+@ 379 tp 0.5 46 0.8
+@ 379 look -0.0 4.66
+@ 380 set 0 45 0 1 0
+@ 381 mouse 1 down
+@ 382 mouse 1 up
+@ 383 fill -4 46 -1 5 63 8 0 0
+@ 383 set 0 45 0 0 0
+@ 383 set 0 47 3 3 0
+@ 383 set 0 48 3 6 1
+@ 383 give 0 351 9 15
+@ 383 tp 0.5 47 0.8
+@ 383 look -0.0 4.66
+@ 384 set 0 46 0 1 0
+@ 385 mouse 1 down
+@ 386 mouse 1 up
+@ 387 fill -4 47 -1 5 63 8 0 0
+@ 387 set 0 46 0 0 0
+@ 387 set 0 48 3 3 0
+@ 387 set 0 49 3 6 2
+@ 387 give 0 351 9 15
+@ 387 tp 0.5 48 0.8
+@ 387 look -0.0 4.66
+@ 388 set 0 47 0 1 0
+@ 389 mouse 1 down
+@ 390 mouse 1 up
+@ 391 fill -4 48 -1 5 63 8 0 0
+@ 391 set 0 47 0 0 0
+@ 391 set 0 49 3 3 0
+@ 391 set 0 50 3 6 0
+@ 391 give 0 351 9 15
+@ 391 tp 0.5 49 0.8
+@ 391 look -0.0 4.66
+@ 392 set 0 48 0 1 0
+@ 393 mouse 1 down
+@ 394 mouse 1 up
+@ 395 fill -4 49 -1 5 63 8 0 0
+@ 395 set 0 48 0 0 0
+@ 395 set 0 50 3 3 0
+@ 395 set 0 51 3 6 1
+@ 395 give 0 351 9 15
+@ 395 tp 0.5 50 0.8
+@ 395 look -0.0 4.66
+@ 396 set 0 49 0 1 0
+@ 397 mouse 1 down
+@ 398 mouse 1 up
+@ 399 fill -4 50 -1 5 63 8 0 0
+@ 399 set 0 49 0 0 0
+@ 399 set 0 51 3 3 0
+@ 399 set 0 52 3 6 2
+@ 399 give 0 351 9 15
+@ 399 tp 0.5 51 0.8
+@ 399 look -0.0 4.66
+@ 400 set 0 50 0 1 0
+@ 401 mouse 1 down
+@ 402 mouse 1 up
+@ 403 fill -4 51 -1 5 63 8 0 0
+@ 403 set 0 50 0 0 0
+@ 403 set 0 52 3 3 0
+@ 403 set 0 53 3 6 0
+@ 403 give 0 351 9 15
+@ 403 tp 0.5 52 0.8
+@ 403 look -0.0 4.66
+@ 404 set 0 51 0 1 0
+@ 405 mouse 1 down
+@ 406 mouse 1 up
+@ 407 fill -4 52 -1 5 63 8 0 0
+@ 407 set 0 51 0 0 0
+@ 407 set 0 53 3 3 0
+@ 407 set 0 54 3 6 1
+@ 407 give 0 351 9 15
+@ 407 tp 0.5 53 0.8
+@ 407 look -0.0 4.66
+@ 408 set 0 52 0 1 0
+@ 409 mouse 1 down
+@ 410 mouse 1 up
+@ 411 fill -4 53 -1 5 63 8 0 0
+@ 411 set 0 52 0 0 0
+@ 411 set 0 54 3 3 0
+@ 411 set 0 55 3 6 2
+@ 411 give 0 351 9 15
+@ 411 tp 0.5 54 0.8
+@ 411 look -0.0 4.66
+@ 412 set 0 53 0 1 0
+@ 413 mouse 1 down
+@ 414 mouse 1 up
+@ 415 fill -4 54 -1 5 63 8 0 0
+@ 415 set 0 53 0 0 0
+@ 415 set 0 55 3 3 0
+@ 415 set 0 56 3 6 0
+@ 415 give 0 351 9 15
+@ 415 tp 0.5 55 0.8
+@ 415 look -0.0 4.66
+@ 416 set 0 54 0 1 0
+@ 417 mouse 1 down
+@ 418 mouse 1 up
+@ 419 fill -4 55 -1 5 63 8 0 0
+@ 419 set 0 54 0 0 0
+@ 419 set 0 56 3 3 0
+@ 419 set 0 57 3 6 1
+@ 419 give 0 351 9 15
+@ 419 tp 0.5 56 0.8
+@ 419 look -0.0 4.66
+@ 420 set 0 55 0 1 0
+@ 421 mouse 1 down
+@ 422 mouse 1 up
+@ 423 fill -4 56 -1 5 63 8 0 0
+@ 423 set 0 55 0 0 0
+@ 423 set 0 57 3 3 0
+@ 423 set 0 58 3 6 2
+@ 423 give 0 351 9 15
+@ 423 tp 0.5 57 0.8
+@ 423 look -0.0 4.66
+@ 424 set 0 56 0 1 0
+@ 425 mouse 1 down
+@ 426 mouse 1 up
+@ 427 fill -4 57 -1 5 63 8 0 0
+@ 427 set 0 56 0 0 0
+@ 427 set 0 58 3 3 0
+@ 427 set 0 59 3 6 0
+@ 427 give 0 351 9 15
+@ 427 tp 0.5 58 0.8
+@ 427 look -0.0 4.66
+@ 428 set 0 57 0 1 0
+@ 429 mouse 1 down
+@ 430 mouse 1 up
+@ 431 fill -4 58 -1 5 63 8 0 0
+@ 431 set 0 57 0 0 0
+@ 431 set 0 59 3 3 0
+@ 431 set 0 60 3 6 1
+@ 431 give 0 351 9 15
+@ 431 tp 0.5 59 0.8
+@ 431 look -0.0 4.66
+@ 432 set 0 58 0 1 0
+@ 433 mouse 1 down
+@ 434 mouse 1 up
+@ 435 fill -4 59 -1 5 63 8 0 0
+@ 435 set 0 58 0 0 0
+@ 435 set 0 60 3 3 0
+@ 435 set 0 61 3 6 2
+@ 435 give 0 351 9 15
+@ 435 tp 0.5 60 0.8
+@ 435 look -0.0 4.66
+@ 436 set 0 59 0 1 0
+@ 437 mouse 1 down
+@ 438 mouse 1 up
+@ 439 fill -4 60 -1 5 63 8 0 0
+@ 439 set 0 59 0 0 0
+@ 439 set 0 61 3 3 0
+@ 439 set 0 62 3 6 0
+@ 439 give 0 351 9 15
+@ 439 tp 0.5 61 0.8
+@ 439 look -0.0 4.66
+@ 440 set 0 60 0 1 0
+@ 441 mouse 1 down
+@ 442 mouse 1 up
+@ 443 fill -4 61 -1 5 63 8 0 0
+@ 443 set 0 60 0 0 0
+@ 443 set 0 62 3 3 0
+@ 443 set 0 63 3 6 1
+@ 443 give 0 351 9 15
+@ 443 tp 0.5 62 0.8
+@ 443 look -0.0 4.66
+@ 444 set 0 61 0 1 0
+@ 445 mouse 1 down
+@ 446 mouse 1 up
+@ 447 fill -4 62 -1 5 63 8 0 0
+@ 447 set 0 61 0 0 0
+@ 447 fill -6 41 -6 6 63 6 0 0
+@ 447 set 0 41 3 3 0
+@ 447 set 0 42 3 6 2
+@ 447 give 0 351 9 15
+@ 447 tp 0.5 41 0.8
+@ 447 look -0.0 4.66
+@ 448 set 0 40 0 1 0
+@ 449 mouse 1 down
+@ 450 mouse 1 up
+@ 451 fill -4 41 -1 5 63 8 0 0
+@ 451 set 0 40 0 0 0
+@ 451 set 0 42 3 3 0
+@ 451 set 0 43 3 6 0
+@ 451 give 0 351 9 15
+@ 451 tp 0.5 42 0.8
+@ 451 look -0.0 4.66
+@ 452 set 0 41 0 1 0
+@ 453 mouse 1 down
+@ 454 mouse 1 up
+@ 455 fill -4 42 -1 5 63 8 0 0
+@ 455 set 0 41 0 0 0
+@ 455 set 0 43 3 3 0
+@ 455 set 0 44 3 6 1
+@ 455 give 0 351 9 15
+@ 455 tp 0.5 43 0.8
+@ 455 look -0.0 4.66
+@ 456 set 0 42 0 1 0
+@ 457 mouse 1 down
+@ 458 mouse 1 up
+@ 459 fill -4 43 -1 5 63 8 0 0
+@ 459 set 0 42 0 0 0
+@ 459 set 0 44 3 3 0
+@ 459 set 0 45 3 6 2
+@ 459 give 0 351 9 15
+@ 459 tp 0.5 44 0.8
+@ 459 look -0.0 4.66
+@ 460 set 0 43 0 1 0
+@ 461 mouse 1 down
+@ 462 mouse 1 up
+@ 463 fill -4 44 -1 5 63 8 0 0
+@ 463 set 0 43 0 0 0
+@ 463 set 0 45 3 3 0
+@ 463 set 0 46 3 6 0
+@ 463 give 0 351 9 15
+@ 463 tp 0.5 45 0.8
+@ 463 look -0.0 4.66
+@ 464 set 0 44 0 1 0
+@ 465 mouse 1 down
+@ 466 mouse 1 up
+@ 467 fill -4 45 -1 5 63 8 0 0
+@ 467 set 0 44 0 0 0
+@ 467 set 0 46 3 3 0
+@ 467 set 0 47 3 6 1
+@ 467 give 0 351 9 15
+@ 467 tp 0.5 46 0.8
+@ 467 look -0.0 4.66
+@ 468 set 0 45 0 1 0
+@ 469 mouse 1 down
+@ 470 mouse 1 up
+@ 471 fill -4 46 -1 5 63 8 0 0
+@ 471 set 0 45 0 0 0
+@ 471 set 0 47 3 3 0
+@ 471 set 0 48 3 6 2
+@ 471 give 0 351 9 15
+@ 471 tp 0.5 47 0.8
+@ 471 look -0.0 4.66
+@ 472 set 0 46 0 1 0
+@ 473 mouse 1 down
+@ 474 mouse 1 up
+@ 475 fill -4 47 -1 5 63 8 0 0
+@ 475 set 0 46 0 0 0
+@ 475 set 0 48 3 3 0
+@ 475 set 0 49 3 6 0
+@ 475 give 0 351 9 15
+@ 475 tp 0.5 48 0.8
+@ 475 look -0.0 4.66
+@ 476 set 0 47 0 1 0
+@ 477 mouse 1 down
+@ 478 mouse 1 up
+@ 479 fill -4 48 -1 5 63 8 0 0
+@ 479 set 0 47 0 0 0
+@ 479 set 0 49 3 3 0
+@ 479 set 0 50 3 6 1
+@ 479 give 0 351 9 15
+@ 479 tp 0.5 49 0.8
+@ 479 look -0.0 4.66
+@ 480 set 0 48 0 1 0
+@ 481 mouse 1 down
+@ 482 mouse 1 up
+@ 483 fill -4 49 -1 5 63 8 0 0
+@ 483 set 0 48 0 0 0
+@ 483 set 0 50 3 3 0
+@ 483 set 0 51 3 6 2
+@ 483 give 0 351 9 15
+@ 483 tp 0.5 50 0.8
+@ 483 look -0.0 4.66
+@ 484 set 0 49 0 1 0
+@ 485 mouse 1 down
+@ 486 mouse 1 up
+@ 487 fill -4 50 -1 5 63 8 0 0
+@ 487 set 0 49 0 0 0
+@ 487 set 0 51 3 3 0
+@ 487 set 0 52 3 6 0
+@ 487 give 0 351 9 15
+@ 487 tp 0.5 51 0.8
+@ 487 look -0.0 4.66
+@ 488 set 0 50 0 1 0
+@ 489 mouse 1 down
+@ 490 mouse 1 up
+@ 491 fill -4 51 -1 5 63 8 0 0
+@ 491 set 0 50 0 0 0
+@ 491 set 0 52 3 3 0
+@ 491 set 0 53 3 6 1
+@ 491 give 0 351 9 15
+@ 491 tp 0.5 52 0.8
+@ 491 look -0.0 4.66
+@ 492 set 0 51 0 1 0
+@ 493 mouse 1 down
+@ 494 mouse 1 up
+@ 495 fill -4 52 -1 5 63 8 0 0
+@ 495 set 0 51 0 0 0
+@ 495 set 0 53 3 3 0
+@ 495 set 0 54 3 6 2
+@ 495 give 0 351 9 15
+@ 495 tp 0.5 53 0.8
+@ 495 look -0.0 4.66
+@ 496 set 0 52 0 1 0
+@ 497 mouse 1 down
+@ 498 mouse 1 up
+@ 499 fill -4 53 -1 5 63 8 0 0
+@ 499 set 0 52 0 0 0
+@ 499 set 0 54 3 3 0
+@ 499 set 0 55 3 6 0
+@ 499 give 0 351 9 15
+@ 499 tp 0.5 54 0.8
+@ 499 look -0.0 4.66
+@ 500 set 0 53 0 1 0
+@ 501 mouse 1 down
+@ 502 mouse 1 up
+@ 503 fill -4 54 -1 5 63 8 0 0
+@ 503 set 0 53 0 0 0
+@ 503 set 0 55 3 3 0
+@ 503 set 0 56 3 6 1
+@ 503 give 0 351 9 15
+@ 503 tp 0.5 55 0.8
+@ 503 look -0.0 4.66
+@ 504 set 0 54 0 1 0
+@ 505 mouse 1 down
+@ 506 mouse 1 up
+@ 507 fill -4 55 -1 5 63 8 0 0
+@ 507 set 0 54 0 0 0
+@ 507 set 0 56 3 3 0
+@ 507 set 0 57 3 6 2
+@ 507 give 0 351 9 15
+@ 507 tp 0.5 56 0.8
+@ 507 look -0.0 4.66
+@ 508 set 0 55 0 1 0
+@ 509 mouse 1 down
+@ 510 mouse 1 up
+@ 511 fill -4 56 -1 5 63 8 0 0
+@ 511 set 0 55 0 0 0
+@ 511 set 0 57 3 3 0
+@ 511 set 0 58 3 6 0
+@ 511 give 0 351 9 15
+@ 511 tp 0.5 57 0.8
+@ 511 look -0.0 4.66
+@ 512 set 0 56 0 1 0
+@ 513 mouse 1 down
+@ 514 mouse 1 up
+@ 515 fill -4 57 -1 5 63 8 0 0
+@ 515 set 0 56 0 0 0
+@ 515 set 0 58 3 3 0
+@ 515 set 0 59 3 6 1
+@ 515 give 0 351 9 15
+@ 515 tp 0.5 58 0.8
+@ 515 look -0.0 4.66
+@ 516 set 0 57 0 1 0
+@ 517 mouse 1 down
+@ 518 mouse 1 up
+@ 519 fill -4 58 -1 5 63 8 0 0
+@ 519 set 0 57 0 0 0
+@ 519 set 0 59 3 3 0
+@ 519 set 0 60 3 6 2
+@ 519 give 0 351 9 15
+@ 519 tp 0.5 59 0.8
+@ 519 look -0.0 4.66
+@ 520 set 0 58 0 1 0
+@ 521 mouse 1 down
+@ 522 mouse 1 up
+@ 523 fill -4 59 -1 5 63 8 0 0
+@ 523 set 0 58 0 0 0
+@ 523 set 0 60 3 3 0
+@ 523 set 0 61 3 6 0
+@ 523 give 0 351 9 15
+@ 523 tp 0.5 60 0.8
+@ 523 look -0.0 4.66
+@ 524 set 0 59 0 1 0
+@ 525 mouse 1 down
+@ 526 mouse 1 up
+@ 527 fill -4 60 -1 5 63 8 0 0
+@ 527 set 0 59 0 0 0
+@ 527 set 0 61 3 3 0
+@ 527 set 0 62 3 6 1
+@ 527 give 0 351 9 15
+@ 527 tp 0.5 61 0.8
+@ 527 look -0.0 4.66
+@ 528 set 0 60 0 1 0
+@ 529 mouse 1 down
+@ 530 mouse 1 up
+@ 531 fill -4 61 -1 5 63 8 0 0
+@ 531 set 0 60 0 0 0
+@ 531 set 0 62 3 3 0
+@ 531 set 0 63 3 6 2
+@ 531 give 0 351 9 15
+@ 531 tp 0.5 62 0.8
+@ 531 look -0.0 4.66
+@ 532 set 0 61 0 1 0
+@ 533 mouse 1 down
+@ 534 mouse 1 up
+@ 535 fill -4 62 -1 5 63 8 0 0
+@ 535 set 0 61 0 0 0
+@ 535 set 0 10 3 6 0
+@ 535 set 0 18 3 1 0
+@ 535 give 0 351 9 15
+@ 535 tp 0.5 10 0.8
+@ 535 look -0.0 22.53
+@ 536 mouse 1 down
+@ 537 mouse 1 up
+@ 538 fill -5 10 1 5 26 9 0 0
+@ 538 set 0 10 3 6 0
+@ 538 set 0 18 3 1 0
+@ 538 give 0 351 9 15
+@ 538 tp 0.5 10 0.8
+@ 538 look -0.0 22.53
+@ 539 mouse 1 down
+@ 540 mouse 1 up
+@ 541 fill -5 10 1 5 26 9 0 0
+@ 541 set 0 10 3 6 0
+@ 541 set 0 18 3 1 0
+@ 541 give 0 351 9 15
+@ 541 tp 0.5 10 0.8
+@ 541 look -0.0 22.53
+@ 542 mouse 1 down
+@ 543 mouse 1 up
+@ 544 fill -5 10 1 5 26 9 0 0
+@ 544 set 0 10 3 6 0
+@ 544 set 0 18 3 1 0
+@ 544 give 0 351 9 15
+@ 544 tp 0.5 10 0.8
+@ 544 look -0.0 22.53
+@ 545 mouse 1 down
+@ 546 mouse 1 up
+@ 547 fill -5 10 1 5 26 9 0 0
+@ 547 set 0 10 3 6 0
+@ 547 set 0 18 3 1 0
+@ 547 give 0 351 9 15
+@ 547 tp 0.5 10 0.8
+@ 547 look -0.0 22.53
+@ 548 mouse 1 down
+@ 549 mouse 1 up
+@ 550 fill -5 10 1 5 26 9 0 0
+@ 550 set 0 10 3 6 0
+@ 550 set 0 18 3 1 0
+@ 550 give 0 351 9 15
+@ 550 tp 0.5 10 0.8
+@ 550 look -0.0 22.53
+@ 551 mouse 1 down
+@ 552 mouse 1 up
+@ 553 fill -5 10 1 5 26 9 0 0
+@ 553 set 0 10 3 6 0
+@ 553 set 0 18 3 1 0
+@ 553 give 0 351 9 15
+@ 553 tp 0.5 10 0.8
+@ 553 look -0.0 22.53
+@ 554 mouse 1 down
+@ 555 mouse 1 up
+@ 556 fill -5 10 1 5 26 9 0 0
+@ 556 set 0 10 3 6 0
+@ 556 set 0 18 3 1 0
+@ 556 give 0 351 9 15
+@ 556 tp 0.5 10 0.8
+@ 556 look -0.0 22.53
+@ 557 mouse 1 down
+@ 558 mouse 1 up
+@ 559 fill -5 10 1 5 26 9 0 0
+@ 559 set 0 10 3 6 0
+@ 559 set 0 18 3 1 0
+@ 559 give 0 351 9 15
+@ 559 tp 0.5 10 0.8
+@ 559 look -0.0 22.53
+@ 560 mouse 1 down
+@ 561 mouse 1 up
+@ 562 fill -5 10 1 5 26 9 0 0
+@ 562 set 0 10 3 6 0
+@ 562 set 0 18 3 1 0
+@ 562 give 0 351 9 15
+@ 562 tp 0.5 10 0.8
+@ 562 look -0.0 22.53
+@ 563 mouse 1 down
+@ 564 mouse 1 up
+@ 565 fill -5 10 1 5 26 9 0 0
+@ 565 set 0 10 3 6 0
+@ 565 set 0 18 3 1 0
+@ 565 give 0 351 9 15
+@ 565 tp 0.5 10 0.8
+@ 565 look -0.0 22.53
+@ 566 mouse 1 down
+@ 567 mouse 1 up
+@ 568 fill -5 10 1 5 26 9 0 0
+@ 568 set 0 10 3 6 0
+@ 568 set 0 18 3 1 0
+@ 568 give 0 351 9 15
+@ 568 tp 0.5 10 0.8
+@ 568 look -0.0 22.53
+@ 569 mouse 1 down
+@ 570 mouse 1 up
+@ 571 fill -5 10 1 5 26 9 0 0
+@ 571 set 0 10 3 6 0
+@ 571 set 0 18 3 1 0
+@ 571 give 0 351 9 15
+@ 571 tp 0.5 10 0.8
+@ 571 look -0.0 22.53
+@ 572 mouse 1 down
+@ 573 mouse 1 up
+@ 574 fill -5 10 1 5 26 9 0 0
+@ 574 set 0 10 3 6 0
+@ 574 set 0 18 3 1 0
+@ 574 give 0 351 9 15
+@ 574 tp 0.5 10 0.8
+@ 574 look -0.0 22.53
+@ 575 mouse 1 down
+@ 576 mouse 1 up
+@ 577 fill -5 10 1 5 26 9 0 0
+@ 577 set 0 10 3 6 0
+@ 577 set 0 18 3 1 0
+@ 577 give 0 351 9 15
+@ 577 tp 0.5 10 0.8
+@ 577 look -0.0 22.53
+@ 578 mouse 1 down
+@ 579 mouse 1 up
+@ 580 fill -5 10 1 5 26 9 0 0
+@ 580 set 0 10 3 6 0
+@ 580 set 0 18 3 1 0
+@ 580 give 0 351 9 15
+@ 580 tp 0.5 10 0.8
+@ 580 look -0.0 22.53
+@ 581 mouse 1 down
+@ 582 mouse 1 up
+@ 583 fill -5 10 1 5 26 9 0 0
+@ 583 set 0 10 3 6 0
+@ 583 set 0 18 3 1 0
+@ 583 give 0 351 9 15
+@ 583 tp 0.5 10 0.8
+@ 583 look -0.0 22.53
+@ 584 mouse 1 down
+@ 585 mouse 1 up
+@ 586 fill -5 10 1 5 26 9 0 0
+@ 586 set 0 10 3 6 0
+@ 586 set 0 18 3 1 0
+@ 586 give 0 351 9 15
+@ 586 tp 0.5 10 0.8
+@ 586 look -0.0 22.53
+@ 587 mouse 1 down
+@ 588 mouse 1 up
+@ 589 fill -5 10 1 5 26 9 0 0
+@ 589 set 0 10 3 6 0
+@ 589 set 0 18 3 1 0
+@ 589 give 0 351 9 15
+@ 589 tp 0.5 10 0.8
+@ 589 look -0.0 22.53
+@ 590 mouse 1 down
+@ 591 mouse 1 up
+@ 592 fill -5 10 1 5 26 9 0 0
+@ 592 set 0 10 3 6 0
+@ 592 set 0 18 3 1 0
+@ 592 give 0 351 9 15
+@ 592 tp 0.5 10 0.8
+@ 592 look -0.0 22.53
+@ 593 mouse 1 down
+@ 594 mouse 1 up
+@ 595 fill -5 10 1 5 26 9 0 0
+@ 595 set 0 10 3 6 0
+@ 595 set 0 18 3 1 0
+@ 595 give 0 351 9 15
+@ 595 tp 0.5 10 0.8
+@ 595 look -0.0 22.53
+@ 596 mouse 1 down
+@ 597 mouse 1 up
+@ 598 fill -5 10 1 5 26 9 0 0
+@ 598 set 0 10 3 6 0
+@ 598 set 0 18 3 1 0
+@ 598 give 0 351 9 15
+@ 598 tp 0.5 10 0.8
+@ 598 look -0.0 22.53
+@ 599 mouse 1 down
+@ 600 mouse 1 up
+@ 601 fill -5 10 1 5 26 9 0 0
+@ 601 set 0 10 3 6 0
+@ 601 set 0 18 3 1 0
+@ 601 give 0 351 9 15
+@ 601 tp 0.5 10 0.8
+@ 601 look -0.0 22.53
+@ 602 mouse 1 down
+@ 603 mouse 1 up
+@ 604 fill -5 10 1 5 26 9 0 0
+@ 604 set 0 10 3 6 0
+@ 604 set 0 18 3 1 0
+@ 604 give 0 351 9 15
+@ 604 tp 0.5 10 0.8
+@ 604 look -0.0 22.53
+@ 605 mouse 1 down
+@ 606 mouse 1 up
+@ 607 fill -5 10 1 5 26 9 0 0
+@ 607 set 0 10 3 6 0
+@ 607 set 0 18 3 1 0
+@ 607 give 0 351 9 15
+@ 607 tp 0.5 10 0.8
+@ 607 look -0.0 22.53
+@ 608 mouse 1 down
+@ 609 mouse 1 up
+@ 610 fill -5 10 1 5 26 9 0 0
