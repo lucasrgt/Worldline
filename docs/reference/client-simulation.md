@@ -786,7 +786,7 @@ health, inventory and position, and then plays seeded or systematic input:
 `basics.trace` is published next to its script, because the script carries the comment line
 `# clientstep: publish-trace` (a directive the runner reads; as a comment it changes no script
 bytes); the others are frozen by hash, and `verify`
-left each agreed trace at `.worldline/clientstep/<name>.trace`. A full `verify` over all <!-- worldline:value manifest.b173.vanilla.client-simulation.headless -->69<!-- /worldline:value -->
+left each agreed trace at `.worldline/clientstep/<name>.trace`. A full `verify` over all <!-- worldline:value manifest.b173.vanilla.client-simulation.headless -->89<!-- /worldline:value -->
 headless scripts runs 4 processes per case (2 mapped, 2 official).
 
 ## Coverage
@@ -1660,16 +1660,57 @@ After subtracting the 581 dead branches in `unreachable.tsv`,
 14 headless and 3 connect cases target single branches that the earlier cases left: rails, supports
 and facings of every block, items used on every face, window clicks, menus, vehicles, mobs, portals,
 weather and slow random ticks. Each froze after 4/4 matching runs, and no earlier hash changed. The
-suite now has <!-- worldline:value manifest.b173.vanilla.client-simulation.headless -->69<!-- /worldline:value --> headless, <!-- worldline:value manifest.b173.vanilla.client-simulation.connect -->23<!-- /worldline:value --> connect and <!-- worldline:value manifest.b173.vanilla.client-simulation.window -->14<!-- /worldline:value --> real-window cases.
+suite then had 69 headless, 23 connect and 14 real-window cases.
 
-- Tested branches of the game code: **<!-- worldline:value account.b173.client.tested -->15,386<!-- /worldline:value --> / <!-- worldline:value account.b173.client.total -->18,030<!-- /worldline:value -->**, or **<!-- worldline:value account.b173.client.tested_pct -->89.1%<!-- /worldline:value -->** of the reachable
+- Tested branches of the game code: **15,386 / 18,030**, or **89.1%** of the reachable
   ones. Before this round the same measure gave 86.2%.
 - This measure joins the headless, connect and render cases, branch by branch. It leaves out the
   real-window cases, whose graphics driver build is not the frozen one on the measuring host. So it is
   a lower bound.
-- Every branch that remains is in the
+- Every branch that remained went into the
   [branch account](unreachable-code.md#branch-account-tested-dead-or-listed-beta-173), with a category and a reason:
-  <!-- worldline:value account.b173.client.rare_state -->937<!-- /worldline:value --> are known gaps (`rare-state`), the others need a real window, a fault or a crafted save.
+  937 were known gaps (`rare-state`), the others needed a real window, a fault or a crafted save.
+
+### Client rare states (official client JAR, JaCoCo 0.8.12)
+
+20 headless and 3 connect cases bring about rare states that the earlier cases left. Each froze after
+4/4 matching runs, and no earlier hash changed. The suite now has <!-- worldline:value manifest.b173.vanilla.client-simulation.headless -->89<!-- /worldline:value --> headless
+and <!-- worldline:value manifest.b173.vanilla.client-simulation.connect -->26<!-- /worldline:value --> connect cases beside the real-window ones.
+
+- Tested branches of the game code: `15,386` -> **<!-- worldline:value account.b173.client.tested -->15,738<!-- /worldline:value -->** of <!-- worldline:value account.b173.client.total -->18,030<!-- /worldline:value -->, or
+  **<!-- worldline:value account.b173.client.tested_pct -->91.1%<!-- /worldline:value -->** of the reachable ones (`89.1%` before), with the measure of the section above.
+- Known gaps (`rare-state`): `937` -> **<!-- worldline:value account.b173.client.rare_state -->253<!-- /worldline:value -->**. The new cases close part of them. The rest
+  moved to another category after their code was read again.
+- Every branch that remains is in the
+  [branch account](unreachable-code.md#branch-account-tested-dead-or-listed-beta-173), with a category and a reason.
+- A script has at most 5,999 ticks, so what needs five minutes of play stays a known gap: a dropped
+  item that vanishes of age and the periodic save of the statistics.
+
+| Case | Ticks | Targets | Trace sha256 |
+| --- | ---: | --- | --- |
+| `cov-rare-blocks-tail` | 127 | Portals lit from either side, chests among every mix of walls, torches and rails that ask each other for power, items used on a taken face | `b99740de2bed97bf0cb9cd6c77265c909c4d963eeb804d93c446faa20cf40da1` |
+| `cov-rare-calm-tail` | 522 | A peaceful world: a dispenser that shoots at the player, nights slept through, a death with and without a bed to return to, an empty world name | `e97955b2a645ccb567b16a488aeaef5ee9559f0307a68e4df951baa8c6aadc15` |
+| `cov-rare-company-tail` | 1336 | A tame wolf called over hard ground, ghasts that shoot through water, nights at the top and bottom of the world | `58742fc3776f4684dc96c5f8f8d5f7dbe23efe9e3db4c229d7d229f820c8fb6c` |
+| `cov-rare-dust-tail` | 258 | Two mazes of dust on random steps with torches, repeaters and note blocks that come and go | `b305b24f2c8490ff9924c09dd0152aa1a221dbf7edfa56ce50d41f6252ea5dd4` |
+| `cov-rare-far-tail` | 164 | A generated world left behind chunk by chunk, saved to disk and read back with its animals, carts and lava | `14d9401afb1622a9a87fe87f5fe221a594bcc7c7bdfa1cb7282c10de25de31db` |
+| `cov-rare-grid-tail` | 1331 | Fields of blocks at the last step before a chance tick, rails that meet a slope from the side | `1f192f9ace0f5fba8e8e83638c45bea1b44cc1dffc94560d6c331ec2d6ed33ca` |
+| `cov-rare-last-tail` | 5090 | A jukebox broken by hand, a cake eaten to its end, death in armour, sand over fire, a night of thunder | `090531fa724ad9bf9fe47ec4ff113a6cd3fcfb64c8adb4d1642300f72c1bb75c` |
+| `cov-rare-mobs-tail` | 3527 | Throws that meet two animals in a line, spiders by day, big slimes split by a sword, a full spawner | `4f208000479aa281407e2986aebb65e2d95dbb7b853d7cd47458f6e4f0893c44` |
+| `cov-rare-mounts-tail` | 1669 | Boats into walls, carts that push, climb and spill, riders that die or stand in a portal | `c062983c2054203b79c9f5faa4edfd9dd8fb078e578c5ae1e762fa82916210e2` |
+| `cov-rare-nature-tail` | 1193 | Slow changes at their last step: snow, saplings, reeds, fire under rain, water held back by doors and signs | `f66c4890d8d1f3a1070632f565aed8e5d856278e09d88852e3700f2d9c3c7a83` |
+| `cov-rare-nether-tail` | 812 | The Nether with a map in the hand, left and entered again, and a death there | `4e9f9fc1f52bbf6dd4e20dffa8815e7cceb3112ecfc95efcde8266cdbabc3cd2` |
+| `cov-rare-peace-tail` | 1157 | A peaceful world: a ghast that goes at once, an arrow on its shooter, a line cast at things that go | `2ca3b3204a728231a91cd41671e09468cb7726d89c3623f81cde423bc8f37b7e` |
+| `cov-rare-pistons-tail` | 1610 | Pistons powered from every cell, moving blocks touched, blown up and looked at, cracks on a piston head | `bd7c1def9725920ff6f46a17a293d1ee3a45a5f32fd8cdd87dba451b77e95cd0` |
+| `cov-rare-power-tail` | 378 | Power asked for from the side that does not give it: torches, repeaters, dispensers, detector rails, levers | `fb630c99c18f991ed74e8c8fb7f2fbd05cecd2e56c0960b08f185e7cac56ce08` |
+| `cov-rare-screens-tail` | 693 | The debug screen, both-colour glasses, the smooth camera, a full pack, lists clicked beside their lines | `954fbff211663d8ea8b5e7be2a709bf8bf118170e11b4631385c61e17660f2b1` |
+| `cov-rare-sleep-tail` | 1212 | Beds with no free place beside them, monsters that find the sleeper, death with and without a bed | `0eba8f234c22b90b53d3c98991f1a562b1b6b1838e26fc67912a54a6667b2552` |
+| `cov-rare-travel-tail` | 650 | Long jumps that leave areas behind with all they hold, and lightning, sand and trees at the end of the loaded area | `d44bb98e9240c18423a5121aa1c5fb4f1438b46919c7c4ab2e374232069bdc39` |
+| `cov-rare-uses-tail` | 1459 | Items used where the first test refuses them | `0ec38e2f34ee2cb0a84cccbcdaafdd1625acc68621796f460a686faedbf271b4` |
+| `cov-rare-wolves-tail` | 1377 | Wolves tamed, fed, struck, drowned and driven, that follow, ride a cart or fight a skeleton | `6250ff4d854abe00c91e27eb1097889c519b6711529331b11f1c96228df1dd7c` |
+| `cov-rare-worlds-tail` | 687 | The list of worlds: made, renamed and removed with odd names | `186281a145a96ae1ccbe748f4d6eac7bee3e6d2058187de4bdd6c3a1834c7f97` |
+| `mp-rare-again-tail` | 729 | A night beside one who stays awake, a slime that splits, items used on blocks of the server | `40935c879c60073eeeaf682ecc76c896e20428586cce78dfd1eccfac00978b83` |
+| `mp-rare-people-tail` | 1140 | Another player who turns, dies and comes back; shots, beds, a portal and a fall out of the world | `ef01bc862e114d580ce8447668292aff12ab6dbd3d8468a6651c9e83d34ae87d` |
+| `mp-rare-things-tail` | 1120 | Boats, carts, paintings, dyes and discs on a client, a creeper's explosion, far teleports | `c965993dd125a1765d0596af5cd345ad1a230c1ec48506db1dac56906dcc2956` |
 
 ### Client tail round 3 (official client JAR, JaCoCo 0.8.12)
 
