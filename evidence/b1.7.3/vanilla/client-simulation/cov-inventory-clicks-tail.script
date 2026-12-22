@@ -1,0 +1,703 @@
+client-script 1
+# inventory clicks in every window: refused and partial moves, subtypes, results the cursor cannot
+# take, armor slots, full destinations, windows left by distance or by the block; pickups into nearly
+# full stacks, armor that breaks, picking blocks, death with armor; maps at their edges
+seed 17320110709
+world flat
+render frames
+rand-seed 601
+dist-seed 602
+math-seed 603
+entity-seed 604
+container-seed 605
+display-seed 606
+difficulty 2
+ticks 840
+digest-every 210
+entity-radius 16
+trace 5
+@ 0 fill -24 9 -24 24 9 24 1 0
+@ 0 fill -24 10 -24 24 18 24 0 0
+@ 0 tp 0.5 10 0.5
+@ 0 clear
+@ 4 clear
+@ 4 give 0 5 64 0
+@ 4 give 1 280 62 0
+@ 4 give 2 352 5 0
+@ 4 give 3 351 3 0
+@ 4 give 4 265 10 0
+@ 4 give 5 86 2 0
+@ 4 give 6 306 1 0
+@ 4 give 7 308 1 0
+@ 4 give 8 359 1 0
+@ 4 give 9 35 60 1
+@ 4 give 10 35 10 2
+@ 4 give 11 35 30 1
+@ 4 give 12 344 10 0
+@ 4 give 13 344 10 0
+@ 4 give 14 3 20 0
+@ 4 give 15 268 1 5
+@ 4 give 16 268 1 9
+@ 4 give 17 1 64 0
+@ 4 give 18 1 64 0
+@ 4 give 19 351 4 15
+@ 4 give 21 1 1 0
+@ 4 give 23 4 0 0
+@ 5 key inventory down
+@ 6 key inventory up
+@ 8 outside 0
+@ 9 outside 1
+@ 10 slot 36 0
+@ 11 slot 1 1
+@ 12 slot 1 1
+@ 13 slot 1 1
+@ 14 slot 3 1
+@ 15 slot 3 1
+@ 16 slot 3 1
+@ 17 slot 36 0
+@ 18 slot 0 0
+@ 19 slot 0 0
+@ 20 slot 24 0
+@ 21 slot 37 0
+@ 22 slot 0 0
+@ 23 slot 37 0
+@ 24 slot 0 0
+@ 25 slot 37 0
+@ 26 slot 38 0
+@ 27 slot 1 1
+@ 28 slot 1 1
+@ 29 slot 1 1
+@ 30 slot 38 0
+@ 31 slot 39 0
+@ 32 slot 0 0
+@ 33 slot 39 0
+@ 34 slot 0 0
+@ 35 slot 0 0
+@ 36 slot 22 0
+@ 37 slot 1 0
+@ 38 slot 40 0
+@ 39 slot 2 1
+@ 40 slot 2 1
+@ 41 slot 3 1
+@ 42 slot 3 1
+@ 43 slot 40 0
+@ 44 slot 44 0
+@ 45 slot 0 0
+@ 46 slot 44 0
+@ 47 slot 0 0
+@ 48 slot 26 0
+@ 49 slot 23 0
+@ 50 slot 23 0
+@ 51 key sneak down
+@ 52 slot 2 0
+@ 53 key sneak up
+@ 54 key sneak down
+@ 55 slot 3 0
+@ 56 key sneak up
+@ 57 slot 43 0
+@ 58 slot 5 0
+@ 59 slot 6 0
+@ 60 slot 43 0
+@ 61 slot 42 0
+@ 62 slot 6 0
+@ 63 slot 5 0
+@ 64 slot 41 0
+@ 65 slot 5 0
+@ 66 slot 42 0
+@ 67 slot 42 0
+@ 68 outside 1
+@ 69 outside 1
+@ 70 outside 1
+@ 71 key sneak down
+@ 72 slot 9 0
+@ 73 key sneak up
+@ 74 key sneak down
+@ 75 slot 10 0
+@ 76 key sneak up
+@ 77 key sneak down
+@ 78 slot 11 0
+@ 79 key sneak up
+@ 80 key sneak down
+@ 81 slot 9 0
+@ 82 key sneak up
+@ 83 key sneak down
+@ 84 slot 12 0
+@ 85 key sneak up
+@ 86 key sneak down
+@ 87 slot 13 0
+@ 88 key sneak up
+@ 89 key sneak down
+@ 90 slot 15 0
+@ 91 key sneak up
+@ 92 key sneak down
+@ 93 slot 16 0
+@ 94 key sneak up
+@ 95 key sneak down
+@ 96 slot 17 0
+@ 97 key sneak up
+@ 98 key sneak down
+@ 99 slot 18 0
+@ 100 key sneak up
+@ 101 key sneak down
+@ 102 slot 14 0
+@ 103 key sneak up
+@ 104 key sneak down
+@ 105 slot 36 0
+@ 106 key sneak up
+@ 107 key sneak down
+@ 108 slot 37 0
+@ 109 key sneak up
+@ 110 key sneak down
+@ 111 slot 38 0
+@ 112 key sneak up
+@ 113 key sneak down
+@ 114 slot 39 0
+@ 115 key sneak up
+@ 116 key sneak down
+@ 117 slot 40 0
+@ 118 key sneak up
+@ 119 key sneak down
+@ 120 slot 41 0
+@ 121 key sneak up
+@ 122 key sneak down
+@ 123 slot 42 0
+@ 124 key sneak up
+@ 125 key sneak down
+@ 126 slot 43 0
+@ 127 key sneak up
+@ 128 key sneak down
+@ 129 slot 44 0
+@ 130 key sneak up
+@ 131 slot 12 0
+@ 132 slot 13 0
+@ 133 slot 13 0
+@ 134 slot 12 0
+@ 135 slot 9 0
+@ 136 slot 10 0
+@ 137 slot 10 0
+@ 138 slot 9 0
+@ 139 slot 14 0
+@ 140 slot 17 0
+@ 141 slot 14 0
+@ 142 slot 15 0
+@ 143 slot 16 0
+@ 144 slot 15 0
+@ 145 key sneak down
+@ 146 slot 5 0
+@ 147 key sneak up
+@ 148 key sneak down
+@ 149 slot 6 0
+@ 150 key sneak up
+@ 151 key sneak down
+@ 152 slot 7 0
+@ 153 key sneak up
+@ 154 key sneak down
+@ 155 slot 8 0
+@ 156 key sneak up
+@ 157 key escape down
+@ 158 key escape up
+@ 160 clear
+@ 160 give 1 3 64 0
+@ 160 give 2 3 64 0
+@ 160 give 3 3 64 0
+@ 160 give 4 3 64 0
+@ 160 give 5 3 64 0
+@ 160 give 6 3 64 0
+@ 160 give 7 3 64 0
+@ 160 give 8 3 64 0
+@ 160 give 9 3 64 0
+@ 160 give 10 3 64 0
+@ 160 give 11 3 64 0
+@ 160 give 12 3 64 0
+@ 160 give 13 3 64 0
+@ 160 give 14 3 64 0
+@ 160 give 15 3 64 0
+@ 160 give 16 3 64 0
+@ 160 give 17 3 64 0
+@ 160 give 18 3 64 0
+@ 160 give 19 3 64 0
+@ 160 give 20 3 64 0
+@ 160 give 21 3 64 0
+@ 160 give 22 3 64 0
+@ 160 give 23 3 64 0
+@ 160 give 24 3 64 0
+@ 160 give 25 3 64 0
+@ 160 give 26 3 64 0
+@ 160 give 27 3 64 0
+@ 160 give 28 3 64 0
+@ 160 give 29 3 64 0
+@ 160 give 30 3 64 0
+@ 160 give 31 3 64 0
+@ 160 give 32 3 64 0
+@ 160 give 33 3 64 0
+@ 160 give 34 3 64 0
+@ 160 give 35 3 64 0
+@ 160 give 0 5 8 0
+@ 161 key inventory down
+@ 162 key inventory up
+@ 164 slot 36 0
+@ 165 slot 1 1
+@ 166 slot 3 1
+@ 167 slot 36 0
+@ 168 key sneak down
+@ 169 slot 0 0
+@ 170 key sneak up
+@ 171 slot 36 0
+@ 172 slot 9 1
+@ 173 slot 36 0
+@ 174 key sneak down
+@ 175 slot 0 0
+@ 176 key sneak up
+@ 177 slot 0 0
+@ 178 key sneak down
+@ 179 slot 0 0
+@ 180 key sneak up
+@ 181 key sneak down
+@ 182 slot 1 0
+@ 183 key sneak up
+@ 184 key escape down
+@ 185 key escape up
+@ 187 set 0 10 2 58 0
+@ 187 set 2 10 0 54 0
+@ 187 set -2 10 0 61 4
+@ 187 set 0 10 -2 23 3
+@ 189 clear
+@ 189 give 1 3 64 0
+@ 189 give 2 3 64 0
+@ 189 give 3 3 64 0
+@ 189 give 4 3 64 0
+@ 189 give 5 3 64 0
+@ 189 give 6 3 64 0
+@ 189 give 7 3 64 0
+@ 189 give 8 3 64 0
+@ 189 give 9 3 64 0
+@ 189 give 10 3 64 0
+@ 189 give 11 3 64 0
+@ 189 give 12 3 64 0
+@ 189 give 13 3 64 0
+@ 189 give 14 3 64 0
+@ 189 give 15 3 64 0
+@ 189 give 16 3 64 0
+@ 189 give 17 3 64 0
+@ 189 give 18 3 64 0
+@ 189 give 19 3 64 0
+@ 189 give 20 3 64 0
+@ 189 give 21 3 64 0
+@ 189 give 22 3 64 0
+@ 189 give 23 3 64 0
+@ 189 give 24 3 64 0
+@ 189 give 25 3 64 0
+@ 189 give 26 3 64 0
+@ 189 give 27 3 64 0
+@ 189 give 28 3 64 0
+@ 189 give 29 3 64 0
+@ 189 give 30 3 64 0
+@ 189 give 31 3 64 0
+@ 189 give 32 3 64 0
+@ 189 give 33 3 64 0
+@ 189 give 34 3 64 0
+@ 189 give 35 3 64 0
+@ 189 give 0 5 8 0
+@ 190 look 0 40
+@ 191 mouse 1 down
+@ 192 mouse 1 up
+@ 195 slot 37 0
+@ 196 slot 1 1
+@ 197 slot 4 1
+@ 198 slot 37 0
+@ 199 key sneak down
+@ 200 slot 0 0
+@ 201 key sneak up
+@ 202 key sneak down
+@ 203 slot 10 0
+@ 204 key sneak up
+@ 205 key sneak down
+@ 206 slot 38 0
+@ 207 key sneak up
+@ 208 key sneak down
+@ 209 slot 1 0
+@ 210 key sneak up
+@ 211 slot 37 0
+@ 212 slot 10 1
+@ 213 slot 37 0
+@ 214 key sneak down
+@ 215 slot 0 0
+@ 216 key sneak up
+@ 217 key sneak down
+@ 218 slot 4 0
+@ 219 key sneak up
+@ 220 key escape down
+@ 221 key escape up
+@ 223 clear
+@ 223 give 0 351 9 0
+@ 223 give 1 35 2 1
+@ 223 give 2 351 3 1
+@ 223 give 9 1 9 0
+@ 223 give 3 296 9 0
+@ 224 look 0 40
+@ 225 mouse 1 down
+@ 226 mouse 1 up
+@ 229 slot 37 0
+@ 230 slot 1 1
+@ 231 slot 2 1
+@ 232 slot 3 1
+@ 233 slot 4 1
+@ 234 slot 5 1
+@ 235 slot 6 1
+@ 236 slot 7 1
+@ 237 slot 8 1
+@ 238 slot 9 1
+@ 239 slot 37 0
+@ 240 slot 38 0
+@ 241 slot 1 0
+@ 242 slot 1 1
+@ 243 key sneak down
+@ 244 slot 1 0
+@ 245 key sneak up
+@ 246 key sneak down
+@ 247 slot 9 0
+@ 248 key sneak up
+@ 249 slot 39 0
+@ 250 slot 2 0
+@ 251 slot 0 0
+@ 252 key sneak down
+@ 253 slot 0 0
+@ 254 key sneak up
+@ 255 key sneak down
+@ 256 slot 2 0
+@ 257 key sneak up
+@ 258 key sneak down
+@ 259 slot 10 0
+@ 260 key sneak up
+@ 261 key sneak down
+@ 262 slot 40 0
+@ 263 key sneak up
+@ 264 key escape down
+@ 265 key escape up
+@ 267 clear
+@ 267 give 1 3 64 0
+@ 267 give 2 3 64 0
+@ 267 give 3 3 64 0
+@ 267 give 4 3 64 0
+@ 267 give 5 3 64 0
+@ 267 give 6 3 64 0
+@ 267 give 7 3 64 0
+@ 267 give 8 3 64 0
+@ 267 give 9 3 64 0
+@ 267 give 10 3 64 0
+@ 267 give 11 3 64 0
+@ 267 give 12 3 64 0
+@ 267 give 13 3 64 0
+@ 267 give 14 3 64 0
+@ 267 give 15 3 64 0
+@ 267 give 16 3 64 0
+@ 267 give 17 3 64 0
+@ 267 give 18 3 64 0
+@ 267 give 19 3 64 0
+@ 267 give 20 3 64 0
+@ 267 give 21 3 64 0
+@ 267 give 22 3 64 0
+@ 267 give 23 3 64 0
+@ 267 give 24 3 64 0
+@ 267 give 25 3 64 0
+@ 267 give 26 3 64 0
+@ 267 give 27 3 64 0
+@ 267 give 28 3 64 0
+@ 267 give 29 3 64 0
+@ 267 give 30 3 64 0
+@ 267 give 31 3 64 0
+@ 267 give 32 3 64 0
+@ 267 give 33 3 64 0
+@ 267 give 34 3 64 0
+@ 267 give 35 3 64 0
+@ 267 give 0 5 8 0
+@ 268 look -90 40
+@ 269 mouse 1 down
+@ 270 mouse 1 up
+@ 273 slot 54 0
+@ 274 slot 0 0
+@ 275 slot 30 1
+@ 276 slot 54 0
+@ 277 key sneak down
+@ 278 slot 0 0
+@ 279 key sneak up
+@ 280 key sneak down
+@ 281 slot 27 0
+@ 282 key sneak up
+@ 283 key sneak down
+@ 284 slot 55 0
+@ 285 key sneak up
+@ 286 key escape down
+@ 287 key escape up
+@ 289 clear
+@ 289 give 1 3 64 0
+@ 289 give 2 3 64 0
+@ 289 give 3 3 64 0
+@ 289 give 4 3 64 0
+@ 289 give 5 3 64 0
+@ 289 give 6 3 64 0
+@ 289 give 7 3 64 0
+@ 289 give 8 3 64 0
+@ 289 give 9 3 64 0
+@ 289 give 10 3 64 0
+@ 289 give 11 3 64 0
+@ 289 give 12 3 64 0
+@ 289 give 13 3 64 0
+@ 289 give 14 3 64 0
+@ 289 give 15 3 64 0
+@ 289 give 16 3 64 0
+@ 289 give 17 3 64 0
+@ 289 give 18 3 64 0
+@ 289 give 19 3 64 0
+@ 289 give 20 3 64 0
+@ 289 give 21 3 64 0
+@ 289 give 22 3 64 0
+@ 289 give 23 3 64 0
+@ 289 give 24 3 64 0
+@ 289 give 25 3 64 0
+@ 289 give 26 3 64 0
+@ 289 give 27 3 64 0
+@ 289 give 28 3 64 0
+@ 289 give 29 3 64 0
+@ 289 give 30 3 64 0
+@ 289 give 31 3 64 0
+@ 289 give 32 3 64 0
+@ 289 give 33 3 64 0
+@ 289 give 34 3 64 0
+@ 289 give 35 3 64 0
+@ 289 give 0 5 8 0
+@ 290 look 90 40
+@ 291 mouse 1 down
+@ 292 mouse 1 up
+@ 295 slot 30 0
+@ 296 slot 0 1
+@ 297 slot 30 0
+@ 298 key sneak down
+@ 299 slot 3 0
+@ 300 key sneak up
+@ 301 key sneak down
+@ 302 slot 31 0
+@ 303 key sneak up
+@ 304 key sneak down
+@ 305 slot 0 0
+@ 306 key sneak up
+@ 307 key escape down
+@ 308 key escape up
+@ 310 clear
+@ 310 give 0 262 9 0
+@ 310 give 1 3 5 0
+@ 311 look 180 40
+@ 312 mouse 1 down
+@ 313 mouse 1 up
+@ 316 slot 36 0
+@ 317 slot 0 0
+@ 318 slot 0 1
+@ 319 slot 1 1
+@ 320 slot 1 1
+@ 321 slot 1 0
+@ 322 slot 0 0
+@ 323 key sneak down
+@ 324 slot 0 0
+@ 325 key sneak up
+@ 326 key sneak down
+@ 327 slot 9 0
+@ 328 key sneak up
+@ 329 key sneak down
+@ 330 slot 36 0
+@ 331 key sneak up
+@ 332 key escape down
+@ 333 key escape up
+@ 335 look 0 40
+@ 336 mouse 1 down
+@ 337 mouse 1 up
+@ 340 tp 14.5 10 14.5
+@ 343 tp 0.5 10 0.5
+@ 345 look 0 40
+@ 346 mouse 1 down
+@ 347 mouse 1 up
+@ 350 set 0 10 2 0 0
+@ 353 look 90 40
+@ 354 mouse 1 down
+@ 355 mouse 1 up
+@ 358 tp 14.5 10 14.5
+@ 361 tp 0.5 10 0.5
+@ 363 look 90 40
+@ 364 mouse 1 down
+@ 365 mouse 1 up
+@ 368 set -2 10 0 0 0
+@ 371 look 180 40
+@ 372 mouse 1 down
+@ 373 mouse 1 up
+@ 376 tp 14.5 10 14.5
+@ 379 tp 0.5 10 0.5
+@ 381 look 180 40
+@ 382 mouse 1 down
+@ 383 mouse 1 up
+@ 386 set 0 10 -2 0 0
+@ 389 look -90 40
+@ 390 mouse 1 down
+@ 391 mouse 1 up
+@ 394 tp 14.5 10 14.5
+@ 397 tp 0.5 10 0.5
+@ 399 look -90 40
+@ 400 mouse 1 down
+@ 401 mouse 1 up
+@ 404 set 2 10 0 0 0
+@ 407 fill 2 10 0 2 10 1 54 0
+@ 409 look -90 40
+@ 410 mouse 1 down
+@ 411 mouse 1 up
+@ 414 set 2 10 0 0 0
+@ 417 fill 2 10 0 2 10 1 0 0
+@ 419 clear
+@ 419 give 4 3 64 0
+@ 419 give 5 3 64 0
+@ 419 give 6 3 64 0
+@ 419 give 7 3 64 0
+@ 419 give 8 3 64 0
+@ 419 give 9 3 64 0
+@ 419 give 10 3 64 0
+@ 419 give 11 3 64 0
+@ 419 give 12 3 64 0
+@ 419 give 13 3 64 0
+@ 419 give 14 3 64 0
+@ 419 give 15 3 64 0
+@ 419 give 16 3 64 0
+@ 419 give 17 3 64 0
+@ 419 give 18 3 64 0
+@ 419 give 19 3 64 0
+@ 419 give 20 3 64 0
+@ 419 give 21 3 64 0
+@ 419 give 22 3 64 0
+@ 419 give 23 3 64 0
+@ 419 give 24 3 64 0
+@ 419 give 25 3 64 0
+@ 419 give 26 3 64 0
+@ 419 give 27 3 64 0
+@ 419 give 28 3 64 0
+@ 419 give 29 3 64 0
+@ 419 give 30 3 64 0
+@ 419 give 31 3 64 0
+@ 419 give 32 3 64 0
+@ 419 give 33 3 64 0
+@ 419 give 34 3 64 0
+@ 419 give 35 3 64 0
+@ 419 give 0 35 60 1
+@ 419 give 1 35 60 2
+@ 419 give 2 344 14 0
+@ 419 give 3 1 60 0
+@ 420 item 0 10 0 35 10 1
+@ 434 item 0 10 0 35 10 3
+@ 448 item 0 10 0 344 5 0
+@ 462 item 0 10 0 1 10 0
+@ 476 item 0 10 0 268 1 9
+@ 490 kill 6
+@ 491 clear
+@ 491 give 0 3 5 0
+@ 491 give 9 1 5 0
+@ 491 give 12 4 3 0
+@ 492 set 0 10 2 1 0
+@ 492 look 0 35
+@ 493 mouse 2 down
+@ 494 mouse 2 up
+@ 495 set 0 10 2 2 0
+@ 495 look 0 35
+@ 496 mouse 2 down
+@ 497 mouse 2 up
+@ 498 set 0 10 2 4 0
+@ 498 look 0 35
+@ 499 mouse 2 down
+@ 500 mouse 2 up
+@ 501 set 0 10 2 7 0
+@ 501 look 0 35
+@ 502 mouse 2 down
+@ 503 mouse 2 up
+@ 504 set 0 10 2 43 0
+@ 504 look 0 35
+@ 505 mouse 2 down
+@ 506 mouse 2 up
+@ 507 set 0 10 2 5 0
+@ 507 look 0 35
+@ 508 mouse 2 down
+@ 509 mouse 2 up
+@ 510 set 0 10 2 64 0
+@ 510 look 0 35
+@ 511 mouse 2 down
+@ 512 mouse 2 up
+@ 513 set 0 10 2 63 0
+@ 513 look 0 35
+@ 514 mouse 2 down
+@ 515 mouse 2 up
+@ 516 set 0 10 2 55 0
+@ 516 look 0 35
+@ 517 mouse 2 down
+@ 518 mouse 2 up
+@ 519 set 0 10 2 59 7
+@ 519 look 0 35
+@ 520 mouse 2 down
+@ 521 mouse 2 up
+@ 522 set 0 10 2 0 0
+@ 522 look 0 -80
+@ 523 mouse 2 down
+@ 524 mouse 2 up
+@ 525 key h9 down
+@ 526 key h9 up
+@ 527 key h1 down
+@ 528 key h1 up
+@ 529 wheel 1
+@ 530 wheel 1
+@ 531 wheel -1
+@ 532 wheel -1
+@ 533 wheel -1
+@ 534 wheel 1
+@ 535 clear
+@ 535 give 39 86 1 0
+@ 535 give 38 299 1 47
+@ 535 give 36 301 1 38
+@ 535 give 0 261 1 0
+@ 535 give 1 268 1 58
+@ 536 key h1 down
+@ 537 key h1 up
+@ 538 mouse 1 down
+@ 540 mouse 1 up
+@ 541 set 0 10 0 51 0
+@ 571 set 0 10 0 0 0
+@ 573 key h2 down
+@ 574 key h2 up
+@ 575 spawn Pig 0 10 2
+@ 575 look 0 30
+@ 578 mouse 0 down
+@ 579 mouse 0 up
+@ 592 mouse 0 down
+@ 593 mouse 0 up
+@ 606 health 0
+@ 631 respawn
+@ 635 tp 0.5 10 0.5
+@ 635 kill 30
+@ 637 clear
+@ 637 give 0 358 2 0
+@ 637 give 1 358 1 1
+@ 637 give 2 358 1 0
+@ 637 give 36 358 1 0
+@ 638 key h1 down
+@ 639 key h1 up
+@ 652 key h2 down
+@ 653 key h2 up
+@ 666 key h3 down
+@ 667 key h3 up
+@ 680 fill 24 -60 24 47 20 39 0 0
+@ 680 fill -40 12 24 -24 12 40 20 0
+@ 680 fill -40 -60 -40 -32 10 -32 9 0
+@ 680 fill -28 10 -40 -20 10 -32 9 0
+@ 710 fill 469 70 469 471 70 471 1 0
+@ 710 tp 470.5 71 470.5
+@ 730 fill -471 70 -471 -469 70 -469 1 0
+@ 730 tp -470.5 71 -470.5
+@ 750 fill 699 70 -1 701 70 1 1 0
+@ 750 tp 700.5 71 0.5
+@ 770 fill -701 70 -1 -699 70 1 1 0
+@ 770 tp -700.5 71 0.5
+@ 790 fill -1 70 699 1 70 701 1 0
+@ 790 tp 0.5 71 700.5
+@ 810 fill -1 70 -701 1 70 -699 1 0
+@ 810 tp 0.5 71 -700.5
