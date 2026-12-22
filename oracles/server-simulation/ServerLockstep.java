@@ -160,8 +160,8 @@ public final class ServerLockstep {
    * the line "# lockstep: publish-trace" also publishes its full trace as NAME.trace. The agreed
    * trace is always left at .worldline/lockstep/NAME.trace for local consumers.
    */
-  void loadProof(String entry) throws Exception {
-    if (!ServerLockstepCoverage.enabled() && twin.recordsEvidence())
+  void loadProof(String entry) throws Exception { // a confirming run is official, so it measures only that twin
+    if (twin.recordsEvidence() && ServerLockstepCoverage.officialOrOff())
       proof = FreezeProof.load(root, VerifyReceipt.receipts(root, entry), List.of("artifacts",
           "oracles/server-simulation/" + game.mappedSources), twin.version());
   }

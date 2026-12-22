@@ -17,7 +17,7 @@ final class ClientstepTwins {
   private static final String HEADLESS = "CLIENTSTEP_HEADLESS=awt:true,display:false,lwjgl-natives:false";
   private final ClientstepWorkspace w;
   private final Path classes;
-  private Path official; // the untouched client JAR, SHA-256-checked once per agree
+  private volatile Path official; // the untouched client JAR, SHA-256-checked once per agree
   private Path[] preHeadless;
   private Path[] preConnect;
 
@@ -26,7 +26,7 @@ final class ClientstepTwins {
     this.classes = classes;
   }
 
-  private Path[] ensurePre(boolean connect, ClientstepConnectRun server) throws Exception {
+  private synchronized Path[] ensurePre(boolean connect, ClientstepConnectRun server) throws Exception {
     if (connect) {
       if (preConnect == null) {
         preConnect = w.preRewritten(classes, "connect",
@@ -42,8 +42,8 @@ final class ClientstepTwins {
   }
 
   /**
-   * Runs both twins twice and returns the single agreed trace hash. At most two game JVMs run at
-   * once (the two runs of one twin), so a host never holds more than two 1 GB heaps for this. The
+   * Runs both twins twice and returns the single agreed trace hash. At most two game JVMs of one case
+   * run at once (the two runs of one twin); each takes a slot of the machine's budget (GameSlots). The
    * agreed trace is kept as NAME.trace; the per-process traces and run directories are deleted
    * once they have been compared.
    */
@@ -152,8 +152,8 @@ final class ClientstepTwins {
   }
 
   /**
-   * Runs one official client JVM (or connect server and client pair) instrumented with JaCoCo, one game
-   * process at a time, and returns its trace SHA-256 for the caller to check against the frozen evidence.
+   * Runs one official client JVM (or connect server and client pair) instrumented with JaCoCo and
+   * returns its trace SHA-256 for the caller to check against the frozen evidence.
    */
   String officialCoverageOnce(Path script) throws Exception {
     String name = ClientstepWorkspace.stem(script);

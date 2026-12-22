@@ -61,13 +61,9 @@ final class ServerLockstepLedger {
     return scripts.stream().filter(script -> keep.contains(ServerLockstep.stem(script))).toList();
   }
 
-  /** {@code WORLDLINE_LOCKSTEP_PARALLEL}, 1 to 4 (coverage runs one script at a time). */
+  /** The scripts run at once: {@link GameSlots#lockstepCases}. */
   static int parallel() {
-    int parallel = Integer.parseInt(System.getenv().getOrDefault("WORLDLINE_LOCKSTEP_PARALLEL", "1"));
-    if (parallel < 1 || parallel > 4) throw new IllegalStateException("WORLDLINE_LOCKSTEP_PARALLEL must be 1..4");
-    if (parallel > 1 && ServerLockstepCoverage.enabled())
-      throw new IllegalStateException("coverage runs one script at a time");
-    return parallel;
+    return GameSlots.lockstepCases(System.getenv("WORLDLINE_LOCKSTEP_PARALLEL"), GameSlots.slots());
   }
 
   /**

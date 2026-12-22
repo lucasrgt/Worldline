@@ -36,6 +36,7 @@ public final class GameSlotsTest {
       throw new IllegalArgumentException("no arguments expected");
     System.setProperty("worldline.psi.max", "0"); // the self-test must not wait for host load
     pressureParsing();
+    lockstepCases();
     Path directory = ROOT.resolve(".worldline/game-slots-test");
     if (Files.exists(directory))
       SafeTreeDelete.delete(directory);
@@ -44,6 +45,19 @@ public final class GameSlotsTest {
     crashFreesSlots(directory);
     SafeTreeDelete.delete(directory);
     System.out.println("  game slots self-test: passed");
+  }
+
+  private static void lockstepCases() {
+    int[][] slotsAndCases = {{1, 1}, {2, 1}, {4, 2}, {8, 4}, {32, 4}};
+    for (int[] pair : slotsAndCases)
+      if (GameSlots.lockstepCases(null, pair[0]) != pair[1] || GameSlots.lockstepCases("3", pair[0]) != 3)
+        throw new IllegalStateException("wrong number of lockstep cases for " + pair[0] + " slots");
+    for (String raw : List.of("0", "5"))
+      try {
+        GameSlots.lockstepCases(raw, 8);
+        throw new AssertionError("WORLDLINE_LOCKSTEP_PARALLEL=" + raw + " was accepted");
+      } catch (IllegalStateException expected) { // 1 to 4 only
+      }
   }
 
   private static void noDeadlock(Path directory) throws Exception {

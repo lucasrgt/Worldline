@@ -28,6 +28,11 @@ final class ServerLockstepCoverage {
     return "1".equals(System.getenv("WORLDLINE_LOCKSTEP_COVERAGE"));
   }
 
+  /** Whether one official process gives this run all it measures: coverage is off, or measures the official twin. */
+  static boolean officialOrOff() {
+    return !enabled() || targetTwin().equals("official");
+  }
+
   static String targetTwin() {
     String twin = System.getenv("WORLDLINE_LOCKSTEP_COVERAGE_TWIN");
     return "mapped".equals(twin) ? "mapped" : "official";

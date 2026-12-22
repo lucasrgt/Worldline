@@ -8,6 +8,8 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Properties;
+import java.util.concurrent.ConcurrentSkipListMap;
+import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.stream.Stream;
 
 /**
@@ -18,10 +20,11 @@ import java.util.stream.Stream;
  */
 public final class ClientstepRunner {
   private final ClientstepWorkspace w;
-  private final java.util.Map<String, String> checked = new java.util.TreeMap<>(); // the receipt's cases
-  private final List<String> customDiffs = new ArrayList<>(); // cases that differ: reported, then failed
-  private final java.util.Map<String, String> differ = new java.util.TreeMap<>(); // case -> frozen hash
-  private final java.util.Map<String, String> confirmed = new java.util.TreeMap<>(); // case -> its 4/4 commit
+  // several cases run at once (ClientstepLedger.each), so these are safe to share
+  private final Map<String, String> checked = new ConcurrentSkipListMap<>(); // the receipt's cases
+  private final List<String> customDiffs = new CopyOnWriteArrayList<>(); // cases that differ: reported, then failed
+  private final Map<String, String> differ = new ConcurrentSkipListMap<>(); // case -> frozen hash
+  private final Map<String, String> confirmed = new ConcurrentSkipListMap<>(); // case -> its 4/4 commit
   private final java.util.Map<String, FreezeProof> proofs = new java.util.HashMap<>();
 
   private ClientstepRunner(ClientstepGame game) {
@@ -123,12 +126,11 @@ public final class ClientstepRunner {
       sealed = ClientstepLedger.evidence(w, entry(), selector.startsWith("connect") ? "connect/" : "", scripts,
           script -> evidence(twins, script, false), customDiffs, differ, checked);
     } else if (selector.equals("verify") || selector.equals("freeze")) {
-      for (Path script : ClientstepLedger.only(evidenceScripts(evidence), "", selector.equals("freeze")))
-        evidence(twins, script, selector.equals("freeze"));
+      ClientstepLedger.each(ClientstepLedger.only(evidenceScripts(evidence), "", selector.equals("freeze")),
+          script -> evidence(twins, script, selector.equals("freeze")));
     } else if (selector.equals("connect-verify") || selector.equals("connect-freeze")) {
-      for (Path script : ClientstepLedger.only(evidenceScripts(connect), "connect/", // a server and client pair
-          selector.equals("connect-freeze")))
-        evidence(twins, script, selector.equals("connect-freeze"));
+      ClientstepLedger.each(ClientstepLedger.only(evidenceScripts(connect), "connect/", // server and client pairs
+          selector.equals("connect-freeze")), script -> evidence(twins, script, selector.equals("connect-freeze")));
     } else if (selector.startsWith("connect-verify:") || selector.startsWith("connect-freeze:")) {
       Path script = connect.resolve(selector.substring(selector.indexOf(':') + 1) + ".script");
       require(Files.isRegularFile(script), "connect evidence script not found: " + script);
@@ -211,11 +213,11 @@ public final class ClientstepRunner {
    * The 4/4 proofs a freeze may reuse (FreezeProof): headless and connect cases read their own receipts.
    * The toolchain is the pinned artifacts and the b1.7.3 client and mappings pins.
    */
-  private FreezeProof proof(Path script) throws Exception {
+  private synchronized FreezeProof proof(Path script) throws Exception {
     String prefix = ClientstepConnectRun.connect(script) ? "connect-" : "";
     FreezeProof proof = proofs.get(prefix);
     if (proof == null) {
-      proof = w.coverage || !w.twin.recordsEvidence() ? FreezeProof.NONE
+      proof = !w.twin.recordsEvidence() ? FreezeProof.NONE // coverage measures the official run it keeps
           : FreezeProof.load(w.root, VerifyReceipt.receipts(w.root, entry()),
               List.of("artifacts", "evidence/b1.7.3/vanilla/protocol/smokes/controlled-client-tick/smoke.properties"),
               prefix, "4/4 MATCH", w.twin.version());
@@ -232,12 +234,11 @@ public final class ClientstepRunner {
     List<Path> scripts = colon >= 0
         ? List.of(directory.resolve(selector.substring(colon + 1) + ".script"))
         : evidenceScripts(directory);
-    for (Path script : scripts) {
+    ClientstepLedger.each(scripts, script -> {
       require(Files.isRegularFile(script), "evidence script not found: " + script);
-      String name = ClientstepWorkspace.stem(script);
       String sha = twins.officialCoverageOnce(script);
-      verifyFrozen(script, name, sha, "official coverage MATCH");
-    }
+      verifyFrozen(script, ClientstepWorkspace.stem(script), sha, "official coverage MATCH");
+    });
     new ClientstepCoverage(w).report();
     if (!customDiffs.isEmpty())
       throw new IllegalStateException("client lockstep (" + w.game.id + ") official coverage: "

@@ -150,8 +150,15 @@ public final class VerifyFastTest {
     commands.add(List.of(java(), "-cp", classpath, "EvidencePin", "seal", "vanilla/saves"));
     commands.add(List.of(java(), "-cp", classpath, "ChangedDomains", "run"));
     commands.add(List.of(java(), "-cp", classpath, "ExternalConformance", "--qualify=vanilla/protocol"));
+    // Each command stops before it does any work, so half the processors can hold one each.
+    var pool = java.util.concurrent.Executors.newFixedThreadPool(
+        Math.max(1, Math.min(6, Runtime.getRuntime().availableProcessors() / 2)));
+    List<java.util.concurrent.Future<?>> running = new ArrayList<>();
     for (List<String> command : commands)
-      refused(command, empty, "fast");
+      running.add(pool.submit(() -> { refused(command, empty, "fast"); return null; }));
+    pool.shutdown();
+    for (var result : running)
+      result.get();
     List<String> flagged = new ArrayList<>(source(new String[] {"oracles/worldgen/TerrainOracle", "freeze"}));
     flagged.add("--fast");
     refused(flagged, empty, null);

@@ -63,7 +63,7 @@ final class ClientstepLedger {
           failure == null ? "" : failure, -1);
     };
     return CaseSuiteRun.run(w.root, entry, cases, closure(w.root), frozenById, w.twin.version(),
-        w.twin.recordsEvidence(), 1, single);
+        w.twin.recordsEvidence(), parallel(), single);
   }
 
   /**
@@ -83,6 +83,28 @@ final class ClientstepLedger {
       if (selected.contains(prefix + ClientstepWorkspace.stem(script)))
         kept.add(script);
     return kept;
+  }
+
+  /** The cases run at once: {@link GameSlots#lockstepCases}. */
+  static int parallel() {
+    return GameSlots.lockstepCases(System.getenv("WORLDLINE_LOCKSTEP_PARALLEL"), GameSlots.slots());
+  }
+
+  /** Runs {@code check} on every script, up to {@link #parallel} at once; fails after the last one, naming each. */
+  static void each(List<Path> scripts, Evidence check) throws Exception {
+    var pool = java.util.concurrent.Executors.newFixedThreadPool(parallel());
+    List<java.util.concurrent.Future<?>> running = new ArrayList<>();
+    for (Path script : scripts)
+      running.add(pool.submit(() -> { check.run(script); return null; }));
+    pool.shutdown();
+    List<String> failures = new ArrayList<>();
+    for (var result : running)
+      try {
+        result.get();
+      } catch (java.util.concurrent.ExecutionException error) {
+        failures.add(String.valueOf(error.getCause().getMessage()));
+      }
+    ClientstepWorkspace.require(failures.isEmpty(), String.join("; ", failures));
   }
 
   /** The scripts by name (their stem). */
@@ -111,7 +133,7 @@ final class ClientstepLedger {
 
   /**
    * The ledger verify of a headless or connect evidence directory: each script runs through {@code check},
-   * which reports a divergence by growing {@code diffs}. Afterwards {@code diffs} lists the cases that did
+   * which reports a divergence by adding its name to {@code diffs}. Afterwards {@code diffs} lists the cases that did
    * not end PASS, a case that ended PASS leaves {@code differ}, and a sealed list adds every frozen hash to
    * {@code checked}. Returns whether the list is sealed.
    */
@@ -119,9 +141,9 @@ final class ClientstepLedger {
       List<String> diffs, Map<String, String> differ, Map<String, String> checked) throws Exception {
     Map<String, String> frozen = frozen(scripts);
     CaseSuiteRun.Outcome outcome = verify(w, entry, prefix, byName(scripts), frozen, false, (name, script) -> {
-      int before = diffs.size();
+      diffs.remove(name); // a retry answers for itself
       check.run(script);
-      return diffs.size() == before ? null : "diverged from its frozen sha256";
+      return diffs.contains(name) ? "diverged from its frozen sha256" : null;
     });
     diffs.clear();
     outcome.results().forEach((id, result) -> {

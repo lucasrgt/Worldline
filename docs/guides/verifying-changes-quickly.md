@@ -119,7 +119,8 @@ describes its evidence, so verify-fast is enough for it.
 
 A freeze of the server lockstep (b1.7.3 and 1.2.5 vanilla) and of the client lockstep (headless,
 connect and real-window cases) runs the full 4/4 only for the cases that need it. A case whose
-proof still holds runs the official JAR once, and that run must reproduce its frozen hash. The
+proof still holds runs the official JAR once, and that run must reproduce its frozen hash. With
+coverage on, that one run also gives the case's coverage of the official JAR. The
 proof holds when a full receipt of the entry lists the case with its current hash, was made on the
 running harness JDK and the running [game JDK](../reference/game-jdk.md) (its `game.jdk`) at a
 commit in HEAD's history, and nothing has changed since that commit in:

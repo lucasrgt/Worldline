@@ -135,18 +135,28 @@ final class ClientstepConnectRun {
 
   private Path preWireServer(boolean mc125) throws Exception {
     List<String> props = mc125 ? List.of("-Dwire.compat=1.2.5-server") : List.of();
-    return TwinJava.runPreRewrite(w.root, classes.resolve("wire-launcher"), props,
-        "WireRewriter", "all", w.serverJar(), classes.resolve("pre-wire-server.jar"));
+    synchronized (ClientstepConnectRun.class) {
+      return TwinJava.runPreRewrite(w.root, classes.resolve("wire-launcher"), props,
+          "WireRewriter", "all", w.serverJar(), classes.resolve("pre-wire-server.jar"));
+    }
   }
 
   private Path preWireClient(boolean mc125, Path peerJar) throws Exception {
     List<String> props = mc125 ? List.of("-Dwire.compat=1.2.5-client") : List.of();
-    return TwinJava.runPreRewrite(w.root, classes.resolve("wire-launcher"), props,
-        "WireRewriter", "client", peerJar, classes.resolve("pre-wire-client.jar"));
+    synchronized (ClientstepConnectRun.class) {
+      return TwinJava.runPreRewrite(w.root, classes.resolve("wire-launcher"), props,
+          "WireRewriter", "client", peerJar, classes.resolve("pre-wire-client.jar"));
+    }
   }
 
   /** The wire oracle's single-client fixture world, built on first use (one game process). */
   private Path wireFixture() throws Exception {
+    synchronized (ClientstepConnectRun.class) { // one case builds it, the others wait
+      return builtWireFixture();
+    }
+  }
+
+  private Path builtWireFixture() throws Exception {
     boolean mc125 = w.game.is125();
     String name = w.twin.isCustom() ? "fixture-wire-jdk" + w.twin.major() : "fixture-wire";
     Path fixture = w.out.resolve(name), world = fixture.resolve("world");

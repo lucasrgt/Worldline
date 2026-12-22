@@ -209,8 +209,6 @@ public final class ChangedOracles {
     GameJdk.load(root).selectTwin(root, evidence, builder.environment()); // the JDK the frozen hashes are on
     System.out.println("changed oracles: " + target.id() + " game JDK "
         + GameJdk.pinValue(GameJdk.load(root).evidenceJdk(root, evidence)));
-    if (target.command().contains("--server-lockstep")) // one process per case: two cases at once, longest first
-      builder.environment().putIfAbsent("WORLDLINE_LOCKSTEP_PARALLEL", "2");
     builder.environment().remove("DISPLAY");
     builder.environment().remove("WAYLAND_DISPLAY");
     long started = System.nanoTime();

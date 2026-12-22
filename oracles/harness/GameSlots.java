@@ -108,6 +108,16 @@ final class GameSlots {
     }
   }
 
+  /**
+   * The lockstep cases a runner starts at once: {@code raw} (WORLDLINE_LOCKSTEP_PARALLEL) when set, 1 to 4, else
+   * half the slots, at most 4. Every game process still takes a slot, so this only bounds the queue.
+   */
+  static int lockstepCases(String raw, int slots) {
+    int cases = raw == null || raw.isBlank() ? Math.max(1, Math.min(4, slots / 2)) : Integer.parseInt(raw.trim());
+    if (cases < 1 || cases > 4) throw new IllegalStateException("WORLDLINE_LOCKSTEP_PARALLEL must be 1..4");
+    return cases;
+  }
+
   static int slots() {
     String value = System.getenv(ENV);
     int slots = value == null || value.isBlank() ? DEFAULT : Integer.parseInt(value.trim());

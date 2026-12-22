@@ -28,7 +28,7 @@ WORLDLINE_LOCKSTEP_SCRIPT=path java gate/Gate.java --server-lockstep run [--game
 | --- | --- | --- |
 | `WORLDLINE_LOCKSTEP_GAME` | `b1.7.3` | target game version (`b1.7.3` or `1.2.5`); overridden by `--game` |
 | `WORLDLINE_LOCKSTEP_PROCESSES` | 2 | twin JVMs running at once (1..4); each runs with `-Xmx1g` |
-| `WORLDLINE_LOCKSTEP_PARALLEL` | 1 | evidence scripts run at once (1..4); must be 1 with coverage |
+| `WORLDLINE_LOCKSTEP_PARALLEL` | half the slots, at most 4 | evidence scripts run at once (1..4), also with coverage |
 | `WORLDLINE_LOCKSTEP_COVERAGE` | unset | `1` runs the first process of `WORLDLINE_LOCKSTEP_COVERAGE_TWIN` under JaCoCo |
 | `WORLDLINE_LOCKSTEP_COVERAGE_TWIN` | `official` | `official` (b1.7.3 JAR) or `mapped` (debug line + branch coverage) |
 
@@ -40,7 +40,9 @@ byte-identical. Two runs per twin prove run-to-run determinism; mapped against o
 driver does not depend on decompiler artifacts. After agreement one copy is kept at
 `.worldline/lockstep/<name>.trace`; the other runs and their world directories are deleted.
 `verify` of the <!-- worldline:value manifest.b173.vanilla.server-simulation.cases -->88<!-- /worldline:value --> vanilla evidence scripts runs four processes per case under the shared 8-slot
-host pool (`WORLDLINE_LOCKSTEP_PROCESSES=2`, `WORLDLINE_LOCKSTEP_PARALLEL=1..4`).
+host pool (`WORLDLINE_LOCKSTEP_PROCESSES=2`, four cases at once). A `freeze` runs four processes only for a
+case without a valid 4/4 proof; it confirms every other case with one official process, which also gives its
+coverage. See [freezing only what is new](../guides/verifying-changes-quickly.md#freezing-only-what-is-new).
 
 ## Layout
 
