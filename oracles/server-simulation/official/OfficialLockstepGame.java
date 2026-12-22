@@ -65,6 +65,11 @@ final class OfficialLockstepGame implements LockstepGame {
   }
 
   @Override
+  public void console(String command) {
+    worlds.server.a(command, worlds.server); // addCommand
+  }
+
+  @Override
   public void connect(LockstepConnection connection, boolean op) {
     players.connect(connection, op);
   }

@@ -48,13 +48,16 @@ final class LockstepFaults {
     setup = script.inputs(0);
     LockstepScript.require(setup.isEmpty() || script.version == 2 || script.version == 3,
         "fault inputs edit Beta 1.7.3 saves (version 2 or 3)");
+    for (String[] op : setup) // the server reads its list files before it builds the worlds
+      if (op[2].equals("lines"))
+        apply(op, null);
   }
 
   /** Twin hook: the save initWorld finds is on disk and no World has read it yet. */
   static void beforeWorlds() {
     ran = true;
     for (String[] op : setup)
-      setupEchoes.add(apply(op, null));
+      setupEchoes.add(op[2].equals("lines") ? echo(op, true) : apply(op, null));
   }
 
   /** Echoes of the tick-0 inputs (0 for each when the twin has no such hook). */
@@ -72,7 +75,8 @@ final class LockstepFaults {
         case "nbt":
           return echo(op, nbt(target(op[1], spawn), op[2], op[3], op.length > 4 ? op[4] : ""));
         case "fault-file":
-          return echo(op, file(target(op[1], spawn), op[2]));
+          return echo(op, op[2].equals("lines") ? lines(target(op[1], spawn), op)
+              : file(target(op[1], spawn), op[2]));
         case "fault-chunk":
           return echo(op, chunk(new int[] {spawn[0] + Integer.parseInt(op[1]) >> 4,
               spawn[2] + Integer.parseInt(op[2]) >> 4}, op[3]));
@@ -127,6 +131,13 @@ final class LockstepFaults {
     return true;
   }
 
+  /** {@code lines A B}: a list file with these entries, as an administrator's editor leaves it. */
+  private static boolean lines(Object target, String[] op) throws IOException {
+    LockstepScript.require(LISTS.contains(op[1]), "fault-file lines writes a list file: " + op[1]);
+    Files.write(((File) target).toPath(), Arrays.asList(op).subList(3, op.length));
+    return true;
+  }
+
   /**
    * {@code block} moves the file aside (when present) and puts an empty directory in its place;
    * {@code restore} undoes that; {@code garbage} overwrites every byte of the file with 0xEE.
@@ -158,7 +169,7 @@ final class LockstepFaults {
         return true;
       }
       default:
-        throw new IllegalArgumentException("fault-file mode is block, restore or garbage: " + mode);
+        throw new IllegalArgumentException("fault-file mode is block, restore, garbage or lines: " + mode);
     }
   }
 

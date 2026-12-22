@@ -59,6 +59,11 @@ final class MappedLockstepGame implements LockstepGame {
   }
 
   @Override
+  public void console(String command) {
+    worlds.server.addCommand(command, worlds.server);
+  }
+
+  @Override
   public void connect(LockstepConnection connection, boolean op) {
     players.connect(connection, op);
   }

@@ -68,6 +68,11 @@ interface LockstepGame {
    */
   void connect(LockstepConnection connection, boolean op);
 
+  /** Queues a line of the server's own console (ServerGUI, ThreadCommandReader): addCommand. */
+  default void console(String command) {
+    throw new IllegalArgumentException("this game has no console input");
+  }
+
   /**
    * Version 2: the world inputs use, ignite and break act through this connection's
    * EntityPlayerMP and its ItemInWorldManager (false while it is not logged in).

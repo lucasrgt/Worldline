@@ -12,7 +12,7 @@ final class LockstepPlayerInputs {
       "move", "look", "movelook", "flying", "steer", "slot", "dig-start", "dig-finish",
       "dig-status", "drop", "place", "use-air", "attack", "interact", "click", "close",
       "respawn", "chat", "sneak", "wake", "swing", "sign", "pset", "pfill", "pitem", "pspawn",
-      "enchant", "stop-use", "sprint", "creative-slot", "abilities", "tp", "mpkt", "eof"));
+      "enchant", "stop-use", "sprint", "creative-slot", "abilities", "tp", "mpkt", "eof", "mute"));
 
   private final LockstepGame game;
   private final List<LockstepClient> clients;
@@ -34,9 +34,12 @@ final class LockstepPlayerInputs {
       LockstepScript.require(!op[2].equals("anchor"), "the name anchor is reserved");
       LockstepScript.require(index == clients.size(), "login " + index + " must be client " + clients.size());
       LockstepConnection connection = new LockstepConnection(index, op[2]);
-      clients.add(new LockstepClient(connection, game.protocol(), game::itemHasWireNbt));
+      LockstepClient client = new LockstepClient(connection, game.protocol(), game::itemHasWireNbt);
+      if (op.length > 4) // the protocol version the login names
+        client.loginVersion = i(op[4]);
+      clients.add(client);
       game.connect(connection, op[3].equals("1"));
-      return "i login " + index + " " + op[2] + " " + op[3] + " 1";
+      return "i login " + index + " " + op[2] + " " + op[3] + (op.length > 4 ? " " + op[4] : "") + " 1";
     }
     LockstepScript.require(index >= 0 && index < clients.size(), "no client " + index);
     LockstepClient client = clients.get(index);
@@ -49,6 +52,10 @@ final class LockstepPlayerInputs {
         client.state = LockstepClient.State.CLOSED;
       }
       return line.append(open ? " 1" : " 0").toString();
+    }
+    if (op[0].equals("mute")) { // in any state: a client that hangs, with its socket still open
+      client.muted = true;
+      return line.append(" 1").toString();
     }
     if (!client.playing())
       return line.append(" 0").toString();

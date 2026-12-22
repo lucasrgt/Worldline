@@ -254,7 +254,8 @@ Additional header keys: `nether-rand-seed`, `nether-dist-seed` (required), `neth
 (default 1), optional `animals 0|1` (default equal to `mobs`, controlling `spawn-animals`
 independently of `spawn-monsters`; echoed in `config` only when different from `mobs`),
 `max-players N` (1..256, default 20, written to `server.properties`; the server
-refuses a login once `N` players are online), `time T`, `rain T R`, `thunder T R` and
+refuses a login once `N` players are online), `white-list 0|1` (default 0, the property of the same
+name), `time T`, `rain T R`, `thunder T R` and
 `spawn X Y Z`. There is no `difficulty` key:
 Beta 1.7.3 `initWorld` sets `difficultySetting` to `spawn-monsters ? 1 : 0` and nothing else
 writes it, so a script with one is rejected. `anchor` is `none` or `client`; `preload` must be 196.
@@ -286,9 +287,10 @@ Expanded inputs take the place of their line among the inputs of each tick.
 
 | Op | Packet or effect |
 | --- | --- |
-| `login P name op` | new connection; `op 1` runs `opPlayer` first. `anchor` is reserved |
+| `login P name op [version]` | new connection; `op 1` runs `opPlayer` first. `anchor` is reserved. `version` is the protocol number the login names, for a client of another release |
 | `logout P` | `Packet255KickDisconnect` |
 | `eof P` | the client's socket closes without `Packet255`: packets it had queued are lost and the server's reader calls `networkShutdown("disconnect.endOfStream")`, which `processReadPackets` hands to the handler's `handleErrorMessage`. It acts in every connection state (also during login) and echoes 0 once the connection is closed |
+| `mute P` | the client hangs with its socket open: what it would send from now on never reaches the server. It acts in every connection state |
 | `move P dx dy dz ground` / `look P yaw pitch ground` / `movelook P dx dy dz yaw pitch ground` / `flying P ground` | `Packet11` / `12` / `13` / `10` |
 | `steer P mx mz yaw pitch` | riding `Packet13` (y and stance -999) |
 | `slot P n` | `Packet16BlockItemSwitch` |
@@ -304,6 +306,10 @@ Expanded inputs take the place of their line among the inputs of each tick.
 | `pset` / `pfill` / `pitem` / `pspawn P dx dy dz ...` | world `set` / `fill` / `item` / `spawn` relative to the client's feet cell |
 | `tp P X Y Z` | `NetServerHandler.teleportTo` (the server's own teleport, as respawn uses it) to absolute X Y Z with the player's yaw and pitch; the client echoes the `Packet13` as for any teleport |
 
+`@ TICK console TEXT` types a line at the server's own console (`MinecraftServer.addCommand`, which the
+window and the terminal reader both call); `_` stands for a space, and the echo is `i console TEXT 1`.
+Only the Beta 1.7.3 twins have it.
+
 ### Fault inputs (Beta 1.7.3, versions 2 and 3)
 
 Fault inputs change the files the game itself opens in the run directory and never touch game
@@ -318,6 +324,7 @@ reads the save. Their echoes follow the `setup` line.
 | `fault-file FILE block` | moves the file aside (when present) and puts an empty directory at its path: the game's next open throws `FileNotFoundException` |
 | `fault-file FILE restore` | removes that directory and moves the file back |
 | `fault-file FILE garbage` | overwrites every byte of the file with `0xEE`, so a gzip read fails |
+| `fault-file LIST lines [NAME ...]` | writes a list file with these entries, one per line; at tick 0 it is written before the server reads its lists |
 | `fault-chunk DX DZ MODE` | damages the region-file entry of the chunk holding the block offset DX DZ from spawn: `garbage` (compressed bytes), `version` (compression version 3), `length` (a length past its sectors), `truncate` (the file ends where the chunk starts) |
 
 TARGET is `level` (`world/level.dat`), `player:NAME` (`world/players/NAME.dat`), or
@@ -352,7 +359,8 @@ packet codec (`Packet.readPacket`), echoing `i mpkt P <channel> <wire-bytes> <sh
 ### Trace format (`lockstep-trace 2`)
 
 As version 1, plus `seeds2 nether-rand=.. nether-dist=..`, `config2 nether=.. pvp=.. time=..
-rain=.. thunder=..` (ending in ` max-players=N` when the script sets another value than 20), `spawn-1 x y z` (nether spawn), and no `anchor` line for a client anchor. With
+rain=.. thunder=..` (ending in ` max-players=N` when the script sets another value than 20, then ` white-list=1` when it
+is on), `spawn-1 x y z` (nether spawn), and no `anchor` line for a client anchor. With
 `nether 1` every tick (and the setup) adds a nether section after the overworld lines:
 `w -1 <summary>`, its `c+`/`c-`/`b`/`e` lines, its `h` lines at setup and its `d` lines. Then one
 line per client in index order:

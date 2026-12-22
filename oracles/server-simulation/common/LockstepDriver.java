@@ -75,11 +75,11 @@ final class LockstepDriver {
           + (script.pvp ? 1 : 0) + " level-type=" + script.levelType + " structures="
           + (script.structures ? 1 : 0) + " gamemode=" + script.gamemode + " difficulty=" + script.difficulty
           + " time=" + Arrays.toString(script.time) + " rain=" + Arrays.toString(script.rain) + " thunder="
-          + Arrays.toString(script.thunder) + maxPlayersSuffix());
+          + Arrays.toString(script.thunder) + propertiesSuffix());
     else if (v2)
       trace.line("config2 nether=" + (script.nether ? 1 : 0) + " pvp=" + (script.pvp ? 1 : 0) + " time="
           + Arrays.toString(script.time) + " rain=" + Arrays.toString(script.rain) + " thunder="
-          + Arrays.toString(script.thunder) + maxPlayersSuffix());
+          + Arrays.toString(script.thunder) + propertiesSuffix());
     if (script.modded) {
       LockstepScript.require(LockstepLoaderHooks.pinned().equals(LockstepLoaderHooks.pinned(script)),
           "the script's loader and mod lines differ from the run's pinned archives " + LockstepLoaderHooks.pinned());
@@ -198,16 +198,17 @@ final class LockstepDriver {
     game.select(0);
   }
 
-  /** {@code max-players} other than the server's default 20 ends the config2 line. */
-  private String maxPlayersSuffix() {
-    return script.maxPlayers != 20 ? " max-players=" + script.maxPlayers : "";
+  /** {@code max-players} and {@code white-list} other than the server's defaults end the config2 line. */
+  private String propertiesSuffix() {
+    return (script.maxPlayers != 20 ? " max-players=" + script.maxPlayers : "")
+        + (script.whiteList ? " white-list=1" : "");
   }
 
   private String serverProperties(boolean v4) {
     String base = "level-name=world\nlevel-seed=" + script.seed + "\nonline-mode=false\nallow-nether="
         + script.nether + "\npvp=" + script.pvp + "\nspawn-monsters=" + script.mobs + "\nspawn-animals="
         + script.animals + "\nallow-flight=false\nview-distance=10\nmax-players=" + script.maxPlayers
-        + "\nwhite-list=false\n"
+        + "\nwhite-list=" + script.whiteList + "\n"
         + "server-ip=\nserver-port=25565\n";
     if (!v4)
       return base;
@@ -226,6 +227,11 @@ final class LockstepDriver {
   private String apply(String[] input) {
     if ((script.version == 2 || script.version == 3) && LockstepFaults.OPS.contains(input[0]))
       return LockstepFaults.apply(input, spawn);
+    if (script.version >= 2 && input[0].equals("console")) { // a line typed at the server's own console
+      String command = String.join(" ", Arrays.copyOfRange(input, 1, input.length)).replace('_', ' ');
+      game.console(command);
+      return "i console " + command + " 1";
+    }
     if (script.version >= 2 && LockstepPlayerInputs.OPS.contains(input[0]))
       return players.apply(input);
     return worlds.apply(input);

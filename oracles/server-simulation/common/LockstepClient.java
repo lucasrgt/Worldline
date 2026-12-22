@@ -34,6 +34,10 @@ final class LockstepClient {
   double x, y, z;
   float yaw, pitch;
   String kick;
+  /** The version its login names; a vanilla client's is the protocol of its game. */
+  int loginVersion;
+  /** The client stops sending: what it would write from now on never reaches the server. */
+  boolean muted;
   private int movement;
   private double motionY;
   private MessageDigest received = HexDigest.sha256();
@@ -43,7 +47,7 @@ final class LockstepClient {
 
   LockstepClient(LockstepConnection connection, int protocol, java.util.function.IntPredicate hasNbt29) {
     this.connection = connection;
-    this.protocol = protocol;
+    this.protocol = loginVersion = protocol;
     this.hasNbt29 = hasNbt29;
     send(0x02, out -> LockstepWire.string(out, connection.name)); // Packet2Handshake
   }
@@ -120,7 +124,8 @@ final class LockstepClient {
         case 0x02: // Packet2Handshake: offline mode answers "-"; the client logs in
           if (state == State.HANDSHAKE) {
             state = State.LOGIN;
-            send(0x01, out -> LockstepWire.login(out, protocol, connection.name, LockstepLoaderHooks.isForge125()));
+            send(0x01, out ->
+                LockstepWire.login(out, loginVersion, connection.name, LockstepLoaderHooks.isForge125()));
           }
           break;
         case 0x01: { // Packet1Login
@@ -353,7 +358,7 @@ final class LockstepClient {
   }
 
   void raw(byte[] wire) {
-    if (state == State.CLOSED)
+    if (state == State.CLOSED || muted)
       return;
     connection.inbox.add(wire);
   }
