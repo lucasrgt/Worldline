@@ -1,0 +1,393 @@
+client-script 1
+# things done by hand in the Nether: water and lava poured, a bed used, a map, a compass and a clock held,
+# ice broken, a chest and a furnace used, a ghast shot, a journey with a rider and a window open, a
+# death there and the way back; then the same map in the overworld over water, sand and void
+seed 17320110709
+world flat
+render frames
+rand-seed 751
+dist-seed 752
+math-seed 753
+entity-seed 754
+container-seed 755
+display-seed 756
+difficulty 2
+ticks 1195
+digest-every 298
+entity-radius 8
+trace 5
+@ 0 time 6000
+@ 4 fill -4 19 -4 4 19 4 1 0
+@ 4 fill -4 20 -4 4 25 4 0 0
+@ 4 fill 0 20 0 1 20 0 49 0
+@ 4 fill 0 24 0 1 24 0 49 0
+@ 4 fill -1 21 0 -1 23 0 49 0
+@ 4 fill 2 21 0 2 23 0 49 0
+@ 4 set 0 21 0 51 0
+@ 25 fill -4 19 -4 4 19 4 1 0
+@ 25 fill -4 20 -4 4 25 4 0 0
+@ 25 fill 0 20 0 1 20 0 49 0
+@ 25 fill 0 24 0 1 24 0 49 0
+@ 25 fill -1 21 0 -1 23 0 49 0
+@ 25 fill 2 21 0 2 23 0 49 0
+@ 25 set 0 21 0 51 0
+@ 30 give 1 358 1 0
+@ 30 tp 0.5 21 0.5
+@ 160 respawn
+@ 161 health 20
+@ 161 kill 60
+@ 161 fill -8 43 -8 8 43 8 1 0
+@ 161 fill -8 44 -8 8 51 8 0 0
+@ 161 tp 0.5 44 0.5
+@ 162 fill -8 51 -8 8 51 8 1 0
+@ 162 set 3 44 3 1 0
+@ 162 tp 3.5 41.08 3.5
+@ 162 look 0 -90
+@ 162 give 0 326 1 0
+@ 163 mouse 1 down
+@ 164 mouse 1 up
+@ 165 tp 3.5 41.08 3.5
+@ 165 give 0 327 1 0
+@ 166 mouse 1 down
+@ 167 mouse 1 up
+@ 167 fill 1 44 1 5 46 5 0 0
+@ 167 set 3 44 3 1 0
+@ 167 tp 3.5 46.08 3.5
+@ 167 look 0 90
+@ 167 give 0 326 1 0
+@ 168 mouse 1 down
+@ 169 mouse 1 up
+@ 170 health 20
+@ 170 tp 3.5 46.08 3.5
+@ 170 give 0 327 1 0
+@ 171 mouse 1 down
+@ 172 mouse 1 up
+@ 172 fill 1 44 1 5 46 5 0 0
+@ 172 set 3 44 3 1 0
+@ 172 tp 3.5 42.88 1.1
+@ 172 look 0 0
+@ 172 give 0 326 1 0
+@ 173 mouse 1 down
+@ 174 mouse 1 up
+@ 175 tp 3.5 42.88 1.1
+@ 175 give 0 327 1 0
+@ 176 mouse 1 down
+@ 177 mouse 1 up
+@ 177 fill 1 44 1 5 46 5 0 0
+@ 177 set 3 44 3 1 0
+@ 177 tp 3.5 42.88 5.9
+@ 177 look -180 0
+@ 177 give 0 326 1 0
+@ 178 mouse 1 down
+@ 179 mouse 1 up
+@ 180 health 20
+@ 180 tp 3.5 42.88 5.9
+@ 180 give 0 327 1 0
+@ 181 mouse 1 down
+@ 182 mouse 1 up
+@ 182 fill 1 44 1 5 46 5 0 0
+@ 182 set 3 44 3 1 0
+@ 182 tp 1.1 42.88 3.5
+@ 182 look -90 0
+@ 182 give 0 326 1 0
+@ 183 mouse 1 down
+@ 184 mouse 1 up
+@ 185 tp 1.1 42.88 3.5
+@ 185 give 0 327 1 0
+@ 186 mouse 1 down
+@ 187 mouse 1 up
+@ 187 fill 1 44 1 5 46 5 0 0
+@ 187 set 3 44 3 1 0
+@ 187 tp 5.9 42.88 3.5
+@ 187 look 90 0
+@ 187 give 0 326 1 0
+@ 188 mouse 1 down
+@ 189 mouse 1 up
+@ 190 health 20
+@ 190 tp 5.9 42.88 3.5
+@ 190 give 0 327 1 0
+@ 191 mouse 1 down
+@ 192 mouse 1 up
+@ 192 fill 1 44 1 5 46 5 0 0
+@ 192 set 3 44 3 1 0
+@ 192 respawn
+@ 193 health 20
+@ 193 kill 60
+@ 193 fill -8 43 -8 8 43 8 1 0
+@ 193 fill -8 44 -8 8 51 8 0 0
+@ 193 tp 0.5 44 0.5
+@ 194 set 2 44 2 78 0
+@ 194 tp 2.5 45.21 2.5
+@ 194 look 0 90
+@ 194 give 0 326 1 0
+@ 195 mouse 1 down
+@ 196 mouse 1 up
+@ 196 set 2 44 -2 31 1
+@ 196 tp 2.5 45.88 -1.5
+@ 196 give 0 326 1 0
+@ 197 mouse 1 down
+@ 198 mouse 1 up
+@ 198 set -2 44 -2 20 0
+@ 198 set -2 45 -2 85 0
+@ 198 tp -1.5 46.08 -1.5
+@ 198 give 0 326 1 0
+@ 199 mouse 1 down
+@ 200 mouse 1 up
+@ 200 respawn
+@ 201 health 20
+@ 201 kill 60
+@ 201 fill -8 43 -8 8 43 8 1 0
+@ 201 fill -8 44 -8 8 51 8 0 0
+@ 201 tp 0.5 44 0.5
+@ 202 set 0 44 3 79 0
+@ 202 tp 0.5 46.08 3.5
+@ 202 give 0 257 1 0
+@ 203 mouse 0 down
+@ 217 mouse 0 up
+@ 218 set 0 44 3 89 0
+@ 218 tp 0.5 46.08 3.5
+@ 219 mouse 0 down
+@ 233 mouse 0 up
+@ 234 set 3 44 0 54 0
+@ 234 health 20
+@ 234 tp 3.5 46.08 0.5
+@ 234 give 0 0 0 0
+@ 235 mouse 1 down
+@ 236 mouse 1 up
+@ 237 respawn
+@ 238 set 3 44 0 61 0
+@ 238 tp 3.5 46.08 0.5
+@ 238 give 0 0 0 0
+@ 239 mouse 1 down
+@ 240 mouse 1 up
+@ 241 respawn
+@ 242 set 3 44 0 23 0
+@ 242 tp 3.5 46.08 0.5
+@ 242 give 0 0 0 0
+@ 243 mouse 1 down
+@ 244 mouse 1 up
+@ 245 respawn
+@ 246 set 3 44 0 58 0
+@ 246 tp 3.5 46.08 0.5
+@ 246 give 0 0 0 0
+@ 247 mouse 1 down
+@ 248 mouse 1 up
+@ 249 respawn
+@ 250 set 3 44 0 88 0
+@ 250 health 20
+@ 250 tp 3.5 45.98 0.5
+@ 250 give 0 39 1 0
+@ 251 mouse 1 down
+@ 252 mouse 1 up
+@ 252 tp 3.5 45.08 3.5
+@ 252 give 0 40 1 0
+@ 253 mouse 1 down
+@ 254 mouse 1 up
+@ 254 tp 3.5 45.08 3.5
+@ 254 give 0 295 1 0
+@ 255 mouse 1 down
+@ 256 mouse 1 up
+@ 256 tp -2.5 45.08 3.5
+@ 256 give 0 50 1 0
+@ 257 mouse 1 down
+@ 258 mouse 1 up
+@ 258 health 20
+@ 258 tp -2.5 45.08 -2.5
+@ 258 give 0 259 1 0
+@ 259 mouse 1 down
+@ 260 mouse 1 up
+@ 264 respawn
+@ 265 health 20
+@ 265 kill 60
+@ 265 fill -8 43 -8 8 43 8 1 0
+@ 265 fill -8 44 -8 8 51 8 0 0
+@ 265 tp 0.5 44 0.5
+@ 266 give 0 358 1 0
+@ 266 look 0 60
+@ 296 give 0 345 1 0
+@ 302 give 0 347 1 0
+@ 308 give 0 358 1 0
+@ 328 clear
+@ 328 give 0 276 1 0
+@ 328 give 1 262 20 0
+@ 328 spawn PigZombie 0 44 4
+@ 330 look 0 10
+@ 331 mouse 0 down
+@ 332 mouse 0 up
+@ 337 health 20
+@ 337 mouse 0 down
+@ 338 mouse 0 up
+@ 343 health 20
+@ 343 mouse 0 down
+@ 344 mouse 0 up
+@ 349 health 20
+@ 349 mouse 0 down
+@ 350 mouse 0 up
+@ 355 health 20
+@ 355 mouse 0 down
+@ 356 mouse 0 up
+@ 361 health 20
+@ 361 give 0 276 1 0
+@ 361 give 1 262 20 0
+@ 361 spawn Slime 0 44 4
+@ 363 look 0 10
+@ 364 mouse 0 down
+@ 365 mouse 0 up
+@ 370 health 20
+@ 370 mouse 0 down
+@ 371 mouse 0 up
+@ 376 health 20
+@ 376 mouse 0 down
+@ 377 mouse 0 up
+@ 382 health 20
+@ 382 mouse 0 down
+@ 383 mouse 0 up
+@ 388 health 20
+@ 388 mouse 0 down
+@ 389 mouse 0 up
+@ 394 health 20
+@ 394 give 0 261 1 0
+@ 394 give 1 262 20 0
+@ 394 spawn Ghast 0 44 4
+@ 396 look 0 10
+@ 397 mouse 1 down
+@ 398 mouse 1 up
+@ 403 health 20
+@ 403 mouse 1 down
+@ 404 mouse 1 up
+@ 409 health 20
+@ 409 mouse 1 down
+@ 410 mouse 1 up
+@ 415 health 20
+@ 415 mouse 1 down
+@ 416 mouse 1 up
+@ 421 health 20
+@ 421 mouse 1 down
+@ 422 mouse 1 up
+@ 427 health 20
+@ 467 health 20
+@ 467 kill 60
+@ 467 weather thunder 40
+@ 497 respawn
+@ 498 health 20
+@ 498 kill 60
+@ 498 fill -8 43 -8 8 43 8 1 0
+@ 498 fill -8 44 -8 8 51 8 0 0
+@ 498 tp 0.5 44 0.5
+@ 499 look 0 0
+@ 499 tp 0.5 45.08 2.3
+@ 499 look 0 66
+@ 499 give 0 355 1 0
+@ 500 mouse 1 down
+@ 501 mouse 1 up
+@ 503 health 20
+@ 503 tp 0.5 45.64 3.5
+@ 503 look 0 90
+@ 503 give 0 0 0 0
+@ 504 mouse 1 down
+@ 505 mouse 1 up
+@ 511 respawn
+@ 575 health 20
+@ 575 fill -4 19 -4 4 19 4 1 0
+@ 575 fill -4 20 -4 4 25 4 0 0
+@ 575 fill 0 20 0 1 20 0 49 0
+@ 575 fill 0 24 0 1 24 0 49 0
+@ 575 fill -1 21 0 -1 23 0 49 0
+@ 575 fill 2 21 0 2 23 0 49 0
+@ 575 set 0 21 0 51 0
+@ 576 tp 0.5 21 0.5
+@ 706 respawn
+@ 707 health 20
+@ 707 kill 60
+@ 707 fill -8 43 -8 8 43 8 1 0
+@ 707 fill -8 44 -8 8 51 8 0 0
+@ 707 tp 0.5 44 0.5
+@ 708 fill -4 43 -4 4 43 4 1 0
+@ 708 fill -4 44 -4 4 49 4 0 0
+@ 708 fill 0 44 0 1 44 0 49 0
+@ 708 fill 0 48 0 1 48 0 49 0
+@ 708 fill -1 45 0 -1 47 0 49 0
+@ 708 fill 2 45 0 2 47 0 49 0
+@ 708 set 0 45 0 51 0
+@ 709 health 20
+@ 709 tp 0.5 45 0.5
+@ 839 health 20
+@ 839 fill -4 19 -4 4 19 4 1 0
+@ 839 fill -4 20 -4 4 25 4 0 0
+@ 839 fill 0 20 0 1 20 0 49 0
+@ 839 fill 0 24 0 1 24 0 49 0
+@ 839 fill -1 21 0 -1 23 0 49 0
+@ 839 fill 2 21 0 2 23 0 49 0
+@ 839 set 0 21 0 51 0
+@ 840 tp 0.5 21 0.5
+@ 970 respawn
+@ 971 health 20
+@ 971 kill 60
+@ 971 fill -8 43 -8 8 43 8 1 0
+@ 971 fill -8 44 -8 8 51 8 0 0
+@ 971 tp 0.5 44 0.5
+@ 972 give 0 276 1 0
+@ 972 health 0
+@ 978 respawn
+@ 998 respawn
+@ 1002 health 20
+@ 1002 clear
+@ 1002 give 0 358 1 0
+@ 1002 fill -20 18 -20 20 19 20 1 0
+@ 1002 fill -20 20 -20 20 29 20 0 0
+@ 1002 fill -18 20 -18 -14 21 -4 9 0
+@ 1002 fill -12 20 -18 -8 22 -4 79 0
+@ 1002 fill -6 20 -18 -2 23 -4 20 0
+@ 1002 fill 0 20 -18 4 24 -4 12 0
+@ 1002 fill 6 20 -18 10 25 -4 5 0
+@ 1002 fill 12 20 -18 16 26 -4 9 0
+@ 1002 fill -18 20 4 18 20 18 78 0
+@ 1002 fill -18 -60 0 -12 127 3 0 0
+@ 1002 tp 0.5 28 0.5
+@ 1002 look 0 60
+@ 1002 tp 0.5 28 0.5
+@ 1014 tp 0.5 28 0.5
+@ 1026 tp 0.5 28 0.5
+@ 1038 tp 0.5 28 0.5
+@ 1050 tp 0.5 28 0.5
+@ 1062 tp 0.5 28 0.5
+@ 1074 tp 0.5 28 0.5
+@ 1086 tp 0.5 28 0.5
+@ 1098 tp 700.5 40 0.5
+@ 1104 tp -700.5 40 0.5
+@ 1110 tp 0.5 40 900.5
+@ 1116 tp 0.5 22 0.5
+@ 1136 respawn
+@ 1137 health 20
+@ 1137 give 0 1 5 0
+@ 1137 give 1 276 1 0
+@ 1137 key inventory down
+@ 1138 key inventory up
+@ 1139 gui move 20 120
+@ 1140 gui click 20 120
+@ 1141 slot 36 0
+@ 1142 gui click 20 120 1
+@ 1143 gui click 20 120
+@ 1144 gui move 410 120
+@ 1145 gui click 410 120
+@ 1146 slot 36 0
+@ 1147 gui click 410 120 1
+@ 1148 gui click 410 120
+@ 1149 gui move 213 6
+@ 1150 gui click 213 6
+@ 1151 slot 36 0
+@ 1152 gui click 213 6 1
+@ 1153 gui click 213 6
+@ 1154 gui move 213 234
+@ 1155 gui click 213 234
+@ 1156 slot 36 0
+@ 1157 gui click 213 234 1
+@ 1158 gui click 213 234
+@ 1159 gui move 170 60
+@ 1160 gui move 130 45
+@ 1161 gui move 296 45
+@ 1162 gui move 213 200
+@ 1163 slot 36 0
+@ 1164 health 0
+@ 1167 respawn
+@ 1185 settings
