@@ -75,6 +75,8 @@ final class RepositoryVerify {
         report.step("responsibilities", () -> ResponsibilityCheck.execute(root));
         report.step("commit-policy", () -> CommitPolicy.execute(root));
         report.step("ratchets", () -> RatchetCheck.execute(root));
+        List<String> modules = config.modules();
+        report.step("source-policy", () -> new RepositorySourcePolicy(root, config, modules).execute());
         report.step("harness-self-tests", () -> HarnessSelfTests.execute(root));
         report.step("pack-doctor", () -> run(Arrays.asList("python3", "-B", "loaders/packdoctor/run_tests.py",
                 System.getProperty("java.home"))));
@@ -108,8 +110,6 @@ final class RepositoryVerify {
         report.step("runtime-inputs", this::verifyRuntimeInputs);
         report.step("recompile-defects", () -> harness("RecompileDefectCheck"));
         report.step("collection-swaps", () -> harness("CollectionSwapCheck"));
-        List<String> modules = config.modules();
-        report.step("source-policy", () -> new RepositorySourcePolicy(root, config, modules).execute());
         prepareBuildDirectory();
         List<Path> outputs = new ArrayList<>();
         StepPool.run(List.of(

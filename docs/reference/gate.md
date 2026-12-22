@@ -111,11 +111,13 @@ measured times run alone.
    lists everything that is missing at once. A `tokei` version other than the pinned one and a
    Windows host are notes and do not fail. `WORLDLINE_PREREQUISITES=skip` turns the step off.
 1. `conflict-markers`, `line-endings`, `configuration`, `oracle-consumers`, `evidence-pins`, `docs`,
-   `doc-values`, `env-reference`, `responsibilities`, `commit-policy`, `ratchets`: conflict marker
+   `doc-values`, `env-reference`, `responsibilities`, `commit-policy`, `ratchets`, `source-policy`: conflict marker
    hygiene, tool code that would write a file with the platform line separator, configuration, the
    consumer contract, PIN hashes, the docs index, computed documentation values, the
-   [environment variable reference](environment.md), package owners, commit history and one-way
-   counts.
+   [environment variable reference](environment.md), package owners, commit history, one-way
+   counts, and file budgets and source quality. `source-policy` also checks that each path a workflow
+   hashes for a cache key matches a tracked file. The cheap checks come first, so a line that is too
+   long fails in seconds.
 2. `harness-self-tests`, `cross-oracle`, `realtime-bands`, `contracts`, `pack-doctor`, `optimization`:
    the harness's own tests, the cross-oracle checks, the [real-time bands check](realtime.md#gate),
    the [contracts drift check](contracts.md#drift-check), the
@@ -125,11 +127,9 @@ measured times run alone.
    census, the bytecode-verified census tables, the
    [Playtest capability matrix](playtest/capability-parity.md), the protocol preflight and the
    lockstep case preflight.
-4. `adapter-kinds`, `wire-census`, `runtime-inputs`, `recompile-defects`, `collection-swaps`,
-   `source-policy`: adapter manifests, the packet-direction coverage of the frozen wire transcripts,
-   runtime input descriptors, recompile defects, collection type swaps in harness code, and file
-   budgets and source quality. `source-policy` also checks that each path a workflow hashes for a
-   cache key matches a tracked file.
+4. `adapter-kinds`, `wire-census`, `runtime-inputs`, `recompile-defects`, `collection-swaps`:
+   adapter manifests, the packet-direction coverage of the frozen wire transcripts, runtime input
+   descriptors, recompile defects and collection type swaps in harness code.
 5. `harness-release-8`, `smoke-runners`, `modules`, `portable-adapters`, `foreign-ui-contract`,
    `release-artifacts`, `notices`: a `--release 8` compile of the harness units that run inside the
    game JVM, builds of the smoke runners, modules and adapters, the [foreign UI

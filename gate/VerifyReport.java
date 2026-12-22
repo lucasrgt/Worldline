@@ -92,7 +92,8 @@ final class VerifyReport {
 
     /** The three longest stages of this run. */
     private String slowest() {
-        return List.copyOf(stages).stream().sorted(Comparator.comparingLong((Stage stage) -> stage.millis).reversed()).limit(3)
+        return List.copyOf(stages).stream()
+                .sorted(Comparator.comparingLong((Stage stage) -> stage.millis).reversed()).limit(3)
                 .map(stage -> stage.name + " " + stage.millis / 100 / 10.0 + " s")
                 .reduce((left, right) -> left + ", " + right).orElse("no stage ran");
     }
