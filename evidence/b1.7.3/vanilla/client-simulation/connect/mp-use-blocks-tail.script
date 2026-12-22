@@ -1,0 +1,352 @@
+client-script 1
+# connect mode: every block that answers a right click or breaks in one hit, on the client's side of a
+# session: the client predicts or waits, the server decides
+seed 17320110709
+world connect
+render frames
+rand-seed 401
+dist-seed 402
+math-seed 403
+entity-seed 404
+container-seed 405
+display-seed 406
+difficulty 2
+ticks 552
+digest-every 138
+entity-radius 16
+trace 5
+spawn 0,100,0
+time 1000
+@ 0 server fill -12 99 -12 44 99 12 1 0
+@ 0 server fill -12 100 -12 44 106 12 0 0
+@ 20 server tp Worldline 30 100 0
+@ 30 server fill 28 100 -2 32 104 5 0 0
+@ 30 server fill 28 99 1 32 99 5 1 0
+@ 30 server set 30 100 2 58 0
+@ 30 server give Worldline 0 0 1 0
+@ 30 look 0 39
+@ 34 mouse 1 down
+@ 35 mouse 1 up
+@ 42 key escape down
+@ 43 key escape up
+@ 45 server fill 28 100 -2 32 104 5 0 0
+@ 45 server fill 28 99 1 32 99 5 1 0
+@ 45 server set 30 100 2 61 2
+@ 45 server give Worldline 0 0 1 0
+@ 45 look 0 39
+@ 49 mouse 1 down
+@ 50 mouse 1 up
+@ 57 key escape down
+@ 58 key escape up
+@ 60 server fill 28 100 -2 32 104 5 0 0
+@ 60 server fill 28 99 1 32 99 5 1 0
+@ 60 server set 30 100 2 23 2
+@ 60 server give Worldline 0 0 1 0
+@ 60 look 0 39
+@ 64 mouse 1 down
+@ 65 mouse 1 up
+@ 72 key escape down
+@ 73 key escape up
+@ 75 server fill 28 100 -2 32 104 5 0 0
+@ 75 server fill 28 99 1 32 99 5 1 0
+@ 75 server set 30 100 2 54 0
+@ 75 server give Worldline 0 0 1 0
+@ 75 look 0 39
+@ 79 mouse 1 down
+@ 80 mouse 1 up
+@ 87 key escape down
+@ 88 key escape up
+@ 90 server fill 28 100 -2 32 104 5 0 0
+@ 90 server fill 28 99 1 32 99 5 1 0
+@ 90 server set 30 100 2 25 0
+@ 90 server give Worldline 0 0 1 0
+@ 90 look 0 39
+@ 94 mouse 1 down
+@ 95 mouse 1 up
+@ 96 mouse 1 down
+@ 97 mouse 1 up
+@ 101 server fill 28 100 -2 32 104 5 0 0
+@ 101 server fill 28 99 1 32 99 5 1 0
+@ 101 server set 30 100 2 84 1
+@ 101 server give Worldline 0 0 1 0
+@ 101 look 0 39
+@ 105 mouse 1 down
+@ 106 mouse 1 up
+@ 110 server fill 28 100 -2 32 104 5 0 0
+@ 110 server fill 28 99 1 32 99 5 1 0
+@ 110 server set 30 100 3 1 0
+@ 110 server set 30 100 2 77 4
+@ 110 server give Worldline 0 0 1 0
+@ 110 look 0 39
+@ 114 mouse 1 down
+@ 115 mouse 1 up
+@ 119 server fill 28 100 -2 32 104 5 0 0
+@ 119 server fill 28 99 1 32 99 5 1 0
+@ 119 server set 30 100 3 1 0
+@ 119 server set 30 100 2 77 1
+@ 119 server give Worldline 0 0 1 0
+@ 119 look 0 39
+@ 123 mouse 1 down
+@ 124 mouse 1 up
+@ 128 server fill 28 100 -2 32 104 5 0 0
+@ 128 server fill 28 99 1 32 99 5 1 0
+@ 128 server set 30 100 3 1 0
+@ 128 server set 30 100 2 69 5
+@ 128 server give Worldline 0 0 1 0
+@ 128 look 0 39
+@ 132 mouse 1 down
+@ 133 mouse 1 up
+@ 137 server fill 28 100 -2 32 104 5 0 0
+@ 137 server fill 28 99 1 32 99 5 1 0
+@ 137 server set 30 100 3 1 0
+@ 137 server set 30 100 2 69 4
+@ 137 server give Worldline 0 0 1 0
+@ 137 look 0 39
+@ 141 mouse 1 down
+@ 142 mouse 1 up
+@ 143 mouse 1 down
+@ 144 mouse 1 up
+@ 148 server fill 28 100 -2 32 104 5 0 0
+@ 148 server fill 28 99 1 32 99 5 1 0
+@ 148 server set 30 100 2 92 0
+@ 148 server give Worldline 0 0 1 0
+@ 148 look 0 39
+@ 152 mouse 1 down
+@ 153 mouse 1 up
+@ 154 mouse 1 down
+@ 155 mouse 1 up
+@ 159 server fill 28 100 -2 32 104 5 0 0
+@ 159 server fill 28 99 1 32 99 5 1 0
+@ 159 server set 30 100 2 92 4
+@ 159 server give Worldline 0 0 1 0
+@ 159 look 0 39
+@ 163 mouse 1 down
+@ 164 mouse 1 up
+@ 165 mouse 1 down
+@ 166 mouse 1 up
+@ 170 server fill 28 100 -2 32 104 5 0 0
+@ 170 server fill 28 99 1 32 99 5 1 0
+@ 170 server set 30 100 2 93 0
+@ 170 server give Worldline 0 0 1 0
+@ 170 look 0 39
+@ 174 mouse 1 down
+@ 175 mouse 1 up
+@ 176 mouse 1 down
+@ 177 mouse 1 up
+@ 181 server fill 28 100 -2 32 104 5 0 0
+@ 181 server fill 28 99 1 32 99 5 1 0
+@ 181 server set 30 100 2 94 1
+@ 181 server give Worldline 0 0 1 0
+@ 181 look 0 39
+@ 185 mouse 1 down
+@ 186 mouse 1 up
+@ 190 server fill 28 100 -2 32 104 5 0 0
+@ 190 server fill 28 99 1 32 99 5 1 0
+@ 190 server set 30 100 2 73 0
+@ 190 server give Worldline 0 0 1 0
+@ 190 look 0 39
+@ 194 mouse 1 down
+@ 195 mouse 1 up
+@ 199 server fill 28 100 -2 32 104 5 0 0
+@ 199 server fill 28 99 1 32 99 5 1 0
+@ 199 server set 30 100 2 64 0
+@ 199 server give Worldline 0 0 1 0
+@ 199 look 0 39
+@ 203 mouse 1 down
+@ 204 mouse 1 up
+@ 205 mouse 1 down
+@ 206 mouse 1 up
+@ 210 server fill 28 100 -2 32 104 5 0 0
+@ 210 server fill 28 99 1 32 99 5 1 0
+@ 210 server set 30 100 2 71 0
+@ 210 server give Worldline 0 0 1 0
+@ 210 look 0 39
+@ 214 mouse 1 down
+@ 215 mouse 1 up
+@ 219 server fill 28 100 -2 32 104 5 0 0
+@ 219 server fill 28 99 1 32 99 5 1 0
+@ 219 server set 30 100 3 1 0
+@ 219 server set 30 100 2 96 0
+@ 219 server give Worldline 0 0 1 0
+@ 219 look 0 39
+@ 223 mouse 1 down
+@ 224 mouse 1 up
+@ 225 mouse 1 down
+@ 226 mouse 1 up
+@ 230 server fill 28 100 -2 32 104 5 0 0
+@ 230 server fill 28 99 1 32 99 5 1 0
+@ 230 server set 30 100 3 1 0
+@ 230 server set 30 100 2 96 4
+@ 230 server give Worldline 0 0 1 0
+@ 230 look 0 39
+@ 234 mouse 1 down
+@ 235 mouse 1 up
+@ 239 server fill 28 100 -2 32 104 5 0 0
+@ 239 server fill 28 99 1 32 99 5 1 0
+@ 239 server set 30 100 2 46 0
+@ 239 server give Worldline 0 0 1 0
+@ 239 look 0 39
+@ 243 mouse 1 down
+@ 244 mouse 1 up
+@ 248 server fill 28 100 -2 32 104 5 0 0
+@ 248 server fill 28 99 1 32 99 5 1 0
+@ 248 server set 30 100 2 85 0
+@ 248 server give Worldline 0 0 1 0
+@ 248 look 0 39
+@ 252 mouse 1 down
+@ 253 mouse 1 up
+@ 257 server fill 28 100 -2 32 104 5 0 0
+@ 257 server fill 28 99 1 32 99 5 1 0
+@ 257 server set 30 101 2 64 8
+@ 257 server set 30 100 2 64 0
+@ 257 server give Worldline 0 0 1 0
+@ 257 look 0 39
+@ 261 mouse 1 down
+@ 262 mouse 1 up
+@ 266 server fill 28 100 -2 32 104 5 0 0
+@ 266 server fill 28 99 1 32 99 5 1 0
+@ 266 server set 30 100 2 25 0
+@ 266 server give Worldline 0 0 1 0
+@ 266 look 0 39
+@ 270 mouse 0 down
+@ 275 mouse 0 up
+@ 279 server fill 28 100 -2 32 104 5 0 0
+@ 279 server fill 28 99 1 32 99 5 1 0
+@ 279 server set 30 100 2 84 0
+@ 279 server give Worldline 0 0 1 0
+@ 279 look 0 39
+@ 283 mouse 0 down
+@ 288 mouse 0 up
+@ 292 server fill 28 100 -2 32 104 5 0 0
+@ 292 server fill 28 99 1 32 99 5 1 0
+@ 292 server set 30 100 2 73 0
+@ 292 server give Worldline 0 0 1 0
+@ 292 look 0 39
+@ 296 mouse 0 down
+@ 301 mouse 0 up
+@ 305 server fill 28 100 -2 32 104 5 0 0
+@ 305 server fill 28 99 1 32 99 5 1 0
+@ 305 server set 30 100 2 46 0
+@ 305 server give Worldline 0 0 1 0
+@ 305 look 0 39
+@ 309 mouse 0 down
+@ 314 mouse 0 up
+@ 318 server fill 28 100 -2 32 104 5 0 0
+@ 318 server fill 28 99 1 32 99 5 1 0
+@ 318 server set 30 100 3 1 0
+@ 318 server set 30 100 2 77 4
+@ 318 server give Worldline 0 0 1 0
+@ 318 look 0 39
+@ 322 mouse 0 down
+@ 327 mouse 0 up
+@ 331 server fill 28 100 -2 32 104 5 0 0
+@ 331 server fill 28 99 1 32 99 5 1 0
+@ 331 server set 30 100 3 1 0
+@ 331 server set 30 100 2 69 5
+@ 331 server give Worldline 0 0 1 0
+@ 331 look 0 39
+@ 335 mouse 0 down
+@ 340 mouse 0 up
+@ 344 server fill 28 100 -2 32 104 5 0 0
+@ 344 server fill 28 99 1 32 99 5 1 0
+@ 344 server set 30 100 2 64 0
+@ 344 server give Worldline 0 0 1 0
+@ 344 look 0 39
+@ 348 mouse 0 down
+@ 353 mouse 0 up
+@ 357 server fill 28 100 -2 32 104 5 0 0
+@ 357 server fill 28 99 1 32 99 5 1 0
+@ 357 server set 30 100 3 1 0
+@ 357 server set 30 100 2 96 0
+@ 357 server give Worldline 0 0 1 0
+@ 357 look 0 39
+@ 361 mouse 0 down
+@ 366 mouse 0 up
+@ 370 server fill 28 100 -2 32 104 5 0 0
+@ 370 server fill 28 99 1 32 99 5 1 0
+@ 370 server set 30 100 2 92 0
+@ 370 server give Worldline 0 0 1 0
+@ 370 look 0 39
+@ 374 mouse 0 down
+@ 379 mouse 0 up
+@ 383 server fill 28 100 -2 32 104 5 0 0
+@ 383 server fill 28 99 1 32 99 5 1 0
+@ 383 server set 30 100 2 78 0
+@ 383 server give Worldline 0 0 1 0
+@ 383 look 0 39
+@ 387 mouse 0 down
+@ 392 mouse 0 up
+@ 396 server fill 28 100 -2 32 104 5 0 0
+@ 396 server fill 28 99 1 32 99 5 1 0
+@ 396 server set 30 100 2 79 0
+@ 396 server give Worldline 0 0 1 0
+@ 396 look 0 39
+@ 400 mouse 0 down
+@ 405 mouse 0 up
+@ 409 server fill 28 100 -2 32 104 5 0 0
+@ 409 server fill 28 99 1 32 99 5 1 0
+@ 409 server set 30 100 2 18 0
+@ 409 server give Worldline 0 359 1 0
+@ 409 look 0 39
+@ 413 mouse 0 down
+@ 418 mouse 0 up
+@ 422 server fill 28 100 -2 32 104 5 0 0
+@ 422 server fill 28 99 1 32 99 5 1 0
+@ 422 server set 30 100 2 30 0
+@ 422 server give Worldline 0 359 1 0
+@ 422 look 0 39
+@ 426 mouse 0 down
+@ 431 mouse 0 up
+@ 435 server fill 28 100 -2 32 104 5 0 0
+@ 435 server fill 28 99 1 32 99 5 1 0
+@ 435 server set 30 100 2 51 0
+@ 435 server give Worldline 0 0 1 0
+@ 435 look 0 39
+@ 439 mouse 0 down
+@ 444 mouse 0 up
+@ 448 server fill 28 100 -2 32 104 5 0 0
+@ 448 server fill 28 99 1 32 99 5 1 0
+@ 448 server set 30 100 2 50 5
+@ 448 server give Worldline 0 0 1 0
+@ 448 look 0 39
+@ 452 mouse 0 down
+@ 457 mouse 0 up
+@ 461 server fill 28 100 -2 32 104 5 0 0
+@ 461 server fill 28 99 1 32 99 5 1 0
+@ 461 server set 30 100 2 55 0
+@ 461 server give Worldline 0 0 1 0
+@ 461 look 0 39
+@ 465 mouse 0 down
+@ 470 mouse 0 up
+@ 474 server fill 28 100 -2 32 104 5 0 0
+@ 474 server fill 28 99 1 32 99 5 1 0
+@ 474 server set 30 100 2 59 7
+@ 474 server give Worldline 0 0 1 0
+@ 474 look 0 39
+@ 478 mouse 0 down
+@ 483 mouse 0 up
+@ 487 server fill 28 100 -2 32 104 5 0 0
+@ 487 server fill 28 99 1 32 99 5 1 0
+@ 487 server set 30 99 2 12 0
+@ 487 server set 30 100 2 81 0
+@ 487 server give Worldline 0 0 1 0
+@ 487 look 0 39
+@ 491 mouse 0 down
+@ 496 mouse 0 up
+@ 500 server fill 28 100 -2 32 104 5 0 0
+@ 500 server fill 28 99 1 32 99 5 1 0
+@ 500 server set 30 99 2 12 0
+@ 500 server set 30 100 2 83 0
+@ 500 server give Worldline 0 0 1 0
+@ 500 look 0 39
+@ 504 mouse 0 down
+@ 509 mouse 0 up
+@ 513 server fill 28 100 -2 32 104 5 0 0
+@ 513 server fill 28 99 1 32 99 5 1 0
+@ 513 server set 30 100 2 46 0
+@ 513 server give Worldline 0 259 1 0
+@ 513 look 0 39
+@ 517 mouse 1 down
+@ 518 mouse 1 up
+@ 522 server fill 28 100 -2 32 104 5 0 0
+@ 522 server fill 28 99 1 32 99 5 1 0
