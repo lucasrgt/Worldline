@@ -6,15 +6,15 @@ official.client.sha256=af1fa04b8006d3ef78c7e24f8de4aa56f439a74d7f314827529062d5b
 mapped.twin=retromcp-b1.7.3
 jdk=temurin-21.0.12+8
 variant=vanilla
-evidence.sha256=09c6209b4e727273321ef1da9a7bd45cee256746106d7c43770bfd99e0d0ff52
-inputs=88 lockstep cases (27 earlier vanilla cases, 17 server-simulation tail cases, 12 rare-event and long-duration cases, 3 fault cases, 7 crowd cases of 16 to 64 players and 22 coverage-tail cases)
+evidence.sha256=5a6de0a3439807a504fb790c5d63dec381f6c1106c1a724669c66535256e7505
+inputs=98 lockstep cases (27 earlier vanilla cases, 17 server-simulation tail cases, 12 rare-event and long-duration cases, 3 fault cases, 7 crowd cases of 16 to 64 players and 32 coverage-tail cases)
 twins=official,mapped
 divergence=0
-# JaCoCo 0.8.12 aggregate over the official server JAR across all 88 frozen scripts; see docs/reference/server-simulation.md.
-coverage.official.methods=2714/3288
-coverage.official.instructions=111037/125680
-coverage.official.branches=10929/12653
+# JaCoCo 0.8.12 aggregate over the official server JAR across all 98 frozen scripts; see docs/reference/server-simulation.md.
+coverage.official.methods=2721/3288
+coverage.official.instructions=111421/125680
+coverage.official.branches=11017/12653
 coverage.floor.official.methods=82
 coverage.floor.official.instructions=88
-coverage.floor.official.branches=86
-qualified.commit=87d260a92
+coverage.floor.official.branches=87
+qualified.commit=afcc70ad7

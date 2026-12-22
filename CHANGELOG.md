@@ -13,8 +13,8 @@ reproducible outputs as evidence.
   [evidence/manifest.properties](evidence/manifest.properties) seals <!-- worldline:value manifest.entries -->51<!-- /worldline:value --> entries: <!-- worldline:value manifest.b173.entries -->37<!-- /worldline:value --> for
   Beta 1.7.3 and <!-- worldline:value manifest.125.entries -->14<!-- /worldline:value --> for Minecraft 1.2.5.
 - **Nine domains** ([domains](docs/reference/domains.md)):
-  - `server-simulation`: <!-- worldline:value manifest.b173.vanilla.server-simulation.cases -->88<!-- /worldline:value --> Beta 1.7.3 cases (`evidence/manifest.properties`,
-    `receipts/seal.properties`; `PIN` records <!-- worldline:value cov.b173.server.all.raw_methods.compact -->2714/3288<!-- /worldline:value --> official methods across <!-- worldline:value manifest.b173.vanilla.server-simulation.cases -->88<!-- /worldline:value --> runs) and
+  - `server-simulation`: <!-- worldline:value manifest.b173.vanilla.server-simulation.cases -->98<!-- /worldline:value --> Beta 1.7.3 cases (`evidence/manifest.properties`,
+    `receipts/seal.properties`; `PIN` records <!-- worldline:value cov.b173.server.all.raw_methods.compact -->2721/3288<!-- /worldline:value --> official methods across <!-- worldline:value manifest.b173.vanilla.server-simulation.cases -->98<!-- /worldline:value --> runs) and
     <!-- worldline:value manifest.125.vanilla.server-simulation.cases -->32<!-- /worldline:value --> Minecraft 1.2.5 cases (<!-- worldline:value cov.125.server.all.raw_methods.compact -->4491/5587<!-- /worldline:value --> official methods; `-XX:hashCode=2`).
   - `client-simulation`: <!-- worldline:value manifest.b173.vanilla.client-simulation.cases -->106<!-- /worldline:value --> Beta 1.7.3 manifest entries (`controlled-client-tick`, <!-- worldline:value manifest.b173.vanilla.client-simulation.headless -->69<!-- /worldline:value --> headless
     scripts, <!-- worldline:value manifest.b173.vanilla.client-simulation.window -->14<!-- /worldline:value --> window entries, <!-- worldline:value manifest.b173.vanilla.client-simulation.connect -->23<!-- /worldline:value --> connect-mode
