@@ -57,6 +57,7 @@ final class DocValueCoverage {
         DocValueDomainCoverage.collect(root, b173DeadByCls, m125DeadByCls,
                 b173RenderCat, b173ClientCat, m125ClientCat, out);
         DocValueExtraCoverage.collect(root, b173RenderCat, b173ClientCat, m125ClientCat, out);
+        DocValueAccount.collect(root, out);
     }
 
     private static void recordSideDead(String game, String side, String kind, String mapped,

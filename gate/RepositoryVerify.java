@@ -63,6 +63,7 @@ final class RepositoryVerify {
                     "RecompileDefectCheckTest", "RunHistoryTest", "SmokeRetryTest",
                     "SubsystemCensusCheckTest",
                     "TestInputsTest", "TestReceiptCacheTest", "TestSurfaceCheckTest", "UnreachableLedgerCheckTest",
+                    "UntestedLedgerCheckTest",
                     "LockstepScriptTest",
                     "VerifyFastTest", "FreezeProofTest", "WireCensusCheckTest", "WireClientTimeoutTest",
                     "WorkflowCheckTest"))
@@ -83,6 +84,7 @@ final class RepositoryVerify {
         report.step("run-loop-census", () -> harness("RunLoopCensusCheck"));
         report.step("server-main-census", () -> harness("ServerMainCensusCheck"));
         report.step("unreachable-ledger", () -> harness("UnreachableLedgerCheck"));
+        report.step("branch-account", () -> harness("UntestedLedgerCheck"));
         report.step("playtest-parity", () -> harness("PlaytestParityCheck"));
         report.step("protocol-preflight", () -> harness("ProtocolPreflight"));
         report.step("case-preflight", () -> harness("CasePreflight"));
