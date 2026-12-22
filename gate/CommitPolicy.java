@@ -84,15 +84,27 @@ final class CommitPolicy {
         List<String> problems = new ArrayList<>();
         String baseline = resolveBaseline(root, policy, problems);
         if (baseline == null) return problems;
-        for (String sha : git(root, "rev-list", "--no-merges", "--first-parent", baseline + "..HEAD").split("\n")) {
-            if (sha.isBlank()) continue;
-            String message = git(root, "log", "-1", "--format=%B", sha);
-            for (String problem : check(root, message,
-                    git(root, "show", "--numstat", "--format=", "--no-renames", sha),
-                    git(root, "show", "--numstat", "--format=", "-M", sha)))
-                problems.add(sha.substring(0, 9) + " " + problem);
+        String range = baseline + "..HEAD";
+        String[] added = commits(root, range, "--no-renames");
+        String[] renamed = commits(root, range, "-M");
+        long expected = git(root, "rev-list", "--no-merges", "--first-parent", range).lines().count();
+        if (added.length != 3 * expected + 1 || renamed.length != added.length)
+            throw new IllegalStateException("commit policy: git log did not list the " + expected + " commits");
+        for (int at = 1; at < added.length; at += 3) {
+            if (!added[at].equals(renamed[at])) throw new IllegalStateException("commit policy: git log order");
+            for (String problem : check(root, added[at + 1], added[at + 2], renamed[at + 2]))
+                problems.add(added[at].substring(0, 9) + " " + problem);
         }
         return problems;
+    }
+
+    /**
+     * The hash, message and changed line counts of each commit in {@code range}, as three fields a
+     * commit after one empty field. No message or path that git prints holds the NUL between them.
+     */
+    private static String[] commits(Path root, String range, String renames) throws Exception {
+        return git(root, "log", "--no-merges", "--first-parent", "--format=%x00%H%x00%B%x00",
+                "--numstat", renames, range).split("\0", -1);
     }
 
     static String resolveBaseline(Path root, Properties policy, List<String> problems) throws Exception {
