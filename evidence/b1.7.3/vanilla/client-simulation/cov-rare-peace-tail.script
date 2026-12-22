@@ -1,0 +1,130 @@
+client-script 1
+# a peaceful world: a ghast that goes at once, an arrow on the shooter's own head, a night slept with
+# nothing near, a line cast at things that go, sink, drift and are blown away, a rod that is dropped
+seed 17320110709
+world flat
+render frames
+rand-seed 17320701300
+dist-seed 17320701301
+math-seed 17320701302
+entity-seed 17320701303
+container-seed 17320701304
+display-seed 17320701305
+difficulty 0
+ticks 1157
+digest-every 289
+entity-radius 16
+trace 5
+@ 0 fill -44 9 -44 44 9 44 1 0
+@ 0 fill -44 10 -44 44 18 44 0 0
+@ 0 clear
+@ 0 tp 0.5 10 0.5
+@ 0 time 1000
+@ 0 key h1 down
+@ 1 key h1 up
+@ 4 spawn Ghast 0 12 12
+@ 4 spawn Slime 5 10 5
+@ 7 give 36 313 1 0
+@ 7 give 37 312 1 0
+@ 7 give 38 311 1 0
+@ 7 give 39 310 1 0
+@ 7 give 0 261 1 0
+@ 7 give 1 262 20 0
+@ 7 tp 0.5 10 0.5
+@ 8 look 0 -90
+@ 9 mouse 1 down
+@ 10 mouse 1 up
+@ 15 look 0 -90
+@ 16 mouse 1 down
+@ 17 mouse 1 up
+@ 22 look 0 -89
+@ 23 mouse 1 down
+@ 24 mouse 1 up
+@ 119 clear
+@ 119 give 0 346 1 0
+@ 119 spawn Cow 0 10 5
+@ 119 tp 0.5 10 0.8
+@ 119 look -0.0 8.71
+@ 120 mouse 1 down
+@ 121 mouse 1 up
+@ 131 kill 12
+@ 135 mouse 1 down
+@ 136 mouse 1 up
+@ 139 look -0.0 16.41
+@ 139 mouse 1 down
+@ 140 mouse 1 up
+@ 166 fill -3 9 2 3 9 10 0 0
+@ 176 mouse 1 down
+@ 177 mouse 1 up
+@ 180 fill -3 9 2 3 9 10 1 0
+@ 180 mouse 1 down
+@ 181 mouse 1 up
+@ 202 fill -4 10 2 4 10 10 20 0
+@ 212 fill -4 10 2 4 10 10 0 0
+@ 212 mouse 1 down
+@ 213 mouse 1 up
+@ 217 look 0 20
+@ 218 mouse 1 down
+@ 219 mouse 1 up
+@ 226 give 0 1 1 0
+@ 229 give 0 346 1 0
+@ 229 mouse 1 down
+@ 230 mouse 1 up
+@ 236 health 0
+@ 266 respawn
+@ 270 health 20
+@ 270 give 0 346 1 0
+@ 270 key h1 down
+@ 271 key h1 up
+@ 272 fill -6 6 3 6 9 14 9 0
+@ 272 weather rain 2000
+@ 272 tp .5 10 .5
+@ 272 look -0.0 1.25
+@ 272 mouse 1 down
+@ 273 mouse 1 up
+@ 404 mouse 1 down
+@ 405 mouse 1 up
+@ 409 mouse 1 down
+@ 410 mouse 1 up
+@ 541 mouse 1 down
+@ 542 mouse 1 up
+@ 546 mouse 1 down
+@ 547 mouse 1 up
+@ 678 mouse 1 down
+@ 679 mouse 1 up
+@ 683 mouse 1 down
+@ 684 mouse 1 up
+@ 815 mouse 1 down
+@ 816 mouse 1 up
+@ 820 mouse 1 down
+@ 821 mouse 1 up
+@ 952 mouse 1 down
+@ 953 mouse 1 up
+@ 957 mouse 1 down
+@ 958 mouse 1 up
+@ 979 tp .5 10 -40.5
+@ 982 tp .5 10 .5
+@ 982 mouse 1 down
+@ 983 mouse 1 up
+@ 990 clear
+@ 992 give 0 346 1 0
+@ 992 key drop down
+@ 993 key drop up
+@ 999 fill -4 10 2 4 13 2 1 0
+@ 999 give 0 346 1 0
+@ 1000 look -0.0 4.57
+@ 1000 mouse 1 down
+@ 1001 mouse 1 up
+@ 1010 mouse 1 down
+@ 1011 mouse 1 up
+@ 1014 clear
+@ 1014 weather clear
+@ 1014 fill -8 6 -2 8 9 15 1 0
+@ 1014 fill -8 10 -2 8 14 15 0 0
+@ 1014 time 14000
+@ 1014 set 0 10 3 26 0
+@ 1014 set 0 10 4 26 8
+@ 1014 tp 0.5 10 1.6
+@ 1014 look -0.0 35.67
+@ 1015 mouse 1 down
+@ 1016 mouse 1 up
