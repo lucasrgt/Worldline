@@ -1,0 +1,215 @@
+client-script 1
+# nights in beds with no free place beside them, with monsters that find the way, with a sneaking
+# sleeper and one who clicks the bed again; death with a bed, with a walled-in bed and with none left;
+# the world left during a sleep, and by a rider
+seed 17320110709
+world flat
+render frames
+rand-seed 17320701100
+dist-seed 17320701101
+math-seed 17320701102
+entity-seed 17320701103
+container-seed 17320701104
+display-seed 17320701105
+difficulty 2
+ticks 1212
+digest-every 303
+entity-radius 16
+trace 5
+@ 0 fill -44 9 -44 44 9 44 1 0
+@ 0 fill -44 10 -44 44 18 44 0 0
+@ 0 clear
+@ 0 tp 0.5 10 0.5
+@ 0 time 14000
+@ 0 key h1 down
+@ 1 key h1 up
+@ 4 kill 90
+@ 4 fill -12 10 -12 12 16 12 0 0
+@ 4 fill -12 9 -12 12 9 12 1 0
+@ 4 health 20
+@ 5 set 0 10 3 26 0
+@ 5 set 0 10 4 26 8
+@ 5 set -1 9 2 20 0
+@ 5 set -1 10 3 50 5
+@ 5 set -1 11 4 1 0
+@ 5 set -1 9 5 20 0
+@ 5 set 0 10 2 50 5
+@ 5 set 0 11 5 1 0
+@ 5 set 1 9 2 20 0
+@ 5 set 1 10 3 50 5
+@ 5 set 1 11 4 1 0
+@ 5 set 1 9 5 20 0
+@ 5 tp 0.5 10 1.9
+@ 5 look -0.0 41.07
+@ 6 mouse 1 down
+@ 7 mouse 1 up
+@ 126 health 0
+@ 132 respawn
+@ 138 health 20
+@ 138 kill 90
+@ 138 fill -12 10 -12 12 16 12 0 0
+@ 138 fill -12 9 -12 12 9 12 1 0
+@ 138 health 20
+@ 139 time 14000
+@ 139 set 0 10 3 26 0
+@ 139 set 0 10 4 26 8
+@ 139 tp 0.5 10 1.6
+@ 139 look -0.0 35.67
+@ 140 mouse 1 down
+@ 141 mouse 1 up
+@ 152 key sneak down
+@ 157 key sneak up
+@ 157 look 0 80
+@ 158 mouse 1 down
+@ 159 mouse 1 up
+@ 164 look 180 89
+@ 165 mouse 1 down
+@ 166 mouse 1 up
+@ 267 health 0
+@ 272 respawn
+@ 277 health 20
+@ 277 kill 90
+@ 277 fill -12 10 -12 12 16 12 0 0
+@ 277 fill -12 9 -12 12 9 12 1 0
+@ 277 health 20
+@ 278 health 0
+@ 283 respawn
+@ 288 health 20
+@ 288 time 14000
+@ 288 set 0 10 3 26 0
+@ 288 set 0 10 4 26 8
+@ 288 set 0 10 2 1 0
+@ 288 tp 0.5 11 2.5
+@ 288 look -0.0 69.33
+@ 289 mouse 1 down
+@ 290 mouse 1 up
+@ 296 kill 90
+@ 296 fill -12 10 -12 12 16 12 0 0
+@ 296 fill -12 9 -12 12 9 12 1 0
+@ 296 health 20
+@ 297 time 14000
+@ 297 set 0 10 3 26 0
+@ 297 set 0 10 4 26 8
+@ 297 tp 0.5 10 1.6
+@ 297 look -0.0 35.67
+@ 298 mouse 1 down
+@ 299 mouse 1 up
+@ 430 kill 90
+@ 430 fill -12 10 -12 12 16 12 0 0
+@ 430 fill -12 9 -12 12 9 12 1 0
+@ 430 health 20
+@ 431 time 14100
+@ 431 set 0 10 3 26 0
+@ 431 set 0 10 4 26 8
+@ 431 set -1 9 2 20 0
+@ 431 set -1 9 3 20 0
+@ 431 set -1 9 4 20 0
+@ 431 set -1 9 5 20 0
+@ 431 set 0 9 2 20 0
+@ 431 set 0 9 3 20 0
+@ 431 set 0 9 4 20 0
+@ 431 set 0 9 5 20 0
+@ 431 set 1 9 2 20 0
+@ 431 set 1 9 3 20 0
+@ 431 set 1 9 4 20 0
+@ 431 set 1 9 5 20 0
+@ 431 tp 0.5 10 1.6
+@ 431 look -0.0 35.67
+@ 432 mouse 1 down
+@ 433 mouse 1 up
+@ 564 kill 90
+@ 564 fill -12 10 -12 12 16 12 0 0
+@ 564 fill -12 9 -12 12 9 12 1 0
+@ 564 health 20
+@ 565 time 14200
+@ 565 set 0 10 3 26 0
+@ 565 set 0 10 4 26 8
+@ 565 fill -12 13 -12 12 13 12 1 0
+@ 565 tp 0.5 10 1.6
+@ 565 look -0.0 35.67
+@ 566 mouse 1 down
+@ 567 mouse 1 up
+@ 698 kill 90
+@ 698 fill -12 10 -12 12 16 12 0 0
+@ 698 fill -12 9 -12 12 9 12 1 0
+@ 698 health 20
+@ 699 time 14300
+@ 699 set 0 10 3 26 0
+@ 699 set 0 10 4 26 8
+@ 699 fill -3 10 -3 3 12 8 20 0
+@ 699 fill -2 10 -2 2 12 7 0 0
+@ 699 tp 0.5 10 1.6
+@ 699 look -0.0 35.67
+@ 700 mouse 1 down
+@ 701 mouse 1 up
+@ 832 kill 90
+@ 832 fill -12 10 -12 12 16 12 0 0
+@ 832 fill -12 9 -12 12 9 12 1 0
+@ 832 health 20
+@ 833 time 14400
+@ 833 set 0 10 3 26 0
+@ 833 set 0 10 4 26 8
+@ 833 tp 0.5 10 1.6
+@ 833 look -0.0 35.67
+@ 834 mouse 1 down
+@ 835 mouse 1 up
+@ 966 kill 90
+@ 966 fill -44 10 -44 44 10 44 44 0
+@ 966 fill -2 10 0 2 10 6 0 0
+@ 966 time 14000
+@ 966 set 0 10 3 26 0
+@ 966 set 0 10 4 26 8
+@ 966 tp 0.5 10 1.6
+@ 966 look -0.0 35.67
+@ 967 mouse 1 down
+@ 968 mouse 1 up
+@ 1029 health 20
+@ 1089 kill 90
+@ 1089 fill -12 10 -12 12 16 12 0 0
+@ 1089 fill -12 9 -12 12 9 12 1 0
+@ 1089 health 20
+@ 1090 time 14000
+@ 1090 set 0 10 3 26 0
+@ 1090 set 0 10 4 26 8
+@ 1090 tp 0.5 10 1.6
+@ 1090 look -0.0 35.67
+@ 1091 mouse 1 down
+@ 1092 mouse 1 up
+@ 1113 key escape down
+@ 1114 key escape up
+@ 1117 rejoin
+@ 1129 kill 90
+@ 1129 fill -12 10 -12 12 16 12 0 0
+@ 1129 fill -12 9 -12 12 9 12 1 0
+@ 1129 health 20
+@ 1130 time 1000
+@ 1130 spawn Minecart 0 10 3
+@ 1130 tp 0.5 10 0.8
+@ 1130 look -0.0 26.95
+@ 1132 mouse 1 down
+@ 1133 mouse 1 up
+@ 1139 key escape down
+@ 1140 key escape up
+@ 1143 rejoin
+@ 1155 kill 90
+@ 1155 fill -12 10 -12 12 16 12 0 0
+@ 1155 fill -12 9 -12 12 9 12 1 0
+@ 1155 health 20
+@ 1156 weather rain 5000
+@ 1156 spawn Pig 0 10 3
+@ 1156 fill -1 10 2 1 10 4 20 0
+@ 1156 set 0 10 3 0 0
+@ 1156 give 0 329 2 0
+@ 1156 tp 0.5 10 0.8
+@ 1156 look -0.0 20.97
+@ 1158 key h1 down
+@ 1159 key h1 up
+@ 1160 mouse 1 down
+@ 1161 mouse 1 up
+@ 1164 mouse 1 down
+@ 1165 mouse 1 up
+@ 1176 key escape down
+@ 1177 key escape up
+@ 1180 rejoin
+@ 1192 health 0
+@ 1197 respawn
