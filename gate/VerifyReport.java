@@ -22,7 +22,7 @@ final class VerifyReport {
     private final boolean dirty;
     private final Instant started = Instant.now();
     private final long startNanos = System.nanoTime();
-    private final List<Stage> stages = new ArrayList<>();
+    private final List<Stage> stages = java.util.Collections.synchronizedList(new ArrayList<>()); // StepPool adds
 
     VerifyReport(Path root, String profile) {
         this.root = root; this.path = root.resolve(".worldline/reports/verify.json"); this.profile = profile;
@@ -92,7 +92,7 @@ final class VerifyReport {
 
     /** The three longest stages of this run. */
     private String slowest() {
-        return stages.stream().sorted(Comparator.comparingLong((Stage stage) -> stage.millis).reversed()).limit(3)
+        return List.copyOf(stages).stream().sorted(Comparator.comparingLong((Stage stage) -> stage.millis).reversed()).limit(3)
                 .map(stage -> stage.name + " " + stage.millis / 100 / 10.0 + " s")
                 .reduce((left, right) -> left + ", " + right).orElse("no stage ran");
     }

@@ -17,7 +17,7 @@ final class DocsCheck {
     private static final List<String> FRONTMATTER = List.of("reference", "concepts", "guides");
     private static final List<String> PUBLIC = List.of("README.md", "AGENTS.md", "docs/README.md",
             "docs/STATUS.md", "docs/reference", "docs/concepts", "docs/guides", "evidence");
-    private static final Pattern STEP = Pattern.compile("report\\.(?:step|value)\\(\\s*\"([a-z0-9-]+)\"");
+    private static final Pattern STEP = Pattern.compile("\\bstep\\(\\s*\"([a-z0-9-]+)\"");
     /** A step whose name holds the word that is kept off public pages; the page describes it in words. */
     private static final Set<String> UNNAMED = Set.of("mile" + "stone-surfaces");
 

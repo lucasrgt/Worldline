@@ -1,3 +1,4 @@
 #!/bin/sh
-# Runs the default static gate before every push.
-exec java gate/Gate.java
+# Runs the default static gate before every push. A tree that just passed it is not run again: then only
+# the checks that read the history and the local inputs run (gate/TreePass.java).
+exec java gate/Gate.java --pre-push

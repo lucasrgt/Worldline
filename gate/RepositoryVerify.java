@@ -11,29 +11,54 @@ final class RepositoryVerify {
     private final Path root = Paths.get("").toAbsolutePath().normalize();
     private final Path build = root.resolve(".worldline/build");
     private final RepositoryConfiguration config = new RepositoryConfiguration(root);
-    private final boolean runtime;
+    private final boolean runtime, push;
     private final VerifyReport report;
 
-    private RepositoryVerify(boolean runtime) {
+    private RepositoryVerify(boolean runtime, boolean push) {
         GateWorkMetrics.reset();
         this.runtime = runtime;
+        this.push = push;
         this.report = new VerifyReport(root, runtime ? "runtime" : "verify");
     }
 
     public static void main(String[] arguments) {
         boolean runtime = Arrays.equals(arguments, new String[] {"--runtime"});
-        if (arguments.length > 0 && !runtime) {
-            System.err.println("usage: java gate/Gate.java [--runtime]");
+        boolean push = Arrays.equals(arguments, new String[] {"--pre-push"});
+        if (arguments.length > 0 && !runtime && !push) {
+            System.err.println("usage: java gate/Gate.java [--runtime | --pre-push]");
             System.exit(2);
         }
-        RepositoryVerify verify = new RepositoryVerify(runtime);
+        RepositoryVerify verify = new RepositoryVerify(runtime, push);
         try {
-            verify.execute(); System.out.println("verify passed"); verify.report.finish("passed", null);
+            verify.verify(); System.out.println("verify passed"); verify.report.finish("passed", null);
         } catch (Exception error) {
             verify.report.finish("failed", error);
             System.err.println("verify failed: " + error.getMessage());
             System.exit(1);
         }
+    }
+
+    /**
+     * The whole gate; with {@code --pre-push}, only the checks that read the history or the local inputs when
+     * the whole gate already passed on this exact tree ({@link TreePass}).
+     */
+    private void verify() throws Exception {
+        TreePass passes = new TreePass(root);
+        String tree = passes.key();
+        String earlier = push ? passes.earlier(tree) : null;
+        if (earlier == null) {
+            execute();
+            if (passes.key().equals(tree)) passes.record(tree); // a tree edited during the run proves nothing
+            return;
+        }
+        System.out.println("  this tree passed the whole gate at " + earlier + ": checking history and inputs only");
+        report.step("prerequisites", () -> Prerequisites.execute(root));
+        report.step("conflict-markers", () -> ConflictMarkerCheck.execute(root));
+        report.step("evidence-pins", () -> EvidencePin.verify(root));
+        report.step("commit-policy", () -> CommitPolicy.execute(root));
+        report.step("server-main-census", () -> harness("ServerMainCensusCheck"));
+        report.step("oracle-consumers", () -> OracleConsumerCheck.execute(root));
+        report.step("runtime-inputs", this::verifyRuntimeInputs);
     }
 
     private void execute() throws Exception {
@@ -50,46 +75,29 @@ final class RepositoryVerify {
         report.step("responsibilities", () -> ResponsibilityCheck.execute(root));
         report.step("commit-policy", () -> CommitPolicy.execute(root));
         report.step("ratchets", () -> RatchetCheck.execute(root));
-        report.step("harness-self-tests", () -> {
-            for (String test : List.of("AdapterKindCheckTest", "ChangedPlanTest", "CollectionSwapCheckTest",
-                    "CommitPolicyTest", "ConflictMarkerCheckTest", "CrossCheckTest",
-                    "DocValueTest", "EnvReferenceCheckTest", "EvidencePinTest", "EvidencePinLegacyTest",
-                    "FlakeHistoryTest", "GameSlotsTest",
-                    "HarnessRelease8CheckTest", "LineEndingCheckTest", "MiniJsonTest", "OracleConsumerCheckTest",
-                    "PlaytestParityCheckTest", "PrerequisitesTest", "CaseLedgerTest", "CaseDependenciesTest",
-                    "ManifestCaseKeysTest",
-                    "GameJdkResealTest", "CaseFleetTest", "NoticesCheckTest", "PublishGraphCheckTest",
-                    "ProtocolLedgerTest", "ProtocolPreflightTest",
-                    "RecompileDefectCheckTest", "RunHistoryTest", "SmokeRetryTest",
-                    "SubsystemCensusCheckTest",
-                    "TestInputsTest", "TestReceiptCacheTest", "TestSurfaceCheckTest", "UnreachableLedgerCheckTest",
-                    "UntestedLedgerCheckTest",
-                    "LockstepScriptTest",
-                    "VerifyFastTest", "FreezeProofTest", "WireCensusCheckTest", "WireClientTimeoutTest",
-                    "WorkflowCheckTest"))
-                harness(test);
-            run(Arrays.asList("java", "-Xmx1g", "census/mod-surface/modscan/ModScan.java", "self-test")); });
-        report.step("cross-oracle", () -> harness("CrossCheck"));
-        report.step("realtime-bands",
-                () -> run(Arrays.asList("java", "-Xmx1g", "oracles/realtime/RealtimeOracle.java", "check")));
-        report.step("contracts",
-                () -> run(Arrays.asList("java", "-Xmx1g", "contracts/tools/Contracts.java", "check")));
+        report.step("harness-self-tests", () -> HarnessSelfTests.execute(root));
         report.step("pack-doctor", () -> run(Arrays.asList("python3", "-B", "loaders/packdoctor/run_tests.py",
                 System.getProperty("java.home"))));
-        report.step("optimization", () -> {
-            harness("OptimizationCatalogCheckTest"); harness("OptimizationCatalogCheck"); });
-        report.step("behavior-contracts", () -> {
-            harness("BehaviorCompletenessCheck"); harness("FunctionalCensusCheck"); });
-        report.step("subsystem-census", () -> harness("SubsystemCensusCheck"));
-        report.step("run-loop-census", () -> harness("RunLoopCensusCheck"));
-        report.step("server-main-census", () -> harness("ServerMainCensusCheck"));
-        report.step("unreachable-ledger", () -> harness("UnreachableLedgerCheck"));
-        report.step("branch-account", () -> harness("UntestedLedgerCheck"));
-        report.step("playtest-parity", () -> harness("PlaytestParityCheck"));
-        report.step("protocol-preflight", () -> harness("ProtocolPreflight"));
-        report.step("case-preflight", () -> harness("CasePreflight"));
-        report.step("adapter-kinds", () -> harness("AdapterKindCheck"));
-        report.step("wire-census", () -> harness("WireCensusCheck"));
+        StepPool.run(List.of( // each reads the tree and starts its own JVM
+                step("cross-oracle", () -> harness("CrossCheck")),
+                step("realtime-bands", () -> run(List.of("java", "-Xmx1g",
+                        "oracles/realtime/RealtimeOracle.java", "check"))),
+                step("contracts", () -> run(List.of("java", "-Xmx1g",
+                        "contracts/tools/Contracts.java", "check"))),
+                step("optimization", () -> {
+                    harness("OptimizationCatalogCheckTest"); harness("OptimizationCatalogCheck"); }),
+                step("behavior-contracts", () -> {
+                    harness("BehaviorCompletenessCheck"); harness("FunctionalCensusCheck"); }),
+                step("subsystem-census", () -> harness("SubsystemCensusCheck")),
+                step("run-loop-census", () -> harness("RunLoopCensusCheck")),
+                step("server-main-census", () -> harness("ServerMainCensusCheck")),
+                step("unreachable-ledger", () -> harness("UnreachableLedgerCheck")),
+                step("branch-account", () -> harness("UntestedLedgerCheck")),
+                step("playtest-parity", () -> harness("PlaytestParityCheck")),
+                step("protocol-preflight", () -> harness("ProtocolPreflight")),
+                step("case-preflight", () -> harness("CasePreflight")),
+                step("adapter-kinds", () -> harness("AdapterKindCheck")),
+                step("wire-census", () -> harness("WireCensusCheck"))));
         if (runtime) {
             run(Arrays.asList("java", "toolchains/Bootstrap.java", "retromcp"));
             run(Arrays.asList("java", "toolchains/mappings/AcquireMappings.java",
@@ -103,10 +111,12 @@ final class RepositoryVerify {
         List<String> modules = config.modules();
         report.step("source-policy", () -> new RepositorySourcePolicy(root, config, modules).execute());
         prepareBuildDirectory();
-        report.step("harness-release-8", () -> HarnessRelease8Check.execute(root, build));
-        report.step("smoke-runners", () -> new SmokeRunnerBuild(root, build).compile());
-        List<Path> outputs = report.value("modules",
-                () -> new ModuleBuild(root, build, config.values(), modules).compileAll());
+        List<Path> outputs = new ArrayList<>();
+        StepPool.run(List.of(
+                step("harness-release-8", () -> HarnessRelease8Check.execute(root, build)),
+                step("smoke-runners", () -> new SmokeRunnerBuild(root, build).compile()),
+                step("modules", () -> outputs.addAll(
+                        new ModuleBuild(root, build, config.values(), modules).compileAll()))));
         report.step("portable-adapters",
                 () -> new PortableAdapterCheck(root, build, config.required("java.release")).execute());
         report.step("foreign-ui-contract", () -> harness("ForeignUiContractCheck"));
@@ -143,6 +153,10 @@ final class RepositoryVerify {
             System.out.println("  milestone Atlas + Playtest surfaces agree with descriptors");
         });
         report.step("tests", () -> new TestBuild(root, build, config.values(), modules, outputs).compileAndRun());
+    }
+
+    private StepPool.Task step(String name, VerifyReport.Checked action) {
+        return new StepPool.Task(name, () -> report.step(name, action));
     }
 
     private void harness(String type) throws Exception {

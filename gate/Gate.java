@@ -130,8 +130,9 @@ public final class Gate {
 
     private static void validate(String[] arguments) {
         boolean valid = arguments.length == 0 || Arrays.equals(arguments, new String[] {"--runtime"})
+                || Arrays.equals(arguments, new String[] {"--pre-push"})
                 || directTool(arguments) != null;
-        if (!valid) throw new IllegalArgumentException("usage: java gate/Gate.java [--runtime"
+        if (!valid) throw new IllegalArgumentException("usage: java gate/Gate.java [--runtime | --pre-push"
                 + " | --qualify DOMAIN [--variant ID] | --qualify protocol --preflight | --qualify-changed"
                 + " | --qualify-import REPORT COMMIT GAME-JDK"
                 + " | --server-lockstep NAME [--game ID] [--fast] | --changed [BASE-REF] [--plan]"

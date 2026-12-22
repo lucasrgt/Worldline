@@ -23,7 +23,8 @@ java gate/Gate.java
 ```
 
 It needs no JARs and never starts the game. Run it before every commit; the `pre-push` hook runs
-it for you after `java gate/Gate.java install-hooks`.
+it for you after `java gate/Gate.java install-hooks`, unless the same tree just passed
+([what the gate does not repeat](../reference/gate.md#what-the-gate-does-not-repeat)).
 
 ## Runtime checks
 

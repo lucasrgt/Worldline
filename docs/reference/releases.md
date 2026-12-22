@@ -438,7 +438,8 @@ read each other's output. A step without a command is done by hand.
   create no tag, upload no archive and publish nothing; see
   [continuous integration](ci.md#github-workflow-jobs).
 - With the hooks installed (`java gate/Gate.java install-hooks`), `.githooks/pre-push` runs the
-  default gate before every push. It publishes nothing.
+  default gate before every push, or only its history checks when the same tree just passed the
+  whole gate. It publishes nothing.
 - Maven Central: `CentralBundleTool` stops at the offline checks. The upload is by hand.
 - GitHub release files: the Gradle plugin downloads `worldline-test-api-<version>.jar` and
   `worldline-test-runner-<version>.jar` from the release `testkit-v<version>` when its cache and

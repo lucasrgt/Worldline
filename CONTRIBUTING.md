@@ -5,7 +5,8 @@
 ## Workflow
 
 1. Install the hooks once: `java gate/Gate.java install-hooks`. `commit-msg` checks the
-   subject and trailers, `pre-commit` the change size, and `pre-push` runs the default gate.
+   subject and trailers, `pre-commit` the change size, and `pre-push` runs the default gate
+   unless the same tree just passed it.
 2. Keep each commit to one topic:
    - subject `type(scope): summary`, at most 72 characters, where `type` is one of `feat`, `fix`,
      `refactor`, `docs`, `test`, `chore`, `ci`, `perf` or `build`;

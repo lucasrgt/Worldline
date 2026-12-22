@@ -100,7 +100,11 @@ VM runs `--jobs` workers (default 4), each in its own clone, and deletes itself 
 ## Default gate steps
 
 The default gate runs these steps in order and stops at the first failure; `--runtime` adds the
-JAR, mapping and toolchain checks and `mapping-batches`.
+JAR, mapping and toolchain checks and `mapping-batches`. Steps that only read the tree run beside
+each other (`gate/StepPool.java`): the self-tests, the group from `cross-oracle` to `wire-census`
+without `pack-doctor`, and the three builds `harness-release-8`, `smoke-runners` and `modules`. A
+group always runs to its end, so one run names each of its failures. Doctor tests that compare
+measured times run alone.
 
 0. `prerequisites`: a full git history, an LF checkout, the gate's own JDK as the `java` on `PATH`,
    `python3`, `tokei`, and on Windows a checkout path short enough for the longest tracked file. It
@@ -140,6 +144,18 @@ JAR, mapping and toolchain checks and `mapping-batches`.
    then `tests`, the host test suite. A suite's pass is restored from the cache while its test
    classes, its class path and the repository files that `gate/quality/test-inputs.properties`
    gives it are unchanged; `WORLDLINE_TEST_CACHE=off` runs every suite.
+
+### What the gate does not repeat
+
+- `unreachable-ledger` keeps what the analyser found in each JAR. The key covers the JAR, the JDK and
+  the analyser's sources (`census/subsystems/UnreachableFindingsCache.java`). The ledger is compared
+  with those findings on every run.
+- The `pre-push` hook runs `java gate/Gate.java --pre-push`. When the whole gate passed on the same
+  tree in the last 24 hours, it runs only the checks that read the history or the local inputs:
+  `prerequisites`, `conflict-markers`, `evidence-pins`, `commit-policy`, `server-main-census`,
+  `oracle-consumers` and `runtime-inputs`. A tree is every file git does not ignore, committed or
+  not, with the JDK and the system (`gate/TreePass.java`). One changed byte runs the whole gate.
+- `java gate/Gate.java` without arguments and the GitHub workflow always run every step.
 
 ## Game JVM slots
 
