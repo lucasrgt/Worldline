@@ -1,0 +1,847 @@
+lockstep-script 2
+# Inventory clicks laid out through saved player files: every shift-click range, partial and refused
+# moves, stacks with subtypes, armor slot limits, results picked onto a cursor, unknown and
+# out-of-range saved slots, windows closed by a removed block and by distance.
+seed 17320110707
+rand-seed 17320590201
+dist-seed 17320590202
+math-seed 17320590203
+entity-seed 17320590204
+container-seed 17320590205
+nether-rand-seed 17320590211
+nether-dist-seed 17320590212
+mobs 0
+preload 196
+anchor client
+nether 0
+pvp 1
+spawn -34 64 -19
+time 6000
+ticks 570
+observe-every 5
+digest-every 142
+@ 2 fill -12 100 -12 30 100 24 1 0
+@ 4 login 1 ann 1
+@ 4 login 2 bob 1
+@ 4 login 3 cid 1
+@ 4 login 4 dee 1
+@ 4 login 5 eve 1
+@ 4 login 6 fay 0
+@ 12 logout 1
+@ 12 logout 2
+@ 12 logout 3
+@ 12 logout 4
+@ 12 logout 5
+@ 12 logout 6
+@ 14 nbt player:ann Inventory list
+@ 14 nbt player:ann Inventory/#0 compound
+@ 14 nbt player:ann Inventory/#0/Slot byte 0
+@ 14 nbt player:ann Inventory/#0/id short 5
+@ 14 nbt player:ann Inventory/#0/Count byte 64
+@ 14 nbt player:ann Inventory/#0/Damage short 0
+@ 14 nbt player:ann Inventory/#1 compound
+@ 14 nbt player:ann Inventory/#1/Slot byte 1
+@ 14 nbt player:ann Inventory/#1/id short 280
+@ 14 nbt player:ann Inventory/#1/Count byte 62
+@ 14 nbt player:ann Inventory/#1/Damage short 0
+@ 14 nbt player:ann Inventory/#2 compound
+@ 14 nbt player:ann Inventory/#2/Slot byte 2
+@ 14 nbt player:ann Inventory/#2/id short 352
+@ 14 nbt player:ann Inventory/#2/Count byte 5
+@ 14 nbt player:ann Inventory/#2/Damage short 0
+@ 14 nbt player:ann Inventory/#3 compound
+@ 14 nbt player:ann Inventory/#3/Slot byte 3
+@ 14 nbt player:ann Inventory/#3/id short 351
+@ 14 nbt player:ann Inventory/#3/Count byte 3
+@ 14 nbt player:ann Inventory/#3/Damage short 0
+@ 14 nbt player:ann Inventory/#4 compound
+@ 14 nbt player:ann Inventory/#4/Slot byte 4
+@ 14 nbt player:ann Inventory/#4/id short 265
+@ 14 nbt player:ann Inventory/#4/Count byte 10
+@ 14 nbt player:ann Inventory/#4/Damage short 0
+@ 14 nbt player:ann Inventory/#5 compound
+@ 14 nbt player:ann Inventory/#5/Slot byte 5
+@ 14 nbt player:ann Inventory/#5/id short 86
+@ 14 nbt player:ann Inventory/#5/Count byte 2
+@ 14 nbt player:ann Inventory/#5/Damage short 0
+@ 14 nbt player:ann Inventory/#6 compound
+@ 14 nbt player:ann Inventory/#6/Slot byte 6
+@ 14 nbt player:ann Inventory/#6/id short 306
+@ 14 nbt player:ann Inventory/#6/Count byte 1
+@ 14 nbt player:ann Inventory/#6/Damage short 0
+@ 14 nbt player:ann Inventory/#7 compound
+@ 14 nbt player:ann Inventory/#7/Slot byte 7
+@ 14 nbt player:ann Inventory/#7/id short 308
+@ 14 nbt player:ann Inventory/#7/Count byte 1
+@ 14 nbt player:ann Inventory/#7/Damage short 0
+@ 14 nbt player:ann Inventory/#8 compound
+@ 14 nbt player:ann Inventory/#8/Slot byte 8
+@ 14 nbt player:ann Inventory/#8/id short 359
+@ 14 nbt player:ann Inventory/#8/Count byte 1
+@ 14 nbt player:ann Inventory/#8/Damage short 0
+@ 14 nbt player:ann Inventory/#9 compound
+@ 14 nbt player:ann Inventory/#9/Slot byte 9
+@ 14 nbt player:ann Inventory/#9/id short 35
+@ 14 nbt player:ann Inventory/#9/Count byte 60
+@ 14 nbt player:ann Inventory/#9/Damage short 1
+@ 14 nbt player:ann Inventory/#10 compound
+@ 14 nbt player:ann Inventory/#10/Slot byte 10
+@ 14 nbt player:ann Inventory/#10/id short 35
+@ 14 nbt player:ann Inventory/#10/Count byte 10
+@ 14 nbt player:ann Inventory/#10/Damage short 2
+@ 14 nbt player:ann Inventory/#11 compound
+@ 14 nbt player:ann Inventory/#11/Slot byte 11
+@ 14 nbt player:ann Inventory/#11/id short 35
+@ 14 nbt player:ann Inventory/#11/Count byte 30
+@ 14 nbt player:ann Inventory/#11/Damage short 1
+@ 14 nbt player:ann Inventory/#12 compound
+@ 14 nbt player:ann Inventory/#12/Slot byte 12
+@ 14 nbt player:ann Inventory/#12/id short 344
+@ 14 nbt player:ann Inventory/#12/Count byte 10
+@ 14 nbt player:ann Inventory/#12/Damage short 0
+@ 14 nbt player:ann Inventory/#13 compound
+@ 14 nbt player:ann Inventory/#13/Slot byte 13
+@ 14 nbt player:ann Inventory/#13/id short 344
+@ 14 nbt player:ann Inventory/#13/Count byte 10
+@ 14 nbt player:ann Inventory/#13/Damage short 0
+@ 14 nbt player:ann Inventory/#14 compound
+@ 14 nbt player:ann Inventory/#14/Slot byte 14
+@ 14 nbt player:ann Inventory/#14/id short 3
+@ 14 nbt player:ann Inventory/#14/Count byte 20
+@ 14 nbt player:ann Inventory/#14/Damage short 0
+@ 14 nbt player:ann Inventory/#15 compound
+@ 14 nbt player:ann Inventory/#15/Slot byte 15
+@ 14 nbt player:ann Inventory/#15/id short 268
+@ 14 nbt player:ann Inventory/#15/Count byte 1
+@ 14 nbt player:ann Inventory/#15/Damage short 5
+@ 14 nbt player:ann Inventory/#16 compound
+@ 14 nbt player:ann Inventory/#16/Slot byte 16
+@ 14 nbt player:ann Inventory/#16/id short 268
+@ 14 nbt player:ann Inventory/#16/Count byte 1
+@ 14 nbt player:ann Inventory/#16/Damage short 9
+@ 14 nbt player:ann Inventory/#17 compound
+@ 14 nbt player:ann Inventory/#17/Slot byte 17
+@ 14 nbt player:ann Inventory/#17/id short 1
+@ 14 nbt player:ann Inventory/#17/Count byte 64
+@ 14 nbt player:ann Inventory/#17/Damage short 0
+@ 14 nbt player:ann Inventory/#18 compound
+@ 14 nbt player:ann Inventory/#18/Slot byte 18
+@ 14 nbt player:ann Inventory/#18/id short 1
+@ 14 nbt player:ann Inventory/#18/Count byte 64
+@ 14 nbt player:ann Inventory/#18/Damage short 0
+@ 14 nbt player:ann Inventory/#19 compound
+@ 14 nbt player:ann Inventory/#19/Slot byte 19
+@ 14 nbt player:ann Inventory/#19/id short 351
+@ 14 nbt player:ann Inventory/#19/Count byte 4
+@ 14 nbt player:ann Inventory/#19/Damage short 15
+@ 14 nbt player:ann Inventory/#20 compound
+@ 14 nbt player:ann Inventory/#20/Slot byte 50
+@ 14 nbt player:ann Inventory/#20/id short 3
+@ 14 nbt player:ann Inventory/#20/Count byte 1
+@ 14 nbt player:ann Inventory/#20/Damage short 0
+@ 14 nbt player:ann Inventory/#21 compound
+@ 14 nbt player:ann Inventory/#21/Slot byte 110
+@ 14 nbt player:ann Inventory/#21/id short 3
+@ 14 nbt player:ann Inventory/#21/Count byte 1
+@ 14 nbt player:ann Inventory/#21/Damage short 0
+@ 14 nbt player:ann Inventory/#22 compound
+@ 14 nbt player:ann Inventory/#22/Slot byte 20
+@ 14 nbt player:ann Inventory/#22/id short 250
+@ 14 nbt player:ann Inventory/#22/Count byte 1
+@ 14 nbt player:ann Inventory/#22/Damage short 0
+@ 14 nbt player:ann Inventory/#23 compound
+@ 14 nbt player:ann Inventory/#23/Slot byte 21
+@ 14 nbt player:ann Inventory/#23/id short 1
+@ 14 nbt player:ann Inventory/#23/Count byte 1
+@ 14 nbt player:ann Inventory/#23/Damage short 0
+@ 14 nbt player:bob Inventory list
+@ 14 nbt player:bob Inventory/#0 compound
+@ 14 nbt player:bob Inventory/#0/Slot byte 0
+@ 14 nbt player:bob Inventory/#0/id short 5
+@ 14 nbt player:bob Inventory/#0/Count byte 64
+@ 14 nbt player:bob Inventory/#0/Damage short 0
+@ 14 nbt player:bob Inventory/#1 compound
+@ 14 nbt player:bob Inventory/#1/Slot byte 1
+@ 14 nbt player:bob Inventory/#1/id short 280
+@ 14 nbt player:bob Inventory/#1/Count byte 64
+@ 14 nbt player:bob Inventory/#1/Damage short 0
+@ 14 nbt player:bob Inventory/#2 compound
+@ 14 nbt player:bob Inventory/#2/Slot byte 2
+@ 14 nbt player:bob Inventory/#2/id short 4
+@ 14 nbt player:bob Inventory/#2/Count byte 64
+@ 14 nbt player:bob Inventory/#2/Damage short 0
+@ 14 nbt player:bob Inventory/#3 compound
+@ 14 nbt player:bob Inventory/#3/Slot byte 3
+@ 14 nbt player:bob Inventory/#3/id short 296
+@ 14 nbt player:bob Inventory/#3/Count byte 64
+@ 14 nbt player:bob Inventory/#3/Damage short 0
+@ 14 nbt player:bob Inventory/#4 compound
+@ 14 nbt player:bob Inventory/#4/Slot byte 4
+@ 14 nbt player:bob Inventory/#4/id short 335
+@ 14 nbt player:bob Inventory/#4/Count byte 1
+@ 14 nbt player:bob Inventory/#4/Damage short 0
+@ 14 nbt player:bob Inventory/#5 compound
+@ 14 nbt player:bob Inventory/#5/Slot byte 5
+@ 14 nbt player:bob Inventory/#5/id short 335
+@ 14 nbt player:bob Inventory/#5/Count byte 1
+@ 14 nbt player:bob Inventory/#5/Damage short 0
+@ 14 nbt player:bob Inventory/#6 compound
+@ 14 nbt player:bob Inventory/#6/Slot byte 6
+@ 14 nbt player:bob Inventory/#6/id short 335
+@ 14 nbt player:bob Inventory/#6/Count byte 1
+@ 14 nbt player:bob Inventory/#6/Damage short 0
+@ 14 nbt player:bob Inventory/#7 compound
+@ 14 nbt player:bob Inventory/#7/Slot byte 7
+@ 14 nbt player:bob Inventory/#7/id short 353
+@ 14 nbt player:bob Inventory/#7/Count byte 8
+@ 14 nbt player:bob Inventory/#7/Damage short 0
+@ 14 nbt player:bob Inventory/#8 compound
+@ 14 nbt player:bob Inventory/#8/Slot byte 8
+@ 14 nbt player:bob Inventory/#8/id short 344
+@ 14 nbt player:bob Inventory/#8/Count byte 4
+@ 14 nbt player:bob Inventory/#8/Damage short 0
+@ 14 nbt player:cid Inventory list
+@ 14 nbt player:cid Inventory/#0 compound
+@ 14 nbt player:cid Inventory/#0/Slot byte 0
+@ 14 nbt player:cid Inventory/#0/id short 349
+@ 14 nbt player:cid Inventory/#0/Count byte 4
+@ 14 nbt player:cid Inventory/#0/Damage short 0
+@ 14 nbt player:cid Inventory/#1 compound
+@ 14 nbt player:cid Inventory/#1/Slot byte 1
+@ 14 nbt player:cid Inventory/#1/id short 263
+@ 14 nbt player:cid Inventory/#1/Count byte 8
+@ 14 nbt player:cid Inventory/#1/Damage short 0
+@ 14 nbt player:cid Inventory/#2 compound
+@ 14 nbt player:cid Inventory/#2/Slot byte 2
+@ 14 nbt player:cid Inventory/#2/id short 12
+@ 14 nbt player:cid Inventory/#2/Count byte 6
+@ 14 nbt player:cid Inventory/#2/Damage short 0
+@ 14 nbt player:cid Inventory/#3 compound
+@ 14 nbt player:cid Inventory/#3/Slot byte 3
+@ 14 nbt player:cid Inventory/#3/id short 3
+@ 14 nbt player:cid Inventory/#3/Count byte 8
+@ 14 nbt player:cid Inventory/#3/Damage short 0
+@ 14 nbt player:cid Inventory/#4 compound
+@ 14 nbt player:cid Inventory/#4/Slot byte 4
+@ 14 nbt player:cid Inventory/#4/id short 1
+@ 14 nbt player:cid Inventory/#4/Count byte 64
+@ 14 nbt player:cid Inventory/#4/Damage short 0
+@ 14 nbt player:cid Inventory/#5 compound
+@ 14 nbt player:cid Inventory/#5/Slot byte 9
+@ 14 nbt player:cid Inventory/#5/id short 1
+@ 14 nbt player:cid Inventory/#5/Count byte 64
+@ 14 nbt player:cid Inventory/#5/Damage short 0
+@ 14 nbt player:cid Inventory/#6 compound
+@ 14 nbt player:cid Inventory/#6/Slot byte 10
+@ 14 nbt player:cid Inventory/#6/id short 12
+@ 14 nbt player:cid Inventory/#6/Count byte 30
+@ 14 nbt player:cid Inventory/#6/Damage short 0
+@ 14 nbt player:cid Inventory/#7 compound
+@ 14 nbt player:cid Inventory/#7/Slot byte 11
+@ 14 nbt player:cid Inventory/#7/id short 262
+@ 14 nbt player:cid Inventory/#7/Count byte 20
+@ 14 nbt player:cid Inventory/#7/Damage short 0
+@ 14 nbt player:dee Inventory list
+@ 14 nbt player:dee Inventory/#0 compound
+@ 14 nbt player:dee Inventory/#0/Slot byte 9
+@ 14 nbt player:dee Inventory/#0/id short 1
+@ 14 nbt player:dee Inventory/#0/Count byte 64
+@ 14 nbt player:dee Inventory/#0/Damage short 0
+@ 14 nbt player:dee Inventory/#1 compound
+@ 14 nbt player:dee Inventory/#1/Slot byte 10
+@ 14 nbt player:dee Inventory/#1/id short 3
+@ 14 nbt player:dee Inventory/#1/Count byte 64
+@ 14 nbt player:dee Inventory/#1/Damage short 0
+@ 14 nbt player:dee Inventory/#2 compound
+@ 14 nbt player:dee Inventory/#2/Slot byte 11
+@ 14 nbt player:dee Inventory/#2/id short 1
+@ 14 nbt player:dee Inventory/#2/Count byte 64
+@ 14 nbt player:dee Inventory/#2/Damage short 0
+@ 14 nbt player:dee Inventory/#3 compound
+@ 14 nbt player:dee Inventory/#3/Slot byte 12
+@ 14 nbt player:dee Inventory/#3/id short 3
+@ 14 nbt player:dee Inventory/#3/Count byte 64
+@ 14 nbt player:dee Inventory/#3/Damage short 0
+@ 14 nbt player:dee Inventory/#4 compound
+@ 14 nbt player:dee Inventory/#4/Slot byte 13
+@ 14 nbt player:dee Inventory/#4/id short 1
+@ 14 nbt player:dee Inventory/#4/Count byte 64
+@ 14 nbt player:dee Inventory/#4/Damage short 0
+@ 14 nbt player:dee Inventory/#5 compound
+@ 14 nbt player:dee Inventory/#5/Slot byte 14
+@ 14 nbt player:dee Inventory/#5/id short 3
+@ 14 nbt player:dee Inventory/#5/Count byte 64
+@ 14 nbt player:dee Inventory/#5/Damage short 0
+@ 14 nbt player:dee Inventory/#6 compound
+@ 14 nbt player:dee Inventory/#6/Slot byte 15
+@ 14 nbt player:dee Inventory/#6/id short 1
+@ 14 nbt player:dee Inventory/#6/Count byte 64
+@ 14 nbt player:dee Inventory/#6/Damage short 0
+@ 14 nbt player:dee Inventory/#7 compound
+@ 14 nbt player:dee Inventory/#7/Slot byte 16
+@ 14 nbt player:dee Inventory/#7/id short 3
+@ 14 nbt player:dee Inventory/#7/Count byte 64
+@ 14 nbt player:dee Inventory/#7/Damage short 0
+@ 14 nbt player:dee Inventory/#8 compound
+@ 14 nbt player:dee Inventory/#8/Slot byte 17
+@ 14 nbt player:dee Inventory/#8/id short 1
+@ 14 nbt player:dee Inventory/#8/Count byte 64
+@ 14 nbt player:dee Inventory/#8/Damage short 0
+@ 14 nbt player:dee Inventory/#9 compound
+@ 14 nbt player:dee Inventory/#9/Slot byte 18
+@ 14 nbt player:dee Inventory/#9/id short 3
+@ 14 nbt player:dee Inventory/#9/Count byte 64
+@ 14 nbt player:dee Inventory/#9/Damage short 0
+@ 14 nbt player:dee Inventory/#10 compound
+@ 14 nbt player:dee Inventory/#10/Slot byte 19
+@ 14 nbt player:dee Inventory/#10/id short 1
+@ 14 nbt player:dee Inventory/#10/Count byte 64
+@ 14 nbt player:dee Inventory/#10/Damage short 0
+@ 14 nbt player:dee Inventory/#11 compound
+@ 14 nbt player:dee Inventory/#11/Slot byte 20
+@ 14 nbt player:dee Inventory/#11/id short 3
+@ 14 nbt player:dee Inventory/#11/Count byte 64
+@ 14 nbt player:dee Inventory/#11/Damage short 0
+@ 14 nbt player:dee Inventory/#12 compound
+@ 14 nbt player:dee Inventory/#12/Slot byte 21
+@ 14 nbt player:dee Inventory/#12/id short 1
+@ 14 nbt player:dee Inventory/#12/Count byte 64
+@ 14 nbt player:dee Inventory/#12/Damage short 0
+@ 14 nbt player:dee Inventory/#13 compound
+@ 14 nbt player:dee Inventory/#13/Slot byte 22
+@ 14 nbt player:dee Inventory/#13/id short 3
+@ 14 nbt player:dee Inventory/#13/Count byte 64
+@ 14 nbt player:dee Inventory/#13/Damage short 0
+@ 14 nbt player:dee Inventory/#14 compound
+@ 14 nbt player:dee Inventory/#14/Slot byte 23
+@ 14 nbt player:dee Inventory/#14/id short 1
+@ 14 nbt player:dee Inventory/#14/Count byte 64
+@ 14 nbt player:dee Inventory/#14/Damage short 0
+@ 14 nbt player:dee Inventory/#15 compound
+@ 14 nbt player:dee Inventory/#15/Slot byte 24
+@ 14 nbt player:dee Inventory/#15/id short 3
+@ 14 nbt player:dee Inventory/#15/Count byte 64
+@ 14 nbt player:dee Inventory/#15/Damage short 0
+@ 14 nbt player:dee Inventory/#16 compound
+@ 14 nbt player:dee Inventory/#16/Slot byte 25
+@ 14 nbt player:dee Inventory/#16/id short 1
+@ 14 nbt player:dee Inventory/#16/Count byte 64
+@ 14 nbt player:dee Inventory/#16/Damage short 0
+@ 14 nbt player:dee Inventory/#17 compound
+@ 14 nbt player:dee Inventory/#17/Slot byte 26
+@ 14 nbt player:dee Inventory/#17/id short 3
+@ 14 nbt player:dee Inventory/#17/Count byte 64
+@ 14 nbt player:dee Inventory/#17/Damage short 0
+@ 14 nbt player:dee Inventory/#18 compound
+@ 14 nbt player:dee Inventory/#18/Slot byte 27
+@ 14 nbt player:dee Inventory/#18/id short 1
+@ 14 nbt player:dee Inventory/#18/Count byte 64
+@ 14 nbt player:dee Inventory/#18/Damage short 0
+@ 14 nbt player:dee Inventory/#19 compound
+@ 14 nbt player:dee Inventory/#19/Slot byte 28
+@ 14 nbt player:dee Inventory/#19/id short 3
+@ 14 nbt player:dee Inventory/#19/Count byte 64
+@ 14 nbt player:dee Inventory/#19/Damage short 0
+@ 14 nbt player:dee Inventory/#20 compound
+@ 14 nbt player:dee Inventory/#20/Slot byte 29
+@ 14 nbt player:dee Inventory/#20/id short 1
+@ 14 nbt player:dee Inventory/#20/Count byte 64
+@ 14 nbt player:dee Inventory/#20/Damage short 0
+@ 14 nbt player:dee Inventory/#21 compound
+@ 14 nbt player:dee Inventory/#21/Slot byte 30
+@ 14 nbt player:dee Inventory/#21/id short 3
+@ 14 nbt player:dee Inventory/#21/Count byte 64
+@ 14 nbt player:dee Inventory/#21/Damage short 0
+@ 14 nbt player:dee Inventory/#22 compound
+@ 14 nbt player:dee Inventory/#22/Slot byte 31
+@ 14 nbt player:dee Inventory/#22/id short 1
+@ 14 nbt player:dee Inventory/#22/Count byte 64
+@ 14 nbt player:dee Inventory/#22/Damage short 0
+@ 14 nbt player:dee Inventory/#23 compound
+@ 14 nbt player:dee Inventory/#23/Slot byte 32
+@ 14 nbt player:dee Inventory/#23/id short 3
+@ 14 nbt player:dee Inventory/#23/Count byte 64
+@ 14 nbt player:dee Inventory/#23/Damage short 0
+@ 14 nbt player:dee Inventory/#24 compound
+@ 14 nbt player:dee Inventory/#24/Slot byte 33
+@ 14 nbt player:dee Inventory/#24/id short 1
+@ 14 nbt player:dee Inventory/#24/Count byte 64
+@ 14 nbt player:dee Inventory/#24/Damage short 0
+@ 14 nbt player:dee Inventory/#25 compound
+@ 14 nbt player:dee Inventory/#25/Slot byte 0
+@ 14 nbt player:dee Inventory/#25/id short 4
+@ 14 nbt player:dee Inventory/#25/Count byte 100
+@ 14 nbt player:dee Inventory/#25/Damage short 0
+@ 14 nbt player:dee Inventory/#26 compound
+@ 14 nbt player:dee Inventory/#26/Slot byte 1
+@ 14 nbt player:dee Inventory/#26/id short 352
+@ 14 nbt player:dee Inventory/#26/Count byte 120
+@ 14 nbt player:dee Inventory/#26/Damage short 0
+@ 14 nbt player:dee Inventory/#27 compound
+@ 14 nbt player:dee Inventory/#27/Slot byte 2
+@ 14 nbt player:dee Inventory/#27/id short 262
+@ 14 nbt player:dee Inventory/#27/Count byte 60
+@ 14 nbt player:dee Inventory/#27/Damage short 0
+@ 14 nbt player:dee Inventory/#28 compound
+@ 14 nbt player:dee Inventory/#28/Slot byte 3
+@ 14 nbt player:dee Inventory/#28/id short 268
+@ 14 nbt player:dee Inventory/#28/Count byte 3
+@ 14 nbt player:dee Inventory/#28/Damage short 2
+@ 14 nbt player:dee Inventory/#29 compound
+@ 14 nbt player:dee Inventory/#29/Slot byte 4
+@ 14 nbt player:dee Inventory/#29/id short 35
+@ 14 nbt player:dee Inventory/#29/Count byte 60
+@ 14 nbt player:dee Inventory/#29/Damage short 1
+@ 14 nbt player:eve Inventory list
+@ 14 nbt player:eve Inventory/#0 compound
+@ 14 nbt player:eve Inventory/#0/Slot byte 103
+@ 14 nbt player:eve Inventory/#0/id short 86
+@ 14 nbt player:eve Inventory/#0/Count byte 1
+@ 14 nbt player:eve Inventory/#0/Damage short 0
+@ 14 nbt player:eve Inventory/#1 compound
+@ 14 nbt player:eve Inventory/#1/Slot byte 102
+@ 14 nbt player:eve Inventory/#1/id short 299
+@ 14 nbt player:eve Inventory/#1/Count byte 1
+@ 14 nbt player:eve Inventory/#1/Damage short 47
+@ 14 nbt player:eve Inventory/#2 compound
+@ 14 nbt player:eve Inventory/#2/Slot byte 101
+@ 14 nbt player:eve Inventory/#2/id short 300
+@ 14 nbt player:eve Inventory/#2/Count byte 1
+@ 14 nbt player:eve Inventory/#2/Damage short 1
+@ 14 nbt player:eve Inventory/#3 compound
+@ 14 nbt player:eve Inventory/#3/Slot byte 100
+@ 14 nbt player:eve Inventory/#3/id short 301
+@ 14 nbt player:eve Inventory/#3/Count byte 1
+@ 14 nbt player:eve Inventory/#3/Damage short 38
+@ 14 nbt player:eve Inventory/#4 compound
+@ 14 nbt player:eve Inventory/#4/Slot byte 0
+@ 14 nbt player:eve Inventory/#4/id short 261
+@ 14 nbt player:eve Inventory/#4/Count byte 1
+@ 14 nbt player:eve Inventory/#4/Damage short 0
+@ 14 nbt player:eve Inventory/#5 compound
+@ 14 nbt player:eve Inventory/#5/Slot byte 1
+@ 14 nbt player:eve Inventory/#5/id short 358
+@ 14 nbt player:eve Inventory/#5/Count byte 1
+@ 14 nbt player:eve Inventory/#5/Damage short 0
+@ 14 nbt player:eve Inventory/#6 compound
+@ 14 nbt player:eve Inventory/#6/Slot byte 2
+@ 14 nbt player:eve Inventory/#6/id short 262
+@ 14 nbt player:eve Inventory/#6/Count byte 3
+@ 14 nbt player:eve Inventory/#6/Damage short 0
+@ 14 nbt player:eve Inventory/#7 compound
+@ 14 nbt player:eve Inventory/#7/Slot byte 3
+@ 14 nbt player:eve Inventory/#7/id short 262
+@ 14 nbt player:eve Inventory/#7/Count byte 1
+@ 14 nbt player:eve Inventory/#7/Damage short 0
+@ 14 nbt player:fay Inventory list
+@ 14 nbt player:fay Inventory/#0 compound
+@ 14 nbt player:fay Inventory/#0/Slot byte 0
+@ 14 nbt player:fay Inventory/#0/id short 326
+@ 14 nbt player:fay Inventory/#0/Count byte 1
+@ 14 nbt player:fay Inventory/#0/Damage short 0
+@ 14 nbt player:fay Inventory/#1 compound
+@ 14 nbt player:fay Inventory/#1/Slot byte 1
+@ 14 nbt player:fay Inventory/#1/id short 327
+@ 14 nbt player:fay Inventory/#1/Count byte 1
+@ 14 nbt player:fay Inventory/#1/Damage short 0
+@ 14 nbt player:fay Inventory/#2 compound
+@ 14 nbt player:fay Inventory/#2/Slot byte 2
+@ 14 nbt player:fay Inventory/#2/id short 335
+@ 14 nbt player:fay Inventory/#2/Count byte 1
+@ 14 nbt player:fay Inventory/#2/Damage short 0
+@ 14 nbt player:fay Inventory/#3 compound
+@ 14 nbt player:fay Inventory/#3/Slot byte 3
+@ 14 nbt player:fay Inventory/#3/id short 325
+@ 14 nbt player:fay Inventory/#3/Count byte 1
+@ 14 nbt player:fay Inventory/#3/Damage short 0
+@ 14 nbt player:fay Inventory/#4 compound
+@ 14 nbt player:fay Inventory/#4/Slot byte 4
+@ 14 nbt player:fay Inventory/#4/id short 325
+@ 14 nbt player:fay Inventory/#4/Count byte 1
+@ 14 nbt player:fay Inventory/#4/Damage short 0
+@ 14 nbt player:fay Inventory/#5 compound
+@ 14 nbt player:fay Inventory/#5/Slot byte 5
+@ 14 nbt player:fay Inventory/#5/id short 326
+@ 14 nbt player:fay Inventory/#5/Count byte 1
+@ 14 nbt player:fay Inventory/#5/Damage short 0
+@ 18 login 7 ann 1
+@ 18 login 8 bob 1
+@ 18 login 9 cid 1
+@ 18 login 10 dee 1
+@ 18 login 11 eve 1
+@ 18 login 12 fay 0
+@ 24 fill 21 100 13 27 105 19 1 0
+@ 25 fill 22 101 14 26 104 18 0 0
+@ 26 tp 7 -41.5 101 -26.5
+@ 26 tp 8 -33.5 101 -26.5
+@ 26 tp 9 -25.5 101 -26.5
+@ 26 tp 10 -17.5 101 -26.5
+@ 26 tp 11 -9.5 101 -26.5
+@ 26 tp 12 -9.5 101 -2.5
+@ 28 set 0 101 -10 58 0
+@ 28 set 8 101 -10 61 2
+@ 28 set 8 101 -6 23 2
+@ 28 set 16 101 -10 54 0
+@ 28 set 24 101 -10 58 0
+@ 32 click 7 -999 0 0
+@ 32 click 8 36 0 0
+@ 32 place 9 0 0 -2 3
+@ 32 place 10 0 0 -2 3
+@ 32 slot 11 0
+@ 32 slot 12 0
+@ 34 click 7 -999 1 0
+@ 34 click 8 1 1 0
+@ 34 click 9 31 0 0
+@ 34 click 10 54 0 1
+@ 34 use-air 11
+@ 34 look 12 0 -90 1
+@ 36 click 7 9 2 0
+@ 36 click 8 2 1 0
+@ 36 click 9 1 0 0
+@ 36 click 10 55 0 1
+@ 36 use-air 11
+@ 36 use-air 12
+@ 38 click 7 25 0 1
+@ 38 click 8 3 1 0
+@ 38 click 9 33 0 0
+@ 38 click 10 56 0 1
+@ 38 use-air 11
+@ 38 use-air 12
+@ 40 click 7 36 0 0
+@ 40 click 8 4 1 0
+@ 40 click 9 0 0 0
+@ 40 click 10 57 0 1
+@ 40 use-air 11
+@ 42 click 7 1 1 0
+@ 42 click 8 36 0 0
+@ 42 click 9 0 1 0
+@ 42 click 10 58 0 1
+@ 42 use-air 11
+@ 42 look 12 0 90 1
+@ 44 click 7 1 1 0
+@ 44 click 8 0 0 0
+@ 44 click 9 14 1 0
+@ 44 click 10 0 0 1
+@ 44 place 11 0 0 -2 3
+@ 44 use-air 12
+@ 46 click 7 1 1 0
+@ 46 click 8 20 0 0
+@ 46 click 9 0 0 0
+@ 46 click 10 1 0 1
+@ 46 click 11 5 0 0
+@ 46 use-air 12
+@ 48 click 7 3 1 0
+@ 48 place 8 0 0 -2 3
+@ 48 click 9 33 0 0
+@ 48 click 10 26 0 1
+@ 48 close 11
+@ 50 click 7 3 1 0
+@ 50 click 8 37 0 0
+@ 50 click 9 30 0 0
+@ 50 click 10 5 0 1
+@ 50 pset 11 0 0 0 51 0
+@ 50 look 12 0 0 1
+@ 52 click 7 3 1 0
+@ 52 click 8 1 1 0
+@ 52 click 9 0 1 0
+@ 52 click 10 3 1 0
+@ 52 use-air 12
+@ 54 click 7 36 0 0
+@ 54 click 8 2 1 0
+@ 54 click 9 30 0 0
+@ 54 click 10 53 0 0
+@ 54 use-air 12
+@ 56 click 7 0 0 0
+@ 56 click 8 3 1 0
+@ 56 click 10 3 0 0
+@ 58 click 7 0 0 0
+@ 58 click 8 37 0 0
+@ 58 click 10 3 1 0
+@ 58 look 12 90 0 1
+@ 60 click 7 24 0 0
+@ 60 click 8 38 0 0
+@ 60 use-air 12
+@ 62 click 7 37 0 0
+@ 62 click 8 5 1 0
+@ 62 tp 10 -17.5 101 -6.5
+@ 62 use-air 12
+@ 64 click 7 0 0 0
+@ 64 click 8 8 1 0
+@ 66 click 7 37 0 0
+@ 66 click 8 38 0 0
+@ 66 look 12 180 0 1
+@ 68 click 7 0 0 0
+@ 68 click 8 0 0 0
+@ 68 use-air 12
+@ 70 click 7 37 0 0
+@ 70 click 8 11 0 0
+@ 70 pitem 10 0 0 0 35 10 1
+@ 70 use-air 12
+@ 72 click 7 38 0 0
+@ 72 click 8 37 0 0
+@ 74 click 7 1 1 0
+@ 74 click 8 1 1 0
+@ 74 pset 11 0 0 0 51 0
+@ 74 look 12 270 0 1
+@ 76 click 7 1 1 0
+@ 76 click 8 2 1 0
+@ 76 use-air 12
+@ 78 click 7 1 1 0
+@ 78 click 8 37 0 0
+@ 78 use-air 12
+@ 80 click 7 38 0 0
+@ 80 click 8 38 0 0
+@ 82 click 7 0 0 0
+@ 82 click 8 5 1 0
+@ 82 pitem 10 0 0 0 35 10 2
+@ 82 use-air 12
+@ 84 click 7 0 0 0
+@ 84 click 8 8 1 0
+@ 86 click 7 22 0 0
+@ 86 click 8 38 0 0
+@ 86 slot 12 1
+@ 88 click 7 39 0 0
+@ 88 click 8 0 0 0
+@ 88 look 12 0 -90 1
+@ 90 click 7 0 0 0
+@ 90 click 8 12 0 0
+@ 90 use-air 12
+@ 92 click 7 39 0 0
+@ 92 click 8 37 0 0
+@ 92 use-air 12
+@ 94 click 7 22 0 0
+@ 94 click 8 2 1 0
+@ 94 pitem 10 0 0 0 262 10 0
+@ 96 click 7 0 0 0
+@ 96 click 8 5 1 0
+@ 96 look 12 0 90 1
+@ 98 click 7 22 0 0
+@ 98 click 8 37 0 0
+@ 98 pset 11 0 0 0 51 0
+@ 98 use-air 12
+@ 100 click 7 1 0 0
+@ 100 click 8 38 0 0
+@ 100 use-air 12
+@ 102 click 7 1 0 0
+@ 102 click 8 8 1 0
+@ 104 click 7 23 0 0
+@ 104 click 8 38 0 0
+@ 104 look 12 0 0 1
+@ 106 click 7 40 0 0
+@ 106 click 8 0 0 0
+@ 106 pitem 10 0 0 0 344 14 0
+@ 106 use-air 12
+@ 108 click 7 2 1 0
+@ 108 click 8 13 0 0
+@ 108 use-air 12
+@ 110 click 7 3 1 0
+@ 110 click 8 39 0 0
+@ 112 click 7 40 0 0
+@ 112 click 8 1 1 0
+@ 112 look 12 90 0 1
+@ 114 click 7 0 0 0
+@ 114 click 8 2 1 0
+@ 114 use-air 12
+@ 116 click 7 26 0 0
+@ 116 click 8 3 1 0
+@ 116 use-air 12
+@ 118 click 7 36 0 0
+@ 118 click 8 39 0 0
+@ 118 pitem 10 0 0 0 344 14 0
+@ 120 click 7 0 0 0
+@ 120 click 8 38 0 0
+@ 120 look 12 180 0 1
+@ 122 click 7 36 0 0
+@ 122 click 8 5 1 0
+@ 122 place 11 0 0 -2 3
+@ 122 use-air 12
+@ 124 click 7 44 0 0
+@ 124 click 8 8 1 0
+@ 124 use-air 12
+@ 126 click 7 0 0 0
+@ 126 click 8 38 0 0
+@ 126 tp 11 -9.5 101 -6.5
+@ 128 click 7 44 0 0
+@ 128 click 8 0 0 0
+@ 128 look 12 270 0 1
+@ 130 click 7 40 0 0
+@ 130 click 8 14 0 0
+@ 130 pitem 10 0 0 0 268 1 7
+@ 130 use-air 12
+@ 132 click 7 2 1 0
+@ 132 click 8 39 0 0
+@ 132 use-air 12
+@ 134 click 7 2 1 0
+@ 134 click 8 1 1 0
+@ 136 click 7 3 1 0
+@ 136 click 8 2 1 0
+@ 136 use-air 12
+@ 138 click 7 3 1 0
+@ 138 click 8 3 1 0
+@ 140 click 7 40 0 0
+@ 140 click 8 4 1 0
+@ 140 slot 12 2
+@ 142 click 7 44 0 0
+@ 142 click 8 6 1 0
+@ 142 pitem 10 0 0 0 4 64 0
+@ 142 use-air 12
+@ 144 click 7 0 0 0
+@ 144 click 8 7 1 0
+@ 144 slot 12 3
+@ 146 click 7 44 0 0
+@ 146 click 8 8 1 0
+@ 146 look 12 45 -20 1
+@ 148 click 7 2 0 1
+@ 148 click 8 9 1 0
+@ 148 use-air 12
+@ 150 click 7 3 0 1
+@ 150 click 8 39 0 0
+@ 150 fill 22 102 14 26 102 18 0 0
+@ 150 set 24 102 18 44 0
+@ 151 slot 12 5
+@ 152 click 7 43 0 0
+@ 152 click 8 0 0 0
+@ 153 look 12 0 1 1
+@ 154 click 7 5 0 0
+@ 154 click 8 15 0 0
+@ 154 pitem 10 0 0 0 1 64 0
+@ 155 use-air 12
+@ 156 click 7 6 0 0
+@ 156 click 8 40 0 0
+@ 157 tp 12 -33.5 80 -18.5
+@ 158 click 7 43 0 0
+@ 158 click 8 1 1 0
+@ 160 click 7 42 0 0
+@ 160 click 8 2 1 0
+@ 162 click 7 6 0 0
+@ 162 click 8 3 1 0
+@ 164 click 7 5 0 0
+@ 164 click 8 40 0 0
+@ 166 click 7 41 0 0
+@ 166 click 8 0 0 0
+@ 168 click 7 5 0 0
+@ 168 click 8 16 0 0
+@ 170 click 7 42 0 0
+@ 170 click 8 41 0 0
+@ 172 click 7 42 0 0
+@ 172 click 8 1 0 0
+@ 174 click 7 -999 1 0
+@ 174 click 8 42 0 0
+@ 176 click 7 -999 1 0
+@ 176 click 8 2 0 0
+@ 178 click 7 -999 1 0
+@ 178 click 8 43 0 0
+@ 180 click 7 9 0 1
+@ 180 click 8 3 0 0
+@ 182 click 7 10 0 1
+@ 182 click 8 44 0 0
+@ 184 click 7 11 0 1
+@ 184 click 8 4 1 0
+@ 186 click 7 9 0 1
+@ 186 click 8 6 1 0
+@ 188 click 7 12 0 1
+@ 188 click 8 44 0 0
+@ 190 click 7 13 0 1
+@ 190 click 8 45 0 0
+@ 192 click 7 15 0 1
+@ 192 click 8 5 1 0
+@ 194 click 7 16 0 1
+@ 194 click 8 45 0 0
+@ 196 click 7 17 0 1
+@ 196 click 8 40 0 0
+@ 198 click 7 18 0 1
+@ 198 click 8 7 1 0
+@ 200 click 7 14 0 1
+@ 200 click 8 8 1 0
+@ 201 slot 12 1
+@ 202 click 7 36 0 1
+@ 202 click 8 9 1 0
+@ 203 look 12 0 90 1
+@ 204 click 7 37 0 1
+@ 204 click 8 40 0 0
+@ 205 use-air 12
+@ 206 click 7 38 0 1
+@ 206 click 8 0 0 0
+@ 207 slot 12 3
+@ 208 click 7 39 0 1
+@ 208 click 8 17 0 0
+@ 209 use-air 12
+@ 210 click 7 40 0 1
+@ 210 click 8 1 0 1
+@ 212 click 7 41 0 1
+@ 212 click 8 2 0 1
+@ 214 click 7 42 0 1
+@ 214 click 8 3 0 1
+@ 216 click 7 43 0 1
+@ 216 click 8 11 0 1
+@ 218 click 7 44 0 1
+@ 218 click 8 12 0 1
+@ 220 click 7 12 0 0
+@ 220 click 8 16 0 1
+@ 222 click 7 13 0 0
+@ 222 click 8 37 0 1
+@ 224 click 7 13 0 0
+@ 224 click 8 38 0 1
+@ 226 click 7 12 0 0
+@ 226 click 8 39 0 1
+@ 228 click 7 9 0 0
+@ 228 click 8 40 0 1
+@ 230 click 7 10 0 0
+@ 230 click 8 44 0 1
+@ 232 click 7 10 0 0
+@ 232 click 8 45 0 1
+@ 234 click 7 9 0 0
+@ 234 click 8 37 0 0
+@ 236 click 7 14 0 0
+@ 236 click 8 1 1 0
+@ 238 click 7 17 0 0
+@ 238 click 8 2 1 0
+@ 240 click 7 14 0 0
+@ 240 click 8 4 1 0
+@ 242 click 7 15 0 0
+@ 242 click 8 37 0 0
+@ 244 click 7 16 0 0
+@ 244 click 8 37 0 1
+@ 246 click 7 15 0 0
+@ 246 click 8 1 1 0
+@ 248 click 7 5 0 1
+@ 248 click 8 36 0 1
+@ 250 click 7 6 0 1
+@ 252 click 7 7 0 1
+@ 252 set 0 101 -10 0 0
+@ 254 click 7 8 0 1
+@ 266 click 9 1 1 0
+@ 268 click 9 15 1 0
+@ 270 click 9 15 0 0
+@ 272 click 9 32 0 0
+@ 274 click 9 0 1 0
+@ 276 click 9 32 0 0
+@ 284 click 9 2 0 0
+@ 286 click 9 16 0 0
+@ 498 click 9 2 0 0
+@ 500 click 9 18 0 0
+@ 502 click 9 0 0 1
+@ 504 click 9 1 0 1
+@ 506 click 9 2 0 1
+@ 508 click 9 3 0 1
+@ 510 click 9 4 0 1
+@ 512 click 9 30 0 1
+@ 514 click 9 31 0 1
+@ 516 click 9 32 0 1
+@ 518 click 9 33 0 1
+@ 520 click 9 34 0 1
+@ 522 click 9 5 0 1
+@ 524 click 9 20 0 1
+@ 528 set 8 101 -10 0 0
+@ 532 place 9 0 0 2 2
+@ 534 click 9 0 0 1
+@ 536 click 9 8 0 1
+@ 538 click 9 13 0 0
+@ 540 click 9 0 0 0
+@ 542 click 9 0 1 0
+@ 544 click 9 20 1 0
+@ 546 click 9 0 1 0
+@ 548 click 9 0 1 0
+@ 550 click 9 20 0 0
+@ 552 click 9 0 0 1
+@ 556 set 8 101 -6 0 0

@@ -1,0 +1,102 @@
+lockstep-script 2
+# Packets a stock client never sends and the server answers: slots, poses, animations and entities
+# that do not exist, clicks and acknowledgements out of turn, illegal stances, positions, chat and
+# sign text; a sleeper who moves and is first seen asleep; the white-list.
+seed 17320110707
+rand-seed 17320590601
+dist-seed 17320590602
+math-seed 17320590603
+entity-seed 17320590604
+container-seed 17320590605
+nether-rand-seed 17320590611
+nether-dist-seed 17320590612
+mobs 0
+preload 196
+anchor client
+nether 1
+pvp 1
+spawn -34 64 -19
+time 14000
+ticks 116
+observe-every 5
+digest-every 29
+@ 2 fill -14 100 -14 60 100 24 1 0
+@ 4 login 1 ann 1
+@ 4 login 2 bob 1
+@ 4 login 3 cid 1
+@ 4 login 4 dee 1
+@ 4 login 5 eve 1
+@ 4 login 6 fay 1
+@ 4 login 7 gus 1
+@ 4 login 8 hal 1
+@ 4 login 9 ivy 1
+@ 4 login 10 jan 1
+@ 4 login 11 mia 1
+@ 4 login 12 ned 1
+@ 12 tp 1 -43.5 101 -22.5
+@ 12 tp 2 -38.5 101 -22.5
+@ 12 tp 3 -33.5 101 -22.5
+@ 12 tp 4 -28.5 101 -22.5
+@ 12 tp 5 -23.5 101 -22.5
+@ 12 tp 6 -18.5 101 -22.5
+@ 12 tp 7 -13.5 101 -22.5
+@ 12 tp 8 -8.5 101 -22.5
+@ 12 tp 9 -3.5 101 -22.5
+@ 12 tp 10 1.5 101 -22.5
+@ 12 tp 11 6.5 101 -22.5
+@ 12 tp 12 11.5 101 -22.5
+@ 20 mpkt 1 raw:10 000c
+@ 20 set 25 101 -2 26 0
+@ 20 set 25 101 -1 26 8
+@ 20 spawn 36 101 -4 Minecart 0
+@ 22 mpkt 1 raw:10 ffff
+@ 22 place 8 0 0 2 1
+@ 24 mpkt 1 raw:12 0000000402
+@ 26 mpkt 1 raw:13 0000000404
+@ 28 mpkt 1 raw:07 00000004000f423f01
+@ 28 mpkt 8 raw:0b c02099999999999a40594000000000004059a7ae147ae148c03680000000000001
+@ 28 tp 9 700.5 101 0.5
+@ 30 mpkt 1 raw:07 000000040000000402
+@ 30 sign 11 0 0 2 ABCDEFGHIJKLMNOPQRST - - -
+@ 30 mpkt 2 raw:0b c04340000000000040594000000000004059accccccccccdc03680000000000001
+@ 30 mpkt 3 raw:0b c040c0000000000040594000000000004059433333333333c03680000000000001
+@ 30 mpkt 4 raw:0b 417f78a40000000040594000000000004059a7ae147ae148000000000000000001
+@ 30 mpkt 5 raw:0b 000000000000000040594000000000004059a7ae147ae148417f78a40000000001
+@ 30 mpkt 6 raw:03 0003006100a70062
+@ 30 mpkt 7 raw:0b c02b000000000000c08f380000000000c08f380000000000c03680000000000001
+@ 30 mpkt 8 raw:0b c02100000000000040594000000000004059a7ae147ae148c03380000000000001
+@ 32 mpkt 1 raw:6a 00000501
+@ 32 mpkt 7 raw:0b c02b000000000000c08f3800000000004014000000000000c03680000000000001
+@ 32 mpkt 8 raw:0b c02100000000000040594000000000004059a7ae147ae148c03480000000000001
+@ 32 interact 10 Minecart
+@ 34 item 0 101 0 1 1 0
+@ 34 mpkt 1 raw:66 00001400004d000004010000
+@ 38 mpkt 1 raw:6a 00000501
+@ 38 mpkt 10 raw:0b 3fb999999999999ac08f38000000000040140000000000003fb999999999999a01
+@ 40 mpkt 1 raw:6a 00004d01
+@ 40 mpkt 10 raw:0b 400400000000000040594000000000004059a7ae147ae148c03680000000000001
+@ 42 mpkt 1 raw:66 00001400004e000004010000
+@ 42 mpkt 1 raw:66 00001500004f00ffff
+@ 42 interact 10 Minecart
+@ 46 set -10 101 -6 54 0
+@ 48 place 1 0 0 -2 3
+@ 50 mpkt 1 raw:66 01001e000050000004010000
+@ 52 mpkt 1 raw:6a 00005001
+@ 54 close 1
+@ 58 set -10 101 -2 63 0
+@ 58 tp 9 -3.5 101 -22.5
+@ 60 mpkt 1 raw:82 ffffffd40065ffffffeb0002006f006b0005006e006f00a7006e006f000000010078
+@ 62 look 1 0 40 1
+@ 64 look 1 0 80 1
+@ 66 look 1 2 81 1
+@ 68 look 1 90 81 1
+@ 70 chat 1 /whitelist
+@ 72 chat 1 /whitelist add bob
+@ 74 chat 1 /whitelist reload
+@ 76 chat 1 /whitelist on
+@ 78 chat 1 /save-all
+@ 80 login 13 bob 0
+@ 80 login 14 kim 0
+@ 80 login 15 lea 1
+@ 88 chat 1 /whitelist off
+@ 94 mpkt 12 raw:0b 40270000000000007ff80000000000007ff8000000000000c03680000000000001
