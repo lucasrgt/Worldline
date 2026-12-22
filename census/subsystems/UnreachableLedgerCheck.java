@@ -105,10 +105,9 @@ public final class UnreachableLedgerCheck {
             for (Map.Entry<String, Future<UnreachableAnalyzer.Result>> entry : running.entrySet()) {
                 analyzed.put(entry.getKey(), entry.getValue().get());
             }
-        } catch (IOException error) {
-            throw error;
         } catch (Exception error) {
-            throw new IOException("unreachable analysis failed: " + error, error);
+            throw error instanceof IOException io ? io
+                    : new IOException("unreachable analysis failed: " + error, error);
         } finally {
             threads.shutdownNow();
         }

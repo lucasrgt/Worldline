@@ -59,7 +59,8 @@ public final class UntestedLedgerCheckTest {
 
     private static void refuses(List<UntestedLedgerCheck.Row> rows, int listedAndDead, String reason) {
         List<String> problems = verify(rows, listedAndDead);
-        require(problems.stream().anyMatch(problem -> problem.contains(reason)), "accepted (" + reason + "): " + problems);
+        require(problems.stream().anyMatch(problem -> problem.contains(reason)),
+                "accepted (" + reason + "): " + problems);
     }
 
     private static void require(boolean condition, String message) {

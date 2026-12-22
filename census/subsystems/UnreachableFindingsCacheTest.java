@@ -15,7 +15,8 @@ public final class UnreachableFindingsCacheTest {
             var fresh = UnreachableAnalyzer.analyze(UnreachableClassFile.readJar(jar)).findings();
             require(new UnreachableFindingsCache(store, "s1", true).findings(jar).equals(fresh), "first run differs");
             require(count(store) == 1, "the findings were not stored");
-            require(new UnreachableFindingsCache(store, "s1", true).findings(jar).equals(fresh), "stored run differs");
+            require(new UnreachableFindingsCache(store, "s1", true).findings(jar).equals(fresh),
+                    "stored run differs");
             require(count(store) == 1, "the same key was stored twice");
             new UnreachableFindingsCache(store, "s2", true).findings(jar);
             require(count(store) == 2, "another analyser reused the findings");

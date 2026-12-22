@@ -98,7 +98,7 @@ final class UnreachableConstRetProofs {
 
     private static int boolConstOp(int op) { return op == 3 ? 0 : (op == 4 ? 1 : -1); }
 
-    private static boolean fallsThrough(int op) {
+    static boolean fallsThrough(int op) {
         return !((op >= 167 && op <= 177) || op == 191 || op == 200);
     }
 

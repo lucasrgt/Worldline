@@ -59,7 +59,8 @@ final class UnreachableFindingsCache {
         if (!Files.isRegularFile(file)) return null;
         String text = Files.readString(file, StandardCharsets.UTF_8);
         int split = text.lastIndexOf("sha256\t");
-        if (split < 0 || !text.substring(split).strip().equals("sha256\t" + sha(text.substring(0, split)))) return null;
+        if (split < 0 || !text.substring(split).strip().equals("sha256\t" + sha(text.substring(0, split))))
+            return null;
         Map<String, UnreachableAnalyzer.Finding> findings = new HashMap<>();
         for (String line : text.substring(0, split).split("\n")) {
             String[] cell = line.split("\t", -1);

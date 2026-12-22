@@ -253,13 +253,10 @@ final class UnreachableButtonListProofs {
             if (ts == null || ts.length == 0 || !Integer.valueOf(1).equals(inDeg.get(ts[0]))) break;
             Integer next = pcToIdx.get(ts[0]);
             // a matched block that runs on into the next test arrives there with its own identifier
-            if (next == null || next <= brIdx || !leavesBlock(insns.get(next - 1).op())) break;
+            if (next == null || next <= brIdx
+                    || UnreachableConstRetProofs.fallsThrough(insns.get(next - 1).op())) break;
             idx = next;
         }
-    }
-
-    private static boolean leavesBlock(int op) {
-        return op == 167 || op == 200 || op == 177 || op == 191;
     }
 
     private static Map<String, String> findImmutableCtorIntFields(

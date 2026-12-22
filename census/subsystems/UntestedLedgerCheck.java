@@ -99,7 +99,8 @@ public final class UntestedLedgerCheck {
                 problems.add("only a library class is listed as a whole: " + row.key());
             Set<String> taken = seen.computeIfAbsent(target, key -> new TreeSet<>());
             List<String> edges = wholeClass ? List.of("*") : edges(row.edges());
-            for (String edge : edges) if (!taken.add(edge)) problems.add("branch listed twice: " + target + "@" + edge);
+            for (String edge : edges)
+                if (!taken.add(edge)) problems.add("branch listed twice: " + target + "@" + edge);
             if (wholeClass ? row.branches() < 1 : row.branches() != edges.size() || edges.isEmpty())
                 problems.add("branch count differs from the edges: " + row.key());
             String owner = row.side() + ":" + row.obfTarget().split("#")[0];
@@ -192,7 +193,8 @@ public final class UntestedLedgerCheck {
     }
 
     static int deadBranches(List<UnreachableLedgerCheck.Row> dead, String part) {
-        return dead.stream().filter(row -> row.game().equals(GAME) && part(row.side(), row.mappedTarget()).equals(part))
+        return dead.stream().filter(row -> row.game().equals(GAME)
+                && part(row.side(), row.mappedTarget()).equals(part))
                 .mapToInt(UnreachableLedgerCheck.Row::deadBranches).sum();
     }
 
@@ -230,7 +232,8 @@ public final class UntestedLedgerCheck {
         List<String[]> rows = new ArrayList<>();
         for (String line : lines.subList(1, lines.size())) {
             String[] row = line.split("\t", -1);
-            if (row.length != columns) throw new IllegalStateException("bad row in " + path.getFileName() + ": " + line);
+            if (row.length != columns)
+                throw new IllegalStateException("bad row in " + path.getFileName() + ": " + line);
             rows.add(row);
         }
         return rows;
