@@ -1,0 +1,160 @@
+lockstep-script 2
+# Block entities and entities written to disk far from spawn, edited there and read back: slots out
+# of range, full and mismatched furnace results, notes past both ends, a long sign line, a spawner
+# delay, a record, and tiles and entities of no known kind.
+seed 17320110707
+rand-seed 17320590501
+dist-seed 17320590502
+math-seed 17320590503
+entity-seed 17320590504
+container-seed 17320590505
+nether-rand-seed 17320590511
+nether-dist-seed 17320590512
+mobs 0
+preload 196
+anchor client
+nether 0
+pvp 1
+spawn -34 64 -19
+time 6000
+ticks 190
+observe-every 5
+digest-every 47
+@ 4 login 1 ann 1
+@ 12 logout 1
+@ 14 nbt player:ann Inventory list
+@ 14 nbt player:ann Inventory/#0 compound
+@ 14 nbt player:ann Inventory/#0/Slot byte 0
+@ 14 nbt player:ann Inventory/#0/id short 2256
+@ 14 nbt player:ann Inventory/#0/Count byte 1
+@ 14 nbt player:ann Inventory/#0/Damage short 0
+@ 14 nbt player:ann Inventory/#1 compound
+@ 14 nbt player:ann Inventory/#1/Slot byte 1
+@ 14 nbt player:ann Inventory/#1/id short 3
+@ 14 nbt player:ann Inventory/#1/Count byte 20
+@ 14 nbt player:ann Inventory/#1/Damage short 0
+@ 14 nbt player:ann Inventory/#2 compound
+@ 14 nbt player:ann Inventory/#2/Slot byte 2
+@ 14 nbt player:ann Inventory/#2/id short 262
+@ 14 nbt player:ann Inventory/#2/Count byte 20
+@ 14 nbt player:ann Inventory/#2/Damage short 0
+@ 14 nbt player:ann Inventory/#3 compound
+@ 14 nbt player:ann Inventory/#3/Slot byte 3
+@ 14 nbt player:ann Inventory/#3/id short 54
+@ 14 nbt player:ann Inventory/#3/Count byte 2
+@ 14 nbt player:ann Inventory/#3/Damage short 0
+@ 18 login 2 ann 1
+@ 20 fill 438 100 2 452 100 16 1 0
+@ 24 tp 2 410.5 101 -10.5
+@ 24 tp 2 410.5 101 -10.5
+@ 46 set 439 101 4 61 2
+@ 46 set 440 101 4 61 2
+@ 46 set 441 101 4 61 2
+@ 46 set 442 101 4 54 0
+@ 46 set 443 101 4 23 2
+@ 46 set 444 101 4 63 0
+@ 46 set 445 101 4 25 0
+@ 46 set 446 101 4 25 0
+@ 46 set 447 101 4 52 0
+@ 46 set 448 101 4 84 0
+@ 46 set 449 101 4 54 0
+@ 48 spawn 444 101 10 Pig 0
+@ 48 spawn 446 101 10 Minecart 1
+@ 48 spawn 442 101 10 Cow 0
+@ 52 place 2 4 0 -4 3
+@ 58 tp 2 -33.5 101 -18.5
+@ 110 nbt chunk:439:4 Level/TileEntities/x=405/Items list
+@ 110 nbt chunk:439:4 Level/TileEntities/x=405/Items/#0 compound
+@ 110 nbt chunk:439:4 Level/TileEntities/x=405/Items/#0/Slot byte 0
+@ 110 nbt chunk:439:4 Level/TileEntities/x=405/Items/#0/id short 12
+@ 110 nbt chunk:439:4 Level/TileEntities/x=405/Items/#0/Count byte 3
+@ 110 nbt chunk:439:4 Level/TileEntities/x=405/Items/#0/Damage short 0
+@ 110 nbt chunk:439:4 Level/TileEntities/x=405/Items/#1 compound
+@ 110 nbt chunk:439:4 Level/TileEntities/x=405/Items/#1/Slot byte 1
+@ 110 nbt chunk:439:4 Level/TileEntities/x=405/Items/#1/id short 263
+@ 110 nbt chunk:439:4 Level/TileEntities/x=405/Items/#1/Count byte 3
+@ 110 nbt chunk:439:4 Level/TileEntities/x=405/Items/#1/Damage short 0
+@ 110 nbt chunk:439:4 Level/TileEntities/x=405/Items/#2 compound
+@ 110 nbt chunk:439:4 Level/TileEntities/x=405/Items/#2/Slot byte 2
+@ 110 nbt chunk:439:4 Level/TileEntities/x=405/Items/#2/id short 20
+@ 110 nbt chunk:439:4 Level/TileEntities/x=405/Items/#2/Count byte 64
+@ 110 nbt chunk:439:4 Level/TileEntities/x=405/Items/#2/Damage short 0
+@ 110 nbt chunk:440:4 Level/TileEntities/x=406/Items list
+@ 110 nbt chunk:440:4 Level/TileEntities/x=406/Items/#0 compound
+@ 110 nbt chunk:440:4 Level/TileEntities/x=406/Items/#0/Slot byte 0
+@ 110 nbt chunk:440:4 Level/TileEntities/x=406/Items/#0/id short 17
+@ 110 nbt chunk:440:4 Level/TileEntities/x=406/Items/#0/Count byte 3
+@ 110 nbt chunk:440:4 Level/TileEntities/x=406/Items/#0/Damage short 0
+@ 110 nbt chunk:440:4 Level/TileEntities/x=406/Items/#1 compound
+@ 110 nbt chunk:440:4 Level/TileEntities/x=406/Items/#1/Slot byte 1
+@ 110 nbt chunk:440:4 Level/TileEntities/x=406/Items/#1/id short 263
+@ 110 nbt chunk:440:4 Level/TileEntities/x=406/Items/#1/Count byte 3
+@ 110 nbt chunk:440:4 Level/TileEntities/x=406/Items/#1/Damage short 0
+@ 110 nbt chunk:440:4 Level/TileEntities/x=406/Items/#2 compound
+@ 110 nbt chunk:440:4 Level/TileEntities/x=406/Items/#2/Slot byte 2
+@ 110 nbt chunk:440:4 Level/TileEntities/x=406/Items/#2/id short 263
+@ 110 nbt chunk:440:4 Level/TileEntities/x=406/Items/#2/Count byte 2
+@ 110 nbt chunk:440:4 Level/TileEntities/x=406/Items/#2/Damage short 0
+@ 110 nbt chunk:441:4 Level/TileEntities/x=407/Items list
+@ 110 nbt chunk:441:4 Level/TileEntities/x=407/Items/#0 compound
+@ 110 nbt chunk:441:4 Level/TileEntities/x=407/Items/#0/Slot byte -1
+@ 110 nbt chunk:441:4 Level/TileEntities/x=407/Items/#0/id short 12
+@ 110 nbt chunk:441:4 Level/TileEntities/x=407/Items/#0/Count byte 3
+@ 110 nbt chunk:441:4 Level/TileEntities/x=407/Items/#0/Damage short 0
+@ 110 nbt chunk:441:4 Level/TileEntities/x=407/Items/#1 compound
+@ 110 nbt chunk:441:4 Level/TileEntities/x=407/Items/#1/Slot byte 5
+@ 110 nbt chunk:441:4 Level/TileEntities/x=407/Items/#1/id short 263
+@ 110 nbt chunk:441:4 Level/TileEntities/x=407/Items/#1/Count byte 3
+@ 110 nbt chunk:441:4 Level/TileEntities/x=407/Items/#1/Damage short 0
+@ 110 nbt chunk:441:4 Level/TileEntities/x=407/Items/#2 compound
+@ 110 nbt chunk:441:4 Level/TileEntities/x=407/Items/#2/Slot byte 0
+@ 110 nbt chunk:441:4 Level/TileEntities/x=407/Items/#2/id short 12
+@ 110 nbt chunk:441:4 Level/TileEntities/x=407/Items/#2/Count byte 1
+@ 110 nbt chunk:441:4 Level/TileEntities/x=407/Items/#2/Damage short 0
+@ 110 nbt chunk:442:4 Level/TileEntities/x=408/Items list
+@ 110 nbt chunk:442:4 Level/TileEntities/x=408/Items/#0 compound
+@ 110 nbt chunk:442:4 Level/TileEntities/x=408/Items/#0/Slot byte 40
+@ 110 nbt chunk:442:4 Level/TileEntities/x=408/Items/#0/id short 3
+@ 110 nbt chunk:442:4 Level/TileEntities/x=408/Items/#0/Count byte 1
+@ 110 nbt chunk:442:4 Level/TileEntities/x=408/Items/#0/Damage short 0
+@ 110 nbt chunk:442:4 Level/TileEntities/x=408/Items/#1 compound
+@ 110 nbt chunk:442:4 Level/TileEntities/x=408/Items/#1/Slot byte 2
+@ 110 nbt chunk:442:4 Level/TileEntities/x=408/Items/#1/id short 3
+@ 110 nbt chunk:442:4 Level/TileEntities/x=408/Items/#1/Count byte 1
+@ 110 nbt chunk:442:4 Level/TileEntities/x=408/Items/#1/Damage short 0
+@ 110 nbt chunk:443:4 Level/TileEntities/x=409/Items list
+@ 110 nbt chunk:443:4 Level/TileEntities/x=409/Items/#0 compound
+@ 110 nbt chunk:443:4 Level/TileEntities/x=409/Items/#0/Slot byte 12
+@ 110 nbt chunk:443:4 Level/TileEntities/x=409/Items/#0/id short 3
+@ 110 nbt chunk:443:4 Level/TileEntities/x=409/Items/#0/Count byte 1
+@ 110 nbt chunk:443:4 Level/TileEntities/x=409/Items/#0/Damage short 0
+@ 110 nbt chunk:443:4 Level/TileEntities/x=409/Items/#1 compound
+@ 110 nbt chunk:443:4 Level/TileEntities/x=409/Items/#1/Slot byte -3
+@ 110 nbt chunk:443:4 Level/TileEntities/x=409/Items/#1/id short 3
+@ 110 nbt chunk:443:4 Level/TileEntities/x=409/Items/#1/Count byte 1
+@ 110 nbt chunk:443:4 Level/TileEntities/x=409/Items/#1/Damage short 0
+@ 110 nbt chunk:443:4 Level/TileEntities/x=409/Items/#2 compound
+@ 110 nbt chunk:443:4 Level/TileEntities/x=409/Items/#2/Slot byte 2
+@ 110 nbt chunk:443:4 Level/TileEntities/x=409/Items/#2/id short 262
+@ 110 nbt chunk:443:4 Level/TileEntities/x=409/Items/#2/Count byte 5
+@ 110 nbt chunk:443:4 Level/TileEntities/x=409/Items/#2/Damage short 0
+@ 110 nbt chunk:444:4 Level/TileEntities/x=410/Text1 string ABCDEFGHIJKLMNOPQRSTUVWXYZ
+@ 110 nbt chunk:445:4 Level/TileEntities/x=411/note byte -3
+@ 110 nbt chunk:446:4 Level/TileEntities/x=412/note byte 30
+@ 110 nbt chunk:447:4 Level/TileEntities/x=413/Delay short -1
+@ 110 nbt chunk:449:4 Level/TileEntities/x=415/id string Nothing
+@ 110 nbt chunk:442:10 Level/Entities/id=Cow/id string Nothing
+@ 110 nbt chunk:442:10 Level/Entities/id=Pig/id string Nothing
+@ 110 nbt chunk:442:10 Level/Entities/id=Minecart/Items list
+@ 110 nbt chunk:442:10 Level/Entities/id=Minecart/Items/#0 compound
+@ 110 nbt chunk:442:10 Level/Entities/id=Minecart/Items/#0/Slot byte 40
+@ 110 nbt chunk:442:10 Level/Entities/id=Minecart/Items/#0/id short 3
+@ 110 nbt chunk:442:10 Level/Entities/id=Minecart/Items/#0/Count byte 2
+@ 110 nbt chunk:442:10 Level/Entities/id=Minecart/Items/#0/Damage short 0
+@ 110 nbt chunk:442:10 Level/Entities/id=Minecart/Items/#1 compound
+@ 110 nbt chunk:442:10 Level/Entities/id=Minecart/Items/#1/Slot byte 3
+@ 110 nbt chunk:442:10 Level/Entities/id=Minecart/Items/#1/id short 3
+@ 110 nbt chunk:442:10 Level/Entities/id=Minecart/Items/#1/Count byte 2
+@ 110 nbt chunk:442:10 Level/Entities/id=Minecart/Items/#1/Damage short 0
+@ 130 tp 2 410.5 101 -10.5
+@ 150 use 448 101 4 1 280 1 0
