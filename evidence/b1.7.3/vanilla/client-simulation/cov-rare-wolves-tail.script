@@ -1,0 +1,733 @@
+client-script 1
+# wolves tamed, fed, struck, drowned and driven: the last bone and the last meat, an angry wolf offered
+# a bone, tame ones that sit while their owner fights, that follow over walls, out of a pit and to a
+# pillar, that ride a cart, and a pack that a skeleton shoots at
+seed 17320110709
+world flat
+render frames
+rand-seed 17320701000
+dist-seed 17320701001
+math-seed 17320701002
+entity-seed 17320701003
+container-seed 17320701004
+display-seed 17320701005
+difficulty 2
+ticks 1377
+digest-every 344
+entity-radius 16
+trace 5
+@ 0 fill -44 9 -44 44 9 44 1 0
+@ 0 fill -44 10 -44 44 18 44 0 0
+@ 0 clear
+@ 0 tp 0.5 10 0.5
+@ 0 time 1000
+@ 0 key h1 down
+@ 1 key h1 up
+@ 4 set 0 10 1 1 0
+@ 4 give 36 313 1 0
+@ 4 give 37 312 1 0
+@ 4 give 38 311 1 0
+@ 4 give 39 310 1 0
+@ 4 fill -1 10 2 1 10 4 20 0
+@ 4 set 0 10 3 0 0
+@ 4 spawn Wolf 0 10 3
+@ 4 give 0 352 9 0
+@ 4 give 1 319 1 0
+@ 4 tp 0.5 11 1.5
+@ 4 look -0.0 45.29
+@ 6 key h9 down
+@ 7 key h9 up
+@ 8 look -0.0 45.29
+@ 8 mouse 0 down
+@ 9 mouse 0 up
+@ 22 key h1 down
+@ 23 key h1 up
+@ 24 look -0.0 45.29
+@ 24 mouse 1 down
+@ 25 mouse 1 up
+@ 28 key h9 down
+@ 29 key h9 up
+@ 30 look -0.0 45.29
+@ 30 mouse 0 down
+@ 31 mouse 0 up
+@ 54 look -0.0 45.29
+@ 54 mouse 0 down
+@ 55 mouse 0 up
+@ 58 health 0
+@ 62 respawn
+@ 66 health 20
+@ 66 give 36 313 1 0
+@ 66 give 37 312 1 0
+@ 66 give 38 311 1 0
+@ 66 give 39 310 1 0
+@ 66 tp .5 11 1.5
+@ 106 kill 60
+@ 108 respawn
+@ 110 clear
+@ 110 give 36 313 1 0
+@ 110 give 37 312 1 0
+@ 110 give 38 311 1 0
+@ 110 give 39 310 1 0
+@ 110 health 20
+@ 110 tp .5 11 1.5
+@ 110 spawn Wolf 0 10 3
+@ 111 give 0 352 1 0
+@ 111 key h1 down
+@ 112 key h1 up
+@ 113 look -0.0 45.29
+@ 113 mouse 1 down
+@ 114 mouse 1 up
+@ 116 give 0 352 1 0
+@ 116 key h1 down
+@ 117 key h1 up
+@ 118 look -0.0 45.29
+@ 118 mouse 1 down
+@ 119 mouse 1 up
+@ 121 give 0 352 1 0
+@ 121 key h1 down
+@ 122 key h1 up
+@ 123 look -0.0 45.29
+@ 123 mouse 1 down
+@ 124 mouse 1 up
+@ 126 give 0 352 1 0
+@ 126 key h1 down
+@ 127 key h1 up
+@ 128 look -0.0 45.29
+@ 128 mouse 1 down
+@ 129 mouse 1 up
+@ 131 give 0 352 1 0
+@ 131 key h1 down
+@ 132 key h1 up
+@ 133 look -0.0 45.29
+@ 133 mouse 1 down
+@ 134 mouse 1 up
+@ 136 give 0 352 1 0
+@ 136 key h1 down
+@ 137 key h1 up
+@ 138 look -0.0 45.29
+@ 138 mouse 1 down
+@ 139 mouse 1 up
+@ 141 give 0 352 1 0
+@ 141 key h1 down
+@ 142 key h1 up
+@ 143 look -0.0 45.29
+@ 143 mouse 1 down
+@ 144 mouse 1 up
+@ 146 give 0 352 1 0
+@ 146 key h1 down
+@ 147 key h1 up
+@ 148 look -0.0 45.29
+@ 148 mouse 1 down
+@ 149 mouse 1 up
+@ 151 key h9 down
+@ 152 key h9 up
+@ 153 look -0.0 45.29
+@ 153 mouse 0 down
+@ 154 mouse 0 up
+@ 167 give 0 319 1 0
+@ 167 key h1 down
+@ 168 key h1 up
+@ 169 look -0.0 45.29
+@ 169 mouse 1 down
+@ 170 mouse 1 up
+@ 173 give 0 319 1 0
+@ 173 key h1 down
+@ 174 key h1 up
+@ 175 look -0.0 45.29
+@ 175 mouse 1 down
+@ 176 mouse 1 up
+@ 179 give 0 319 1 0
+@ 179 key h1 down
+@ 180 key h1 up
+@ 181 look -0.0 45.29
+@ 181 mouse 1 down
+@ 182 mouse 1 up
+@ 185 give 0 1 1 0
+@ 185 look -0.0 45.29
+@ 185 mouse 1 down
+@ 186 mouse 1 up
+@ 190 look -0.0 45.29
+@ 190 mouse 1 down
+@ 191 mouse 1 up
+@ 195 fill -1 10 2 1 10 4 0 0
+@ 197 spawn Cow 3 10 3
+@ 197 spawn Cow -3 10 3
+@ 197 give 0 276 1 0
+@ 199 look -56.31 26.78
+@ 199 mouse 0 down
+@ 200 mouse 0 up
+@ 231 fill -1 10 2 1 10 4 20 0
+@ 231 set 0 10 3 0 0
+@ 231 respawn
+@ 233 clear
+@ 233 give 36 313 1 0
+@ 233 give 37 312 1 0
+@ 233 give 38 311 1 0
+@ 233 give 39 310 1 0
+@ 233 health 20
+@ 233 tp .5 11 1.5
+@ 233 spawn Wolf 0 10 3
+@ 234 give 0 352 1 0
+@ 234 key h1 down
+@ 235 key h1 up
+@ 236 look -0.0 45.29
+@ 236 mouse 1 down
+@ 237 mouse 1 up
+@ 239 give 0 352 1 0
+@ 239 key h1 down
+@ 240 key h1 up
+@ 241 look -0.0 45.29
+@ 241 mouse 1 down
+@ 242 mouse 1 up
+@ 244 give 0 352 1 0
+@ 244 key h1 down
+@ 245 key h1 up
+@ 246 look -0.0 45.29
+@ 246 mouse 1 down
+@ 247 mouse 1 up
+@ 249 give 0 352 1 0
+@ 249 key h1 down
+@ 250 key h1 up
+@ 251 look -0.0 45.29
+@ 251 mouse 1 down
+@ 252 mouse 1 up
+@ 254 give 0 352 1 0
+@ 254 key h1 down
+@ 255 key h1 up
+@ 256 look -0.0 45.29
+@ 256 mouse 1 down
+@ 257 mouse 1 up
+@ 259 give 0 352 1 0
+@ 259 key h1 down
+@ 260 key h1 up
+@ 261 look -0.0 45.29
+@ 261 mouse 1 down
+@ 262 mouse 1 up
+@ 264 give 0 352 1 0
+@ 264 key h1 down
+@ 265 key h1 up
+@ 266 look -0.0 45.29
+@ 266 mouse 1 down
+@ 267 mouse 1 up
+@ 269 give 0 352 1 0
+@ 269 key h1 down
+@ 270 key h1 up
+@ 271 look -0.0 45.29
+@ 271 mouse 1 down
+@ 272 mouse 1 up
+@ 274 key h9 down
+@ 275 key h9 up
+@ 276 look -0.0 45.29
+@ 276 mouse 0 down
+@ 277 mouse 0 up
+@ 290 give 0 319 1 0
+@ 290 key h1 down
+@ 291 key h1 up
+@ 292 look -0.0 45.29
+@ 292 mouse 1 down
+@ 293 mouse 1 up
+@ 296 give 0 319 1 0
+@ 296 key h1 down
+@ 297 key h1 up
+@ 298 look -0.0 45.29
+@ 298 mouse 1 down
+@ 299 mouse 1 up
+@ 302 give 0 319 1 0
+@ 302 key h1 down
+@ 303 key h1 up
+@ 304 look -0.0 45.29
+@ 304 mouse 1 down
+@ 305 mouse 1 up
+@ 308 give 0 1 1 0
+@ 308 look -0.0 45.29
+@ 308 mouse 1 down
+@ 309 mouse 1 up
+@ 313 look -0.0 45.29
+@ 313 mouse 1 down
+@ 314 mouse 1 up
+@ 318 fill -1 10 2 1 10 4 0 0
+@ 320 spawn Cow 3 10 3
+@ 320 spawn Cow -3 10 3
+@ 320 give 0 276 1 0
+@ 322 look -56.31 26.78
+@ 322 mouse 0 down
+@ 323 mouse 0 up
+@ 354 fill -1 10 2 1 10 4 20 0
+@ 354 set 0 10 3 0 0
+@ 354 respawn
+@ 356 clear
+@ 356 give 36 313 1 0
+@ 356 give 37 312 1 0
+@ 356 give 38 311 1 0
+@ 356 give 39 310 1 0
+@ 356 health 20
+@ 356 tp .5 11 1.5
+@ 356 spawn Wolf 0 10 3
+@ 357 give 0 352 1 0
+@ 357 key h1 down
+@ 358 key h1 up
+@ 359 look -0.0 45.29
+@ 359 mouse 1 down
+@ 360 mouse 1 up
+@ 362 give 0 352 1 0
+@ 362 key h1 down
+@ 363 key h1 up
+@ 364 look -0.0 45.29
+@ 364 mouse 1 down
+@ 365 mouse 1 up
+@ 367 give 0 352 1 0
+@ 367 key h1 down
+@ 368 key h1 up
+@ 369 look -0.0 45.29
+@ 369 mouse 1 down
+@ 370 mouse 1 up
+@ 372 give 0 352 1 0
+@ 372 key h1 down
+@ 373 key h1 up
+@ 374 look -0.0 45.29
+@ 374 mouse 1 down
+@ 375 mouse 1 up
+@ 377 give 0 352 1 0
+@ 377 key h1 down
+@ 378 key h1 up
+@ 379 look -0.0 45.29
+@ 379 mouse 1 down
+@ 380 mouse 1 up
+@ 382 give 0 352 1 0
+@ 382 key h1 down
+@ 383 key h1 up
+@ 384 look -0.0 45.29
+@ 384 mouse 1 down
+@ 385 mouse 1 up
+@ 387 give 0 352 1 0
+@ 387 key h1 down
+@ 388 key h1 up
+@ 389 look -0.0 45.29
+@ 389 mouse 1 down
+@ 390 mouse 1 up
+@ 392 give 0 352 1 0
+@ 392 key h1 down
+@ 393 key h1 up
+@ 394 look -0.0 45.29
+@ 394 mouse 1 down
+@ 395 mouse 1 up
+@ 397 key h9 down
+@ 398 key h9 up
+@ 399 look -0.0 45.29
+@ 399 mouse 0 down
+@ 400 mouse 0 up
+@ 413 give 0 319 1 0
+@ 413 key h1 down
+@ 414 key h1 up
+@ 415 look -0.0 45.29
+@ 415 mouse 1 down
+@ 416 mouse 1 up
+@ 419 give 0 319 1 0
+@ 419 key h1 down
+@ 420 key h1 up
+@ 421 look -0.0 45.29
+@ 421 mouse 1 down
+@ 422 mouse 1 up
+@ 425 give 0 319 1 0
+@ 425 key h1 down
+@ 426 key h1 up
+@ 427 look -0.0 45.29
+@ 427 mouse 1 down
+@ 428 mouse 1 up
+@ 431 give 0 1 1 0
+@ 431 look -0.0 45.29
+@ 431 mouse 1 down
+@ 432 mouse 1 up
+@ 436 look -0.0 45.29
+@ 436 mouse 1 down
+@ 437 mouse 1 up
+@ 441 fill -1 10 2 1 10 4 0 0
+@ 443 spawn Cow 3 10 3
+@ 443 spawn Cow -3 10 3
+@ 443 give 0 276 1 0
+@ 445 look -56.31 26.78
+@ 445 mouse 0 down
+@ 446 mouse 0 up
+@ 477 fill -1 10 2 1 10 4 20 0
+@ 477 set 0 10 3 0 0
+@ 477 respawn
+@ 479 clear
+@ 479 give 36 313 1 0
+@ 479 give 37 312 1 0
+@ 479 give 38 311 1 0
+@ 479 give 39 310 1 0
+@ 479 health 20
+@ 479 tp .5 11 1.5
+@ 479 spawn Wolf 0 10 3
+@ 480 give 0 352 1 0
+@ 480 key h1 down
+@ 481 key h1 up
+@ 482 look -0.0 45.29
+@ 482 mouse 1 down
+@ 483 mouse 1 up
+@ 485 give 0 352 1 0
+@ 485 key h1 down
+@ 486 key h1 up
+@ 487 look -0.0 45.29
+@ 487 mouse 1 down
+@ 488 mouse 1 up
+@ 490 give 0 352 1 0
+@ 490 key h1 down
+@ 491 key h1 up
+@ 492 look -0.0 45.29
+@ 492 mouse 1 down
+@ 493 mouse 1 up
+@ 495 give 0 352 1 0
+@ 495 key h1 down
+@ 496 key h1 up
+@ 497 look -0.0 45.29
+@ 497 mouse 1 down
+@ 498 mouse 1 up
+@ 500 give 0 352 1 0
+@ 500 key h1 down
+@ 501 key h1 up
+@ 502 look -0.0 45.29
+@ 502 mouse 1 down
+@ 503 mouse 1 up
+@ 505 give 0 352 1 0
+@ 505 key h1 down
+@ 506 key h1 up
+@ 507 look -0.0 45.29
+@ 507 mouse 1 down
+@ 508 mouse 1 up
+@ 510 give 0 352 1 0
+@ 510 key h1 down
+@ 511 key h1 up
+@ 512 look -0.0 45.29
+@ 512 mouse 1 down
+@ 513 mouse 1 up
+@ 515 give 0 352 1 0
+@ 515 key h1 down
+@ 516 key h1 up
+@ 517 look -0.0 45.29
+@ 517 mouse 1 down
+@ 518 mouse 1 up
+@ 520 key h9 down
+@ 521 key h9 up
+@ 522 look -0.0 45.29
+@ 522 mouse 0 down
+@ 523 mouse 0 up
+@ 536 give 0 319 1 0
+@ 536 key h1 down
+@ 537 key h1 up
+@ 538 look -0.0 45.29
+@ 538 mouse 1 down
+@ 539 mouse 1 up
+@ 542 give 0 319 1 0
+@ 542 key h1 down
+@ 543 key h1 up
+@ 544 look -0.0 45.29
+@ 544 mouse 1 down
+@ 545 mouse 1 up
+@ 548 give 0 319 1 0
+@ 548 key h1 down
+@ 549 key h1 up
+@ 550 look -0.0 45.29
+@ 550 mouse 1 down
+@ 551 mouse 1 up
+@ 554 give 0 1 1 0
+@ 554 look -0.0 45.29
+@ 554 mouse 1 down
+@ 555 mouse 1 up
+@ 559 look -0.0 45.29
+@ 559 mouse 1 down
+@ 560 mouse 1 up
+@ 564 fill -8 10 5 8 11 5 20 0
+@ 564 fill -8 10 14 8 11 14 20 0
+@ 564 fill -8 10 5 -8 11 14 20 0
+@ 564 fill 8 10 5 8 11 14 20 0
+@ 564 spawn Wolf -5 10 9
+@ 564 spawn Wolf -3 10 9
+@ 564 spawn Wolf -1 10 9
+@ 564 spawn Wolf 1 10 9
+@ 564 spawn Wolf 3 10 9
+@ 564 spawn Skeleton 6 10 12
+@ 564 time 14000
+@ 566 tp 0.5 10 7
+@ 568 health 20
+@ 573 health 20
+@ 578 health 20
+@ 583 health 20
+@ 588 health 20
+@ 593 health 20
+@ 598 health 20
+@ 603 health 20
+@ 608 health 20
+@ 613 health 20
+@ 618 health 20
+@ 623 health 20
+@ 628 health 20
+@ 633 health 20
+@ 638 health 20
+@ 643 health 20
+@ 648 health 20
+@ 653 health 20
+@ 658 health 20
+@ 663 health 20
+@ 668 health 20
+@ 673 health 20
+@ 678 health 20
+@ 683 health 20
+@ 688 health 20
+@ 693 health 20
+@ 698 health 20
+@ 703 health 20
+@ 708 health 20
+@ 713 health 20
+@ 718 health 20
+@ 723 health 20
+@ 728 health 20
+@ 733 health 20
+@ 738 health 20
+@ 743 health 20
+@ 748 health 20
+@ 753 health 20
+@ 758 health 20
+@ 763 health 20
+@ 768 kill 60
+@ 770 time 1000
+@ 770 respawn
+@ 772 health 20
+@ 772 give 36 313 1 0
+@ 772 give 37 312 1 0
+@ 772 give 38 311 1 0
+@ 772 give 39 310 1 0
+@ 772 spawn Wolf 0 10 8
+@ 772 give 0 352 64 0
+@ 772 set 0 10 6 1 0
+@ 772 tp 0.5 11 6.5
+@ 772 look -0.0 45.29
+@ 773 fill -1 10 7 1 10 9 20 0
+@ 773 set 0 10 8 0 0
+@ 774 look -0.0 45.29
+@ 774 mouse 1 down
+@ 775 mouse 1 up
+@ 777 look -0.0 45.29
+@ 777 mouse 1 down
+@ 778 mouse 1 up
+@ 780 look -0.0 45.29
+@ 780 mouse 1 down
+@ 781 mouse 1 up
+@ 783 look -0.0 45.29
+@ 783 mouse 1 down
+@ 784 mouse 1 up
+@ 786 look -0.0 45.29
+@ 786 mouse 1 down
+@ 787 mouse 1 up
+@ 789 look -0.0 45.29
+@ 789 mouse 1 down
+@ 790 mouse 1 up
+@ 792 look -0.0 45.29
+@ 792 mouse 1 down
+@ 793 mouse 1 up
+@ 795 look -0.0 45.29
+@ 795 mouse 1 down
+@ 796 mouse 1 up
+@ 798 look -0.0 45.29
+@ 798 mouse 1 down
+@ 799 mouse 1 up
+@ 801 look -0.0 45.29
+@ 801 mouse 1 down
+@ 802 mouse 1 up
+@ 804 look -0.0 45.29
+@ 804 mouse 1 down
+@ 805 mouse 1 up
+@ 807 look -0.0 45.29
+@ 807 mouse 1 down
+@ 808 mouse 1 up
+@ 810 look -0.0 45.29
+@ 810 mouse 1 down
+@ 811 mouse 1 up
+@ 813 look -0.0 45.29
+@ 813 mouse 1 down
+@ 814 mouse 1 up
+@ 816 clear
+@ 817 mouse 1 down
+@ 818 mouse 1 up
+@ 821 set 0 10 8 9 0
+@ 833 set 0 10 8 0 0
+@ 893 fill -30 10 20 -10 12 40 0 0
+@ 893 fill -1 10 7 1 12 9 20 0
+@ 893 fill 0 10 8 0 12 8 0 0
+@ 893 set -20 10 30 1 0
+@ 893 set -20 11 30 1 0
+@ 893 set -20 12 30 1 0
+@ 893 tp -19.5 13 30.5
+@ 933 fill -23 9 27 -17 9 33 20 0
+@ 933 set -20 10 30 0 0
+@ 933 set -20 11 30 0 0
+@ 933 set -20 12 30 0 0
+@ 933 set -22 9 28 1 0
+@ 933 set -22 9 29 1 0
+@ 933 set -22 9 30 1 0
+@ 933 set -22 9 31 1 0
+@ 933 set -22 9 32 1 0
+@ 933 set -21 9 28 1 0
+@ 933 set -21 9 29 1 0
+@ 933 set -21 9 30 1 0
+@ 933 set -21 9 31 1 0
+@ 933 set -21 9 32 1 0
+@ 933 set -20 9 28 1 0
+@ 933 set -20 9 29 1 0
+@ 933 set -20 9 30 1 0
+@ 933 set -20 9 31 1 0
+@ 933 set -20 9 32 1 0
+@ 933 set -19 9 28 1 0
+@ 933 set -19 9 29 1 0
+@ 933 set -19 9 30 1 0
+@ 933 set -19 9 31 1 0
+@ 933 set -19 9 32 1 0
+@ 933 set -18 9 28 1 0
+@ 933 set -18 9 29 1 0
+@ 933 set -18 9 30 1 0
+@ 933 set -18 9 31 1 0
+@ 933 set -18 9 32 1 0
+@ 933 set -22 10 28 1 0
+@ 933 set -22 11 29 1 0
+@ 933 set -22 10 30 1 0
+@ 933 set -22 11 31 1 0
+@ 933 set -22 10 32 1 0
+@ 933 set -21 11 28 1 0
+@ 933 set -21 11 32 1 0
+@ 933 set -20 10 28 1 0
+@ 933 set -20 10 32 1 0
+@ 933 set -19 11 28 1 0
+@ 933 set -19 11 32 1 0
+@ 933 set -18 10 28 1 0
+@ 933 set -18 11 29 1 0
+@ 933 set -18 10 30 1 0
+@ 933 set -18 11 31 1 0
+@ 933 set -18 10 32 1 0
+@ 933 tp -19.5 10 30.5
+@ 973 set -18 10 32 0 0
+@ 973 set -18 11 32 0 0
+@ 1013 kill 60
+@ 1015 clear
+@ 1015 fill -1 10 7 1 12 9 0 0
+@ 1015 fill -1 10 2 1 10 4 20 0
+@ 1015 set 0 10 3 0 0
+@ 1015 spawn Wolf 0 10 3
+@ 1015 give 0 352 64 0
+@ 1015 tp 0.5 11 1.5
+@ 1015 look -0.0 45.29
+@ 1016 look -0.0 45.29
+@ 1016 mouse 1 down
+@ 1017 mouse 1 up
+@ 1019 look -0.0 45.29
+@ 1019 mouse 1 down
+@ 1020 mouse 1 up
+@ 1022 look -0.0 45.29
+@ 1022 mouse 1 down
+@ 1023 mouse 1 up
+@ 1025 look -0.0 45.29
+@ 1025 mouse 1 down
+@ 1026 mouse 1 up
+@ 1028 look -0.0 45.29
+@ 1028 mouse 1 down
+@ 1029 mouse 1 up
+@ 1031 look -0.0 45.29
+@ 1031 mouse 1 down
+@ 1032 mouse 1 up
+@ 1034 look -0.0 45.29
+@ 1034 mouse 1 down
+@ 1035 mouse 1 up
+@ 1037 look -0.0 45.29
+@ 1037 mouse 1 down
+@ 1038 mouse 1 up
+@ 1040 look -0.0 45.29
+@ 1040 mouse 1 down
+@ 1041 mouse 1 up
+@ 1043 look -0.0 45.29
+@ 1043 mouse 1 down
+@ 1044 mouse 1 up
+@ 1046 look -0.0 45.29
+@ 1046 mouse 1 down
+@ 1047 mouse 1 up
+@ 1049 look -0.0 45.29
+@ 1049 mouse 1 down
+@ 1050 mouse 1 up
+@ 1052 look -0.0 45.29
+@ 1052 mouse 1 down
+@ 1053 mouse 1 up
+@ 1055 look -0.0 45.29
+@ 1055 mouse 1 down
+@ 1056 mouse 1 up
+@ 1058 clear
+@ 1059 look -0.0 45.29
+@ 1059 mouse 1 down
+@ 1060 mouse 1 up
+@ 1063 fill -8 10 3 8 10 3 0 0
+@ 1063 fill -8 9 3 8 9 3 27 8
+@ 1063 fill -8 8 3 8 8 3 1 0
+@ 1063 set -9 9 3 1 0
+@ 1063 spawn Minecart -8 9 3
+@ 1063 set -9 10 3 76 5
+@ 1143 kill 60
+@ 1145 fill -5 10 -5 5 12 5 20 0
+@ 1145 fill -4 10 -4 4 12 4 0 0
+@ 1145 spawn Wolf -3 10 3
+@ 1145 spawn Wolf -1 10 3
+@ 1145 spawn Wolf 1 10 3
+@ 1145 spawn Wolf 3 10 3
+@ 1145 set 0 10 0 1 0
+@ 1145 tp .5 11 .5
+@ 1147 key h9 down
+@ 1148 key h9 up
+@ 1149 look 45.0 27.62
+@ 1149 mouse 0 down
+@ 1150 mouse 0 up
+@ 1153 look 18.43 35.07
+@ 1153 mouse 0 down
+@ 1154 mouse 0 up
+@ 1157 look -18.43 35.07
+@ 1157 mouse 0 down
+@ 1158 mouse 0 up
+@ 1161 look -45.0 27.62
+@ 1161 mouse 0 down
+@ 1162 mouse 0 up
+@ 1165 health 20
+@ 1170 health 20
+@ 1175 health 20
+@ 1180 health 20
+@ 1185 health 20
+@ 1190 health 20
+@ 1195 health 20
+@ 1200 health 20
+@ 1205 health 20
+@ 1210 health 20
+@ 1215 health 20
+@ 1220 health 20
+@ 1225 health 20
+@ 1230 health 20
+@ 1235 health 20
+@ 1240 health 20
+@ 1245 health 20
+@ 1250 health 20
+@ 1255 health 20
+@ 1260 health 20
+@ 1265 health 20
+@ 1270 health 20
+@ 1275 health 20
+@ 1280 health 20
+@ 1285 health 20
+@ 1290 health 20
+@ 1295 health 20
+@ 1300 health 20
+@ 1305 health 20
+@ 1310 health 20
+@ 1315 health 20
+@ 1320 health 20
+@ 1325 health 20
+@ 1330 health 20
+@ 1335 health 20
+@ 1340 health 20
+@ 1345 health 20
+@ 1350 health 20
+@ 1355 health 20
+@ 1360 health 20
+@ 1365 kill 60
