@@ -1,0 +1,961 @@
+client-script 1
+# saplings that do not fit, beds and doors in odd places and by halves, hoes, flint, paintings and dye on
+# every face, cakes eaten at each health, animals that refuse a gift
+seed 17320110709
+world flat
+render frames
+rand-seed 771
+dist-seed 772
+math-seed 773
+entity-seed 774
+container-seed 775
+display-seed 776
+difficulty 2
+ticks 443
+digest-every 110
+entity-radius 16
+trace 5
+@ 0 time 6000
+@ 4 respawn
+@ 5 kill 60
+@ 5 fill -24 19 -24 24 19 24 1 0
+@ 5 fill -24 20 -24 24 32 24 0 0
+@ 5 health 20
+@ 6 set -18 19 -18 3 0
+@ 6 set -18 20 -18 6 0
+@ 6 tp -19.9 18.68 -17.5
+@ 6 look -90 0
+@ 6 give 0 351 3 15
+@ 7 mouse 1 down
+@ 8 mouse 1 up
+@ 9 tp -19.9 18.68 -17.5
+@ 9 give 0 351 3 15
+@ 10 mouse 1 down
+@ 11 mouse 1 up
+@ 11 tp -19.9 18.68 -17.5
+@ 11 give 0 351 3 15
+@ 12 mouse 1 down
+@ 13 mouse 1 up
+@ 13 set -18 19 -8 3 0
+@ 13 fill -20 21 -10 -16 21 -6 1 0
+@ 13 set -18 20 -8 6 0
+@ 13 health 20
+@ 13 tp -19.9 18.68 -7.5
+@ 13 give 0 351 3 15
+@ 14 mouse 1 down
+@ 15 mouse 1 up
+@ 16 tp -19.9 18.68 -7.5
+@ 16 give 0 351 3 15
+@ 17 mouse 1 down
+@ 18 mouse 1 up
+@ 18 tp -19.9 18.68 -7.5
+@ 18 give 0 351 3 15
+@ 19 mouse 1 down
+@ 20 mouse 1 up
+@ 20 set -18 19 2 3 0
+@ 20 fill -20 23 0 -16 23 4 1 0
+@ 20 set -18 20 2 6 0
+@ 20 tp -19.9 18.68 2.5
+@ 20 give 0 351 3 15
+@ 21 mouse 1 down
+@ 22 mouse 1 up
+@ 23 health 20
+@ 23 tp -19.9 18.68 2.5
+@ 23 give 0 351 3 15
+@ 24 mouse 1 down
+@ 25 mouse 1 up
+@ 25 tp -19.9 18.68 2.5
+@ 25 give 0 351 3 15
+@ 26 mouse 1 down
+@ 27 mouse 1 up
+@ 27 set -18 19 12 3 0
+@ 27 fill -20 25 10 -16 25 14 1 0
+@ 27 set -18 20 12 6 0
+@ 27 tp -19.9 18.68 12.5
+@ 27 give 0 351 3 15
+@ 28 mouse 1 down
+@ 29 mouse 1 up
+@ 30 tp -19.9 18.68 12.5
+@ 30 give 0 351 3 15
+@ 31 mouse 1 down
+@ 32 mouse 1 up
+@ 32 health 20
+@ 32 tp -19.9 18.68 12.5
+@ 32 give 0 351 3 15
+@ 33 mouse 1 down
+@ 34 mouse 1 up
+@ 34 set -8 19 -18 3 0
+@ 34 set -8 20 -18 6 1
+@ 34 tp -9.9 18.68 -17.5
+@ 34 give 0 351 3 15
+@ 35 mouse 1 down
+@ 36 mouse 1 up
+@ 37 tp -9.9 18.68 -17.5
+@ 37 give 0 351 3 15
+@ 38 mouse 1 down
+@ 39 mouse 1 up
+@ 39 tp -9.9 18.68 -17.5
+@ 39 give 0 351 3 15
+@ 40 mouse 1 down
+@ 41 mouse 1 up
+@ 41 set -8 19 -8 3 0
+@ 41 fill -10 21 -10 -6 21 -6 1 0
+@ 41 set -8 20 -8 6 1
+@ 41 health 20
+@ 41 tp -9.9 18.68 -7.5
+@ 41 give 0 351 3 15
+@ 42 mouse 1 down
+@ 43 mouse 1 up
+@ 44 tp -9.9 18.68 -7.5
+@ 44 give 0 351 3 15
+@ 45 mouse 1 down
+@ 46 mouse 1 up
+@ 46 tp -9.9 18.68 -7.5
+@ 46 give 0 351 3 15
+@ 47 mouse 1 down
+@ 48 mouse 1 up
+@ 48 set -8 19 2 3 0
+@ 48 fill -10 23 0 -6 23 4 1 0
+@ 48 set -8 20 2 6 1
+@ 48 tp -9.9 18.68 2.5
+@ 48 give 0 351 3 15
+@ 49 mouse 1 down
+@ 50 mouse 1 up
+@ 51 health 20
+@ 51 tp -9.9 18.68 2.5
+@ 51 give 0 351 3 15
+@ 52 mouse 1 down
+@ 53 mouse 1 up
+@ 53 tp -9.9 18.68 2.5
+@ 53 give 0 351 3 15
+@ 54 mouse 1 down
+@ 55 mouse 1 up
+@ 55 set -8 19 12 3 0
+@ 55 fill -10 25 10 -6 25 14 1 0
+@ 55 set -8 20 12 6 1
+@ 55 tp -9.9 18.68 12.5
+@ 55 give 0 351 3 15
+@ 56 mouse 1 down
+@ 57 mouse 1 up
+@ 58 tp -9.9 18.68 12.5
+@ 58 give 0 351 3 15
+@ 59 mouse 1 down
+@ 60 mouse 1 up
+@ 60 health 20
+@ 60 tp -9.9 18.68 12.5
+@ 60 give 0 351 3 15
+@ 61 mouse 1 down
+@ 62 mouse 1 up
+@ 62 set 2 19 -18 3 0
+@ 62 set 2 20 -18 6 2
+@ 62 tp 0.1 18.68 -17.5
+@ 62 give 0 351 3 15
+@ 63 mouse 1 down
+@ 64 mouse 1 up
+@ 65 tp 0.1 18.68 -17.5
+@ 65 give 0 351 3 15
+@ 66 mouse 1 down
+@ 67 mouse 1 up
+@ 67 tp 0.1 18.68 -17.5
+@ 67 give 0 351 3 15
+@ 68 mouse 1 down
+@ 69 mouse 1 up
+@ 69 set 2 19 -8 3 0
+@ 69 fill 0 21 -10 4 21 -6 1 0
+@ 69 set 2 20 -8 6 2
+@ 69 health 20
+@ 69 tp 0.1 18.68 -7.5
+@ 69 give 0 351 3 15
+@ 70 mouse 1 down
+@ 71 mouse 1 up
+@ 72 tp 0.1 18.68 -7.5
+@ 72 give 0 351 3 15
+@ 73 mouse 1 down
+@ 74 mouse 1 up
+@ 74 tp 0.1 18.68 -7.5
+@ 74 give 0 351 3 15
+@ 75 mouse 1 down
+@ 76 mouse 1 up
+@ 76 set 2 19 2 3 0
+@ 76 fill 0 23 0 4 23 4 1 0
+@ 76 set 2 20 2 6 2
+@ 76 tp 0.1 18.68 2.5
+@ 76 give 0 351 3 15
+@ 77 mouse 1 down
+@ 78 mouse 1 up
+@ 79 health 20
+@ 79 tp 0.1 18.68 2.5
+@ 79 give 0 351 3 15
+@ 80 mouse 1 down
+@ 81 mouse 1 up
+@ 81 tp 0.1 18.68 2.5
+@ 81 give 0 351 3 15
+@ 82 mouse 1 down
+@ 83 mouse 1 up
+@ 83 set 2 19 12 3 0
+@ 83 fill 0 25 10 4 25 14 1 0
+@ 83 set 2 20 12 6 2
+@ 83 tp 0.1 18.68 12.5
+@ 83 give 0 351 3 15
+@ 84 mouse 1 down
+@ 85 mouse 1 up
+@ 86 tp 0.1 18.68 12.5
+@ 86 give 0 351 3 15
+@ 87 mouse 1 down
+@ 88 mouse 1 up
+@ 88 health 20
+@ 88 tp 0.1 18.68 12.5
+@ 88 give 0 351 3 15
+@ 89 mouse 1 down
+@ 90 mouse 1 up
+@ 90 set 12 19 -18 3 0
+@ 90 set 12 20 -18 6 3
+@ 90 tp 10.1 18.68 -17.5
+@ 90 give 0 351 3 15
+@ 91 mouse 1 down
+@ 92 mouse 1 up
+@ 93 tp 10.1 18.68 -17.5
+@ 93 give 0 351 3 15
+@ 94 mouse 1 down
+@ 95 mouse 1 up
+@ 95 tp 10.1 18.68 -17.5
+@ 95 give 0 351 3 15
+@ 96 mouse 1 down
+@ 97 mouse 1 up
+@ 97 set 12 19 -8 3 0
+@ 97 fill 10 21 -10 14 21 -6 1 0
+@ 97 set 12 20 -8 6 3
+@ 97 health 20
+@ 97 tp 10.1 18.68 -7.5
+@ 97 give 0 351 3 15
+@ 98 mouse 1 down
+@ 99 mouse 1 up
+@ 100 tp 10.1 18.68 -7.5
+@ 100 give 0 351 3 15
+@ 101 mouse 1 down
+@ 102 mouse 1 up
+@ 102 tp 10.1 18.68 -7.5
+@ 102 give 0 351 3 15
+@ 103 mouse 1 down
+@ 104 mouse 1 up
+@ 104 set 12 19 2 3 0
+@ 104 fill 10 23 0 14 23 4 1 0
+@ 104 set 12 20 2 6 3
+@ 104 tp 10.1 18.68 2.5
+@ 104 give 0 351 3 15
+@ 105 mouse 1 down
+@ 106 mouse 1 up
+@ 107 health 20
+@ 107 tp 10.1 18.68 2.5
+@ 107 give 0 351 3 15
+@ 108 mouse 1 down
+@ 109 mouse 1 up
+@ 109 tp 10.1 18.68 2.5
+@ 109 give 0 351 3 15
+@ 110 mouse 1 down
+@ 111 mouse 1 up
+@ 111 set 12 19 12 3 0
+@ 111 fill 10 25 10 14 25 14 1 0
+@ 111 set 12 20 12 6 3
+@ 111 tp 10.1 18.68 12.5
+@ 111 give 0 351 3 15
+@ 112 mouse 1 down
+@ 113 mouse 1 up
+@ 114 tp 10.1 18.68 12.5
+@ 114 give 0 351 3 15
+@ 115 mouse 1 down
+@ 116 mouse 1 up
+@ 116 health 20
+@ 116 tp 10.1 18.68 12.5
+@ 116 give 0 351 3 15
+@ 117 mouse 1 down
+@ 118 mouse 1 up
+@ 120 respawn
+@ 121 kill 60
+@ 121 fill -24 19 -24 24 19 24 1 0
+@ 121 fill -24 20 -24 24 32 24 0 0
+@ 121 health 20
+@ 122 tp -13.5 21.08 -16.7
+@ 122 look 0 66
+@ 122 give 0 355 1 0
+@ 123 mouse 1 down
+@ 124 mouse 1 up
+@ 124 tp -13.5 21.64 -15.5
+@ 124 look 0 90
+@ 124 give 0 0 0 0
+@ 125 mouse 1 down
+@ 126 mouse 1 up
+@ 126 set -14 20 -15 0 0
+@ 127 set -14 20 -8 1 0
+@ 127 tp -13.5 21.08 -9.7
+@ 127 look 0 66
+@ 127 give 0 355 1 0
+@ 128 mouse 1 down
+@ 129 mouse 1 up
+@ 129 set -14 19 -1 0 0
+@ 129 health 20
+@ 129 tp -13.5 21.08 -2.7
+@ 129 give 0 355 1 0
+@ 130 mouse 1 down
+@ 131 mouse 1 up
+@ 131 set -14 21 5 0 0
+@ 131 set -14 19 6 20 0
+@ 131 tp -13.5 21.08 4.3
+@ 131 give 0 355 1 0
+@ 132 mouse 1 down
+@ 133 mouse 1 up
+@ 133 set -14 19 12 2 0
+@ 133 tp -13.5 21.08 11.3
+@ 133 give 0 355 1 0
+@ 134 mouse 1 down
+@ 135 mouse 1 up
+@ 135 tp -13.5 21.64 12.5
+@ 135 look 0 90
+@ 135 give 0 0 0 0
+@ 136 mouse 1 down
+@ 137 mouse 1 up
+@ 137 set -14 20 12 0 0
+@ 138 health 20
+@ 138 tp -3.3 21.08 -15.5
+@ 138 look 90 66
+@ 138 give 0 355 1 0
+@ 139 mouse 1 down
+@ 140 mouse 1 up
+@ 140 tp -4.5 21.64 -15.5
+@ 140 look 0 90
+@ 140 give 0 0 0 0
+@ 141 mouse 1 down
+@ 142 mouse 1 up
+@ 142 set -6 20 -16 0 0
+@ 143 set -6 20 -9 1 0
+@ 143 tp -3.3 21.08 -8.5
+@ 143 look 90 66
+@ 143 give 0 355 1 0
+@ 144 mouse 1 down
+@ 145 mouse 1 up
+@ 145 set -6 19 -2 0 0
+@ 145 tp -3.3 21.08 -1.5
+@ 145 give 0 355 1 0
+@ 146 mouse 1 down
+@ 147 mouse 1 up
+@ 147 set -5 21 5 0 0
+@ 147 set -6 19 5 20 0
+@ 147 health 20
+@ 147 tp -3.3 21.08 5.5
+@ 147 give 0 355 1 0
+@ 148 mouse 1 down
+@ 149 mouse 1 up
+@ 149 set -5 19 12 2 0
+@ 149 tp -3.3 21.08 12.5
+@ 149 give 0 355 1 0
+@ 150 mouse 1 down
+@ 151 mouse 1 up
+@ 151 tp -4.5 21.64 12.5
+@ 151 look 0 90
+@ 151 give 0 0 0 0
+@ 152 mouse 1 down
+@ 153 mouse 1 up
+@ 153 set -5 20 12 0 0
+@ 154 tp 4.5 21.08 -14.3
+@ 154 look 180 66
+@ 154 give 0 355 1 0
+@ 155 mouse 1 down
+@ 156 mouse 1 up
+@ 156 health 20
+@ 156 tp 4.5 21.64 -15.5
+@ 156 look 0 90
+@ 156 give 0 0 0 0
+@ 157 mouse 1 down
+@ 158 mouse 1 up
+@ 158 set 4 20 -17 0 0
+@ 159 set 4 20 -10 1 0
+@ 159 tp 4.5 21.08 -7.3
+@ 159 look 180 66
+@ 159 give 0 355 1 0
+@ 160 mouse 1 down
+@ 161 mouse 1 up
+@ 161 set 4 19 -3 0 0
+@ 161 tp 4.5 21.08 -0.3
+@ 161 give 0 355 1 0
+@ 162 mouse 1 down
+@ 163 mouse 1 up
+@ 163 set 4 21 5 0 0
+@ 163 set 4 19 4 20 0
+@ 163 tp 4.5 21.08 6.7
+@ 163 give 0 355 1 0
+@ 164 mouse 1 down
+@ 165 mouse 1 up
+@ 165 set 4 19 12 2 0
+@ 165 health 20
+@ 165 tp 4.5 21.08 13.7
+@ 165 give 0 355 1 0
+@ 166 mouse 1 down
+@ 167 mouse 1 up
+@ 167 tp 4.5 21.64 12.5
+@ 167 look 0 90
+@ 167 give 0 0 0 0
+@ 168 mouse 1 down
+@ 169 mouse 1 up
+@ 169 set 4 20 12 0 0
+@ 170 tp 12.3 21.08 -15.5
+@ 170 look -90 66
+@ 170 give 0 355 1 0
+@ 171 mouse 1 down
+@ 172 mouse 1 up
+@ 172 tp 13.5 21.64 -15.5
+@ 172 look 0 90
+@ 172 give 0 0 0 0
+@ 173 mouse 1 down
+@ 174 mouse 1 up
+@ 174 set 14 20 -16 0 0
+@ 175 set 14 20 -9 1 0
+@ 175 health 20
+@ 175 tp 12.3 21.08 -8.5
+@ 175 look -90 66
+@ 175 give 0 355 1 0
+@ 176 mouse 1 down
+@ 177 mouse 1 up
+@ 177 set 14 19 -2 0 0
+@ 177 tp 12.3 21.08 -1.5
+@ 177 give 0 355 1 0
+@ 178 mouse 1 down
+@ 179 mouse 1 up
+@ 179 set 13 21 5 0 0
+@ 179 set 14 19 5 20 0
+@ 179 tp 12.3 21.08 5.5
+@ 179 give 0 355 1 0
+@ 180 mouse 1 down
+@ 181 mouse 1 up
+@ 181 set 13 19 12 2 0
+@ 181 tp 12.3 21.08 12.5
+@ 181 give 0 355 1 0
+@ 182 mouse 1 down
+@ 183 mouse 1 up
+@ 183 health 20
+@ 183 tp 13.5 21.64 12.5
+@ 183 look 0 90
+@ 183 give 0 0 0 0
+@ 184 mouse 1 down
+@ 185 mouse 1 up
+@ 185 set 13 20 12 0 0
+@ 186 set 0 23 0 26 0
+@ 187 set 0 23 0 1 0
+@ 187 set 1 24 0 1 0
+@ 187 set 1 25 0 26 8
+@ 187 tp 1.5 26.64 0.5
+@ 187 give 0 0 0 0
+@ 188 mouse 1 down
+@ 189 mouse 1 up
+@ 189 set 4 23 0 1 0
+@ 189 set 4 24 0 26 0
+@ 189 tp 4.5 25.64 0.5
+@ 189 give 0 0 0 0
+@ 190 mouse 1 down
+@ 191 mouse 1 up
+@ 193 respawn
+@ 194 kill 60
+@ 194 fill -24 19 -24 24 19 24 1 0
+@ 194 fill -24 20 -24 24 32 24 0 0
+@ 194 health 20
+@ 195 set -6 20 0 64 0
+@ 195 set -6 21 0 64 8
+@ 195 tp -7.9 19.88 0.5
+@ 195 look -90 0
+@ 195 give 0 0 0 0
+@ 196 mouse 1 down
+@ 197 mouse 1 up
+@ 197 health 20
+@ 197 tp -7.9 18.88 0.5
+@ 197 give 0 0 0 0
+@ 198 mouse 1 down
+@ 199 mouse 1 up
+@ 200 set -6 23 0 64 8
+@ 200 tp -7.9 21.88 0.5
+@ 200 give 0 0 0 0
+@ 201 mouse 1 down
+@ 202 mouse 1 up
+@ 202 set -6 25 0 1 0
+@ 202 set -6 26 0 64 0
+@ 202 tp -7.9 24.88 0.5
+@ 202 give 0 0 0 0
+@ 203 mouse 1 down
+@ 204 mouse 1 up
+@ 204 set -6 25 0 0 0
+@ 205 set -6 20 4 1 0
+@ 205 set -6 22 4 1 0
+@ 205 tp -5.5 22.08 4.5
+@ 205 look 0 90
+@ 205 give 0 324 1 0
+@ 206 mouse 1 down
+@ 207 mouse 1 up
+@ 207 health 20
+@ 207 tp -5.5 18.88 2.1
+@ 207 look 0 0
+@ 207 give 0 324 1 0
+@ 208 mouse 1 down
+@ 209 mouse 1 up
+@ 209 set -6 20 8 85 0
+@ 209 tp -5.5 22.08 8.5
+@ 209 look 0 90
+@ 209 give 0 324 1 0
+@ 210 mouse 1 down
+@ 211 mouse 1 up
+@ 211 set 6 20 0 71 0
+@ 211 set 6 21 0 71 8
+@ 211 tp 4.1 19.88 0.5
+@ 211 look -90 0
+@ 211 give 0 0 0 0
+@ 212 mouse 1 down
+@ 213 mouse 1 up
+@ 213 tp 4.1 18.88 0.5
+@ 213 give 0 0 0 0
+@ 214 mouse 1 down
+@ 215 mouse 1 up
+@ 216 set 6 23 0 71 8
+@ 216 health 20
+@ 216 tp 4.1 21.88 0.5
+@ 216 give 0 0 0 0
+@ 217 mouse 1 down
+@ 218 mouse 1 up
+@ 218 set 6 25 0 1 0
+@ 218 set 6 26 0 71 0
+@ 218 tp 4.1 24.88 0.5
+@ 218 give 0 0 0 0
+@ 219 mouse 1 down
+@ 220 mouse 1 up
+@ 220 set 6 25 0 0 0
+@ 221 set 6 20 4 1 0
+@ 221 set 6 22 4 1 0
+@ 221 tp 6.5 22.08 4.5
+@ 221 look 0 90
+@ 221 give 0 330 1 0
+@ 222 mouse 1 down
+@ 223 mouse 1 up
+@ 223 tp 6.5 18.88 2.1
+@ 223 look 0 0
+@ 223 give 0 330 1 0
+@ 224 mouse 1 down
+@ 225 mouse 1 up
+@ 225 set 6 20 8 85 0
+@ 225 health 20
+@ 225 tp 6.5 22.08 8.5
+@ 225 look 0 90
+@ 225 give 0 330 1 0
+@ 226 mouse 1 down
+@ 227 mouse 1 up
+@ 227 fill -2 107 -2 2 107 2 1 0
+@ 229 respawn
+@ 230 kill 60
+@ 230 fill -24 19 -24 24 19 24 1 0
+@ 230 fill -24 20 -24 24 32 24 0 0
+@ 230 health 20
+@ 231 set 0 22 0 2 0
+@ 231 tp 0.5 19.08 0.5
+@ 231 look 0 -90
+@ 231 give 0 290 1 0
+@ 232 mouse 1 down
+@ 233 mouse 1 up
+@ 233 set 0 22 0 1 0
+@ 233 tp 0.5 19.08 0.5
+@ 233 give 0 290 1 0
+@ 234 mouse 1 down
+@ 235 mouse 1 up
+@ 235 set 0 22 0 1 0
+@ 235 tp 0.5 19.08 0.5
+@ 235 give 0 259 1 0
+@ 236 mouse 1 down
+@ 237 mouse 1 up
+@ 237 set 0 22 0 1 0
+@ 237 health 20
+@ 237 tp 0.5 19.08 0.5
+@ 237 give 0 321 1 0
+@ 238 mouse 1 down
+@ 239 mouse 1 up
+@ 239 kill 60
+@ 239 set 0 22 0 2 0
+@ 239 tp 0.5 24.08 0.5
+@ 239 look 0 90
+@ 239 give 0 290 1 0
+@ 240 mouse 1 down
+@ 241 mouse 1 up
+@ 241 set 0 22 0 1 0
+@ 241 tp 0.5 24.08 0.5
+@ 241 give 0 290 1 0
+@ 242 mouse 1 down
+@ 243 mouse 1 up
+@ 243 set 0 22 0 1 0
+@ 243 tp 0.5 24.08 0.5
+@ 243 give 0 259 1 0
+@ 244 mouse 1 down
+@ 245 mouse 1 up
+@ 245 set 0 22 0 1 0
+@ 245 health 20
+@ 245 tp 0.5 24.08 0.5
+@ 245 give 0 321 1 0
+@ 246 mouse 1 down
+@ 247 mouse 1 up
+@ 247 kill 60
+@ 247 set 0 22 0 2 0
+@ 247 tp 0.5 20.88 -1.9
+@ 247 look 0 0
+@ 247 give 0 290 1 0
+@ 248 mouse 1 down
+@ 249 mouse 1 up
+@ 249 set 0 22 0 1 0
+@ 249 tp 0.5 20.88 -1.9
+@ 249 give 0 290 1 0
+@ 250 mouse 1 down
+@ 251 mouse 1 up
+@ 251 set 0 22 0 1 0
+@ 251 tp 0.5 20.88 -1.9
+@ 251 give 0 259 1 0
+@ 252 mouse 1 down
+@ 253 mouse 1 up
+@ 253 set 0 22 0 1 0
+@ 253 health 20
+@ 253 tp 0.5 20.88 -1.9
+@ 253 give 0 321 1 0
+@ 254 mouse 1 down
+@ 255 mouse 1 up
+@ 255 kill 60
+@ 255 set 0 22 0 2 0
+@ 255 tp 0.5 20.88 2.9
+@ 255 look -180 0
+@ 255 give 0 290 1 0
+@ 256 mouse 1 down
+@ 257 mouse 1 up
+@ 257 set 0 22 0 1 0
+@ 257 tp 0.5 20.88 2.9
+@ 257 give 0 290 1 0
+@ 258 mouse 1 down
+@ 259 mouse 1 up
+@ 259 set 0 22 0 1 0
+@ 259 tp 0.5 20.88 2.9
+@ 259 give 0 259 1 0
+@ 260 mouse 1 down
+@ 261 mouse 1 up
+@ 261 set 0 22 0 1 0
+@ 261 health 20
+@ 261 tp 0.5 20.88 2.9
+@ 261 give 0 321 1 0
+@ 262 mouse 1 down
+@ 263 mouse 1 up
+@ 263 kill 60
+@ 263 set 0 22 0 2 0
+@ 263 tp -1.9 20.88 0.5
+@ 263 look -90 0
+@ 263 give 0 290 1 0
+@ 264 mouse 1 down
+@ 265 mouse 1 up
+@ 265 set 0 22 0 1 0
+@ 265 tp -1.9 20.88 0.5
+@ 265 give 0 290 1 0
+@ 266 mouse 1 down
+@ 267 mouse 1 up
+@ 267 set 0 22 0 1 0
+@ 267 tp -1.9 20.88 0.5
+@ 267 give 0 259 1 0
+@ 268 mouse 1 down
+@ 269 mouse 1 up
+@ 269 set 0 22 0 1 0
+@ 269 health 20
+@ 269 tp -1.9 20.88 0.5
+@ 269 give 0 321 1 0
+@ 270 mouse 1 down
+@ 271 mouse 1 up
+@ 271 kill 60
+@ 271 set 0 22 0 2 0
+@ 271 tp 2.9 20.88 0.5
+@ 271 look 90 0
+@ 271 give 0 290 1 0
+@ 272 mouse 1 down
+@ 273 mouse 1 up
+@ 273 set 0 22 0 1 0
+@ 273 tp 2.9 20.88 0.5
+@ 273 give 0 290 1 0
+@ 274 mouse 1 down
+@ 275 mouse 1 up
+@ 275 set 0 22 0 1 0
+@ 275 tp 2.9 20.88 0.5
+@ 275 give 0 259 1 0
+@ 276 mouse 1 down
+@ 277 mouse 1 up
+@ 277 set 0 22 0 1 0
+@ 277 health 20
+@ 277 tp 2.9 20.88 0.5
+@ 277 give 0 321 1 0
+@ 278 mouse 1 down
+@ 279 mouse 1 up
+@ 279 kill 60
+@ 279 set 0 22 0 2 0
+@ 279 set 0 23 0 1 0
+@ 279 tp 0.5 20.88 -1.9
+@ 279 look 0 0
+@ 279 give 0 290 1 0
+@ 280 mouse 1 down
+@ 281 mouse 1 up
+@ 281 tp 0.5 24.08 0.5
+@ 281 look 0 90
+@ 281 give 0 321 1 0
+@ 282 mouse 1 down
+@ 283 mouse 1 up
+@ 283 set 0 23 0 8 0
+@ 283 tp 0.5 20.88 -1.9
+@ 283 look 0 0
+@ 283 give 0 259 1 0
+@ 284 mouse 1 down
+@ 285 mouse 1 up
+@ 285 respawn
+@ 286 kill 60
+@ 286 fill -24 19 -24 24 19 24 1 0
+@ 286 fill -24 20 -24 24 32 24 0 0
+@ 286 health 20
+@ 287 set 0 19 0 2 0
+@ 287 health 20
+@ 287 tp 0.5 21.08 0.5
+@ 287 look 0 90
+@ 287 give 0 351 4 15
+@ 288 mouse 1 down
+@ 289 mouse 1 up
+@ 289 set 0 19 0 2 0
+@ 289 tp 0.5 21.08 0.5
+@ 289 give 0 351 4 15
+@ 290 mouse 1 down
+@ 291 mouse 1 up
+@ 291 set 0 19 0 2 0
+@ 291 tp 0.5 21.08 0.5
+@ 291 give 0 351 4 15
+@ 292 mouse 1 down
+@ 293 mouse 1 up
+@ 293 set 3 19 0 60 0
+@ 293 set 3 20 0 59 2
+@ 293 tp 3.5 21.33 0.5
+@ 293 give 0 351 2 15
+@ 294 mouse 1 down
+@ 295 mouse 1 up
+@ 295 set 3 19 0 60 0
+@ 295 set 3 20 0 59 7
+@ 295 health 20
+@ 295 tp 3.5 21.33 0.5
+@ 295 give 0 351 2 15
+@ 296 mouse 1 down
+@ 297 mouse 1 up
+@ 297 set 3 19 0 3 0
+@ 297 set 3 20 0 6 0
+@ 297 tp 3.5 21.88 0.5
+@ 297 give 0 351 2 15
+@ 298 mouse 1 down
+@ 299 mouse 1 up
+@ 299 set 3 19 0 3 0
+@ 299 set 3 20 0 81 0
+@ 299 tp 3.5 21.88 0.5
+@ 299 give 0 351 2 15
+@ 300 mouse 1 down
+@ 301 mouse 1 up
+@ 301 set 3 19 0 3 0
+@ 301 set 3 20 0 83 0
+@ 301 tp 3.5 21.88 0.5
+@ 301 give 0 351 2 15
+@ 302 mouse 1 down
+@ 303 mouse 1 up
+@ 303 respawn
+@ 304 kill 60
+@ 304 fill -24 19 -24 24 19 24 1 0
+@ 304 fill -24 20 -24 24 32 24 0 0
+@ 304 health 20
+@ 305 set 0 20 0 92 0
+@ 305 health 20
+@ 305 health 20
+@ 305 tp 0.5 21.58 0.5
+@ 305 give 0 0 0 0
+@ 306 mouse 1 down
+@ 307 mouse 1 up
+@ 307 health 20
+@ 307 tp 0.5 21.58 0.5
+@ 307 give 0 0 0 0
+@ 308 mouse 1 down
+@ 309 mouse 1 up
+@ 309 health 5
+@ 309 tp 0.5 21.58 0.5
+@ 309 give 0 0 0 0
+@ 310 mouse 1 down
+@ 311 mouse 1 up
+@ 311 health 5
+@ 311 tp 0.5 21.58 0.5
+@ 311 give 0 0 0 0
+@ 312 mouse 1 down
+@ 313 mouse 1 up
+@ 313 health 5
+@ 313 health 20
+@ 313 tp 0.5 21.58 0.5
+@ 313 give 0 0 0 0
+@ 314 mouse 1 down
+@ 315 mouse 1 up
+@ 315 health 5
+@ 315 tp 0.5 21.58 0.5
+@ 315 give 0 0 0 0
+@ 316 mouse 1 down
+@ 317 mouse 1 up
+@ 317 health 5
+@ 317 tp 0.5 21.58 0.5
+@ 317 give 0 0 0 0
+@ 318 mouse 1 down
+@ 319 mouse 1 up
+@ 319 health 5
+@ 319 tp 0.5 21.58 0.5
+@ 319 give 0 0 0 0
+@ 320 mouse 1 down
+@ 321 mouse 1 up
+@ 321 health 5
+@ 321 health 20
+@ 321 tp 0.5 21.58 0.5
+@ 321 give 0 0 0 0
+@ 322 mouse 1 down
+@ 323 mouse 1 up
+@ 323 respawn
+@ 324 kill 60
+@ 324 fill -24 19 -24 24 19 24 1 0
+@ 324 fill -24 20 -24 24 32 24 0 0
+@ 324 health 20
+@ 325 health 20
+@ 325 fill -1 20 2 1 21 4 20 0
+@ 325 fill 0 20 3 0 21 3 0 0
+@ 325 set 0 21 2 0 0
+@ 325 spawn Pig 0 20 3
+@ 327 tp 0.5 20 0.5
+@ 327 look 0 18
+@ 327 give 0 329 1 0
+@ 328 mouse 1 down
+@ 329 mouse 1 up
+@ 330 tp 0.5 20 0.5
+@ 330 look 0 18
+@ 330 give 0 329 1 0
+@ 331 mouse 1 down
+@ 332 mouse 1 up
+@ 333 tp 0.5 20 0.5
+@ 333 look 0 18
+@ 333 give 0 280 1 0
+@ 334 mouse 1 down
+@ 335 mouse 1 up
+@ 336 tp 0.5 20 0.5
+@ 336 look 0 18
+@ 336 give 0 0 0 0
+@ 337 mouse 1 down
+@ 338 mouse 1 up
+@ 343 kill 60
+@ 343 fill -1 20 2 1 21 4 20 0
+@ 343 fill 0 20 3 0 21 3 0 0
+@ 343 set 0 21 2 0 0
+@ 343 spawn Cow 0 20 3
+@ 345 tp 0.5 20 0.5
+@ 345 look 0 18
+@ 345 give 0 325 1 0
+@ 346 mouse 1 down
+@ 347 mouse 1 up
+@ 348 tp 0.5 20 0.5
+@ 348 look 0 18
+@ 348 give 0 280 1 0
+@ 349 mouse 1 down
+@ 350 mouse 1 up
+@ 351 tp 0.5 20 0.5
+@ 351 look 0 18
+@ 351 give 0 329 1 0
+@ 352 mouse 1 down
+@ 353 mouse 1 up
+@ 354 tp 0.5 20 0.5
+@ 354 look 0 18
+@ 354 give 0 0 0 0
+@ 355 mouse 1 down
+@ 356 mouse 1 up
+@ 361 kill 60
+@ 361 fill -1 20 2 1 21 4 20 0
+@ 361 fill 0 20 3 0 21 3 0 0
+@ 361 set 0 21 2 0 0
+@ 361 spawn Sheep 0 20 3
+@ 363 tp 0.5 20 0.5
+@ 363 look 0 18
+@ 363 give 0 359 1 0
+@ 364 mouse 1 down
+@ 365 mouse 1 up
+@ 366 tp 0.5 20 0.5
+@ 366 look 0 18
+@ 366 give 0 359 1 0
+@ 367 mouse 1 down
+@ 368 mouse 1 up
+@ 369 tp 0.5 20 0.5
+@ 369 look 0 18
+@ 369 give 0 351 1 0
+@ 370 mouse 1 down
+@ 371 mouse 1 up
+@ 372 tp 0.5 20 0.5
+@ 372 look 0 18
+@ 372 give 0 0 0 0
+@ 373 mouse 1 down
+@ 374 mouse 1 up
+@ 379 kill 60
+@ 379 fill -1 20 2 1 21 4 20 0
+@ 379 fill 0 20 3 0 21 3 0 0
+@ 379 set 0 21 2 0 0
+@ 379 spawn Wolf 0 20 3
+@ 381 tp 0.5 20 0.5
+@ 381 look 0 18
+@ 381 give 0 352 1 0
+@ 382 mouse 1 down
+@ 383 mouse 1 up
+@ 384 tp 0.5 20 0.5
+@ 384 look 0 18
+@ 384 give 0 280 1 0
+@ 385 mouse 1 down
+@ 386 mouse 1 up
+@ 387 tp 0.5 20 0.5
+@ 387 look 0 18
+@ 387 give 0 352 1 0
+@ 388 mouse 1 down
+@ 389 mouse 1 up
+@ 390 tp 0.5 20 0.5
+@ 390 look 0 18
+@ 390 give 0 352 1 0
+@ 391 mouse 1 down
+@ 392 mouse 1 up
+@ 393 tp 0.5 20 0.5
+@ 393 look 0 18
+@ 393 give 0 352 1 0
+@ 394 mouse 1 down
+@ 395 mouse 1 up
+@ 396 tp 0.5 20 0.5
+@ 396 look 0 18
+@ 396 give 0 352 1 0
+@ 397 mouse 1 down
+@ 398 mouse 1 up
+@ 399 tp 0.5 20 0.5
+@ 399 look 0 18
+@ 399 give 0 352 1 0
+@ 400 mouse 1 down
+@ 401 mouse 1 up
+@ 402 tp 0.5 20 0.5
+@ 402 look 0 18
+@ 402 give 0 352 1 0
+@ 403 mouse 1 down
+@ 404 mouse 1 up
+@ 405 tp 0.5 20 0.5
+@ 405 look 0 18
+@ 405 give 0 352 1 0
+@ 406 mouse 1 down
+@ 407 mouse 1 up
+@ 408 tp 0.5 20 0.5
+@ 408 look 0 18
+@ 408 give 0 319 1 0
+@ 409 mouse 1 down
+@ 410 mouse 1 up
+@ 411 tp 0.5 20 0.5
+@ 411 look 0 18
+@ 411 give 0 0 0 0
+@ 412 mouse 1 down
+@ 413 mouse 1 up
+@ 414 tp 0.5 20 0.5
+@ 414 look 0 18
+@ 414 give 0 351 1 0
+@ 415 mouse 1 down
+@ 416 mouse 1 up
+@ 421 kill 60
+@ 433 settings
