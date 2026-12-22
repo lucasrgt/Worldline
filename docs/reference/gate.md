@@ -117,7 +117,7 @@ JAR, mapping and toolchain checks and `mapping-batches`.
    the [contracts drift check](contracts.md#drift-check), the
    [Doctor](pack-doctor.md) tests on first-party fixtures and the optimization catalog.
 3. `behavior-contracts`, `subsystem-census`, `run-loop-census`, `server-main-census`,
-   `unreachable-ledger`, `playtest-parity`, `protocol-preflight`, `case-preflight`: the functional
+   `unreachable-ledger`, `branch-account`, `playtest-parity`, `protocol-preflight`, `case-preflight`: the functional
    census, the bytecode-verified census tables, the
    [Playtest capability matrix](playtest/capability-parity.md), the protocol preflight and the
    lockstep case preflight.

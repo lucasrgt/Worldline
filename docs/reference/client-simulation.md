@@ -768,11 +768,25 @@ health, inventory and position, and then plays seeded or systematic input:
 | `cov-place-faces` | flat, none, 408 ticks | lever, button, torch, redstone torch, ladder, trapdoor, sign, repeater and rail used on each face of a stone and a glass target standing on the ground, then the target removed (generated) | `41d15591c3436ad604e4f1c26c5d1cf835d7eb3fe09225d8c6684e63762bbd16` |
 | `cov-projectile-tail` | flat, frames, 1720 ticks | arrows into water and into a pig in its hurt cooldown, arrows whose wall block is broken, an arrow and a hook in the ground past 1200 ticks, a hook pulled 40 blocks away, a snowball and an arrow saved in flight by a rejoin, a full inventory refusing an arrow, sand falling into the void | `31c82a5417f5692e905405056fc8383d0c59b4dde648091f3bd04b2f24a226c1` |
 | `cov-block-neighbours` | flat, none, 290 ticks | dispensers taking their default direction from one opaque neighbour and firing each way, doors losing a half or their floor and powered at the upper half, portals in both orientations losing a frame block, pistons facing each way powered from each other side and pushing to y 0 and y 127, against 13 blocks, bedrock and a furnace, a sticky piston pulling a torch, redstone wire stepping up and down (generated) | `eb2dd886d14930a126b551798ddaa234d35927ff2c4b9eed202ce067acbc66c2` |
+| `cov-golden-junctions-tail` | flat, frames, 70 ticks | rail junctions with golden rails: every set of neighbours round a golden centre rail at three heights; then the centres gain power | `2fd6ac7db097c68472998787729febe57a0c8549838ae266f39e2c6f414c7862` |
+| `cov-block-open-sides-tail` | flat, frames, 62 ticks | every attached block walled in, one side opened or lit at a time | `d22a6d1e22f73e0764bfeb688cebdf50d9112fa82175839d1e0a224ec03a792a` |
+| `cov-inventory-clicks-tail` | flat, frames, 840 ticks | inventory clicks in every window: refused and partial moves, subtypes, results the cursor cannot take, armor slots, full destinations, windows left by distance or by the block; pickups into nearly full stacks, armor that breaks, picking blocks, death with armor; maps at their edges | `66f916e6b9d46dc0bea6d4ff92ea28f842d73516256f9bf0dba5a53f00956c0f` |
+| `cov-vehicles-mobs-tail` | flat, frames, 2579 ticks | carts of the three kinds on slopes, corners and golden rails, pushed, loaded, broken and emptied; boats in water, on land, against walls and hit; wolves tamed, fed, seated, hurt and left behind; arrows, snowballs, eggs and hooks into mobs, walls, water and the player's own feet; beds refused; mobs in cactus, lava, void and walls; paintings of each size and their support | `6d82f2762a94729ff97f557448ff09b6720a72e85c989c00cab112f2309f8fcb` |
+| `cov-menus-worlds-tail` | flat, frames, 825 ticks | menus by mouse and keyboard: options and their sliders dragged, other buttons and stray clicks, the achievements page dragged past its edges, statistics lists scrolled and sorted, chat edited, worlds created with names and seeds of every form, renamed, selected twice, deleted, refused; text fields clicked, filled and cut; peaceful difficulty; keys held while a screen opens | `cea91dfc8e2b250a33b24848c1f9d8190ac3026b026038401d18034896b177dd` |
+| `cov-portals-weather-tail` | flat, frames, 1096 ticks | portals: frames of both axes lit, incomplete, crossed and broken one block at a time; journeys whose far side has a frame, a full space, a single row of ground or nothing but water, at low and high heights; a cart, an open window and a death on the way; storms, snow and rain over water, slabs, fences and glass, and lightning onto each | `3972b5c481a6802376b0df66f29b52de5ded5d08d53b80a32d62f942fc6aa8c6` |
+| `cov-moved-supports-tail` | flat, frames, 135 ticks | blocks placed by hand whose support a piston moves away in the same instant, so the block falls back to its next side; the other placements, breaks and touches of that server case, by a player's hand | `485309fe2f1ce6702fa6d82ad287e1dfe30624c3368f13771df1979c23ac03f1` |
+| `cov-item-faces-tail` | flat, frames, 586 ticks | items used by hand on every face, on snow, and where the block is refused: blocks, reeds, redstone, signs, beds, doors with door and wall neighbours, seeds, hoes, bone meal, records, paintings, tools and buckets | `a69a7550df208474f78bb368c51b96ba5a52b192b5d8a596abc6cc8e749a1f18` |
+| `cov-placed-facings-tail` | flat, frames, 746 ticks | blocks placed by hand facing the four ways, dispensers fired each way, places that refuse a block, ladders, sand and buttons without support, chests that cannot open or join, full containers broken, pressed plates that power, stairs under things, steps on steps | `ec6154bfb43996fc4aeb85b464b079ce0fe424944fa018ab1530cd73fd878ec7` |
+| `cov-tools-pistons-tail` | flat, frames, 525 ticks | tools on blocks they do not harvest, ice over nothing, moving blocks that lost their piston, pistons that meet pistons and blocks they cannot push, the sides a pressed button or lever powers | `18b62f589db31f3cd67878226ae42dfe21092d0d21703cc580ee768353eb66d2` |
+| `cov-plants-beds-doors-tail` | flat, frames, 443 ticks | saplings that do not fit, beds and doors in odd places and by halves, hoes, flint, paintings and dye on every face, cakes eaten at each health, animals that refuse a gift | `13b86fc3864c9f77ad35b6c5413dbdf504324698c2bbc92ce36e64ecbbf95229` |
+| `cov-slow-ticks-tail` | flat, frames, 3106 ticks | what grows, spreads and melts by random ticks: crops in every row pattern, farmland beside water or bare, fire with and without rain, still lava under wood, ice and snow by light, leaves, saplings, portals; blocks hidden from the rain; storms that start and stop by themselves; a rain forest and its trees | `7ee42a347332f25775e1467648d25b3b86c028c4652c6a9558d630d8c3392603` |
+| `cov-throws-carts-tail` | flat, frames, 3905 ticks | things thrown past explosions that turn them, carts and boats kicked faster than they may go, boosters that start from rest beside a wall, a furnace cart fed, a ridden cart taken over, boats that break on a wall, slimes split, animals drowned, paintings pushed, tools that break on a hit, cooked food that does not stack, wolves fed to the last bone, digging under water, nights at every height | `83bbfd2e34d0851387d4893236715cdeb1416d31cb084ba8b3be8576678268c1` |
+| `cov-nether-hands-tail` | flat, frames, 1195 ticks | things done by hand in the Nether: water and lava poured, a bed used, a map, a compass and a clock held, ice broken, a chest and a furnace used, a ghast shot, a journey with a rider and a window open, a death there and the way back; then the same map in the overworld over water, sand and void | `6a37d68ea58499ca5bacdfa4043846d7fc985dca2bd40cacdbf6a803490a09b3` |
 
 `basics.trace` is published next to its script, because the script carries the comment line
 `# clientstep: publish-trace` (a directive the runner reads; as a comment it changes no script
 bytes); the others are frozen by hash, and `verify`
-left each agreed trace at `.worldline/clientstep/<name>.trace`. A full `verify` over all <!-- worldline:value manifest.b173.vanilla.client-simulation.headless -->55<!-- /worldline:value -->
+left each agreed trace at `.worldline/clientstep/<name>.trace`. A full `verify` over all <!-- worldline:value manifest.b173.vanilla.client-simulation.headless -->69<!-- /worldline:value -->
 headless scripts runs 4 processes per case (2 mapped, 2 official).
 
 ## Coverage
@@ -1408,6 +1422,9 @@ step is about the protection.
 | `mp-fault-drops` | 235 | `GuiConnecting` Cancel, `ThreadConnectToServer` catches (`ConnectException`, `UnknownHostException`, bad port), `GuiMultiplayer` IPv6/port parsing, mid-login EOF & RST drops, online-mode auth handshake (deny, HTTP 500 error, OK), mid-play EOF, RST, `bad-packet`, `bad-dir`, `bad-str-neg`, `bad-str-long`, `timeout`, `overflow` | `1e4181c054f3d024b7d66e66cae50ef2f95ac4d49d298e0b88b3508fb776efb1` |
 | `mp-fault-kicks` | 240 | `Packet255KickDisconnect` -> `GuiConnectFailed` for every vanilla Beta 1.7.3 kick reason, mid-login (real ban, IP-ban, whitelist, server-full, outdated client/server, protocol error, login timeout, verify failure, internal error) and mid-play (another location, illegal stance/position, moved too quickly, flying, unexpected packet, chat length/chars, admin ban/kick) | `1c84aa1f840390505e8205b12662e44c2a26edeec5b642bff5011260825e689a` |
 | `mp-rare-tail` | 200 | all 15 `NetClientHandler`/`WorldClient` S2C edge packet bundles (`Packet9Respawn` dim switch, unknown entity IDs, bad map/bed/window/sign/vehicle/stat/weather packets, duplicate entity replacement), `PlayerControllerMP` instant-break/vanished-block/target-switch/tool-break/use-air, `EntityClientPlayerMP` riding motion, `GuiSleepMP` Escape, `GuiGameOver` Title Menu in MP | `880abaa130d1dede156ca9c19ea7e310bbf713318b310eb9e3c4e8c0da4cb0ea` |
+| `mp-use-blocks-tail` | 552 | every block that answers a right click or breaks in one hit, on the client's side of a session: the client predicts or waits, the server decides | `8bcd9270f5490b01a4f70ffb78502f493d83ff728a1ef77f0a6dad8519f16575` |
+| `mp-use-items-tail` | 626 | every placeable or usable item on a floor, on the client's side of a session | `8038a95dfbc40fbe593be1889415d87e2fa75c5197915640622ff84ec76fda1f` |
+| `mp-use-mobs-tail` | 785 | items on floors and plants that change them, items on mobs and vehicles, plates and blocks whose support the server takes away | `acbb7860c2875384d41f49bcddd8d585c10f42e69a2c7118ef349f8eb0e6e158` |
 
 Every hash was frozen from four matching runs (two pairs per twin) and verified again by a second
 `connect-verify` run. `mp-peer` and `mp-wire-login` were refrozen when the wire
@@ -1638,23 +1655,39 @@ After subtracting the 581 dead branches in `unreachable.tsv`,
   `Container`/`InventoryPlayer`/`MapData` (`26` each), `WorldClient` (`21`), `PlayerControllerMP`
   (`11`), `NetClientHandler` (`11`), and `NetworkManager` (`5`).
 
+### Client branch tail (official client JAR, JaCoCo 0.8.12)
+
+14 headless and 3 connect cases target single branches that the earlier cases left: rails, supports
+and facings of every block, items used on every face, window clicks, menus, vehicles, mobs, portals,
+weather and slow random ticks. Each froze after 4/4 matching runs, and no earlier hash changed. The
+suite now has <!-- worldline:value manifest.b173.vanilla.client-simulation.headless -->69<!-- /worldline:value --> headless, <!-- worldline:value manifest.b173.vanilla.client-simulation.connect -->23<!-- /worldline:value --> connect and <!-- worldline:value manifest.b173.vanilla.client-simulation.window -->14<!-- /worldline:value --> real-window cases.
+
+- Tested branches of the game code: **<!-- worldline:value account.b173.client.tested -->15,386<!-- /worldline:value --> / <!-- worldline:value account.b173.client.total -->18,030<!-- /worldline:value -->**, or **<!-- worldline:value account.b173.client.tested_pct -->89.1%<!-- /worldline:value -->** of the reachable
+  ones. Before this round the same measure gave 86.2%.
+- This measure joins the headless, connect and render cases, branch by branch. It leaves out the
+  real-window cases, whose graphics driver build is not the frozen one on the measuring host. So it is
+  a lower bound.
+- Every branch that remains is in the
+  [branch account](unreachable-code.md#branch-account-tested-dead-or-listed-beta-173), with a category and a reason:
+  <!-- worldline:value account.b173.client.rare_state -->937<!-- /worldline:value --> are known gaps (`rare-state`), the others need a real window, a fault or a crafted save.
+
 ### Client tail round 3 (official client JAR, JaCoCo 0.8.12)
 
 Official-client JaCoCo 0.8.12 merged across the headless, connect and real-window runs as above.
 BEFORE is the 83 cases of the fault-tail round against the ledger of that time (491 dead `logic`
 and 14 dead `network` branches). AFTER adds five headless cases (`cov-tail-probes`,
-`cov-world-edges`, `cov-place-faces`, `cov-projectile-tail`, `cov-block-neighbours`) for <!-- worldline:value manifest.b173.vanilla.client-simulation.headless -->55<!-- /worldline:value --> headless, <!-- worldline:value manifest.b173.vanilla.client-simulation.connect -->20<!-- /worldline:value --> connect and
+`cov-world-edges`, `cov-place-faces`, `cov-projectile-tail`, `cov-block-neighbours`) for 55 headless, 20 connect and
 13 real-window cases, and subtracts the ledger with two new rules (`local-const-only` and the
-shadowed caller, [unreachable code](unreachable-code.md) rules 18 and 19): <!-- worldline:value unreachable.b173.client.rows -->449<!-- /worldline:value --> `b1.7.3 client` rows,
-<!-- worldline:value unreachable.b173.client.dead_branches -->755<!-- /worldline:value --> dead branches. The real-window execution data is that of the fault-tail round; the window
+shadowed caller, [unreachable code](unreachable-code.md) rules 18 and 19): 449 `b1.7.3 client` rows,
+755 dead branches. The real-window execution data is that of the fault-tail round; the window
 cases were verified 4/4 again with the driver of this round and their traces did not change.
 
 | Category | Raw branches AFTER | DeadB BEFORE -> AFTER | Reachable branches BEFORE -> AFTER | Reachable methods AFTER |
 | --- | --- | ---: | --- | --- |
-| `logic` | <!-- worldline:value cov.b173.client.cat.logic.raw_branches -->11,810 / 14,220<!-- /worldline:value --> | 491 -> <!-- worldline:value cov.b173.client.cat.logic.dead_b -->607<!-- /worldline:value --> | 11,606 / 13,729 (84.54%) -> <!-- worldline:value cov.b173.client.cat.logic.reach_branches -->11,810 / 13,613<!-- /worldline:value --> (<!-- worldline:value cov.b173.client.cat.logic.reach_branches.pct2 -->86.76%<!-- /worldline:value -->) | <!-- worldline:value cov.b173.client.cat.logic.reach_methods_pct -->3,016 / 3,250 (92.8%)<!-- /worldline:value --> |
-| `network` | <!-- worldline:value cov.b173.client.cat.network.raw_branches -->473 / 622<!-- /worldline:value --> | 14 -> <!-- worldline:value cov.b173.client.cat.network.dead_b -->31<!-- /worldline:value --> | 473 / 608 (77.80%) -> <!-- worldline:value cov.b173.client.cat.network.reach_branches -->473 / 591<!-- /worldline:value --> (<!-- worldline:value cov.b173.client.cat.network.reach_branches.pct2 -->80.03%<!-- /worldline:value -->) | <!-- worldline:value cov.b173.client.cat.network.reach_methods_pct -->423 / 510 (82.9%)<!-- /worldline:value --> |
-| `logic+network` | 12,264 / 14,842 | 505 -> <!-- worldline:value cov.b173.client.logic_network.dead_b -->638<!-- /worldline:value --> | 12,079 / 14,337 (84.25%) -> <!-- worldline:value cov.b173.client.logic_network.reach_branches -->12,283 / 14,204<!-- /worldline:value --> (<!-- worldline:value cov.b173.client.logic_network.reach_branches.pct2 -->86.48%<!-- /worldline:value -->) | |
-| `render` | <!-- worldline:value cov.b173.client.cat.render.raw_branches -->2,375 / 2,900<!-- /worldline:value --> | 65 -> <!-- worldline:value cov.b173.client.cat.render.dead_b -->106<!-- /worldline:value --> | 2,374 / 2,835 (83.74%) -> <!-- worldline:value cov.b173.client.cat.render.reach_branches -->2,375 / 2,794<!-- /worldline:value --> (<!-- worldline:value cov.b173.client.cat.render.reach_branches.pct2 -->85.00%<!-- /worldline:value -->) | <!-- worldline:value cov.b173.client.cat.render.reach_methods_pct -->490 / 506 (96.8%)<!-- /worldline:value --> |
+| `logic` | 11,810 / 14,220 | 491 -> 607 | 11,606 / 13,729 (84.54%) -> 11,810 / 13,613 (86.76%) | 3,016 / 3,250 (92.8%) |
+| `network` | 473 / 622 | 14 -> 31 | 473 / 608 (77.80%) -> 473 / 591 (80.03%) | 423 / 510 (82.9%) |
+| `logic+network` | 12,264 / 14,842 | 505 -> 638 | 12,079 / 14,337 (84.25%) -> 12,283 / 14,204 (86.48%) | |
+| `render` | 2,375 / 2,900 | 65 -> 106 | 2,374 / 2,835 (83.74%) -> 2,375 / 2,794 (85.00%) | 490 / 506 (96.8%) |
 
 Per-class branch gains (raw): `TerrainTextureManager` (`0 -> 79/94`), `World` (`805 -> 840/984`),
 `Minecraft` (`367 -> 379/516`, `getOs` and `getAppDir`), `BlockTorch` (`72 -> 83/88`),
