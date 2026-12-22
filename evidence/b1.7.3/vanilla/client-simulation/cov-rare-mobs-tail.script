@@ -1,0 +1,1155 @@
+client-script 1
+# throws that meet two animals in a line, spiders by day, a skeleton that shoots a creeper, big slimes
+# behind glass and split by a sword, monsters below a player on a step, a ghast struck by hand, a
+# painting pushed by a piston and one struck as it goes, a full spawner
+seed 17320110709
+world flat
+render frames
+rand-seed 17320700900
+dist-seed 17320700901
+math-seed 17320700902
+entity-seed 17320700903
+container-seed 17320700904
+display-seed 17320700905
+difficulty 2
+ticks 3527
+digest-every 881
+entity-radius 16
+trace 5
+@ 0 fill -44 9 -44 44 9 44 1 0
+@ 0 fill -44 10 -44 44 18 44 0 0
+@ 0 clear
+@ 0 tp 0.5 10 0.5
+@ 0 time 1000
+@ 0 key h1 down
+@ 1 key h1 up
+@ 4 fill -1 10 3 -1 11 8 20 0
+@ 4 fill 1 10 3 1 11 8 20 0
+@ 4 set 0 10 3 44 0
+@ 4 set 0 10 7 20 0
+@ 4 spawn Cow 0 10 4
+@ 4 spawn Cow 0 10 5
+@ 4 give 1 262 20 0
+@ 4 give 0 332 12 0
+@ 4 tp 0.5 10 0.8
+@ 4 look -0.0 9.73
+@ 6 mouse 1 down
+@ 7 mouse 1 up
+@ 12 kill 60
+@ 13 spawn Cow 0 10 4
+@ 13 spawn Cow 0 10 5
+@ 13 give 1 262 20 0
+@ 13 give 0 332 12 0
+@ 13 tp 0.5 10 0.8
+@ 13 look -0.0 9.73
+@ 15 mouse 1 down
+@ 16 mouse 1 up
+@ 21 kill 60
+@ 22 spawn Cow 0 10 4
+@ 22 spawn Cow 0 10 5
+@ 22 give 1 262 20 0
+@ 22 give 0 332 12 0
+@ 22 tp 0.5 10 0.8
+@ 22 look -0.0 9.73
+@ 24 mouse 1 down
+@ 25 mouse 1 up
+@ 30 kill 60
+@ 31 fill -1 10 3 -1 11 8 20 0
+@ 31 fill 1 10 3 1 11 8 20 0
+@ 31 set 0 10 3 44 0
+@ 31 set 0 10 7 20 0
+@ 31 spawn Cow 0 10 5
+@ 31 spawn Cow 0 10 4
+@ 31 give 1 262 20 0
+@ 31 give 0 332 12 0
+@ 31 tp 0.5 10 0.8
+@ 31 look -0.0 9.73
+@ 33 mouse 1 down
+@ 34 mouse 1 up
+@ 39 kill 60
+@ 40 spawn Cow 0 10 5
+@ 40 spawn Cow 0 10 4
+@ 40 give 1 262 20 0
+@ 40 give 0 332 12 0
+@ 40 tp 0.5 10 0.8
+@ 40 look -0.0 9.73
+@ 42 mouse 1 down
+@ 43 mouse 1 up
+@ 48 kill 60
+@ 49 spawn Cow 0 10 5
+@ 49 spawn Cow 0 10 4
+@ 49 give 1 262 20 0
+@ 49 give 0 332 12 0
+@ 49 tp 0.5 10 0.8
+@ 49 look -0.0 9.73
+@ 51 mouse 1 down
+@ 52 mouse 1 up
+@ 57 kill 60
+@ 58 fill -1 10 3 -1 11 8 20 0
+@ 58 fill 1 10 3 1 11 8 20 0
+@ 58 set 0 10 3 44 0
+@ 58 set 0 10 7 20 0
+@ 58 spawn Cow 0 10 4
+@ 58 spawn Cow 0 10 5
+@ 58 give 1 262 20 0
+@ 58 give 0 344 12 0
+@ 58 tp 0.5 10 0.8
+@ 58 look -0.0 9.73
+@ 60 mouse 1 down
+@ 61 mouse 1 up
+@ 66 kill 60
+@ 67 spawn Cow 0 10 4
+@ 67 spawn Cow 0 10 5
+@ 67 give 1 262 20 0
+@ 67 give 0 344 12 0
+@ 67 tp 0.5 10 0.8
+@ 67 look -0.0 9.73
+@ 69 mouse 1 down
+@ 70 mouse 1 up
+@ 75 kill 60
+@ 76 spawn Cow 0 10 4
+@ 76 spawn Cow 0 10 5
+@ 76 give 1 262 20 0
+@ 76 give 0 344 12 0
+@ 76 tp 0.5 10 0.8
+@ 76 look -0.0 9.73
+@ 78 mouse 1 down
+@ 79 mouse 1 up
+@ 84 kill 60
+@ 85 fill -1 10 3 -1 11 8 20 0
+@ 85 fill 1 10 3 1 11 8 20 0
+@ 85 set 0 10 3 44 0
+@ 85 set 0 10 7 20 0
+@ 85 spawn Cow 0 10 5
+@ 85 spawn Cow 0 10 4
+@ 85 give 1 262 20 0
+@ 85 give 0 344 12 0
+@ 85 tp 0.5 10 0.8
+@ 85 look -0.0 9.73
+@ 87 mouse 1 down
+@ 88 mouse 1 up
+@ 93 kill 60
+@ 94 spawn Cow 0 10 5
+@ 94 spawn Cow 0 10 4
+@ 94 give 1 262 20 0
+@ 94 give 0 344 12 0
+@ 94 tp 0.5 10 0.8
+@ 94 look -0.0 9.73
+@ 96 mouse 1 down
+@ 97 mouse 1 up
+@ 102 kill 60
+@ 103 spawn Cow 0 10 5
+@ 103 spawn Cow 0 10 4
+@ 103 give 1 262 20 0
+@ 103 give 0 344 12 0
+@ 103 tp 0.5 10 0.8
+@ 103 look -0.0 9.73
+@ 105 mouse 1 down
+@ 106 mouse 1 up
+@ 111 kill 60
+@ 112 fill -1 10 3 -1 11 8 20 0
+@ 112 fill 1 10 3 1 11 8 20 0
+@ 112 set 0 10 3 44 0
+@ 112 set 0 10 7 20 0
+@ 112 spawn Cow 0 10 4
+@ 112 spawn Cow 0 10 5
+@ 112 give 1 262 20 0
+@ 112 give 0 261 1 0
+@ 112 tp 0.5 10 0.8
+@ 112 look -0.0 9.73
+@ 114 mouse 1 down
+@ 115 mouse 1 up
+@ 120 kill 60
+@ 121 spawn Cow 0 10 4
+@ 121 spawn Cow 0 10 5
+@ 121 give 1 262 20 0
+@ 121 give 0 261 1 0
+@ 121 tp 0.5 10 0.8
+@ 121 look -0.0 9.73
+@ 123 mouse 1 down
+@ 124 mouse 1 up
+@ 129 kill 60
+@ 130 spawn Cow 0 10 4
+@ 130 spawn Cow 0 10 5
+@ 130 give 1 262 20 0
+@ 130 give 0 261 1 0
+@ 130 tp 0.5 10 0.8
+@ 130 look -0.0 9.73
+@ 132 mouse 1 down
+@ 133 mouse 1 up
+@ 138 kill 60
+@ 139 fill -1 10 3 -1 11 8 20 0
+@ 139 fill 1 10 3 1 11 8 20 0
+@ 139 set 0 10 3 44 0
+@ 139 set 0 10 7 20 0
+@ 139 spawn Cow 0 10 5
+@ 139 spawn Cow 0 10 4
+@ 139 give 1 262 20 0
+@ 139 give 0 261 1 0
+@ 139 tp 0.5 10 0.8
+@ 139 look -0.0 9.73
+@ 141 mouse 1 down
+@ 142 mouse 1 up
+@ 147 kill 60
+@ 148 spawn Cow 0 10 5
+@ 148 spawn Cow 0 10 4
+@ 148 give 1 262 20 0
+@ 148 give 0 261 1 0
+@ 148 tp 0.5 10 0.8
+@ 148 look -0.0 9.73
+@ 150 mouse 1 down
+@ 151 mouse 1 up
+@ 156 kill 60
+@ 157 spawn Cow 0 10 5
+@ 157 spawn Cow 0 10 4
+@ 157 give 1 262 20 0
+@ 157 give 0 261 1 0
+@ 157 tp 0.5 10 0.8
+@ 157 look -0.0 9.73
+@ 159 mouse 1 down
+@ 160 mouse 1 up
+@ 165 kill 60
+@ 166 fill -1 10 3 -1 11 8 20 0
+@ 166 fill 1 10 3 1 11 8 20 0
+@ 166 set 0 10 3 44 0
+@ 166 set 0 10 7 20 0
+@ 166 spawn Cow 0 10 4
+@ 166 spawn Cow 0 10 5
+@ 166 give 1 262 20 0
+@ 166 give 0 346 1 0
+@ 166 tp 0.5 10 0.8
+@ 166 look -0.0 9.73
+@ 168 mouse 1 down
+@ 169 mouse 1 up
+@ 174 mouse 1 down
+@ 175 mouse 1 up
+@ 178 kill 60
+@ 179 spawn Cow 0 10 4
+@ 179 spawn Cow 0 10 5
+@ 179 give 1 262 20 0
+@ 179 give 0 346 1 0
+@ 179 tp 0.5 10 0.8
+@ 179 look -0.0 9.73
+@ 181 mouse 1 down
+@ 182 mouse 1 up
+@ 187 mouse 1 down
+@ 188 mouse 1 up
+@ 191 kill 60
+@ 192 spawn Cow 0 10 4
+@ 192 spawn Cow 0 10 5
+@ 192 give 1 262 20 0
+@ 192 give 0 346 1 0
+@ 192 tp 0.5 10 0.8
+@ 192 look -0.0 9.73
+@ 194 mouse 1 down
+@ 195 mouse 1 up
+@ 200 mouse 1 down
+@ 201 mouse 1 up
+@ 204 kill 60
+@ 205 fill -1 10 3 -1 11 8 20 0
+@ 205 fill 1 10 3 1 11 8 20 0
+@ 205 set 0 10 3 44 0
+@ 205 set 0 10 7 20 0
+@ 205 spawn Cow 0 10 5
+@ 205 spawn Cow 0 10 4
+@ 205 give 1 262 20 0
+@ 205 give 0 346 1 0
+@ 205 tp 0.5 10 0.8
+@ 205 look -0.0 9.73
+@ 207 mouse 1 down
+@ 208 mouse 1 up
+@ 213 mouse 1 down
+@ 214 mouse 1 up
+@ 217 kill 60
+@ 218 spawn Cow 0 10 5
+@ 218 spawn Cow 0 10 4
+@ 218 give 1 262 20 0
+@ 218 give 0 346 1 0
+@ 218 tp 0.5 10 0.8
+@ 218 look -0.0 9.73
+@ 220 mouse 1 down
+@ 221 mouse 1 up
+@ 226 mouse 1 down
+@ 227 mouse 1 up
+@ 230 kill 60
+@ 231 spawn Cow 0 10 5
+@ 231 spawn Cow 0 10 4
+@ 231 give 1 262 20 0
+@ 231 give 0 346 1 0
+@ 231 tp 0.5 10 0.8
+@ 231 look -0.0 9.73
+@ 233 mouse 1 down
+@ 234 mouse 1 up
+@ 239 mouse 1 down
+@ 240 mouse 1 up
+@ 243 kill 60
+@ 244 kill 60
+@ 244 respawn
+@ 247 fill -24 6 -24 24 9 24 1 0
+@ 247 fill -24 10 -24 24 16 24 0 0
+@ 247 health 20
+@ 247 clear
+@ 247 give 36 313 1 0
+@ 247 give 37 312 1 0
+@ 247 give 38 311 1 0
+@ 247 give 39 310 1 0
+@ 247 tp .5 10 .5
+@ 248 key h1 down
+@ 249 key h1 up
+@ 250 fill -5 10 -5 5 12 5 20 0
+@ 250 fill -4 10 -4 4 12 4 0 0
+@ 250 spawn Spider -3 10 3
+@ 250 spawn Spider -2 10 3
+@ 250 spawn Spider -1 10 3
+@ 250 spawn Spider 0 10 3
+@ 250 spawn Spider 1 10 3
+@ 250 spawn Spider 2 10 3
+@ 250 tp 0.5 10 0.5
+@ 250 look -0.0 22.13
+@ 252 give 0 332 16 0
+@ 252 look 45.0 16.04
+@ 252 mouse 1 down
+@ 253 mouse 1 up
+@ 255 look 33.69 18.69
+@ 255 mouse 1 down
+@ 256 mouse 1 up
+@ 258 look 18.43 21.1
+@ 258 mouse 1 down
+@ 259 mouse 1 up
+@ 261 look -0.0 22.13
+@ 261 mouse 1 down
+@ 262 mouse 1 up
+@ 264 look -18.43 21.1
+@ 264 mouse 1 down
+@ 265 mouse 1 up
+@ 267 look -33.69 18.69
+@ 267 mouse 1 down
+@ 268 mouse 1 up
+@ 270 look 45.0 16.04
+@ 270 mouse 1 down
+@ 271 mouse 1 up
+@ 273 look 33.69 18.69
+@ 273 mouse 1 down
+@ 274 mouse 1 up
+@ 276 look 18.43 21.1
+@ 276 mouse 1 down
+@ 277 mouse 1 up
+@ 279 look -0.0 22.13
+@ 279 mouse 1 down
+@ 280 mouse 1 up
+@ 282 look -18.43 21.1
+@ 282 mouse 1 down
+@ 283 mouse 1 up
+@ 285 look -33.69 18.69
+@ 285 mouse 1 down
+@ 286 mouse 1 up
+@ 288 health 20
+@ 293 health 20
+@ 298 health 20
+@ 303 health 20
+@ 308 health 20
+@ 313 health 20
+@ 318 health 20
+@ 323 health 20
+@ 328 health 20
+@ 333 health 20
+@ 338 health 20
+@ 343 health 20
+@ 348 health 20
+@ 353 health 20
+@ 358 health 20
+@ 363 health 20
+@ 368 health 20
+@ 373 health 20
+@ 378 health 20
+@ 383 health 20
+@ 388 health 20
+@ 393 health 20
+@ 398 health 20
+@ 403 health 20
+@ 408 health 20
+@ 413 health 20
+@ 418 health 20
+@ 423 health 20
+@ 428 health 20
+@ 433 health 20
+@ 438 health 20
+@ 443 health 20
+@ 448 health 20
+@ 453 health 20
+@ 458 health 20
+@ 463 health 20
+@ 468 health 20
+@ 473 health 20
+@ 478 health 20
+@ 483 health 20
+@ 488 set 0 10 0 1 0
+@ 488 tp 0.5 11 0.5
+@ 488 health 20
+@ 493 health 20
+@ 498 health 20
+@ 503 health 20
+@ 508 health 20
+@ 513 health 20
+@ 518 health 20
+@ 523 health 20
+@ 528 health 20
+@ 533 health 20
+@ 538 health 20
+@ 543 health 20
+@ 548 health 20
+@ 553 health 20
+@ 558 health 20
+@ 563 health 20
+@ 568 health 20
+@ 573 health 20
+@ 578 health 20
+@ 583 health 20
+@ 588 health 20
+@ 593 health 20
+@ 598 health 20
+@ 603 health 20
+@ 608 kill 60
+@ 608 respawn
+@ 611 fill -24 6 -24 24 9 24 1 0
+@ 611 fill -24 10 -24 24 16 24 0 0
+@ 611 health 20
+@ 611 clear
+@ 611 give 36 313 1 0
+@ 611 give 37 312 1 0
+@ 611 give 38 311 1 0
+@ 611 give 39 310 1 0
+@ 611 tp .5 10 .5
+@ 612 key h1 down
+@ 613 key h1 up
+@ 614 fill -1 10 5 1 10 7 20 0
+@ 614 set 0 10 6 0 0
+@ 614 fill -1 10 10 1 10 12 20 0
+@ 614 set 0 10 11 0 0
+@ 614 fill -2 13 4 2 13 13 20 0
+@ 614 spawn Creeper 0 10 6
+@ 614 spawn Skeleton 0 10 11
+@ 614 give 0 276 1 0
+@ 614 give 1 268 1 0
+@ 614 tp 0.5 10 3.4
+@ 614 look -0.0 4.34
+@ 615 key h1 down
+@ 616 key h1 up
+@ 617 mouse 0 down
+@ 618 mouse 0 up
+@ 630 key h2 down
+@ 631 key h2 up
+@ 632 mouse 0 down
+@ 633 mouse 0 up
+@ 634 key h1 down
+@ 635 key h1 up
+@ 636 tp .5 10 .5
+@ 636 health 20
+@ 641 health 20
+@ 646 health 20
+@ 651 health 20
+@ 656 health 20
+@ 661 health 20
+@ 666 health 20
+@ 671 health 20
+@ 676 health 20
+@ 681 health 20
+@ 686 health 20
+@ 691 health 20
+@ 696 health 20
+@ 701 health 20
+@ 706 health 20
+@ 711 health 20
+@ 716 health 20
+@ 721 health 20
+@ 726 health 20
+@ 731 health 20
+@ 736 health 20
+@ 741 health 20
+@ 746 health 20
+@ 751 health 20
+@ 756 kill 60
+@ 758 fill -1 10 5 1 10 7 20 0
+@ 758 set 0 10 6 0 0
+@ 758 fill -1 10 10 1 10 12 20 0
+@ 758 set 0 10 11 0 0
+@ 758 fill -2 13 4 2 13 13 20 0
+@ 758 spawn Creeper 0 10 6
+@ 758 spawn Skeleton 0 10 11
+@ 758 give 0 276 1 0
+@ 758 give 1 268 1 0
+@ 758 tp 0.5 10 3.4
+@ 758 look -0.0 4.34
+@ 759 key h1 down
+@ 760 key h1 up
+@ 761 mouse 0 down
+@ 762 mouse 0 up
+@ 774 key h2 down
+@ 775 key h2 up
+@ 776 mouse 0 down
+@ 777 mouse 0 up
+@ 778 key h1 down
+@ 779 key h1 up
+@ 780 tp .5 10 .5
+@ 780 health 20
+@ 785 health 20
+@ 790 health 20
+@ 795 health 20
+@ 800 health 20
+@ 805 health 20
+@ 810 health 20
+@ 815 health 20
+@ 820 health 20
+@ 825 health 20
+@ 830 health 20
+@ 835 health 20
+@ 840 health 20
+@ 845 health 20
+@ 850 health 20
+@ 855 health 20
+@ 860 health 20
+@ 865 health 20
+@ 870 health 20
+@ 875 health 20
+@ 880 health 20
+@ 885 health 20
+@ 890 health 20
+@ 895 health 20
+@ 900 kill 60
+@ 902 fill -1 10 5 1 10 7 20 0
+@ 902 set 0 10 6 0 0
+@ 902 fill -1 10 10 1 10 12 20 0
+@ 902 set 0 10 11 0 0
+@ 902 fill -2 13 4 2 13 13 20 0
+@ 902 spawn Creeper 0 10 6
+@ 902 spawn Skeleton 0 10 11
+@ 902 give 0 276 1 0
+@ 902 give 1 268 1 0
+@ 902 tp 0.5 10 3.4
+@ 902 look -0.0 4.34
+@ 903 key h1 down
+@ 904 key h1 up
+@ 905 mouse 0 down
+@ 906 mouse 0 up
+@ 918 key h2 down
+@ 919 key h2 up
+@ 920 mouse 0 down
+@ 921 mouse 0 up
+@ 922 key h1 down
+@ 923 key h1 up
+@ 924 tp .5 10 .5
+@ 924 health 20
+@ 929 health 20
+@ 934 health 20
+@ 939 health 20
+@ 944 health 20
+@ 949 health 20
+@ 954 health 20
+@ 959 health 20
+@ 964 health 20
+@ 969 health 20
+@ 974 health 20
+@ 979 health 20
+@ 984 health 20
+@ 989 health 20
+@ 994 health 20
+@ 999 health 20
+@ 1004 health 20
+@ 1009 health 20
+@ 1014 health 20
+@ 1019 health 20
+@ 1024 health 20
+@ 1029 health 20
+@ 1034 health 20
+@ 1039 health 20
+@ 1044 kill 60
+@ 1046 kill 60
+@ 1046 respawn
+@ 1049 fill -24 6 -24 24 9 24 1 0
+@ 1049 fill -24 10 -24 24 16 24 0 0
+@ 1049 health 20
+@ 1049 clear
+@ 1049 give 36 313 1 0
+@ 1049 give 37 312 1 0
+@ 1049 give 38 311 1 0
+@ 1049 give 39 310 1 0
+@ 1049 tp .5 10 .5
+@ 1050 key h1 down
+@ 1051 key h1 up
+@ 1052 fill -4 10 2 4 14 2 20 0
+@ 1052 spawn Slime -3 10 3
+@ 1052 spawn Slime -1 10 3
+@ 1052 spawn Slime 1 10 3
+@ 1052 spawn Slime 3 10 3
+@ 1052 spawn Slime 0 10 14
+@ 1052 tp 0.5 10 0.8
+@ 1052 look -0.0 22.53
+@ 1092 kill 60
+@ 1093 fill -4 10 2 4 14 2 0 0
+@ 1093 give 36 313 1 0
+@ 1093 give 37 312 1 0
+@ 1093 give 38 311 1 0
+@ 1093 give 39 310 1 0
+@ 1093 fill -2 10 2 2 14 6 20 0
+@ 1093 fill -1 10 2 1 14 5 0 0
+@ 1093 spawn Slime 0 10 4
+@ 1093 tp 0.5 10 1.2
+@ 1093 look -0.0 25.02
+@ 1094 mouse 0 down
+@ 1095 mouse 0 up
+@ 1099 health 20
+@ 1103 health 20
+@ 1106 tp 0.5 10 1.2
+@ 1106 look -0.0 25.02
+@ 1107 mouse 0 down
+@ 1108 mouse 0 up
+@ 1112 health 20
+@ 1116 health 20
+@ 1119 tp 0.5 10 1.2
+@ 1119 look -0.0 25.02
+@ 1120 mouse 0 down
+@ 1121 mouse 0 up
+@ 1125 health 20
+@ 1129 health 20
+@ 1132 tp 0.5 10 1.2
+@ 1132 look -0.0 25.02
+@ 1133 mouse 0 down
+@ 1134 mouse 0 up
+@ 1138 health 20
+@ 1142 health 20
+@ 1145 tp 0.5 10 1.2
+@ 1145 look -0.0 25.02
+@ 1146 mouse 0 down
+@ 1147 mouse 0 up
+@ 1151 health 20
+@ 1155 health 20
+@ 1158 tp 0.5 10 1.2
+@ 1158 look -0.0 25.02
+@ 1159 mouse 0 down
+@ 1160 mouse 0 up
+@ 1164 health 20
+@ 1168 health 20
+@ 1171 tp 0.5 10 1.2
+@ 1171 look -0.0 25.02
+@ 1172 mouse 0 down
+@ 1173 mouse 0 up
+@ 1177 health 20
+@ 1181 health 20
+@ 1184 tp 0.5 10 1.2
+@ 1184 look -0.0 25.02
+@ 1185 mouse 0 down
+@ 1186 mouse 0 up
+@ 1190 health 20
+@ 1194 health 20
+@ 1197 tp 0.5 10 1.2
+@ 1197 look -0.0 25.02
+@ 1198 mouse 0 down
+@ 1199 mouse 0 up
+@ 1203 health 20
+@ 1207 health 20
+@ 1210 tp 0.5 10 1.2
+@ 1210 look -0.0 25.02
+@ 1211 mouse 0 down
+@ 1212 mouse 0 up
+@ 1216 health 20
+@ 1220 health 20
+@ 1223 tp 0.5 10 1.2
+@ 1223 look -0.0 25.02
+@ 1224 mouse 0 down
+@ 1225 mouse 0 up
+@ 1229 health 20
+@ 1233 health 20
+@ 1236 tp 0.5 10 1.2
+@ 1236 look -0.0 25.02
+@ 1237 mouse 0 down
+@ 1238 mouse 0 up
+@ 1242 health 20
+@ 1246 health 20
+@ 1249 tp 0.5 10 1.2
+@ 1249 look -0.0 25.02
+@ 1250 mouse 0 down
+@ 1251 mouse 0 up
+@ 1255 health 20
+@ 1259 health 20
+@ 1262 tp 0.5 10 1.2
+@ 1262 look -0.0 25.02
+@ 1263 mouse 0 down
+@ 1264 mouse 0 up
+@ 1268 health 20
+@ 1272 health 20
+@ 1275 tp 0.5 10 1.2
+@ 1275 look -0.0 25.02
+@ 1276 mouse 0 down
+@ 1277 mouse 0 up
+@ 1281 health 20
+@ 1285 health 20
+@ 1288 tp 0.5 10 1.2
+@ 1288 look -0.0 25.02
+@ 1289 mouse 0 down
+@ 1290 mouse 0 up
+@ 1294 health 20
+@ 1298 health 20
+@ 1301 tp 0.5 10 1.2
+@ 1301 look -0.0 25.02
+@ 1302 mouse 0 down
+@ 1303 mouse 0 up
+@ 1307 health 20
+@ 1311 health 20
+@ 1314 spawn Slime 0 10 26
+@ 1374 kill 60
+@ 1376 fill -4 10 2 4 14 2 20 0
+@ 1376 spawn Slime -3 10 3
+@ 1376 spawn Slime -1 10 3
+@ 1376 spawn Slime 1 10 3
+@ 1376 spawn Slime 3 10 3
+@ 1376 spawn Slime 0 10 14
+@ 1376 tp 0.5 10 0.8
+@ 1376 look -0.0 22.53
+@ 1416 kill 60
+@ 1417 fill -4 10 2 4 14 2 0 0
+@ 1417 give 36 313 1 0
+@ 1417 give 37 312 1 0
+@ 1417 give 38 311 1 0
+@ 1417 give 39 310 1 0
+@ 1417 fill -2 10 2 2 14 6 20 0
+@ 1417 fill -1 10 2 1 14 5 0 0
+@ 1417 spawn Slime 0 10 4
+@ 1417 tp 0.5 10 1.2
+@ 1417 look -0.0 25.02
+@ 1418 mouse 0 down
+@ 1419 mouse 0 up
+@ 1423 health 20
+@ 1427 health 20
+@ 1430 tp 0.5 10 1.2
+@ 1430 look -0.0 25.02
+@ 1431 mouse 0 down
+@ 1432 mouse 0 up
+@ 1436 health 20
+@ 1440 health 20
+@ 1443 tp 0.5 10 1.2
+@ 1443 look -0.0 25.02
+@ 1444 mouse 0 down
+@ 1445 mouse 0 up
+@ 1449 health 20
+@ 1453 health 20
+@ 1456 tp 0.5 10 1.2
+@ 1456 look -0.0 25.02
+@ 1457 mouse 0 down
+@ 1458 mouse 0 up
+@ 1462 health 20
+@ 1466 health 20
+@ 1469 tp 0.5 10 1.2
+@ 1469 look -0.0 25.02
+@ 1470 mouse 0 down
+@ 1471 mouse 0 up
+@ 1475 health 20
+@ 1479 health 20
+@ 1482 tp 0.5 10 1.2
+@ 1482 look -0.0 25.02
+@ 1483 mouse 0 down
+@ 1484 mouse 0 up
+@ 1488 health 20
+@ 1492 health 20
+@ 1495 tp 0.5 10 1.2
+@ 1495 look -0.0 25.02
+@ 1496 mouse 0 down
+@ 1497 mouse 0 up
+@ 1501 health 20
+@ 1505 health 20
+@ 1508 tp 0.5 10 1.2
+@ 1508 look -0.0 25.02
+@ 1509 mouse 0 down
+@ 1510 mouse 0 up
+@ 1514 health 20
+@ 1518 health 20
+@ 1521 tp 0.5 10 1.2
+@ 1521 look -0.0 25.02
+@ 1522 mouse 0 down
+@ 1523 mouse 0 up
+@ 1527 health 20
+@ 1531 health 20
+@ 1534 tp 0.5 10 1.2
+@ 1534 look -0.0 25.02
+@ 1535 mouse 0 down
+@ 1536 mouse 0 up
+@ 1540 health 20
+@ 1544 health 20
+@ 1547 tp 0.5 10 1.2
+@ 1547 look -0.0 25.02
+@ 1548 mouse 0 down
+@ 1549 mouse 0 up
+@ 1553 health 20
+@ 1557 health 20
+@ 1560 tp 0.5 10 1.2
+@ 1560 look -0.0 25.02
+@ 1561 mouse 0 down
+@ 1562 mouse 0 up
+@ 1566 health 20
+@ 1570 health 20
+@ 1573 tp 0.5 10 1.2
+@ 1573 look -0.0 25.02
+@ 1574 mouse 0 down
+@ 1575 mouse 0 up
+@ 1579 health 20
+@ 1583 health 20
+@ 1586 tp 0.5 10 1.2
+@ 1586 look -0.0 25.02
+@ 1587 mouse 0 down
+@ 1588 mouse 0 up
+@ 1592 health 20
+@ 1596 health 20
+@ 1599 tp 0.5 10 1.2
+@ 1599 look -0.0 25.02
+@ 1600 mouse 0 down
+@ 1601 mouse 0 up
+@ 1605 health 20
+@ 1609 health 20
+@ 1612 tp 0.5 10 1.2
+@ 1612 look -0.0 25.02
+@ 1613 mouse 0 down
+@ 1614 mouse 0 up
+@ 1618 health 20
+@ 1622 health 20
+@ 1625 tp 0.5 10 1.2
+@ 1625 look -0.0 25.02
+@ 1626 mouse 0 down
+@ 1627 mouse 0 up
+@ 1631 health 20
+@ 1635 health 20
+@ 1638 spawn Slime 0 10 26
+@ 1698 kill 60
+@ 1700 fill -4 10 2 4 14 2 20 0
+@ 1700 spawn Slime -3 10 3
+@ 1700 spawn Slime -1 10 3
+@ 1700 spawn Slime 1 10 3
+@ 1700 spawn Slime 3 10 3
+@ 1700 spawn Slime 0 10 14
+@ 1700 tp 0.5 10 0.8
+@ 1700 look -0.0 22.53
+@ 1740 kill 60
+@ 1741 fill -4 10 2 4 14 2 0 0
+@ 1741 give 36 313 1 0
+@ 1741 give 37 312 1 0
+@ 1741 give 38 311 1 0
+@ 1741 give 39 310 1 0
+@ 1741 fill -2 10 2 2 14 6 20 0
+@ 1741 fill -1 10 2 1 14 5 0 0
+@ 1741 spawn Slime 0 10 4
+@ 1741 tp 0.5 10 1.2
+@ 1741 look -0.0 25.02
+@ 1742 mouse 0 down
+@ 1743 mouse 0 up
+@ 1747 health 20
+@ 1751 health 20
+@ 1754 tp 0.5 10 1.2
+@ 1754 look -0.0 25.02
+@ 1755 mouse 0 down
+@ 1756 mouse 0 up
+@ 1760 health 20
+@ 1764 health 20
+@ 1767 tp 0.5 10 1.2
+@ 1767 look -0.0 25.02
+@ 1768 mouse 0 down
+@ 1769 mouse 0 up
+@ 1773 health 20
+@ 1777 health 20
+@ 1780 tp 0.5 10 1.2
+@ 1780 look -0.0 25.02
+@ 1781 mouse 0 down
+@ 1782 mouse 0 up
+@ 1786 health 20
+@ 1790 health 20
+@ 1793 tp 0.5 10 1.2
+@ 1793 look -0.0 25.02
+@ 1794 mouse 0 down
+@ 1795 mouse 0 up
+@ 1799 health 20
+@ 1803 health 20
+@ 1806 tp 0.5 10 1.2
+@ 1806 look -0.0 25.02
+@ 1807 mouse 0 down
+@ 1808 mouse 0 up
+@ 1812 health 20
+@ 1816 health 20
+@ 1819 tp 0.5 10 1.2
+@ 1819 look -0.0 25.02
+@ 1820 mouse 0 down
+@ 1821 mouse 0 up
+@ 1825 health 20
+@ 1829 health 20
+@ 1832 tp 0.5 10 1.2
+@ 1832 look -0.0 25.02
+@ 1833 mouse 0 down
+@ 1834 mouse 0 up
+@ 1838 health 20
+@ 1842 health 20
+@ 1845 tp 0.5 10 1.2
+@ 1845 look -0.0 25.02
+@ 1846 mouse 0 down
+@ 1847 mouse 0 up
+@ 1851 health 20
+@ 1855 health 20
+@ 1858 tp 0.5 10 1.2
+@ 1858 look -0.0 25.02
+@ 1859 mouse 0 down
+@ 1860 mouse 0 up
+@ 1864 health 20
+@ 1868 health 20
+@ 1871 tp 0.5 10 1.2
+@ 1871 look -0.0 25.02
+@ 1872 mouse 0 down
+@ 1873 mouse 0 up
+@ 1877 health 20
+@ 1881 health 20
+@ 1884 tp 0.5 10 1.2
+@ 1884 look -0.0 25.02
+@ 1885 mouse 0 down
+@ 1886 mouse 0 up
+@ 1890 health 20
+@ 1894 health 20
+@ 1897 tp 0.5 10 1.2
+@ 1897 look -0.0 25.02
+@ 1898 mouse 0 down
+@ 1899 mouse 0 up
+@ 1903 health 20
+@ 1907 health 20
+@ 1910 tp 0.5 10 1.2
+@ 1910 look -0.0 25.02
+@ 1911 mouse 0 down
+@ 1912 mouse 0 up
+@ 1916 health 20
+@ 1920 health 20
+@ 1923 tp 0.5 10 1.2
+@ 1923 look -0.0 25.02
+@ 1924 mouse 0 down
+@ 1925 mouse 0 up
+@ 1929 health 20
+@ 1933 health 20
+@ 1936 tp 0.5 10 1.2
+@ 1936 look -0.0 25.02
+@ 1937 mouse 0 down
+@ 1938 mouse 0 up
+@ 1942 health 20
+@ 1946 health 20
+@ 1949 tp 0.5 10 1.2
+@ 1949 look -0.0 25.02
+@ 1950 mouse 0 down
+@ 1951 mouse 0 up
+@ 1955 health 20
+@ 1959 health 20
+@ 1962 spawn Slime 0 10 26
+@ 2022 kill 60
+@ 2024 kill 60
+@ 2024 respawn
+@ 2027 fill -24 6 -24 24 9 24 1 0
+@ 2027 fill -24 10 -24 24 16 24 0 0
+@ 2027 health 20
+@ 2027 clear
+@ 2027 give 36 313 1 0
+@ 2027 give 37 312 1 0
+@ 2027 give 38 311 1 0
+@ 2027 give 39 310 1 0
+@ 2027 tp .5 10 .5
+@ 2028 key h1 down
+@ 2029 key h1 up
+@ 2030 spawn Zombie 0 10 10
+@ 2030 fill -1 10 9 1 10 9 1 0
+@ 2030 spawn PrimedTnt 0 10 4
+@ 2060 kill 60
+@ 2060 respawn
+@ 2063 fill -24 6 -24 24 9 24 1 0
+@ 2063 fill -24 10 -24 24 16 24 0 0
+@ 2063 health 20
+@ 2063 clear
+@ 2063 give 36 313 1 0
+@ 2063 give 37 312 1 0
+@ 2063 give 38 311 1 0
+@ 2063 give 39 310 1 0
+@ 2063 tp .5 10 .5
+@ 2064 key h1 down
+@ 2065 key h1 up
+@ 2066 fill -3 10 9 3 13 9 1 0
+@ 2066 spawn Boat -3 10 12
+@ 2066 spawn Minecart 3 10 12
+@ 2066 give 0 321 5 0
+@ 2066 tp 0.5 10 7
+@ 2066 look -0.0 3.43
+@ 2068 mouse 1 down
+@ 2069 mouse 1 up
+@ 2073 fill -4 10 5 4 14 5 49 0
+@ 2073 tp .5 10 .5
+@ 2075 spawn PrimedTnt 0 10 7
+@ 2075 spawn PrimedTnt 0 10 11
+@ 2075 spawn PrimedTnt 0 10 12
+@ 2075 spawn PrimedTnt 1 10 7
+@ 2075 spawn PrimedTnt 1 10 12
+@ 2085 kill 60
+@ 2085 respawn
+@ 2088 fill -24 6 -24 24 9 24 1 0
+@ 2088 fill -24 10 -24 24 16 24 0 0
+@ 2088 health 20
+@ 2088 clear
+@ 2088 give 36 313 1 0
+@ 2088 give 37 312 1 0
+@ 2088 give 38 311 1 0
+@ 2088 give 39 310 1 0
+@ 2088 tp .5 10 .5
+@ 2089 key h1 down
+@ 2090 key h1 up
+@ 2091 give 0 268 1 59
+@ 2091 spawn Cow 0 10 3
+@ 2091 tp 0.5 10 0.8
+@ 2091 look -0.0 17.5
+@ 2092 mouse 0 down
+@ 2093 mouse 0 up
+@ 2098 kill 60
+@ 2099 spawn Wolf 3 10 0
+@ 2099 give 0 352 64 0
+@ 2099 tp 1 10 0.5
+@ 2099 look -90.0 26.01
+@ 2100 look -90.0 26.01
+@ 2100 mouse 1 down
+@ 2101 mouse 1 up
+@ 2103 look -90.0 26.01
+@ 2103 mouse 1 down
+@ 2104 mouse 1 up
+@ 2106 look -90.0 26.01
+@ 2106 mouse 1 down
+@ 2107 mouse 1 up
+@ 2109 look -90.0 26.01
+@ 2109 mouse 1 down
+@ 2110 mouse 1 up
+@ 2112 look -90.0 26.01
+@ 2112 mouse 1 down
+@ 2113 mouse 1 up
+@ 2115 look -90.0 26.01
+@ 2115 mouse 1 down
+@ 2116 mouse 1 up
+@ 2118 look -90.0 26.01
+@ 2118 mouse 1 down
+@ 2119 mouse 1 up
+@ 2121 look -90.0 26.01
+@ 2121 mouse 1 down
+@ 2122 mouse 1 up
+@ 2124 look -90.0 26.01
+@ 2124 mouse 1 down
+@ 2125 mouse 1 up
+@ 2127 give 0 276 1 0
+@ 2127 spawn Ghast 0 11 7
+@ 2127 tp 0.5 10 3.5
+@ 2127 look -0.0 -8.64
+@ 2128 mouse 0 down
+@ 2129 mouse 0 up
+@ 2136 mouse 0 down
+@ 2137 mouse 0 up
+@ 2144 mouse 0 down
+@ 2145 mouse 0 up
+@ 2166 health 0
+@ 2171 respawn
+@ 2174 health 20
+@ 2174 kill 90
+@ 2176 kill 60
+@ 2176 respawn
+@ 2179 fill -24 6 -24 24 9 24 1 0
+@ 2179 fill -24 10 -24 24 16 24 0 0
+@ 2179 health 20
+@ 2179 clear
+@ 2179 give 36 313 1 0
+@ 2179 give 37 312 1 0
+@ 2179 give 38 311 1 0
+@ 2179 give 39 310 1 0
+@ 2179 tp .5 10 .5
+@ 2180 key h1 down
+@ 2181 key h1 up
+@ 2182 fill -3 10 5 3 14 5 1 0
+@ 2182 give 0 321 5 0
+@ 2182 tp 0.5 10 2
+@ 2182 look -0.0 2.29
+@ 2184 mouse 1 down
+@ 2185 mouse 1 up
+@ 2189 look -23.43 2.1
+@ 2189 mouse 1 down
+@ 2190 mouse 1 up
+@ 2193 look -0.0 2.29
+@ 2195 fill 0 11 6 0 12 6 33 2
+@ 2196 fill 0 11 7 0 12 7 76 0
+@ 2196 fill 1 11 6 1 12 6 76 0
+@ 2206 kill 60
+@ 2207 fill -3 10 5 3 14 7 0 0
+@ 2207 fill -3 10 5 3 14 5 1 0
+@ 2207 give 0 321 5 0
+@ 2207 tp 0.5 10 2
+@ 2207 look -0.0 2.29
+@ 2209 mouse 1 down
+@ 2210 mouse 1 up
+@ 2214 look -23.43 2.1
+@ 2214 mouse 1 down
+@ 2215 mouse 1 up
+@ 2218 look -0.0 2.29
+@ 2220 kill 12
+@ 2220 mouse 0 down
+@ 2221 mouse 0 up
+@ 2226 kill 60
+@ 2227 fill -3 10 5 3 14 7 0 0
+@ 2227 spawn Boat 0 10 3
+@ 2227 give 0 1 9 0
+@ 2227 tp 0.5 10 0.8
+@ 2227 look -0.0 27.83
+@ 2229 kill 12
+@ 2229 mouse 0 down
+@ 2230 mouse 0 up
+@ 2234 spawn Boat 0 10 3
+@ 2236 look -0.0 40.45
+@ 2237 kill 12
+@ 2237 mouse 1 down
+@ 2238 mouse 1 up
+@ 2242 fill -1 10 2 1 11 4 0 0
+@ 2243 spawn Minecart 0 10 3
+@ 2243 give 0 1 9 0
+@ 2243 tp 0.5 10 0.8
+@ 2243 look -0.0 27.83
+@ 2245 kill 12
+@ 2245 mouse 0 down
+@ 2246 mouse 0 up
+@ 2250 spawn Minecart 0 10 3
+@ 2252 look -0.0 40.45
+@ 2253 kill 12
+@ 2253 mouse 1 down
+@ 2254 mouse 1 up
+@ 2258 fill -1 10 2 1 11 4 0 0
+@ 2259 spawn Pig 0 10 3
+@ 2259 give 0 1 9 0
+@ 2259 tp 0.5 10 0.8
+@ 2259 look -0.0 27.83
+@ 2261 kill 12
+@ 2261 mouse 0 down
+@ 2262 mouse 0 up
+@ 2266 spawn Pig 0 10 3
+@ 2268 look -0.0 40.45
+@ 2269 kill 12
+@ 2269 mouse 1 down
+@ 2270 mouse 1 up
+@ 2274 fill -1 10 2 1 11 4 0 0
+@ 2275 fill 0 10 5 0 12 5 1 0
+@ 2275 give 0 261 1 0
+@ 2275 give 1 262 20 0
+@ 2275 tp 0.5 10 0.5
+@ 2275 look -0.0 1.53
+@ 2277 mouse 1 down
+@ 2278 mouse 1 up
+@ 2288 fill 0 11 5 0 12 5 20 0
+@ 2290 fill 0 11 5 0 12 5 44 0
+@ 2292 fill 0 11 5 0 12 5 50 5
+@ 2294 fill 0 11 5 0 12 5 1 0
+@ 2296 fill 0 11 5 0 12 5 44 0
+@ 2298 fill 0 11 5 0 12 5 0 0
+@ 2300 mouse 1 down
+@ 2301 mouse 1 up
+@ 2308 look 0 0
+@ 2309 mouse 1 down
+@ 2310 mouse 1 up
+@ 2317 fill -8 9 4 8 9 14 2 0
+@ 2317 set 0 10 9 52 0
+@ 2317 tp 0.5 10 2.5
+@ 2317 look -0.0 9.09
+@ 3217 kill 60
