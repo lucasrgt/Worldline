@@ -26,6 +26,7 @@ public final class UnreachableLedgerCheckTest {
             UnreachableServerProofsTest.run(temp);
             UnreachableLocalConstProofsTest.run(temp);
             UnreachableShadowedCallerProofsTest.run(temp);
+            UnreachableButtonListProofsTest.run(temp);
             UnreachableNewRulesTest.run(temp);
             UnreachableCatchNonTermTest.run(temp);
             UnreachableVirtualGuardProofsTest.run(temp);

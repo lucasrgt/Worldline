@@ -690,7 +690,6 @@ b1.7.3	client	branch	bv#h(Lfd;III)V@153	net/minecraft/src/BlockPressurePlate#set
 b1.7.3	client	branch	by#b(Lgs;)V@12	net/minecraft/src/EntitySnowball#onCollideWithPlayer(Lnet/minecraft/src/EntityPlayer;)V@12	0	5	dead-branch:load-excl-field:by#f:Z=>by#g:Lls;=null:always-taken
 b1.7.3	client	branch	cf#w_()V@14	net/minecraft/src/EntityFireball#onUpdate()V@14	0	1	dead-branch:const-field-zero:cf#a:I:always-taken
 b1.7.3	client	branch	cf#w_()V@31	net/minecraft/src/EntityFireball#onUpdate()V@31	0	5	dead-branch:const-field-zero:cf#j:Z:always-taken
-b1.7.3	client	branch	ch#a(Lke;)V@38	net/minecraft/src/GuiGameOver#actionPerformed(Lnet/minecraft/src/GuiButton;)V@38	0	1	dead-branch:const-list-id:ch:ke#f:I=2:never-taken
 b1.7.3	client	branch	ch#a(Lke;)V@4	net/minecraft/src/GuiGameOver#actionPerformed(Lnet/minecraft/src/GuiButton;)V@4	0	1	dead-branch:list-elem-id:da#e:Ljava/util/List;:ke#f:I=0:always-taken
 b1.7.3	client	branch	cj#a(Ljava/io/File;)Ljava/util/Map;@60	net/minecraft/src/StatsSyncher#func_27408_a(Ljava/io/File;)Ljava/util/Map;@60	0	1	dead-branch:nonnull-ref:ref:never-taken
 b1.7.3	client	branch	cj#c()V@21	net/minecraft/src/StatsSyncher#func_27425_c()V@21	0	1	dead-branch:const-field-zero:cj#m:I:always-taken
@@ -876,7 +875,6 @@ b1.7.3	client	branch	oq#<init>(ILln;)V@16	net/minecraft/src/BlockTrapDoor#<init>
 b1.7.3	client	branch	oq#a(Lfd;IIILgs;)Z@7	net/minecraft/src/BlockTrapDoor#blockActivated(Lnet/minecraft/src/World;IIILnet/minecraft/src/EntityPlayer;)Z@7	0	1	dead-branch:const-ref-field:oq.uu#bA:Lln;:never=ln#f:Lln;:always-taken
 b1.7.3	client	branch	or#a(Lfd;III)Z@9	net/minecraft/src/BlockCactus#canPlaceBlockAt(Lnet/minecraft/src/World;III)Z@9	0	1	dead-branch:const-literal:gc=true:always-taken
 b1.7.3	client	branch	os#c(IIII)V@106	net/minecraft/src/PlayerControllerSP#sendBlockRemoving(IIII)V@106	0	1	dead-branch:nonnull-ref:ref:never-taken
-b1.7.3	client	branch	oz#a(Lke;)V@151	net/minecraft/src/GuiIngameMenu#actionPerformed(Lnet/minecraft/src/GuiButton;)V@151	0	1	dead-branch:const-list-id:oz:ke#f:I=6:never-taken
 b1.7.3	client	branch	pf#d()Z@155	net/minecraft/src/NetworkManager#sendPacket()Z@155	0	3	dead-branch:const-field-zero:pf#f:I:always-taken
 b1.7.3	client	branch	pf#d()Z@18	net/minecraft/src/NetworkManager#sendPacket()Z@18	0	3	dead-branch:const-field-zero:pf#f:I:always-taken
 b1.7.3	client	branch	pk#a(II[BDDDFFFIID)V@1072	net/minecraft/src/MapGenCavesHell#func_4128_a(II[BDDDFFFIID)V@1072	0	1	dead-branch:byte-array-value-set:absent=3:never-taken
