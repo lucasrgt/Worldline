@@ -1,0 +1,525 @@
+client-script 1
+# the list of worlds: created with Enter on a name of spaces, renamed to nothing, clicked beside its
+# lines and dragged while short; text fields pressed at their edges and filled to the last letter
+seed 17320110709
+world flat
+render frames
+rand-seed 17320701500
+dist-seed 17320701501
+math-seed 17320701502
+entity-seed 17320701503
+container-seed 17320701504
+display-seed 17320701505
+difficulty 2
+ticks 687
+digest-every 171
+entity-radius 16
+trace 5
+@ 0 fill -44 9 -44 44 9 44 1 0
+@ 0 fill -44 10 -44 44 18 44 0 0
+@ 0 clear
+@ 0 tp 0.5 10 0.5
+@ 0 time 1000
+@ 0 key h1 down
+@ 1 key h1 up
+@ 4 key escape down
+@ 5 key escape up
+@ 8 button 1
+@ 17 button 1
+@ 21 gui click 20 60 0
+@ 22 gui click 400 60 0
+@ 23 gui click 213 34 0
+@ 24 gui click 213 60 0
+@ 25 gui click 213 150 0
+@ 26 gui click 213 190 0
+@ 27 gui click 340 60 0
+@ 28 gui click 330 60 0
+@ 29 gui down 340 60 0
+@ 30 gui move 340 200
+@ 31 gui move 340 5
+@ 32 gui up 340 5 0
+@ 33 gui down 213 60 0
+@ 34 gui move 213 90
+@ 35 gui up 213 90 0
+@ 36 wheel -1
+@ 37 wheel -1
+@ 38 wheel 1
+@ 39 wheel 1
+@ 40 wheel 1
+@ 41 button 3
+@ 44 gui click 213 70 0
+@ 45 gui click 112 70 0
+@ 46 gui click 314 70 0
+@ 47 gui click 330 70 0
+@ 48 gui click 213 70 0
+@ 49 key 14 down
+@ 50 key 14 up
+@ 51 key 14 down
+@ 52 key 14 up
+@ 53 key 14 down
+@ 54 key 14 up
+@ 55 key 14 down
+@ 56 key 14 up
+@ 57 key 14 down
+@ 58 key 14 up
+@ 59 key 14 down
+@ 60 key 14 up
+@ 61 key 14 down
+@ 62 key 14 up
+@ 63 key 14 down
+@ 64 key 14 up
+@ 65 key 14 down
+@ 66 key 14 up
+@ 67 key 14 down
+@ 68 key 14 up
+@ 69 key 14 down
+@ 70 key 14 up
+@ 71 key 14 down
+@ 72 key 14 up
+@ 73 key 57 down
+@ 74 key 57 up
+@ 75 key 57 down
+@ 76 key 57 up
+@ 77 key 28 down
+@ 78 key 28 up
+@ 80 type 0123456789abcdef
+@ 81 type 0123456789abcdef
+@ 82 type 0123456789abcdef
+@ 83 key 28 down
+@ 84 key 28 up
+@ 91 key escape down
+@ 92 key escape up
+@ 95 button 1
+@ 104 button 1
+@ 108 button 3
+@ 111 gui click 213 125 0
+@ 112 type 77
+@ 113 key 28 down
+@ 114 key 28 up
+@ 121 key escape down
+@ 122 key escape up
+@ 125 button 1
+@ 134 button 1
+@ 138 button 3
+@ 141 key 28 down
+@ 142 key 28 up
+@ 149 key escape down
+@ 150 key escape up
+@ 153 button 1
+@ 162 button 1
+@ 166 button 3
+@ 169 key 28 down
+@ 170 key 28 up
+@ 177 key escape down
+@ 178 key escape up
+@ 181 button 1
+@ 190 button 1
+@ 194 button 3
+@ 197 key 28 down
+@ 198 key 28 up
+@ 205 key escape down
+@ 206 key escape up
+@ 209 button 1
+@ 218 button 1
+@ 222 button 3
+@ 225 key 28 down
+@ 226 key 28 up
+@ 233 key escape down
+@ 234 key escape up
+@ 237 button 1
+@ 246 button 1
+@ 250 gui click 20 60 0
+@ 251 gui click 400 60 0
+@ 252 gui click 213 34 0
+@ 253 gui click 213 60 0
+@ 254 gui click 213 150 0
+@ 255 gui click 213 190 0
+@ 256 gui click 340 60 0
+@ 257 gui click 330 60 0
+@ 258 gui down 340 60 0
+@ 259 gui move 340 200
+@ 260 gui move 340 5
+@ 261 gui up 340 5 0
+@ 262 gui down 213 60 0
+@ 263 gui move 213 90
+@ 264 gui up 213 90 0
+@ 265 wheel -1
+@ 266 wheel -1
+@ 267 wheel 1
+@ 268 wheel 1
+@ 269 wheel 1
+@ 270 gui click 213 50 0
+@ 271 button 6
+@ 274 gui click 213 70 0
+@ 275 key 14 down
+@ 276 key 14 up
+@ 277 key 14 down
+@ 278 key 14 up
+@ 279 key 14 down
+@ 280 key 14 up
+@ 281 key 14 down
+@ 282 key 14 up
+@ 283 key 14 down
+@ 284 key 14 up
+@ 285 key 14 down
+@ 286 key 14 up
+@ 287 key 14 down
+@ 288 key 14 up
+@ 289 key 14 down
+@ 290 key 14 up
+@ 291 key 14 down
+@ 292 key 14 up
+@ 293 key 14 down
+@ 294 key 14 up
+@ 295 key 14 down
+@ 296 key 14 up
+@ 297 key 14 down
+@ 298 key 14 up
+@ 299 key 14 down
+@ 300 key 14 up
+@ 301 key 14 down
+@ 302 key 14 up
+@ 303 key 57 down
+@ 304 key 57 up
+@ 305 key 57 down
+@ 306 key 57 up
+@ 307 key 28 down
+@ 308 key 28 up
+@ 310 gui click 100 70 0
+@ 311 gui click 213 71 0
+@ 312 type 0123456789abcdef
+@ 313 type 0123456789abcdef
+@ 314 type 0123456789abcdef
+@ 315 key 28 down
+@ 316 key 28 up
+@ 321 gui click 20 60 0
+@ 322 gui click 400 60 0
+@ 323 gui click 213 34 0
+@ 324 gui click 213 60 0
+@ 325 gui click 213 150 0
+@ 326 gui click 213 190 0
+@ 327 gui click 340 60 0
+@ 328 gui click 330 60 0
+@ 329 gui down 340 60 0
+@ 330 gui move 340 200
+@ 331 gui move 340 5
+@ 332 gui up 340 5 0
+@ 333 gui down 213 60 0
+@ 334 gui move 213 90
+@ 335 gui up 213 90 0
+@ 336 wheel -1
+@ 337 wheel -1
+@ 338 wheel 1
+@ 339 wheel 1
+@ 340 wheel 1
+@ 341 gui click 213 50 0
+@ 342 button 2
+@ 345 button 1
+@ 348 gui click 213 50 0
+@ 349 button 2
+@ 352 button 0
+@ 355 key escape down
+@ 356 key escape up
+@ 360 button 2
+@ 363 gui click 213 126 0
+@ 364 gui click 213 126 0
+@ 365 type 0123456789:abcdef:01234567890123456789
+@ 366 type 0123456789:abcdef:01234567890123456789
+@ 367 type 0123456789:abcdef:01234567890123456789
+@ 368 key 14 down
+@ 369 key 14 up
+@ 370 key 14 down
+@ 371 key 14 up
+@ 372 key 14 down
+@ 373 key 14 up
+@ 374 key 14 down
+@ 375 key 14 up
+@ 376 key 14 down
+@ 377 key 14 up
+@ 378 key 14 down
+@ 379 key 14 up
+@ 380 key 14 down
+@ 381 key 14 up
+@ 382 key 14 down
+@ 383 key 14 up
+@ 384 key 14 down
+@ 385 key 14 up
+@ 386 key 14 down
+@ 387 key 14 up
+@ 388 key 14 down
+@ 389 key 14 up
+@ 390 key 14 down
+@ 391 key 14 up
+@ 392 key 14 down
+@ 393 key 14 up
+@ 394 key 14 down
+@ 395 key 14 up
+@ 396 key 14 down
+@ 397 key 14 up
+@ 398 key 14 down
+@ 399 key 14 up
+@ 400 key 14 down
+@ 401 key 14 up
+@ 402 key 14 down
+@ 403 key 14 up
+@ 404 key 14 down
+@ 405 key 14 up
+@ 406 key 14 down
+@ 407 key 14 up
+@ 408 key 14 down
+@ 409 key 14 up
+@ 410 key 14 down
+@ 411 key 14 up
+@ 412 key 14 down
+@ 413 key 14 up
+@ 414 key 14 down
+@ 415 key 14 up
+@ 416 key 14 down
+@ 417 key 14 up
+@ 418 key 14 down
+@ 419 key 14 up
+@ 420 key 14 down
+@ 421 key 14 up
+@ 422 key 14 down
+@ 423 key 14 up
+@ 424 key 14 down
+@ 425 key 14 up
+@ 426 key 14 down
+@ 427 key 14 up
+@ 428 key 14 down
+@ 429 key 14 up
+@ 430 key 14 down
+@ 431 key 14 up
+@ 432 key 14 down
+@ 433 key 14 up
+@ 434 key 14 down
+@ 435 key 14 up
+@ 436 key 14 down
+@ 437 key 14 up
+@ 438 key 14 down
+@ 439 key 14 up
+@ 440 key 14 down
+@ 441 key 14 up
+@ 442 key 14 down
+@ 443 key 14 up
+@ 444 key 14 down
+@ 445 key 14 up
+@ 446 key 14 down
+@ 447 key 14 up
+@ 448 key 14 down
+@ 449 key 14 up
+@ 450 key 14 down
+@ 451 key 14 up
+@ 452 key 14 down
+@ 453 key 14 up
+@ 454 key 14 down
+@ 455 key 14 up
+@ 456 key 14 down
+@ 457 key 14 up
+@ 458 key 14 down
+@ 459 key 14 up
+@ 460 key 14 down
+@ 461 key 14 up
+@ 462 key 14 down
+@ 463 key 14 up
+@ 464 key 14 down
+@ 465 key 14 up
+@ 466 key 14 down
+@ 467 key 14 up
+@ 468 key 14 down
+@ 469 key 14 up
+@ 470 key 14 down
+@ 471 key 14 up
+@ 472 key 14 down
+@ 473 key 14 up
+@ 474 key 14 down
+@ 475 key 14 up
+@ 476 key 14 down
+@ 477 key 14 up
+@ 478 key 14 down
+@ 479 key 14 up
+@ 480 key 14 down
+@ 481 key 14 up
+@ 482 key 14 down
+@ 483 key 14 up
+@ 484 key 14 down
+@ 485 key 14 up
+@ 486 key 14 down
+@ 487 key 14 up
+@ 488 key 14 down
+@ 489 key 14 up
+@ 490 key 14 down
+@ 491 key 14 up
+@ 492 key 14 down
+@ 493 key 14 up
+@ 494 key 14 down
+@ 495 key 14 up
+@ 496 key 14 down
+@ 497 key 14 up
+@ 498 key 14 down
+@ 499 key 14 up
+@ 500 key 14 down
+@ 501 key 14 up
+@ 502 key 14 down
+@ 503 key 14 up
+@ 504 key 14 down
+@ 505 key 14 up
+@ 506 key 14 down
+@ 507 key 14 up
+@ 508 key 14 down
+@ 509 key 14 up
+@ 510 key 14 down
+@ 511 key 14 up
+@ 512 key 14 down
+@ 513 key 14 up
+@ 514 key 14 down
+@ 515 key 14 up
+@ 516 key 14 down
+@ 517 key 14 up
+@ 518 key 14 down
+@ 519 key 14 up
+@ 520 key 14 down
+@ 521 key 14 up
+@ 522 key 14 down
+@ 523 key 14 up
+@ 524 key 14 down
+@ 525 key 14 up
+@ 526 key 14 down
+@ 527 key 14 up
+@ 528 key 14 down
+@ 529 key 14 up
+@ 530 key 14 down
+@ 531 key 14 up
+@ 532 key 14 down
+@ 533 key 14 up
+@ 534 key 14 down
+@ 535 key 14 up
+@ 536 key 14 down
+@ 537 key 14 up
+@ 538 key 14 down
+@ 539 key 14 up
+@ 540 key 14 down
+@ 541 key 14 up
+@ 542 key 14 down
+@ 543 key 14 up
+@ 544 key 14 down
+@ 545 key 14 up
+@ 546 key 14 down
+@ 547 key 14 up
+@ 548 key 14 down
+@ 549 key 14 up
+@ 550 key 14 down
+@ 551 key 14 up
+@ 552 key 14 down
+@ 553 key 14 up
+@ 554 key 14 down
+@ 555 key 14 up
+@ 556 key 14 down
+@ 557 key 14 up
+@ 558 key 14 down
+@ 559 key 14 up
+@ 560 key 14 down
+@ 561 key 14 up
+@ 562 key 14 down
+@ 563 key 14 up
+@ 564 key 14 down
+@ 565 key 14 up
+@ 566 key 14 down
+@ 567 key 14 up
+@ 568 key 14 down
+@ 569 key 14 up
+@ 570 key 14 down
+@ 571 key 14 up
+@ 572 key 14 down
+@ 573 key 14 up
+@ 574 key 14 down
+@ 575 key 14 up
+@ 576 key 14 down
+@ 577 key 14 up
+@ 578 key 14 down
+@ 579 key 14 up
+@ 580 key 14 down
+@ 581 key 14 up
+@ 582 key 14 down
+@ 583 key 14 up
+@ 584 key 14 down
+@ 585 key 14 up
+@ 586 key 14 down
+@ 587 key 14 up
+@ 588 key 14 down
+@ 589 key 14 up
+@ 590 key 14 down
+@ 591 key 14 up
+@ 592 key 14 down
+@ 593 key 14 up
+@ 594 key 14 down
+@ 595 key 14 up
+@ 596 key 14 down
+@ 597 key 14 up
+@ 598 key 14 down
+@ 599 key 14 up
+@ 600 key 14 down
+@ 601 key 14 up
+@ 602 key 14 down
+@ 603 key 14 up
+@ 604 key 14 down
+@ 605 key 14 up
+@ 606 key 14 down
+@ 607 key 14 up
+@ 608 key 14 down
+@ 609 key 14 up
+@ 610 key 14 down
+@ 611 key 14 up
+@ 612 key 14 down
+@ 613 key 14 up
+@ 614 key 14 down
+@ 615 key 14 up
+@ 616 key 14 down
+@ 617 key 14 up
+@ 618 key 14 down
+@ 619 key 14 up
+@ 620 key 14 down
+@ 621 key 14 up
+@ 622 key 14 down
+@ 623 key 14 up
+@ 624 key 14 down
+@ 625 key 14 up
+@ 626 key 14 down
+@ 627 key 14 up
+@ 628 key 14 down
+@ 629 key 14 up
+@ 630 key 14 down
+@ 631 key 14 up
+@ 632 key 14 down
+@ 633 key 14 up
+@ 634 key 14 down
+@ 635 key 14 up
+@ 636 key 14 down
+@ 637 key 14 up
+@ 638 key 57 down
+@ 639 key 57 up
+@ 642 key escape down
+@ 643 key escape up
+@ 647 button 3
+@ 651 gui click 20 60 0
+@ 652 gui click 400 60 0
+@ 653 gui click 213 34 0
+@ 654 gui click 213 60 0
+@ 655 gui click 213 150 0
+@ 656 gui click 213 190 0
+@ 657 gui click 340 60 0
+@ 658 gui click 330 60 0
+@ 659 gui down 340 60 0
+@ 660 gui move 340 200
+@ 661 gui move 340 5
+@ 662 gui up 340 5 0
+@ 663 gui down 213 60 0
+@ 664 gui move 213 90
+@ 665 gui up 213 90 0
+@ 666 wheel -1
+@ 667 wheel -1
+@ 668 wheel 1
+@ 669 wheel 1
+@ 670 wheel 1
+@ 671 key escape down
+@ 672 key escape up
