@@ -1,0 +1,126 @@
+lockstep-script 2
+# Tamed wolves and arrows whose saved chunk the script edits while nobody is near: one wolf walled off
+# near its owner, one far from an owner who stands in a ring of stone, one a cart picks up and one
+# fed twice, arrows in the ground that hold five blocks a tick, a wild pack beside a creeper, a creeper
+# shot by a skeleton, a stone thrown up at five blocks a tick, squid that try to spawn under stone, a
+# ridden pig and a double chest half in reach.
+seed 17320110707
+rand-seed 17320601301
+dist-seed 17320601302
+math-seed 17320601303
+entity-seed 17320601304
+container-seed 17320601305
+nether-rand-seed 17320601311
+nether-dist-seed 17320601312
+mobs 1
+preload 196
+anchor client
+nether 0
+pvp 1
+spawn -34 64 -19
+time 6000
+ticks 480
+observe-every 20
+digest-every 120
+@ 2 login 1 ann 1
+@ 2 login 2 bob 1
+@ 2 login 3 cid 1
+@ 2 login 4 dan 1
+@ 2 login 5 eve 1
+@ 6 tp 0 396.5 110 11.5
+@ 10 fill 386 100 3 482 100 50 1 0
+@ 11 fill 405 101 22 407 103 24 20 0
+@ 11 fill 406 101 23 406 103 23 0 0
+@ 11 fill 437 101 22 439 103 24 20 0
+@ 11 fill 438 101 23 438 103 23 0 0
+@ 11 fill 468 101 39 478 102 39 1 0
+@ 11 fill 468 101 41 478 102 41 1 0
+@ 11 fill 469 101 40 469 102 40 1 0
+@ 11 fill 477 101 40 477 102 40 1 0
+@ 11 fill 456 101 9 458 101 11 85 0
+@ 11 set 457 101 10 0 0
+@ 11 fill 452 102 21 456 102 25 1 0
+@ 11 fill 453 102 22 455 102 24 0 0
+@ 11 fill 402 102 66 433 118 97 1 0
+@ 11 fill 403 103 67 432 103 96 9 0
+@ 11 fill 403 105 67 432 105 96 9 0
+@ 11 fill 403 107 67 432 107 96 9 0
+@ 11 fill 403 109 67 432 109 96 9 0
+@ 11 fill 403 111 67 432 111 96 9 0
+@ 11 fill 403 113 67 432 113 96 9 0
+@ 11 fill 403 115 67 432 115 96 9 0
+@ 11 fill 403 117 67 432 117 96 9 0
+@ 12 set 470 101 40 66 1
+@ 12 set 471 101 40 66 1
+@ 12 set 472 101 40 66 1
+@ 12 set 473 101 40 66 1
+@ 12 set 474 101 40 66 1
+@ 12 set 475 101 40 66 1
+@ 12 set 476 101 40 66 1
+@ 13 spawn 406 101 23 Boat 0
+@ 13 spawn 438 101 23 Boat 0
+@ 13 spawn 406 101 39 Boat 0
+@ 13 spawn 470 101 40 Minecart 0
+@ 13 spawn 474 101 40 Boat 0
+@ 13 spawn 390 102 8 Arrow 0
+@ 13 spawn 428 102 14 Arrow 0
+@ 13 spawn 457 101 10 Boat 0
+@ 13 item 390 101 30 1 1 0
+@ 34 tp 0 -33.5 90 -18.5
+@ 60 nbt chunk:390:30 Level/Entities/id=Item/Motion/#1 double 5.0
+@ 60 nbt chunk:406:23 Level/Entities/id=Boat/id string Wolf
+@ 60 nbt chunk:406:23 Level/Entities/id=Wolf/Health short 20
+@ 60 nbt chunk:406:23 Level/Entities/id=Wolf/Owner string ann
+@ 60 nbt chunk:406:23 Level/Entities/id=Wolf/Sitting byte 0
+@ 60 nbt chunk:438:23 Level/Entities/id=Boat/id string Wolf
+@ 60 nbt chunk:438:23 Level/Entities/id=Wolf/Health short 20
+@ 60 nbt chunk:438:23 Level/Entities/id=Wolf/Owner string bob
+@ 60 nbt chunk:438:23 Level/Entities/id=Wolf/Sitting byte 0
+@ 60 nbt chunk:474:40 Level/Entities/id=Boat/id string Wolf
+@ 60 nbt chunk:474:40 Level/Entities/id=Wolf/Health short 20
+@ 60 nbt chunk:474:40 Level/Entities/id=Wolf/Owner string cid
+@ 60 nbt chunk:474:40 Level/Entities/id=Wolf/Sitting byte 0
+@ 60 nbt chunk:406:39 Level/Entities/id=Boat/id string Wolf
+@ 60 nbt chunk:406:39 Level/Entities/id=Wolf/Health short 5
+@ 60 nbt chunk:406:39 Level/Entities/id=Wolf/Owner string anchor
+@ 60 nbt chunk:406:39 Level/Entities/id=Wolf/Sitting byte 1
+@ 60 nbt chunk:470:40 Level/Entities/id=Minecart/Motion/#0 double 0.5
+@ 60 nbt chunk:474:40 Level/Entities/id=Wolf/Pos/#0 double 440.3
+@ 60 nbt chunk:390:8 Level/Entities/id=Arrow/Motion/#0 double 5.0
+@ 60 nbt chunk:390:8 Level/Entities/id=Arrow/Motion/#1 double 5.0
+@ 60 nbt chunk:390:8 Level/Entities/id=Arrow/Motion/#2 double 5.0
+@ 60 nbt chunk:428:14 Level/Entities/id=Arrow/Motion/#0 double -5.0
+@ 60 nbt chunk:428:14 Level/Entities/id=Arrow/Motion/#1 double -5.0
+@ 60 nbt chunk:428:14 Level/Entities/id=Arrow/Motion/#2 double -5.0
+@ 60 nbt chunk:457:10 Level/Entities/id=Boat/id string Creeper
+@ 60 nbt chunk:457:10 Level/Entities/id=Creeper/Health short 1
+@ 64 tp 0 375.5 101 20.5
+@ 64 tp 1 380.5 101 4.5
+@ 64 tp 2 420.5 101 4.5
+@ 64 tp 3 440.5 103 22.5
+@ 64 tp 4 410.5 101 23.5
+@ 64 tp 5 429.5 101 -8.5
+@ 70 use 409 100 41 1 319 5 0
+@ 70 spawn 440 101 41 Wolf 0
+@ 70 spawn 441 101 43 Wolf 0
+@ 70 spawn 440 101 44 Wolf 0
+@ 70 spawn 453 101 10 Skeleton 270
+@ 70 spawn 452 101 10 Skeleton 270
+@ 72 interact 0 Wolf
+@ 74 spawn 443 101 44 Creeper 0
+@ 76 interact 0 Wolf
+@ 80 set 425 101 28 54 0
+@ 80 set 426 101 28 54 0
+@ 100 tp 0 391.5 101 11.5
+@ 104 place 0 0 0 -2 3
+@ 108 tp 0 383.9 101 9.5
+@ 114 tp 0 391.5 101 11.5
+@ 118 place 0 0 0 -2 3
+@ 122 tp 0 400.2 101 9.5
+@ 126 fill 408 101 27 413 101 32 85 0
+@ 126 fill 409 101 28 412 101 31 0 0
+@ 126 spawn 411 101 30 Pig 0
+@ 126 tp 0 376.5 101 10.5
+@ 130 use 409 100 28 1 329 1 0
+@ 132 interact 0 Pig
+@ 136 interact 0 Pig

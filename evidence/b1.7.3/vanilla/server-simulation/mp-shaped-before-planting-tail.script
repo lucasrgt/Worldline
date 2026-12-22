@@ -1,0 +1,55 @@
+lockstep-script 2
+# Chunks at the edge of the loaded area whose ground the script changes before the generator plants
+# them: columns emptied to the void, a floor at the top of the world and leaves over a desert.
+seed 17320110707
+rand-seed 17320601401
+dist-seed 17320601402
+math-seed 17320601403
+entity-seed 17320601404
+container-seed 17320601405
+nether-rand-seed 17320601411
+nether-dist-seed 17320601412
+mobs 0
+preload 196
+anchor client
+nether 0
+pvp 1
+spawn -34 64 -19
+time 6000
+ticks 60
+observe-every 20
+digest-every 15
+@ 1 login 1 ann 1
+@ 1 login 2 bob 1
+@ 6 tp 1 344.5 120 328.5
+@ 6 tp 2 56.5 120 8.5
+@ 10 fill 538 0 331 545 100 362 0 0
+@ 10 fill 538 125 363 545 125 394 3 0
+@ 10 fill 250 66 -5 257 66 58 18 0
+@ 10 fill 250 72 -5 257 72 58 18 0
+@ 10 fill 250 78 -5 257 78 58 18 0
+@ 10 fill 250 84 -5 257 84 58 18 0
+@ 10 fill 250 90 -5 257 90 58 18 0
+@ 10 fill 250 96 -5 257 96 58 18 0
+@ 10 fill 250 102 -5 257 102 58 18 0
+@ 10 fill 250 108 -5 257 108 58 18 0
+@ 10 fill 250 114 -5 257 114 58 18 0
+@ 10 fill 250 120 -5 257 120 58 18 0
+@ 10 fill 250 0 59 257 100 90 0 0
+@ 14 tp 1 360.5 120 328.5
+@ 14 tp 2 72.5 120 8.5
+@ 18 fill 554 0 331 561 100 362 0 0
+@ 18 fill 554 125 363 561 125 394 3 0
+@ 18 fill 266 66 -5 273 66 58 18 0
+@ 18 fill 266 72 -5 273 72 58 18 0
+@ 18 fill 266 78 -5 273 78 58 18 0
+@ 18 fill 266 84 -5 273 84 58 18 0
+@ 18 fill 266 90 -5 273 90 58 18 0
+@ 18 fill 266 96 -5 273 96 58 18 0
+@ 18 fill 266 102 -5 273 102 58 18 0
+@ 18 fill 266 108 -5 273 108 58 18 0
+@ 18 fill 266 114 -5 273 114 58 18 0
+@ 18 fill 266 120 -5 273 120 58 18 0
+@ 18 fill 266 0 59 273 100 90 0 0
+@ 22 tp 1 376.5 120 328.5
+@ 22 tp 2 88.5 120 8.5

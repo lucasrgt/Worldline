@@ -1,0 +1,93 @@
+lockstep-script 2
+# Fire whose block a piston takes away in the tick the fire burns, snow blocks set where light still
+# stands, and a stone that cuts a wire as it lands so that a sticky piston pulls a sign's wall away.
+seed 17320110707
+rand-seed 17320601101
+dist-seed 17320601102
+math-seed 17320601103
+entity-seed 17320601104
+container-seed 17320601105
+nether-rand-seed 17320601111
+nether-dist-seed 17320601112
+mobs 0
+preload 196
+anchor client
+nether 0
+pvp 1
+spawn -34 64 -19
+time 6000
+ticks 350
+observe-every 10
+digest-every 87
+@ 4 set 3 99 0 1 0
+@ 4 set 4 100 0 33 5
+@ 4 set 5 100 0 1 0
+@ 4 set 3 99 3 1 0
+@ 4 set 4 100 3 33 5
+@ 4 set 5 100 3 1 0
+@ 4 set 3 99 6 1 0
+@ 4 set 4 100 6 33 5
+@ 4 set 5 100 6 1 0
+@ 4 set 3 99 9 1 0
+@ 4 set 4 100 9 33 5
+@ 4 set 5 100 9 1 0
+@ 4 set 3 99 12 1 0
+@ 4 set 4 100 12 33 5
+@ 4 set 5 100 12 1 0
+@ 4 set 3 99 15 1 0
+@ 4 set 4 100 15 33 5
+@ 4 set 5 100 15 1 0
+@ 4 set 3 99 18 1 0
+@ 4 set 4 100 18 33 5
+@ 4 set 5 100 18 1 0
+@ 4 set 3 99 21 1 0
+@ 4 set 4 100 21 33 5
+@ 4 set 5 100 21 1 0
+@ 4 fill 30 100 0 47 100 17 89 0
+@ 4 fill 30 104 0 47 104 17 89 0
+@ 20 fill 30 101 0 47 103 17 80 0
+@ 24 fill 30 101 0 47 103 17 0 0
+@ 32 fill 30 101 0 47 103 17 80 0
+@ 36 fill 30 101 0 47 103 17 0 0
+@ 44 fill 30 101 0 47 103 17 80 0
+@ 48 fill 30 101 0 47 103 17 0 0
+@ 56 fill 30 101 0 47 103 17 80 0
+@ 60 fill 30 101 0 47 103 17 0 0
+@ 68 fill 30 101 0 47 103 17 80 0
+@ 72 fill 30 101 0 47 103 17 0 0
+@ 80 fill 30 101 0 47 103 17 80 0
+@ 84 fill 30 101 0 47 103 17 0 0
+@ 92 fill 30 101 0 47 103 17 80 0
+@ 96 fill 30 101 0 47 103 17 0 0
+@ 104 fill 30 101 0 47 103 17 80 0
+@ 108 fill 30 101 0 47 103 17 0 0
+@ 120 fill 5 100 -12 14 100 -4 1 0
+@ 120 set 11 101 -8 1 0
+@ 120 set 12 101 -8 1 0
+@ 120 fill 10 101 -11 10 101 -10 1 0
+@ 120 set 8 101 -8 29 4
+@ 120 set 7 101 -8 1 0
+@ 120 set 10 102 -10 33 3
+@ 120 set 10 102 -9 1 0
+@ 122 set 10 101 -8 55 0
+@ 122 set 9 101 -8 55 0
+@ 123 set 11 102 -8 55 0
+@ 124 set 12 102 -8 76 5
+@ 136 set 6 101 -7 68 3
+@ 140 set 10 102 -11 76 5
+@ 300 set 5 101 0 51 0
+@ 300 set 5 101 3 51 0
+@ 300 set 5 101 6 51 0
+@ 300 set 5 101 9 51 0
+@ 300 set 5 101 12 51 0
+@ 300 set 5 101 15 51 0
+@ 300 set 5 101 18 51 0
+@ 300 set 5 101 21 51 0
+@ 335 set 3 100 0 76 5
+@ 336 set 3 100 3 76 5
+@ 337 set 3 100 6 76 5
+@ 338 set 3 100 9 76 5
+@ 339 set 3 100 12 76 5
+@ 340 set 3 100 15 76 5
+@ 341 set 3 100 18 76 5
+@ 342 set 3 100 21 76 5

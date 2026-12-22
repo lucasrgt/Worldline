@@ -1,0 +1,500 @@
+lockstep-script 2
+# Arrows shot through chickens from every side, so that a ray meets two opposite faces of one body, and
+# ghasts that fire at a crowd.
+seed 17320110707
+rand-seed 17320601201
+dist-seed 17320601202
+math-seed 17320601203
+entity-seed 17320601204
+container-seed 17320601205
+nether-rand-seed 17320601211
+nether-dist-seed 17320601212
+mobs 1
+preload 196
+anchor client
+nether 0
+pvp 1
+spawn -34 64 -19
+time 6000
+ticks 520
+observe-every 20
+digest-every 130
+@ 2 fill -12 100 -12 40 100 24 1 0
+@ 10 tp 0 -23.5 110 -12.5
+@ 10 set 10 109 6 1 0
+@ 12 pitem 0 0 0 0 262 64 0
+@ 14 pitem 0 0 0 0 262 64 0
+@ 16 pitem 0 0 0 0 262 64 0
+@ 18 pitem 0 0 0 0 262 64 0
+@ 20 pitem 0 0 0 0 262 64 0
+@ 22 pitem 0 0 0 0 262 64 0
+@ 24 use 30 100 8 1 261 1 0
+@ 28 tp 0 -23.5 110 -12.74
+@ 30 look 0 0 0 1
+@ 31 pspawn 0 0 1 2 Chicken 0
+@ 31 use-air 0
+@ 32 tp 0 -23.5 110 -12.74
+@ 34 look 0 0 35 1
+@ 35 pspawn 0 0 -1 2 Chicken 0
+@ 35 use-air 0
+@ 36 tp 0 -23.5 110 -12.74
+@ 38 look 0 0 -35 1
+@ 39 pspawn 0 0 3 2 Chicken 0
+@ 39 use-air 0
+@ 40 tp 0 -23.5 110 -12.74
+@ 42 look 0 0 55 1
+@ 43 pspawn 0 0 -2 1 Chicken 0
+@ 43 use-air 0
+@ 44 tp 0 -23.5 110 -12.74
+@ 46 look 0 0 -55 1
+@ 47 pspawn 0 0 4 1 Chicken 0
+@ 47 use-air 0
+@ 48 tp 0 -23.5 110 -12.74
+@ 50 look 0 180 0 1
+@ 51 pspawn 0 0 1 -2 Chicken 0
+@ 51 use-air 0
+@ 52 tp 0 -23.5 110 -12.74
+@ 54 look 0 180 35 1
+@ 55 pspawn 0 0 -1 -2 Chicken 0
+@ 55 use-air 0
+@ 56 tp 0 -23.5 110 -12.74
+@ 58 look 0 180 -35 1
+@ 59 pspawn 0 0 3 -2 Chicken 0
+@ 59 use-air 0
+@ 60 tp 0 -23.5 110 -12.74
+@ 62 look 0 180 55 1
+@ 63 pspawn 0 0 -2 -1 Chicken 0
+@ 63 use-air 0
+@ 64 tp 0 -23.5 110 -12.74
+@ 66 look 0 180 -55 1
+@ 67 pspawn 0 0 4 -1 Chicken 0
+@ 67 use-air 0
+@ 68 tp 0 -23.74 110 -12.5
+@ 70 look 0 90 0 1
+@ 71 pspawn 0 -2 1 0 Chicken 0
+@ 71 use-air 0
+@ 72 tp 0 -23.74 110 -12.5
+@ 74 look 0 90 35 1
+@ 75 pspawn 0 -2 -1 0 Chicken 0
+@ 75 use-air 0
+@ 76 tp 0 -23.74 110 -12.5
+@ 78 look 0 90 -35 1
+@ 79 pspawn 0 -2 3 0 Chicken 0
+@ 79 use-air 0
+@ 80 tp 0 -23.74 110 -12.5
+@ 82 look 0 90 55 1
+@ 83 pspawn 0 -1 -2 0 Chicken 0
+@ 83 use-air 0
+@ 84 tp 0 -23.74 110 -12.5
+@ 86 look 0 90 -55 1
+@ 87 pspawn 0 -1 4 0 Chicken 0
+@ 87 use-air 0
+@ 88 tp 0 -23.74 110 -12.5
+@ 90 look 0 270 0 1
+@ 91 pspawn 0 2 1 0 Chicken 0
+@ 91 use-air 0
+@ 92 tp 0 -23.74 110 -12.5
+@ 94 look 0 270 35 1
+@ 95 pspawn 0 2 -1 0 Chicken 0
+@ 95 use-air 0
+@ 96 tp 0 -23.74 110 -12.5
+@ 98 look 0 270 -35 1
+@ 99 pspawn 0 2 3 0 Chicken 0
+@ 99 use-air 0
+@ 100 tp 0 -23.74 110 -12.5
+@ 102 look 0 270 55 1
+@ 103 pspawn 0 1 -2 0 Chicken 0
+@ 103 use-air 0
+@ 104 tp 0 -23.74 110 -12.5
+@ 106 look 0 270 -55 1
+@ 107 pspawn 0 1 4 0 Chicken 0
+@ 107 use-air 0
+@ 108 tp 0 -23.5 110 -12.62
+@ 110 look 0 0 0 1
+@ 111 pspawn 0 0 1 2 Chicken 0
+@ 111 use-air 0
+@ 112 tp 0 -23.5 110 -12.62
+@ 114 look 0 0 35 1
+@ 115 pspawn 0 0 -1 2 Chicken 0
+@ 115 use-air 0
+@ 116 tp 0 -23.5 110 -12.62
+@ 118 look 0 0 -35 1
+@ 119 pspawn 0 0 3 2 Chicken 0
+@ 119 use-air 0
+@ 120 tp 0 -23.5 110 -12.62
+@ 122 look 0 0 55 1
+@ 123 pspawn 0 0 -2 1 Chicken 0
+@ 123 use-air 0
+@ 124 tp 0 -23.5 110 -12.62
+@ 126 look 0 0 -55 1
+@ 127 pspawn 0 0 4 1 Chicken 0
+@ 127 use-air 0
+@ 128 tp 0 -23.5 110 -12.62
+@ 130 look 0 180 0 1
+@ 131 pspawn 0 0 1 -2 Chicken 0
+@ 131 use-air 0
+@ 132 tp 0 -23.5 110 -12.62
+@ 134 look 0 180 35 1
+@ 135 pspawn 0 0 -1 -2 Chicken 0
+@ 135 use-air 0
+@ 136 tp 0 -23.5 110 -12.62
+@ 138 look 0 180 -35 1
+@ 139 pspawn 0 0 3 -2 Chicken 0
+@ 139 use-air 0
+@ 140 tp 0 -23.5 110 -12.62
+@ 142 look 0 180 55 1
+@ 143 pspawn 0 0 -2 -1 Chicken 0
+@ 143 use-air 0
+@ 144 tp 0 -23.5 110 -12.62
+@ 146 look 0 180 -55 1
+@ 147 pspawn 0 0 4 -1 Chicken 0
+@ 147 use-air 0
+@ 148 tp 0 -23.62 110 -12.5
+@ 150 look 0 90 0 1
+@ 151 pspawn 0 -2 1 0 Chicken 0
+@ 151 use-air 0
+@ 152 tp 0 -23.62 110 -12.5
+@ 154 look 0 90 35 1
+@ 155 pspawn 0 -2 -1 0 Chicken 0
+@ 155 use-air 0
+@ 156 tp 0 -23.62 110 -12.5
+@ 158 look 0 90 -35 1
+@ 159 pspawn 0 -2 3 0 Chicken 0
+@ 159 use-air 0
+@ 160 tp 0 -23.62 110 -12.5
+@ 162 look 0 90 55 1
+@ 163 pspawn 0 -1 -2 0 Chicken 0
+@ 163 use-air 0
+@ 164 tp 0 -23.62 110 -12.5
+@ 166 look 0 90 -55 1
+@ 167 pspawn 0 -1 4 0 Chicken 0
+@ 167 use-air 0
+@ 168 tp 0 -23.62 110 -12.5
+@ 170 look 0 270 0 1
+@ 171 pspawn 0 2 1 0 Chicken 0
+@ 171 use-air 0
+@ 172 tp 0 -23.62 110 -12.5
+@ 174 look 0 270 35 1
+@ 175 pspawn 0 2 -1 0 Chicken 0
+@ 175 use-air 0
+@ 176 tp 0 -23.62 110 -12.5
+@ 178 look 0 270 -35 1
+@ 179 pspawn 0 2 3 0 Chicken 0
+@ 179 use-air 0
+@ 180 tp 0 -23.62 110 -12.5
+@ 182 look 0 270 55 1
+@ 183 pspawn 0 1 -2 0 Chicken 0
+@ 183 use-air 0
+@ 184 tp 0 -23.62 110 -12.5
+@ 186 look 0 270 -55 1
+@ 187 pspawn 0 1 4 0 Chicken 0
+@ 187 use-air 0
+@ 188 tp 0 -23.5 110 -12.5
+@ 190 look 0 0 0 1
+@ 191 pspawn 0 0 1 2 Chicken 0
+@ 191 use-air 0
+@ 192 tp 0 -23.5 110 -12.5
+@ 194 look 0 0 35 1
+@ 195 pspawn 0 0 -1 2 Chicken 0
+@ 195 use-air 0
+@ 196 tp 0 -23.5 110 -12.5
+@ 198 look 0 0 -35 1
+@ 199 pspawn 0 0 3 2 Chicken 0
+@ 199 use-air 0
+@ 200 tp 0 -23.5 110 -12.5
+@ 202 look 0 0 55 1
+@ 203 pspawn 0 0 -2 1 Chicken 0
+@ 203 use-air 0
+@ 204 tp 0 -23.5 110 -12.5
+@ 206 look 0 0 -55 1
+@ 207 pspawn 0 0 4 1 Chicken 0
+@ 207 use-air 0
+@ 208 tp 0 -23.5 110 -12.5
+@ 210 look 0 180 0 1
+@ 211 pspawn 0 0 1 -2 Chicken 0
+@ 211 use-air 0
+@ 212 tp 0 -23.5 110 -12.5
+@ 214 look 0 180 35 1
+@ 215 pspawn 0 0 -1 -2 Chicken 0
+@ 215 use-air 0
+@ 216 tp 0 -23.5 110 -12.5
+@ 218 look 0 180 -35 1
+@ 219 pspawn 0 0 3 -2 Chicken 0
+@ 219 use-air 0
+@ 220 tp 0 -23.5 110 -12.5
+@ 222 look 0 180 55 1
+@ 223 pspawn 0 0 -2 -1 Chicken 0
+@ 223 use-air 0
+@ 224 tp 0 -23.5 110 -12.5
+@ 226 look 0 180 -55 1
+@ 227 pspawn 0 0 4 -1 Chicken 0
+@ 227 use-air 0
+@ 228 tp 0 -23.5 110 -12.5
+@ 230 look 0 90 0 1
+@ 231 pspawn 0 -2 1 0 Chicken 0
+@ 231 use-air 0
+@ 232 tp 0 -23.5 110 -12.5
+@ 234 look 0 90 35 1
+@ 235 pspawn 0 -2 -1 0 Chicken 0
+@ 235 use-air 0
+@ 236 tp 0 -23.5 110 -12.5
+@ 238 look 0 90 -35 1
+@ 239 pspawn 0 -2 3 0 Chicken 0
+@ 239 use-air 0
+@ 240 tp 0 -23.5 110 -12.5
+@ 242 look 0 90 55 1
+@ 243 pspawn 0 -1 -2 0 Chicken 0
+@ 243 use-air 0
+@ 244 tp 0 -23.5 110 -12.5
+@ 246 look 0 90 -55 1
+@ 247 pspawn 0 -1 4 0 Chicken 0
+@ 247 use-air 0
+@ 248 tp 0 -23.5 110 -12.5
+@ 250 look 0 270 0 1
+@ 251 pspawn 0 2 1 0 Chicken 0
+@ 251 use-air 0
+@ 252 tp 0 -23.5 110 -12.5
+@ 254 look 0 270 35 1
+@ 255 pspawn 0 2 -1 0 Chicken 0
+@ 255 use-air 0
+@ 256 tp 0 -23.5 110 -12.5
+@ 258 look 0 270 -35 1
+@ 259 pspawn 0 2 3 0 Chicken 0
+@ 259 use-air 0
+@ 260 tp 0 -23.5 110 -12.5
+@ 262 look 0 270 55 1
+@ 263 pspawn 0 1 -2 0 Chicken 0
+@ 263 use-air 0
+@ 264 tp 0 -23.5 110 -12.5
+@ 266 look 0 270 -55 1
+@ 267 pspawn 0 1 4 0 Chicken 0
+@ 267 use-air 0
+@ 268 tp 0 -23.5 110 -12.38
+@ 270 look 0 0 0 1
+@ 271 pspawn 0 0 1 2 Chicken 0
+@ 271 use-air 0
+@ 272 tp 0 -23.5 110 -12.38
+@ 274 look 0 0 35 1
+@ 275 pspawn 0 0 -1 2 Chicken 0
+@ 275 use-air 0
+@ 276 tp 0 -23.5 110 -12.38
+@ 278 look 0 0 -35 1
+@ 279 pspawn 0 0 3 2 Chicken 0
+@ 279 use-air 0
+@ 280 tp 0 -23.5 110 -12.38
+@ 282 look 0 0 55 1
+@ 283 pspawn 0 0 -2 1 Chicken 0
+@ 283 use-air 0
+@ 284 tp 0 -23.5 110 -12.38
+@ 286 look 0 0 -55 1
+@ 287 pspawn 0 0 4 1 Chicken 0
+@ 287 use-air 0
+@ 288 tp 0 -23.5 110 -12.38
+@ 290 look 0 180 0 1
+@ 291 pspawn 0 0 1 -2 Chicken 0
+@ 291 use-air 0
+@ 292 tp 0 -23.5 110 -12.38
+@ 294 look 0 180 35 1
+@ 295 pspawn 0 0 -1 -2 Chicken 0
+@ 295 use-air 0
+@ 296 tp 0 -23.5 110 -12.38
+@ 298 look 0 180 -35 1
+@ 299 pspawn 0 0 3 -2 Chicken 0
+@ 299 use-air 0
+@ 300 tp 0 -23.5 110 -12.38
+@ 302 look 0 180 55 1
+@ 303 pspawn 0 0 -2 -1 Chicken 0
+@ 303 use-air 0
+@ 304 tp 0 -23.5 110 -12.38
+@ 306 look 0 180 -55 1
+@ 307 pspawn 0 0 4 -1 Chicken 0
+@ 307 use-air 0
+@ 308 tp 0 -23.38 110 -12.5
+@ 310 look 0 90 0 1
+@ 311 pspawn 0 -2 1 0 Chicken 0
+@ 311 use-air 0
+@ 312 tp 0 -23.38 110 -12.5
+@ 314 look 0 90 35 1
+@ 315 pspawn 0 -2 -1 0 Chicken 0
+@ 315 use-air 0
+@ 316 tp 0 -23.38 110 -12.5
+@ 318 look 0 90 -35 1
+@ 319 pspawn 0 -2 3 0 Chicken 0
+@ 319 use-air 0
+@ 320 tp 0 -23.38 110 -12.5
+@ 322 look 0 90 55 1
+@ 323 pspawn 0 -1 -2 0 Chicken 0
+@ 323 use-air 0
+@ 324 tp 0 -23.38 110 -12.5
+@ 326 look 0 90 -55 1
+@ 327 pspawn 0 -1 4 0 Chicken 0
+@ 327 use-air 0
+@ 328 tp 0 -23.38 110 -12.5
+@ 330 look 0 270 0 1
+@ 331 pspawn 0 2 1 0 Chicken 0
+@ 331 use-air 0
+@ 332 tp 0 -23.38 110 -12.5
+@ 334 look 0 270 35 1
+@ 335 pspawn 0 2 -1 0 Chicken 0
+@ 335 use-air 0
+@ 336 tp 0 -23.38 110 -12.5
+@ 338 look 0 270 -35 1
+@ 339 pspawn 0 2 3 0 Chicken 0
+@ 339 use-air 0
+@ 340 tp 0 -23.38 110 -12.5
+@ 342 look 0 270 55 1
+@ 343 pspawn 0 1 -2 0 Chicken 0
+@ 343 use-air 0
+@ 344 tp 0 -23.38 110 -12.5
+@ 346 look 0 270 -55 1
+@ 347 pspawn 0 1 4 0 Chicken 0
+@ 347 use-air 0
+@ 348 tp 0 -23.5 110 -12.26
+@ 350 look 0 0 0 1
+@ 351 pspawn 0 0 1 2 Chicken 0
+@ 351 use-air 0
+@ 352 tp 0 -23.5 110 -12.26
+@ 354 look 0 0 35 1
+@ 355 pspawn 0 0 -1 2 Chicken 0
+@ 355 use-air 0
+@ 356 tp 0 -23.5 110 -12.26
+@ 358 look 0 0 -35 1
+@ 359 pspawn 0 0 3 2 Chicken 0
+@ 359 use-air 0
+@ 360 tp 0 -23.5 110 -12.26
+@ 362 look 0 0 55 1
+@ 363 pspawn 0 0 -2 1 Chicken 0
+@ 363 use-air 0
+@ 364 tp 0 -23.5 110 -12.26
+@ 366 look 0 0 -55 1
+@ 367 pspawn 0 0 4 1 Chicken 0
+@ 367 use-air 0
+@ 368 tp 0 -23.5 110 -12.26
+@ 370 look 0 180 0 1
+@ 371 pspawn 0 0 1 -2 Chicken 0
+@ 371 use-air 0
+@ 372 tp 0 -23.5 110 -12.26
+@ 374 look 0 180 35 1
+@ 375 pspawn 0 0 -1 -2 Chicken 0
+@ 375 use-air 0
+@ 376 tp 0 -23.5 110 -12.26
+@ 378 look 0 180 -35 1
+@ 379 pspawn 0 0 3 -2 Chicken 0
+@ 379 use-air 0
+@ 380 tp 0 -23.5 110 -12.26
+@ 382 look 0 180 55 1
+@ 383 pspawn 0 0 -2 -1 Chicken 0
+@ 383 use-air 0
+@ 384 tp 0 -23.5 110 -12.26
+@ 386 look 0 180 -55 1
+@ 387 pspawn 0 0 4 -1 Chicken 0
+@ 387 use-air 0
+@ 388 tp 0 -23.26 110 -12.5
+@ 390 look 0 90 0 1
+@ 391 pspawn 0 -2 1 0 Chicken 0
+@ 391 use-air 0
+@ 392 tp 0 -23.26 110 -12.5
+@ 394 look 0 90 35 1
+@ 395 pspawn 0 -2 -1 0 Chicken 0
+@ 395 use-air 0
+@ 396 tp 0 -23.26 110 -12.5
+@ 398 look 0 90 -35 1
+@ 399 pspawn 0 -2 3 0 Chicken 0
+@ 399 use-air 0
+@ 400 tp 0 -23.26 110 -12.5
+@ 402 look 0 90 55 1
+@ 403 pspawn 0 -1 -2 0 Chicken 0
+@ 403 use-air 0
+@ 404 tp 0 -23.26 110 -12.5
+@ 406 look 0 90 -55 1
+@ 407 pspawn 0 -1 4 0 Chicken 0
+@ 407 use-air 0
+@ 408 tp 0 -23.26 110 -12.5
+@ 410 look 0 270 0 1
+@ 411 pspawn 0 2 1 0 Chicken 0
+@ 411 use-air 0
+@ 412 tp 0 -23.26 110 -12.5
+@ 414 look 0 270 35 1
+@ 415 pspawn 0 2 -1 0 Chicken 0
+@ 415 use-air 0
+@ 416 tp 0 -23.26 110 -12.5
+@ 418 look 0 270 -35 1
+@ 419 pspawn 0 2 3 0 Chicken 0
+@ 419 use-air 0
+@ 420 tp 0 -23.26 110 -12.5
+@ 422 look 0 270 55 1
+@ 423 pspawn 0 1 -2 0 Chicken 0
+@ 423 use-air 0
+@ 424 tp 0 -23.26 110 -12.5
+@ 426 look 0 270 -55 1
+@ 427 pspawn 0 1 4 0 Chicken 0
+@ 427 use-air 0
+@ 432 spawn 8 112 26 Ghast 180
+@ 432 spawn 10 112 26 Ghast 180
+@ 432 spawn 12 112 26 Ghast 180
+@ 434 spawn 9 110 9 Chicken 0
+@ 434 spawn 10 111 9 Chicken 0
+@ 434 spawn 11 110 9 Chicken 0
+@ 434 spawn 9 111 10 Chicken 0
+@ 434 spawn 10 110 10 Chicken 0
+@ 434 spawn 11 111 10 Chicken 0
+@ 442 spawn 9 110 9 Chicken 0
+@ 442 spawn 10 111 9 Chicken 0
+@ 442 spawn 11 110 9 Chicken 0
+@ 442 spawn 9 111 10 Chicken 0
+@ 442 spawn 10 110 10 Chicken 0
+@ 442 spawn 11 111 10 Chicken 0
+@ 450 spawn 9 110 9 Chicken 0
+@ 450 spawn 10 111 9 Chicken 0
+@ 450 spawn 11 110 9 Chicken 0
+@ 450 spawn 9 111 10 Chicken 0
+@ 450 spawn 10 110 10 Chicken 0
+@ 450 spawn 11 111 10 Chicken 0
+@ 458 spawn 9 110 9 Chicken 0
+@ 458 spawn 10 111 9 Chicken 0
+@ 458 spawn 11 110 9 Chicken 0
+@ 458 spawn 9 111 10 Chicken 0
+@ 458 spawn 10 110 10 Chicken 0
+@ 458 spawn 11 111 10 Chicken 0
+@ 466 spawn 9 110 9 Chicken 0
+@ 466 spawn 10 111 9 Chicken 0
+@ 466 spawn 11 110 9 Chicken 0
+@ 466 spawn 9 111 10 Chicken 0
+@ 466 spawn 10 110 10 Chicken 0
+@ 466 spawn 11 111 10 Chicken 0
+@ 474 spawn 9 110 9 Chicken 0
+@ 474 spawn 10 111 9 Chicken 0
+@ 474 spawn 11 110 9 Chicken 0
+@ 474 spawn 9 111 10 Chicken 0
+@ 474 spawn 10 110 10 Chicken 0
+@ 474 spawn 11 111 10 Chicken 0
+@ 482 spawn 9 110 9 Chicken 0
+@ 482 spawn 10 111 9 Chicken 0
+@ 482 spawn 11 110 9 Chicken 0
+@ 482 spawn 9 111 10 Chicken 0
+@ 482 spawn 10 110 10 Chicken 0
+@ 482 spawn 11 111 10 Chicken 0
+@ 490 spawn 9 110 9 Chicken 0
+@ 490 spawn 10 111 9 Chicken 0
+@ 490 spawn 11 110 9 Chicken 0
+@ 490 spawn 9 111 10 Chicken 0
+@ 490 spawn 10 110 10 Chicken 0
+@ 490 spawn 11 111 10 Chicken 0
+@ 498 spawn 9 110 9 Chicken 0
+@ 498 spawn 10 111 9 Chicken 0
+@ 498 spawn 11 110 9 Chicken 0
+@ 498 spawn 9 111 10 Chicken 0
+@ 498 spawn 10 110 10 Chicken 0
+@ 498 spawn 11 111 10 Chicken 0
+@ 506 spawn 9 110 9 Chicken 0
+@ 506 spawn 10 111 9 Chicken 0
+@ 506 spawn 11 110 9 Chicken 0
+@ 506 spawn 9 111 10 Chicken 0
+@ 506 spawn 10 110 10 Chicken 0
+@ 506 spawn 11 111 10 Chicken 0
+@ 514 spawn 9 110 9 Chicken 0
+@ 514 spawn 10 111 9 Chicken 0
+@ 514 spawn 11 110 9 Chicken 0
+@ 514 spawn 9 111 10 Chicken 0
+@ 514 spawn 10 110 10 Chicken 0
+@ 514 spawn 11 111 10 Chicken 0

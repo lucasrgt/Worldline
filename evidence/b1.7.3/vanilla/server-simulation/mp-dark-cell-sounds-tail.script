@@ -1,0 +1,78 @@
+lockstep-script 2
+# Nine players in dark cells three blocks wide, each in a chunk of its own, so that the cave sound is
+# drawn within two blocks of a player, and sand at the edge of the loaded chunks over an empty column.
+seed 17320110707
+rand-seed 17320603531
+dist-seed 17320601602
+math-seed 17320601603
+entity-seed 17320601604
+container-seed 17320601605
+nether-rand-seed 17320601611
+nether-dist-seed 17320601612
+mobs 0
+preload 196
+anchor client
+nether 0
+pvp 1
+spawn -34 64 -19
+time 6000
+ticks 700
+observe-every 100
+digest-every 350
+@ 1 login 1 p1 1
+@ 1 login 2 p2 1
+@ 1 login 3 p3 1
+@ 1 login 4 p4 1
+@ 1 login 5 p5 1
+@ 1 login 6 p6 1
+@ 1 login 7 p7 1
+@ 1 login 8 p8 1
+@ 4 fill -23 30 -22 -5 48 -4 1 0
+@ 4 fill -7 30 -22 11 48 -4 1 0
+@ 4 fill 9 30 -22 27 48 -4 1 0
+@ 4 fill -23 30 -6 -5 48 12 1 0
+@ 4 fill -7 30 -6 11 48 12 1 0
+@ 4 fill 9 30 -6 27 48 12 1 0
+@ 4 fill -23 30 10 -5 48 28 1 0
+@ 4 fill -7 30 10 11 48 28 1 0
+@ 4 fill 9 30 10 27 48 28 1 0
+@ 5 fill -15 38 -14 -13 38 -12 0 0
+@ 5 fill -15 39 -13 -13 39 -13 0 0
+@ 5 fill -14 39 -14 -14 39 -12 0 0
+@ 5 fill 1 38 -14 3 38 -12 0 0
+@ 5 fill 1 39 -13 3 39 -13 0 0
+@ 5 fill 2 39 -14 2 39 -12 0 0
+@ 5 fill 17 38 -14 19 38 -12 0 0
+@ 5 fill 17 39 -13 19 39 -13 0 0
+@ 5 fill 18 39 -14 18 39 -12 0 0
+@ 5 fill -15 38 2 -13 38 4 0 0
+@ 5 fill -15 39 3 -13 39 3 0 0
+@ 5 fill -14 39 2 -14 39 4 0 0
+@ 5 fill 1 38 2 3 38 4 0 0
+@ 5 fill 1 39 3 3 39 3 0 0
+@ 5 fill 2 39 2 2 39 4 0 0
+@ 5 fill 17 38 2 19 38 4 0 0
+@ 5 fill 17 39 3 19 39 3 0 0
+@ 5 fill 18 39 2 18 39 4 0 0
+@ 5 fill -15 38 18 -13 38 20 0 0
+@ 5 fill -15 39 19 -13 39 19 0 0
+@ 5 fill -14 39 18 -14 39 20 0 0
+@ 5 fill 1 38 18 3 38 20 0 0
+@ 5 fill 1 39 19 3 39 19 0 0
+@ 5 fill 2 39 18 2 39 20 0 0
+@ 5 fill 17 38 18 19 38 20 0 0
+@ 5 fill 17 39 19 19 39 19 0 0
+@ 5 fill 18 39 18 18 39 20 0 0
+@ 8 tp 0 -47.5 38 -31.5
+@ 8 tp 1 -31.5 38 -31.5
+@ 8 tp 2 -15.5 38 -31.5
+@ 8 tp 3 -47.5 38 -15.5
+@ 8 tp 4 -31.5 38 -15.5
+@ 8 tp 5 -15.5 38 -15.5
+@ 8 tp 6 -47.5 38 0.5
+@ 8 tp 7 -31.5 38 0.5
+@ 8 tp 8 -15.5 38 0.5
+@ 300 login 9 far 1
+@ 306 tp 9 2000.5 100 8.5
+@ 560 fill 2184 0 27 2184 99 27 0 0
+@ 564 set 2184 100 27 12 0
