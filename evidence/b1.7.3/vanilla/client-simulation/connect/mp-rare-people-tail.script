@@ -1,0 +1,227 @@
+client-script 1
+# connect mode: another player who turns all the way round, dies, comes back and is hit on the ground
+# and in the air; both asleep and one awake; arrows, eggs, snowballs and lines straight up and still; the
+# portal stood in; chat and lists while the link is slow; sinking, swimming and a fall out of the world
+seed 17320110709
+world connect
+render frames
+rand-seed 17320702100
+dist-seed 17320702101
+math-seed 17320702102
+entity-seed 17320702103
+container-seed 17320702104
+display-seed 17320702105
+difficulty 2
+ticks 1140
+digest-every 285
+entity-radius 16
+trace 5
+spawn 0,100,0
+time 1000
+nether true
+monsters true
+@ 0 server fill -12 99 -14 60 99 14 1 0
+@ 0 server fill -12 100 -14 60 107 14 0 0
+@ 20 key h1 down
+@ 21 key h1 up
+@ 22 server tp Worldline 30 100 0
+@ 27 look -45.0 12.36
+@ 28 peer connect Peer1
+@ 70 server tp Peer1 32 100 2
+@ 90 peer aim 170 0
+@ 94 peer aim -170 40
+@ 98 peer aim 175 -40
+@ 102 peer aim 10 0
+@ 106 peer aim -179 0
+@ 110 peer aim 179 10
+@ 114 peer aim 0 0
+@ 118 peer walk 90 on
+@ 126 peer walk 90 off
+@ 128 peer walk -90 on
+@ 136 peer walk -90 off
+@ 138 peer walk 90 on
+@ 146 peer walk 90 off
+@ 148 peer walk -90 on
+@ 156 peer walk -90 off
+@ 158 peer walk 90 on
+@ 166 peer walk 90 off
+@ 168 peer walk -90 on
+@ 176 peer walk -90 off
+@ 178 server tp Peer1 32 100 2
+@ 182 server give Worldline 0 276 1 0
+@ 185 mouse 0 down
+@ 186 mouse 0 up
+@ 199 mouse 0 down
+@ 200 mouse 0 up
+@ 213 mouse 0 down
+@ 214 mouse 0 up
+@ 227 peer hit Worldline
+@ 231 peer hit Worldline
+@ 243 mouse 0 down
+@ 244 mouse 0 up
+@ 256 mouse 0 down
+@ 257 mouse 0 up
+@ 269 mouse 0 down
+@ 270 mouse 0 up
+@ 282 mouse 0 down
+@ 283 mouse 0 up
+@ 295 mouse 0 down
+@ 296 mouse 0 up
+@ 308 mouse 0 down
+@ 309 mouse 0 up
+@ 321 mouse 0 down
+@ 322 mouse 0 up
+@ 334 mouse 0 down
+@ 335 mouse 0 up
+@ 347 mouse 0 down
+@ 348 mouse 0 up
+@ 380 server armor Worldline 0 313 1 0
+@ 380 server armor Worldline 1 312 1 0
+@ 380 server armor Worldline 2 311 1 0
+@ 380 server armor Worldline 3 310 1 0
+@ 380 server give Worldline 0 261 1 0
+@ 380 server give Worldline 1 262 20 0
+@ 383 look 0 -90
+@ 384 mouse 1 down
+@ 385 mouse 1 up
+@ 391 look 0 0
+@ 392 mouse 1 down
+@ 393 mouse 1 up
+@ 399 look 180 0
+@ 400 mouse 1 down
+@ 401 mouse 1 up
+@ 407 look 0 90
+@ 408 mouse 1 down
+@ 409 mouse 1 up
+@ 415 look 90 -45
+@ 416 mouse 1 down
+@ 417 mouse 1 up
+@ 423 server give Worldline 0 344 16 0
+@ 426 look 0 -90
+@ 427 mouse 1 down
+@ 428 mouse 1 up
+@ 434 look 0 0
+@ 435 mouse 1 down
+@ 436 mouse 1 up
+@ 442 look 180 0
+@ 443 mouse 1 down
+@ 444 mouse 1 up
+@ 450 look 0 90
+@ 451 mouse 1 down
+@ 452 mouse 1 up
+@ 458 look 90 -45
+@ 459 mouse 1 down
+@ 460 mouse 1 up
+@ 466 server give Worldline 0 332 16 0
+@ 469 look 0 -90
+@ 470 mouse 1 down
+@ 471 mouse 1 up
+@ 477 look 0 0
+@ 478 mouse 1 down
+@ 479 mouse 1 up
+@ 485 look 180 0
+@ 486 mouse 1 down
+@ 487 mouse 1 up
+@ 493 look 0 90
+@ 494 mouse 1 down
+@ 495 mouse 1 up
+@ 501 look 90 -45
+@ 502 mouse 1 down
+@ 503 mouse 1 up
+@ 509 server give Worldline 0 346 1 0
+@ 512 look 0 -90
+@ 513 mouse 1 down
+@ 514 mouse 1 up
+@ 520 look 0 0
+@ 521 mouse 1 down
+@ 522 mouse 1 up
+@ 528 look 180 0
+@ 529 mouse 1 down
+@ 530 mouse 1 up
+@ 536 look 0 90
+@ 537 mouse 1 down
+@ 538 mouse 1 up
+@ 544 look 90 -45
+@ 545 mouse 1 down
+@ 546 mouse 1 up
+@ 552 server spawn Skeleton 36 100 6
+@ 552 server time 14000
+@ 612 server time 14000
+@ 612 server set 30 100 2 26 0
+@ 612 server set 30 100 3 26 8
+@ 612 server tp Worldline 30 100 0
+@ 616 look -0.0 31.38
+@ 617 server fill 26 100 -8 40 105 -8 1 0
+@ 617 mouse 1 down
+@ 618 mouse 1 up
+@ 644 key escape down
+@ 645 key escape up
+@ 651 mouse 1 down
+@ 652 mouse 1 up
+@ 683 server time 1000
+@ 695 server tp Worldline 30 100 0
+@ 698 server fill 44 100 5 47 104 5 49 0
+@ 698 server fill 45 101 5 46 103 5 0 0
+@ 698 server set 45 101 5 51 0
+@ 702 server tp Worldline 45 101 5
+@ 743 key inventory down
+@ 744 key inventory up
+@ 751 respawn
+@ 792 server tp Worldline 30 100 0
+@ 803 server tp Worldline 45 101 5
+@ 808 look 90 0
+@ 808 key left down
+@ 812 key left up
+@ 815 key right down
+@ 819 key right up
+@ 822 key left down
+@ 826 key left up
+@ 829 key right down
+@ 833 key right up
+@ 836 key left down
+@ 840 key left up
+@ 843 key right down
+@ 847 key right up
+@ 850 key left down
+@ 854 key left up
+@ 857 key right down
+@ 861 key right up
+@ 864 key left down
+@ 868 key left up
+@ 871 key right down
+@ 875 key right up
+@ 878 key left down
+@ 882 key left up
+@ 885 key right down
+@ 889 key right up
+@ 892 key left down
+@ 896 key left up
+@ 899 key right down
+@ 903 key right up
+@ 906 key left down
+@ 910 key left up
+@ 913 key right down
+@ 917 key right up
+@ 920 key left down
+@ 924 key left up
+@ 927 key right down
+@ 931 key right up
+@ 984 server tp Worldline 30 100 0
+@ 991 server fill 50 99 -6 58 99 6 1 0
+@ 991 server fill 50 96 -6 58 98 6 9 0
+@ 991 server fill 51 99 -5 57 99 5 9 0
+@ 991 server tp Worldline 54 99 0
+@ 1002 key forward down
+@ 1032 key forward up
+@ 1032 key jump down
+@ 1042 key jump up
+@ 1042 server tp Worldline 30 100 0
+@ 1046 server tp Worldline 30 -20 0
+@ 1090 respawn
+@ 1110 server tp Worldline 30 100 0
+@ 1117 key 20 down
+@ 1118 key 20 up
+@ 1119 type hello there
+@ 1120 server kick Worldline end-of-test
+@ 1122 key 28 down
+@ 1123 key 28 up
