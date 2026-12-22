@@ -1,0 +1,153 @@
+client-script 1
+# a generated world left behind chunk by chunk: animals, carts, a chest, a furnace, a wolf, a charged
+# creeper and a waiting lava spill go to disk with their chunks and come back from it
+seed 17320110709
+world generated
+render frames
+rand-seed 17320700800
+dist-seed 17320700801
+math-seed 17320700802
+entity-seed 17320700803
+container-seed 17320700804
+display-seed 17320700805
+difficulty 2
+ticks 164
+digest-every 41
+entity-radius 16
+trace 5
+@ 0 key h1 down
+@ 1 key h1 up
+@ 2 time 1000
+@ 2 weather rain 9000
+@ 4 tp 0.5 60 0.5
+@ 4 fill -10 49 -10 10 49 10 1 0
+@ 4 fill -10 50 -10 10 56 10 0 0
+@ 4 tp 0.5 50 0.5
+@ 6 spawn Cow -6 50 8
+@ 6 spawn Wolf -4 50 8
+@ 6 spawn Chicken -2 50 8
+@ 6 spawn Sheep 0 50 8
+@ 6 spawn Squid 2 50 8
+@ 6 spawn Zombie 4 50 8
+@ 6 spawn Creeper 6 50 8
+@ 6 spawn Pig 8 50 8
+@ 6 spawn Minecart 6 50 6
+@ 6 spawn Boat 8 50 6
+@ 6 item 4 50 5 1 20 0
+@ 6 set 2 50 6 54 0
+@ 6 set 3 50 6 61 0
+@ 6 set 5 50 6 63 0
+@ 6 set 6 50 4 52 0
+@ 6 set 7 50 4 25 0
+@ 6 set 8 50 4 23 0
+@ 6 set 9 50 4 84 0
+@ 6 set -8 50 -8 10 0
+@ 6 set -8 50 -4 8 0
+@ 6 fill -4 50 -8 -4 54 -8 0 0
+@ 6 lightning 6 50 9
+@ 6 health 20
+@ 28 spawn Cow -6 50 8
+@ 28 spawn Wolf -4 50 8
+@ 28 spawn Chicken -2 50 8
+@ 28 spawn Sheep 0 50 8
+@ 28 spawn Squid 2 50 8
+@ 28 spawn Zombie 4 50 8
+@ 28 spawn Creeper 6 50 8
+@ 28 spawn Pig 8 50 8
+@ 28 spawn Minecart 6 50 6
+@ 28 spawn Boat 8 50 6
+@ 28 item 4 50 5 1 20 0
+@ 28 set 2 50 6 54 0
+@ 28 set 3 50 6 61 0
+@ 28 set 5 50 6 63 0
+@ 28 set 6 50 4 52 0
+@ 28 set 7 50 4 25 0
+@ 28 set 8 50 4 23 0
+@ 28 set 9 50 4 84 0
+@ 28 set -8 50 -8 10 0
+@ 28 set -8 50 -4 8 0
+@ 28 fill -4 50 -8 -4 54 -8 0 0
+@ 28 lightning 6 50 9
+@ 28 health 20
+@ 30 tp 560.5 60 0.5
+@ 30 fill 550 49 -10 570 49 10 1 0
+@ 30 fill 550 50 -10 570 56 10 0 0
+@ 30 tp 560.5 50 0.5
+@ 32 spawn Cow 554 50 8
+@ 32 spawn Wolf 556 50 8
+@ 32 spawn Chicken 558 50 8
+@ 32 spawn Sheep 560 50 8
+@ 32 spawn Squid 562 50 8
+@ 32 spawn Zombie 564 50 8
+@ 32 spawn Creeper 566 50 8
+@ 32 spawn Pig 568 50 8
+@ 32 spawn Minecart 566 50 6
+@ 32 spawn Boat 568 50 6
+@ 32 item 564 50 5 1 20 0
+@ 32 set 562 50 6 54 0
+@ 32 set 563 50 6 61 0
+@ 32 set 565 50 6 63 0
+@ 32 set 566 50 4 52 0
+@ 32 set 567 50 4 25 0
+@ 32 set 568 50 4 23 0
+@ 32 set 569 50 4 84 0
+@ 32 set 552 50 -8 10 0
+@ 32 set 552 50 -4 8 0
+@ 32 fill 556 50 -8 556 54 -8 0 0
+@ 32 lightning 566 50 9
+@ 32 health 20
+@ 54 tp 1120.5 60 0.5
+@ 54 fill 1110 49 -10 1130 49 10 1 0
+@ 54 fill 1110 50 -10 1130 56 10 0 0
+@ 54 tp 1120.5 50 0.5
+@ 76 tp 0.5 60 0.5
+@ 76 fill -10 49 -10 10 49 10 1 0
+@ 76 fill -10 50 -10 10 56 10 0 0
+@ 76 tp 0.5 50 0.5
+@ 108 kill 40
+@ 110 spawn Cow -6 50 8
+@ 110 spawn Wolf -4 50 8
+@ 110 spawn Chicken -2 50 8
+@ 110 spawn Sheep 0 50 8
+@ 110 spawn Squid 2 50 8
+@ 110 spawn Zombie 4 50 8
+@ 110 spawn Creeper 6 50 8
+@ 110 spawn Pig 8 50 8
+@ 110 spawn Minecart 6 50 6
+@ 110 spawn Boat 8 50 6
+@ 110 item 4 50 5 1 20 0
+@ 110 set 2 50 6 54 0
+@ 110 set 3 50 6 61 0
+@ 110 set 5 50 6 63 0
+@ 110 set 6 50 4 52 0
+@ 110 set 7 50 4 25 0
+@ 110 set 8 50 4 23 0
+@ 110 set 9 50 4 84 0
+@ 110 set -8 50 -8 10 0
+@ 110 set -8 50 -4 8 0
+@ 110 fill -4 50 -8 -4 54 -8 0 0
+@ 110 lightning 6 50 9
+@ 110 health 20
+@ 112 tp 6.5 50 3.8
+@ 112 look -0.0 24.32
+@ 114 set 6 50 4 0 0
+@ 114 mouse 1 down
+@ 115 mouse 1 up
+@ 119 tp 1120.5 50 0.5
+@ 123 tp 0.5 60 0.5
+@ 123 fill -10 49 -10 10 49 10 1 0
+@ 123 fill -10 50 -10 10 56 10 0 0
+@ 123 tp 0.5 50 0.5
+@ 125 kill 40
+@ 127 spawn Creeper 3 50 0
+@ 127 spawn Minecart 6 50 6
+@ 127 set 6 50 4 0 0
+@ 128 lightning 3 50 0
+@ 131 health 20
+@ 131 tp 6.5 50 3.8
+@ 131 look -0.0 24.32
+@ 133 mouse 1 down
+@ 134 mouse 1 up
+@ 138 key escape down
+@ 139 key escape up
+@ 142 rejoin
