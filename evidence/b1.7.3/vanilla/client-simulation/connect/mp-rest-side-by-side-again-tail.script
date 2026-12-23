@@ -1,0 +1,634 @@
+client-script 1
+# the scenes of mp-rest-side-by-side-tail with other random draws: the owner of a hook leaves while
+# the hook is still out
+seed 17320110709
+world connect
+render frames
+rand-seed 17320701200
+dist-seed 17320701201
+math-seed 17320701202
+entity-seed 17320701203
+container-seed 17320701204
+display-seed 17320701205
+difficulty 2
+ticks 1792
+digest-every 448
+entity-radius 16
+trace 5
+spawn 0,100,0
+time 1000
+monsters true
+@ 0 server fill -12 96 -14 90 99 14 1 0
+@ 0 server fill -12 100 -14 90 107 14 0 0
+@ 20 key h1 down
+@ 21 key h1 up
+@ 22 server tp Worldline 30 100 0
+@ 28 peer connect Peer1
+@ 80 server tp Peer1 31 100 0
+@ 80 server give Worldline 0 297 4 0
+@ 80 server give Worldline 1 352 60 0
+@ 80 server give Worldline 2 270 1 0
+@ 80 server give Worldline 3 346 1 0
+@ 80 server give Worldline 4 321 4 0
+@ 90 look 0 20
+@ 90 peer aim 90 10
+@ 92 peer hit Worldline
+@ 106 peer hit Worldline
+@ 120 peer hit Worldline
+@ 126 mouse 1 down
+@ 127 mouse 1 up
+@ 134 mouse 1 down
+@ 135 mouse 1 up
+@ 142 key sneak down
+@ 162 key sneak up
+@ 172 key sneak down
+@ 186 key sneak up
+@ 190 server set 33 100 3 52 0
+@ 190 server tp Peer1 38 100 3
+@ 214 server set 33 100 3 0 0
+@ 214 peer aim 0 0
+@ 216 server weather rain 4000
+@ 217 server set 34 100 6 44 0
+@ 217 server fill 36 101 6 36 106 6 30 0
+@ 219 server set 34 104 6 12 0
+@ 219 server set 36 107 6 12 0
+@ 220 peer aim -60 0
+@ 226 peer aim -120 0
+@ 232 peer aim -170 0
+@ 238 peer aim 170 0
+@ 244 peer aim 120 0
+@ 250 peer aim 60 0
+@ 256 peer aim 0 0
+@ 262 peer aim -90 0
+@ 268 peer aim -175 0
+@ 274 peer aim 175 0
+@ 284 key h3 down
+@ 285 key h3 up
+@ 286 look -0.00 58.31
+@ 288 mouse 0 down
+@ 294 look -0.00 39.01
+@ 300 look -26.57 35.92
+@ 306 look -0.00 39.01
+@ 312 look -0.00 58.31
+@ 322 server set 30 99 1 0 0
+@ 324 server set 30 99 1 1 0
+@ 329 server set 30 99 1 0 0
+@ 331 server set 30 99 1 1 0
+@ 336 server set 30 99 1 0 0
+@ 338 server set 30 99 1 1 0
+@ 343 server set 30 99 1 0 0
+@ 345 server set 30 99 1 1 0
+@ 350 server set 30 99 1 0 0
+@ 352 server set 30 99 1 1 0
+@ 357 server set 30 99 1 0 0
+@ 359 server set 30 99 1 1 0
+@ 364 server set 30 99 1 0 0
+@ 366 server set 30 99 1 1 0
+@ 371 server set 30 99 1 0 0
+@ 373 server set 30 99 1 1 0
+@ 378 server set 30 99 1 0 0
+@ 380 server set 30 99 1 1 0
+@ 390 mouse 0 up
+@ 392 server set 30 99 1 1 0
+@ 392 key h4 down
+@ 393 key h4 up
+@ 394 look 180 -10
+@ 395 mouse 1 down
+@ 396 mouse 1 up
+@ 407 mouse 1 down
+@ 408 mouse 1 up
+@ 410 look -179.5 10
+@ 411 mouse 1 down
+@ 412 mouse 1 up
+@ 423 mouse 1 down
+@ 424 mouse 1 up
+@ 426 look 179.5 -40
+@ 427 mouse 1 down
+@ 428 mouse 1 up
+@ 439 mouse 1 down
+@ 440 mouse 1 up
+@ 442 look -179.9 -10
+@ 443 mouse 1 down
+@ 444 mouse 1 up
+@ 455 mouse 1 down
+@ 456 mouse 1 up
+@ 458 look 180 10
+@ 459 mouse 1 down
+@ 460 mouse 1 up
+@ 471 mouse 1 down
+@ 472 mouse 1 up
+@ 474 look -179.5 -40
+@ 475 mouse 1 down
+@ 476 mouse 1 up
+@ 487 mouse 1 down
+@ 488 mouse 1 up
+@ 490 look 179.5 -10
+@ 491 mouse 1 down
+@ 492 mouse 1 up
+@ 503 mouse 1 down
+@ 504 mouse 1 up
+@ 506 look -179.9 10
+@ 507 mouse 1 down
+@ 508 mouse 1 up
+@ 519 mouse 1 down
+@ 520 mouse 1 up
+@ 522 look 180 -40
+@ 523 mouse 1 down
+@ 524 mouse 1 up
+@ 535 mouse 1 down
+@ 536 mouse 1 up
+@ 538 look -179.5 -10
+@ 539 mouse 1 down
+@ 540 mouse 1 up
+@ 551 mouse 1 down
+@ 552 mouse 1 up
+@ 554 look 179.5 10
+@ 555 mouse 1 down
+@ 556 mouse 1 up
+@ 567 mouse 1 down
+@ 568 mouse 1 up
+@ 570 look -179.9 -40
+@ 571 mouse 1 down
+@ 572 mouse 1 up
+@ 583 mouse 1 down
+@ 584 mouse 1 up
+@ 586 server fill 28 100 -4 32 103 -4 1 0
+@ 586 server fill 26 100 -3 28 103 -3 1 0
+@ 586 server fill 32 100 -3 33 103 -3 1 0
+@ 586 server fill 29 102 -3 31 103 -3 1 0
+@ 586 server fill 29 100 -3 31 100 -3 1 0
+@ 586 key h5 down
+@ 587 key h5 up
+@ 590 look -180.00 1.96
+@ 592 mouse 1 down
+@ 593 mouse 1 up
+@ 596 server set 28 101 -3 33 5
+@ 600 server set 28 102 -3 76 1
+@ 610 server fill 26 100 -4 33 103 -3 0 0
+@ 610 server set 30 100 4 33 1
+@ 610 server set 30 101 4 1 0
+@ 610 look -0.00 4.66
+@ 610 server tp Worldline 30 100 1
+@ 612 look -0.00 24.13
+@ 614 server set 31 100 4 76 5
+@ 614 mouse 1 down
+@ 614 mouse 1 up
+@ 615 mouse 1 down
+@ 615 mouse 1 up
+@ 616 mouse 1 down
+@ 616 mouse 1 up
+@ 617 mouse 1 down
+@ 617 mouse 1 up
+@ 618 mouse 1 down
+@ 618 mouse 1 up
+@ 619 mouse 1 down
+@ 619 mouse 1 up
+@ 620 server set 31 100 4 0 0
+@ 620 mouse 1 down
+@ 620 mouse 1 up
+@ 621 mouse 1 down
+@ 621 mouse 1 up
+@ 622 mouse 1 down
+@ 622 mouse 1 up
+@ 623 mouse 1 down
+@ 623 mouse 1 up
+@ 624 mouse 1 down
+@ 624 mouse 1 up
+@ 625 mouse 1 down
+@ 625 mouse 1 up
+@ 626 server set 31 100 4 76 5
+@ 626 mouse 1 down
+@ 626 mouse 1 up
+@ 627 mouse 1 down
+@ 627 mouse 1 up
+@ 628 mouse 1 down
+@ 628 mouse 1 up
+@ 629 mouse 1 down
+@ 629 mouse 1 up
+@ 630 mouse 1 down
+@ 630 mouse 1 up
+@ 631 mouse 1 down
+@ 631 mouse 1 up
+@ 632 server set 31 100 4 0 0
+@ 632 mouse 1 down
+@ 632 mouse 1 up
+@ 633 mouse 1 down
+@ 633 mouse 1 up
+@ 634 mouse 1 down
+@ 634 mouse 1 up
+@ 635 mouse 1 down
+@ 635 mouse 1 up
+@ 636 mouse 1 down
+@ 636 mouse 1 up
+@ 637 mouse 1 down
+@ 637 mouse 1 up
+@ 638 server set 31 100 4 76 5
+@ 638 mouse 1 down
+@ 638 mouse 1 up
+@ 639 mouse 1 down
+@ 639 mouse 1 up
+@ 640 mouse 1 down
+@ 640 mouse 1 up
+@ 641 mouse 1 down
+@ 641 mouse 1 up
+@ 642 mouse 1 down
+@ 642 mouse 1 up
+@ 643 mouse 1 down
+@ 643 mouse 1 up
+@ 644 server set 31 100 4 0 0
+@ 644 mouse 1 down
+@ 644 mouse 1 up
+@ 645 mouse 1 down
+@ 645 mouse 1 up
+@ 646 mouse 1 down
+@ 646 mouse 1 up
+@ 647 mouse 1 down
+@ 647 mouse 1 up
+@ 648 mouse 1 down
+@ 648 mouse 1 up
+@ 649 mouse 1 down
+@ 649 mouse 1 up
+@ 650 server set 31 100 4 76 5
+@ 650 mouse 1 down
+@ 650 mouse 1 up
+@ 651 mouse 1 down
+@ 651 mouse 1 up
+@ 652 mouse 1 down
+@ 652 mouse 1 up
+@ 653 mouse 1 down
+@ 653 mouse 1 up
+@ 654 mouse 1 down
+@ 654 mouse 1 up
+@ 655 mouse 1 down
+@ 655 mouse 1 up
+@ 656 server set 31 100 4 0 0
+@ 656 mouse 1 down
+@ 656 mouse 1 up
+@ 657 mouse 1 down
+@ 657 mouse 1 up
+@ 658 mouse 1 down
+@ 658 mouse 1 up
+@ 659 mouse 1 down
+@ 659 mouse 1 up
+@ 660 mouse 1 down
+@ 660 mouse 1 up
+@ 661 mouse 1 down
+@ 661 mouse 1 up
+@ 666 server fill 30 100 4 31 103 4 0 0
+@ 666 server set 28 101 6 1 0
+@ 666 server set 26 101 6 33 0
+@ 666 server spawn Boat 26 100 6
+@ 666 look 38.66 11.65
+@ 674 server set 27 101 6 76 2
+@ 686 server fill 26 100 6 28 101 6 0 0
+@ 686 server fill 64 99 8 68 99 11 60 0
+@ 686 server fill 64 100 8 68 100 11 59 5
+@ 686 server set 68 99 10 1 0
+@ 686 server set 64 99 10 1 0
+@ 686 server set 66 100 9 84 0
+@ 686 server set 67 100 10 33 1
+@ 686 server set 67 101 10 1 0
+@ 686 server set 65 100 10 33 1
+@ 686 server set 65 101 10 1 0
+@ 686 server fill 70 99 8 74 99 11 60 0
+@ 686 server fill 70 100 8 74 100 11 59 5
+@ 686 server set 74 99 10 1 0
+@ 686 server set 70 99 10 1 0
+@ 686 server set 72 100 9 84 0
+@ 686 server set 73 100 10 33 1
+@ 686 server set 73 101 10 1 0
+@ 686 server set 71 100 10 33 1
+@ 686 server set 71 101 10 1 0
+@ 686 server fill 76 99 8 80 99 11 60 0
+@ 686 server fill 76 100 8 80 100 11 59 5
+@ 686 server set 80 99 10 1 0
+@ 686 server set 76 99 10 1 0
+@ 686 server set 78 100 9 84 0
+@ 686 server set 79 100 10 33 1
+@ 686 server set 79 101 10 1 0
+@ 686 server set 77 100 10 33 1
+@ 686 server set 77 101 10 1 0
+@ 686 look -64.09 4.76
+@ 692 server set 68 100 10 76 5
+@ 692 server set 64 100 10 76 5
+@ 692 server set 74 100 10 76 5
+@ 692 server set 70 100 10 76 5
+@ 692 server set 80 100 10 76 5
+@ 692 server set 76 100 10 76 5
+@ 693 server spawn PrimedTnt 66 101 10
+@ 694 server spawn PrimedTnt 72 101 10
+@ 695 server spawn PrimedTnt 78 101 10
+@ 710 server weather clear 4000
+@ 726 server fill 42 98 8 46 102 12 7 0
+@ 726 server fill 43 100 9 45 102 11 0 0
+@ 726 server set 44 99 9 60 0
+@ 726 server set 44 100 9 59 5
+@ 726 server set 45 100 9 84 0
+@ 726 server set 43 100 11 33 1
+@ 726 server set 43 101 11 1 0
+@ 726 server fill 48 98 8 52 102 12 7 0
+@ 726 server fill 49 100 9 51 102 11 0 0
+@ 726 server set 50 99 9 60 0
+@ 726 server set 50 100 9 59 5
+@ 726 server set 51 100 9 84 0
+@ 726 server set 49 100 11 33 1
+@ 726 server set 49 101 11 1 0
+@ 726 server fill 54 98 8 58 102 12 7 0
+@ 726 server fill 55 100 9 57 102 11 0 0
+@ 726 server set 56 99 9 60 0
+@ 726 server set 56 100 9 59 5
+@ 726 server set 57 100 9 84 0
+@ 726 server set 55 100 11 33 1
+@ 726 server set 55 101 11 1 0
+@ 732 server set 42 100 11 76 5
+@ 732 server set 48 100 11 76 5
+@ 732 server set 54 100 11 76 5
+@ 733 server spawn PrimedTnt 44 101 10
+@ 737 server spawn PrimedTnt 50 101 10
+@ 741 server spawn PrimedTnt 56 101 10
+@ 810 server tp Peer1 80 100 6
+@ 810 server set 79 105 9 1 0
+@ 810 server fill 78 106 8 80 108 10 20 0
+@ 810 server set 79 106 9 9 0
+@ 810 server set 79 107 9 0 0
+@ 810 server fill 78 100 8 80 104 10 0 0
+@ 814 server tp Worldline -10 100 -12
+@ 820 server spawn Wolf 79 106 9
+@ 850 server tp Worldline 74 100 9
+@ 850 server set 79 106 9 0 0
+@ 850 server set 79 105 9 0 0
+@ 852 look -90 0
+@ 890 server tp Worldline 30 100 1
+@ 890 server fill 28 100 4 33 101 9 20 0
+@ 890 server fill 29 100 5 32 101 8 0 0
+@ 890 server spawn Wolf 30 100 7
+@ 890 server spawn Wolf 31 100 6
+@ 890 server spawn Wolf 32 100 7
+@ 892 server tp Worldline 30 100 5
+@ 893 key h2 down
+@ 894 key h2 up
+@ 896 look 10.01 35.25
+@ 897 mouse 1 down
+@ 898 mouse 1 up
+@ 899 look -15.95 39.96
+@ 900 mouse 1 down
+@ 901 mouse 1 up
+@ 902 look -32.91 31.07
+@ 903 mouse 1 down
+@ 904 mouse 1 up
+@ 905 look -52.13 28.15
+@ 906 mouse 1 down
+@ 907 mouse 1 up
+@ 908 look 10.01 35.25
+@ 909 mouse 1 down
+@ 910 mouse 1 up
+@ 911 look -15.95 39.96
+@ 912 mouse 1 down
+@ 913 mouse 1 up
+@ 914 look -32.91 31.07
+@ 915 mouse 1 down
+@ 916 mouse 1 up
+@ 917 look -52.13 28.15
+@ 918 mouse 1 down
+@ 919 mouse 1 up
+@ 920 look 10.01 35.25
+@ 921 mouse 1 down
+@ 922 mouse 1 up
+@ 923 look -15.95 39.96
+@ 924 mouse 1 down
+@ 925 mouse 1 up
+@ 926 look -32.91 31.07
+@ 927 mouse 1 down
+@ 928 mouse 1 up
+@ 929 look -52.13 28.15
+@ 930 mouse 1 down
+@ 931 mouse 1 up
+@ 932 look 10.01 35.25
+@ 933 mouse 1 down
+@ 934 mouse 1 up
+@ 935 look -15.95 39.96
+@ 936 mouse 1 down
+@ 937 mouse 1 up
+@ 938 look -32.91 31.07
+@ 939 mouse 1 down
+@ 940 mouse 1 up
+@ 941 look -52.13 28.15
+@ 942 mouse 1 down
+@ 943 mouse 1 up
+@ 944 look 10.01 35.25
+@ 945 mouse 1 down
+@ 946 mouse 1 up
+@ 947 look -15.95 39.96
+@ 948 mouse 1 down
+@ 949 mouse 1 up
+@ 950 look -32.91 31.07
+@ 951 mouse 1 down
+@ 952 mouse 1 up
+@ 953 look -52.13 28.15
+@ 954 mouse 1 down
+@ 955 mouse 1 up
+@ 956 look 10.01 35.25
+@ 957 mouse 1 down
+@ 958 mouse 1 up
+@ 959 look -15.95 39.96
+@ 960 mouse 1 down
+@ 961 mouse 1 up
+@ 962 look -32.91 31.07
+@ 963 mouse 1 down
+@ 964 mouse 1 up
+@ 965 look -52.13 28.15
+@ 966 mouse 1 down
+@ 967 mouse 1 up
+@ 968 look 10.01 35.25
+@ 969 mouse 1 down
+@ 970 mouse 1 up
+@ 971 look -15.95 39.96
+@ 972 mouse 1 down
+@ 973 mouse 1 up
+@ 974 look -32.91 31.07
+@ 975 mouse 1 down
+@ 976 mouse 1 up
+@ 977 look -52.13 28.15
+@ 978 mouse 1 down
+@ 979 mouse 1 up
+@ 980 look 10.01 35.25
+@ 981 mouse 1 down
+@ 982 mouse 1 up
+@ 983 look -15.95 39.96
+@ 984 mouse 1 down
+@ 985 mouse 1 up
+@ 990 server fill 28 100 4 33 101 9 0 0
+@ 990 server tp Worldline 40 100 -10
+@ 990 server armor Worldline 0 313 1 0
+@ 990 server armor Worldline 1 312 1 0
+@ 990 server armor Worldline 2 311 1 0
+@ 990 server armor Worldline 3 310 1 0
+@ 993 server spawn Creeper 40 100 -8
+@ 993 look 0 20
+@ 1040 respawn
+@ 1052 server fill 62 98 -12 88 99 12 9 0
+@ 1052 server spawn Boat 75 100 0
+@ 1052 server set 76 99 -2 1 0
+@ 1052 server tp Worldline 76 100 -2
+@ 1058 look 26.57 32.42
+@ 1060 mouse 1 down
+@ 1061 mouse 1 up
+@ 1064 key forward down
+@ 1066 look 0 0
+@ 1069 look 12 0
+@ 1072 look 24 0
+@ 1075 look 36 0
+@ 1078 look 48 0
+@ 1081 look 60 0
+@ 1084 look 72 0
+@ 1087 look 84 0
+@ 1090 look 96 0
+@ 1093 look 108 0
+@ 1096 look 120 0
+@ 1099 look 132 0
+@ 1102 look 144 0
+@ 1105 look 156 0
+@ 1108 look 168 0
+@ 1111 look 180 0
+@ 1114 look 192 0
+@ 1117 look 204 0
+@ 1120 look 216 0
+@ 1123 look 228 0
+@ 1126 look 240 0
+@ 1129 look 252 0
+@ 1132 look 264 0
+@ 1135 look 276 0
+@ 1138 look 288 0
+@ 1141 look 300 0
+@ 1144 look 312 0
+@ 1147 look 324 0
+@ 1150 look 336 0
+@ 1153 look 348 0
+@ 1156 look 360 0
+@ 1159 look 348 0
+@ 1162 look 336 0
+@ 1165 look 324 0
+@ 1168 look 312 0
+@ 1171 look 300 0
+@ 1174 look 288 0
+@ 1177 look 276 0
+@ 1180 look 264 0
+@ 1183 look 252 0
+@ 1186 look 240 0
+@ 1189 look 228 0
+@ 1192 look 216 0
+@ 1195 look 204 0
+@ 1198 look 192 0
+@ 1201 look 180 0
+@ 1204 look 168 0
+@ 1207 look 156 0
+@ 1210 look 144 0
+@ 1213 look 132 0
+@ 1216 look 120 0
+@ 1219 look 108 0
+@ 1222 look 96 0
+@ 1225 look 84 0
+@ 1228 look 72 0
+@ 1231 look 60 0
+@ 1234 look 48 0
+@ 1237 look 36 0
+@ 1240 look 24 0
+@ 1243 look 12 0
+@ 1248 key forward up
+@ 1250 mouse 1 down
+@ 1251 mouse 1 up
+@ 1256 server tp Worldline 10 100 0
+@ 1256 server set 4 100 -8 1 0
+@ 1256 server set 4 101 -8 66 0
+@ 1256 server set 2 100 -8 66 0
+@ 1256 server set 3 100 -8 66 0
+@ 1256 server set 5 100 -8 66 0
+@ 1256 server set 6 100 -8 66 0
+@ 1256 server set 7 100 -8 66 0
+@ 1256 server set 7 100 -7 66 0
+@ 1256 server set 7 100 -6 66 0
+@ 1256 server set 7 100 -5 66 0
+@ 1256 server set 7 100 -4 66 0
+@ 1256 server set 6 100 -4 66 0
+@ 1256 server set 5 100 -4 66 0
+@ 1256 server set 4 100 -4 66 0
+@ 1256 server set 3 100 -4 66 0
+@ 1256 server set 2 100 -4 66 0
+@ 1256 server set 2 100 -5 66 0
+@ 1256 server set 2 100 -6 66 0
+@ 1256 server set 2 100 -7 66 0
+@ 1256 server set 4 100 -4 27 0
+@ 1256 server set 5 100 -4 27 0
+@ 1256 server set 4 100 -3 76 5
+@ 1256 server set 5 100 -3 76 5
+@ 1256 server set 4 100 4 1 0
+@ 1256 server set 4 101 4 66 0
+@ 1256 server set 2 100 4 66 0
+@ 1256 server set 3 100 4 66 0
+@ 1256 server set 5 100 4 66 0
+@ 1256 server set 6 100 4 66 0
+@ 1256 server set 7 100 4 66 0
+@ 1256 server set 7 100 5 66 0
+@ 1256 server set 7 100 6 66 0
+@ 1256 server set 7 100 7 66 0
+@ 1256 server set 7 100 8 66 0
+@ 1256 server set 6 100 8 66 0
+@ 1256 server set 5 100 8 66 0
+@ 1256 server set 4 100 8 66 0
+@ 1256 server set 3 100 8 66 0
+@ 1256 server set 2 100 8 66 0
+@ 1256 server set 2 100 7 66 0
+@ 1256 server set 2 100 6 66 0
+@ 1256 server set 2 100 5 66 0
+@ 1256 server set 4 100 8 27 0
+@ 1256 server set 5 100 8 27 0
+@ 1256 server set 4 100 9 76 5
+@ 1256 server set 5 100 9 76 5
+@ 1259 look 94.40 13.96
+@ 1260 server spawn Minecart 5 100 -8
+@ 1260 server spawn Minecart 3 100 4
+@ 1416 server tp Peer1 -4 100 0
+@ 1416 server fill -11 100 10 -11 102 10 1 0
+@ 1416 server fill -10 100 10 -10 101 10 1 0
+@ 1416 server fill -9 100 10 -9 100 10 1 0
+@ 1416 server set -11 103 10 66 0
+@ 1416 server set -10 102 10 66 0
+@ 1416 server set -9 101 10 66 0
+@ 1416 server set -8 100 10 66 0
+@ 1416 server set -7 100 10 66 0
+@ 1416 server set -6 100 10 66 0
+@ 1416 server set -5 100 10 66 0
+@ 1416 server set -4 100 10 66 0
+@ 1416 server set -3 100 10 66 0
+@ 1416 server set -2 100 10 66 0
+@ 1416 server set -1 100 10 66 0
+@ 1416 server set 0 100 10 66 0
+@ 1416 server set 1 100 10 66 0
+@ 1416 server set 2 100 10 66 0
+@ 1416 server set 3 100 10 1 0
+@ 1418 server spawn Minecart -10 102 10
+@ 1438 server spawn Pig -6 100 10
+@ 1443 server spawn Pig -6 100 10
+@ 1448 server spawn Pig -5 100 10
+@ 1453 server spawn Pig -5 100 10
+@ 1458 server spawn Pig -4 100 10
+@ 1463 server spawn Pig -4 100 10
+@ 1468 server spawn Pig -3 100 10
+@ 1473 server spawn Pig -3 100 10
+@ 1476 server fill 298 109 -2 302 109 2 1 0
+@ 1480 server tp Worldline 300 110 0
+@ 1516 server tp Worldline -2 100 5
+@ 1516 look 0 20
+@ 1541 server tp Worldline 300 110 0
+@ 1566 server tp Worldline -2 100 5
+@ 1566 look 0 20
+@ 1591 server tp Worldline 300 110 0
+@ 1616 server tp Worldline -2 100 5
+@ 1616 look 0 20
+@ 1641 server tp Worldline 300 110 0
+@ 1666 server tp Worldline -2 100 5
+@ 1686 server set -4 100 0 11 0
+@ 1686 server set -4 101 0 11 0
+@ 1686 look 158.20 6.57
+@ 1756 server s2c-edge Worldline respawn-nether
+@ 1782 server tp Worldline 10 100 0
