@@ -1,0 +1,38 @@
+lockstep-script 2
+# Ground the generator seldom meets: a taiga platform whose trees would touch the top of the world,
+# columns with no ground at all in the coldest land, and a chunk whose wet warm land reaches the
+# steepest terrain. Each platform is laid before its chunk is planted.
+seed 17320110707
+rand-seed 17320700101
+dist-seed 17320700102
+math-seed 17320700103
+entity-seed 17320700104
+container-seed 17320700105
+nether-rand-seed 17320700106
+nether-dist-seed 17320700107
+mobs 0
+preload 196
+anchor client
+nether 0
+pvp 1
+spawn -34 64 -19
+time 6000
+ticks 40
+observe-every 20
+digest-every 20
+@ 1 login 1 ann 1
+@ 1 login 2 bob 1
+@ 1 login 3 cid 1
+@ 6 tp 1 632.5 120 152.5
+@ 6 tp 2 520.5 120 264.5
+@ 6 tp 3 264.5 120 1208.5
+@ 12 fill 826 100 75 833 117 250 0 0
+@ 12 fill 826 119 75 833 127 250 0 0
+@ 12 fill 826 118 75 833 118 250 3 0
+@ 12 fill 714 0 259 721 127 290 0 0
+@ 18 tp 1 648.5 120 152.5
+@ 18 tp 2 536.5 120 264.5
+@ 23 fill 842 100 75 849 117 250 0 0
+@ 23 fill 842 119 75 849 127 250 0 0
+@ 23 fill 842 118 75 849 118 250 3 0
+@ 29 tp 1 664.5 120 152.5

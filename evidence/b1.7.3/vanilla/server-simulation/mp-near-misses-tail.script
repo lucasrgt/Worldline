@@ -1,0 +1,151 @@
+lockstep-script 2
+# Small coincidences: a crafted tool clicked with one like it held and a dye with more of it, arrows
+# that enter a boat's side and leave below, ghasts firing at players who
+# stand in one another, and a wet wolf whose prey leaves.
+seed 17320110707
+rand-seed 17320700301
+dist-seed 17320700302
+math-seed 17320700303
+entity-seed 17320700304
+container-seed 17320700305
+nether-rand-seed 17320700306
+nether-dist-seed 17320700307
+mobs 1
+preload 196
+anchor client
+nether 0
+pvp 1
+spawn -34 64 -19
+time 6000
+ticks 500
+observe-every 10
+digest-every 120
+@ 2 login 1 ann 1
+@ 2 login 2 bob 1
+@ 2 login 3 cid 1
+@ 2 login 4 dan 1
+@ 2 login 5 eve 1
+@ 2 login 6 fay 1
+@ 2 login 7 ivy 1
+@ 2 login 8 hal 1
+@ 3 fill -40 98 -40 40 100 40 1 0
+@ 3 fill -40 101 -40 40 106 40 0 0
+@ 3 fill -40 107 -40 40 112 40 0 0
+@ 3 login 9 g0 1
+@ 3 login 10 g1 1
+@ 3 login 11 g2 1
+@ 3 login 12 g3 1
+@ 3 login 13 g4 1
+@ 3 login 14 g5 1
+@ 3 login 15 g6 1
+@ 3 login 16 g7 1
+@ 3 login 17 g8 1
+@ 3 login 18 g9 1
+@ 3 login 19 g10 1
+@ 3 login 20 g11 1
+@ 3 login 21 g12 1
+@ 3 login 22 g13 1
+@ 3 login 23 g14 1
+@ 3 login 24 g15 1
+@ 4 set 20 101 0 1 0
+@ 4 fill 24 104 0 24 104 2 1 0
+@ 6 tp 0 -33.5 101 -48.5
+@ 6 tp 1 -63.5 101 -48.5
+@ 6 tp 4 -3.5 101 -48.5
+@ 6 tp 5 -63.5 101 -18.5
+@ 6 tp 3 -13.5 101 -48.5
+@ 6 spawn 20 102 0 Boat 0
+@ 6 tp 5 -63.5 101 -32.5
+@ 6 tp 8 -33.5 101 -48.5
+@ 7 tp 9 -34.5 101 -49.5
+@ 7 tp 10 -34.5 101 -49.5
+@ 7 tp 11 -33.5 101 -49.5
+@ 7 tp 12 -33.5 101 -49.5
+@ 7 tp 13 -32.5 101 -49.5
+@ 7 tp 14 -32.5 101 -49.5
+@ 7 tp 15 -34.5 101 -48.5
+@ 7 tp 16 -34.5 101 -48.5
+@ 7 tp 17 -33.5 101 -48.5
+@ 7 tp 18 -33.5 101 -48.5
+@ 7 tp 19 -32.5 101 -48.5
+@ 7 tp 20 -32.5 101 -48.5
+@ 7 tp 21 -34.5 101 -47.5
+@ 7 tp 22 -34.5 101 -47.5
+@ 7 tp 23 -33.5 101 -47.5
+@ 7 tp 24 -33.5 101 -47.5
+@ 8 tp 2 -9.969999999999999 105 -17.54
+@ 8 fill -31 101 9 -29 101 11 20 0
+@ 8 set -30 101 10 9 0
+@ 8 tp 6 -63.5 103 -10.5
+@ 8 fill -31 102 7 -29 102 8 1 0
+@ 10 pitem 1 0 0 0 265 1 0
+@ 10 pitem 2 0 0 0 261 1 0
+@ 10 tp 7 -43.5 101 19.5
+@ 12 pitem 2 0 0 0 262 64 0
+@ 12 spawn -30 101 10 Wolf 0
+@ 16 attack 6 Wolf
+@ 20 attack 6 Wolf
+@ 20 spawn -14 112 -38 Ghast 0
+@ 20 spawn -14 112 -24 Ghast 0
+@ 20 spawn -14 112 -10 Ghast 0
+@ 20 spawn 0 112 -38 Ghast 0
+@ 20 spawn 0 112 -24 Ghast 0
+@ 20 spawn 0 112 -10 Ghast 0
+@ 20 spawn 14 112 -38 Ghast 0
+@ 20 spawn 14 112 -24 Ghast 0
+@ 20 spawn 14 112 -10 Ghast 0
+@ 24 pitem 1 0 0 0 318 1 0
+@ 24 logout 6
+@ 30 look 2 90 57.0 1
+@ 31 use-air 2
+@ 34 look 2 90 57.5 1
+@ 34 set -30 101 10 0 0
+@ 35 use-air 2
+@ 37 fill -31 101 9 -29 102 11 0 0
+@ 37 set -30 101 10 0 0
+@ 38 pitem 1 0 0 0 259 1 0
+@ 38 look 2 90 58.0 1
+@ 38 tp 7 -63.5 101 1.5
+@ 39 use-air 2
+@ 42 look 2 90 58.5 1
+@ 43 use-air 2
+@ 46 look 2 90 59.0 1
+@ 46 logout 7
+@ 47 use-air 2
+@ 50 look 2 90 59.5 1
+@ 51 use-air 2
+@ 52 pitem 1 0 0 0 352 2 0
+@ 54 look 2 90 60.0 1
+@ 54 logout 5
+@ 55 use-air 2
+@ 58 look 2 90 60.5 1
+@ 59 use-air 2
+@ 62 look 2 90 61.0 1
+@ 63 use-air 2
+@ 66 pitem 1 0 0 0 351 1 4
+@ 66 look 2 90 61.5 1
+@ 67 use-air 2
+@ 70 look 2 90 62.0 1
+@ 71 use-air 2
+@ 74 look 2 90 62.5 1
+@ 75 use-air 2
+@ 78 look 2 90 63.0 1
+@ 79 use-air 2
+@ 82 look 2 90 63.5 1
+@ 83 use-air 2
+@ 84 click 1 36 0 0
+@ 87 click 1 1 0 0
+@ 90 click 1 37 0 0
+@ 93 click 1 4 0 0
+@ 96 click 1 38 0 0
+@ 99 click 1 0 0 0
+@ 102 click 1 38 0 0
+@ 105 click 1 0 0 0
+@ 108 click 1 44 0 0
+@ 111 click 1 39 0 0
+@ 114 click 1 1 0 0
+@ 117 click 1 40 0 0
+@ 120 click 1 0 0 0
+@ 123 click 1 40 0 0
+@ 126 click 1 0 0 0
+@ 129 click 1 0 0 0

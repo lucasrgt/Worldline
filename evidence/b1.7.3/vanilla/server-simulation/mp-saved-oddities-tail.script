@@ -1,0 +1,73 @@
+lockstep-script 2
+# Things only an edited save holds: a stack of a hundred moved into a chest
+# cart, a dispenser with an empty stack, a chest where a piston's moving block stands, a moving
+# piston where a chest stands, and a player in the nether who clicks a bed with another behind it.
+seed 17320110707
+rand-seed 17320700201
+dist-seed 17320700202
+math-seed 17320700203
+entity-seed 17320700204
+container-seed 17320700205
+nether-rand-seed 17320700206
+nether-dist-seed 17320700207
+mobs 0
+preload 196
+anchor client
+nether 1
+pvp 1
+spawn -34 64 -19
+time 6000
+ticks 120
+observe-every 10
+digest-every 60
+@ 2 login 1 ann 1
+@ 2 login 2 cid 1
+@ 2 login 3 dan 1
+@ 4 fill -8 100 -8 8 100 8 1 0 dim=-1
+@ 4 fill -8 101 -8 8 105 8 0 0 dim=-1
+@ 6 tp 0 396.5 110 -8.5
+@ 10 fill 386 100 0 470 100 16 1 0
+@ 10 fill 386 101 0 470 106 16 0 0
+@ 12 spawn 406 101 8 Minecart 0
+@ 12 set 422 101 8 23 2
+@ 12 set 440 102 8 36 0
+@ 12 set 442 102 8 54 0
+@ 12 set 454 102 8 54 0
+@ 14 logout 1
+@ 14 logout 2
+@ 34 tp 0 -33.5 90 -18.5
+@ 60 nbt player:ann Inventory/#0 compound
+@ 60 nbt player:ann Inventory/#0/Slot byte 0
+@ 60 nbt player:ann Inventory/#0/id short 1
+@ 60 nbt player:ann Inventory/#0/Count byte 100
+@ 60 nbt player:ann Inventory/#0/Damage short 0
+@ 60 nbt player:cid Dimension int -1
+@ 60 nbt player:cid Pos/#0 double -33.5
+@ 60 nbt player:cid Pos/#1 double 101
+@ 60 nbt player:cid Pos/#2 double -18.5
+@ 60 nbt chunk:406:8 Level/Entities/id=Minecart/Type int 1
+@ 60 nbt chunk:422:8 Level/TileEntities/id=Trap/Items/#0 compound
+@ 60 nbt chunk:422:8 Level/TileEntities/id=Trap/Items/#0/Slot byte 0
+@ 60 nbt chunk:422:8 Level/TileEntities/id=Trap/Items/#0/id short 1
+@ 60 nbt chunk:422:8 Level/TileEntities/id=Trap/Items/#0/Count byte 0
+@ 60 nbt chunk:422:8 Level/TileEntities/id=Trap/Items/#0/Damage short 0
+@ 60 nbt chunk:440:8 Level/TileEntities/id=Chest/x int 406
+@ 60 nbt chunk:454:8 Level/TileEntities/id=Chest/id string Piston
+@ 64 tp 0 396.5 101 -14.5
+@ 64 tp 3 356.5 101 -13.5
+@ 66 login 4 ann 1
+@ 66 login 5 cid 1
+@ 74 tp 4 372.5 101 -13.5
+@ 74 tp 0 388.5 101 -13.5
+@ 76 set 0 101 4 26 0 dim=-1
+@ 76 set 0 101 5 26 8 dim=-1
+@ 77 set 0 101 2 26 0 dim=-1
+@ 77 set 0 101 3 26 8 dim=-1
+@ 80 interact 4 Minecart
+@ 80 place 0 0 0 3 3
+@ 80 set 438 102 8 29 13
+@ 80 place 5 0 0 3 1
+@ 84 click 4 54 0 1
+@ 84 click 0 0 0 0
+@ 88 close 4
+@ 88 close 0
