@@ -1,0 +1,77 @@
+client-script 1
+# nights in a bed near the greatest height, in solid rock up to the last layer: beasts that find no place to
+# start, and some that start where they cannot walk
+seed 17320110709
+world flat
+render frames
+rand-seed 17320701900
+dist-seed 17320701901
+math-seed 17320701902
+entity-seed 17320701903
+container-seed 17320701904
+display-seed 17320701905
+difficulty 2
+ticks 934
+digest-every 233
+entity-radius 16
+trace 5
+@ 0 fill -18 40 -18 18 63 18 1 0
+@ 0 fill -18 63 -18 -1 63 18 20 0
+@ 0 fill -17 50 -17 17 54 17 0 0
+@ 0 fill -1 50 -1 1 52 2 1 0
+@ 0 clear
+@ 0 time 14000
+@ 0 fill -1 51 -1 1 52 2 0 0
+@ 0 fill 0 51 -1 0 52 2 1 0
+@ 0 set 0 53 1 26 0
+@ 0 set 0 53 2 26 8
+@ 0 tp 0.5 53 -0.5
+@ 0 look -0.00 31.38
+@ 4 time 14000
+@ 4 tp 0.5 53 -0.5
+@ 4 look -0.00 31.38
+@ 6 mouse 1 down
+@ 7 mouse 1 up
+@ 116 kill 60
+@ 120 time 14000
+@ 120 tp 0.5 53 -0.5
+@ 120 look -0.00 31.38
+@ 122 mouse 1 down
+@ 123 mouse 1 up
+@ 232 kill 60
+@ 236 time 14000
+@ 236 tp 0.5 53 -0.5
+@ 236 look -0.00 31.38
+@ 238 mouse 1 down
+@ 239 mouse 1 up
+@ 348 kill 60
+@ 352 time 14000
+@ 352 tp 0.5 53 -0.5
+@ 352 look -0.00 31.38
+@ 354 mouse 1 down
+@ 355 mouse 1 up
+@ 464 kill 60
+@ 468 time 14000
+@ 468 tp 0.5 53 -0.5
+@ 468 look -0.00 31.38
+@ 470 mouse 1 down
+@ 471 mouse 1 up
+@ 580 kill 60
+@ 584 time 14000
+@ 584 tp 0.5 53 -0.5
+@ 584 look -0.00 31.38
+@ 586 mouse 1 down
+@ 587 mouse 1 up
+@ 696 kill 60
+@ 700 time 14000
+@ 700 tp 0.5 53 -0.5
+@ 700 look -0.00 31.38
+@ 702 mouse 1 down
+@ 703 mouse 1 up
+@ 812 kill 60
+@ 816 time 14000
+@ 816 tp 0.5 53 -0.5
+@ 816 look -0.00 31.38
+@ 818 mouse 1 down
+@ 819 mouse 1 up
+@ 928 kill 60

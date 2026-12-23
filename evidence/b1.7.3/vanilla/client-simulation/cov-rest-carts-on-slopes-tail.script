@@ -1,0 +1,478 @@
+client-script 1
+# a cart taken from the pig that rides it, carts that run back and forth in four valleys, powered slopes, loose
+# ends, a furnace cart sent back while it rolls, a stack taken out of a chest cart
+seed 17320110709
+world flat
+render frames
+rand-seed 17320701500
+dist-seed 17320701501
+math-seed 17320701502
+entity-seed 17320701503
+container-seed 17320701504
+display-seed 17320701505
+difficulty 2
+ticks 520
+digest-every 130
+entity-radius 16
+trace 5
+@ 0 fill -60 6 -60 60 9 60 1 0
+@ 0 fill -60 10 -60 60 18 60 0 0
+@ 0 clear
+@ 0 tp 0.5 10 0.5
+@ 0 time 1000
+@ 0 key h1 down
+@ 1 key h1 up
+@ 4 fill -9 10 -14 -9 12 -14 1 0
+@ 4 fill -8 10 -14 -8 11 -14 1 0
+@ 4 fill -7 10 -14 -7 10 -14 1 0
+@ 4 set -9 13 -14 66 0
+@ 4 set -8 12 -14 66 0
+@ 4 set -7 11 -14 66 0
+@ 4 set -6 10 -14 66 0
+@ 4 set -5 10 -14 66 0
+@ 4 set -4 10 -14 66 0
+@ 4 set -3 10 -14 66 0
+@ 4 set -2 10 -14 66 0
+@ 4 set -1 10 -14 66 0
+@ 4 set 0 10 -14 66 0
+@ 4 set 1 10 -14 66 0
+@ 4 set 2 10 -14 66 0
+@ 4 set 3 10 -14 66 0
+@ 4 set 4 10 -14 66 0
+@ 4 set 5 10 -14 1 0
+@ 5 tp -1.5 10 -11.6
+@ 5 look -180.00 34.79
+@ 6 spawn Minecart -8 12 -14
+@ 26 spawn Pig -4 10 -14
+@ 31 spawn Pig -4 10 -14
+@ 34 look 123.23 20.84
+@ 35 mouse 1 down
+@ 36 spawn Pig -3 10 -14
+@ 36 mouse 1 up
+@ 37 look 128.37 23.33
+@ 38 mouse 1 down
+@ 39 mouse 1 up
+@ 40 look 135.00 26.16
+@ 41 spawn Pig -3 10 -14
+@ 41 mouse 1 down
+@ 42 mouse 1 up
+@ 43 look 143.62 29.22
+@ 44 mouse 1 down
+@ 45 mouse 1 up
+@ 46 spawn Pig -2 10 -14
+@ 46 look 154.65 32.12
+@ 47 mouse 1 down
+@ 48 mouse 1 up
+@ 49 look 168.11 34.21
+@ 50 mouse 1 down
+@ 51 spawn Pig -2 10 -14
+@ 51 mouse 1 up
+@ 52 look -176.99 34.75
+@ 53 mouse 1 down
+@ 54 mouse 1 up
+@ 55 look -162.47 33.52
+@ 56 spawn Pig -1 10 -14
+@ 56 mouse 1 down
+@ 57 mouse 1 up
+@ 58 look -149.93 31.02
+@ 59 mouse 1 down
+@ 60 mouse 1 up
+@ 61 spawn Pig -1 10 -14
+@ 61 look -139.90 27.99
+@ 62 mouse 1 down
+@ 63 mouse 1 up
+@ 64 look -132.14 24.99
+@ 65 mouse 1 down
+@ 66 spawn Pig 0 10 -14
+@ 66 mouse 1 up
+@ 67 look -126.16 22.29
+@ 68 mouse 1 down
+@ 69 mouse 1 up
+@ 70 look 123.23 20.84
+@ 71 mouse 1 down
+@ 72 mouse 1 up
+@ 73 look 128.37 23.33
+@ 74 mouse 1 down
+@ 75 mouse 1 up
+@ 76 look 135.00 26.16
+@ 77 mouse 1 down
+@ 78 mouse 1 up
+@ 79 look 143.62 29.22
+@ 80 mouse 1 down
+@ 81 mouse 1 up
+@ 82 look 154.65 32.12
+@ 83 mouse 1 down
+@ 84 mouse 1 up
+@ 85 look 168.11 34.21
+@ 86 mouse 1 down
+@ 87 mouse 1 up
+@ 88 look -176.99 34.75
+@ 89 mouse 1 down
+@ 90 mouse 1 up
+@ 91 look -162.47 33.52
+@ 92 mouse 1 down
+@ 93 mouse 1 up
+@ 94 look -149.93 31.02
+@ 95 mouse 1 down
+@ 96 mouse 1 up
+@ 97 look -139.90 27.99
+@ 98 mouse 1 down
+@ 99 mouse 1 up
+@ 100 look -132.14 24.99
+@ 101 mouse 1 down
+@ 102 mouse 1 up
+@ 103 look -126.16 22.29
+@ 104 mouse 1 down
+@ 105 mouse 1 up
+@ 106 look 123.23 20.84
+@ 107 mouse 1 down
+@ 108 mouse 1 up
+@ 109 look 128.37 23.33
+@ 110 mouse 1 down
+@ 111 mouse 1 up
+@ 112 look 135.00 26.16
+@ 113 mouse 1 down
+@ 114 mouse 1 up
+@ 115 look 143.62 29.22
+@ 116 mouse 1 down
+@ 117 mouse 1 up
+@ 118 look 154.65 32.12
+@ 119 mouse 1 down
+@ 120 mouse 1 up
+@ 121 look 168.11 34.21
+@ 122 mouse 1 down
+@ 123 mouse 1 up
+@ 128 kill 30
+@ 128 fill -9 10 -14 6 13 -14 0 0
+@ 128 tp 3.5 10 -10.5
+@ 130 set 0 10 -20 1 0
+@ 130 set 0 11 -20 66 0
+@ 130 set 1 10 -20 66 0
+@ 130 set 2 10 -20 66 0
+@ 130 fill 6 9 -22 9 9 -19 0 0
+@ 131 spawn Minecart 1 10 -20
+@ 131 tp 3.5 10 -15.5
+@ 131 look -180.00 22.05
+@ 150 spawn Minecart 6 9 -22
+@ 153 spawn Minecart 7 9 -22
+@ 156 spawn Minecart 8 9 -22
+@ 159 spawn Minecart 6 9 -21
+@ 160 look -138.37 19.40
+@ 162 spawn Minecart 7 9 -21
+@ 165 spawn Minecart 8 9 -21
+@ 168 spawn Minecart 6 10 -20
+@ 171 spawn Minecart 7 10 -20
+@ 174 spawn Minecart 8 10 -20
+@ 177 spawn Minecart 6 10 -19
+@ 180 spawn Minecart 7 10 -19
+@ 183 spawn Minecart 8 10 -19
+@ 260 kill 40
+@ 260 fill 0 10 -20 2 11 -20 0 0
+@ 260 fill 6 9 -22 9 9 -19 1 0
+@ 262 fill 12 10 -20 12 12 -20 1 0
+@ 262 fill 13 10 -20 13 11 -20 1 0
+@ 262 fill 14 10 -20 14 10 -20 1 0
+@ 262 fill 18 10 -20 18 10 -20 1 0
+@ 262 fill 19 10 -20 19 11 -20 1 0
+@ 262 fill 20 10 -20 20 12 -20 1 0
+@ 262 fill 12 10 -23 12 12 -23 1 0
+@ 262 fill 13 10 -23 13 11 -23 1 0
+@ 262 fill 14 10 -23 14 10 -23 1 0
+@ 262 fill 18 10 -23 18 10 -23 1 0
+@ 262 fill 19 10 -23 19 11 -23 1 0
+@ 262 fill 20 10 -23 20 12 -23 1 0
+@ 262 fill 10 10 -32 10 12 -32 1 0
+@ 262 fill 10 10 -31 10 11 -31 1 0
+@ 262 fill 10 10 -30 10 10 -30 1 0
+@ 262 fill 10 10 -26 10 10 -26 1 0
+@ 262 fill 10 10 -25 10 11 -25 1 0
+@ 262 fill 10 10 -24 10 12 -24 1 0
+@ 262 fill 13 10 -32 13 12 -32 1 0
+@ 262 fill 13 10 -31 13 11 -31 1 0
+@ 262 fill 13 10 -30 13 10 -30 1 0
+@ 262 fill 13 10 -26 13 10 -26 1 0
+@ 262 fill 13 10 -25 13 11 -25 1 0
+@ 262 fill 13 10 -24 13 12 -24 1 0
+@ 262 set 25 10 -28 1 0
+@ 262 set 24 9 -28 76 5
+@ 262 set 26 10 -28 1 0
+@ 262 set 27 9 -28 76 5
+@ 262 set 30 10 -27 1 0
+@ 262 set 30 9 -28 76 5
+@ 262 set 33 10 -29 1 0
+@ 262 set 33 9 -28 76 5
+@ 262 fill 18 10 -8 18 12 -8 1 0
+@ 262 set 19 10 -8 66 0
+@ 262 set 20 10 -8 66 0
+@ 262 set 21 10 -8 66 0
+@ 262 set 18 13 -8 66 0
+@ 262 fill 19 10 -8 19 11 -8 1 0
+@ 262 set 19 12 -8 66 0
+@ 262 set 20 10 -8 1 0
+@ 262 set 20 11 -8 66 0
+@ 262 tp 17.5 18 -14.5
+@ 262 fill 17 17 -15 17 17 -15 20 0
+@ 262 look 180 55
+@ 263 set 12 13 -20 66 0
+@ 263 set 13 12 -20 66 0
+@ 263 set 14 11 -20 66 0
+@ 263 set 15 10 -20 66 0
+@ 263 set 16 10 -20 66 0
+@ 263 set 17 10 -20 66 0
+@ 263 set 18 11 -20 66 0
+@ 263 set 19 12 -20 66 0
+@ 263 set 20 13 -20 66 0
+@ 263 set 12 13 -23 66 0
+@ 263 set 13 12 -23 66 0
+@ 263 set 14 11 -23 66 0
+@ 263 set 15 10 -23 66 0
+@ 263 set 16 10 -23 66 0
+@ 263 set 17 10 -23 66 0
+@ 263 set 18 11 -23 66 0
+@ 263 set 19 12 -23 66 0
+@ 263 set 20 13 -23 66 0
+@ 263 set 10 13 -32 66 0
+@ 263 set 10 12 -31 66 0
+@ 263 set 10 11 -30 66 0
+@ 263 set 10 10 -29 66 0
+@ 263 set 10 10 -28 66 0
+@ 263 set 10 10 -27 66 0
+@ 263 set 10 11 -26 66 0
+@ 263 set 10 12 -25 66 0
+@ 263 set 10 13 -24 66 0
+@ 263 set 13 13 -32 66 0
+@ 263 set 13 12 -31 66 0
+@ 263 set 13 11 -30 66 0
+@ 263 set 13 10 -29 66 0
+@ 263 set 13 10 -28 66 0
+@ 263 set 13 10 -27 66 0
+@ 263 set 13 11 -26 66 0
+@ 263 set 13 12 -25 66 0
+@ 263 set 13 13 -24 66 0
+@ 263 set 24 9 -28 1 0
+@ 263 set 25 11 -28 66 0
+@ 263 set 24 10 -28 27 0
+@ 263 set 27 9 -28 1 0
+@ 263 set 26 11 -28 66 0
+@ 263 set 27 10 -28 27 0
+@ 263 set 30 9 -28 1 0
+@ 263 set 30 11 -27 66 0
+@ 263 set 30 10 -28 27 0
+@ 263 set 33 9 -28 1 0
+@ 263 set 33 11 -29 66 0
+@ 263 set 33 10 -28 27 0
+@ 264 spawn Minecart 13 12 -20
+@ 264 spawn Minecart 19 12 -23
+@ 264 spawn Minecart 10 12 -31
+@ 264 spawn Minecart 13 12 -25
+@ 264 set 24 8 -28 76 5
+@ 264 set 27 8 -28 76 5
+@ 264 set 30 8 -28 76 5
+@ 264 set 33 8 -28 76 5
+@ 265 spawn Minecart 24 10 -28
+@ 265 spawn Minecart 27 10 -28
+@ 265 spawn Minecart 30 10 -28
+@ 265 spawn Minecart 33 10 -28
+@ 265 spawn Minecart 19 12 -8
+@ 267 look 180 55
+@ 272 look 180 55
+@ 277 look 180 55
+@ 282 look 210 55
+@ 287 look 210 55
+@ 292 look 210 55
+@ 297 look 210 55
+@ 302 look 240 55
+@ 307 look 240 55
+@ 312 look 240 55
+@ 317 look 240 55
+@ 322 look 330 55
+@ 327 look 330 55
+@ 332 look 330 55
+@ 337 look 330 55
+@ 342 look 0 55
+@ 347 look 0 55
+@ 352 look 0 55
+@ 357 look 0 55
+@ 362 look 30 55
+@ 367 look 30 55
+@ 372 look 30 55
+@ 377 look 30 55
+@ 382 look -90 55
+@ 387 look -90 55
+@ 392 look -90 55
+@ 397 look -90 55
+@ 402 kill 60
+@ 402 fill 10 10 -34 36 18 -6 0 0
+@ 404 fill -11 10 -40 -11 12 -40 1 0
+@ 404 fill -10 10 -40 -10 11 -40 1 0
+@ 404 fill -9 10 -40 -9 10 -40 1 0
+@ 404 set -11 13 -40 66 0
+@ 404 set -10 12 -40 66 0
+@ 404 set -9 11 -40 66 0
+@ 404 set -8 10 -40 66 0
+@ 404 set -7 10 -40 66 0
+@ 404 set -6 10 -40 66 0
+@ 404 set -5 10 -40 66 0
+@ 404 set -4 10 -40 66 0
+@ 404 set -3 10 -40 66 0
+@ 404 set -2 10 -40 66 0
+@ 404 set -1 10 -40 66 0
+@ 404 set 0 10 -40 66 0
+@ 404 set 1 10 -40 66 0
+@ 404 set 2 10 -40 66 0
+@ 404 set 3 10 -40 66 0
+@ 404 set 4 10 -40 66 0
+@ 404 set 5 10 -40 66 0
+@ 404 set 6 10 -40 66 0
+@ 404 set 7 10 -40 66 0
+@ 404 set 8 10 -40 66 0
+@ 404 set 9 10 -40 66 0
+@ 404 set 10 10 -40 66 0
+@ 404 set 11 10 -40 66 0
+@ 404 set 12 10 -40 66 0
+@ 404 set 13 10 -40 66 0
+@ 404 give 1 343 3 0
+@ 404 give 0 263 20 0
+@ 404 tp -9.5 12 -41.3
+@ 404 look -0.00 41.80
+@ 404 fill -11 10 -43 -8 11 -41 1 0
+@ 404 key h2 down
+@ 405 key h2 up
+@ 407 mouse 1 down
+@ 408 mouse 1 up
+@ 409 key h1 down
+@ 409 tp -6.5 10 -41.6
+@ 409 look 25.46 29.58
+@ 410 key h1 up
+@ 410 look 31.76 26.29
+@ 410 mouse 1 down
+@ 410 mouse 1 up
+@ 411 look 25.46 27.68
+@ 411 mouse 1 down
+@ 411 mouse 1 up
+@ 412 look 18.43 28.86
+@ 412 mouse 1 down
+@ 412 mouse 1 up
+@ 413 look 10.78 29.71
+@ 413 mouse 1 down
+@ 413 mouse 1 up
+@ 414 look 2.73 30.13
+@ 414 mouse 1 down
+@ 414 mouse 1 up
+@ 415 look -5.44 30.04
+@ 415 mouse 1 down
+@ 415 mouse 1 up
+@ 416 look 31.76 26.29
+@ 416 mouse 1 down
+@ 416 mouse 1 up
+@ 417 look 25.46 27.68
+@ 417 mouse 1 down
+@ 417 mouse 1 up
+@ 418 look 18.43 28.86
+@ 418 mouse 1 down
+@ 418 mouse 1 up
+@ 419 look 10.78 29.71
+@ 419 mouse 1 down
+@ 419 mouse 1 up
+@ 420 look 2.73 30.13
+@ 420 mouse 1 down
+@ 420 mouse 1 up
+@ 421 look -5.44 30.04
+@ 421 mouse 1 down
+@ 421 mouse 1 up
+@ 422 look 31.76 26.29
+@ 422 mouse 1 down
+@ 422 mouse 1 up
+@ 423 look 25.46 27.68
+@ 423 mouse 1 down
+@ 423 mouse 1 up
+@ 424 look 18.43 28.86
+@ 424 mouse 1 down
+@ 424 mouse 1 up
+@ 425 look 10.78 29.71
+@ 425 mouse 1 down
+@ 425 mouse 1 up
+@ 426 look 2.73 30.13
+@ 426 mouse 1 down
+@ 426 mouse 1 up
+@ 427 look -5.44 30.04
+@ 427 mouse 1 down
+@ 427 mouse 1 up
+@ 428 look 31.76 26.29
+@ 428 mouse 1 down
+@ 428 mouse 1 up
+@ 429 look 25.46 27.68
+@ 429 mouse 1 down
+@ 429 mouse 1 up
+@ 430 look 18.43 28.86
+@ 430 mouse 1 down
+@ 430 mouse 1 up
+@ 431 look 10.78 29.71
+@ 431 mouse 1 down
+@ 431 mouse 1 up
+@ 432 look 2.73 30.13
+@ 432 mouse 1 down
+@ 432 mouse 1 up
+@ 433 look -5.44 30.04
+@ 433 mouse 1 down
+@ 433 mouse 1 up
+@ 434 look 31.76 26.29
+@ 434 mouse 1 down
+@ 434 mouse 1 up
+@ 435 look 25.46 27.68
+@ 435 mouse 1 down
+@ 435 mouse 1 up
+@ 436 look 18.43 28.86
+@ 436 mouse 1 down
+@ 436 mouse 1 up
+@ 437 look 10.78 29.71
+@ 437 mouse 1 down
+@ 437 mouse 1 up
+@ 438 look 2.73 30.13
+@ 438 mouse 1 down
+@ 438 mouse 1 up
+@ 439 look -5.44 30.04
+@ 439 mouse 1 down
+@ 439 mouse 1 up
+@ 440 look 31.76 26.29
+@ 440 mouse 1 down
+@ 440 mouse 1 up
+@ 441 look 25.46 27.68
+@ 441 mouse 1 down
+@ 441 mouse 1 up
+@ 442 look 18.43 28.86
+@ 442 mouse 1 down
+@ 442 mouse 1 up
+@ 443 look 10.78 29.71
+@ 443 mouse 1 down
+@ 443 mouse 1 up
+@ 444 look 2.73 30.13
+@ 444 mouse 1 down
+@ 444 mouse 1 up
+@ 445 look -5.44 30.04
+@ 445 mouse 1 down
+@ 445 mouse 1 up
+@ 474 kill 40
+@ 474 fill -11 10 -43 14 13 -40 0 0
+@ 474 clear
+@ 476 set 0 10 -40 66 0
+@ 476 give 0 342 1 0
+@ 476 give 1 4 5 0
+@ 476 tp 0.5 10 -42
+@ 476 look -0.00 31.30
+@ 476 key h1 down
+@ 477 key h1 up
+@ 478 mouse 1 down
+@ 479 mouse 1 up
+@ 480 give 0 0 0 0
+@ 481 look -0.00 26.01
+@ 482 mouse 1 down
+@ 483 mouse 1 up
+@ 485 slot 55 0
+@ 487 slot 3 0
+@ 488 key 42 down
+@ 490 slot 3 0
+@ 493 key 42 up
+@ 497 respawn
+@ 500 kill 10
+@ 500 clear

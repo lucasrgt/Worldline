@@ -1,0 +1,394 @@
+client-script 1
+# the options screen turned to red and blue glasses and to occlusion queries, wires in every shape, lists
+# clicked beside their rows, special achievements, coloured text
+seed 17320110709
+world flat
+render frames
+rand-seed 17320701300
+dist-seed 17320701301
+math-seed 17320701302
+entity-seed 17320701303
+container-seed 17320701304
+display-seed 17320701305
+difficulty 2
+ticks 490
+digest-every 122
+entity-radius 16
+trace 5
+@ 0 fill -30 6 -30 30 9 30 1 0
+@ 0 fill -30 10 -30 30 18 30 0 0
+@ 0 clear
+@ 0 tp 0.5 10 0.5
+@ 0 time 1000
+@ 0 key h1 down
+@ 1 key h1 up
+@ 4 chat §zodd §athen§b
+@ 4 chat plain
+@ 4 set 0 10 3 58 0
+@ 4 set -3 10 0 84 0
+@ 4 give 0 2256 1 0
+@ 4 tp 0.5 10 0.5
+@ 4 look 90.00 25.02
+@ 6 mouse 1 down
+@ 7 mouse 1 up
+@ 9 key inventory down
+@ 10 key inventory up
+@ 12 respawn
+@ 14 item 0 10 0 17 1 0
+@ 83 item 0 10 0 267 1 5
+@ 97 clear
+@ 97 give 0 5 4 0
+@ 98 key inventory down
+@ 99 key inventory up
+@ 101 slot 36 0
+@ 102 slot 1 1
+@ 103 slot 2 1
+@ 104 slot 3 1
+@ 105 slot 4 1
+@ 107 slot 0 0
+@ 109 slot 36 0
+@ 111 respawn
+@ 114 give 0 5 2 0
+@ 114 give 1 280 1 0
+@ 114 tp 0.5 10 1.2
+@ 114 look -0.00 24.87
+@ 116 mouse 1 down
+@ 117 mouse 1 up
+@ 119 slot 37 0
+@ 120 slot 2 1
+@ 121 slot 5 0
+@ 122 slot 38 0
+@ 123 slot 8 0
+@ 125 slot 0 0
+@ 127 slot 37 0
+@ 129 respawn
+@ 132 tp 0.5 10 -4
+@ 132 give 0 276 1 0
+@ 132 spawn Cow 0 10 -7
+@ 132 look -180.00 20.20
+@ 132 key h1 down
+@ 133 key h1 up
+@ 134 mouse 0 down
+@ 135 mouse 0 up
+@ 145 mouse 0 down
+@ 146 mouse 0 up
+@ 152 item 0 10 -4 334 1 0
+@ 156 mouse 0 down
+@ 157 mouse 0 up
+@ 178 key escape down
+@ 179 key escape up
+@ 181 button 6
+@ 184 gui down 322 40 0
+@ 185 gui up 322 40 0
+@ 187 gui move 20 100
+@ 188 gui down 20 230 0
+@ 189 gui up 20 230 0
+@ 190 button 2
+@ 192 gui down 322 40 0
+@ 193 gui up 322 40 0
+@ 194 gui down 213 150 0
+@ 195 gui up 213 150 0
+@ 196 gui move 213 150
+@ 197 gui move 330 100
+@ 198 gui move 60 100
+@ 199 gui down 213 178 0
+@ 200 gui up 213 178 0
+@ 204 button 3
+@ 206 gui down 322 40 0
+@ 207 gui up 322 40 0
+@ 208 gui down 213 150 0
+@ 209 gui up 213 150 0
+@ 210 gui move 213 150
+@ 211 gui move 330 100
+@ 212 gui move 60 100
+@ 213 gui down 213 178 0
+@ 214 gui up 213 178 0
+@ 218 button 0
+@ 220 respawn
+@ 222 respawn
+@ 226 key escape down
+@ 227 key escape up
+@ 229 button 5
+@ 232 gui move 240 186
+@ 235 gui down 213 120 0
+@ 237 gui move 113 160
+@ 239 gui up 113 160 0
+@ 241 gui move 285 60
+@ 246 respawn
+@ 248 respawn
+@ 252 kill 40
+@ 252 clear
+@ 252 set -14 8 8 76 5
+@ 252 set -14 9 8 1 0
+@ 252 set -15 10 8 25 0
+@ 252 set -13 10 8 25 0
+@ 252 set -14 10 7 25 0
+@ 252 set -14 10 9 25 0
+@ 252 set -14 8 13 76 5
+@ 252 set -14 9 13 1 0
+@ 252 set -15 10 13 55 0
+@ 252 set -13 10 13 25 0
+@ 252 set -14 10 12 25 0
+@ 252 set -14 10 14 25 0
+@ 252 set -14 8 18 76 5
+@ 252 set -14 9 18 1 0
+@ 252 set -15 10 18 25 0
+@ 252 set -13 10 18 55 0
+@ 252 set -14 10 17 25 0
+@ 252 set -14 10 19 25 0
+@ 252 set -14 8 23 76 5
+@ 252 set -14 9 23 1 0
+@ 252 set -15 10 23 55 0
+@ 252 set -13 10 23 55 0
+@ 252 set -14 10 22 25 0
+@ 252 set -14 10 24 25 0
+@ 252 set -8 8 8 76 5
+@ 252 set -8 9 8 1 0
+@ 252 set -9 10 8 25 0
+@ 252 set -7 10 8 25 0
+@ 252 set -8 10 7 55 0
+@ 252 set -8 10 9 25 0
+@ 252 set -8 8 13 76 5
+@ 252 set -8 9 13 1 0
+@ 252 set -9 10 13 55 0
+@ 252 set -7 10 13 25 0
+@ 252 set -8 10 12 55 0
+@ 252 set -8 10 14 25 0
+@ 252 set -8 8 18 76 5
+@ 252 set -8 9 18 1 0
+@ 252 set -9 10 18 25 0
+@ 252 set -7 10 18 55 0
+@ 252 set -8 10 17 55 0
+@ 252 set -8 10 19 25 0
+@ 252 set -8 8 23 76 5
+@ 252 set -8 9 23 1 0
+@ 252 set -9 10 23 55 0
+@ 252 set -7 10 23 55 0
+@ 252 set -8 10 22 55 0
+@ 252 set -8 10 24 25 0
+@ 252 set -2 8 8 76 5
+@ 252 set -2 9 8 1 0
+@ 252 set -3 10 8 25 0
+@ 252 set -1 10 8 25 0
+@ 252 set -2 10 7 25 0
+@ 252 set -2 10 9 55 0
+@ 252 set -2 8 13 76 5
+@ 252 set -2 9 13 1 0
+@ 252 set -3 10 13 55 0
+@ 252 set -1 10 13 25 0
+@ 252 set -2 10 12 25 0
+@ 252 set -2 10 14 55 0
+@ 252 set -2 8 18 76 5
+@ 252 set -2 9 18 1 0
+@ 252 set -3 10 18 25 0
+@ 252 set -1 10 18 55 0
+@ 252 set -2 10 17 25 0
+@ 252 set -2 10 19 55 0
+@ 252 set -2 8 23 76 5
+@ 252 set -2 9 23 1 0
+@ 252 set -3 10 23 55 0
+@ 252 set -1 10 23 55 0
+@ 252 set -2 10 22 25 0
+@ 252 set -2 10 24 55 0
+@ 252 set 4 8 8 76 5
+@ 252 set 4 9 8 1 0
+@ 252 set 3 10 8 25 0
+@ 252 set 5 10 8 25 0
+@ 252 set 4 10 7 55 0
+@ 252 set 4 10 9 55 0
+@ 252 set 4 8 13 76 5
+@ 252 set 4 9 13 1 0
+@ 252 set 3 10 13 55 0
+@ 252 set 5 10 13 25 0
+@ 252 set 4 10 12 55 0
+@ 252 set 4 10 14 55 0
+@ 252 set 4 8 18 76 5
+@ 252 set 4 9 18 1 0
+@ 252 set 3 10 18 25 0
+@ 252 set 5 10 18 55 0
+@ 252 set 4 10 17 55 0
+@ 252 set 4 10 19 55 0
+@ 252 set 4 8 23 76 5
+@ 252 set 4 9 23 1 0
+@ 252 set 3 10 23 55 0
+@ 252 set 5 10 23 55 0
+@ 252 set 4 10 22 55 0
+@ 252 set 4 10 24 55 0
+@ 252 set -16 9 2 76 5
+@ 252 set -15 11 2 25 0
+@ 252 set -8 9 2 76 5
+@ 252 set -9 11 2 25 0
+@ 252 set 0 9 2 76 5
+@ 252 set 0 11 3 25 0
+@ 252 set 8 9 2 76 5
+@ 252 set 8 11 1 25 0
+@ 252 tp -6.5 16 6.5
+@ 252 look 0 50
+@ 253 set -14 10 8 55 0
+@ 253 set -14 10 13 55 0
+@ 253 set -14 10 18 55 0
+@ 253 set -14 10 23 55 0
+@ 253 set -8 10 8 55 0
+@ 253 set -8 10 13 55 0
+@ 253 set -8 10 18 55 0
+@ 253 set -8 10 23 55 0
+@ 253 set -2 10 8 55 0
+@ 253 set -2 10 13 55 0
+@ 253 set -2 10 18 55 0
+@ 253 set -2 10 23 55 0
+@ 253 set 4 10 8 55 0
+@ 253 set 4 10 13 55 0
+@ 253 set 4 10 18 55 0
+@ 253 set 4 10 23 55 0
+@ 253 set -16 10 2 1 0
+@ 253 set -16 11 2 55 0
+@ 253 set -17 10 2 55 0
+@ 253 set -8 10 2 1 0
+@ 253 set -8 11 2 55 0
+@ 253 set -7 10 2 55 0
+@ 253 set 0 10 2 1 0
+@ 253 set 0 11 2 55 0
+@ 253 set 0 10 1 55 0
+@ 253 set 8 10 2 1 0
+@ 253 set 8 11 2 55 0
+@ 253 set 8 10 3 55 0
+@ 258 tp -6.5 16 6.5
+@ 264 tp -6.5 16 6.5
+@ 270 fill -20 10 0 14 11 26 0 0
+@ 270 fill -20 8 0 14 9 26 1 0
+@ 273 tp 0.5 10 0.5
+@ 273 set 0 10 4 33 1
+@ 273 set 0 9 4 76 5
+@ 279 tp 0.5 10 2.0
+@ 279 look -0.00 -6.39
+@ 281 mouse 0 down
+@ 293 mouse 0 up
+@ 295 look -0.00 7.59
+@ 297 mouse 0 down
+@ 309 mouse 0 up
+@ 311 fill 0 9 4 0 12 4 1 0
+@ 311 fill 0 10 4 0 12 4 0 0
+@ 311 set 0 11 4 33 2
+@ 311 set 0 10 4 76 5
+@ 315 tp 2.9 10 3.5
+@ 315 look 85.24 2.85
+@ 315 look 90.00 2.86
+@ 316 mouse 0 down
+@ 322 mouse 0 up
+@ 325 fill -1 10 3 1 11 5 0 0
+@ 325 set 0 11 4 33 3
+@ 325 set 0 10 4 76 5
+@ 329 tp 2.9 10 5.5
+@ 329 look 94.76 2.85
+@ 329 look 90.00 2.86
+@ 330 mouse 0 down
+@ 336 mouse 0 up
+@ 339 fill -1 10 3 1 11 5 0 0
+@ 339 set 0 11 4 33 4
+@ 339 set 0 10 4 76 5
+@ 343 tp 0.5 10 2.1
+@ 343 look 18.43 2.72
+@ 343 look 22.62 2.64
+@ 344 mouse 0 down
+@ 350 mouse 0 up
+@ 353 fill -1 10 3 1 11 5 0 0
+@ 353 set 0 11 4 33 5
+@ 353 set 0 10 4 76 5
+@ 357 tp 0.5 10 2.1
+@ 357 look -18.43 2.72
+@ 357 look -22.62 2.64
+@ 358 mouse 0 down
+@ 364 mouse 0 up
+@ 367 fill -1 10 3 1 11 5 0 0
+@ 367 set -2 9 5 12 0
+@ 367 set -2 10 5 81 0
+@ 367 set 2 9 5 2 0
+@ 367 set 3 9 5 9 0
+@ 367 set 2 10 5 83 0
+@ 367 set 0 9 6 9 0
+@ 367 give 0 358 1 0
+@ 367 spawn Cow 1 10 4
+@ 367 tp 0.5 10 0.5
+@ 367 look 0 15
+@ 370 key escape down
+@ 371 key escape up
+@ 373 button 0
+@ 375 button 101
+@ 377 button 6
+@ 378 button 10
+@ 379 button 6
+@ 380 button 6
+@ 381 respawn
+@ 383 respawn
+@ 386 look 0 60
+@ 392 look 0 10
+@ 392 particle reddust 0.5 11.5 3 1.5 1.8 2
+@ 392 fill -2 12 5 2 12 5 81 0
+@ 400 key escape down
+@ 401 key escape up
+@ 403 button 0
+@ 405 button 101
+@ 407 button 6
+@ 409 button 7
+@ 411 respawn
+@ 413 respawn
+@ 416 tp 0.5 40 0.5
+@ 428 fill -2 41 -2 2 41 2 1 0
+@ 429 tp 0.5 42 0.5
+@ 430 look 90 20
+@ 438 tp 0.5 10 0.5
+@ 446 particle reddust 0.00 10.100 2 1.20 1.5 1.5
+@ 446 particle reddust 0.05 10.101 2 1.21 1.5 1.5
+@ 446 particle reddust 0.10 10.102 2 1.22 1.5 1.5
+@ 446 particle reddust 0.15 10.103 2 1.23 1.5 1.5
+@ 446 particle reddust 0.20 10.104 2 1.24 1.5 1.5
+@ 446 particle reddust 0.25 10.105 2 1.25 1.5 1.5
+@ 446 particle reddust 0.30 10.106 2 1.26 1.5 1.5
+@ 446 particle reddust 0.35 10.107 2 1.27 1.5 1.5
+@ 446 particle reddust 0.40 10.108 2 1.28 1.5 1.5
+@ 446 particle reddust 0.45 10.109 2 1.29 1.5 1.5
+@ 446 particle reddust 0.50 10.110 2 1.30 1.5 1.5
+@ 446 particle reddust 0.55 10.111 2 1.31 1.5 1.5
+@ 446 particle reddust 0.60 10.112 2 1.32 1.5 1.5
+@ 446 particle reddust 0.65 10.113 2 1.33 1.5 1.5
+@ 446 particle reddust 0.70 10.114 2 1.34 1.5 1.5
+@ 446 particle reddust 0.75 10.115 2 1.35 1.5 1.5
+@ 446 particle reddust 0.80 10.116 2 1.36 1.5 1.5
+@ 446 particle reddust 0.85 10.117 2 1.37 1.5 1.5
+@ 446 particle reddust 0.90 10.118 2 1.38 1.5 1.5
+@ 446 particle reddust 0.95 10.119 2 1.39 1.5 1.5
+@ 446 particle reddust 1.00 10.120 2 1.40 1.5 1.5
+@ 446 particle reddust 1.05 10.121 2 1.41 1.5 1.5
+@ 446 particle reddust 1.10 10.122 2 1.42 1.5 1.5
+@ 446 particle reddust 1.15 10.123 2 1.43 1.5 1.5
+@ 446 particle reddust 1.20 10.100 2 1.44 1.5 1.5
+@ 446 particle reddust 1.25 10.101 2 1.45 1.5 1.5
+@ 446 particle reddust 1.30 10.102 2 1.46 1.5 1.5
+@ 446 particle reddust 1.35 10.103 2 1.47 1.5 1.5
+@ 446 particle reddust 1.40 10.104 2 1.48 1.5 1.5
+@ 446 particle reddust 1.45 10.105 2 1.49 1.5 1.5
+@ 446 particle reddust 1.50 10.106 2 1.50 1.5 1.5
+@ 446 particle reddust 1.55 10.107 2 1.51 1.5 1.5
+@ 446 particle reddust 1.60 10.108 2 1.52 1.5 1.5
+@ 446 particle reddust 1.65 10.109 2 1.53 1.5 1.5
+@ 446 particle reddust 1.70 10.110 2 1.54 1.5 1.5
+@ 446 particle reddust 1.75 10.111 2 1.55 1.5 1.5
+@ 446 particle reddust 1.80 10.112 2 1.56 1.5 1.5
+@ 446 particle reddust 1.85 10.113 2 1.57 1.5 1.5
+@ 446 particle reddust 1.90 10.114 2 1.58 1.5 1.5
+@ 446 particle reddust 1.95 10.115 2 1.59 1.5 1.5
+@ 446 particle reddust 2.00 10.116 2 1.60 1.5 1.5
+@ 446 particle reddust 2.05 10.117 2 1.61 1.5 1.5
+@ 446 particle reddust 2.10 10.118 2 1.62 1.5 1.5
+@ 446 particle reddust 2.15 10.119 2 1.63 1.5 1.5
+@ 446 particle reddust 2.20 10.120 2 1.64 1.5 1.5
+@ 446 particle reddust 2.25 10.121 2 1.65 1.5 1.5
+@ 446 particle reddust 2.30 10.122 2 1.66 1.5 1.5
+@ 446 particle reddust 2.35 10.123 2 1.67 1.5 1.5
+@ 456 key escape down
+@ 457 key escape up
+@ 459 button 0
+@ 461 button 101
+@ 463 button 7
+@ 465 respawn
+@ 467 respawn
