@@ -1,0 +1,158 @@
+client-script 1
+# a ghast that loses its prey behind a wall, far away and to death, a fall of half a kilometre and the screen
+# that counts it, a player replaced while its hook is out, a bolt where the next piece of land is not loaded
+seed 17320110709
+world flat
+render frames
+rand-seed 17320703100
+dist-seed 17320703101
+math-seed 17320703102
+entity-seed 17320703103
+container-seed 17320703104
+display-seed 17320703105
+difficulty 2
+ticks 690
+digest-every 172
+entity-radius 16
+trace 5
+@ 0 fill -30 6 -30 30 9 30 1 0
+@ 0 fill -30 10 -30 30 18 30 0 0
+@ 0 clear
+@ 0 tp 0.5 10 0.5
+@ 0 time 1000
+@ 0 key h1 down
+@ 1 key h1 up
+@ 4 spawn Ghast 0 14 24
+@ 4 look -0.00 -10.56
+@ 34 fill -30 10 8 30 40 8 1 0
+@ 43 fill -30 10 8 30 40 8 0 0
+@ 43 health 20
+@ 51 fill -30 10 8 30 40 8 1 0
+@ 60 fill -30 10 8 30 40 8 0 0
+@ 60 health 20
+@ 69 fill -30 10 8 30 40 8 1 0
+@ 78 fill -30 10 8 30 40 8 0 0
+@ 78 health 20
+@ 88 fill -30 10 8 30 40 8 1 0
+@ 97 fill -30 10 8 30 40 8 0 0
+@ 97 health 20
+@ 108 fill -30 10 8 30 40 8 1 0
+@ 117 fill -30 10 8 30 40 8 0 0
+@ 117 health 20
+@ 149 health 20
+@ 149 tp 0.5 10 -80.5
+@ 150 tp 0.5 10 0.5
+@ 154 health 20
+@ 154 tp 0.5 10 -80.5
+@ 155 tp 0.5 10 0.5
+@ 159 health 20
+@ 159 tp 0.5 10 -80.5
+@ 160 tp 0.5 10 0.5
+@ 164 health 20
+@ 164 tp 0.5 10 -80.5
+@ 165 tp 0.5 10 0.5
+@ 169 health 20
+@ 169 tp 0.5 10 -80.5
+@ 170 tp 0.5 10 0.5
+@ 174 health 20
+@ 174 tp 0.5 10 -80.5
+@ 175 tp 0.5 10 0.5
+@ 179 health 20
+@ 179 tp 0.5 10 -80.5
+@ 180 tp 0.5 10 0.5
+@ 184 health 20
+@ 184 tp 0.5 10 -80.5
+@ 185 tp 0.5 10 0.5
+@ 189 health 20
+@ 189 tp 0.5 10 -80.5
+@ 190 tp 0.5 10 0.5
+@ 194 health 20
+@ 194 tp 0.5 10 -80.5
+@ 195 tp 0.5 10 0.5
+@ 199 health 20
+@ 199 tp 0.5 10 -80.5
+@ 200 tp 0.5 10 0.5
+@ 204 health 20
+@ 204 tp 0.5 10 -80.5
+@ 205 tp 0.5 10 0.5
+@ 209 health 20
+@ 209 tp 0.5 10 -80.5
+@ 210 tp 0.5 10 0.5
+@ 214 health 20
+@ 214 tp 0.5 10 -80.5
+@ 215 tp 0.5 10 0.5
+@ 219 health 20
+@ 219 tp 0.5 10 -80.5
+@ 220 tp 0.5 10 0.5
+@ 224 health 20
+@ 224 tp 0.5 10 -80.5
+@ 225 tp 0.5 10 0.5
+@ 229 health 20
+@ 229 tp 0.5 10 -80.5
+@ 230 tp 0.5 10 0.5
+@ 234 health 20
+@ 234 tp 0.5 10 -80.5
+@ 235 tp 0.5 10 0.5
+@ 239 health 20
+@ 239 tp 0.5 10 -80.5
+@ 240 tp 0.5 10 0.5
+@ 244 health 20
+@ 244 tp 0.5 10 -80.5
+@ 245 tp 0.5 10 0.5
+@ 249 health 20
+@ 249 tp 0.5 10 -80.5
+@ 250 tp 0.5 10 0.5
+@ 254 health 20
+@ 254 tp 0.5 10 -80.5
+@ 255 tp 0.5 10 0.5
+@ 259 health 20
+@ 259 tp 0.5 10 -80.5
+@ 260 tp 0.5 10 0.5
+@ 264 health 20
+@ 264 tp 0.5 10 -80.5
+@ 265 tp 0.5 10 0.5
+@ 269 health 20
+@ 269 tp 0.5 10 -80.5
+@ 270 tp 0.5 10 0.5
+@ 274 health 20
+@ 274 tp 0.5 10 -80.5
+@ 275 tp 0.5 10 0.5
+@ 279 health 20
+@ 279 tp 0.5 10 -80.5
+@ 280 tp 0.5 10 0.5
+@ 284 health 20
+@ 284 tp 0.5 10 -80.5
+@ 285 tp 0.5 10 0.5
+@ 289 health 20
+@ 289 tp 0.5 10 -80.5
+@ 290 tp 0.5 10 0.5
+@ 294 health 20
+@ 294 tp 0.5 10 -80.5
+@ 295 tp 0.5 10 0.5
+@ 305 health 1
+@ 307 health 0
+@ 329 respawn
+@ 369 kill 60
+@ 369 tp 0.5 10 0.5
+@ 369 set 208 12 208 17 0
+@ 369 set 212 12 212 17 0
+@ 369 set -208 12 -208 18 0
+@ 369 set -212 12 -212 18 0
+@ 369 set 208 14 -208 8 0
+@ 369 set 223 14 -212 8 0
+@ 369 lightning 209 10 -224
+@ 369 lightning -222 10 208
+@ 371 set 208 12 208 0 0
+@ 371 set 212 12 212 0 0
+@ 371 set -208 12 -208 0 0
+@ 371 set -212 12 -212 0 0
+@ 409 tp 0.5 740 0.5
+@ 654 respawn
+@ 662 key escape down
+@ 663 key escape up
+@ 666 button 6
+@ 674 gui move 213 120
+@ 676 wheel -120
+@ 678 wheel -120
+@ 682 respawn
+@ 684 respawn
