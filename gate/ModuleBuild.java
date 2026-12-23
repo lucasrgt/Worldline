@@ -76,7 +76,7 @@ final class ModuleBuild {
         Path lockPath = cache.resolve(module).resolve(digest + ".lock");
         Files.createDirectories(lockPath.getParent());
         try (FileChannel channel = FileChannel.open(lockPath, StandardOpenOption.CREATE,
-                StandardOpenOption.WRITE); FileLock lock = channel.lock()) {
+                StandardOpenOption.WRITE); FileLock lock = CacheLock.acquire(channel)) {
             if (!lock.isValid()) throw new IllegalStateException("invalid module cache lock " + module);
             if (complete(complete, digest)) { touch(module, digest); return new Artifact(directory, digest, true); }
             require(!Files.exists(directory), "corrupt immutable module cache entry " + directory);

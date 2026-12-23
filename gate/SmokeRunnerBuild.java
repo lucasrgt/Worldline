@@ -62,7 +62,7 @@ final class SmokeRunnerBuild {
         Files.createDirectories(family);
         Path lockPath = family.resolve(digest + ".lock");
         try (FileChannel channel = FileChannel.open(lockPath, StandardOpenOption.CREATE,
-                StandardOpenOption.WRITE); FileLock lock = channel.lock()) {
+                StandardOpenOption.WRITE); FileLock lock = CacheLock.acquire(channel)) {
             if (!lock.isValid()) throw new IllegalStateException("invalid runner cache lock: " + runner);
             if (Files.isRegularFile(complete)) { CacheUsage.touch(entry); return true; }
             Path temporary = family.resolve(digest + ".tmp-" + ProcessHandle.current().pid()

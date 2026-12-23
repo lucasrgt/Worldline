@@ -101,7 +101,7 @@ final class TestBuild {
         Path lockPath = cache.resolve(module).resolve(digest + ".lock");
         Files.createDirectories(lockPath.getParent());
         try (FileChannel channel = FileChannel.open(lockPath, StandardOpenOption.CREATE,
-                StandardOpenOption.WRITE); FileLock lock = channel.lock()) {
+                StandardOpenOption.WRITE); FileLock lock = CacheLock.acquire(channel)) {
             require(lock.isValid(), "invalid test cache lock: " + module);
             if (Files.isRegularFile(complete)) return new Artifact(directory, digest, true);
             Path temporary = directory.resolveSibling(digest + ".tmp-"

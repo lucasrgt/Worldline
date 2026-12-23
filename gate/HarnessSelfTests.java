@@ -5,7 +5,7 @@ import java.util.List;
 /** The gate's {@code harness-self-tests} step: each test in its own JVM, several at once ({@link StepPool}). */
 final class HarnessSelfTests {
     private static final List<String> TESTS = List.of(
-            "AdapterKindCheckTest", "CaseDependenciesTest", "CaseFleetTest", "CaseLedgerTest",
+            "AdapterKindCheckTest", "CacheLockTest", "CaseDependenciesTest", "CaseFleetTest", "CaseLedgerTest",
             "ChangedPlanTest", "CollectionSwapCheckTest", "CommitPolicyTest", "ConflictMarkerCheckTest",
             "CrossCheckTest", "DocValueTest", "EnvReferenceCheckTest", "EvidencePinLegacyTest",
             "EvidencePinTest", "FlakeHistoryTest", "FreezeProofTest", "GameJdkResealTest", "GameSlotsTest",
