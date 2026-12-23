@@ -786,7 +786,7 @@ health, inventory and position, and then plays seeded or systematic input:
 `basics.trace` is published next to its script, because the script carries the comment line
 `# clientstep: publish-trace` (a directive the runner reads; as a comment it changes no script
 bytes); the others are frozen by hash, and `verify`
-left each agreed trace at `.worldline/clientstep/<name>.trace`. A full `verify` over all <!-- worldline:value manifest.b173.vanilla.client-simulation.headless -->89<!-- /worldline:value -->
+left each agreed trace at `.worldline/clientstep/<name>.trace`. A full `verify` over all <!-- worldline:value manifest.b173.vanilla.client-simulation.headless -->103<!-- /worldline:value -->
 headless scripts runs 4 processes per case (2 mapped, 2 official).
 
 ## Coverage
@@ -1674,14 +1674,14 @@ suite then had 69 headless, 23 connect and 14 real-window cases.
 ### Client rare states (official client JAR, JaCoCo 0.8.12)
 
 20 headless and 3 connect cases bring about rare states that the earlier cases left. Each froze after
-4/4 matching runs, and no earlier hash changed. The suite now has <!-- worldline:value manifest.b173.vanilla.client-simulation.headless -->89<!-- /worldline:value --> headless
-and <!-- worldline:value manifest.b173.vanilla.client-simulation.connect -->26<!-- /worldline:value --> connect cases beside the real-window ones.
+4/4 matching runs, and no earlier hash changed. The suite then had 89 headless
+and 26 connect cases beside the real-window ones.
 
-- Tested branches of the game code: `15,386` -> **<!-- worldline:value account.b173.client.tested -->15,738<!-- /worldline:value -->** of <!-- worldline:value account.b173.client.total -->18,030<!-- /worldline:value -->, or
-  **<!-- worldline:value account.b173.client.tested_pct -->91.1%<!-- /worldline:value -->** of the reachable ones (`89.1%` before), with the measure of the section above.
-- Known gaps (`rare-state`): `937` -> **<!-- worldline:value account.b173.client.rare_state -->253<!-- /worldline:value -->**. The new cases close part of them. The rest
+- Tested branches of the game code: `15,386` -> **15,738** of 18,030, or
+  **91.1%** of the reachable ones (`89.1%` before), with the measure of the section above.
+- Known gaps (`rare-state`): `937` -> **253**. The new cases close part of them. The rest
   moved to another category after their code was read again.
-- Every branch that remains is in the
+- Every branch that remained went into the
   [branch account](unreachable-code.md#branch-account-tested-dead-or-listed-beta-173), with a category and a reason.
 - A script has at most 5,999 ticks, so what needs five minutes of play stays a known gap: a dropped
   item that vanishes of age and the periodic save of the statistics.
@@ -1711,6 +1711,40 @@ and <!-- worldline:value manifest.b173.vanilla.client-simulation.connect -->26<!
 | `mp-rare-again-tail` | 729 | A night beside one who stays awake, a slime that splits, items used on blocks of the server | `40935c879c60073eeeaf682ecc76c896e20428586cce78dfd1eccfac00978b83` |
 | `mp-rare-people-tail` | 1140 | Another player who turns, dies and comes back; shots, beds, a portal and a fall out of the world | `ef01bc862e114d580ce8447668292aff12ab6dbd3d8468a6651c9e83d34ae87d` |
 | `mp-rare-things-tail` | 1120 | Boats, carts, paintings, dyes and discs on a client, a creeper's explosion, far teleports | `c965993dd125a1765d0596af5cd345ad1a230c1ec48506db1dac56906dcc2956` |
+
+### Client last gaps (official client JAR, JaCoCo 0.8.12)
+
+14 headless and 2 connect cases aim at the 253 known gaps that the earlier cases left. Each froze after
+4/4 matching runs, and no earlier hash changed. The suite now has <!-- worldline:value manifest.b173.vanilla.client-simulation.headless -->103<!-- /worldline:value --> headless
+and <!-- worldline:value manifest.b173.vanilla.client-simulation.connect -->28<!-- /worldline:value --> connect cases beside the real-window ones.
+
+- Tested branches of the game code: `15,738` -> **<!-- worldline:value account.b173.client.tested -->15,873<!-- /worldline:value -->** of <!-- worldline:value account.b173.client.total -->18,030<!-- /worldline:value -->, or
+  **<!-- worldline:value account.b173.client.tested_pct -->91.9%<!-- /worldline:value -->** of the reachable ones (`91.1%` before), with the measure of the section above.
+- Known gaps (`rare-state`): `253` -> **<!-- worldline:value account.b173.client.rare_state -->51<!-- /worldline:value -->**. The new cases close part of them. The rest
+  moved to another category after their code was read again.
+- Every branch that remains is in the
+  [branch account](unreachable-code.md#branch-account-tested-dead-or-listed-beta-173), with a category and a reason.
+- A script has at most 5,999 ticks, so what needs five minutes of play stays a known gap. So does
+  what needs more than 256 region files, or packets of the server in an order that a run seldom gives.
+
+| Case | Ticks | Targets | Trace sha256 |
+| --- | ---: | --- | --- |
+| `cov-rest-bed-under-the-sky-tail` | 934 | Nights in a bed near the greatest height, in solid rock up to the last layer: animals that find no place to start, and some that start where they cannot walk | `321d358735ebab341eee9555e40fb26945dd9d7ee8dc107102cc5868304e131f` |
+| `cov-rest-carts-on-slopes-tail` | 520 | A cart taken from the pig that rides it, carts that run back and forth in valleys, powered slopes, a furnace cart sent back while it rolls | `3967e8c79cc1bfb58e6a88f2e4f0b32493e5fd54b1f0e2bce1b5ac5687ac5288` |
+| `cov-rest-door-on-crossed-ledges-tail` | 280 | A portal from the Nether that finds only ledges one block wide, crossed so that both directions fit | `c62bc1a76d01223ad208bcde3326f4594476087a619721c6da3ef816eccd86a3` |
+| `cov-rest-edges-of-the-world-tail` | 466 | Fire in the rain, rain over an empty column, water and light at the lowest layer, an arrow that comes down in a peaceful world | `048e2dca710d89b66ddcecbc752eb752aa2e10bf060b62a11fc7a9a7c3b2a783` |
+| `cov-rest-glasses-and-lists-tail` | 490 | Red and blue glasses and occlusion queries turned on in the options, wires in every shape, lists clicked beside their rows, coloured text | `a3a5468dc3b3bb51856d87d21c108e7954176ad8158194a5fa1195ba8d993dc7` |
+| `cov-rest-long-wait-in-the-dark-tail` | 1510 | A room without light: a line in a small pool, sounds from the caves, slimes in the deep | `a7d3f5afa4f9251e316b260c5bda20aebbe0a1c2c2f1e80a4cfb7b7650e46aa9` |
+| `cov-rest-loose-ends-tail` | 423 | Rails pushed along by pistons, a blast beside a moving stone, a pig that dies on the hook, tall grass that burns in the rain, a catch in the rain | `ca993a0d8a22f91daeccdb934a297e56bfba9de0081bd1e853067d7837414929` |
+| `cov-rest-lost-sight-tail` | 690 | A ghast that loses its prey, a fall of half a kilometre, a player replaced while the hook is out, a bolt beside land that is not loaded | `7e8cd0523417c6488a9005cb192ae381aab92a7cbc1f1b1c569f8ce98203f968` |
+| `cov-rest-mixed-company-again-tail` | 1249 | The crowd of the next case with other random draws: a fireball that starts beside its target, a spider that jumps back in daylight | `369b0845c17fb628e367ad5854db95c244d9412bf4d393c49b13f699fa53c6e1` |
+| `cov-rest-mixed-company-tail` | 1249 | Skeletons and spiders in a pit with a player, a creeper shot by skeletons, a ghast struck by hand | `48935e510374ebac337b6ce8b30c155456bd5e5dd15cda782960ec535592f270` |
+| `cov-rest-nights-in-a-glass-cell-tail` | 3814 | Nights in a bed that stands in rock near the top of the world, then in one that hangs in a glass cell in a dark hall | `b9a9860228889f4bfc557ea0925b2500b698b4427689554721b8bf9e84d284f6` |
+| `cov-rest-pet-and-great-tree-tail` | 412 | A pet called through a wall to a place with few free cells, a great tree under a glass roof | `cc60b533b5bdb371a457217e21612aac96fd569ea14a201d7bcc66584e3e3e54` |
+| `cov-rest-roads-through-the-nether-tail` | 1432 | Five portals between the worlds: beside an old one, without room, above the roof line, with room for one direction only, beside a shaft with no floor | `34a67df1a2a6e32b74df18c1a9c3ccb8942e94a5a1db1f98cdb646d291fdf450` |
+| `cov-rest-small-things-tail` | 1553 | Arrows, eggs and hooks into a crowd, boats and carts pulled in by a rod, slabs climbed while sneaking, a cart boarded inside a portal | `03edeac4c43324a83731c0f827d7d5a834a51cffa3203b448991c3f0ac2c9700` |
+| `mp-rest-side-by-side-again-tail` | 1792 | The scenes of the next case with other random draws: the owner of a hook leaves while the hook is still out | `0a0c71de29f6a4c6a3ec50e648ce1434b8ff6e426e71e2898b6eedcc3df44384` |
+| `mp-rest-side-by-side-tail` | 1792 | Bread that heals, blows, digging, sand that finds no place, a flood of explosions, pistons, wolves, boats and carts, a neighbour that dies, a journey that waits | `25a71a2d23fd399ee0b065f4dde4e6e7ddba4bb181ebf74237231e05199dea45` |
 
 ### Client tail round 3 (official client JAR, JaCoCo 0.8.12)
 

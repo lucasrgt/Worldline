@@ -255,6 +255,7 @@ client	guard	ch#b()V	net/minecraft/src/GuiGameOver#initGui()V	1	92:0	start-up cr
 client	guard	ck#a(Liz;Lgs;Lfd;IIII)Z	net/minecraft/src/ItemBlock#onItemUse(Lnet/minecraft/src/ItemStack;Lnet/minecraft/src/EntityPlayer;Lnet/minecraft/src/World;IIII)Z	1	82:0	a stack in the hand holds at least one item
 client	guard	co#a(Lke;)V	net/minecraft/src/GuiOptions#actionPerformed(Lnet/minecraft/src/GuiButton;)V	1	4:0	a click on a disabled button never gets here
 client	guard	cq#a(Lfd;ZZ)I	net/minecraft/src/SpawnerAnimals#performSpawning(Lnet/minecraft/src/World;ZZ)I	1	192:1	the game on this side always lets both kinds spawn
+client	guard	cq#a(Lfd;ZZ)I	net/minecraft/src/SpawnerAnimals#performSpawning(Lnet/minecraft/src/World;ZZ)I	1	400:1	the weighted draw always ends inside the list
 client	guard	cv#a(Luu;DDDDD)V	net/minecraft/src/RenderBlocks#renderTorchAtAngle(Lnet/minecraft/src/Block;DDDDD)V	1	16:0	these blocks break at once, so no crack is drawn on them
 client	guard	cv#a(Luu;DDDI)V	net/minecraft/src/RenderBlocks#renderBottomFace(Lnet/minecraft/src/Block;DDDI)V	3	121:1 130:0 171:0	no stock block draws a face with bounds outside the unit cube
 client	guard	cv#a(Luu;IF)V	net/minecraft/src/RenderBlocks#renderBlockOnInventory(Lnet/minecraft/src/Block;IF)V	4	327:0 672:0 715:0 1026:1	blocks of this shape are drawn from their flat picture instead
@@ -273,6 +274,7 @@ client	guard	cv#e(Luu;III)Z	net/minecraft/src/RenderBlocks#renderBlockLever(Lnet
 client	guard	cv#e(Luu;III)Z	net/minecraft/src/RenderBlocks#renderBlockLever(Lnet/minecraft/src/Block;III)Z	1	343:0	the lever gives no light
 client	guard	cv#f(Luu;DDDI)V	net/minecraft/src/RenderBlocks#renderSouthFace(Lnet/minecraft/src/Block;DDDI)V	3	155:0 187:1 196:0	no stock block draws a face with bounds outside the unit cube
 client	guard	cv#f(Luu;III)Z	net/minecraft/src/RenderBlocks#renderBlockFire(Lnet/minecraft/src/Block;III)Z	1	16:0	it breaks at the first blow, so it never shows cracks
+client	guard	cv#g(Luu;III)Z	net/minecraft/src/RenderBlocks#renderBlockRedstoneWire(Lnet/minecraft/src/Block;III)Z	2	780:0 1288:1	a wire joined on one side only is drawn as a straight line before this test
 client	guard	cv#g(Luu;III)Z	net/minecraft/src/RenderBlocks#renderBlockRedstoneWire(Lnet/minecraft/src/Block;III)Z	1	33:0	it breaks at the first blow, so it never shows cracks
 client	guard	cv#g(Luu;III)Z	net/minecraft/src/RenderBlocks#renderBlockRedstoneWire(Lnet/minecraft/src/Block;III)Z	1	123:1	the colour stays above zero
 client	guard	cv#k(Luu;III)Z	net/minecraft/src/RenderBlocks#renderBlockFluids(Lnet/minecraft/src/Block;III)Z	3	321:1 688:1 839:1	only a block pushed by a piston is drawn on every side, and a piston pushes none of these
@@ -282,10 +284,14 @@ client	guard	cv#q(Luu;III)Z	net/minecraft/src/RenderBlocks#renderBlockBed(Lnet/m
 client	guard	d#equals(Ljava/lang/Object;)Z	net/minecraft/src/PathPoint#equals(Ljava/lang/Object;)Z	4	4:1 31:1 42:1 53:1	the hash of a path point is made of its three numbers
 client	guard	db#a(II)I	net/minecraft/src/BlockRedstoneTorch#getBlockTextureFromSideAndMetadata(II)I	1	2:0	a torch is drawn from the picture of its lower side
 client	guard	dc#<init>(Lnet/minecraft/client/Minecraft;Lfd;Lgr;I)V	net/minecraft/src/EntityPlayerSP#<init>(Lnet/minecraft/client/Minecraft;Lnet/minecraft/src/World;Lnet/minecraft/src/Session;I)V	3	50:1 57:1 67:1	start-up creates a session with a name
+client	guard	dc#c(DDD)Z	net/minecraft/src/EntityPlayerSP#pushOutOfBlocks(DDD)Z	1	236:1	the first side is compared with a start value of 9999 and is always nearer
+client	guard	dc#d_(I)V	net/minecraft/src/EntityPlayerSP#setHealth(I)V	1	17:1	the server speaks of health only when it changed, and this client never changes its own
 client	guard	dk#a()V	net/minecraft/src/WorldRenderer#updateRenderer()V	1	4:0	callers ask first whether the part needs drawing
+client	guard	dk#a()V	net/minecraft/src/WorldRenderer#updateRenderer()V	1	449:1	the line before compared the same two numbers
 client	guard	dk#a(I)I	net/minecraft/src/WorldRenderer#getGLCallListForPass(I)I	2	4:0 15:1	the caller asked both questions before
 client	guard	dk#a(III)V	net/minecraft/src/WorldRenderer#setPosition(III)V	1	13:1	a part of the picture keeps its height for as long as it lives
 client	guard	dn#<init>(Lfd;Lji;)V	net/minecraft/src/EffectRenderer#<init>(Lnet/minecraft/src/World;Lnet/minecraft/src/RenderEngine;)V	1	24:0	start-up passes the world's renderer
+client	guard	dn#a(IIIII)V	net/minecraft/src/EffectRenderer#addBlockDestroyEffects(IIIII)V	1	2:0	the effect of a broken block is only sent with a block
 client	guard	du#a()V	net/minecraft/src/GuiParticle#func_25088_a()V	2	12:0 42:1	nothing creates a menu particle
 client	guard	du#a(F)V	net/minecraft/src/GuiParticle#func_25087_a(F)V	1	34:0	nothing creates a menu particle
 client	guard	dv#a(Lke;)V	net/minecraft/src/GuiStats#actionPerformed(Lnet/minecraft/src/GuiButton;)V	1	4:0	a click on a disabled button never gets here
@@ -301,6 +307,7 @@ client	guard	ew#a(III)I	net/minecraft/src/ChunkCache#getBlockId(III)I	1	84:0	a m
 client	guard	ew#a(III)I	net/minecraft/src/ChunkCache#getBlockId(III)I	4	37:1 47:1 52:1 65:0	the path finder stays inside the area it copied
 client	guard	ew#a(IIIZ)I	net/minecraft/src/ChunkCache#getLightValueExt(IIIZ)I	1	219:0	sky light never falls below the night's level here
 client	guard	ex#<init>(Ljava/lang/String;Ljava/lang/String;[Ljava/lang/Object;)V	net/minecraft/src/GuiConnectFailed#<init>(Ljava/lang/String;Ljava/lang/String;[Ljava/lang/Object;)V	1	20:1	every failure names a reason
+client	guard	fc#a(I)I	net/minecraft/src/BlockPumpkin#getBlockTextureFromSide(I)I	1	11:0	the lower face is asked for through the call that also takes the metadata
 client	guard	fd#<init>(Lwt;Ljava/lang/String;JLxa;)V	net/minecraft/src/World#<init>(Lnet/minecraft/src/ISaveHandler;Ljava/lang/String;JLnet/minecraft/src/WorldProvider;)V	1	307:0	the client lets the save choose the dimension
 client	guard	fd#a(IIIIII[B)V	net/minecraft/src/World#setChunkData(IIIIII[B)V	6	44:0 55:0 97:0 107:0 148:0 158:0	the server sends only parts that lie inside one chunk
 client	guard	fd#a(Lbt;Lbt;ZZ)Lvf;	net/minecraft/src/World#func_28105_a(Lnet/minecraft/src/Vec3D;Lnet/minecraft/src/Vec3D;ZZ)Lnet/minecraft/src/MovingObjectPosition;	9	7:1 17:1 27:0 39:1 49:1 59:0 238:1 248:1 258:0	stock positions are finite numbers
@@ -310,14 +317,20 @@ client	guard	fd#a(Leb;IIIIIIZ)V	net/minecraft/src/World#scheduleLightingUpdate_d
 client	guard	fd#a(Leb;IIIIIIZ)V	net/minecraft/src/World#scheduleLightingUpdate_do(Lnet/minecraft/src/EnumSkyBlock;IIIIIIZ)V	1	258:0	the light queue would need a million entries
 client	guard	fd#a(Ljava/lang/Class;Leq;)Ljava/util/List;	net/minecraft/src/World#getEntitiesWithinAABB(Ljava/lang/Class;Lnet/minecraft/src/AxisAlignedBB;)Ljava/util/List;	1	105:1	an entity moves only with 32 blocks of loaded chunks around it
 client	guard	fd#a(Ljava/util/Collection;)V	net/minecraft/src/World#func_31054_a(Ljava/util/Collection;)V	1	4:0	no chunk loads while block entities are updated
+client	guard	fd#a(Lsn;Leq;)Ljava/util/List;	net/minecraft/src/World#getCollidingBoundingBoxes(Lnet/minecraft/src/Entity;Lnet/minecraft/src/AxisAlignedBB;)Ljava/util/List;	1	97:1	a thing moves only where the 32 blocks around it are loaded, and the picture loads what is around the player
 client	guard	fd#a(Lsn;Z)V	net/minecraft/src/World#updateEntityWithOptionalForce(Lnet/minecraft/src/Entity;Z)V	1	455:0	a rider lets go of a dead mount before the world asks
 client	guard	fd#a(Lsn;Z)V	net/minecraft/src/World#updateEntityWithOptionalForce(Lnet/minecraft/src/Entity;Z)V	5	141:0 169:0 197:0 227:0 257:0	stock positions are finite numbers
+client	guard	fd#a(Z)Z	net/minecraft/src/World#TickUpdates(Z)Z	1	162:1	an update is only planned where the chunks are loaded, and this client never unloads one
 client	guard	fd#a(Z)Z	net/minecraft/src/World#TickUpdates(Z)Z	1	18:0	the tick list and its set always change together
-client	guard	fd#d(IIIII)V	net/minecraft/src/World#playNoteAt(IIIII)V	1	11:1	a note sounds in the tick its block is hit
+client	guard	fd#b(IIILow;)V	net/minecraft/src/World#func_698_b(IIILnet/minecraft/src/TileEntity;)V	1	7:1	this client never unloads a chunk while its world is open
 client	guard	fd#g()V	net/minecraft/src/World#updateEntities()V	1	299:1	a chunk that unloads hands over its entities first
 client	guard	fd#g()V	net/minecraft/src/World#updateEntities()V	1	502:1	a new block entity cannot be removed before this loop ends
+client	guard	fd#g()V	net/minecraft/src/World#updateEntities()V	3	118:1 128:1 309:1	this client never unloads a chunk while its world is open
 client	guard	fd#j()Z	net/minecraft/src/World#updatingLighting()Z	1	6:0	light updates never nest this deep
 client	guard	fd#l()V	net/minecraft/src/World#tick()V	1	25:1	the setting that makes a world peaceful also switches monsters off, which the test before it asks
+client	guard	fd#p()V	net/minecraft/src/World#func_656_j()V	1	9:0	the chunk source of this client always answers that nothing was unloaded
+client	guard	fd#v()V	net/minecraft/src/World#updateEntityList()V	1	189:0	a mount and its rider always point at each other
+client	guard	fd#v()V	net/minecraft/src/World#updateEntityList()V	4	58:1 68:1 227:1 237:1	this client never unloads a chunk while its world is open
 client	guard	fe#a(Lfz;DDDFF)V	net/minecraft/src/RenderBoat#func_157_a(Lnet/minecraft/src/EntityBoat;DDDFF)V	1	49:0	the clamp of a damage that is never negative
 client	guard	fh#b(FFFFFF)V	net/minecraft/src/ModelBiped#setRotationAngles(FFFFFF)V	1	318:1	the swing never holds the marker value -9990
 client	guard	fj#a(Lke;)V	net/minecraft/src/GuiCreateWorld#actionPerformed(Lnet/minecraft/src/GuiButton;)V	1	49:0	the first click closes the screen
@@ -327,11 +340,14 @@ client	guard	fu#<init>()V	net/minecraft/src/GuiMainMenu#<init>()V	1	71:1	the lis
 client	guard	fu#b()V	net/minecraft/src/GuiMainMenu#initGui()V	1	411:0	start-up creates a session before the menu
 client	guard	fz#a(Lgs;)Z	net/minecraft/src/EntityBoat#interact(Lnet/minecraft/src/EntityPlayer;)Z	1	14:1	only a player rides a boat
 client	guard	fz#l_()V	net/minecraft/src/EntityBoat#updateRiderPosition()V	1	4:0	called only with a rider
+client	guard	fz#w_()V	net/minecraft/src/EntityBoat#onUpdate()V	1	1110:1	a connected boat left the method before this test
 client	guard	ga#<init>(Ldv;)V	net/minecraft/src/GuiSlotStatsBlock#<init>(Lnet/minecraft/src/GuiStats;)V	1	81:1	the statistics tables are filled once, in one order
 client	guard	gb#a(Lsn;F)V	net/minecraft/src/EntityCreeper#attackEntity(Lnet/minecraft/src/Entity;F)V	1	7:0	a connected client leaves the thinking of its mobs to the server
 client	guard	gb#b(Lsn;F)V	net/minecraft/src/EntityCreeper#attackBlockedEntity(Lnet/minecraft/src/Entity;F)V	1	7:0	a connected client leaves the thinking of its mobs to the server
+client	guard	gb#w_()V	net/minecraft/src/EntityCreeper#onUpdate()V	2	31:1 75:0	on a client a creeper has no target, so its state and its fuse are set back every tick
 client	guard	gi#a(Lsn;I)Z	net/minecraft/src/EntityWolf#attackEntityFrom(Lnet/minecraft/src/Entity;I)Z	1	236:1	a wolf never attacks itself
 client	guard	gi#f_()V	net/minecraft/src/EntityWolf#updatePlayerActionState()V	1	233:1	a connected client leaves the thinking of its mobs to the server
+client	guard	gi#o()V	net/minecraft/src/EntityWolf#onLivingUpdate()V	1	39:1	a wolf only looks at players
 client	guard	gk#h(Lfd;III)V	net/minecraft/src/BlockSand#tryToFall(Lnet/minecraft/src/World;III)V	1	27:1	no block lies below layer 0
 client	guard	gm#<init>(I)V	net/minecraft/src/Item#<init>(I)V	1	48:0	holds for every item of the game's own table
 client	guard	gm#a(Lgm;)Lgm;	net/minecraft/src/Item#setContainerItem(Lnet/minecraft/src/Item;)Lnet/minecraft/src/Item;	1	5:0	holds for every item of the game's own table
@@ -343,8 +359,10 @@ client	guard	gs#a(Lsn;I)Z	net/minecraft/src/EntityPlayer#attackEntityFrom(Lnet/m
 client	guard	gs#a(ZZZ)V	net/minecraft/src/EntityPlayer#wakeUpPlayer(ZZZ)V	1	26:1	the bed is noted when the sleep starts
 client	guard	gs#b(III)Lcw;	net/minecraft/src/EntityPlayer#sleepInBedAt(III)Lnet/minecraft/src/EnumStatus;	1	38:0	a bed in the Nether explodes before anyone sleeps in it
 client	guard	gs#b(III)Lcw;	net/minecraft/src/EntityPlayer#sleepInBedAt(III)Lnet/minecraft/src/EnumStatus;	1	21:0	a dead player has the game over screen open and uses nothing
+client	guard	gs#b(III)Lcw;	net/minecraft/src/EntityPlayer#sleepInBedAt(III)Lnet/minecraft/src/EnumStatus;	1	14:1	a second click finds the bed taken before it asks the player
 client	guard	gs#b(III)Lcw;	net/minecraft/src/EntityPlayer#sleepInBedAt(III)Lnet/minecraft/src/EnumStatus;	1	138:1	the player stands beside the bed, so its chunk is loaded
 client	guard	gs#j(DDD)V	net/minecraft/src/EntityPlayer#addMountedMovementStat(DDD)V	1	172:1	a player rides a cart, a boat or a pig
+client	guard	gv#a(Lls;DDDFF)V	net/minecraft/src/RenderLiving#doRenderLiving(Lnet/minecraft/src/EntityLiving;DDDFF)V	1	669:0	only the creeper has a flash colour, and it draws no extra layer
 client	guard	gz#a(Lsn;I)Z	net/minecraft/src/EntityMob#attackEntityFrom(Lnet/minecraft/src/Entity;I)Z	1	22:0	a mount never strikes its own rider
 client	guard	h#a(Lfd;IIILeq;Ljava/util/ArrayList;)V	net/minecraft/src/BlockPistonExtension#getCollidingBoundingBoxes(Lnet/minecraft/src/World;IIILnet/minecraft/src/AxisAlignedBB;Ljava/util/ArrayList;)V	1	15:0	a piston's facing is one of six
 client	guard	h#a(Lxp;III)V	net/minecraft/src/BlockPistonExtension#setBlockBoundsBasedOnState(Lnet/minecraft/src/IBlockAccess;III)V	1	17:0	a piston's facing is one of six
@@ -360,6 +378,7 @@ client	guard	hk#b(Liz;[Ljava/lang/Object;)V	net/minecraft/src/CraftingManager#ad
 client	guard	hs#<init>()V	net/minecraft/src/TexturePortalFX#<init>()V	2	123:0 150:0	the clamp of a colour that stays in range
 client	guard	ht#a(I)Lht;	net/minecraft/src/EnumOptions#getEnumOptions(I)Lnet/minecraft/src/EnumOptions;	1	11:1	every caller asks for an option that exists
 client	guard	hy#a(Luk;DDDF)V	net/minecraft/src/TileEntityRendererPiston#func_31070_a(Lnet/minecraft/src/TileEntityPiston;DDDF)V	1	12:1	a moving piston block always carries some other block
+client	guard	hy#a(Luk;DDDF)V	net/minecraft/src/TileEntityRendererPiston#func_31070_a(Lnet/minecraft/src/TileEntityPiston;DDDF)V	1	206:1	a piston base that is drawn as moving never moves out
 client	guard	id#a()V	net/minecraft/src/GuiContainer#updateScreen()V	1	27:0	a player who is gone has no health left either, which was asked first
 client	guard	id#a(IIF)V	net/minecraft/src/GuiContainer#drawScreen(IIF)V	1	392:1	every item has a name
 client	guard	id#a(Lgp;)V	net/minecraft/src/GuiContainer#drawSlotInventory(Lnet/minecraft/src/Slot;)V	1	29:0	every slot with a picture draws it
@@ -394,7 +413,9 @@ client	guard	iz#a(ILsn;)V	net/minecraft/src/ItemStack#damageItem(ILnet/minecraft
 client	guard	iz#d()Z	net/minecraft/src/ItemStack#isStackable()Z	3	12:0 19:0,1	no stock item both stacks and wears out
 client	guard	ji#a(Ljava/awt/image/BufferedImage;I)V	net/minecraft/src/RenderEngine#setupTexture(Ljava/awt/image/BufferedImage;I)V	1	264:1	start-up creates the options before any texture
 client	guard	ji#a(Ljava/lang/String;)[I	net/minecraft/src/RenderEngine#func_28149_a(Ljava/lang/String;)[I	1	153:0	every stock texture name exists in the jar
+client	guard	ji#a(Ljava/lang/String;)[I	net/minecraft/src/RenderEngine#func_28149_a(Ljava/lang/String;)[I	1	21:0	the three colour files are read once each at the start
 client	guard	ji#a([IIII)V	net/minecraft/src/RenderEngine#func_28150_a([IIII)V	1	226:1	start-up creates the options before any texture
+client	guard	ji#a([IIII)V	net/minecraft/src/RenderEngine#func_28150_a([IIII)V	2	69:0 100:0	the blur and clamp marks live only while one file is read
 client	guard	ji#b(I)V	net/minecraft/src/RenderEngine#bindTexture(I)V	1	1:0	callers pass a texture that loaded
 client	guard	ji#b(Ljava/lang/String;)I	net/minecraft/src/RenderEngine#getTexture(Ljava/lang/String;)I	1	178:0	every stock texture name exists in the jar
 client	guard	ji#c(Ljava/lang/String;)V	net/minecraft/src/RenderEngine#releaseImageData(Ljava/lang/String;)V	2	15:1 32:1	a picture is released once for each time it was asked for
@@ -407,6 +428,7 @@ client	guard	jq#b(Lfd;IIII)V	net/minecraft/src/BlockPistonBase#onNeighborBlockCh
 client	guard	jq#c(Lfd;III)V	net/minecraft/src/BlockPistonBase#onBlockAdded(Lnet/minecraft/src/World;III)V	1	15:1	a new block starts without the block entity of the one before
 client	guard	js#a(II)Liz;	net/minecraft/src/TileEntityChest#decrStackSize(II)Lnet/minecraft/src/ItemStack;	1	6:1	callers take only from a slot that holds a stack
 client	guard	js#a(ILiz;)V	net/minecraft/src/TileEntityChest#setInventorySlotContents(ILnet/minecraft/src/ItemStack;)V	1	19:0	no stock stack is above the slot limit
+client	guard	ju#w_()V	net/minecraft/src/EntityFallingSand#onUpdate()V	1	258:1	the place was found free and inside the world just before
 client	guard	jx#f(I)V	net/minecraft/src/MCHash#grow(I)V	1	11:0	the table would need 2^30 slots
 client	guard	kc#a(Lnw;FFFFFF)V	net/minecraft/src/EntityHeartFX#renderParticle(Lnet/minecraft/src/Tessellator;FFFFFF)V	1	32:1	it is at least one tick old when drawn, which is past this stage for its short life
 client	guard	kc#a(Lnw;FFFFFF)V	net/minecraft/src/EntityHeartFX#renderParticle(Lnet/minecraft/src/Tessellator;FFFFFF)V	1	22:0	the clamp of an age that is never negative
@@ -428,6 +450,7 @@ client	guard	lm#a(II)Z	net/minecraft/src/Chunk#isAtLocation(II)Z	1	13:1	the cach
 client	guard	lm#a(IIILow;)V	net/minecraft/src/Chunk#setChunkBlockTileEntity(IIILnet/minecraft/src/TileEntity;)V	2	62:1 79:0	only container blocks store a block entity
 client	guard	lm#a(Low;)V	net/minecraft/src/Chunk#addTileEntity(Lnet/minecraft/src/TileEntity;)V	1	45:0	a chunk gets its block entities only while it is in use
 client	guard	lm#e(III)V	net/minecraft/src/Chunk#removeChunkBlockTileEntity(III)V	1	16:1	a chunk loses its block entities only while it is in use
+client	guard	lq#a(Lke;)V	net/minecraft/src/GuiMultiplayer#actionPerformed(Lnet/minecraft/src/GuiButton;)V	1	142:1	the screen has no other button
 client	guard	ls#a(B)V	net/minecraft/src/EntityLiving#handleHealthUpdate(B)V	1	83:1	the server sends mobs only the two states
 client	guard	ls#a(Lsn;FF)V	net/minecraft/src/EntityLiving#faceEntity(Lnet/minecraft/src/Entity;FF)V	1	26:1	only living things are faced
 client	guard	ls#w_()V	net/minecraft/src/EntityLiving#onUpdate()V	2	471:0 500:0	a look up or down never turns more than half a circle
@@ -435,33 +458,45 @@ client	guard	lv#a(Liz;Lgs;Lfd;IIII)Z	net/minecraft/src/ItemReed#onItemUse(Lnet/m
 client	guard	lv#a(Liz;Lgs;Lfd;IIII)Z	net/minecraft/src/ItemReed#onItemUse(Lnet/minecraft/src/ItemStack;Lnet/minecraft/src/EntityPlayer;Lnet/minecraft/src/World;IIII)Z	1	131:1	the block was placed on the line before
 client	guard	lx#a(D)Z	net/minecraft/src/EntityFish#isInRangeToRenderDist(D)Z	1	23:1	a radius fixed by the size of the entity: always met
 client	guard	lx#w_()V	net/minecraft/src/EntityFish#onUpdate()V	1	408:0	a hook never notes which block it is in
+client	guard	lx#w_()V	net/minecraft/src/EntityFish#onUpdate()V	1	229:1	a player dies before leaving the world, and the test before it has then ended the hook
 client	guard	lx#w_()V	net/minecraft/src/EntityFish#onUpdate()V	2	999:0 1028:0	the pitch of a throw stays between -90 and 90 degrees
 client	guard	m#a(Lgb;F)V	net/minecraft/src/RenderCreeper#updateCreeperScale(Lnet/minecraft/src/EntityCreeper;F)V	1	31:0	the clamp of a flash that stays in range
 client	guard	m#a(Lgb;FF)I	net/minecraft/src/RenderCreeper#updateCreeperColorMultiplier(Lnet/minecraft/src/EntityCreeper;FF)I	2	37:0 48:0	the clamp of a flash that stays in range
 client	guard	mc#a(Lsl;DDDFF)V	net/minecraft/src/RenderArrow#renderArrow(Lnet/minecraft/src/EntityArrow;DDDFF)V	1	15:0	an arrow has its direction before it is drawn
 client	guard	mg#a(IZ)V	net/minecraft/src/GuiWorldSlot#elementClicked(IZ)V	1	77:1	a click on the list always names a world that is there
 client	guard	mg#a(IZ)V	net/minecraft/src/GuiWorldSlot#elementClicked(IZ)V	2	16:1 30:1	the clicked row exists
+client	guard	mm#a(ILsn;)V	net/minecraft/src/WorldClient#func_712_a(ILnet/minecraft/src/Entity;)V	1	36:0	the chunk source of a connected client answers yes for every chunk
+client	guard	mm#b(Lsn;)Z	net/minecraft/src/WorldClient#entityJoinedWorld(Lnet/minecraft/src/Entity;)Z	1	18:0	the chunk source of a connected client answers yes for every chunk
 client	guard	mq#a(II)Liz;	net/minecraft/src/InventoryCrafting#decrStackSize(II)Lnet/minecraft/src/ItemStack;	1	6:1	callers take only from a slot that holds a stack
 client	guard	mu#a(Lnw;FFFFFF)V	net/minecraft/src/EntitySnowShovelFX#renderParticle(Lnet/minecraft/src/Tessellator;FFFFFF)V	1	22:0	the clamp of an age that is never negative
 client	guard	n#a(F)V	net/minecraft/src/RenderGlobal#renderSky(F)V	1	873:1	the Nether has returned before this, and no other world is without this sky
 client	guard	n#a(IIID)I	net/minecraft/src/RenderGlobal#renderSortedRenderers(IIID)I	1	195:1	the caller asked both questions before
+client	guard	n#a(Lgs;IIIII)V	net/minecraft/src/RenderGlobal#func_28136_a(Lnet/minecraft/src/EntityPlayer;IIIII)V	1	10:0	only the known effect numbers are sent
+client	guard	n#a(Lgs;IIIII)V	net/minecraft/src/RenderGlobal#func_28136_a(Lnet/minecraft/src/EntityPlayer;IIIII)V	1	403:1	the effect of a broken block is only sent with a block
+client	guard	n#a(Lgs;Lvf;ILiz;F)V	net/minecraft/src/RenderGlobal#drawBlockBreaking(Lnet/minecraft/src/EntityPlayer;Lnet/minecraft/src/MovingObjectPosition;ILnet/minecraft/src/ItemStack;F)V	2	124:1 219:0	the target is searched again right before it is drawn
 client	guard	n#a(Ljava/lang/String;DDDDDD)V	net/minecraft/src/RenderGlobal#spawnParticle(Ljava/lang/String;DDDDDD)V	3	4:1 14:1 24:0	the game, its camera and its particles exist before the world does
 client	guard	n#a(Lls;ID)I	net/minecraft/src/RenderGlobal#sortAndRender(Lnet/minecraft/src/EntityLiving;ID)I	1	56:0	the list holds a block entity once
-client	guard	nb#a(Lca;)V	net/minecraft/src/NetClientHandler#func_25118_a(Lnet/minecraft/src/Packet70Bed;)V	2	14:0 22:0	the server sends one of three reasons
-client	guard	nb#a(Lca;)V	net/minecraft/src/NetClientHandler#func_25118_a(Lnet/minecraft/src/Packet70Bed;)V	1	22:1	the server sends only the three states that the client knows
+client	guard	n#a(Lls;ID)I	net/minecraft/src/RenderGlobal#sortAndRender(Lnet/minecraft/src/EntityLiving;ID)I	3	791:0 797:0,1	the path with occlusion queries is only taken with the glasses off
+client	guard	n#a(Lls;Z)Z	net/minecraft/src/RenderGlobal#updateRenderers(Lnet/minecraft/src/EntityLiving;Z)Z	1	310:0	the list it walks always has two places
+client	guard	n#b(Lgs;Lvf;ILiz;F)V	net/minecraft/src/RenderGlobal#drawSelectionBox(Lnet/minecraft/src/EntityPlayer;Lnet/minecraft/src/MovingObjectPosition;ILnet/minecraft/src/ItemStack;F)V	1	78:1	the target is searched again right before it is drawn
+client	guard	nb#a()V	net/minecraft/src/NetClientHandler#processReadPackets()V	1	4:1	when a connection ends the world is closed, and nothing reads from it again
+client	guard	nb#a(Lca;)V	net/minecraft/src/NetClientHandler#func_25118_a(Lnet/minecraft/src/Packet70Bed;)V	1	22:0	the server sends one of three reasons
 client	guard	nb#a(Lfa;)V	net/minecraft/src/NetClientHandler#handleWeather(Lnet/minecraft/src/Packet71Weather;)V	2	40:0 63:0	the server sends only lightning this way
 client	guard	nb#a(Lhq;)V	net/minecraft/src/NetClientHandler#func_20088_a(Lnet/minecraft/src/Packet103SetSlot;)V	1	50:1	the inventory has 45 slots and the test before it asked for the last row
 client	guard	nb#a(Ljm;)V	net/minecraft/src/NetClientHandler#handleMobSpawn(Lnet/minecraft/src/Packet24MobSpawn;)V	1	156:1	every mob has data to send
+client	guard	nb#a(Lki;)V	net/minecraft/src/NetClientHandler#func_28117_a(Lnet/minecraft/src/Packet;)V	1	4:0	when a connection ends the world and the player are gone, and nothing is sent
 client	guard	nb#a(Lnm;)V	net/minecraft/src/NetClientHandler#handleArmAnimation(Lnet/minecraft/src/Packet18Animation;)V	1	39:0	the server sends swings and wake-ups only for players
 client	guard	nb#a(Lso;)V	net/minecraft/src/NetClientHandler#handleVehicleSpawn(Lnet/minecraft/src/Packet23VehicleSpawn;)V	1	484:1	the server sends only the kinds listed
 client	guard	nb#a(Lui;)V	net/minecraft/src/NetClientHandler#handleSignUpdate(Lnet/minecraft/src/Packet130UpdateSign;)V	1	22:1	the server sends a sign only to players who have its chunk
 client	guard	nb#a(Lux;)V	net/minecraft/src/NetClientHandler#func_21148_a(Lnet/minecraft/src/Packet40EntityMetadata;)V	1	17:1	the server sends this only with data in it
+client	guard	nb#b(Lki;)V	net/minecraft/src/NetClientHandler#addToSendQueue(Lnet/minecraft/src/Packet;)V	1	4:0	when a connection ends the world and the player are gone, and nothing is sent
 client	guard	net/minecraft/client/Minecraft#a(I)V	net/minecraft/client/Minecraft#clickMouse(I)V	1	126:1	a look meets a block or an entity
 client	guard	net/minecraft/client/Minecraft#a(IZ)V	net/minecraft/client/Minecraft#func_6254_a(IZ)V	2	21:1 57:1	only the left button is held this way
 client	guard	net/minecraft/client/Minecraft#a(Lfd;Ljava/lang/String;Lgs;)V	net/minecraft/client/Minecraft#changeWorld(Lnet/minecraft/src/World;Ljava/lang/String;Lnet/minecraft/src/EntityPlayer;)V	2	212:1 227:1	start-up creates the renderers before any world
 client	guard	net/minecraft/client/Minecraft#a(ZI)V	net/minecraft/client/Minecraft#respawn(ZI)V	2	39:1 163:1	only a live or dead player asks to respawn
 client	guard	net/minecraft/client/Minecraft#k()V	net/minecraft/client/Minecraft#runTick()V	3	112:1 197:1 1084:1	a player exists only with a world, and a world only with a player
 client	guard	net/minecraft/client/Minecraft#k()V	net/minecraft/client/Minecraft#runTick()V	2	162:1 523:1	the player is there whenever a world is
+client	guard	net/minecraft/client/Minecraft#k()V	net/minecraft/client/Minecraft#runTick()V	1	228:1	without a player some screen is always open
 client	guard	net/minecraft/client/Minecraft#m()V	net/minecraft/client/Minecraft#usePortal()V	1	136:1	a dead player never travels
 client	guard	net/minecraft/client/Minecraft#s()Lnb;	net/minecraft/client/Minecraft#getSendQueue()Lnet/minecraft/src/NetClientHandler;	1	7:1	only a connected player asks for the send queue
 client	guard	net/minecraft/client/Minecraft#t()Z	net/minecraft/client/Minecraft#isGuiEnabled()Z	1	3:1	the client object exists before anything is drawn
@@ -473,7 +508,9 @@ client	guard	nj#a(Lke;)V	net/minecraft/src/GuiVideoSettings#actionPerformed(Lnet
 client	guard	nj#a(Lke;)V	net/minecraft/src/GuiVideoSettings#actionPerformed(Lnet/minecraft/src/GuiButton;)V	1	21:1	every option on this page is a button
 client	guard	nj#b()V	net/minecraft/src/GuiVideoSettings#initGui()V	1	45:1	every option on this page is a button
 client	guard	nw#a()V	net/minecraft/src/Tessellator#draw()V	1	4:0	callers start and finish each picture in turn
+client	guard	nw#a(DDD)V	net/minecraft/src/Tessellator#addVertex(DDD)V	1	438:0	no stock draw passes these limits
 client	guard	nw#a(I)V	net/minecraft/src/Tessellator#startDrawing(I)V	1	4:0	callers start and finish each picture in turn
+client	guard	nw#a(IIII)V	net/minecraft/src/Tessellator#setColorRGBA(IIII)V	2	46:0 74:0	no stock draw passes these limits
 client	guard	nw#b(FFF)V	net/minecraft/src/Tessellator#setNormal(FFF)V	1	4:0	callers start and finish each picture in turn
 client	guard	ob#a(Lgs;Lfd;Liz;IIII)Z	net/minecraft/src/PlayerController#sendPlaceBlock(Lnet/minecraft/src/EntityPlayer;Lnet/minecraft/src/World;Lnet/minecraft/src/ItemStack;IIII)Z	1	14:1	a click names a block that is there
 client	guard	ob#b(IIII)Z	net/minecraft/src/PlayerController#sendBlockRemoved(IIII)Z	1	80:1	a block that is dug is there
@@ -501,9 +538,12 @@ client	guard	pc#a(Lfd;IIIZ)V	net/minecraft/src/BlockRail#func_4031_h(Lnet/minecr
 client	guard	pc#b(Lfd;IIII)V	net/minecraft/src/BlockRail#onNeighborBlockChange(Lnet/minecraft/src/World;IIII)V	1	4:0	a connected client passes on no neighbour changes
 client	guard	pe#<init>(Ljava/lang/String;)V	net/minecraft/src/Packet3Chat#<init>(Ljava/lang/String;)V	1	10:0	the chat screen stops at 100 characters, below the packet's 119
 client	guard	ph#a(Lfd;IIILjava/util/Random;)V	net/minecraft/src/BlockDetectorRail#updateTick(Lnet/minecraft/src/World;IIILjava/util/Random;)V	1	4:0	a connected client runs no block ticks
+client	guard	ps#a(F)V	net/minecraft/src/ModelRenderer#render(F)V	1	182:0	no part of a stock model is moved only along z, and an arm that holds a thing always sways
 client	guard	ps#b(F)V	net/minecraft/src/ModelRenderer#renderWithRotation(F)V	1	12:0	no stock model hides a part drawn this way
+client	guard	ps#c(F)V	net/minecraft/src/ModelRenderer#postRender(F)V	3	52:0 151:1 169:0	no part of a stock model is moved only along z, and an arm that holds a thing always sways
 client	guard	ps#c(F)V	net/minecraft/src/ModelRenderer#postRender(F)V	2	12:0 20:0	no stock model hides a part drawn this way
 client	guard	px#a()V	net/minecraft/src/EntityRenderer#updateRenderer()V	1	55:0	a world always has its viewer
+client	guard	px#a(F)V	net/minecraft/src/EntityRenderer#getMouseOver(F)V	1	351:1	a distance is never below zero
 client	guard	px#a(F)V	net/minecraft/src/EntityRenderer#getMouseOver(F)V	1	18:0	a world always has its viewer
 client	guard	px#a(FI)V	net/minecraft/src/EntityRenderer#setupCameraTransform(FI)V	1	64:0	the zoom is always 1
 client	guard	px#a(FJ)V	net/minecraft/src/EntityRenderer#renderWorld(FJ)V	3	19:0 564:1 839:1	a world always has its viewer
@@ -528,11 +568,14 @@ client	guard	rp#b(Lfd;IIILjava/util/Random;)V	net/minecraft/src/BlockFluid#rando
 client	guard	rp#j(Lfd;III)V	net/minecraft/src/BlockFluid#checkForHarden(Lnet/minecraft/src/World;III)V	1	12:0	asked only in the cell of the fluid itself
 client	guard	rq#a(Lke;)V	net/minecraft/src/GuiSelectWorld#actionPerformed(Lnet/minecraft/src/GuiButton;)V	1	4:0	a click on a disabled button never gets here
 client	guard	rq#a(ZI)V	net/minecraft/src/GuiSelectWorld#deleteWorld(ZI)V	1	4:1	a click on a disabled button never gets here
+client	guard	rq#e(I)V	net/minecraft/src/GuiSelectWorld#selectWorld(I)V	1	12:0	the first press leaves the screen
 client	guard	sd#a()V	net/minecraft/src/TextureFlamesFX#onTick()V	1	253:0	the clamp of a colour that stays in range
 client	guard	sd#a()V	net/minecraft/src/TextureFlamesFX#onTick()V	1	79:1	the loop never leaves the picture on this side
 client	guard	sj#a(Ljava/lang/String;I)I	net/minecraft/src/FontRenderer#func_27277_a(Ljava/lang/String;I)I	3	10:0 23:0 23:1	no text of the game has a line break
+client	guard	sj#a(Ljava/lang/String;I)I	net/minecraft/src/FontRenderer#func_27277_a(Ljava/lang/String;I)I	1	225:1	only the texts of achievements come here, and none has an empty line
 client	guard	sj#a(Ljava/lang/String;I)I	net/minecraft/src/FontRenderer#func_27277_a(Ljava/lang/String;I)I	1	264:0	the text was measured at one line or more
 client	guard	sj#a(Ljava/lang/String;IIII)V	net/minecraft/src/FontRenderer#func_27278_a(Ljava/lang/String;IIII)V	3	12:0 23:0 23:1	no text of the game has a line break
+client	guard	sj#a(Ljava/lang/String;IIII)V	net/minecraft/src/FontRenderer#func_27278_a(Ljava/lang/String;IIII)V	1	238:1	only the texts of achievements come here, and none has an empty line
 client	guard	sj#a(Ljava/lang/String;IIIZ)V	net/minecraft/src/FontRenderer#renderString(Ljava/lang/String;IIIZ)V	1	202:0	a colour code is one of sixteen
 client	guard	sj#a(Ljava/lang/String;IIIZ)V	net/minecraft/src/FontRenderer#renderString(Ljava/lang/String;IIIZ)V	2	247:0 332:0	no stock text fills the 1,024-entry list
 client	guard	sk#a(II)Liz;	net/minecraft/src/TileEntityFurnace#decrStackSize(II)Lnet/minecraft/src/ItemStack;	1	6:1	callers take only from a slot that holds a stack
@@ -553,7 +596,7 @@ client	guard	sn#equals(Ljava/lang/Object;)Z	net/minecraft/src/Entity#equals(Ljav
 client	guard	sn#i(Lsn;)V	net/minecraft/src/Entity#mountEntity(Lnet/minecraft/src/Entity;)V	1	18:1	callers end a ride only for a rider
 client	guard	sn#s_()V	net/minecraft/src/Entity#updateRidden()V	2	160:0 186:0	the pitch of a mount never turns half a circle
 client	guard	sn#s_()V	net/minecraft/src/Entity#updateRidden()V	1	39:0	the tick of a rider never ends the ride
-client	guard	sn#t_()V	net/minecraft/src/Entity#preparePlayerToSpawn()V	2	4:0 14:1	a player always has its world, at a height above zero
+client	guard	sn#t_()V	net/minecraft/src/Entity#preparePlayerToSpawn()V	1	4:0	a player always has its world, at a height above zero
 client	guard	so#a()I	net/minecraft/src/Packet23VehicleSpawn#getPacketSize()I	1	7:1	the size is never zero
 client	guard	st#a(Lfd;)V	net/minecraft/src/MetadataChunkBlock#func_4127_a(Lnet/minecraft/src/World;)V	1	49:0	a light update never spans so many blocks
 client	guard	tb#a(Lyl;DDDFF)V	net/minecraft/src/RenderMinecart#func_152_a(Lnet/minecraft/src/EntityMinecart;DDDFF)V	1	453:1	a cart is one of three kinds
@@ -562,9 +605,11 @@ client	guard	tc#b(Lfd;IIILjava/util/Random;)V	net/minecraft/src/BlockFurnace#ran
 client	guard	tg#a()V	net/minecraft/src/RenderList#func_860_a()V	1	35:1	a list in use holds at least one part
 client	guard	tg#a(I)V	net/minecraft/src/RenderList#func_858_a(I)V	1	16:0	the list would need 65,536 chunk pieces in view
 client	guard	tg#a(III)Z	net/minecraft/src/RenderList#func_862_a(III)Z	1	4:0	the caller asks only about a list in use
+client	guard	tg#a(III)Z	net/minecraft/src/RenderList#func_862_a(III)Z	1	22:1	the height of a list is always 0
 client	guard	th#a(Ljava/lang/Class;)Lbw;	net/minecraft/src/RenderManager#getEntityClassRenderObject(Ljava/lang/Class;)Lnet/minecraft/src/Render;	1	21:1	every entity class has a renderer
 client	guard	th#a(Lsn;DDDFF)V	net/minecraft/src/RenderManager#renderEntityWithPosYaw(Lnet/minecraft/src/Entity;DDDFF)V	1	9:1	every entity class has a renderer
 client	guard	tk#a(Lvr;I)V	net/minecraft/src/EntityClientPlayerMP#addStat(Lnet/minecraft/src/StatBase;I)V	1	1:0	callers pass an item
+client	guard	tk#w_()V	net/minecraft/src/EntityClientPlayerMP#onUpdate()V	1	23:0	the chunk source of a connected client answers yes for every chunk
 client	guard	tr#a(Liz;Lgs;Lfd;IIII)Z	net/minecraft/src/ItemRecord#onItemUse(Lnet/minecraft/src/ItemStack;Lnet/minecraft/src/EntityPlayer;Lnet/minecraft/src/World;IIII)Z	1	29:1	a jukebox with a record answers the click first
 client	guard	tt#a(Lmq;)Z	net/minecraft/src/ShapelessRecipes#matches(Lnet/minecraft/src/InventoryCrafting;)Z	1	94:1	no stock recipe of this kind takes an ingredient of any damage
 client	guard	ub#a(IIIII)V	net/minecraft/src/Gui#drawRect(IIIII)V	1	2:1	callers pass the corners in order
@@ -574,13 +619,17 @@ client	guard	ud#a(Ljava/util/List;)V	net/minecraft/src/DataWatcher#updateWatched
 client	guard	ue#a(Lke;)V	net/minecraft/src/GuiInventory#actionPerformed(Lnet/minecraft/src/GuiButton;)V	4	4:0,1 33:0,1	the inventory screen has no buttons
 client	guard	uk#a(F)F	net/minecraft/src/TileEntityPiston#func_31008_a(F)F	1	3:0	the clamp of a movement that stays in range
 client	guard	uk#l()V	net/minecraft/src/TileEntityPiston#func_31011_l()V	1	6:1	a finished piston is removed before it is asked again
+client	guard	um#a(I)I	net/minecraft/src/BlockCake#getBlockTextureFromSide(I)I	1	11:0	a cake is never drawn as a block in the hand
 client	guard	uq#a(FII)V	net/minecraft/src/GuiIngame#renderVignette(FII)V	2	7:0 15:0	the clamp of a brightness that stays in range
+client	guard	uq#a(FZII)V	net/minecraft/src/GuiIngame#renderGameOverlay(FZII)V	1	1734:1	the name of a record is always shown in changing colours
+client	guard	uq#a(Ljava/lang/String;)V	net/minecraft/src/GuiIngame#addChatMessage(Ljava/lang/String;)V	1	24:1	the line was cut to the width of the chat before
 client	guard	ut#a(Lfd;IIIIFI)Leq;	net/minecraft/src/BlockPistonMoving#func_31035_a(Lnet/minecraft/src/World;IIIIFI)Lnet/minecraft/src/AxisAlignedBB;	2	2:1 11:0	a moving piston block always carries some other block
 client	guard	ut#a(Lxp;III)V	net/minecraft/src/BlockPistonMoving#setBlockBoundsBasedOnState(Lnet/minecraft/src/IBlockAccess;III)V	2	29:1 35:0	a moving piston block always carries some other block
 client	guard	ut#b(Lfd;III)V	net/minecraft/src/BlockPistonMoving#onBlockRemoval(Lnet/minecraft/src/World;III)V	1	20:1	a moving piston block never holds the block entity of anything else
 client	guard	ut#b(Lfd;IIII)V	net/minecraft/src/BlockPistonMoving#onNeighborBlockChange(Lnet/minecraft/src/World;IIII)V	1	4:1	a connected client passes on no neighbour changes
 client	guard	ut#c(Lxp;III)Luk;	net/minecraft/src/BlockPistonMoving#func_31034_c(Lnet/minecraft/src/IBlockAccess;III)Lnet/minecraft/src/TileEntityPiston;	1	22:1	a moving piston block never holds the block entity of anything else
 client	guard	uu#a(Lfd;IIILiz;)V	net/minecraft/src/Block#dropBlockAsItem_do(Lnet/minecraft/src/World;IIILnet/minecraft/src/ItemStack;)V	1	4:0	every caller asks first whether the world is the client's own
+client	guard	v#b(Lls;F)V	net/minecraft/src/RenderBiped#renderEquippedItems(Lnet/minecraft/src/EntityLiving;F)V	3	40:0 57:0,1	only the bow of a skeleton and the sword of a pigman are drawn here
 client	guard	vc#a(Liz;Lgs;Lfd;IIII)Z	net/minecraft/src/ItemSign#onItemUse(Lnet/minecraft/src/ItemStack;Lnet/minecraft/src/EntityPlayer;Lnet/minecraft/src/World;IIII)Z	1	184:1	the sign was placed on the line before
 client	guard	vd#a(Liz;Lfd;Lgs;)Liz;	net/minecraft/src/ItemBoat#onItemRightClick(Lnet/minecraft/src/ItemStack;Lnet/minecraft/src/World;Lnet/minecraft/src/EntityPlayer;)Lnet/minecraft/src/ItemStack;	1	247:1	the ray of a boat meets only blocks
 client	guard	ve#a(Lfd;IIILgs;)Z	net/minecraft/src/BlockBed#blockActivated(Lnet/minecraft/src/World;IIILnet/minecraft/src/EntityPlayer;)Z	1	173:0	removing one half of a bed removes the other
@@ -606,14 +655,17 @@ client	guard	xb#<init>(Ljava/lang/String;)V	net/minecraft/src/NBTTagString#<init
 client	guard	xi#d()V	net/minecraft/src/StatFileWriter#func_27178_d()V	1	4:1	the player always has statistics
 client	guard	xk#a(IIII)V	net/minecraft/src/PlayerControllerMP#clickBlock(IIII)V	2	68:1 108:1	a click names a block that is there
 client	guard	xk#a(ILgs;)V	net/minecraft/src/PlayerControllerMP#func_20086_a(ILnet/minecraft/src/EntityPlayer;)V	1	4:0	an empty test: both answers do nothing
+client	guard	xm#a(IIF)V	net/minecraft/src/GuiAchievements#drawScreen(IIF)V	1	59:1	the drag state is only 0 or 1
+client	guard	xm#b(IIF)V	net/minecraft/src/GuiAchievements#func_27109_b(IIF)V	1	508:1	the first row that can be shown is already below the grass
+client	guard	xm#b(IIF)V	net/minecraft/src/GuiAchievements#func_27109_b(IIF)V	1	401:0	the lowest row that can be shown is above bedrock
 client	guard	xn#a(Lnw;FFFFFF)V	net/minecraft/src/EntitySmokeFX#renderParticle(Lnet/minecraft/src/Tessellator;FFFFFF)V	1	22:0	the clamp of an age that is never negative
 client	guard	xt#f_()V	net/minecraft/src/EntitySquid#updatePlayerActionState()V	2	34:1 43:1	a direction drawn at random is never exactly zero
 client	guard	xz#<init>(Lfd;Ljava/lang/String;)V	net/minecraft/src/EntityOtherPlayerMP#<init>(Lnet/minecraft/src/World;Ljava/lang/String;)V	2	26:1 33:1	every named player has a name
+client	guard	xz#o()V	net/minecraft/src/EntityOtherPlayerMP#onLivingUpdate()V	2	272:0 288:0	the server never tells a client that another player has no health left
 client	guard	yc#a(Lke;)V	net/minecraft/src/GuiEditSign#actionPerformed(Lnet/minecraft/src/GuiButton;)V	1	4:0	a click on a disabled button never gets here
 client	guard	yl#a(II)Liz;	net/minecraft/src/EntityMinecart#decrStackSize(II)Lnet/minecraft/src/ItemStack;	1	6:1	callers take only from a slot that holds a stack
 client	guard	yl#a(ILiz;)V	net/minecraft/src/EntityMinecart#setInventorySlotContents(ILnet/minecraft/src/ItemStack;)V	1	19:0	no stock stack is above the slot limit
 client	guard	yl#a(Lgs;)Z	net/minecraft/src/EntityMinecart#interact(Lnet/minecraft/src/EntityPlayer;)Z	1	83:1	a cart is one of three kinds
-client	guard	yl#a(Lgs;)Z	net/minecraft/src/EntityMinecart#interact(Lnet/minecraft/src/EntityPlayer;)Z	1	21:1	only this player rides carts in this world
 client	guard	yl#w_()V	net/minecraft/src/EntityMinecart#onUpdate()V	1	1581:1	the rail the cart started on is still there
 client	guard	yl#w_()V	net/minecraft/src/EntityMinecart#onUpdate()V	1	55:1	the test around it asked the same thing
 client	guard	yy#equals(Ljava/lang/Object;)Z	net/minecraft/src/ChunkCoordIntPair#equals(Ljava/lang/Object;)Z	2	13:1 24:1	no two chunks near the player share a hash
@@ -640,7 +692,6 @@ client	other-side	gs#b(Lsn;)V	net/minecraft/src/EntityPlayer#onDeath(Lnet/minecr
 client	other-side	gx#a(Ljava/io/DataInputStream;)V	net/minecraft/src/Packet15Place#readPacketData(Ljava/io/DataInputStream;)V	2	38:0,1	the client writes this packet; only the server reads it
 client	other-side	hq#a(Ljava/io/DataOutputStream;)V	net/minecraft/src/Packet103SetSlot#writePacketData(Ljava/io/DataOutputStream;)V	2	20:0,1	the server writes this packet; the client only receives it
 client	other-side	iz#a(Liz;Liz;)Z	net/minecraft/src/ItemStack#areItemStacksEqual(Lnet/minecraft/src/ItemStack;Lnet/minecraft/src/ItemStack;)Z	8	1:0,1 5:0,1 11:0,1 15:0,1	the server compares stacks to choose what to send
-client	other-side	iz#b(Liz;)Liz;	net/minecraft/src/ItemStack#copyItemStack(Lnet/minecraft/src/ItemStack;)Lnet/minecraft/src/ItemStack;	1	1:1	the server copies stacks to choose what to send
 client	other-side	iz#d(Liz;)Z	net/minecraft/src/ItemStack#isItemStackEqual(Lnet/minecraft/src/ItemStack;)Z	6	8:0,1 21:0,1 34:0,1	the server compares stacks to choose what to send
 client	other-side	kb#a(Ljava/io/DataOutputStream;)V	net/minecraft/src/Packet104WindowItems#writePacketData(Ljava/io/DataOutputStream;)V	4	25:0,1 34:0,1	the server writes this packet; the client only receives it
 client	other-side	mf#<init>(Lgs;)V	net/minecraft/src/Packet20NamedEntitySpawn#<init>(Lnet/minecraft/src/EntityPlayer;)V	2	107:0,1	the server builds this packet; the client only receives it
@@ -680,6 +731,7 @@ client	crafted-save	hi#a(Ljava/io/File;Ljava/util/ArrayList;IILyb;)V	net/minecra
 client	crafted-save	hi#b()Ljava/util/List;	net/minecraft/src/SaveConverterMcRegion#func_22176_b()Ljava/util/List;	2	43:0 96:1	an Alpha save folder that lost files
 client	crafted-save	iu#a(Lnu;)V	net/minecraft/src/MapData#readFromNBT(Lnet/minecraft/src/NBTTagCompound;)V	14	44:0 57:0 83:1 90:1 147:0,1 159:0,1 167:1 179:0,1 191:0,1 199:1	a stored map of another size or scale
 client	crafted-save	ix#b(Lsp;)V	net/minecraft/src/InventoryPlayer#readFromNBT(Lnet/minecraft/src/NBTTagList;)V	2	63:1 107:1	a stored slot number or item outside the tables
+client	crafted-save	iz#a(Liz;)Z	net/minecraft/src/ItemStack#isItemEqual(Lnet/minecraft/src/ItemStack;)Z	1	19:1	only a changed save puts the same item with another damage in the result slot of a furnace
 client	crafted-save	jc#a(ILfd;)Lsn;	net/minecraft/src/EntityList#createEntity(ILnet/minecraft/src/World;)Lnet/minecraft/src/Entity;	2	19:1 59:1	an entity of a kind the game does not know
 client	crafted-save	jc#a(Ljava/lang/String;Lfd;)Lsn;	net/minecraft/src/EntityList#createEntityInWorld(Ljava/lang/String;Lnet/minecraft/src/World;)Lnet/minecraft/src/Entity;	1	16:1	an entity of a kind the game does not know
 client	crafted-save	jc#a(Lnu;Lfd;)Lsn;	net/minecraft/src/EntityList#createEntityFromNBT(Lnet/minecraft/src/NBTTagCompound;Lnet/minecraft/src/World;)Lnet/minecraft/src/Entity;	2	21:1 61:1	an entity of a kind the game does not know
@@ -865,169 +917,47 @@ client	library	paulscode/sound/libraries/SourceLWJGLOpenAL	paulscode/sound/libra
 client	library	qa	net/minecraft/src/J_JsonStringNode	4	*	the bundled JSON parser: only the statistics files reach it
 client	library	qf	net/minecraft/src/J_JsonObjectNodeSelector	1	*	the bundled JSON parser: only the statistics files reach it
 client	library	qg	net/minecraft/src/J_JsonElementNodeSelector	2	*	the bundled JSON parser: only the statistics files reach it
-client	rare-state	ae#w_()V	net/minecraft/src/EntityNoteFX#onUpdate()V	1	71:0	a note particle that stops rising
-client	rare-state	bk#b(Lfd;III)V	net/minecraft/src/BlockLeaves#onBlockRemoval(Lnet/minecraft/src/World;III)V	1	39:1	the block with this mix of side, neighbours, support and power
-client	rare-state	bn#a(I)Ljava/lang/String;	net/minecraft/src/StatTypeDistance#func_27192_a(I)Ljava/lang/String;	1	22:0	a statistic of this size or state
-client	rare-state	bo#a(I)Ljava/lang/String;	net/minecraft/src/StatTypeTime#func_27192_a(I)Ljava/lang/String;	1	152:0	a statistic of this size or state
-client	rare-state	bp#f_()V	net/minecraft/src/EntityGhast#updatePlayerActionState()V	3	321:0 714:0 762:0	a living thing with this mix of ground, target, health and age
 client	rare-state	by#a(DDD)V	net/minecraft/src/EntitySnowball#setVelocity(DDD)V	1	31:1	a thrown thing that meets this mix of block, target and age
-client	rare-state	c#<init>(Lfd;DDD)V	net/minecraft/src/EntityLightningBolt#<init>(Lnet/minecraft/src/World;DDD)V	1	79:1	a living thing with this mix of ground, target, health and age
-client	rare-state	c#w_()V	net/minecraft/src/EntityLightningBolt#onUpdate()V	1	187:1	a living thing with this mix of ground, target, health and age
-client	rare-state	cf#w_()V	net/minecraft/src/EntityFireball#onUpdate()V	3	404:1 463:1 470:1	a thrown thing that meets this mix of block, target and age
-client	rare-state	cq#a(Lfd;Ljava/util/List;)Z	net/minecraft/src/SpawnerAnimals#performSleepSpawning(Lnet/minecraft/src/World;Ljava/util/List;)Z	4	267:1 291:0 426:1 477:1	a sleeper is woken by a monster found this way
-client	rare-state	cq#a(Lfd;ZZ)I	net/minecraft/src/SpawnerAnimals#performSpawning(Lnet/minecraft/src/World;ZZ)I	1	400:1	a search or a draw with this mix of values
+client	rare-state	cf#w_()V	net/minecraft/src/EntityFireball#onUpdate()V	2	404:1 463:1	a fireball that meets two things in one tick, or its shooter after 25 ticks; a server script reaches it
+client	rare-state	cq#a(Lfd;Ljava/util/List;)Z	net/minecraft/src/SpawnerAnimals#performSleepSpawning(Lnet/minecraft/src/World;Ljava/util/List;)Z	1	477:1	a monster that starts under a bed and cannot climb to it; a server script reaches it
 client	rare-state	cv#c(DDDDDDFD)V	net/minecraft/src/RenderBlocks#func_31077_c(DDDDDDFD)V	1	8:0	a block drawn with this mix of shape, neighbours and light
-client	rare-state	cv#g(Luu;III)Z	net/minecraft/src/RenderBlocks#renderBlockRedstoneWire(Lnet/minecraft/src/Block;III)Z	2	780:0 1288:1	a block drawn with this mix of shape, neighbours and light
-client	rare-state	cv#i(Luu;III)Z	net/minecraft/src/RenderBlocks#renderBlockReed(Lnet/minecraft/src/Block;III)Z	1	78:0	red and blue glasses mode with this block in view
-client	rare-state	cv#m(Luu;III)Z	net/minecraft/src/RenderBlocks#renderBlockCactus(Lnet/minecraft/src/Block;III)Z	1	59:0	red and blue glasses mode with this block in view
-client	rare-state	cy#n_()V	net/minecraft/src/TileEntityMobSpawner#updateEntity()V	1	314:0	the block entity with this content or stage
-client	rare-state	dc#c(DDD)Z	net/minecraft/src/EntityPlayerSP#pushOutOfBlocks(DDD)Z	1	236:1	a player inside a block whose nearest open side is not the last one asked
-client	rare-state	dc#d_(I)V	net/minecraft/src/EntityPlayerSP#setHealth(I)V	1	17:1	the player in this mix of bed, target, item and place
 client	rare-state	dc#o()V	net/minecraft/src/EntityPlayerSP#onLivingUpdate()V	1	58:0	a connected player stands in a portal
-client	rare-state	dc#o()V	net/minecraft/src/EntityPlayerSP#onLivingUpdate()V	1	277:1	the player in this mix of bed, target, item and place
-client	rare-state	dk#a()V	net/minecraft/src/WorldRenderer#updateRenderer()V	1	449:1	a chunk piece is asked for in this state
-client	rare-state	dn#a(IIIII)V	net/minecraft/src/EffectRenderer#addBlockDestroyEffects(IIIII)V	1	2:0	a picture or model in this state
-client	rare-state	eq#a(Lbt;Lbt;)Lvf;	net/minecraft/src/AxisAlignedBB#func_1169_a(Lnet/minecraft/src/Vec3D;Lnet/minecraft/src/Vec3D;)Lnet/minecraft/src/MovingObjectPosition;	2	218:0 248:1	a ray that meets this pair of faces at this distance
-client	rare-state	fc#a(I)I	net/minecraft/src/BlockPumpkin#getBlockTextureFromSide(I)I	1	11:0	the block with this mix of side, neighbours, support and power
-client	rare-state	fd#a(DDDD)Lgs;	net/minecraft/src/World#getClosestPlayer(DDDD)Lnet/minecraft/src/EntityPlayer;	1	84:1	the world in this mix of place, loading and time
-client	rare-state	fd#a(Lgs;IIII)V	net/minecraft/src/World#onBlockHit(Lnet/minecraft/src/EntityPlayer;IIII)V	1	2:0	fire put out from this side
-client	rare-state	fd#a(Lsn;Leq;)Ljava/util/List;	net/minecraft/src/World#getCollidingBoundingBoxes(Lnet/minecraft/src/Entity;Lnet/minecraft/src/AxisAlignedBB;)Ljava/util/List;	1	97:1	the world in this mix of place, loading and time
-client	rare-state	fd#a(Z)Z	net/minecraft/src/World#TickUpdates(Z)Z	1	162:1	the world in this mix of place, loading and time
-client	rare-state	fd#b(IIILow;)V	net/minecraft/src/World#func_698_b(IIILnet/minecraft/src/TileEntity;)V	1	7:1	the world in this mix of place, loading and time
-client	rare-state	fd#b(Leq;)Z	net/minecraft/src/World#getIsAnyLiquid(Lnet/minecraft/src/AxisAlignedBB;)Z	1	76:0	the world in this mix of place, loading and time
-client	rare-state	fd#g()V	net/minecraft/src/World#updateEntities()V	3	118:1 128:1 309:1	an entity leaves while its chunk is not loaded
-client	rare-state	fd#n()V	net/minecraft/src/World#updateBlocksAndPlayCaveSounds()V	1	401:1	the world in this mix of place, loading and time
-client	rare-state	fd#p()V	net/minecraft/src/World#func_656_j()V	1	9:0	the world in this mix of place, loading and time
-client	rare-state	fd#v()V	net/minecraft/src/World#updateEntityList()V	2	178:1 189:0	a rider and its mount part in the same tick
-client	rare-state	fd#v()V	net/minecraft/src/World#updateEntityList()V	4	58:1 68:1 227:1 237:1	an entity leaves while its chunk is not loaded
-client	rare-state	fo#a(Lfd;IIIIF)V	net/minecraft/src/BlockJukeBox#dropBlockAsItemWithChance(Lnet/minecraft/src/World;IIIIF)V	1	4:0	this happens on a client connected to a server
-client	rare-state	fz#w_()V	net/minecraft/src/EntityBoat#onUpdate()V	4	479:0 681:0 698:0 715:0	a boat with this water, speed, damage or rider
-client	rare-state	fz#w_()V	net/minecraft/src/EntityBoat#onUpdate()V	1	317:0	an angle passes 180 degrees between two ticks
-client	rare-state	fz#w_()V	net/minecraft/src/EntityBoat#onUpdate()V	1	1110:1	this happens on a client connected to a server
-client	rare-state	gb#b(Lsn;)V	net/minecraft/src/EntityCreeper#onDeath(Lnet/minecraft/src/Entity;)V	1	9:0	a living thing with this mix of ground, target, health and age
-client	rare-state	gb#w_()V	net/minecraft/src/EntityCreeper#onUpdate()V	2	31:1 75:0	a living thing with this mix of ground, target, health and age
-client	rare-state	gc#a(III)V	net/minecraft/src/GuiChat#mouseClicked(III)V	1	36:1	the screen with this click, key, list or text
-client	rare-state	gg#a()V	net/minecraft/src/GuiDownloadTerrain#updateScreen()V	1	17:0	the screen with this click, key, list or text
-client	rare-state	gi#a(B)V	net/minecraft/src/EntityWolf#handleHealthUpdate(B)V	1	17:0	the server's heart and smoke signals for a wolf
-client	rare-state	gi#c(Lsn;F)V	net/minecraft/src/EntityWolf#getPathOrWalkableBlock(Lnet/minecraft/src/Entity;F)V	2	145:1 169:1	a wolf with this owner, target, temper or place to stand
-client	rare-state	gi#o()V	net/minecraft/src/EntityWolf#onLivingUpdate()V	1	39:1	a wolf with this owner, target, temper or place to stand
-client	rare-state	gi#w_()V	net/minecraft/src/EntityWolf#onUpdate()V	1	112:0	a wolf with this owner, target, temper or place to stand
-client	rare-state	gs#a(Lls;Z)V	net/minecraft/src/EntityPlayer#alertWolves(Lnet/minecraft/src/EntityLiving;Z)V	2	11:0 45:1	the player in this mix of bed, target, item and place
-client	rare-state	gs#a(Lsn;I)Z	net/minecraft/src/EntityPlayer#attackEntityFrom(Lnet/minecraft/src/Entity;I)Z	1	59:0	the player in this mix of bed, target, item and place
-client	rare-state	gs#b(III)Lcw;	net/minecraft/src/EntityPlayer#sleepInBedAt(III)Lnet/minecraft/src/EnumStatus;	1	14:1	a connected player lies down
-client	rare-state	gs#w_()V	net/minecraft/src/EntityPlayer#onUpdate()V	1	66:0	the player in this mix of bed, target, item and place
-client	rare-state	gv#a(Lls;DDDFF)V	net/minecraft/src/RenderLiving#doRenderLiving(Lnet/minecraft/src/EntityLiving;DDDFF)V	1	669:0	a thing drawn in this state
-client	rare-state	gv#a(Lls;Ljava/lang/String;DDDI)V	net/minecraft/src/RenderLiving#renderLivingLabel(Lnet/minecraft/src/EntityLiving;Ljava/lang/String;DDDI)V	1	19:0	a thing drawn in this state
-client	rare-state	gz#a(Lsn;F)V	net/minecraft/src/EntityMob#attackEntity(Lnet/minecraft/src/Entity;F)V	1	46:1	a living thing with this mix of ground, target, health and age
-client	rare-state	gz#a(Lsn;I)Z	net/minecraft/src/EntityMob#attackEntityFrom(Lnet/minecraft/src/Entity;I)Z	1	29:1	a living thing with this mix of ground, target, health and age
-client	rare-state	hl#w_()V	net/minecraft/src/EntityItem#onUpdate()V	1	359:0	a living thing with this mix of ground, target, health and age
-client	rare-state	hy#a(Luk;DDDF)V	net/minecraft/src/TileEntityRendererPiston#func_31070_a(Lnet/minecraft/src/TileEntityPiston;DDDF)V	1	206:1	a moving piston drawn in this state
-client	rare-state	id#a(III)V	net/minecraft/src/GuiContainer#mouseClicked(III)V	1	119:1	the screen with this click, key, list or text
-client	rare-state	ih#e()Z	net/minecraft/src/WorldGenBigTree#func_519_e()Z	1	129:1	a large tree under a roof
-client	rare-state	im#w_()V	net/minecraft/src/EntityReddustFX#onUpdate()V	1	157:0	red dust that falls to the floor
-client	rare-state	iv#a(II)V	net/minecraft/src/GuiSlotStats#func_27255_a(II)V	1	58:1	the screen with this click, key, list or text
-client	rare-state	ix#a(Liz;)Z	net/minecraft/src/InventoryPlayer#addItemStackToInventory(Lnet/minecraft/src/ItemStack;)Z	1	56:0	a worn tool that finds no free slot
-client	rare-state	iy#a(Lgs;Lji;Liu;)V	net/minecraft/src/MapItemRenderer#func_28157_a(Lnet/minecraft/src/EntityPlayer;Lnet/minecraft/src/RenderEngine;Lnet/minecraft/src/MapData;)V	1	160:0	red and blue glasses mode with a map in hand
-client	rare-state	iz#a(Liz;)Z	net/minecraft/src/ItemStack#isItemEqual(Lnet/minecraft/src/ItemStack;)Z	1	19:1	the item used on this face or block, or with this stack
-client	rare-state	ji#a(Ljava/lang/String;)[I	net/minecraft/src/RenderEngine#func_28149_a(Ljava/lang/String;)[I	1	21:0	a downloaded skin or a texture pack changes while the picture is in use
-client	rare-state	ji#a([IIII)V	net/minecraft/src/RenderEngine#func_28150_a([IIII)V	2	69:0 100:0	a downloaded skin or a texture pack changes while the picture is in use
-client	rare-state	ji#a([IIII)V	net/minecraft/src/RenderEngine#func_28150_a([IIII)V	1	236:0	red and blue glasses mode with this texture
+client	rare-state	eq#a(Lbt;Lbt;)Lvf;	net/minecraft/src/AxisAlignedBB#func_1169_a(Lnet/minecraft/src/Vec3D;Lnet/minecraft/src/Vec3D;)Lnet/minecraft/src/MovingObjectPosition;	1	218:0	a ray that meets this pair of faces at this distance; a server script reaches it
+client	rare-state	fd#v()V	net/minecraft/src/World#updateEntityList()V	1	178:1	a mount dies in the tick in which the player changes worlds
+client	rare-state	fz#w_()V	net/minecraft/src/EntityBoat#onUpdate()V	1	479:0	a boat with this water, speed, damage or rider
+client	rare-state	gc#a(III)V	net/minecraft/src/GuiChat#mouseClicked(III)V	1	36:1	a player name is clicked after a text that ends in a space
+client	rare-state	gg#a()V	net/minecraft/src/GuiDownloadTerrain#updateScreen()V	1	17:0	the server needs more than a second to send the first position
+client	rare-state	gs#a(Lls;Z)V	net/minecraft/src/EntityPlayer#alertWolves(Lnet/minecraft/src/EntityLiving;Z)V	1	45:1	the player in this mix of bed, target, item and place
+client	rare-state	hl#w_()V	net/minecraft/src/EntityItem#onUpdate()V	1	359:0	an item disappears after 6,000 ticks, and a script ends at 5,999
 client	rare-state	ji#b()V	net/minecraft/src/RenderEngine#refreshTextures()V	1	180:0	a downloaded skin or a texture pack changes while the picture is in use
-client	rare-state	jq#a(Lfd;IIIII)V	net/minecraft/src/BlockPistonBase#playBlock(Lnet/minecraft/src/World;IIIII)V	2	131:1 276:1	a piston pulls while a block still moves in front of it
-client	rare-state	jq#f(Lfd;IIII)Z	net/minecraft/src/BlockPistonBase#func_31041_f(Lnet/minecraft/src/World;IIII)Z	2	174:0 192:0	the block with this mix of side, neighbours, support and power
-client	rare-state	ju#w_()V	net/minecraft/src/EntityFallingSand#onUpdate()V	2	241:1 258:1	a living thing with this mix of ground, target, health and age
 client	rare-state	ju#w_()V	net/minecraft/src/EntityFallingSand#onUpdate()V	2	271:1 303:1	this happens on a client connected to a server
-client	rare-state	kt#a(Lfd;Ljava/util/Random;III)Z	net/minecraft/src/WorldGenDeadBush#generate(Lnet/minecraft/src/World;Ljava/util/Random;III)Z	1	26:0	a plant that starts this close to the height limit, or over this ground
-client	rare-state	le#a(ILjava/util/Random;)I	net/minecraft/src/BlockDoor#idDropped(ILjava/util/Random;)I	1	4:0	the block with this mix of side, neighbours, support and power
-client	rare-state	lg#a(IIF)V	net/minecraft/src/GuiSlot#drawScreen(IIF)V	6	61:1 142:1 214:1 320:0 1384:0 1456:0	the screen with this click, key, list or text
-client	rare-state	lg#c(II)I	net/minecraft/src/GuiSlot#func_27256_c(II)I	2	53:1 78:1	the screen with this click, key, list or text
-client	rare-state	lq#a(Lke;)V	net/minecraft/src/GuiMultiplayer#actionPerformed(Lnet/minecraft/src/GuiButton;)V	1	142:1	the screen with this click, key, list or text
-client	rare-state	ls#a_(FF)V	net/minecraft/src/EntityLiving#moveEntityWithHeading(FF)V	1	550:1	a living thing with this mix of ground, target, health and age
-client	rare-state	lx#k()I	net/minecraft/src/EntityFish#catchFish()I	1	146:0	a thrown thing that meets this mix of block, target and age
-client	rare-state	lx#w_()V	net/minecraft/src/EntityFish#onUpdate()V	7	93:0 113:0 229:1 298:0 752:1 811:1 1153:1	a hook in this state: owner gone, target gone, or on a changed block
+client	rare-state	kt#a(Lfd;Ljava/util/Random;III)Z	net/minecraft/src/WorldGenDeadBush#generate(Lnet/minecraft/src/World;Ljava/util/Random;III)Z	1	26:0	a dead bush planted under leaves; a server script reaches it
+client	rare-state	lg#a(IIF)V	net/minecraft/src/GuiSlot#drawScreen(IIF)V	3	320:0 1384:0 1456:0	the screen with this click, key, list or text
+client	rare-state	lx#w_()V	net/minecraft/src/EntityFish#onUpdate()V	1	113:0	a hook in this state: owner gone, target gone, or on a changed block
 client	rare-state	mm#a(IIIII)Z	net/minecraft/src/WorldClient#setBlockAndMetadata(IIIII)Z	1	29:1	a server message about a chunk this client has not seen
-client	rare-state	mm#a(ILsn;)V	net/minecraft/src/WorldClient#func_712_a(ILnet/minecraft/src/Entity;)V	1	36:0	a server message about a chunk this client has not seen
-client	rare-state	mm#b(Lsn;)Z	net/minecraft/src/WorldClient#entityJoinedWorld(Lnet/minecraft/src/Entity;)Z	1	18:0	an entity whose chunk is not there yet
 client	rare-state	mm#c(IIII)Z	net/minecraft/src/WorldClient#setBlock(IIII)Z	1	27:1	a server message about a chunk this client has not seen
 client	rare-state	mm#e(IIII)Z	net/minecraft/src/WorldClient#setBlockMetadata(IIII)Z	1	27:1	a server message about a chunk this client has not seen
-client	rare-state	n#a(Lbt;Lyn;F)V	net/minecraft/src/RenderGlobal#renderEntities(Lnet/minecraft/src/Vec3D;Lnet/minecraft/src/ICamera;F)V	2	451:0 494:0	an entity below the world or outside its loaded part
-client	rare-state	n#a(Lgs;IIIII)V	net/minecraft/src/RenderGlobal#func_28136_a(Lnet/minecraft/src/EntityPlayer;IIIII)V	1	10:0	a thing drawn in this state
-client	rare-state	n#a(Lgs;IIIII)V	net/minecraft/src/RenderGlobal#func_28136_a(Lnet/minecraft/src/EntityPlayer;IIIII)V	1	403:1	the picture of a broken block without a block
-client	rare-state	n#a(Lgs;Lvf;ILiz;F)V	net/minecraft/src/RenderGlobal#drawBlockBreaking(Lnet/minecraft/src/EntityPlayer;Lnet/minecraft/src/MovingObjectPosition;ILnet/minecraft/src/ItemStack;F)V	2	124:1 219:0	cracks on a block that has just gone
-client	rare-state	n#a(Lls;ID)I	net/minecraft/src/RenderGlobal#sortAndRender(Lnet/minecraft/src/EntityLiving;ID)I	3	691:1 797:0,1	a thing drawn in this state
-client	rare-state	n#a(Lls;ID)I	net/minecraft/src/RenderGlobal#sortAndRender(Lnet/minecraft/src/EntityLiving;ID)I	1	791:0	red and blue glasses mode with occlusion queries
-client	rare-state	n#a(Lls;Z)Z	net/minecraft/src/RenderGlobal#updateRenderers(Lnet/minecraft/src/EntityLiving;Z)Z	3	310:0 497:0 600:1	a thing drawn in this state
-client	rare-state	n#b(Lgs;Lvf;ILiz;F)V	net/minecraft/src/RenderGlobal#drawSelectionBox(Lnet/minecraft/src/EntityPlayer;Lnet/minecraft/src/MovingObjectPosition;ILnet/minecraft/src/ItemStack;F)V	1	78:1	the outline of a block that has just gone
-client	rare-state	nb#a()V	net/minecraft/src/NetClientHandler#processReadPackets()V	1	4:1	a server message about something this client has not seen
-client	rare-state	nb#a(Lca;)V	net/minecraft/src/NetClientHandler#func_25118_a(Lnet/minecraft/src/Packet70Bed;)V	2	42:0 69:0	a server message about something this client has not seen
-client	rare-state	nb#a(Lki;)V	net/minecraft/src/NetClientHandler#func_28117_a(Lnet/minecraft/src/Packet;)V	1	4:0	a server message about something this client has not seen
-client	rare-state	nb#b(Lki;)V	net/minecraft/src/NetClientHandler#addToSendQueue(Lnet/minecraft/src/Packet;)V	1	4:0	a server message about something this client has not seen
-client	rare-state	net/minecraft/client/Minecraft#k()V	net/minecraft/client/Minecraft#runTick()V	1	919:0	F11 or the right shift key is pressed in play
-client	rare-state	net/minecraft/client/Minecraft#k()V	net/minecraft/client/Minecraft#runTick()V	1	228:1	a tick with this screen, focus or target
-client	rare-state	net/minecraft/client/Minecraft#k()V	net/minecraft/client/Minecraft#runTick()V	1	7:0	the login check runs after 6,000 ticks of one session
-client	rare-state	ni#a(Lfd;IIIIF)V	net/minecraft/src/BlockCrops#dropBlockAsItemWithChance(Lnet/minecraft/src/World;IIIIF)V	1	17:0	this happens on a client connected to a server
-client	rare-state	nw#a(DDD)V	net/minecraft/src/Tessellator#addVertex(DDD)V	1	438:0	a draw outside the usual order or past the buffer
-client	rare-state	nw#a(IIII)V	net/minecraft/src/Tessellator#setColorRGBA(IIII)V	5	12:0 23:0 34:0 46:0 74:0	a draw outside the usual order or past the buffer
-client	rare-state	oi#e(Lfd;IIII)V	net/minecraft/src/BlockButton#onBlockPlaced(Lnet/minecraft/src/World;IIII)V	1	65:1	the block with this mix of side, neighbours, support and power
-client	rare-state	oi#h(Lfd;III)I	net/minecraft/src/BlockButton#getOrientation(Lnet/minecraft/src/World;III)I	1	25:0	the block with this mix of side, neighbours, support and power
-client	rare-state	pl#a(Llx;DDDFF)V	net/minecraft/src/RenderFish#func_4011_a(Lnet/minecraft/src/EntityFish;DDDFF)V	1	563:0	a fishing line drawn from the third-person view
-client	rare-state	ps#a(F)V	net/minecraft/src/ModelRenderer#render(F)V	1	182:0	a model part with this mix of offset and turn
-client	rare-state	ps#c(F)V	net/minecraft/src/ModelRenderer#postRender(F)V	3	52:0 151:1 169:0	an item held or worn by a model part in this pose
-client	rare-state	px#a(F)V	net/minecraft/src/EntityRenderer#getMouseOver(F)V	1	351:1	a living thing with this mix of ground, target, health and age
+client	rare-state	n#a(Lbt;Lyn;F)V	net/minecraft/src/RenderGlobal#renderEntities(Lnet/minecraft/src/Vec3D;Lnet/minecraft/src/ICamera;F)V	1	494:0	an entity below the world or outside its loaded part
+client	rare-state	n#a(Lls;ID)I	net/minecraft/src/RenderGlobal#sortAndRender(Lnet/minecraft/src/EntityLiving;ID)I	1	691:1	a thing drawn in this state
+client	rare-state	n#a(Lls;Z)Z	net/minecraft/src/RenderGlobal#updateRenderers(Lnet/minecraft/src/EntityLiving;Z)Z	2	497:0 600:1	a thing drawn in this state
+client	rare-state	net/minecraft/client/Minecraft#k()V	net/minecraft/client/Minecraft#runTick()V	1	7:0	the login check runs after 6,000 ticks of one session, and a script ends at 5,999
 client	rare-state	px#c(F)V	net/minecraft/src/EntityRenderer#renderRainSnow(F)V	1	308:0	a living thing with this mix of ground, target, health and age
 client	rare-state	qv#b(DDD)V	net/minecraft/src/EntityPainting#moveEntity(DDD)V	1	7:1	something pushes a painting
 client	rare-state	rj#a(Ljava/io/File;II)Lqj;	net/minecraft/src/RegionFileCache#func_22193_a(Ljava/io/File;II)Lnet/minecraft/src/RegionFile;	1	119:0	more than 256 region files in one session
-client	rare-state	rk#a(Liz;Lgs;Lfd;IIII)Z	net/minecraft/src/ItemSeeds#onItemUse(Lnet/minecraft/src/ItemStack;Lnet/minecraft/src/EntityPlayer;Lnet/minecraft/src/World;IIII)Z	1	43:1	the item used on this face or block, or with this stack
-client	rare-state	rq#e(I)V	net/minecraft/src/GuiSelectWorld#selectWorld(I)V	1	12:0	the button is pressed twice in one tick
-client	rare-state	sj#a(Ljava/lang/String;)I	net/minecraft/src/FontRenderer#getStringWidth(Ljava/lang/String;)I	1	50:1	a character the font does not have
-client	rare-state	sj#a(Ljava/lang/String;I)I	net/minecraft/src/FontRenderer#func_27277_a(Ljava/lang/String;I)I	1	225:1	the screen with this click, key, list or text
-client	rare-state	sj#a(Ljava/lang/String;IIII)V	net/minecraft/src/FontRenderer#func_27278_a(Ljava/lang/String;IIII)V	1	238:1	the screen with this click, key, list or text
-client	rare-state	sj#a(Ljava/lang/String;IIIZ)V	net/minecraft/src/FontRenderer#renderString(Ljava/lang/String;IIIZ)V	2	195:1 285:1	the screen with this click, key, list or text
-client	rare-state	sk#l()Z	net/minecraft/src/TileEntityFurnace#canSmelt()Z	1	75:1	a furnace whose result slot is full
+client	rare-state	sk#l()Z	net/minecraft/src/TileEntityFurnace#canSmelt()Z	1	75:1	a full stack of results takes 12,800 ticks, and a script ends at 5,999
 client	rare-state	sl#a(DDD)V	net/minecraft/src/EntityArrow#setVelocity(DDD)V	1	31:1	a thrown thing that meets this mix of block, target and age
-client	rare-state	sl#w_()V	net/minecraft/src/EntityArrow#onUpdate()V	2	282:0 682:1	a thrown thing that meets this mix of block, target and age
-client	rare-state	sl#w_()V	net/minecraft/src/EntityArrow#onUpdate()V	3	10:0 19:0,1	the first tick of an arrow with no turn yet
-client	rare-state	sm#c(Lxp;IIII)Z	net/minecraft/src/BlockRedstoneWire#isPoweringTo(Lnet/minecraft/src/IBlockAccess;IIII)Z	3	74:0 443:0 512:1	the block with this mix of side, neighbours, support and power
-client	rare-state	sn#al()Z	net/minecraft/src/Entity#isRiding()Z	1	12:0	this flag of a connected entity
-client	rare-state	sn#b(DDD)V	net/minecraft/src/Entity#moveEntity(DDD)V	2	247:1 266:0	a living thing with this mix of ground, target, health and age
-client	rare-state	sn#i(Lsn;)V	net/minecraft/src/Entity#mountEntity(Lnet/minecraft/src/Entity;)V	1	154:0	a living thing with this mix of ground, target, health and age
+client	rare-state	sl#w_()V	net/minecraft/src/EntityArrow#onUpdate()V	1	19:1	an arrow that is level but turned in its first tick; a server script reaches it
 client	rare-state	st#a(Lfd;)V	net/minecraft/src/MetadataChunkBlock#func_4127_a(Lnet/minecraft/src/World;)V	1	207:0	the world in this mix of place, loading and time
-client	rare-state	tg#a(III)Z	net/minecraft/src/RenderList#func_862_a(III)Z	1	22:1	chunk pieces listed or drawn in this order
-client	rare-state	tk#am()V	net/minecraft/src/EntityClientPlayerMP#func_4056_N()V	4	35:0 39:0,1 163:1	a living thing with this mix of ground, target, health and age
-client	rare-state	tk#w_()V	net/minecraft/src/EntityClientPlayerMP#onUpdate()V	1	23:0	the player's own chunk is not there yet
 client	rare-state	to#a(Lfd;Llm;)V	net/minecraft/src/ChunkLoader#saveChunk(Lnet/minecraft/src/World;Lnet/minecraft/src/Chunk;)V	1	121:0	the world in this mix of place, loading and time
 client	rare-state	tq#<init>(Ljava/io/File;)V	net/minecraft/src/SaveFormatOld#<init>(Ljava/io/File;)V	1	8:1	the folder of saves is there already
-client	rare-state	uk#a(FF)V	net/minecraft/src/TileEntityPiston#func_31010_a(FF)V	1	51:1	the block entity with this content or stage
-client	rare-state	um#a(I)I	net/minecraft/src/BlockCake#getBlockTextureFromSide(I)I	1	11:0	the block with this mix of side, neighbours, support and power
-client	rare-state	uq#a(FZII)V	net/minecraft/src/GuiIngame#renderGameOverlay(FZII)V	2	1690:1 1734:1	the screen with this click, key, list or text
-client	rare-state	uq#a(Ljava/lang/String;)V	net/minecraft/src/GuiIngame#addChatMessage(Ljava/lang/String;)V	1	24:1	the screen with this click, key, list or text
-client	rare-state	ur#b(Lfd;Lsn;)Z	net/minecraft/src/Teleporter#func_4106_b(Lnet/minecraft/src/World;Lnet/minecraft/src/Entity;)Z	1	295:0	the world in this mix of place, loading and time
-client	rare-state	ur#c(Lfd;Lsn;)Z	net/minecraft/src/Teleporter#func_4108_c(Lnet/minecraft/src/World;Lnet/minecraft/src/Entity;)Z	7	142:1 554:1 712:0 720:0,1 826:0 837:0	the world in this mix of place, loading and time
-client	rare-state	ut#a(Lfd;IIIIF)V	net/minecraft/src/BlockPistonMoving#dropBlockAsItemWithChance(Lnet/minecraft/src/World;IIIIF)V	2	4:0 21:1	a moving piston block met without its block entity, or by this call
-client	rare-state	ut#a(Lfd;IIIIFI)Leq;	net/minecraft/src/BlockPistonMoving#func_31035_a(Lnet/minecraft/src/World;IIIIFI)Lnet/minecraft/src/AxisAlignedBB;	1	34:0	a moving piston block met without its block entity, or by this call
-client	rare-state	ut#a(Lfd;IIILgs;)Z	net/minecraft/src/BlockPistonMoving#blockActivated(Lnet/minecraft/src/World;IIILnet/minecraft/src/EntityPlayer;)Z	1	4:1	a moving piston block met without its block entity, or by this call
-client	rare-state	uw#d()Z	net/minecraft/src/EntitySlime#getCanSpawnHere()Z	1	75:0	a slime above layer 16
-client	rare-state	v#b(Lls;F)V	net/minecraft/src/RenderBiped#renderEquippedItems(Lnet/minecraft/src/EntityLiving;F)V	3	40:0 57:0,1	a thing drawn in this state
-client	rare-state	vg#b(Lfd;III)V	net/minecraft/src/BlockLog#onBlockRemoval(Lnet/minecraft/src/World;III)V	1	39:1	the block with this mix of side, neighbours, support and power
+client	rare-state	uq#a(FZII)V	net/minecraft/src/GuiIngame#renderGameOverlay(FZII)V	1	1690:1	a frame at the very end of the tick in which the name of a record fades
+client	rare-state	ut#a(Lfd;IIILgs;)Z	net/minecraft/src/BlockPistonMoving#blockActivated(Lnet/minecraft/src/World;IIILnet/minecraft/src/EntityPlayer;)Z	1	4:1	a connected player clicks a stone in the two ticks in which it moves
 client	rare-state	vv#a(DDD)V	net/minecraft/src/EntityEgg#setVelocity(DDD)V	1	31:1	a thrown thing that meets this mix of block, target and age
-client	rare-state	vv#w_()V	net/minecraft/src/EntityEgg#onUpdate()V	3	490:1 497:1 589:0	a thrown thing that meets this mix of block, target and age
-client	rare-state	vz#c(Lnet/minecraft/client/Minecraft;II)Z	net/minecraft/src/GuiSlider#mousePressed(Lnet/minecraft/client/Minecraft;II)Z	1	52:0	the slider is dragged past its right end
+client	rare-state	vv#w_()V	net/minecraft/src/EntityEgg#onUpdate()V	1	589:0	an egg whose turn passes 180 degrees; a server script reaches it
 client	rare-state	xi#b(Ljava/util/Map;)V	net/minecraft/src/StatFileWriter#func_27180_b(Ljava/util/Map;)V	1	53:0	a statistic of this size or state
-client	rare-state	xk#a(IIII)V	net/minecraft/src/PlayerControllerMP#clickBlock(IIII)V	1	28:0	the player's action in this state
-client	rare-state	xk#c(IIII)V	net/minecraft/src/PlayerControllerMP#sendBlockRemoving(IIII)V	1	71:0	the block goes while it is dug
-client	rare-state	xk#c(IIII)V	net/minecraft/src/PlayerControllerMP#sendBlockRemoving(IIII)V	2	35:1 51:1	the player's action in this state
-client	rare-state	xm#a(IIF)V	net/minecraft/src/GuiAchievements#drawScreen(IIF)V	1	59:1	the screen with this click, key, list or text
-client	rare-state	xm#b(IIF)V	net/minecraft/src/GuiAchievements#func_27109_b(IIF)V	4	401:0 508:1 1736:0 1753:0	the screen with this click, key, list or text
-client	rare-state	xz#o()V	net/minecraft/src/EntityOtherPlayerMP#onLivingUpdate()V	2	272:0 288:0	a living thing with this mix of ground, target, health and age
-client	rare-state	xz#o()V	net/minecraft/src/EntityOtherPlayerMP#onLivingUpdate()V	1	113:0	an angle passes 180 degrees between two ticks
-client	rare-state	ya#d()Z	net/minecraft/src/EntityPigZombie#getCanSpawnHere()Z	2	41:1 55:1	a living thing with this mix of ground, target, health and age
-client	rare-state	yf#a(Lcl;II)V	net/minecraft/src/ChunkProviderGenerate#populate(Lnet/minecraft/src/IChunkProvider;II)V	2	2801:1 2809:1	a chunk of this biome is generated
-client	rare-state	yf#a([DIIIIII)[D	net/minecraft/src/ChunkProviderGenerate#func_4061_a([DIIIIII)[D	1	485:0	the world in this mix of place, loading and time
-client	rare-state	yl#a(DDDD)Lbt;	net/minecraft/src/EntityMinecart#func_515_a(DDDD)Lnet/minecraft/src/Vec3D;	2	60:1 304:1	a cart with this rail, speed, cargo or rider
-client	rare-state	yl#a(ILiz;)V	net/minecraft/src/EntityMinecart#setInventorySlotContents(ILnet/minecraft/src/ItemStack;)V	1	8:1	a cart with this rail, speed, cargo or rider
-client	rare-state	yl#a_(Lgs;)Z	net/minecraft/src/EntityMinecart#canInteractWith(Lnet/minecraft/src/EntityPlayer;)Z	1	4:0	a cart with this rail, speed, cargo or rider
-client	rare-state	yl#h(Lsn;)V	net/minecraft/src/EntityMinecart#applyEntityCollision(Lnet/minecraft/src/Entity;)V	1	38:1	a cart with this rail, speed, cargo or rider
-client	rare-state	yl#w_()V	net/minecraft/src/EntityMinecart#onUpdate()V	5	1872:0 2046:1 2107:0 2124:0 2422:0	a cart with this rail, speed, cargo or rider
+client	rare-state	xk#c(IIII)V	net/minecraft/src/PlayerControllerMP#sendBlockRemoving(IIII)V	1	71:0	the server takes a block away between the picture and the tick in which it is dug
+client	rare-state	yf#a(Lcl;II)V	net/minecraft/src/ChunkProviderGenerate#populate(Lnet/minecraft/src/IChunkProvider;II)V	2	2801:1 2809:1	the generator meets this ground; a server script reaches it
+client	rare-state	yf#a([DIIIIII)[D	net/minecraft/src/ChunkProviderGenerate#func_4061_a([DIIIIII)[D	1	485:0	the generator meets this ground; a server script reaches it
+client	rare-state	yl#a(DDDD)Lbt;	net/minecraft/src/EntityMinecart#func_515_a(DDDD)Lnet/minecraft/src/Vec3D;	1	60:1	a cart with this rail, speed, cargo or rider
+client	rare-state	yl#w_()V	net/minecraft/src/EntityMinecart#onUpdate()V	1	2422:0	a cart that turns by nearly 180 degrees in one tick; a server script reaches it
 client	rare-state	yl#w_()V	net/minecraft/src/EntityMinecart#onUpdate()V	2	140:0 160:0	an angle passes 180 degrees between two ticks
-client	rare-state	yq#a(Lfd;IIIILjava/util/Random;I)V	net/minecraft/src/BlockFire#tryToCatchBlockOnFire(Lnet/minecraft/src/World;IIIILjava/util/Random;I)V	1	73:1	the block with this mix of side, neighbours, support and power
-client	rare-state	yq#a(Lfd;IIILjava/util/Random;)V	net/minecraft/src/BlockFire#updateTick(Lnet/minecraft/src/World;IIILjava/util/Random;)V	2	35:0 214:1	the block with this mix of side, neighbours, support and power
