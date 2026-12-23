@@ -1,0 +1,390 @@
+client-script 1
+# a pet called through a wall to a place with few free cells, a great tree under a glass roof
+seed 17320110709
+world flat
+render frames
+rand-seed 17320702600
+dist-seed 17320702601
+math-seed 17320702602
+entity-seed 17320702603
+container-seed 17320702604
+display-seed 17320702605
+difficulty 2
+ticks 412
+digest-every 103
+entity-radius 16
+trace 5
+@ 0 fill -60 6 -60 60 9 60 1 0
+@ 0 fill -60 10 -60 60 18 60 0 0
+@ 0 clear
+@ 0 tp 0.5 10 0.5
+@ 0 time 1000
+@ 0 key h1 down
+@ 1 key h1 up
+@ 4 fill -3 10 41 3 14 47 20 0
+@ 4 fill -2 10 42 2 12 46 0 0
+@ 4 give 0 352 64 0
+@ 4 tp 0.5 10 42.5
+@ 4 look -0.00 31.38
+@ 4 key h1 down
+@ 4 tp 0.5 10 42.5
+@ 4 look 10.01 35.25
+@ 5 spawn Wolf 0 10 44
+@ 5 key h1 up
+@ 5 mouse 1 down
+@ 6 mouse 1 up
+@ 7 tp 0.5 10 42.5
+@ 7 look -0.00 35.67
+@ 8 mouse 1 down
+@ 9 mouse 1 up
+@ 10 tp 0.5 10 42.5
+@ 10 look -10.01 35.25
+@ 11 mouse 1 down
+@ 12 mouse 1 up
+@ 13 tp 0.5 10 42.5
+@ 13 look 10.01 35.25
+@ 14 mouse 1 down
+@ 15 mouse 1 up
+@ 16 tp 0.5 10 42.5
+@ 16 look -0.00 35.67
+@ 17 mouse 1 down
+@ 18 mouse 1 up
+@ 19 tp 0.5 10 42.5
+@ 19 look -10.01 35.25
+@ 20 mouse 1 down
+@ 21 mouse 1 up
+@ 22 tp 0.5 10 42.5
+@ 22 look 10.01 35.25
+@ 23 mouse 1 down
+@ 24 mouse 1 up
+@ 25 tp 0.5 10 42.5
+@ 25 look -0.00 35.67
+@ 26 mouse 1 down
+@ 27 mouse 1 up
+@ 28 tp 0.5 10 42.5
+@ 28 look -10.01 35.25
+@ 29 mouse 1 down
+@ 30 mouse 1 up
+@ 31 tp 0.5 10 42.5
+@ 31 look 10.01 35.25
+@ 32 mouse 1 down
+@ 33 mouse 1 up
+@ 34 tp 0.5 10 42.5
+@ 34 look -0.00 35.67
+@ 35 mouse 1 down
+@ 36 mouse 1 up
+@ 37 tp 0.5 10 42.5
+@ 37 look -10.01 35.25
+@ 38 mouse 1 down
+@ 39 mouse 1 up
+@ 40 tp 0.5 10 42.5
+@ 40 look 10.01 35.25
+@ 41 mouse 1 down
+@ 42 mouse 1 up
+@ 43 tp 0.5 10 42.5
+@ 43 look -0.00 35.67
+@ 44 mouse 1 down
+@ 45 mouse 1 up
+@ 46 tp 0.5 10 42.5
+@ 46 look -10.01 35.25
+@ 47 mouse 1 down
+@ 48 mouse 1 up
+@ 49 tp 0.5 10 42.5
+@ 49 look 10.01 35.25
+@ 50 mouse 1 down
+@ 51 mouse 1 up
+@ 52 tp 0.5 10 42.5
+@ 52 look -0.00 35.67
+@ 53 mouse 1 down
+@ 54 mouse 1 up
+@ 55 tp 0.5 10 42.5
+@ 55 look -10.01 35.25
+@ 56 mouse 1 down
+@ 57 mouse 1 up
+@ 58 tp 0.5 10 42.5
+@ 58 look 10.01 35.25
+@ 59 mouse 1 down
+@ 60 mouse 1 up
+@ 61 tp 0.5 10 42.5
+@ 61 look -0.00 35.67
+@ 62 mouse 1 down
+@ 63 mouse 1 up
+@ 64 tp 0.5 10 42.5
+@ 64 look -10.01 35.25
+@ 65 mouse 1 down
+@ 66 mouse 1 up
+@ 67 tp 0.5 10 42.5
+@ 67 look 10.01 35.25
+@ 68 mouse 1 down
+@ 69 mouse 1 up
+@ 70 tp 0.5 10 42.5
+@ 70 look -0.00 35.67
+@ 71 mouse 1 down
+@ 72 mouse 1 up
+@ 73 tp 0.5 10 42.5
+@ 73 look -10.01 35.25
+@ 74 mouse 1 down
+@ 75 mouse 1 up
+@ 78 give 0 0 0 0
+@ 78 spawn Pig 1 10 43
+@ 79 look -41.99 42.20
+@ 80 mouse 0 down
+@ 81 mouse 0 up
+@ 84 mouse 0 down
+@ 85 mouse 0 up
+@ 94 fill 18 10 18 22 10 22 0 0
+@ 94 set 18 10 18 1 0
+@ 94 set 18 11 19 1 0
+@ 94 set 18 10 21 1 0
+@ 94 set 18 11 22 1 0
+@ 94 set 19 10 18 1 0
+@ 94 set 19 11 22 1 0
+@ 94 tp 20.5 10 20.5
+@ 154 kill 60
+@ 154 fill 18 10 18 22 11 22 0 0
+@ 154 fill -3 10 41 3 14 47 0 0
+@ 156 set 30 9 30 2 0
+@ 156 set 30 10 30 6 0
+@ 156 fill 31 12 30 31 17 30 20 0
+@ 156 fill 29 12 30 29 17 30 20 0
+@ 156 fill 30 12 31 30 17 31 20 0
+@ 156 fill 30 12 29 30 17 29 20 0
+@ 156 fill 29 18 29 31 18 31 20 0
+@ 156 give 0 351 64 15
+@ 156 tp 32.5 10 30.5
+@ 156 look 90.00 33.42
+@ 159 mouse 1 down
+@ 160 mouse 1 up
+@ 161 mouse 1 down
+@ 162 mouse 1 up
+@ 163 mouse 1 down
+@ 164 mouse 1 up
+@ 165 mouse 1 down
+@ 166 mouse 1 up
+@ 167 mouse 1 down
+@ 168 mouse 1 up
+@ 169 mouse 1 down
+@ 170 mouse 1 up
+@ 171 mouse 1 down
+@ 172 mouse 1 up
+@ 173 mouse 1 down
+@ 174 mouse 1 up
+@ 175 mouse 1 down
+@ 176 mouse 1 up
+@ 177 mouse 1 down
+@ 178 mouse 1 up
+@ 179 mouse 1 down
+@ 180 mouse 1 up
+@ 181 mouse 1 down
+@ 182 mouse 1 up
+@ 183 mouse 1 down
+@ 184 mouse 1 up
+@ 185 mouse 1 down
+@ 186 mouse 1 up
+@ 187 mouse 1 down
+@ 188 mouse 1 up
+@ 189 mouse 1 down
+@ 190 mouse 1 up
+@ 191 mouse 1 down
+@ 192 mouse 1 up
+@ 193 mouse 1 down
+@ 194 mouse 1 up
+@ 195 mouse 1 down
+@ 196 mouse 1 up
+@ 197 mouse 1 down
+@ 198 mouse 1 up
+@ 199 mouse 1 down
+@ 200 mouse 1 up
+@ 201 mouse 1 down
+@ 202 mouse 1 up
+@ 203 mouse 1 down
+@ 204 mouse 1 up
+@ 205 mouse 1 down
+@ 206 mouse 1 up
+@ 207 mouse 1 down
+@ 208 mouse 1 up
+@ 209 mouse 1 down
+@ 210 mouse 1 up
+@ 211 mouse 1 down
+@ 212 mouse 1 up
+@ 213 mouse 1 down
+@ 214 mouse 1 up
+@ 215 mouse 1 down
+@ 216 mouse 1 up
+@ 217 mouse 1 down
+@ 218 mouse 1 up
+@ 219 mouse 1 down
+@ 220 mouse 1 up
+@ 221 mouse 1 down
+@ 222 mouse 1 up
+@ 223 mouse 1 down
+@ 224 mouse 1 up
+@ 225 mouse 1 down
+@ 226 mouse 1 up
+@ 227 mouse 1 down
+@ 228 mouse 1 up
+@ 229 mouse 1 down
+@ 230 mouse 1 up
+@ 231 mouse 1 down
+@ 232 mouse 1 up
+@ 233 mouse 1 down
+@ 234 mouse 1 up
+@ 235 mouse 1 down
+@ 236 mouse 1 up
+@ 237 mouse 1 down
+@ 238 mouse 1 up
+@ 239 mouse 1 down
+@ 240 mouse 1 up
+@ 241 mouse 1 down
+@ 242 mouse 1 up
+@ 243 mouse 1 down
+@ 244 mouse 1 up
+@ 245 mouse 1 down
+@ 246 mouse 1 up
+@ 247 mouse 1 down
+@ 248 mouse 1 up
+@ 249 mouse 1 down
+@ 250 mouse 1 up
+@ 251 mouse 1 down
+@ 252 mouse 1 up
+@ 253 mouse 1 down
+@ 254 mouse 1 up
+@ 255 mouse 1 down
+@ 256 mouse 1 up
+@ 257 mouse 1 down
+@ 258 mouse 1 up
+@ 259 mouse 1 down
+@ 260 mouse 1 up
+@ 261 mouse 1 down
+@ 262 mouse 1 up
+@ 263 mouse 1 down
+@ 264 mouse 1 up
+@ 265 mouse 1 down
+@ 266 mouse 1 up
+@ 267 mouse 1 down
+@ 268 mouse 1 up
+@ 269 mouse 1 down
+@ 270 mouse 1 up
+@ 274 set 38 9 30 2 0
+@ 274 set 38 10 30 6 0
+@ 274 fill 39 12 30 39 17 30 20 0
+@ 274 fill 37 12 30 37 17 30 20 0
+@ 274 fill 38 12 31 38 17 31 20 0
+@ 274 fill 38 12 29 38 17 29 20 0
+@ 274 fill 37 18 29 39 18 31 20 0
+@ 274 give 0 351 64 15
+@ 274 tp 40.5 10 30.5
+@ 274 look 90.00 33.42
+@ 277 mouse 1 down
+@ 278 mouse 1 up
+@ 279 mouse 1 down
+@ 280 mouse 1 up
+@ 281 mouse 1 down
+@ 282 mouse 1 up
+@ 283 mouse 1 down
+@ 284 mouse 1 up
+@ 285 mouse 1 down
+@ 286 mouse 1 up
+@ 287 mouse 1 down
+@ 288 mouse 1 up
+@ 289 mouse 1 down
+@ 290 mouse 1 up
+@ 291 mouse 1 down
+@ 292 mouse 1 up
+@ 293 mouse 1 down
+@ 294 mouse 1 up
+@ 295 mouse 1 down
+@ 296 mouse 1 up
+@ 297 mouse 1 down
+@ 298 mouse 1 up
+@ 299 mouse 1 down
+@ 300 mouse 1 up
+@ 301 mouse 1 down
+@ 302 mouse 1 up
+@ 303 mouse 1 down
+@ 304 mouse 1 up
+@ 305 mouse 1 down
+@ 306 mouse 1 up
+@ 307 mouse 1 down
+@ 308 mouse 1 up
+@ 309 mouse 1 down
+@ 310 mouse 1 up
+@ 311 mouse 1 down
+@ 312 mouse 1 up
+@ 313 mouse 1 down
+@ 314 mouse 1 up
+@ 315 mouse 1 down
+@ 316 mouse 1 up
+@ 317 mouse 1 down
+@ 318 mouse 1 up
+@ 319 mouse 1 down
+@ 320 mouse 1 up
+@ 321 mouse 1 down
+@ 322 mouse 1 up
+@ 323 mouse 1 down
+@ 324 mouse 1 up
+@ 325 mouse 1 down
+@ 326 mouse 1 up
+@ 327 mouse 1 down
+@ 328 mouse 1 up
+@ 329 mouse 1 down
+@ 330 mouse 1 up
+@ 331 mouse 1 down
+@ 332 mouse 1 up
+@ 333 mouse 1 down
+@ 334 mouse 1 up
+@ 335 mouse 1 down
+@ 336 mouse 1 up
+@ 337 mouse 1 down
+@ 338 mouse 1 up
+@ 339 mouse 1 down
+@ 340 mouse 1 up
+@ 341 mouse 1 down
+@ 342 mouse 1 up
+@ 343 mouse 1 down
+@ 344 mouse 1 up
+@ 345 mouse 1 down
+@ 346 mouse 1 up
+@ 347 mouse 1 down
+@ 348 mouse 1 up
+@ 349 mouse 1 down
+@ 350 mouse 1 up
+@ 351 mouse 1 down
+@ 352 mouse 1 up
+@ 353 mouse 1 down
+@ 354 mouse 1 up
+@ 355 mouse 1 down
+@ 356 mouse 1 up
+@ 357 mouse 1 down
+@ 358 mouse 1 up
+@ 359 mouse 1 down
+@ 360 mouse 1 up
+@ 361 mouse 1 down
+@ 362 mouse 1 up
+@ 363 mouse 1 down
+@ 364 mouse 1 up
+@ 365 mouse 1 down
+@ 366 mouse 1 up
+@ 367 mouse 1 down
+@ 368 mouse 1 up
+@ 369 mouse 1 down
+@ 370 mouse 1 up
+@ 371 mouse 1 down
+@ 372 mouse 1 up
+@ 373 mouse 1 down
+@ 374 mouse 1 up
+@ 375 mouse 1 down
+@ 376 mouse 1 up
+@ 377 mouse 1 down
+@ 378 mouse 1 up
+@ 379 mouse 1 down
+@ 380 mouse 1 up
+@ 381 mouse 1 down
+@ 382 mouse 1 up
+@ 383 mouse 1 down
+@ 384 mouse 1 up
+@ 385 mouse 1 down
+@ 386 mouse 1 up
+@ 387 mouse 1 down
+@ 388 mouse 1 up
+@ 392 clear

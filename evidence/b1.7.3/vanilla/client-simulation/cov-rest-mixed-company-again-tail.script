@@ -1,0 +1,670 @@
+client-script 1
+# the crowd of cov-rest-mixed-company-tail with other random draws: a fireball that starts beside its
+# target, a spider that jumps back in daylight
+seed 17320110709
+world flat
+render frames
+rand-seed 17320702400
+dist-seed 17320702401
+math-seed 17320702402
+entity-seed 17320702403
+container-seed 17320702404
+display-seed 17320702405
+difficulty 2
+ticks 1249
+digest-every 312
+entity-radius 16
+trace 5
+@ 0 fill -60 6 -60 60 9 60 1 0
+@ 0 fill -60 10 -60 60 18 60 0 0
+@ 0 clear
+@ 0 tp 0.5 10 0.5
+@ 0 time 1000
+@ 0 key h1 down
+@ 1 key h1 up
+@ 4 fill 26 9 -4 34 13 4 49 0
+@ 4 fill 27 10 -3 33 12 3 0 0
+@ 4 fill 27 10 -3 29 10 3 49 0
+@ 4 give 38 311 1 0
+@ 4 give 37 312 1 0
+@ 4 give 39 310 1 0
+@ 4 give 36 313 1 0
+@ 4 tp 31.5 10 0.5
+@ 4 look 90.00 10.05
+@ 4 health 20
+@ 5 look 119.74 14.20
+@ 6 spawn Skeleton 27 11 -3
+@ 6 spawn Skeleton 28 11 -2
+@ 6 spawn Skeleton 27 11 -1
+@ 6 spawn Skeleton 28 11 0
+@ 6 spawn Skeleton 27 11 1
+@ 6 spawn Skeleton 28 11 2
+@ 6 spawn Skeleton 27 11 3
+@ 6 spawn Spider 30 10 -2
+@ 6 spawn Spider 30 10 0
+@ 6 spawn Spider 30 10 2
+@ 6 spawn Zombie 32 10 2
+@ 9 health 20
+@ 10 look 111.80 20.75
+@ 14 health 20
+@ 15 look 90.00 34.22
+@ 19 health 20
+@ 20 look 26.57 42.37
+@ 24 health 20
+@ 25 look 60.26 14.20
+@ 29 health 20
+@ 30 look 128.66 17.67
+@ 34 health 20
+@ 35 look 123.69 29.50
+@ 39 health 20
+@ 40 look 90.00 63.89
+@ 44 health 20
+@ 45 look 74.05 15.65
+@ 49 health 20
+@ 50 look 51.34 17.67
+@ 54 health 20
+@ 55 look 143.13 22.20
+@ 59 health 20
+@ 60 look 153.43 42.37
+@ 64 health 20
+@ 65 look 90.00 16.25
+@ 69 health 20
+@ 70 look 68.20 20.75
+@ 74 health 20
+@ 75 look 36.87 22.20
+@ 79 health 20
+@ 80 look 165.96 26.32
+@ 84 health 20
+@ 85 look 105.95 15.65
+@ 89 health 20
+@ 90 look 90.00 22.20
+@ 94 health 20
+@ 95 look 56.31 29.50
+@ 99 health 20
+@ 100 look 14.04 26.32
+@ 104 health 20
+@ 105 look 119.74 14.20
+@ 109 health 20
+@ 110 look 111.80 20.75
+@ 114 health 20
+@ 115 look 90.00 34.22
+@ 119 health 20
+@ 120 look 26.57 42.37
+@ 124 health 20
+@ 125 look 60.26 14.20
+@ 129 health 20
+@ 130 look 128.66 17.67
+@ 134 health 20
+@ 135 look 123.69 29.50
+@ 139 health 20
+@ 140 look 90.00 63.89
+@ 144 health 20
+@ 145 look 74.05 15.65
+@ 149 health 20
+@ 150 look 51.34 17.67
+@ 154 health 20
+@ 155 look 143.13 22.20
+@ 159 health 20
+@ 160 look 153.43 42.37
+@ 164 health 20
+@ 165 look 90.00 16.25
+@ 169 health 20
+@ 170 look 68.20 20.75
+@ 174 health 20
+@ 175 look 36.87 22.20
+@ 179 health 20
+@ 180 look 165.96 26.32
+@ 184 health 20
+@ 185 look 105.95 15.65
+@ 189 health 20
+@ 190 look 90.00 22.20
+@ 194 health 20
+@ 195 look 56.31 29.50
+@ 199 health 20
+@ 200 look 14.04 26.32
+@ 204 health 20
+@ 205 look 119.74 14.20
+@ 209 health 20
+@ 210 look 111.80 20.75
+@ 214 health 20
+@ 215 look 90.00 34.22
+@ 219 health 20
+@ 220 look 26.57 42.37
+@ 224 kill 20
+@ 224 respawn
+@ 224 fill 26 10 -4 34 13 4 0 0
+@ 224 clear
+@ 226 time 14000
+@ 226 tp 0.5 10 30.5
+@ 226 look 0 0
+@ 226 fill -1 10 34 1 10 36 30 0
+@ 226 give 38 311 1 0
+@ 226 give 37 312 1 0
+@ 226 give 39 310 1 0
+@ 226 give 36 313 1 0
+@ 226 health 20
+@ 227 spawn Creeper 0 10 35
+@ 227 spawn Skeleton -1 10 37
+@ 227 spawn Skeleton 0 10 37
+@ 227 spawn Skeleton 1 10 37
+@ 227 spawn Skeleton -1 10 38
+@ 227 spawn Skeleton 0 10 38
+@ 227 spawn Skeleton 1 10 38
+@ 227 spawn Skeleton -1 10 39
+@ 227 spawn Skeleton 0 10 39
+@ 227 spawn Skeleton 1 10 39
+@ 228 give 0 276 1 0
+@ 228 tp 0.5 10 32.9
+@ 228 key h1 down
+@ 228 look -0.00 13.41
+@ 229 key h1 up
+@ 229 mouse 0 down
+@ 230 mouse 0 up
+@ 231 tp 0.5 10 30.5
+@ 231 health 20
+@ 236 health 20
+@ 241 health 20
+@ 246 health 20
+@ 251 health 20
+@ 256 health 20
+@ 261 health 20
+@ 266 health 20
+@ 271 health 20
+@ 276 health 20
+@ 281 health 20
+@ 286 health 20
+@ 291 health 20
+@ 296 health 20
+@ 301 health 20
+@ 306 health 20
+@ 311 health 20
+@ 316 health 20
+@ 321 health 20
+@ 326 health 20
+@ 331 health 20
+@ 336 health 20
+@ 341 health 20
+@ 346 health 20
+@ 351 health 20
+@ 356 health 20
+@ 361 health 20
+@ 366 health 20
+@ 371 health 20
+@ 376 health 20
+@ 381 health 20
+@ 386 health 20
+@ 391 health 20
+@ 396 health 20
+@ 401 health 20
+@ 406 health 20
+@ 411 health 20
+@ 416 health 20
+@ 421 health 20
+@ 426 health 20
+@ 431 health 20
+@ 436 health 20
+@ 441 health 20
+@ 446 health 20
+@ 451 health 20
+@ 456 health 20
+@ 461 health 20
+@ 466 health 20
+@ 471 health 20
+@ 476 health 20
+@ 481 health 20
+@ 486 health 20
+@ 491 health 20
+@ 496 health 20
+@ 501 health 20
+@ 506 health 20
+@ 511 health 20
+@ 516 health 20
+@ 521 health 20
+@ 526 kill 40
+@ 526 respawn
+@ 526 time 1000
+@ 526 fill -3 10 34 3 12 40 0 0
+@ 532 fill -6 6 30 6 9 42 1 0
+@ 532 kill 60
+@ 532 clear
+@ 532 health 20
+@ 534 fill -2 10 -14 4 12 -8 49 0
+@ 534 fill -1 10 -13 3 12 -9 0 0
+@ 534 tp 1.5 10 -10.5
+@ 534 health 20
+@ 534 give 38 311 1 0
+@ 534 give 37 312 1 0
+@ 534 give 39 310 1 0
+@ 534 give 36 313 1 0
+@ 534 spawn Zombie -1 10 -13
+@ 534 spawn Zombie 0 10 -13
+@ 534 spawn Zombie 1 10 -13
+@ 534 spawn Zombie 2 10 -13
+@ 534 spawn Zombie 3 10 -13
+@ 534 spawn Zombie -1 10 -12
+@ 534 spawn Zombie 0 10 -12
+@ 534 spawn Zombie 1 10 -12
+@ 534 spawn Zombie 2 10 -12
+@ 534 spawn Zombie 3 10 -12
+@ 534 spawn Zombie -1 10 -11
+@ 534 spawn Zombie 0 10 -11
+@ 534 spawn Zombie 1 10 -11
+@ 534 spawn Zombie 2 10 -11
+@ 534 spawn Zombie 3 10 -11
+@ 534 spawn Zombie -1 10 -10
+@ 534 spawn Zombie 0 10 -10
+@ 534 spawn Zombie 1 10 -10
+@ 534 spawn Zombie 2 10 -10
+@ 534 spawn Zombie 3 10 -10
+@ 534 health 20
+@ 539 health 20
+@ 544 health 20
+@ 549 health 20
+@ 554 health 20
+@ 559 health 20
+@ 564 health 20
+@ 569 health 20
+@ 574 key escape down
+@ 575 key escape up
+@ 577 button 0
+@ 579 button 9
+@ 580 button 9
+@ 582 respawn
+@ 584 respawn
+@ 590 key escape down
+@ 591 key escape up
+@ 593 button 0
+@ 595 button 9
+@ 596 button 9
+@ 598 respawn
+@ 600 respawn
+@ 603 fill -2 10 -14 4 12 -8 49 0
+@ 603 fill -1 10 -13 3 12 -9 0 0
+@ 603 tp 1.5 10 -10.5
+@ 603 health 20
+@ 603 give 38 311 1 0
+@ 603 give 37 312 1 0
+@ 603 give 39 310 1 0
+@ 603 give 36 313 1 0
+@ 603 spawn Zombie -1 10 -13
+@ 603 spawn Zombie 0 10 -13
+@ 603 spawn Zombie 1 10 -13
+@ 603 spawn Zombie 2 10 -13
+@ 603 spawn Zombie 3 10 -13
+@ 603 spawn Zombie -1 10 -12
+@ 603 spawn Zombie 0 10 -12
+@ 603 spawn Zombie 1 10 -12
+@ 603 spawn Zombie 2 10 -12
+@ 603 spawn Zombie 3 10 -12
+@ 603 spawn Zombie -1 10 -11
+@ 603 spawn Zombie 0 10 -11
+@ 603 spawn Zombie 1 10 -11
+@ 603 spawn Zombie 2 10 -11
+@ 603 spawn Zombie 3 10 -11
+@ 603 spawn Zombie -1 10 -10
+@ 603 spawn Zombie 0 10 -10
+@ 603 spawn Zombie 1 10 -10
+@ 603 spawn Zombie 2 10 -10
+@ 603 spawn Zombie 3 10 -10
+@ 603 health 20
+@ 608 health 20
+@ 613 health 20
+@ 618 health 20
+@ 623 health 20
+@ 628 health 20
+@ 633 health 20
+@ 638 health 20
+@ 646 key escape down
+@ 647 key escape up
+@ 649 button 0
+@ 651 button 9
+@ 652 button 9
+@ 654 respawn
+@ 656 respawn
+@ 662 key escape down
+@ 663 key escape up
+@ 665 button 0
+@ 667 button 9
+@ 668 button 9
+@ 670 respawn
+@ 672 respawn
+@ 675 fill -2 10 -14 4 12 -8 49 0
+@ 675 fill -1 10 -13 3 12 -9 0 0
+@ 675 tp 1.5 10 -10.5
+@ 675 health 20
+@ 675 give 38 311 1 0
+@ 675 give 37 312 1 0
+@ 675 give 39 310 1 0
+@ 675 give 36 313 1 0
+@ 675 spawn Zombie -1 10 -13
+@ 675 spawn Zombie 0 10 -13
+@ 675 spawn Zombie 1 10 -13
+@ 675 spawn Zombie 2 10 -13
+@ 675 spawn Zombie 3 10 -13
+@ 675 spawn Zombie -1 10 -12
+@ 675 spawn Zombie 0 10 -12
+@ 675 spawn Zombie 1 10 -12
+@ 675 spawn Zombie 2 10 -12
+@ 675 spawn Zombie 3 10 -12
+@ 675 spawn Zombie -1 10 -11
+@ 675 spawn Zombie 0 10 -11
+@ 675 spawn Zombie 1 10 -11
+@ 675 spawn Zombie 2 10 -11
+@ 675 spawn Zombie 3 10 -11
+@ 675 spawn Zombie -1 10 -10
+@ 675 spawn Zombie 0 10 -10
+@ 675 spawn Zombie 1 10 -10
+@ 675 spawn Zombie 2 10 -10
+@ 675 spawn Zombie 3 10 -10
+@ 675 health 20
+@ 680 health 20
+@ 685 health 20
+@ 690 health 20
+@ 695 health 20
+@ 700 health 20
+@ 705 health 20
+@ 710 health 20
+@ 715 health 20
+@ 721 key escape down
+@ 722 key escape up
+@ 724 button 0
+@ 726 button 9
+@ 727 button 9
+@ 729 respawn
+@ 731 respawn
+@ 737 key escape down
+@ 738 key escape up
+@ 740 button 0
+@ 742 button 9
+@ 743 button 9
+@ 745 respawn
+@ 747 respawn
+@ 750 fill -2 10 -14 4 12 -8 49 0
+@ 750 fill -1 10 -13 3 12 -9 0 0
+@ 750 tp 1.5 10 -10.5
+@ 750 health 20
+@ 750 give 38 311 1 0
+@ 750 give 37 312 1 0
+@ 750 give 39 310 1 0
+@ 750 give 36 313 1 0
+@ 750 spawn Zombie -1 10 -13
+@ 750 spawn Zombie 0 10 -13
+@ 750 spawn Zombie 1 10 -13
+@ 750 spawn Zombie 2 10 -13
+@ 750 spawn Zombie 3 10 -13
+@ 750 spawn Zombie -1 10 -12
+@ 750 spawn Zombie 0 10 -12
+@ 750 spawn Zombie 1 10 -12
+@ 750 spawn Zombie 2 10 -12
+@ 750 spawn Zombie 3 10 -12
+@ 750 spawn Zombie -1 10 -11
+@ 750 spawn Zombie 0 10 -11
+@ 750 spawn Zombie 1 10 -11
+@ 750 spawn Zombie 2 10 -11
+@ 750 spawn Zombie 3 10 -11
+@ 750 spawn Zombie -1 10 -10
+@ 750 spawn Zombie 0 10 -10
+@ 750 spawn Zombie 1 10 -10
+@ 750 spawn Zombie 2 10 -10
+@ 750 spawn Zombie 3 10 -10
+@ 750 health 20
+@ 755 health 20
+@ 760 health 20
+@ 765 health 20
+@ 770 health 20
+@ 775 health 20
+@ 780 health 20
+@ 785 health 20
+@ 790 health 20
+@ 799 key escape down
+@ 800 key escape up
+@ 802 button 0
+@ 804 button 9
+@ 805 button 9
+@ 807 respawn
+@ 809 respawn
+@ 815 key escape down
+@ 816 key escape up
+@ 818 button 0
+@ 820 button 9
+@ 821 button 9
+@ 823 respawn
+@ 825 respawn
+@ 828 fill -2 10 -14 4 12 -8 49 0
+@ 828 fill -1 10 -13 3 12 -9 0 0
+@ 828 tp 1.5 10 -10.5
+@ 828 health 20
+@ 828 give 38 311 1 0
+@ 828 give 37 312 1 0
+@ 828 give 39 310 1 0
+@ 828 give 36 313 1 0
+@ 828 spawn Zombie -1 10 -13
+@ 828 spawn Zombie 0 10 -13
+@ 828 spawn Zombie 1 10 -13
+@ 828 spawn Zombie 2 10 -13
+@ 828 spawn Zombie 3 10 -13
+@ 828 spawn Zombie -1 10 -12
+@ 828 spawn Zombie 0 10 -12
+@ 828 spawn Zombie 1 10 -12
+@ 828 spawn Zombie 2 10 -12
+@ 828 spawn Zombie 3 10 -12
+@ 828 spawn Zombie -1 10 -11
+@ 828 spawn Zombie 0 10 -11
+@ 828 spawn Zombie 1 10 -11
+@ 828 spawn Zombie 2 10 -11
+@ 828 spawn Zombie 3 10 -11
+@ 828 spawn Zombie -1 10 -10
+@ 828 spawn Zombie 0 10 -10
+@ 828 spawn Zombie 1 10 -10
+@ 828 spawn Zombie 2 10 -10
+@ 828 spawn Zombie 3 10 -10
+@ 828 health 20
+@ 833 health 20
+@ 838 health 20
+@ 843 health 20
+@ 848 health 20
+@ 853 health 20
+@ 858 health 20
+@ 863 health 20
+@ 868 health 20
+@ 873 health 20
+@ 880 key escape down
+@ 881 key escape up
+@ 883 button 0
+@ 885 button 9
+@ 886 button 9
+@ 888 respawn
+@ 890 respawn
+@ 896 key escape down
+@ 897 key escape up
+@ 899 button 0
+@ 901 button 9
+@ 902 button 9
+@ 904 respawn
+@ 906 respawn
+@ 909 fill -2 10 -14 4 12 -8 0 0
+@ 909 kill 40
+@ 910 respawn
+@ 910 clear
+@ 910 fill -1 7 -30 1 9 -28 1 0
+@ 910 set 0 9 -29 0 0
+@ 910 spawn Cow 0 9 -29
+@ 910 spawn Cow 0 9 -29
+@ 910 spawn Cow 0 9 -29
+@ 910 spawn Cow 0 9 -29
+@ 910 spawn Cow 0 9 -29
+@ 910 spawn Cow 0 9 -29
+@ 910 spawn Cow 0 9 -29
+@ 910 spawn Cow 0 9 -29
+@ 910 give 0 344 16 0
+@ 910 give 1 346 1 0
+@ 910 give 2 332 16 0
+@ 910 key h1 down
+@ 911 tp 0.5 10 -26.6
+@ 911 look -180.00 40.70
+@ 911 key h1 up
+@ 912 look 176.99 43.73
+@ 913 mouse 1 down
+@ 914 mouse 1 up
+@ 916 look 177.89 43.27
+@ 917 mouse 1 down
+@ 918 mouse 1 up
+@ 920 look 178.79 42.80
+@ 921 mouse 1 down
+@ 922 mouse 1 up
+@ 924 look 179.70 42.32
+@ 925 mouse 1 down
+@ 926 mouse 1 up
+@ 928 look -179.40 41.82
+@ 929 mouse 1 down
+@ 930 mouse 1 up
+@ 932 look -178.49 41.30
+@ 933 mouse 1 down
+@ 934 mouse 1 up
+@ 936 look -177.59 40.77
+@ 937 mouse 1 down
+@ 938 mouse 1 up
+@ 940 look -176.69 40.23
+@ 941 mouse 1 down
+@ 942 mouse 1 up
+@ 944 key h2 down
+@ 945 key h2 up
+@ 946 look 176.99 43.73
+@ 947 mouse 1 down
+@ 948 mouse 1 up
+@ 952 look 177.89 43.27
+@ 953 mouse 1 down
+@ 954 mouse 1 up
+@ 958 look 178.79 42.80
+@ 959 mouse 1 down
+@ 960 mouse 1 up
+@ 964 look 179.70 42.32
+@ 965 mouse 1 down
+@ 966 mouse 1 up
+@ 970 look -179.40 41.82
+@ 971 mouse 1 down
+@ 972 mouse 1 up
+@ 976 look -178.49 41.30
+@ 977 mouse 1 down
+@ 978 mouse 1 up
+@ 982 look -177.59 40.77
+@ 983 mouse 1 down
+@ 984 mouse 1 up
+@ 988 look -176.69 40.23
+@ 989 mouse 1 down
+@ 990 mouse 1 up
+@ 998 kill 30
+@ 998 clear
+@ 998 fill -1 10 -30 1 11 -28 1 0
+@ 998 set 0 11 -29 0 0
+@ 998 spawn Cow 0 11 -29
+@ 998 spawn Cow 0 11 -29
+@ 998 spawn Cow 0 11 -29
+@ 998 spawn Cow 0 11 -29
+@ 998 spawn Cow 0 11 -29
+@ 998 spawn Cow 0 11 -29
+@ 998 spawn Cow 0 11 -29
+@ 998 spawn Cow 0 11 -29
+@ 998 tp 0.5 10 -31.5
+@ 998 look 0 -10
+@ 998 spawn Ghast 0 11 -10
+@ 998 give 38 311 1 0
+@ 998 health 20
+@ 998 tp 0.5 10 -31.5
+@ 1003 health 20
+@ 1003 tp 0.5 10 -31.5
+@ 1008 health 20
+@ 1008 tp 0.5 10 -31.5
+@ 1013 health 20
+@ 1013 tp 0.5 10 -31.5
+@ 1018 health 20
+@ 1018 tp 0.5 10 -31.5
+@ 1023 health 20
+@ 1023 tp 0.5 10 -31.5
+@ 1028 health 20
+@ 1028 tp 0.5 10 -31.5
+@ 1033 health 20
+@ 1033 tp 0.5 10 -31.5
+@ 1038 health 20
+@ 1038 tp 0.5 10 -31.5
+@ 1043 health 20
+@ 1043 tp 0.5 10 -31.5
+@ 1048 health 20
+@ 1048 tp 0.5 10 -31.5
+@ 1053 health 20
+@ 1053 tp 0.5 10 -31.5
+@ 1058 health 20
+@ 1058 tp 0.5 10 -31.5
+@ 1063 health 20
+@ 1063 tp 0.5 10 -31.5
+@ 1068 health 20
+@ 1068 tp 0.5 10 -31.5
+@ 1073 health 20
+@ 1073 tp 0.5 10 -31.5
+@ 1078 health 20
+@ 1078 tp 0.5 10 -31.5
+@ 1083 health 20
+@ 1083 tp 0.5 10 -31.5
+@ 1088 health 20
+@ 1088 tp 0.5 10 -31.5
+@ 1093 health 20
+@ 1093 tp 0.5 10 -31.5
+@ 1098 health 20
+@ 1098 tp 0.5 10 -31.5
+@ 1103 health 20
+@ 1103 tp 0.5 10 -31.5
+@ 1108 health 20
+@ 1108 tp 0.5 10 -31.5
+@ 1113 health 20
+@ 1113 tp 0.5 10 -31.5
+@ 1118 health 20
+@ 1118 tp 0.5 10 -31.5
+@ 1123 health 20
+@ 1123 tp 0.5 10 -31.5
+@ 1128 health 20
+@ 1128 tp 0.5 10 -31.5
+@ 1133 health 20
+@ 1133 tp 0.5 10 -31.5
+@ 1138 health 20
+@ 1138 tp 0.5 10 -31.5
+@ 1143 health 20
+@ 1143 tp 0.5 10 -31.5
+@ 1148 health 20
+@ 1148 tp 0.5 10 -31.5
+@ 1153 health 20
+@ 1153 tp 0.5 10 -31.5
+@ 1158 health 20
+@ 1158 tp 0.5 10 -31.5
+@ 1163 health 20
+@ 1163 tp 0.5 10 -31.5
+@ 1168 health 20
+@ 1168 tp 0.5 10 -31.5
+@ 1173 health 20
+@ 1173 tp 0.5 10 -31.5
+@ 1178 health 20
+@ 1178 tp 0.5 10 -31.5
+@ 1183 health 20
+@ 1183 tp 0.5 10 -31.5
+@ 1188 health 20
+@ 1188 tp 0.5 10 -31.5
+@ 1193 health 20
+@ 1193 tp 0.5 10 -31.5
+@ 1198 health 20
+@ 1198 tp 0.5 10 -31.5
+@ 1203 health 20
+@ 1203 tp 0.5 10 -31.5
+@ 1208 health 20
+@ 1208 tp 0.5 10 -31.5
+@ 1213 health 20
+@ 1213 tp 0.5 10 -31.5
+@ 1218 kill 60
+@ 1218 clear
+@ 1218 fill -1 10 -30 1 11 -28 0 0
+@ 1220 tp 0.5 10 20.6
+@ 1220 look -0.00 -5.57
+@ 1221 spawn Ghast 0 10 24
+@ 1223 mouse 0 down
+@ 1224 mouse 0 up
+@ 1225 mouse 0 down
+@ 1226 mouse 0 up
+@ 1228 kill 60
