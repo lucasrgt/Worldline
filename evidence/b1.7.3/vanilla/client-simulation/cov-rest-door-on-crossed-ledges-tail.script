@@ -1,0 +1,46 @@
+client-script 1
+# a door from the Nether that finds only ledges one block wide: two crosses, so that both directions
+# fit in more than one place
+seed 17320110709
+world flat
+render frames
+rand-seed 17320702200
+dist-seed 17320702201
+math-seed 17320702202
+entity-seed 17320702203
+container-seed 17320702204
+display-seed 17320702205
+difficulty 2
+ticks 280
+digest-every 70
+entity-radius 16
+trace 5
+@ 0 fill -30 6 -30 30 9 30 1 0
+@ 0 fill -30 10 -30 30 18 30 0 0
+@ 0 clear
+@ 0 tp 0.5 10 0.5
+@ 0 time 1000
+@ 0 key h1 down
+@ 1 key h1 up
+@ 6 fill 299 0 -21 341 20 21 0 0
+@ 6 fill 299 -63 -21 341 -1 21 1 0
+@ 6 fill 299 0 -21 341 0 21 9 0
+@ 6 fill 317 0 4 320 0 4 1 0
+@ 6 fill 318 0 3 318 0 6 1 0
+@ 6 fill 330 0 10 333 0 10 1 0
+@ 6 fill 331 0 9 331 0 12 1 0
+@ 6 fill -1 10 4 2 14 4 49 0
+@ 6 fill 0 11 4 1 13 4 0 0
+@ 6 set 0 11 4 51 0
+@ 8 tp 0.9 11 6.5
+@ 30 tp 0.9 11 4.5
+@ 30 health 20
+@ 138 health 20
+@ 138 fill 36 9 -4 45 15 4 87 0
+@ 138 fill 37 11 -3 44 14 3 0 0
+@ 139 fill 39 10 0 42 14 0 49 0
+@ 139 fill 40 11 0 41 13 0 0 0
+@ 139 set 40 11 0 51 0
+@ 141 tp 40.5 11 2.5
+@ 154 tp 40.9 11 0.5
+@ 198 health 20

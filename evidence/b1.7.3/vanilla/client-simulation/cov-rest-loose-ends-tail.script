@@ -1,0 +1,193 @@
+client-script 1
+# rails pushed along, a blast beside a moving stone, a button set from the side, arrows at rest, a pig that
+# dies on the hook, a ghast far away with its number, tall grass that burns in the rain,
+# fire whose stone is taken away, a catch in the rain
+seed 17320110709
+world flat
+render frames
+rand-seed 17320702110
+dist-seed 17320702111
+math-seed 17320702112
+entity-seed 17320702113
+container-seed 17320702114
+display-seed 17320702115
+difficulty 2
+ticks 423
+digest-every 105
+entity-radius 16
+trace 5
+@ 0 fill -30 6 -30 30 9 30 1 0
+@ 0 fill -30 10 -30 30 18 30 0 0
+@ 0 clear
+@ 0 tp 0.5 10 0.5
+@ 0 time 1000
+@ 0 key h1 down
+@ 1 key h1 up
+@ 4 set 6 10 4 33 5
+@ 4 set 7 10 4 66 0
+@ 4 set 6 10 6 33 5
+@ 4 set 7 10 6 27 0
+@ 4 set 6 10 8 33 4
+@ 4 set 5 10 8 66 0
+@ 4 set 6 10 10 33 5
+@ 4 set 7 10 10 28 0
+@ 7 set 5 10 4 76 5
+@ 7 set 5 10 6 76 5
+@ 7 set 7 10 8 76 5
+@ 7 set 5 10 10 76 5
+@ 16 set 14 10 -14 33 1
+@ 16 set 14 11 -14 1 0
+@ 16 set 19 10 -14 33 1
+@ 16 set 19 11 -14 1 0
+@ 16 set 24 10 -14 33 1
+@ 16 set 24 11 -14 1 0
+@ 16 set 29 10 -14 33 1
+@ 16 set 29 11 -14 1 0
+@ 18 set 13 10 -14 76 5
+@ 18 spawn PrimedTnt 15 11 -14
+@ 22 set 18 10 -14 76 5
+@ 23 spawn PrimedTnt 20 11 -14
+@ 26 set 23 10 -14 76 5
+@ 26 spawn PrimedTnt 25 11 -14
+@ 30 set 28 10 -14 76 5
+@ 31 spawn PrimedTnt 30 11 -14
+@ 40 give 0 77 4 0
+@ 40 set -2 10 -6 1 0
+@ 40 set -1 10 -5 33 1
+@ 40 set -2 10 -5 29 2
+@ 40 fill -2 12 -5 -1 12 -5 1 0
+@ 40 set -10 10 -6 1 0
+@ 40 set -9 10 -5 33 1
+@ 40 set -10 10 -5 29 2
+@ 40 fill -10 12 -5 -9 12 -5 1 0
+@ 40 set -8 10 -6 1 0
+@ 41 fill -2 13 -5 -1 13 -5 69 13
+@ 41 fill -10 13 -5 -9 13 -5 69 13
+@ 43 tp 1.2 10 -5.6
+@ 43 look 87.40 26.96
+@ 46 mouse 1 down
+@ 47 mouse 1 up
+@ 49 tp -8.3 10 -8.4
+@ 49 look 13.13 19.98
+@ 52 mouse 1 down
+@ 53 mouse 1 up
+@ 56 fill -11 10 -6 1 13 -5 0 0
+@ 56 set -3 10 -8 1 0
+@ 56 set -2 10 -7 33 1
+@ 56 set -2 10 -8 29 4
+@ 56 fill -2 12 -8 -2 12 -7 1 0
+@ 57 fill -2 13 -8 -2 13 -7 69 13
+@ 59 tp -2.4 10 -4.6
+@ 59 look 177.61 25.00
+@ 62 mouse 1 down
+@ 63 mouse 1 up
+@ 66 fill -3 10 -8 -2 13 -7 0 0
+@ 66 spawn Arrow 3 14 -3
+@ 66 spawn Arrow 4 17 -3
+@ 66 spawn Snowball 5 15 -3
+@ 66 spawn Arrow -3 11 -3
+@ 86 give 0 346 1 0
+@ 86 tp 0.5 10 0.5
+@ 86 fill -1 13 -4 1 16 -3 20 0
+@ 86 fill 0 14 -3 0 15 -3 0 0
+@ 86 spawn Pig 0 14 -3
+@ 87 look -180.00 -48.41
+@ 90 mouse 1 down
+@ 91 mouse 1 up
+@ 108 kill 4
+@ 114 fill -1 13 -4 1 16 -2 0 0
+@ 114 mouse 1 down
+@ 115 mouse 1 up
+@ 117 mouse 1 down
+@ 118 mouse 1 up
+@ 120 kill 40
+@ 120 clear
+@ 123 key 61 down
+@ 123 spawn Ghast 0 20 -74
+@ 123 spawn Ghast 0 20 74
+@ 123 time 6000
+@ 124 key 61 up
+@ 124 look -180.00 -7.98
+@ 133 look -0.00 -7.98
+@ 143 key 61 down
+@ 144 key 61 up
+@ 145 kill 120
+@ 147 fill 8 9 8 8 9 20 2 0
+@ 147 fill 9 9 8 9 9 20 87 0
+@ 147 fill 10 9 8 10 9 20 2 0
+@ 147 fill 11 9 8 11 9 20 87 0
+@ 147 fill 12 9 8 12 9 20 2 0
+@ 147 fill 13 9 8 13 9 20 87 0
+@ 147 fill 14 9 8 14 9 20 2 0
+@ 147 fill 15 9 8 15 9 20 87 0
+@ 147 fill 16 9 8 16 9 20 2 0
+@ 147 fill 17 9 8 17 9 20 87 0
+@ 147 fill 18 9 8 18 9 20 2 0
+@ 147 fill 19 9 8 19 9 20 87 0
+@ 147 fill 20 9 8 20 9 20 2 0
+@ 147 fill 20 10 8 20 10 20 31 1
+@ 147 fill 19 10 8 19 10 20 51 0
+@ 147 fill 18 10 8 18 10 20 31 1
+@ 147 fill 17 10 8 17 10 20 51 0
+@ 147 fill 16 10 8 16 10 20 31 1
+@ 147 fill 15 10 8 15 10 20 51 0
+@ 147 fill 14 10 8 14 10 20 31 1
+@ 147 fill 13 10 8 13 10 20 51 0
+@ 147 fill 12 10 8 12 10 20 31 1
+@ 147 fill 11 10 8 11 10 20 51 0
+@ 147 fill 10 10 8 10 10 20 31 1
+@ 147 fill 9 10 8 9 10 20 51 0
+@ 147 fill 8 10 8 8 10 20 31 1
+@ 147 weather rain 5900
+@ 147 set -20 9 -28 1 0
+@ 147 set -19 10 -28 33 5
+@ 147 set -18 10 -28 1 0
+@ 147 set -20 9 -25 1 0
+@ 147 set -19 10 -25 33 5
+@ 147 set -18 10 -25 1 0
+@ 147 set -20 9 -22 1 0
+@ 147 set -19 10 -22 33 5
+@ 147 set -18 10 -22 1 0
+@ 147 set -20 9 -19 1 0
+@ 147 set -19 10 -19 33 5
+@ 147 set -18 10 -19 1 0
+@ 147 set -20 9 -16 1 0
+@ 147 set -19 10 -16 33 5
+@ 147 set -18 10 -16 1 0
+@ 147 set -20 9 -13 1 0
+@ 147 set -19 10 -13 33 5
+@ 147 set -18 10 -13 1 0
+@ 147 set -20 9 -10 1 0
+@ 147 set -19 10 -10 33 5
+@ 147 set -18 10 -10 1 0
+@ 147 set -20 9 -7 1 0
+@ 147 set -19 10 -7 33 5
+@ 147 set -18 10 -7 1 0
+@ 147 fill -21 13 -29 -15 13 -4 20 0
+@ 149 set -18 11 -28 51 0
+@ 149 set -18 11 -25 51 0
+@ 149 set -18 11 -22 51 0
+@ 149 set -18 11 -19 51 0
+@ 149 set -18 11 -16 51 0
+@ 149 set -18 11 -13 51 0
+@ 149 set -18 11 -10 51 0
+@ 149 set -18 11 -7 51 0
+@ 184 set -20 10 -28 76 5
+@ 185 set -20 10 -25 76 5
+@ 186 set -20 10 -22 76 5
+@ 187 set -20 10 -19 76 5
+@ 188 set -20 10 -16 76 5
+@ 189 set -20 10 -13 76 5
+@ 190 set -20 10 -10 76 5
+@ 191 set -20 10 -7 76 5
+@ 197 fill -9 9 6 2 9 20 9 0
+@ 197 fill -9 8 6 2 8 20 9 0
+@ 197 give 0 346 1 0
+@ 198 tp -3.5 10 4.5
+@ 198 look -0.00 11.45
+@ 201 mouse 1 down
+@ 202 mouse 1 up
+@ 207 mouse 1 down
+@ 208 mouse 1 up
+@ 391 mouse 1 down
+@ 392 mouse 1 up

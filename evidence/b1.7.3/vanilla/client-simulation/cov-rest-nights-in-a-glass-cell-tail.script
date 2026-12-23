@@ -1,0 +1,270 @@
+client-script 1
+# nights in a bed that stands in rock near the top of the world, where starts are looked for up to the last
+# layer, then in one that hangs in a glass cell in a dark hall: monsters below it that cannot climb
+seed 17320110709
+world flat
+render frames
+rand-seed 17320702300
+dist-seed 17320702301
+math-seed 17320702302
+entity-seed 17320702303
+container-seed 17320702304
+display-seed 17320702305
+difficulty 2
+ticks 3814
+digest-every 953
+entity-radius 16
+trace 5
+@ 0 fill -34 44 -34 34 61 34 1 0
+@ 0 fill -34 62 -34 34 63 34 1 0
+@ 0 fill -33 62 -33 33 63 33 9 0
+@ 0 fill 0 52 0 0 54 2 0 0
+@ 0 clear
+@ 0 time 14000
+@ 0 set 0 52 2 26 2
+@ 0 set 0 52 1 26 10
+@ 0 tp 0.5 52 0.5
+@ 0 fill -9 -27 -9 9 -15 9 0 0
+@ 0 fill -1 -24 -1 1 -20 3 20 0
+@ 0 fill -1 -24 -1 1 -24 3 1 0
+@ 0 fill 0 -23 0 0 -21 2 0 0
+@ 0 set 0 -23 2 26 2
+@ 0 set 0 -23 1 26 10
+@ 4 time 14000
+@ 4 tp 0.5 52 0.5
+@ 4 health 20
+@ 4 look -0.00 50.66
+@ 6 mouse 1 down
+@ 7 mouse 1 up
+@ 114 kill 60
+@ 116 time 14000
+@ 116 tp 0.5 52 0.5
+@ 116 health 20
+@ 116 look -0.00 50.66
+@ 118 mouse 1 down
+@ 119 mouse 1 up
+@ 226 kill 60
+@ 228 time 14000
+@ 228 tp 0.5 52 0.5
+@ 228 health 20
+@ 228 look -0.00 50.66
+@ 230 mouse 1 down
+@ 231 mouse 1 up
+@ 338 kill 60
+@ 340 time 14000
+@ 340 tp 0.5 52 0.5
+@ 340 health 20
+@ 340 look -0.00 50.66
+@ 342 mouse 1 down
+@ 343 mouse 1 up
+@ 450 kill 60
+@ 452 time 14000
+@ 452 tp 0.5 -23 0.5
+@ 452 health 20
+@ 452 look -0.00 50.66
+@ 454 mouse 1 down
+@ 455 mouse 1 up
+@ 562 kill 60
+@ 564 time 14000
+@ 564 tp 0.5 -23 0.5
+@ 564 health 20
+@ 564 look -0.00 50.66
+@ 566 mouse 1 down
+@ 567 mouse 1 up
+@ 674 kill 60
+@ 676 time 14000
+@ 676 tp 0.5 -23 0.5
+@ 676 health 20
+@ 676 look -0.00 50.66
+@ 678 mouse 1 down
+@ 679 mouse 1 up
+@ 786 kill 60
+@ 788 time 14000
+@ 788 tp 0.5 -23 0.5
+@ 788 health 20
+@ 788 look -0.00 50.66
+@ 790 mouse 1 down
+@ 791 mouse 1 up
+@ 898 kill 60
+@ 900 time 14000
+@ 900 tp 0.5 -23 0.5
+@ 900 health 20
+@ 900 look -0.00 50.66
+@ 902 mouse 1 down
+@ 903 mouse 1 up
+@ 1010 kill 60
+@ 1012 time 14000
+@ 1012 tp 0.5 -23 0.5
+@ 1012 health 20
+@ 1012 look -0.00 50.66
+@ 1014 mouse 1 down
+@ 1015 mouse 1 up
+@ 1122 kill 60
+@ 1124 time 14000
+@ 1124 tp 0.5 -23 0.5
+@ 1124 health 20
+@ 1124 look -0.00 50.66
+@ 1126 mouse 1 down
+@ 1127 mouse 1 up
+@ 1234 kill 60
+@ 1236 time 14000
+@ 1236 tp 0.5 -23 0.5
+@ 1236 health 20
+@ 1236 look -0.00 50.66
+@ 1238 mouse 1 down
+@ 1239 mouse 1 up
+@ 1346 kill 60
+@ 1348 time 14000
+@ 1348 tp 0.5 -23 0.5
+@ 1348 health 20
+@ 1348 look -0.00 50.66
+@ 1350 mouse 1 down
+@ 1351 mouse 1 up
+@ 1458 kill 60
+@ 1460 time 14000
+@ 1460 tp 0.5 -23 0.5
+@ 1460 health 20
+@ 1460 look -0.00 50.66
+@ 1462 mouse 1 down
+@ 1463 mouse 1 up
+@ 1570 kill 60
+@ 1572 time 14000
+@ 1572 tp 0.5 -23 0.5
+@ 1572 health 20
+@ 1572 look -0.00 50.66
+@ 1574 mouse 1 down
+@ 1575 mouse 1 up
+@ 1682 kill 60
+@ 1684 time 14000
+@ 1684 tp 0.5 -23 0.5
+@ 1684 health 20
+@ 1684 look -0.00 50.66
+@ 1686 mouse 1 down
+@ 1687 mouse 1 up
+@ 1794 kill 60
+@ 1796 time 14000
+@ 1796 tp 0.5 -23 0.5
+@ 1796 health 20
+@ 1796 look -0.00 50.66
+@ 1798 mouse 1 down
+@ 1799 mouse 1 up
+@ 1906 kill 60
+@ 1908 time 14000
+@ 1908 tp 0.5 -23 0.5
+@ 1908 health 20
+@ 1908 look -0.00 50.66
+@ 1910 mouse 1 down
+@ 1911 mouse 1 up
+@ 2018 kill 60
+@ 2020 time 14000
+@ 2020 tp 0.5 -23 0.5
+@ 2020 health 20
+@ 2020 look -0.00 50.66
+@ 2022 mouse 1 down
+@ 2023 mouse 1 up
+@ 2130 kill 60
+@ 2132 time 14000
+@ 2132 tp 0.5 -23 0.5
+@ 2132 health 20
+@ 2132 look -0.00 50.66
+@ 2134 mouse 1 down
+@ 2135 mouse 1 up
+@ 2242 kill 60
+@ 2244 time 14000
+@ 2244 tp 0.5 -23 0.5
+@ 2244 health 20
+@ 2244 look -0.00 50.66
+@ 2246 mouse 1 down
+@ 2247 mouse 1 up
+@ 2354 kill 60
+@ 2356 time 14000
+@ 2356 tp 0.5 -23 0.5
+@ 2356 health 20
+@ 2356 look -0.00 50.66
+@ 2358 mouse 1 down
+@ 2359 mouse 1 up
+@ 2466 kill 60
+@ 2468 time 14000
+@ 2468 tp 0.5 -23 0.5
+@ 2468 health 20
+@ 2468 look -0.00 50.66
+@ 2470 mouse 1 down
+@ 2471 mouse 1 up
+@ 2578 kill 60
+@ 2580 time 14000
+@ 2580 tp 0.5 -23 0.5
+@ 2580 health 20
+@ 2580 look -0.00 50.66
+@ 2582 mouse 1 down
+@ 2583 mouse 1 up
+@ 2690 kill 60
+@ 2692 time 14000
+@ 2692 tp 0.5 -23 0.5
+@ 2692 health 20
+@ 2692 look -0.00 50.66
+@ 2694 mouse 1 down
+@ 2695 mouse 1 up
+@ 2802 kill 60
+@ 2804 time 14000
+@ 2804 tp 0.5 -23 0.5
+@ 2804 health 20
+@ 2804 look -0.00 50.66
+@ 2806 mouse 1 down
+@ 2807 mouse 1 up
+@ 2914 kill 60
+@ 2916 time 14000
+@ 2916 tp 0.5 -23 0.5
+@ 2916 health 20
+@ 2916 look -0.00 50.66
+@ 2918 mouse 1 down
+@ 2919 mouse 1 up
+@ 3026 kill 60
+@ 3028 time 14000
+@ 3028 tp 0.5 -23 0.5
+@ 3028 health 20
+@ 3028 look -0.00 50.66
+@ 3030 mouse 1 down
+@ 3031 mouse 1 up
+@ 3138 kill 60
+@ 3140 time 14000
+@ 3140 tp 0.5 -23 0.5
+@ 3140 health 20
+@ 3140 look -0.00 50.66
+@ 3142 mouse 1 down
+@ 3143 mouse 1 up
+@ 3250 kill 60
+@ 3252 time 14000
+@ 3252 tp 0.5 -23 0.5
+@ 3252 health 20
+@ 3252 look -0.00 50.66
+@ 3254 mouse 1 down
+@ 3255 mouse 1 up
+@ 3362 kill 60
+@ 3364 time 14000
+@ 3364 tp 0.5 -23 0.5
+@ 3364 health 20
+@ 3364 look -0.00 50.66
+@ 3366 mouse 1 down
+@ 3367 mouse 1 up
+@ 3474 kill 60
+@ 3476 time 14000
+@ 3476 tp 0.5 -23 0.5
+@ 3476 health 20
+@ 3476 look -0.00 50.66
+@ 3478 mouse 1 down
+@ 3479 mouse 1 up
+@ 3586 kill 60
+@ 3588 time 14000
+@ 3588 tp 0.5 -23 0.5
+@ 3588 health 20
+@ 3588 look -0.00 50.66
+@ 3590 mouse 1 down
+@ 3591 mouse 1 up
+@ 3698 kill 60
+@ 3700 time 14000
+@ 3700 tp 0.5 -23 0.5
+@ 3700 health 20
+@ 3700 look -0.00 50.66
+@ 3702 mouse 1 down
+@ 3703 mouse 1 up
+@ 3810 kill 60
