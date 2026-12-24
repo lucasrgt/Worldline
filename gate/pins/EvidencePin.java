@@ -150,8 +150,7 @@ final class EvidencePin {
         for (String kind : List.of("loader", "library", "mod"))
             for (int index = 1; pin.containsKey(kind + "." + index); index++) {
                 String[] part = pin.getProperty(kind + "." + index).split("@");
-                Path descriptor = root.resolve(kind.equals("mod") ? "loaders/mods" : "loaders/artifacts")
-                        .resolve(part[0] + ".properties");
+                Path descriptor = ModDescriptors.committed(root, kind, part[0]);
                 require(part.length == 2 && Files.isRegularFile(descriptor)
                         && part[1].equals(load(descriptor).getProperty("expected.sha256")),
                         path + " " + kind + "." + index + " is not a pinned descriptor id@sha256");

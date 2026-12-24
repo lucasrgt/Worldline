@@ -118,6 +118,7 @@ public final class ClientLockstep {
     sources.add(root.resolve("oracles/harness/TwinJava.java"));
     sources.add(root.resolve("oracles/harness/GameJdk.java"));
     sources.add(root.resolve("oracles/harness/ObservedHashes.java"));
+    sources.add(root.resolve("oracles/harness/ModDescriptors.java"));
     sources.add(root.resolve("oracles/harness/FreezeProof.java"));
     for (String ledger : CASE_LEDGER) // the per-case ledger (CaseSuiteRun) and its dependencies
       sources.add(root.resolve(ledger));

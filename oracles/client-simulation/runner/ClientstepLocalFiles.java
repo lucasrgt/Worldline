@@ -73,7 +73,7 @@ final class ClientstepLocalFiles {
   static Path descriptor(Path root, String kind, String id, String extraDir) {
     String bucket = kind.equals("mod") ? "mods" : "loaders";
     List<Path> candidates = new ArrayList<Path>();
-    candidates.add(root.resolve("artifacts").resolve(bucket).resolve(id + ".properties"));
+    candidates.add(ModDescriptors.committed(root, kind, id));
     if (extraDir != null && !extraDir.isBlank() && !extraDir.equals("-"))
       candidates.add(root.resolve(extraDir.trim()).normalize().resolve(id + ".properties"));
     String envDir = System.getenv("CLIENTSTEP_DESCRIPTORS");
