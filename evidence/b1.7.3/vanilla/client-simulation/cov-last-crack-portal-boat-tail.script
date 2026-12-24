@@ -1,0 +1,132 @@
+client-script 1
+# a cracked piston head, a cart boarded inside a portal, boats seen from right below, and a player who dies
+# in a cart that is gone the same tick
+seed 17320110709
+world flat
+render frames
+rand-seed 17320800100
+dist-seed 17320800101
+math-seed 17320800102
+entity-seed 17320800103
+container-seed 17320800104
+display-seed 17320800105
+difficulty 2
+ticks 238
+digest-every 59
+entity-radius 16
+trace 5
+@ 0 fill -30 6 -30 30 9 30 1 0
+@ 0 fill -30 10 -30 30 18 30 0 0
+@ 0 clear
+@ 0 tp 0.5 10 0.5
+@ 0 time 1000
+@ 0 key h1 down
+@ 1 key h1 up
+@ 4 set 0 11 3 33 5
+@ 4 set 0 10 3 76 5
+@ 8 tp 0.5 10 0.5
+@ 8 look -24.54 2.08
+@ 10 mouse 0 down
+@ 44 mouse 0 up
+@ 48 fill -1 10 3 2 11 3 0 0
+@ 48 fill -2 10 7 1 14 7 49 0
+@ 48 fill -1 11 7 0 13 7 0 0
+@ 48 set -1 11 7 51 0
+@ 50 spawn Minecart -1 11 5
+@ 50 set -1 10 5 1 0
+@ 50 set -1 10 6 1 0
+@ 52 tp -0.5 11 6.75
+@ 52 look -180.00 46.69
+@ 56 mouse 1 down
+@ 57 mouse 1 up
+@ 60 mouse 1 down
+@ 61 mouse 1 up
+@ 64 mouse 1 down
+@ 65 mouse 1 up
+@ 68 mouse 1 down
+@ 69 mouse 1 up
+@ 72 mouse 1 down
+@ 73 mouse 1 up
+@ 82 tp 0.5 10 0.5
+@ 82 kill 40
+@ 82 fill -2 10 5 1 14 7 0 0
+@ 85 tp 0.5 10 0.5
+@ 85 spawn Boat 1 14 0
+@ 85 look -90.00 -41.68
+@ 86 look -90.00 -40.78
+@ 87 look -90.00 -39.91
+@ 88 look -90.00 -39.07
+@ 89 look -90.00 -38.26
+@ 90 look -90.00 -41.68
+@ 91 look -90.00 -40.78
+@ 92 look -90.00 -39.91
+@ 93 look -90.00 -39.07
+@ 94 look -90.00 -38.26
+@ 95 look -90.00 -41.68
+@ 96 look -90.00 -40.78
+@ 99 kill 20
+@ 101 tp 0.5 10 0.5
+@ 101 spawn Boat -1 14 0
+@ 101 look 90.00 -41.68
+@ 102 look 90.00 -40.78
+@ 103 look 90.00 -39.91
+@ 104 look 90.00 -39.07
+@ 105 look 90.00 -38.26
+@ 106 look 90.00 -41.68
+@ 107 look 90.00 -40.78
+@ 108 look 90.00 -39.91
+@ 109 look 90.00 -39.07
+@ 110 look 90.00 -38.26
+@ 111 look 90.00 -41.68
+@ 112 look 90.00 -40.78
+@ 115 kill 20
+@ 117 tp 0.5 10 0.5
+@ 117 spawn Boat 0 14 1
+@ 117 look -0.00 -41.68
+@ 118 look -0.00 -40.78
+@ 119 look -0.00 -39.91
+@ 120 look -0.00 -39.07
+@ 121 look -0.00 -38.26
+@ 122 look -0.00 -41.68
+@ 123 look -0.00 -40.78
+@ 124 look -0.00 -39.91
+@ 125 look -0.00 -39.07
+@ 126 look -0.00 -38.26
+@ 127 look -0.00 -41.68
+@ 128 look -0.00 -40.78
+@ 131 kill 20
+@ 133 tp 0.5 10 0.5
+@ 133 spawn Boat 0 14 -1
+@ 133 look -180.00 -41.68
+@ 134 look -180.00 -40.78
+@ 135 look -180.00 -39.91
+@ 136 look -180.00 -39.07
+@ 137 look -180.00 -38.26
+@ 138 look -180.00 -41.68
+@ 139 look -180.00 -40.78
+@ 140 look -180.00 -39.91
+@ 141 look -180.00 -39.07
+@ 142 look -180.00 -38.26
+@ 143 look -180.00 -41.68
+@ 144 look -180.00 -40.78
+@ 147 kill 20
+@ 149 spawn Pig 0 10 3
+@ 149 look -0.00 20.47
+@ 153 key escape down
+@ 154 key escape up
+@ 156 button 0
+@ 159 button 101
+@ 162 button 6
+@ 165 button 6
+@ 169 key escape down
+@ 170 key escape up
+@ 172 respawn
+@ 175 respawn
+@ 178 kill 20
+@ 178 spawn Minecart 0 10 -3
+@ 179 look -180.00 22.13
+@ 181 mouse 1 down
+@ 182 mouse 1 up
+@ 186 health 0
+@ 192 kill 20
+@ 192 respawn

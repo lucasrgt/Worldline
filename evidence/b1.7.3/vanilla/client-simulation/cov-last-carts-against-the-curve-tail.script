@@ -1,0 +1,251 @@
+client-script 1
+# rings of rail with several carts, so that some enter a curve against its turn
+seed 17320110709
+world flat
+render frames
+rand-seed 17320801000
+dist-seed 17320801001
+math-seed 17320801002
+entity-seed 17320801003
+container-seed 17320801004
+display-seed 17320801005
+difficulty 2
+ticks 268
+digest-every 67
+entity-radius 16
+trace 5
+@ 0 fill -26 6 -26 26 9 26 1 0
+@ 0 fill -26 10 -26 26 18 26 0 0
+@ 0 clear
+@ 0 tp 0.5 10 0.5
+@ 0 time 1000
+@ 0 key h1 down
+@ 1 key h1 up
+@ 4 set -20 10 -16 66 6
+@ 4 set -19 10 -16 66 1
+@ 4 set -18 10 -16 66 7
+@ 4 set -18 10 -15 66 0
+@ 4 set -18 10 -14 66 8
+@ 4 set -19 10 -14 66 1
+@ 4 set -20 10 -14 66 9
+@ 4 set -20 10 -15 66 0
+@ 4 set -13 10 -16 66 6
+@ 4 set -12 10 -16 66 1
+@ 4 set -11 10 -16 66 7
+@ 4 set -11 10 -15 66 0
+@ 4 set -11 10 -14 66 8
+@ 4 set -12 10 -14 66 1
+@ 4 set -13 10 -14 66 9
+@ 4 set -13 10 -15 66 0
+@ 4 set -6 10 -16 66 6
+@ 4 set -5 10 -16 66 1
+@ 4 set -4 10 -16 66 7
+@ 4 set -4 10 -15 66 0
+@ 4 set -4 10 -14 66 8
+@ 4 set -5 10 -14 66 1
+@ 4 set -6 10 -14 66 9
+@ 4 set -6 10 -15 66 0
+@ 4 set 1 10 -16 66 6
+@ 4 set 2 10 -16 66 1
+@ 4 set 3 10 -16 66 7
+@ 4 set 3 10 -15 66 0
+@ 4 set 3 10 -14 66 8
+@ 4 set 2 10 -14 66 1
+@ 4 set 1 10 -14 66 9
+@ 4 set 1 10 -15 66 0
+@ 4 set 8 10 -16 66 6
+@ 4 set 9 10 -16 66 1
+@ 4 set 10 10 -16 66 7
+@ 4 set 10 10 -15 66 0
+@ 4 set 10 10 -14 66 8
+@ 4 set 9 10 -14 66 1
+@ 4 set 8 10 -14 66 9
+@ 4 set 8 10 -15 66 0
+@ 4 set 15 10 -16 66 6
+@ 4 set 16 10 -16 66 1
+@ 4 set 17 10 -16 66 7
+@ 4 set 17 10 -15 66 0
+@ 4 set 17 10 -14 66 8
+@ 4 set 16 10 -14 66 1
+@ 4 set 15 10 -14 66 9
+@ 4 set 15 10 -15 66 0
+@ 4 set -6 10 -8 66 1
+@ 4 set -5 10 -8 66 1
+@ 4 set -4 10 -8 66 1
+@ 4 set 4 10 -8 66 1
+@ 4 set 5 10 -8 66 1
+@ 4 set 6 10 -8 66 1
+@ 4 set -7 11 -8 66 3
+@ 4 set 7 11 -8 66 2
+@ 4 set -7 10 -8 1 0
+@ 4 set 7 10 -8 1 0
+@ 4 set -6 10 -4 66 1
+@ 4 set -5 10 -4 66 1
+@ 4 set -4 10 -4 66 1
+@ 4 set 4 10 -4 66 1
+@ 4 set 5 10 -4 66 1
+@ 4 set 6 10 -4 66 1
+@ 4 set -7 11 -4 66 3
+@ 4 set 7 11 -4 66 2
+@ 4 set -7 10 -4 1 0
+@ 4 set 7 10 -4 1 0
+@ 4 set -6 10 0 66 1
+@ 4 set -5 10 0 66 1
+@ 4 set -4 10 0 66 1
+@ 4 set 4 10 0 66 1
+@ 4 set 5 10 0 66 1
+@ 4 set 6 10 0 66 1
+@ 4 set -7 11 0 66 3
+@ 4 set 7 11 0 66 2
+@ 4 set -7 10 0 1 0
+@ 4 set 7 10 0 1 0
+@ 4 set -6 10 4 66 1
+@ 4 set -5 10 4 66 1
+@ 4 set -4 10 4 66 1
+@ 4 set 4 10 4 66 1
+@ 4 set 5 10 4 66 1
+@ 4 set 6 10 4 66 1
+@ 4 set -7 11 4 66 3
+@ 4 set 7 11 4 66 2
+@ 4 set -7 10 4 1 0
+@ 4 set 7 10 4 1 0
+@ 4 set -6 10 8 66 1
+@ 4 set -5 10 8 66 1
+@ 4 set -4 10 8 66 1
+@ 4 set 4 10 8 66 1
+@ 4 set 5 10 8 66 1
+@ 4 set 6 10 8 66 1
+@ 4 set -7 11 8 66 3
+@ 4 set 7 11 8 66 2
+@ 4 set -7 10 8 1 0
+@ 4 set 7 10 8 1 0
+@ 4 set -6 10 12 66 1
+@ 4 set -5 10 12 66 1
+@ 4 set -4 10 12 66 1
+@ 4 set 4 10 12 66 1
+@ 4 set 5 10 12 66 1
+@ 4 set 6 10 12 66 1
+@ 4 set -7 11 12 66 3
+@ 4 set 7 11 12 66 2
+@ 4 set -7 10 12 1 0
+@ 4 set 7 10 12 1 0
+@ 4 set -6 10 16 66 1
+@ 4 set -5 10 16 66 1
+@ 4 set -4 10 16 66 1
+@ 4 set 4 10 16 66 1
+@ 4 set 5 10 16 66 1
+@ 4 set 6 10 16 66 1
+@ 4 set -7 11 16 66 3
+@ 4 set 7 11 16 66 2
+@ 4 set -7 10 16 1 0
+@ 4 set 7 10 16 1 0
+@ 4 look -90.00 12.19
+@ 5 set -20 10 -16 66 6
+@ 5 set -19 10 -16 66 1
+@ 5 set -18 10 -16 66 7
+@ 5 set -18 10 -15 66 0
+@ 5 set -18 10 -14 66 8
+@ 5 set -19 10 -14 66 1
+@ 5 set -20 10 -14 66 9
+@ 5 set -20 10 -15 66 0
+@ 5 set -13 10 -16 66 6
+@ 5 set -12 10 -16 66 1
+@ 5 set -11 10 -16 66 7
+@ 5 set -11 10 -15 66 0
+@ 5 set -11 10 -14 66 8
+@ 5 set -12 10 -14 66 1
+@ 5 set -13 10 -14 66 9
+@ 5 set -13 10 -15 66 0
+@ 5 set -6 10 -16 66 6
+@ 5 set -5 10 -16 66 1
+@ 5 set -4 10 -16 66 7
+@ 5 set -4 10 -15 66 0
+@ 5 set -4 10 -14 66 8
+@ 5 set -5 10 -14 66 1
+@ 5 set -6 10 -14 66 9
+@ 5 set -6 10 -15 66 0
+@ 5 set 1 10 -16 66 6
+@ 5 set 2 10 -16 66 1
+@ 5 set 3 10 -16 66 7
+@ 5 set 3 10 -15 66 0
+@ 5 set 3 10 -14 66 8
+@ 5 set 2 10 -14 66 1
+@ 5 set 1 10 -14 66 9
+@ 5 set 1 10 -15 66 0
+@ 5 set 8 10 -16 66 6
+@ 5 set 9 10 -16 66 1
+@ 5 set 10 10 -16 66 7
+@ 5 set 10 10 -15 66 0
+@ 5 set 10 10 -14 66 8
+@ 5 set 9 10 -14 66 1
+@ 5 set 8 10 -14 66 9
+@ 5 set 8 10 -15 66 0
+@ 5 set 15 10 -16 66 6
+@ 5 set 16 10 -16 66 1
+@ 5 set 17 10 -16 66 7
+@ 5 set 17 10 -15 66 0
+@ 5 set 17 10 -14 66 8
+@ 5 set 16 10 -14 66 1
+@ 5 set 15 10 -14 66 9
+@ 5 set 15 10 -15 66 0
+@ 6 spawn Minecart -20 10 -16
+@ 6 spawn Minecart -19 10 -16
+@ 6 spawn Minecart -18 10 -16
+@ 6 spawn Minecart -13 10 -16
+@ 6 spawn Minecart -12 10 -16
+@ 6 spawn Minecart -11 10 -16
+@ 6 spawn Minecart -11 10 -15
+@ 6 spawn Minecart -6 10 -16
+@ 6 spawn Minecart -5 10 -16
+@ 6 spawn Minecart -4 10 -16
+@ 6 spawn Minecart -4 10 -15
+@ 6 spawn Minecart -4 10 -14
+@ 6 spawn Minecart 1 10 -16
+@ 6 spawn Minecart 2 10 -16
+@ 6 spawn Minecart 3 10 -16
+@ 6 spawn Minecart 3 10 -15
+@ 6 spawn Minecart 3 10 -14
+@ 6 spawn Minecart 2 10 -14
+@ 6 spawn Minecart 8 10 -16
+@ 6 spawn Minecart 9 10 -16
+@ 6 spawn Minecart 10 10 -16
+@ 6 spawn Minecart 10 10 -15
+@ 6 spawn Minecart 10 10 -14
+@ 6 spawn Minecart 9 10 -14
+@ 6 spawn Minecart 8 10 -14
+@ 6 spawn Minecart 15 10 -16
+@ 6 spawn Minecart 16 10 -16
+@ 6 spawn Minecart 17 10 -16
+@ 6 spawn Minecart -7 11 -8
+@ 6 spawn Minecart 7 11 -8
+@ 6 spawn Minecart -1 10 -8
+@ 6 spawn Minecart -7 11 -4
+@ 6 spawn Minecart 7 11 -4
+@ 6 spawn Minecart 0 10 -3
+@ 6 spawn Minecart -7 11 0
+@ 6 spawn Minecart 7 11 0
+@ 6 spawn Minecart 1 10 0
+@ 6 spawn Minecart -7 11 4
+@ 6 spawn Minecart 7 11 4
+@ 6 spawn Minecart -1 10 5
+@ 6 spawn Minecart -7 11 8
+@ 6 spawn Minecart 7 11 8
+@ 6 spawn Minecart 0 10 8
+@ 6 spawn Minecart -7 11 12
+@ 6 spawn Minecart 7 11 12
+@ 6 spawn Minecart 1 10 13
+@ 6 spawn Minecart -7 11 16
+@ 6 spawn Minecart 7 11 16
+@ 6 spawn Minecart -1 10 16
+@ 14 spawn Minecart -20 10 -16
+@ 14 spawn Minecart -19 10 -16
+@ 14 spawn Minecart -12 10 -16
+@ 14 spawn Minecart -11 10 -16
+@ 14 spawn Minecart -4 10 -16
+@ 14 spawn Minecart -4 10 -15
+@ 14 spawn Minecart 1 10 -16
+@ 14 spawn Minecart 2 10 -16
+@ 14 spawn Minecart 9 10 -16
+@ 14 spawn Minecart 10 10 -16
+@ 14 spawn Minecart 17 10 -16
+@ 14 spawn Minecart 17 10 -15

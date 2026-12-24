@@ -1,0 +1,201 @@
+client-script 1
+# the title of a record between two ticks, a death on a mount that is gone, and a cart in a portal
+seed 17320110709
+world flat
+render frames
+rand-seed 17320800100
+dist-seed 17320800101
+math-seed 17320800102
+entity-seed 17320800103
+container-seed 17320800104
+display-seed 17320800105
+difficulty 2
+ticks 362
+digest-every 90
+entity-radius 16
+trace 5
+@ 0 fill -30 6 -30 30 9 30 1 0
+@ 0 fill -30 10 -30 30 18 30 0 0
+@ 0 clear
+@ 0 tp 0.5 10 0.5
+@ 0 time 1000
+@ 0 key h1 down
+@ 1 key h1 up
+@ 4 set 0 11 3 33 5
+@ 4 set 0 10 3 76 5
+@ 8 tp 0.5 10 0.5
+@ 8 look -18.43 2.17
+@ 10 mouse 0 down
+@ 24 mouse 0 up
+@ 28 fill -1 10 3 2 11 3 0 0
+@ 28 fill -2 10 7 1 14 7 49 0
+@ 28 fill -1 11 7 0 13 7 0 0
+@ 28 set -1 11 7 51 0
+@ 30 spawn Minecart -1 10 5
+@ 32 tp -0.5 11 7.5
+@ 32 look -180.00 49.44
+@ 36 mouse 1 down
+@ 37 mouse 1 up
+@ 40 mouse 1 down
+@ 41 mouse 1 up
+@ 44 mouse 1 down
+@ 45 mouse 1 up
+@ 48 mouse 1 down
+@ 49 mouse 1 up
+@ 52 mouse 1 down
+@ 53 mouse 1 up
+@ 62 tp 0.5 10 0.5
+@ 62 kill 40
+@ 62 fill -2 10 7 1 14 7 0 0
+@ 65 tp 0.5 10 0.5
+@ 65 spawn Boat 1 14 0
+@ 65 look -90.00 -71.57
+@ 66 look -90.00 -69.10
+@ 67 look -90.00 -66.72
+@ 68 look -90.00 -64.42
+@ 69 look -90.00 -62.20
+@ 70 look -90.00 -71.57
+@ 71 look -90.00 -69.10
+@ 72 look -90.00 -66.72
+@ 73 look -90.00 -64.42
+@ 74 look -90.00 -62.20
+@ 75 look -90.00 -71.57
+@ 76 look -90.00 -69.10
+@ 77 look -90.00 -66.72
+@ 78 look -90.00 -64.42
+@ 81 kill 20
+@ 83 tp 0.5 10 0.5
+@ 83 spawn Boat -1 14 0
+@ 83 look 90.00 -71.57
+@ 84 look 90.00 -69.10
+@ 85 look 90.00 -66.72
+@ 86 look 90.00 -64.42
+@ 87 look 90.00 -62.20
+@ 88 look 90.00 -71.57
+@ 89 look 90.00 -69.10
+@ 90 look 90.00 -66.72
+@ 91 look 90.00 -64.42
+@ 92 look 90.00 -62.20
+@ 93 look 90.00 -71.57
+@ 94 look 90.00 -69.10
+@ 95 look 90.00 -66.72
+@ 96 look 90.00 -64.42
+@ 99 kill 20
+@ 101 tp 0.5 10 0.5
+@ 101 spawn Boat 0 14 1
+@ 101 look -0.00 -71.57
+@ 102 look -0.00 -69.10
+@ 103 look -0.00 -66.72
+@ 104 look -0.00 -64.42
+@ 105 look -0.00 -62.20
+@ 106 look -0.00 -71.57
+@ 107 look -0.00 -69.10
+@ 108 look -0.00 -66.72
+@ 109 look -0.00 -64.42
+@ 110 look -0.00 -62.20
+@ 111 look -0.00 -71.57
+@ 112 look -0.00 -69.10
+@ 113 look -0.00 -66.72
+@ 114 look -0.00 -64.42
+@ 117 kill 20
+@ 119 tp 0.5 10 0.5
+@ 119 spawn Boat 0 14 -1
+@ 119 look -180.00 -71.57
+@ 120 look -180.00 -69.10
+@ 121 look -180.00 -66.72
+@ 122 look -180.00 -64.42
+@ 123 look -180.00 -62.20
+@ 124 look -180.00 -71.57
+@ 125 look -180.00 -69.10
+@ 126 look -180.00 -66.72
+@ 127 look -180.00 -64.42
+@ 128 look -180.00 -62.20
+@ 129 look -180.00 -71.57
+@ 130 look -180.00 -69.10
+@ 131 look -180.00 -66.72
+@ 132 look -180.00 -64.42
+@ 135 kill 20
+@ 137 tp 0.5 10 0.5
+@ 137 spawn Pig 1 14 1
+@ 137 look -45.00 -68.55
+@ 138 look -45.00 -65.77
+@ 139 look -45.00 -63.11
+@ 140 look -45.00 -60.57
+@ 141 look -45.00 -58.14
+@ 142 look -45.00 -68.55
+@ 143 look -45.00 -65.77
+@ 144 look -45.00 -63.11
+@ 145 look -45.00 -60.57
+@ 146 look -45.00 -58.14
+@ 147 look -45.00 -68.55
+@ 148 look -45.00 -65.77
+@ 149 look -45.00 -63.11
+@ 150 look -45.00 -60.57
+@ 153 kill 20
+@ 155 tp 0.5 10 0.5
+@ 155 spawn Pig 1 14 0
+@ 155 look -90.00 -74.48
+@ 156 look -90.00 -72.35
+@ 157 look -90.00 -70.27
+@ 158 look -90.00 -68.25
+@ 159 look -90.00 -66.28
+@ 160 look -90.00 -74.48
+@ 161 look -90.00 -72.35
+@ 162 look -90.00 -70.27
+@ 163 look -90.00 -68.25
+@ 164 look -90.00 -66.28
+@ 165 look -90.00 -74.48
+@ 166 look -90.00 -72.35
+@ 167 look -90.00 -70.27
+@ 168 look -90.00 -68.25
+@ 171 kill 20
+@ 173 spawn Pig 0 10 3
+@ 173 look -0.00 20.47
+@ 177 key escape down
+@ 178 key escape up
+@ 180 button 0
+@ 183 button 101
+@ 186 button 7
+@ 189 button 7
+@ 193 key escape down
+@ 194 key escape up
+@ 196 respawn
+@ 199 respawn
+@ 202 kill 20
+@ 202 set 0 10 3 84 0
+@ 202 give 0 2256 1 0
+@ 203 look -0.00 18.78
+@ 205 mouse 1 down
+@ 206 mouse 1 up
+@ 252 frame 0.95
+@ 253 frame 0.95
+@ 254 frame 0.95
+@ 255 frame 0.95
+@ 256 frame 0.95
+@ 257 frame 0.95
+@ 258 frame 0.95
+@ 259 frame 0.95
+@ 260 frame 0.95
+@ 261 frame 0.95
+@ 262 frame 0.95
+@ 263 frame 0.95
+@ 264 frame 0.95
+@ 265 frame 0.95
+@ 266 frame 0.95
+@ 267 frame 0.95
+@ 268 frame 0.95
+@ 269 frame 0.95
+@ 270 frame 0.95
+@ 271 frame 0.95
+@ 272 frame 0.95
+@ 273 frame 0.95
+@ 274 frame 0.95
+@ 275 frame 0.95
+@ 276 frame 0.95
+@ 282 spawn Minecart 0 10 -3
+@ 283 look -180.00 22.13
+@ 285 mouse 1 down
+@ 286 mouse 1 up
+@ 290 health 0
+@ 322 kill 20
+@ 322 respawn

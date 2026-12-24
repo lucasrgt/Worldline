@@ -1,0 +1,101 @@
+client-script 1
+# fireballs that meet two carts in one tick, the one later in the list nearer
+seed 17320110709
+world flat
+render frames
+rand-seed 17320800900
+dist-seed 17320800901
+math-seed 17320800902
+entity-seed 17320800903
+container-seed 17320800904
+display-seed 17320800905
+difficulty 2
+ticks 858
+digest-every 214
+entity-radius 16
+trace 5
+@ 0 fill -46 6 -46 46 9 46 1 0
+@ 0 fill -46 10 -46 46 18 46 0 0
+@ 0 clear
+@ 0 tp 0.5 10 0.5
+@ 0 time 1000
+@ 0 key h1 down
+@ 1 key h1 up
+@ 4 fill -5 19 -5 5 19 40 20 0
+@ 4 fill -3 9 31 3 16 38 49 0
+@ 4 fill -2 10 32 2 14 36 0 0
+@ 4 fill -1 11 31 1 13 31 0 0
+@ 4 tp 0.5 11 0.5
+@ 4 fill -1 10 -1 1 10 1 20 0
+@ 4 kill 24
+@ 4 health 20
+@ 4 fill 0 11 4 0 11 23 20 0
+@ 5 spawn Ghast 0 10 34
+@ 5 look -0.00 0.65
+@ 5 spawn Minecart 0 12 8
+@ 6 spawn Minecart 0 12 9
+@ 64 kill 24
+@ 64 health 20
+@ 64 fill 0 11 4 0 11 23 20 0
+@ 65 spawn Minecart 0 12 9
+@ 66 spawn Minecart 0 12 10
+@ 124 kill 24
+@ 124 health 20
+@ 124 fill 0 11 4 0 11 23 20 0
+@ 125 spawn Minecart 0 12 10
+@ 126 spawn Minecart 0 12 11
+@ 184 kill 24
+@ 184 health 20
+@ 184 fill 0 11 4 0 11 23 20 0
+@ 185 spawn Minecart 0 12 11
+@ 186 spawn Minecart 0 12 12
+@ 244 kill 24
+@ 244 health 20
+@ 244 fill 0 11 4 0 11 23 20 0
+@ 245 spawn Minecart 0 12 12
+@ 246 spawn Minecart 0 12 13
+@ 304 kill 24
+@ 304 health 20
+@ 304 fill 0 11 4 0 11 23 20 0
+@ 305 spawn Minecart 0 12 13
+@ 306 spawn Minecart 0 12 14
+@ 364 kill 24
+@ 364 health 20
+@ 364 fill 0 11 4 0 11 23 20 0
+@ 365 spawn Minecart 0 12 14
+@ 366 spawn Minecart 0 12 15
+@ 424 kill 24
+@ 424 health 20
+@ 424 fill 0 11 4 0 11 23 20 0
+@ 425 spawn Minecart 0 12 15
+@ 426 spawn Minecart 0 12 16
+@ 484 kill 24
+@ 484 health 20
+@ 484 fill 0 11 4 0 11 23 20 0
+@ 485 spawn Minecart 0 12 16
+@ 486 spawn Minecart 0 12 17
+@ 544 kill 24
+@ 544 health 20
+@ 544 fill 0 11 4 0 11 23 20 0
+@ 545 spawn Minecart 0 12 17
+@ 546 spawn Minecart 0 12 18
+@ 604 kill 24
+@ 604 health 20
+@ 604 fill 0 11 4 0 11 23 20 0
+@ 605 spawn Minecart 0 12 18
+@ 606 spawn Minecart 0 12 19
+@ 664 kill 24
+@ 664 health 20
+@ 664 fill 0 11 4 0 11 23 20 0
+@ 665 spawn Minecart 0 12 19
+@ 666 spawn Minecart 0 12 20
+@ 724 kill 24
+@ 724 health 20
+@ 724 fill 0 11 4 0 11 23 20 0
+@ 725 spawn Minecart 0 12 20
+@ 726 spawn Minecart 0 12 21
+@ 784 kill 24
+@ 784 health 20
+@ 784 fill 0 11 4 0 11 23 20 0
+@ 785 spawn Minecart 0 12 21
+@ 786 spawn Minecart 0 12 22
