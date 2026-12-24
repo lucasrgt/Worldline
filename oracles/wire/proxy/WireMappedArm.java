@@ -10,15 +10,15 @@ record WireMappedArm(Path mapped, Path resources, List<String> options, Path obs
     WireRunner.SessionRun run(WireMappedArm arm) throws Exception;
   }
 
-  static void observe(String mode, String game, boolean multi, String server, String client, Path root,
-      Path jar, Session session) throws Exception {
+  static void observe(String mode, String game, String session, String server, String client, Path root,
+      Path jar, Session run) throws Exception {
     String name = SensitivityRun.caseName(mode);
-    if (!name.equals(multi ? "multi" : "single") || server != null || client != null) {
+    if (!name.equals("base".equals(session) ? "single" : session) || server != null || client != null) {
       throw new IllegalArgumentException("unknown sensitivity wire mode: " + name);
     }
     Path mapped = root.resolve("local/workspaces/" + game + "/minecraft_server/bin");
     SensitivityRun.pair(mapped, (dir, options) -> {
-      var result = session.run(create(mapped, jar, options, dir));
+      var result = run.run(create(mapped, jar, options, dir));
       if (!result.proxyErrors().isEmpty()) throw new IOException("wire errors: " + result.proxyErrors());
       Files.writeString(dir.resolve("observation"), result.norm().traceText + result.clientState());
     });

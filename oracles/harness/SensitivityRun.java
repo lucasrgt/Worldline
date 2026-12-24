@@ -15,11 +15,13 @@ final class SensitivityRun {
     return name;
   }
 
-  /** The client case's script: from the client simulation evidence, else from the game's client seams. */
+  /** The client case's script: client simulation evidence, its multiplayer cases, else the client seams. */
   static Path script(String selector, Path evidence, Path root, String game) {
     Path script = evidence.resolve(caseName(selector) + ".script");
+    Path connect = evidence.resolve("connect").resolve(script.getFileName());
     Path seam = root.resolve("evidence/" + game + "/vanilla/client-seams/" + script.getFileName());
-    return Files.isRegularFile(script) || !Files.isRegularFile(seam) ? script : seam;
+    for (Path found : List.of(script, connect, seam)) if (Files.isRegularFile(found)) return found;
+    return script;
   }
 
   static Path directory() throws Exception {

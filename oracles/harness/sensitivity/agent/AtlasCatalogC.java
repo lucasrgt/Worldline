@@ -12,11 +12,15 @@ final class AtlasCatalogC {
   private static final String CORE = " tick-tie entity-order fma widen overflow clinit gc-ref";
   private static final String[][] DOMAINS = {
       // prefix, game, side, families
-      {"srv-b173", "b1.7.3", "server", "hash-iter resize" + CORE + " string-hash exc-text"},
-      {"srv125", "1.2.5", "server", "hash-iter resize identity-hash" + CORE + " string-hash exc-text"},
+      {"srv-b173", "b1.7.3", "server", "hash-iter tracker-iter resize" + CORE
+          + " fma-push fma-ray string-hash exc-text"},
+      {"srv125", "1.2.5", "server", "hash-iter tracker-iter resize identity-hash" + CORE
+          + " fma-push fma-ray string-hash exc-text"},
       {"light", "b1.7.3", "server", "hash-iter" + CORE + " string-hash"},
-      {"cli-b173", "b1.7.3", "client", "hash-iter resize identity-hash" + CORE + " string-hash"},
-      {"cli125", "1.2.5", "client", "hash-iter resize identity-hash" + CORE + " string-hash"},
+      {"cli-b173", "b1.7.3", "client", "hash-iter resize identity-hash" + CORE
+          + " fma-push fma-ray string-hash exc-text"},
+      {"cli125", "1.2.5", "client", "hash-iter resize identity-hash" + CORE
+          + " fma-push fma-ray string-hash exc-text"},
       {"seams-b173", "b1.7.3", "client", "hash-iter identity-hash entity-order fma widen overflow clinit crash-text"},
       {"seams125", "1.2.5", "client", "hash-iter identity-hash entity-order fma widen overflow clinit crash-text"},
       {"wire-b173", "b1.7.3", "server", "tracker-iter resize" + CORE + " exc-text"},
@@ -82,6 +86,12 @@ final class AtlasCatalogC {
       else if (side.equals("render"))
         add(map, key, MC + "RenderGlobal", "renderStars", "()V", "lz-fma", "", "", -1);
       else add(map, key, MC + "Entity", "moveEntity", "(DDD)V", "lz-fma", "", "", -1);
+    } else if (f.equals("fma-push")) {
+      add(map, key, MC + "Explosion", v125 || client ? "doExplosionA" : "doExplosion", "()V", "lz-fma", "", "", -1);
+    } else if (f.equals("fma-ray")) {
+      String walk = v125 ? "rayTraceBlocks_do_do" : client ? "func_28105_a" : "func_28099_a";
+      add(map, key, world, walk, "(L" + MC + "Vec3D;L" + MC + "Vec3D;ZZ)L" + MC + "MovingObjectPosition;",
+          "lz-fma", "", "", -1);
     } else if (f.equals("widen")) {
       if (side.equals("terrain")) add(map, key, MC + "MapGenCaves", v125 ? "generateCaveNode" : "releaseEntitySkin",
           "(" + (v125 ? "J" : "") + "II[BDDDFFFIID)V", "lz-widen", "", "", -1);

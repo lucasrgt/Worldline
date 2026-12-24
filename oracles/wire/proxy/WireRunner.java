@@ -119,11 +119,9 @@ public final class WireRunner {
       return;
     }
     if (mode.startsWith("sensitivity-")) {
-      if (session == null || WireSessions.isRare(session))
-        throw new IllegalArgumentException("wire sensitivity runs the base or multi session");
-      boolean multi = WireSessions.isMulti(session);
+      if (session == null) throw new IllegalArgumentException("wire sensitivity runs one session");
       Path fixtureWorld = WireFixture.ensureFixtureWorld(outDir, classesDir, runServerJar, game, session, twin);
-      WireMappedArm.observe(mode, game, multi, serverSpec, clientSpec, root, serverJar,
+      WireMappedArm.observe(mode, game, session, serverSpec, clientSpec, root, serverJar,
           arm -> execute("sensitivity-" + java.util.UUID.randomUUID(), session, null, null, fixtureWorld, arm));
       return;
     }

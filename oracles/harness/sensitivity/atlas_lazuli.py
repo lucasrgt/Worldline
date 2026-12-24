@@ -11,15 +11,19 @@ import atlas_catalog
 # prefix -> (game, run.py domain, default case, families); must match AtlasCatalogC.DOMAINS.
 DOMAINS = {
     "srv-b173": ("b1.7.3", "lockstep", "players-actions",
-                 "hash-iter resize tick-tie entity-order fma widen overflow clinit gc-ref string-hash exc-text"),
+                 "hash-iter tracker-iter resize tick-tie entity-order fma fma-push fma-ray widen overflow clinit gc-ref string-hash"
+                 " exc-text"),
     "srv125": ("1.2.5", "lockstep", "players-actions",
-               "hash-iter resize identity-hash tick-tie entity-order fma widen overflow clinit gc-ref string-hash exc-text"),
+               "hash-iter tracker-iter resize identity-hash tick-tie entity-order fma fma-push fma-ray widen overflow clinit"
+               " gc-ref string-hash exc-text"),
     "light": ("b1.7.3", "lighting", "light-reload-cascade",
               "hash-iter tick-tie entity-order fma widen overflow clinit gc-ref string-hash"),
     "cli-b173": ("b1.7.3", "clientstep", "basics",
-                 "hash-iter resize identity-hash tick-tie entity-order fma widen overflow clinit gc-ref string-hash"),
+                 "hash-iter resize identity-hash tick-tie entity-order fma fma-push fma-ray widen overflow clinit gc-ref"
+                 " string-hash exc-text"),
     "cli125": ("1.2.5", "clientstep", "basics-125",
-               "hash-iter resize identity-hash tick-tie entity-order fma widen overflow clinit gc-ref string-hash"),
+               "hash-iter resize identity-hash tick-tie entity-order fma fma-push fma-ray widen overflow clinit gc-ref"
+                 " string-hash exc-text"),
     "seams-b173": ("b1.7.3", "seams", "awt-text-seams",
                    "hash-iter identity-hash entity-order fma widen overflow clinit crash-text"),
     "seams125": ("1.2.5", "seams", "awt-text-seams-125",
@@ -50,6 +54,8 @@ FAMILIES = {
     "tick-tie": ("scheduled-tick-tie", "Record execution order of scheduled ticks due in the same tick."),
     "entity-order": ("entity-list-order", "Record loaded entity list order per tick."),
     "fma": ("float-fma", "Record exact IEEE-754 bits of the fused value (position or noise)."),
+    "fma-push": ("float-fma", "Record exact IEEE-754 bits of the speed an explosion gives an entity."),
+    "fma-ray": ("float-fma", "Record exact IEEE-754 bits of ray hits and of what they move."),
     "widen": ("float-strictfp", "Record exact float bits of movement or colour inputs."),
     "overflow": ("integer-overflow", "Record the wrapped counter (block-tick LCG, chunk seed) per tick."),
     "clinit": ("class-init-order", "Read a table that a static initializer fills, after a reordered init."),
@@ -62,7 +68,8 @@ FAMILIES = {
 # Defects whose site is reached first by another case than the domain default.
 DEFAULTS = {"render-lz-fma": "terrain-night", "render-lz-overflow": "anim-rain-snow-edge",
             "save-b173-lz-clinit": "roundtrip-reload", "save125-lz-identity-hash": "roundtrip-reload",
-            "save-b173-lz-gc-ref": "region-cache-eviction"}
+            "save-b173-lz-gc-ref": "region-cache-eviction",
+            "cli-b173-lz-exc-text": "mp-fault-drops", "cli125-lz-exc-text": "mp-fault-drops-125"}
 
 LAZULI = {}
 for _prefix, (_game, _domain, _case, _families) in DOMAINS.items():
@@ -118,11 +125,11 @@ def cases(root, game, domain):
     if domain == "clientstep":
         folder = root / ("evidence/1.2.5/vanilla/client-simulation" if game == "1.2.5"
                          else "evidence/b1.7.3/vanilla/client-simulation")
-        return sorted(p.stem for p in folder.glob("*.sha256"))
+        return sorted(p.stem for part in (folder, folder / "connect") for p in part.glob("*.sha256"))
     if domain == "seams":
         return sorted(p.stem for p in (root / "evidence" / game / "vanilla/client-seams").glob("*.sha256"))
     if domain == "wire":
-        return ["single", "multi"]
+        return ["single", "multi", "rare", "rare-multi"] + (["crowd"] if game == "b1.7.3" else [])
     if domain == "saves":
         folder = root / ("evidence/1.2.5/vanilla/saves" if game == "1.2.5" else "evidence/b1.7.3/vanilla/saves")
         return sorted(p.stem for p in folder.glob("*.digest"))

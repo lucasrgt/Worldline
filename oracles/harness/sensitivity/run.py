@@ -83,7 +83,7 @@ def build(folder):
     classes.mkdir()
     exports = ["--add-exports", "java.base/jdk.internal.org.objectweb.asm=ALL-UNNAMED",
                "--add-exports", "java.base/jdk.internal.org.objectweb.asm.tree=ALL-UNNAMED"]
-    agent_sources = sorted((HERE.parent / "lockstep/agent").glob("*.java"))
+    agent_sources = sorted((ROOT / "oracles/server-simulation/agent").glob("*.java"))
     agent_sources += sorted((HERE / "agent").glob("*.java"))
     subprocess.run(["javac", "-J-Xmx1g", *exports, "-d", classes, HERE.parent / "HexDigest.java",
                     *agent_sources], check=True)
@@ -145,6 +145,8 @@ def _pin_and_command(game, domain, case):
     if domain == "clientstep":
         ev = evidence_dir(game, "clientstep")
         pinned = ev / f"{case}.sha256"
+        if not pinned.is_file():
+            pinned = ev / "connect" / f"{case}.sha256"
         cmd = ["java", "-Xmx1g", *ENTRY["clientstep"], "sensitivity-" + case]
         if game == "1.2.5":
             cmd.extend(["--game", "1.2.5"])
@@ -156,11 +158,11 @@ def _pin_and_command(game, domain, case):
             cmd.extend(["--game", "1.2.5"])
         return pinned, pinned.read_text().strip(), cmd
     if domain == "wire":
-        if case not in ("single", "multi"):
-            raise ValueError("wire cases are single and multi")
+        if case not in ("single", "multi", "rare", "rare-multi", "crowd"):
+            raise ValueError("unknown wire session: " + case)
         ev = evidence_dir(game, "wire")
-        if case == "multi":
-            ev = ev / "multi"
+        if case != "single":
+            ev = ev / case
         pinned = ev / "session.sha256"
         trace, state = (ev / "session.trace").read_bytes(), (ev / "client-state.txt").read_bytes()
         if digest(trace) != pinned.read_text().strip() or digest(state) != (ev / "client-state.sha256").read_text().strip():
@@ -168,8 +170,8 @@ def _pin_and_command(game, domain, case):
         cmd = ["java", "-Xmx1g", *ENTRY["wire"], "sensitivity-" + case]
         if game == "1.2.5":
             cmd.extend(["--game", "1.2.5"])
-        if case == "multi":
-            cmd.append("--multi")
+        if case != "single":
+            cmd.extend(["--session", case])
         return pinned, digest(trace + state), cmd
     if domain == "saves":
         ev = evidence_dir(game, "saves")

@@ -81,7 +81,13 @@ public final class ClientstepRunner {
       SensitivityRun.pair(w.workspace.resolve("minecraft/bin"), (directory, options) -> {
         Path trace = directory.resolve("observation");
         Path world = Files.createDirectory(directory.resolve("world"));
-        Process child = twins.launch("mapped", script, trace, world, null, options, List.of());
+        Process child = !ClientstepConnectRun.connect(script)
+            ? twins.launch("mapped", script, trace, world, null, options, List.of())
+            : new ClientstepConnectRun(w, classes).run("mapped", script, world, (properties, arguments) -> {
+              List<String> all = new java.util.ArrayList<>(options); // the defect is in the client, not its server
+              all.addAll(properties);
+              return twins.launch("mapped", script, trace, world, null, all, arguments);
+            });
         if (!child.waitFor(3600, java.util.concurrent.TimeUnit.SECONDS)) {
           child.destroyForcibly();
           throw new IOException("client sensitivity timed out: " + trace);
