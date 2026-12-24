@@ -1,0 +1,24 @@
+client-script 1
+# a land whose noise falls below nothing: wet, warm and as steep as the generator allows
+seed -892145242040479267
+world generated
+render none
+rand-seed 17320801100
+dist-seed 17320801101
+math-seed 17320801102
+entity-seed 17320801103
+container-seed 17320801104
+display-seed 17320801105
+difficulty 2
+ticks 56
+digest-every 14
+entity-radius 16
+trace 5
+@ 20 tp 60.5 60 60.5
+@ 20 health 20
+@ 28 tp -60.5 60 60.5
+@ 28 health 20
+@ 36 tp -60.5 60 -60.5
+@ 36 health 20
+@ 44 tp 60.5 60 -60.5
+@ 44 health 20

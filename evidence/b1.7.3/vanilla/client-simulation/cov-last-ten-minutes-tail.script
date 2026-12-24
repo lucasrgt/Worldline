@@ -1,0 +1,44 @@
+client-script 1
+# more than ten minutes: an item that grows old, an oven that runs dry with a full plate, and the check for
+# a paid account at tick 6000
+seed 17320110709
+world flat
+render none
+rand-seed 17320800500
+dist-seed 17320800501
+math-seed 17320800502
+entity-seed 17320800503
+container-seed 17320800504
+display-seed 17320800505
+difficulty 2
+ticks 12934
+digest-every 1300
+entity-radius 16
+trace 5
+@ 0 fill -20 6 -20 20 9 20 1 0
+@ 0 fill -20 10 -20 20 18 20 0 0
+@ 0 clear
+@ 0 tp 0.5 10 0.5
+@ 0 time 1000
+@ 0 key h1 down
+@ 1 key h1 up
+@ 4 set 3 10 0 61 0
+@ 4 item 0 10 8 1 1 0
+@ 4 fill -1 10 7 1 11 9 20 0
+@ 4 fill 0 10 8 0 11 8 0 0
+@ 4 give 0 4 64 0
+@ 4 give 1 327 1 0
+@ 4 give 2 4 64 0
+@ 4 look -90.00 20.47
+@ 6 mouse 1 down
+@ 7 mouse 1 up
+@ 9 slot 30 0
+@ 11 slot 0 0
+@ 13 slot 31 0
+@ 15 slot 1 0
+@ 24 respawn
+@ 12854 look -90.00 20.47
+@ 12856 mouse 1 down
+@ 12857 mouse 1 up
+@ 12859 slot 32 0
+@ 12861 slot 0 0

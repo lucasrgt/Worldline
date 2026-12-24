@@ -1,0 +1,20 @@
+client-script 1
+# Night at x = 4096: the chunks around the player cross a multiple of 256, where the table size of the
+# mob spawner's chunk set decides the order it visits them in.
+seed 17320111061
+world flat
+render none
+trace 1
+rand-seed 1361
+dist-seed 1362
+math-seed 1363
+entity-seed 1364
+container-seed 1365
+display-seed 1366
+difficulty 2
+ticks 400
+digest-every 200
+entity-radius 128
+@ 0 tp 4096.5 64 0.5
+@ 0 time 14000
+@ 0 look 0 15

@@ -1,0 +1,46 @@
+client-script 1
+# nights slept where a monster finds a place to stand beside the bed and one with no way to it
+seed 17320110709
+world flat
+render frames
+rand-seed 17320800700
+dist-seed 17320800701
+math-seed 17320800702
+entity-seed 17320800703
+container-seed 17320800704
+display-seed 17320800705
+difficulty 2
+ticks 350
+digest-every 87
+entity-radius 16
+trace 5
+@ 0 fill -40 -33 -40 40 -20 40 1 0
+@ 0 fill -36 -32 -36 36 -30 36 0 0
+@ 0 fill -3 -32 -3 3 -30 4 20 0
+@ 0 fill 0 -32 0 0 -31 2 0 0
+@ 0 clear
+@ 0 time 14000
+@ 0 set 0 -32 2 26 2
+@ 0 set 0 -32 1 26 10
+@ 0 tp 0.5 -32 0.5
+@ 4 time 14000
+@ 4 tp 0.5 -32 0.5
+@ 4 health 20
+@ 4 look -0.00 50.66
+@ 6 mouse 1 down
+@ 7 mouse 1 up
+@ 116 kill 60
+@ 118 time 14000
+@ 118 tp 0.5 -32 0.5
+@ 118 health 20
+@ 118 look -0.00 50.66
+@ 120 mouse 1 down
+@ 121 mouse 1 up
+@ 230 kill 60
+@ 232 time 14000
+@ 232 tp 0.5 -32 0.5
+@ 232 health 20
+@ 232 look -0.00 50.66
+@ 234 mouse 1 down
+@ 235 mouse 1 up
+@ 344 kill 60

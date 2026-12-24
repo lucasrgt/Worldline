@@ -1,0 +1,66 @@
+client-script 1
+# a list of worlds long enough to drag, saves without a name, numbers the statistics service sent earlier,
+# and a second start over the same saves
+seed 17320110709
+world flat
+render frames
+rand-seed 17320800400
+dist-seed 17320800401
+math-seed 17320800402
+entity-seed 17320800403
+container-seed 17320800404
+display-seed 17320800405
+difficulty 2
+ticks 84
+digest-every 21
+entity-radius 16
+trace 5
+@ 0 fill -10 6 -10 10 9 10 1 0
+@ 0 fill -10 10 -10 10 18 10 0 0
+@ 0 clear
+@ 0 tp 0.5 10 0.5
+@ 0 time 1000
+@ 0 key h1 down
+@ 1 key h1 up
+@ 4 tail stats-received
+@ 4 tail second-start
+@ 4 fault save W00 empty-name
+@ 4 fault save W01 empty-name
+@ 4 fault save W02 empty-name
+@ 4 fault save W03 empty-name
+@ 4 fault save W04 empty-name
+@ 4 fault save W05 empty-name
+@ 4 fault save W06 empty-name
+@ 4 fault save W07 empty-name
+@ 4 fault save W08 empty-name
+@ 4 fault save W09 empty-name
+@ 4 fault save W10 empty-name
+@ 4 fault save W11 empty-name
+@ 4 fault save W12 empty-name
+@ 4 fault save W13 empty-name
+@ 4 fault save W14 empty-name
+@ 4 fault save W15 empty-name
+@ 4 fault save W16 empty-name
+@ 4 fault save W17 empty-name
+@ 4 fault save W18 empty-name
+@ 4 fault save W19 empty-name
+@ 4 fault save W20 empty-name
+@ 4 fault save W21 empty-name
+@ 4 fault save W22 empty-name
+@ 4 fault save W23 empty-name
+@ 6 key escape down
+@ 7 key escape up
+@ 10 button 1
+@ 18 button 1
+@ 28 gui down 338 60 0
+@ 30 gui move 338 80
+@ 32 gui up 338 80 0
+@ 34 gui down 338 90 0
+@ 36 gui move 338 110
+@ 38 gui up 338 110 0
+@ 40 gui down 338 120 0
+@ 42 gui move 338 140
+@ 44 gui up 338 140 0
+@ 46 gui down 338 40 0
+@ 48 gui move 338 60
+@ 50 gui up 338 60 0

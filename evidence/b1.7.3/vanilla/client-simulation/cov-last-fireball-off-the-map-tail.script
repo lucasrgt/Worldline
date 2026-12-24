@@ -1,0 +1,38 @@
+client-script 1
+# a fireball thrown by 360 TNT, so far in one tick that it stops over land that is not loaded
+seed 17320110709
+world flat
+render frames
+rand-seed 17320800200
+dist-seed 17320800201
+math-seed 17320800202
+entity-seed 17320800203
+container-seed 17320800204
+display-seed 17320800205
+difficulty 2
+ticks 34
+digest-every 8
+entity-radius 400
+trace 5
+@ 0 key escape down
+@ 0 fill -1 40 -1 1 40 1 20 0
+@ 0 tp 0.5 41 0.5
+@ 0 clear
+@ 1 key escape up
+@ 2 button 0
+@ 4 button 101
+@ 6 button 4
+@ 8 key escape down
+@ 9 key escape up
+@ 11 key escape down
+@ 12 key escape up
+@ 14 key escape down
+@ 15 key escape up
+@ 18 fill 55 36 -43 59 43 -37 49 0
+@ 18 fill 58 39 -40 58 40 -40 9 0
+@ 18 fill 59 39 -43 59 43 -37 0 0
+@ 18 fill 59 39 -40 59 40 -40 92 0
+@ 20 look -64.88 0.17
+@ 21 spawn Fireball 60 40 -38
+@ 21 spawn PrimedTnt 60 40 -35
+@ 21 spawn PrimedTnt 58 40 -40 360

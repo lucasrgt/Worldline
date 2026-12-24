@@ -1,0 +1,51 @@
+client-script 1
+# textures loaded twice as the 3D glasses ask, and the test of what other parts hide, from exactly x = 0
+seed 17320110709
+world flat
+render frames
+rand-seed 17320803100
+dist-seed 17320803101
+math-seed 17320803102
+entity-seed 17320803103
+container-seed 17320803104
+display-seed 17320803105
+difficulty 2
+ticks 94
+digest-every 23
+entity-radius 16
+trace 5
+occlusion on
+@ 0 fill -60 6 -60 60 9 60 1 0
+@ 0 fill -60 10 -60 60 18 60 0 0
+@ 0 clear
+@ 0 tp 0.5 10 0.5
+@ 0 time 1000
+@ 0 key h1 down
+@ 1 key h1 up
+@ 4 tail textures-again /terrain.png %clamp%/misc/shadow.png %blur%/misc/pumpkinblur.png ##/gui/gui.png
+@ 4 fill 0 10 0 0 13 0 1 0
+@ 4 set 0 14 0 44 0
+@ 4 fill -40 10 24 40 30 25 1 0
+@ 4 fill -40 10 40 40 34 41 1 0
+@ 4 fill -40 10 56 40 38 57 1 0
+@ 5 tp 0 14.5 0.5
+@ 5 look 0 0
+@ 10 key escape down
+@ 11 key escape up
+@ 13 button 0
+@ 16 button 101
+@ 19 button 7
+@ 22 key escape down
+@ 23 key escape up
+@ 25 key escape down
+@ 26 key escape up
+@ 28 key escape down
+@ 29 key escape up
+@ 34 look 0 0
+@ 40 look 8 0
+@ 46 look -8 0
+@ 52 look 20 0
+@ 58 look 0 0
+@ 64 look 8 0
+@ 70 look -8 0
+@ 76 look 20 0
