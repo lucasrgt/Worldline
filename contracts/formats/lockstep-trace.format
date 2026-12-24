@@ -82,6 +82,8 @@ type nbtpath /[^ ]+/
 enum nbtscalar byte short int long float double string
 enum nbtbare compound list del
 enum filefault block restore garbage
+enum ownstart server
+enum noseed none
 enum chunkfault garbage version length truncate
 
 # ---- preamble
@@ -113,6 +115,12 @@ line config2 v2-3 once
   rain= longs
   thunder= longs
   max-players= uint ?
+  white-list= bool01 ?
+  view-distance= uint ?
+  online-mode= bool01 ?
+  start= ownstart ?
+  prior-run= bool01 ?
+  level-seed= noseed ?
 line config2 v4 once
   nether= bool01
   end= bool01
@@ -125,6 +133,14 @@ line config2 v4 once
   rain= longs
   thunder= longs
   max-players= uint ?
+# the PlayerManager constructor refused the script's view-distance; the trace ends here
+line start v2 once
+  'refused'
+  message text ...
+# start server only: a line of the game's own start in its log
+line log v2 noscan
+  level /INFO|WARNING|SEVERE/
+  message text ...
 line loader v3-4
   id descriptor
   sha sha256

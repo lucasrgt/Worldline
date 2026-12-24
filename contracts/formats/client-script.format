@@ -46,7 +46,7 @@ enum state down up
 enum switch on off
 enum sound-seam off above below both
 enum weather clear rain thunder
-enum tail-op stats-json paid-check isom-loadscreen os-dirs
+enum tail-op stats-json paid-check isom-loadscreen os-dirs stats-received second-start
 
 # Writers: the scenario compiler (its client section; the same file also writes lockstep
 # scripts), the generated-script launcher (header in ClientstepScripts,
@@ -120,6 +120,10 @@ line sound-seam once noscan
 # Optional, default off: opt-in Graphics.drawString / PanelCrashReport AWT text seam.
 line awt-seam once noscan
   mode switch
+  note comment ...
+# Optional, default off (b1.7.3): run the renderer's occlusion queries against the stand-in.
+line occlusion once noscan
+  'on'
   note comment ...
 # world connect only: the server's level.dat spawn and time (time needs spawn)
 line spawn once noscan
@@ -280,6 +284,13 @@ line @ spawn
   x integer
   y integer
   z integer
+  count integer ?
+  note comment ...
+# render frames only: one more frame this tick, at the given partial tick
+line @ frame
+  tick uint
+  'frame'
+  partial number
   note comment ...
 line @ item
   tick uint
@@ -556,6 +567,36 @@ line @ server-spawn
   y integer
   z integer
   note comment ...
+# an entity already in flight, with its motion
+line @ server-fling
+  tick uint
+  'server'
+  'fling'
+  entity token
+  x number
+  y number
+  z number
+  mx number
+  my number
+  mz number
+  note comment ...
+# a tamed wolf of the named owner
+line @ server-wolf
+  tick uint
+  'server'
+  'wolf'
+  owner token
+  x number
+  y number
+  z number
+  note comment ...
+# a slow line: the packets read wait TICKS ticks, from now on or from the next packet of the given number
+line @ hold
+  tick uint
+  'hold'
+  ticks uint
+  packet uint ?
+  note comment ...
 line @ server-tp
   tick uint
   'server'
@@ -782,6 +823,12 @@ line @ tail-isom-run
   seed integer
   size uint
   note comment ...
+# b1.7.3: load named textures again
+line @ tail-textures
+  tick uint
+  'tail'
+  'textures-again'
+  names text ...
 # b1.7.3 real-window startup/applet/crash tail probe
 line @ window-tail
   tick uint

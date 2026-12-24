@@ -55,6 +55,9 @@ enum dim2 0 -1
 enum dim4 0 -1 1
 enum overworld 0
 enum badflag bad
+enum start-mode twin server
+enum level-seed-mode seed none
+enum login-answer yes no error
 enum simpleop logout drop use-air close respawn swing wake eof mute
 enum digop dig-start dig-finish
 enum targetop attack interact
@@ -124,6 +127,21 @@ line max-players v2-4 once noscan
   players positive
 # Optional: the server.properties white-list (default 0); only hand-written cases set it: noscan.
 line white-list v2-4 once noscan
+  on bool01
+# Optional: the server.properties view-distance (default 10); only hand-written cases set it: noscan.
+line view-distance v2 once noscan
+  chunks positive
+# Optional: the server.properties online-mode (default 0), answered by the login-service inputs.
+line online-mode v2 once noscan
+  on bool01
+# Optional: the twin calls the game's own startServer instead of building the worlds itself.
+line start v2 once noscan
+  mode start-mode
+# start server only: an empty level-seed in server.properties
+line level-seed v2 once noscan
+  mode level-seed-mode
+# Optional: start and stop the server once before the traced run.
+line prior-run v2 once noscan
   on bool01
 line time v2-4 once
   time long
@@ -254,6 +272,12 @@ line @ console v2-3 noscan
   tick ticks
   'console'
   command text ...
+
+# what the stand-in for the login service answers from now on (online-mode 1)
+line @ login-service v2 noscan
+  tick ticks
+  'login-service'
+  answer login-answer
 
 # ---- client inputs (v2+): @ TICK OP P ARGS
 line @ login v2-4
