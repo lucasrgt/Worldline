@@ -22,7 +22,8 @@ import java.util.stream.Stream;
  * </pre>
  *
  * {@code check} reads only the frozen bands and never starts the game; the gate runs it. The other
- * modes run the official JARs from {@code local/artifacts} and need a quiet machine.
+ * modes run the official JARs from {@code local/artifacts} on the game JDK (JDK 21, or the one
+ * {@code WORLDLINE_TWIN_JAVA} names) and need a quiet machine.
  */
 public final class RealtimeOracle {
   private static final String ASM = "java.base/jdk.internal.org.objectweb.asm";
@@ -67,7 +68,7 @@ public final class RealtimeOracle {
     Path serverJar = game ? jar(root, "server") : root;
     Path clientJar = game ? jar(root, "client") : root;
     Path client = game ? compile(root, out.resolve("classes/client"), listSources(tools.resolve("client")),
-        List.of("-cp", clientJar.toString(), "-Xlint:-options")) : root;
+        List.of("--release", "8", "-cp", clientJar.toString())) : root;
     List<String> command = new ArrayList<>(List.of(java("java"), "-Xmx1g", "-Djava.awt.headless=true", "-cp",
         runner.toString(), "RealtimeRunner", root.toString(), out.toString(), launcher.toString(),
         client.toString(), serverJar.toString(), clientJar.toString()));
@@ -132,7 +133,8 @@ public final class RealtimeOracle {
     Files.createDirectories(target);
     List<String> javac = new ArrayList<>(List.of(java("javac"), "-J-Xmx1g", "-encoding", "UTF-8",
         "-Xlint:all,-options", "-Werror", "-d", target.toString()));
-    if (!options.contains("--add-exports")) // javac refuses to export a JDK package under --release
+    // javac refuses to export a JDK package under --release; the client names its own release
+    if (!options.contains("--add-exports") && !options.contains("--release"))
       javac.addAll(List.of("--release", "21"));
     javac.addAll(options);
     sources.forEach(source -> javac.add(source.toString()));

@@ -87,9 +87,10 @@ stay inside.
 
 ### Ablations
 
-Each property has one ablation: the official JAR with one constant changed, started through
-`RealtimeLauncher`, which applies `RealtimePatch` sites (`owner.method[descriptor]:from=to[@n]`)
-while it loads the class. A site that matches nothing fails the run. An ablation run measures
+Each property has one ablation: the official JAR with one constant changed. `RealtimePatcher`
+writes the changed classes on the harness JDK 21 from `RealtimePatch` sites
+(`owner.method[descriptor]:from=to[@n]`), and the ablation starts the game with them ahead of the
+untouched JAR. A site that matches nothing fails the run. An ablation run measures
 only its property's side. The catalog is `oracles/realtime/runner/RealtimeCatalog.java`.
 
 ## Bands
@@ -162,7 +163,8 @@ ablation signal is at least 2. It does not start the game.
 
 ## Scope
 
-- Beta 1.7.3 only, official server and client JARs on the harness JDK 21.
+- Beta 1.7.3 only, official server and client JARs on the [game JDK](game-jdk.md): JDK 21, or the
+  JDK `WORLDLINE_TWIN_JAVA` names. The `machine` line records which.
 - How the client interpolates other entities between server updates is per-tick code; it
   belongs to client simulation and is not timed here. This domain times the server updates the
   interpolation runs on.

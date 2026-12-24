@@ -14,8 +14,8 @@ final class RealtimeHost {
   private RealtimeHost() {
   }
 
-  /** host, logical CPUs, CPU model, kernel and the harness JDK, as space-free tokens. */
-  static String machine() throws IOException {
+  /** host, logical CPUs, CPU model, kernel and the game JDK, as space-free tokens. */
+  static String machine(String java) throws IOException {
     String cpu = "unknown";
     Path info = Path.of("/proc/cpuinfo");
     if (Files.isReadable(info))
@@ -28,7 +28,7 @@ final class RealtimeHost {
     String host = Files.isReadable(hostname) ? Files.readString(hostname, StandardCharsets.UTF_8).trim() : "unknown";
     return "host=" + token(host) + " cpus=" + Runtime.getRuntime().availableProcessors() + " cpu=" + token(cpu)
         + " os=" + token(System.getProperty("os.name") + "-" + System.getProperty("os.version"))
-        + " java=" + token(System.getProperty("java.runtime.version"));
+        + " java=" + token(java);
   }
 
   /** The 1- and 5-minute load averages and the CPU pressure (PSI some avg10) right now. */

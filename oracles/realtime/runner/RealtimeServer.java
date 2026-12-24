@@ -15,7 +15,7 @@ import java.util.concurrent.locks.LockSupport;
 
 /**
  * One free-running dedicated server for a real-time session: the official Beta 1.7.3 server JAR
- * (plain, or through {@code RealtimeLauncher} with ablation patches) or a candidate executable. It
+ * (plain, or behind the classes {@code RealtimePatcher} wrote) or a candidate executable. It
  * runs in its own directory with a copy of the fixture world, and can be frozen with SIGSTOP and
  * resumed with SIGCONT to inject a stall.
  */

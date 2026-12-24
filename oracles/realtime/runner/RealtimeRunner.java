@@ -30,15 +30,17 @@ public final class RealtimeRunner {
   private final Path clientClasses;
   private final Path serverJar;
   private final Path clientJar;
+  private final TwinJava twin;
   private final List<RealtimeBands.Run> runs = new ArrayList<>();
 
-  private RealtimeRunner(String[] arguments) {
+  private RealtimeRunner(String[] arguments) throws Exception {
     root = Path.of(arguments[0]);
     out = Path.of(arguments[1]);
     launcher = Path.of(arguments[2]);
     clientClasses = Path.of(arguments[3]);
     serverJar = Path.of(arguments[4]);
     clientJar = Path.of(arguments[5]);
+    twin = TwinJava.resolve();
   }
 
   public static void main(String[] arguments) throws Exception {
@@ -97,6 +99,8 @@ public final class RealtimeRunner {
 
   private void freeze(int count) throws Exception {
     VerifyMode.require(false, "real-time freeze");
+    if (!twin.recordsEvidence())
+      throw new IllegalStateException("a freeze needs JDK 21 or the canonical game JDK, not " + twin.version());
     Map<String, Map<String, Double>> official = new LinkedHashMap<>();
     for (int i = 1; i <= count; i++) {
       String tag = "official-" + i;
@@ -106,7 +110,7 @@ public final class RealtimeRunner {
     Map<String, Double> ablated = new LinkedHashMap<>();
     for (RealtimeCatalog.Property property : RealtimeCatalog.PROPERTIES)
       ablated.put(property.id(), run("ablation-" + property.ablation(), null, property).get(property.id()));
-    RealtimeBands bands = RealtimeBands.compute(RealtimeHost.machine(), runs, official, ablated);
+    RealtimeBands bands = RealtimeBands.compute(RealtimeHost.machine(twin.version()), runs, official, ablated);
     Path scratch = out.resolve("freeze/bands.txt");
     bands.write(scratch);
     List<String> problems = bands.problems();
@@ -131,7 +135,7 @@ public final class RealtimeRunner {
     String result = (checked - failed) + "/" + checked + " measured properties within band";
     System.out.println("real-time verify: " + result
         + (server == null ? " (official)" : " (candidate " + server + ")"));
-    if (server == null && failed == 0)
+    if (server == null && failed == 0 && twin.recordsEvidence())
       VerifyReceipt.write(root, ENTRY, "verify", result, Map.of());
     return failed == 0 ? 0 : 1;
   }
@@ -227,26 +231,38 @@ public final class RealtimeRunner {
     }
   }
 
-  private List<String> serverCommand(RealtimeCatalog.Property ablation) {
+  private List<String> serverCommand(RealtimeCatalog.Property ablation) throws Exception {
     return gameCommand("1g", serverJar.toString(), ablation, "net.minecraft.server.MinecraftServer", "nogui");
   }
 
-  private List<String> clientCommand(RealtimeCatalog.Property ablation) {
+  private List<String> clientCommand(RealtimeCatalog.Property ablation) throws Exception {
     return gameCommand("256m", clientClasses + java.io.File.pathSeparator + clientJar, ablation, "RealtimeClientNet");
   }
 
-  /** A game JVM: the untouched classpath, or the patching launcher for an ablation. */
+  /** A game JVM on the game JDK: the untouched classpath, behind the patched classes for an ablation. */
   private List<String> gameCommand(String heap, String classpath, RealtimeCatalog.Property ablation,
-      String... main) {
-    List<String> command = new ArrayList<>(List.of(Path.of(System.getProperty("java.home"), "bin", "java").toString(),
-        "-Xmx" + heap, "-Djava.awt.headless=true"));
-    if (ablation == null) {
-      command.addAll(List.of("-cp", classpath));
-    } else {
-      command.addAll(List.of("--add-exports", "java.base/jdk.internal.org.objectweb.asm=ALL-UNNAMED",
-          "-cp", launcher.toString(), "RealtimeLauncher", classpath, ablation.patch()));
-    }
+      String... main) throws Exception {
+    String path = ablation == null ? classpath : patched(classpath, ablation) + java.io.File.pathSeparator + classpath;
+    List<String> command = new ArrayList<>(List.of(twin.executable(), "-Xmx" + heap, "-Djava.awt.headless=true",
+        "-cp", path));
     command.addAll(List.of(main));
     return command;
+  }
+
+  /** The classes {@code ablation} changes, patched on the harness JDK whatever JDK runs the game. */
+  private Path patched(String classpath, RealtimeCatalog.Property ablation) throws Exception {
+    Path directory = out.resolve("patched").resolve(ablation.ablation());
+    if (Files.exists(directory))
+      SafeTreeDelete.delete(directory);
+    Files.createDirectories(directory);
+    Process patcher = new ProcessBuilder(Path.of(System.getProperty("java.home"), "bin", "java").toString(),
+        "-Xmx256m", "--add-exports", "java.base/jdk.internal.org.objectweb.asm=ALL-UNNAMED", "-cp",
+        launcher.toString(), "RealtimePatcher", classpath, ablation.patch(), directory.toString()).inheritIO()
+        .start();
+    if (!patcher.waitFor(60, TimeUnit.SECONDS) || patcher.exitValue() != 0) {
+      patcher.destroyForcibly();
+      throw new IllegalStateException("could not patch " + ablation.ablation());
+    }
+    return directory;
   }
 }
