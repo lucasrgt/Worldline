@@ -40,7 +40,7 @@ final class HarnessRelease8Check {
       "oracles/client-simulation/runner/", "oracles/worldgen/runner/",
       "oracles/saves/inspector/", "oracles/wire/proxy/",
       "census/functional/recorder/runner/", "games/1.2.5/adapters/boot/runner/", "oracles/realtime/",
-      "oracles/server-simulation/projection/");
+      "oracles/server-simulation/projection/", "oracles/harness/jdkcause/");
 
   private static final Set<String> HOST_ONLY_FILES = Set.of(
       "oracles/rendering/RenderOracle.java", "oracles/rendering/launcher/RenderRewriter.java",
