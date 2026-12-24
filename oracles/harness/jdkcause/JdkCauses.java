@@ -93,15 +93,19 @@ public final class JdkCauses {
   }
 
   private static Path agent(Path root, Path out) throws IOException {
-    Path classes = Files.createDirectories(out.resolve("agent")), jar = out.resolve("strict-math-agent.jar");
+    Path classes = Files.createDirectories(out.resolve("agent")), jar = out.resolve("java8-math-agent.jar");
     compile(List.of("-nowarn", "-Xlint:-options", "--release", "8", "-d", classes.toString(),
-        root.resolve("oracles/harness/jdkcause/StrictMathAgent.java").toString()));
+        root.resolve("oracles/harness/jdkcause/Java8MathAgent.java").toString(),
+        root.resolve("oracles/harness/jdkcause/Java8Math.java").toString()));
     Manifest manifest = new Manifest();
     manifest.getMainAttributes().put(Attributes.Name.MANIFEST_VERSION, "1.0");
-    manifest.getMainAttributes().putValue("Premain-Class", "StrictMathAgent");
+    manifest.getMainAttributes().putValue("Premain-Class", "Java8MathAgent");
+    manifest.getMainAttributes().putValue("Boot-Class-Path", jar.getFileName().toString()); // for every loader
     try (JarOutputStream archive = new JarOutputStream(Files.newOutputStream(jar), manifest)) {
-      archive.putNextEntry(new ZipEntry("StrictMathAgent.class"));
-      archive.write(Files.readAllBytes(classes.resolve("StrictMathAgent.class")));
+      for (String name : List.of("Java8MathAgent.class", "Java8Math.class")) {
+        archive.putNextEntry(new ZipEntry(name));
+        archive.write(Files.readAllBytes(classes.resolve(name)));
+      }
     }
     return jar;
   }

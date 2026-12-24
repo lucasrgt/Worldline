@@ -42,8 +42,11 @@ Every difference between Temurin `1.8.0_514-b01` and JDK `21.0.13+9` across all 
 ### Proving a cause
 
 `JdkCauses` gives JDK 21 the Java 8 behaviour of `R2`, `R4`, `R5` and `R6`, each by one change (the
-gzip header byte, the single-byte writes, the `HashSet` capacity, `StrictMath` for the
-trigonometric calls of the game), and prints the options that apply it:
+gzip header byte, the single-byte writes, the `HashSet` capacity, the Java 8 rounding of the
+trigonometric calls of the game), and prints the options that apply it. Java 8 takes sine, cosine and
+tangent of angles up to pi/4 from the x87 unit and larger angles from the `StrictMath` library;
+`Java8Math` copies both. Over 200,000 random small angles it misses the last bit of Java 8 at most
+twice, where `StrictMath` alone misses it 5,000 to 8,000 times.
 
 ```text
 java oracles/harness/jdkcause/JdkCauses.java R2,R5,R6

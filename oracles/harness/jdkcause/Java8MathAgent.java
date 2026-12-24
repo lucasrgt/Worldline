@@ -11,16 +11,16 @@ import java.util.HashSet;
 import java.util.Set;
 
 /**
- * Sends the {@code Math} functions whose last bit depends on the JDK to {@code StrictMath}, in every class
+ * Sends the {@code Math} functions whose last bit depends on the JDK to {@link Java8Math}, in every class
  * outside the JDK (cause {@code R6} of the cross-JDK matrix). It only adds two constants to a class and points the
  * method references at them, so it runs on Java 8 and JDK 21 alike.
  */
-public final class StrictMathAgent implements ClassFileTransformer {
+public final class Java8MathAgent implements ClassFileTransformer {
   private static final Set<String> FUNCTIONS = new HashSet<String>(Arrays.asList("sin", "cos", "tan", "asin", "acos",
       "atan", "atan2", "exp", "log", "log10", "pow"));
 
   public static void premain(String arguments, Instrumentation instrumentation) {
-    instrumentation.addTransformer(new StrictMathAgent());
+    instrumentation.addTransformer(new Java8MathAgent());
   }
 
   @Override
@@ -58,7 +58,7 @@ public final class StrictMathAgent implements ClassFileTransformer {
     data.writeShort(count + 2);
     data.write(out, 10, position - 10);
     data.writeByte(1);
-    data.writeUTF("java/lang/StrictMath");
+    data.writeUTF("Java8Math");
     data.writeByte(7);
     data.writeShort(count);
     data.write(out, position, out.length - position);
