@@ -187,6 +187,8 @@ final class ClientstepTwins {
       group.forEach(Process::destroyForcibly);
       throw new IllegalStateException("client twin timed out: " + log);
     }
+    if (process.exitValue() != 0)
+      group.forEach(Process::destroyForcibly); // its twin must not go on in a directory a new attempt reuses
     ClientstepWorkspace.require(process.exitValue() == 0, "client twin failed: " + tail(log));
     String output = Files.readString(log, StandardCharsets.UTF_8);
     ClientstepWorkspace.require(output.contains(HEADLESS), "headless proof is absent from " + log);

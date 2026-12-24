@@ -23,6 +23,10 @@ final class ClientstepLedger {
     String run(String name, Path script) throws Exception;
   }
 
+  /** What a Java 8 or 21 process prints when the host denies it a thread. */
+  static final String REFUSED = "java.lang.OutOfMemoryError: unable to create";
+  static final long RETRY_MILLIS = 20_000;
+
   private ClientstepLedger() {
   }
 
@@ -95,7 +99,7 @@ final class ClientstepLedger {
     var pool = java.util.concurrent.Executors.newFixedThreadPool(parallel());
     List<java.util.concurrent.Future<?>> running = new ArrayList<>();
     for (Path script : scripts)
-      running.add(pool.submit(() -> { check.run(script); return null; }));
+      running.add(pool.submit(() -> { patient(script, check); return null; }));
     pool.shutdown();
     List<String> failures = new ArrayList<>();
     for (var result : running)
@@ -105,6 +109,23 @@ final class ClientstepLedger {
         failures.add(String.valueOf(error.getCause().getMessage()));
       }
     ClientstepWorkspace.require(failures.isEmpty(), String.join("; ", failures));
+  }
+
+  /**
+   * Runs {@code check}; when the host refused a game process a thread, it plays the whole case again, twice at
+   * most. The refusal comes from a crowded host and says nothing of the game; any other failure stands.
+   */
+  static void patient(Path script, Evidence check) throws Exception {
+    for (int attempt = 1;; attempt++)
+      try {
+        check.run(script);
+        return;
+      } catch (IllegalStateException error) {
+        if (attempt == 3 || !String.valueOf(error.getMessage()).contains(REFUSED)) throw error;
+        System.out.println("client lockstep: the host refused a thread to " + script.getFileName()
+            + "; playing the case again from the start (attempt " + (attempt + 1) + " of 3)");
+        Thread.sleep(RETRY_MILLIS);
+      }
   }
 
   /** The scripts by name (their stem). */
