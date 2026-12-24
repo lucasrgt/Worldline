@@ -111,6 +111,25 @@ A second pass looked again at the 21 defects that no case activated and at the 8
 - Several reasons were wrong and are corrected in the table. The largest group is `*-lz-fma`: the
   values are recorded, but the game rounds them to float before anything can see the changed bit.
 
+A third pass aimed 33 more runs at nine of the Beta protocol defects that survive, each with the smokes
+that come closest to it: repeaters, torches and buttons for the tick defects, natural spawns, drops,
+growth and decay for the others. None is detected. Two runs activated no defect (`proto-b173-lz-clinit` on
+`m386-ice-snow-melt-set` and `m566-grass-spread-set`). `proto-b173-tick-delay` (`m170-repeater`) and
+`proto-b173-extra-rng` (`m385-leaf-decay-set`) failed once on a busy host and passed twice on fresh
+reruns, so they stay survivors. A smoke checks what a player sees in the end, and these defects leave
+that equal.
+
+Of the 41 Beta 1.7.3 defects that survive in their own domain, another Beta domain detects 26 as the same
+defect and 3 under another name (`census-sound-pitch`, `srv-b173-nbt-key-order` and
+`proto-b173-tick-delay`). No domain detects the other 12:
+
+| Defects | Rows | Reason |
+| --- | --- | --- |
+| `*-lz-fma` in server simulation, client simulation, saves, wire, protocol, lighting and seams | 7 | Lost in rounding |
+| `render-lz-fma` | 1 | Below one pixel |
+| `cli-b173-lz-identity-hash`, `render-lz-identity-hash` | 2 | The order commutes or is rewritten |
+| `save-b173-last-played`, `wire-b173-mob-rot` | 2 | Normalized by design |
+
 ## Blind-spot closures
 
 | Defect | Closure | Result |
