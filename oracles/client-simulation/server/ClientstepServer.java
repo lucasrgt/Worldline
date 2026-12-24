@@ -116,6 +116,24 @@ public final class ClientstepServer {
           world.b(entity); // entityJoinedWorld
           break;
         }
+        case "fling": { // fling NAME X Y Z MX MY MZ: an entity in flight, at rest for none of its ticks
+          lq thrown = "Egg".equals(op[1]) ? new nu(world, 0.0D, 0.0D, 0.0D)
+              : "FallingSand".equals(op[1]) ? new gl(world, 0.0D, 0.0D, 0.0D, 12) : ga.a(op[1], world);
+          thrown.c(real(op[2]), real(op[3]), real(op[4]), 0.0F, 0.0F); // setLocationAndAngles
+          thrown.aS = real(op[5]); // motionX, motionY, motionZ
+          thrown.aT = real(op[6]);
+          thrown.aU = real(op[7]);
+          world.b(thrown); // entityJoinedWorld
+          break;
+        }
+        case "wolf": { // wolf OWNER X Y Z: a tamed wolf
+          eh wolf = new eh(world);
+          wolf.d(true); // setIsTamed
+          wolf.a(op[1]); // setOwner
+          wolf.c(real(op[2]), real(op[3]), real(op[4]), 0.0F, 0.0F);
+          world.b(wolf);
+          break;
+        }
         case "tp": {
           dl player = server.f.i(op[1]);
           player.a.a(n[2] + 0.5D, n[3], n[4] + 0.5D, player.aV, player.aW); // NetServerHandler.teleportTo
@@ -168,6 +186,10 @@ public final class ClientstepServer {
           break;
       }
     }
+  }
+
+  private static double real(String value) {
+    return Double.parseDouble(value);
   }
 
   /** Every argument that is an integer, at its own index (names stay 0). */

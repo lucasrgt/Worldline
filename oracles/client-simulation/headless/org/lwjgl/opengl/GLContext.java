@@ -1,6 +1,6 @@
 package org.lwjgl.opengl;
 
-/** Context stand-in: reports no optional extension (no occlusion queries, no VBOs). */
+/** Context stand-in: reports no VBOs, and occlusion queries only when a script asks for them. */
 public final class GLContext {
     private static final ContextCapabilities CAPABILITIES = new ContextCapabilities();
 

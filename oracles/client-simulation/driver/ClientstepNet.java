@@ -16,8 +16,29 @@ import java.util.List;
  */
 final class ClientstepNet {
   private final List<String> seen = Collections.synchronizedList(new ArrayList<>());
+  private int hold; // ticks for which nothing more reaches the game
+  private int holdAfter = -1, holdNext; // hold for holdNext ticks once a packet of this number is handled
   /** Chunks a handled Packet51MapChunk wrote this tick (chunk x in the high half), main thread only. */
   final java.util.Set<Long> mapped = new java.util.HashSet<>();
+
+  /**
+   * A slow line: for TICKS ticks the packets the client has read stay in its queue, from now on or,
+   * with a packet number, from the moment the game handles a packet of that number.
+   */
+  void hold(int ticks, int packet) {
+    ClientstepScript.require(ticks > 0 && ticks <= 1000 && hold == 0 && holdAfter < 0, "hold is 1..1000, one at a time");
+    if (packet < 0) {
+      hold = ticks;
+    } else {
+      holdAfter = packet;
+      holdNext = ticks;
+    }
+  }
+
+  void tick() {
+    if (hold > 0)
+      hold--;
+  }
 
   void attach(Object manager) {
     Class<?> type = NetworkManager.class;
@@ -66,7 +87,7 @@ final class ClientstepNet {
 
     @Override
     public boolean isEmpty() {
-      return inner.isEmpty();
+      return hold > 0 && direction.equals("<") || inner.isEmpty();
     }
 
     @Override
@@ -92,6 +113,10 @@ final class ClientstepNet {
         for (int x = map.xPosition >> 4; x <= (map.xPosition + map.xSize - 1) >> 4; x++)
           for (int z = map.zPosition >> 4; z <= (map.zPosition + map.zSize - 1) >> 4; z++)
             mapped.add(((long) x << 32) | (z & 0xffffffffL));
+      }
+      if (direction.equals("<") && packet.getPacketId() == holdAfter) {
+        hold = holdNext;
+        holdAfter = -1;
       }
       seen.add(direction + " " + String.format("0x%02X", packet.getPacketId()) + " " + packet.getPacketSize());
       return packet;

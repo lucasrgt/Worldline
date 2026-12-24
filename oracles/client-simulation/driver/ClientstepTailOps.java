@@ -43,6 +43,13 @@ final class ClientstepTailOps {
         return isomAndLoadScreen(mc, new File(runDir, "isom-tail"));
       case "os-dirs":
         return ClientstepTailProbes.osDirs(runDir);
+      case "stats-received":
+        return ClientstepTailAgain.statsReceived(new File(runDir, "stats-received"));
+      case "second-start":
+        return ClientstepTailAgain.secondStart(runDir);
+      case "textures-again":
+        ClientstepScript.require(op.length > 2, "tail textures-again NAME...");
+        return ClientstepTailAgain.textures(mc, java.util.Arrays.copyOfRange(op, 2, op.length));
       case "isom-run":
         ClientstepScript.require(op.length == 4, "tail isom-run SEED SIZE");
         return ClientstepTailProbes.run(new File(runDir, "isom-run"), Long.parseLong(op[2]), Integer.parseInt(op[3]));

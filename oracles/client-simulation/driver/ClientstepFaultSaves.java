@@ -266,6 +266,7 @@ final class ClientstepFaultSaves {
     Chunk sample = mc.theWorld.getChunkFromChunkCoords(0, 0);
     try {
       oldCreate.saveChunk(mc.theWorld, sample);
+      oldCreate.saveChunk(mc.theWorld, sample); // over the file the first one wrote
       oldCreate.loadChunk(mc.theWorld, 0, 0);
       ClientstepFaultNbt.writeAlphaChunk(oldDir, 2, 0, true);
       oldCreate.loadChunk(mc.theWorld, 2, 0);

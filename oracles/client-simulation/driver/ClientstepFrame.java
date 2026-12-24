@@ -1,8 +1,12 @@
 package net.minecraft.src;
 
+import java.util.ArrayList;
+import java.util.List;
+
 /** The rendered frame, run after every tick in {@code render frames} scripts. */
 final class ClientstepFrame {
   private final net.minecraft.client.Minecraft mc;
+  private final List<Float> later = new ArrayList<>();
 
   ClientstepFrame(net.minecraft.client.Minecraft mc) {
     this.mc = mc;
@@ -20,7 +24,23 @@ final class ClientstepFrame {
    * renderWorld makes one updateRenderers call.
    */
   void run() {
-    float partial = 0F;
+    draw(0F);
+  }
+
+  /** {@code frame PARTIAL}: one more frame before the next tick, as a faster display draws it. */
+  void later(float partial) {
+    ClientstepScript.require(partial >= 0F && partial < 1F, "a partial tick is 0 to 1");
+    later.add(partial);
+  }
+
+  /** The extra frames the script asked for in this tick, in order. */
+  void rest() {
+    for (float partial : later)
+      draw(partial);
+    later.clear();
+  }
+
+  private void draw(float partial) {
     if (mc.playerController != null)
       mc.playerController.setPartialTime(partial);
     mc.entityRenderer.updateCameraAndRender(partial);

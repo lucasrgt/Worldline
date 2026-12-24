@@ -81,6 +81,7 @@ public final class ClientstepConnect {
 
   /** The barrier after tick N: the peer's tick, server tick N, the delivered packets read. */
   void after(int tickNumber) {
+    net.tick();
     if (counter == null) {
       if (!keepStepping) {
         return;
@@ -229,6 +230,9 @@ public final class ClientstepConnect {
           ClientstepScript.require(Keyboard.worldlineType(character),
               "no key types '" + character + "'");
         }
+        return echo;
+      case "hold": // hold TICKS [PACKET]
+        net.hold(Integer.parseInt(op[1]), op.length > 2 ? Integer.parseInt(op[2]) : -1);
         return echo;
       case "peer":
         return echo + " " + peer(op);

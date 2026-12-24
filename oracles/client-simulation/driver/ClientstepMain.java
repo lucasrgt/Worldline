@@ -84,6 +84,8 @@ public final class ClientstepMain {
     this.directory = directory;
     paulscode.sound.HeadlessAudio.reset(script.soundBelow());
     ClientstepAwt.reset(script.awtSeam);
+    if (script.occlusion)
+      System.setProperty("worldline.occlusion", "true"); // read once, by the GL stand-in
     ClientstepStats stats = script.trace >= 5 ? new ClientstepStats(directory) : null;
     ClientstepModTrace modTrace = script.modded ? new ClientstepModTrace() : null;
     if (script.modded)
@@ -107,7 +109,7 @@ public final class ClientstepMain {
             + script.difficulty + " ticks=" + script.ticks + " digest-every=" + script.digestEvery
             + " entity-radius=" + script.radius + (script.trace > 1 ? " trace=" + script.trace : "")
             + (script.soundSeam.equals("off") ? "" : " sound-seam=" + script.soundSeam)
-            + (script.awtSeam ? " awt-seam=on" : ""));
+            + (script.awtSeam ? " awt-seam=on" : "") + (script.occlusion ? " occlusion=on" : ""));
         if (script.modded) {
           List<String> pinned = ClientstepLoaderHooks.pinned(script);
           for (int i = 0; i < pinned.size(); i++)
@@ -151,10 +153,14 @@ public final class ClientstepMain {
           setTicksRan(ticksRan() + 1);
           if (connect != null)
             connect.before();
-          mc.runTick();
+          if (ticksRan() == ClientstepPaidCheck.TICK)
+            ClientstepPaidCheck.tick(mc, directory, connect);
+          else
+            mc.runTick();
           ClientstepLoaderHooks.afterTick(mc);
           observer.captureRay();
           frameEnd(script.render.equals("frames"));
+          frame.rest();
           ClientstepScript.require(!Display.isCreated(), "a display was created at tick " + tick);
           observer.observe("t " + tick, tick);
           for (String line : applied)
@@ -220,6 +226,11 @@ public final class ClientstepMain {
   private String apply(ClientstepInputs inputs, String[] op) {
     if ("fault".equals(op[0])) {
       return ClientstepFaults.apply(mc, directory, connect, op);
+    }
+    if ("frame".equals(op[0])) {
+      ClientstepScript.require(script.render.equals("frames") && op.length == 2, "frame PARTIAL needs render frames");
+      frame.later(Float.parseFloat(op[1]));
+      return "i frame " + op[1];
     }
     if ("tail".equals(op[0])) {
       tailUsed = true;

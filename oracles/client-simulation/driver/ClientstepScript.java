@@ -12,7 +12,7 @@ import java.util.TreeMap;
  * setup applied after the world is loaded and before the first tick.
  */
 final class ClientstepScript {
-  static final int MAX_TICKS = 5999; // Minecraft.runTick starts ThreadCheckHasPaid at ticksRan 6000
+  static final int MAX_TICKS = 20000; // past tick 6000 the login check meets ClientstepPaidCheck
   long seed, randSeed, distSeed, mathSeed, entitySeed, containerSeed, displaySeed, modSeed;
   String world, render, modConfig;
   /** Connect mode: the session name; spawn and time are the server's level.dat (ClientstepServer). */
@@ -21,6 +21,7 @@ final class ClientstepScript {
   int trace = 1;
   String soundSeam = "off";
   boolean awtSeam;
+  boolean occlusion;
   boolean modded, observeSoundParams;
   final List<String> loaders = new ArrayList<String>();
   final List<String> mods = new ArrayList<String>();
@@ -113,6 +114,11 @@ final class ClientstepScript {
           || soundSeam.equals("below") || soundSeam.equals("both"),
           "sound-seam is off, above, below or both");
       script.soundSeam = soundSeam;
+    }
+    String occlusion = header.remove("occlusion");
+    if (occlusion != null) {
+      require(occlusion.equals("on"), "occlusion is on or left out");
+      script.occlusion = true;
     }
     String awtSeam = header.remove("awt-seam");
     if (awtSeam != null) {

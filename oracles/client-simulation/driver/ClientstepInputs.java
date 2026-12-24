@@ -154,9 +154,15 @@ final class ClientstepInputs {
         player.health = Integer.parseInt(op[1]);
         return echo;
       case "spawn":
-        Entity entity = EntityList.createEntityInWorld(modTrace != null ? modTrace.entity(op[1]) : op[1], world);
+        Entity entity = "Fireball".equals(op[1]) ? new EntityFireball(world) // EntityList has no name for it
+            : EntityList.createEntityInWorld(modTrace != null ? modTrace.entity(op[1]) : op[1], world);
         ClientstepScript.require(entity != null, "unknown entity " + op[1]);
         entity.setLocationAndAngles(x(op[2]) + 0.5D, y(op[3]), z(op[4]) + 0.5D, 0F, 0F);
+        for (int more = op.length > 5 ? Integer.parseInt(op[5]) : 1; more > 1; more--) { // spawn NAME X Y Z COUNT
+          Entity twin = EntityList.createEntityInWorld(op[1], world);
+          twin.setLocationAndAngles(entity.posX, entity.posY, entity.posZ, 0F, 0F);
+          world.entityJoinedWorld(twin);
+        }
         return echo + " " + flag(world.entityJoinedWorld(entity)) + " id=" + entity.entityId;
       case "item":
         EntityItem item = new EntityItem(world, x(op[1]) + 0.5D, y(op[2]) + 0.5D, z(op[3]) + 0.5D,
