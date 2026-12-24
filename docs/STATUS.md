@@ -13,9 +13,9 @@ needs the full 4/4 verify, which stays the default. Fast mode cannot write evide
 [Verifying changes quickly](guides/verifying-changes-quickly.md) and the 15-domain
 [Sensitivity Atlas](reference/sensitivity-atlas.md).
 
-**Sensitivity sweep.** <!-- worldline:value atlas.sweep.defects -->294<!-- /worldline:value --> first-party defects across <!-- worldline:value atlas.sweep.domains -->17<!-- /worldline:value --> domains ran over every frozen case:
-<!-- worldline:value atlas.sweep.detected -->191<!-- /worldline:value --> detected, <!-- worldline:value atlas.sweep.closed -->2<!-- /worldline:value --> closed by an opt-in key, <!-- worldline:value atlas.sweep.survived -->80<!-- /worldline:value --> survived with a written reason,
-<!-- worldline:value atlas.sweep.not_activated -->21<!-- /worldline:value --> never activated ([Sensitivity sweep](reference/sensitivity-sweep.md)).
+**Sensitivity sweep.** <!-- worldline:value atlas.sweep.defects -->305<!-- /worldline:value --> first-party defects across <!-- worldline:value atlas.sweep.domains -->17<!-- /worldline:value --> domains ran over every frozen case:
+<!-- worldline:value atlas.sweep.detected -->214<!-- /worldline:value --> detected, <!-- worldline:value atlas.sweep.closed -->2<!-- /worldline:value --> closed by an opt-in key, <!-- worldline:value atlas.sweep.survived -->77<!-- /worldline:value --> survived with a written reason,
+<!-- worldline:value atlas.sweep.not_activated -->12<!-- /worldline:value --> never activated ([Sensitivity sweep](reference/sensitivity-sweep.md)).
 
 ## Beta 1.7.3
 

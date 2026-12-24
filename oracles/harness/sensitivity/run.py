@@ -78,15 +78,23 @@ def atlas_items():
     return items
 
 
+def agent_sources():
+    sources = []
+    for source in (ROOT / "oracles/server-simulation/agent", HERE / "agent"):
+        found = sorted(source.glob("*.java"))
+        if not found:
+            raise FileNotFoundError(f"no agent source in {source}")
+        sources += found
+    return sources
+
+
 def build(folder):
     classes = folder / "agent-classes"
     classes.mkdir()
     exports = ["--add-exports", "java.base/jdk.internal.org.objectweb.asm=ALL-UNNAMED",
                "--add-exports", "java.base/jdk.internal.org.objectweb.asm.tree=ALL-UNNAMED"]
-    agent_sources = sorted((ROOT / "oracles/server-simulation/agent").glob("*.java"))
-    agent_sources += sorted((HERE / "agent").glob("*.java"))
     subprocess.run(["javac", "-J-Xmx1g", *exports, "-d", classes, HERE.parent / "HexDigest.java",
-                    *agent_sources], check=True)
+                    *agent_sources()], check=True)
     manifest = folder / "manifest"
     manifest.write_text("Premain-Class: AtlasAgent\n")
     subprocess.run(["jar", "cfm", folder / "lockstep-agent.jar", manifest, "-C", classes, "."], check=True)

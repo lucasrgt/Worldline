@@ -26,7 +26,8 @@ final class ClientstepNet {
    * with a packet number, from the moment the game handles a packet of that number.
    */
   void hold(int ticks, int packet) {
-    ClientstepScript.require(ticks > 0 && ticks <= 1000 && hold == 0 && holdAfter < 0, "hold is 1..1000, one at a time");
+    ClientstepScript.require(ticks > 0 && ticks <= 1000 && hold == 0 && holdAfter < 0,
+        "hold is 1..1000, one at a time");
     if (packet < 0) {
       hold = ticks;
     } else {

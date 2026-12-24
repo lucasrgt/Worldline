@@ -9,6 +9,7 @@ import unittest
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import atlas_catalog
+import atlas_lazuli
 import atlas_probes
 import atlas_rejections
 import run
@@ -46,6 +47,24 @@ class AtlasCatalogTests(unittest.TestCase):
         text = (agent_dir / "AtlasCatalogA.java").read_text() + (agent_dir / "AtlasCatalogB.java").read_text()
         registered = set(re.findall(r'add(?:LightTick)?\(map,\s*"([a-z0-9-]+)"', text))
         self.assertEqual(set(atlas_catalog.ATLAS_EXTRA), registered)
+
+    def test_agent_sources_exist(self):
+        names = {source.name for source in run.agent_sources()}
+        self.assertIn("AtlasAgent.java", names)
+        self.assertIn("AtlasCatalogC.java", names)
+
+    def test_optimizer_defects_match_the_java_agent_and_the_table(self):
+        java = (Path(run.__file__).parent / "agent" / "AtlasCatalogC.java").read_text()
+        core = re.search(r'CORE = "([^"]*)"', java).group(1)
+        rows = {}
+        for prefix, body in re.findall(r'\{"([\w-]+)", "[\d.b]+", "\w+", (.*?)\}', java, re.S):
+            words = " ".join(core if part == "CORE" else part.strip('"')
+                             for part in re.findall(r'"[^"]*"|CORE', body))
+            rows.update({f"{prefix}-lz-{family}": prefix for family in words.split()})
+        python = {name for name in atlas_lazuli.LAZULI if "-lz-" in name}
+        self.assertEqual(python, set(rows))
+        table = (Path(run.__file__).parent / "atlas-sweep.tsv").read_text().splitlines()[1:]
+        self.assertEqual(python, {row.split("\t")[2] for row in table if "-lz-" in row.split("\t")[2]})
 
     def test_required_defect_classes_present(self):
         classes = {entry[3] for entry in atlas_catalog.ATLAS_EXTRA.values()}

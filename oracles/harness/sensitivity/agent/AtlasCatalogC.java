@@ -20,7 +20,7 @@ final class AtlasCatalogC {
       {"cli-b173", "b1.7.3", "client", "hash-iter resize identity-hash" + CORE
           + " fma-push fma-ray string-hash exc-text"},
       {"cli125", "1.2.5", "client", "hash-iter resize identity-hash" + CORE
-          + " fma-push fma-ray string-hash exc-text"},
+          + " fma-push fma-ray string-hash"},
       {"seams-b173", "b1.7.3", "client", "hash-iter identity-hash entity-order fma widen overflow clinit crash-text"},
       {"seams125", "1.2.5", "client", "hash-iter identity-hash entity-order fma widen overflow clinit crash-text"},
       {"wire-b173", "b1.7.3", "server", "tracker-iter resize" + CORE + " exc-text"},

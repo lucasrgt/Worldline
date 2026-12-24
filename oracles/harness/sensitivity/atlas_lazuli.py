@@ -23,7 +23,7 @@ DOMAINS = {
                  " string-hash exc-text"),
     "cli125": ("1.2.5", "clientstep", "basics-125",
                "hash-iter resize identity-hash tick-tie entity-order fma fma-push fma-ray widen overflow clinit gc-ref"
-                 " string-hash exc-text"),
+                 " string-hash"),
     "seams-b173": ("b1.7.3", "seams", "awt-text-seams",
                    "hash-iter identity-hash entity-order fma widen overflow clinit crash-text"),
     "seams125": ("1.2.5", "seams", "awt-text-seams-125",
@@ -69,7 +69,7 @@ FAMILIES = {
 DEFAULTS = {"render-lz-fma": "terrain-night", "render-lz-overflow": "anim-rain-snow-edge",
             "save-b173-lz-clinit": "roundtrip-reload", "save125-lz-identity-hash": "roundtrip-reload",
             "save-b173-lz-gc-ref": "region-cache-eviction",
-            "cli-b173-lz-exc-text": "mp-fault-drops", "cli125-lz-exc-text": "mp-fault-drops-125"}
+            "cli-b173-lz-exc-text": "mp-fault-drops"}
 
 LAZULI = {}
 for _prefix, (_game, _domain, _case, _families) in DOMAINS.items():

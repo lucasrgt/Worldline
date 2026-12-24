@@ -28,7 +28,9 @@ python3 oracles/harness/sensitivity/sweep_probes.py --out .worldline/sensitivity
 Each defect sweeps every case of its domain, with three bounds: Beta 1.7.3 render takes at most 20
 scenes (render runs on the workstation, one scene at a time), Beta 1.7.3 protocol takes at most 24
 of the 481 data-driven smokes that ExternalConformance replays, and client simulation takes at most
-20 cases per defect. Cases whose unmodified control fails are skipped and do not count. The
+20 cases per defect. A defect that no case detects within these bounds is then tried on cases that
+reach its code, and on new cases written for it. The wire domain has the sessions `single`, `multi`,
+`rare`, `rare-multi` and `crowd`. Cases whose unmodified control fails are skipped and do not count. The
 per-defect result, including the case that detected it or the reason it remains, is
 `oracles/harness/sensitivity/atlas-sweep.tsv`.
 
@@ -46,11 +48,13 @@ the change moves a value or an order.
 | `entity-order` | The first two entries of `World.loadedEntityList` exchanged once | single |
 | `tick-tie` | Scheduled ticks due in the same tick run in reverse entry order | persistent |
 | `fma` | `x + a*b` with one rounding (`Math.fma`) in movement, noise, knockback or the star field | persistent |
+| `fma-push` | The same fusion in the speed that an explosion gives an entity | persistent |
+| `fma-ray` | The same fusion in the step of a ray from block to block | persistent |
 | `widen` | float `x + a*b` evaluated in double and rounded once (non-strict precision) | persistent |
 | `overflow` | One `int`/`long` multiplication saturates instead of wrapping (block-tick LCG, chunk seed, rain hash) | single |
 | `clinit` | Beta: `ChunkBlockMap` initialized inside `Block`'s initializer; 1.2.5 and other domains: one `MathHelper` sine read before the table is filled | persistent / single |
 | `gc-ref` | One `RegionFileCache` soft reference found cleared | single |
-| `exc-text`, `crash-text` | One exception rendered with another text in a kick reason or crash report | single |
+| `exc-text`, `crash-text` | One exception rendered with another text on the lost-connection screen or in a crash report | single |
 
 The client seam domains also run the classic client defects under seam names (`late-sound`,
 `pitch`, `extra-rng`, `swap-motion`).
@@ -59,24 +63,24 @@ The client seam domains also run the classic client defects under seam names (`l
 
 | Game | Domain | Defects | Detected | Closed now | Survived | Not activated |
 | --- | --- | ---: | ---: | ---: | ---: | ---: |
-| `b1.7.3` | `server-simulation` | <!-- worldline:value atlas.sweep.b173.lockstep.defects -->21<!-- /worldline:value --> | <!-- worldline:value atlas.sweep.b173.lockstep.detected -->15<!-- /worldline:value --> | <!-- worldline:value atlas.sweep.b173.lockstep.closed -->0<!-- /worldline:value --> | <!-- worldline:value atlas.sweep.b173.lockstep.survived -->5<!-- /worldline:value --> | <!-- worldline:value atlas.sweep.b173.lockstep.not_activated -->1<!-- /worldline:value --> |
-| `1.2.5` | `server-simulation` | <!-- worldline:value atlas.sweep.125.lockstep.defects -->20<!-- /worldline:value --> | <!-- worldline:value atlas.sweep.125.lockstep.detected -->14<!-- /worldline:value --> | <!-- worldline:value atlas.sweep.125.lockstep.closed -->0<!-- /worldline:value --> | <!-- worldline:value atlas.sweep.125.lockstep.survived -->5<!-- /worldline:value --> | <!-- worldline:value atlas.sweep.125.lockstep.not_activated -->1<!-- /worldline:value --> |
-| `b1.7.3` | `lighting` | <!-- worldline:value atlas.sweep.b173.lighting.defects -->17<!-- /worldline:value --> | <!-- worldline:value atlas.sweep.b173.lighting.detected -->13<!-- /worldline:value --> | <!-- worldline:value atlas.sweep.b173.lighting.closed -->0<!-- /worldline:value --> | <!-- worldline:value atlas.sweep.b173.lighting.survived -->3<!-- /worldline:value --> | <!-- worldline:value atlas.sweep.b173.lighting.not_activated -->1<!-- /worldline:value --> |
-| `b1.7.3` | `client-simulation` | <!-- worldline:value atlas.sweep.b173.clientstep.defects -->20<!-- /worldline:value --> | <!-- worldline:value atlas.sweep.b173.clientstep.detected -->15<!-- /worldline:value --> | <!-- worldline:value atlas.sweep.b173.clientstep.closed -->0<!-- /worldline:value --> | <!-- worldline:value atlas.sweep.b173.clientstep.survived -->4<!-- /worldline:value --> | <!-- worldline:value atlas.sweep.b173.clientstep.not_activated -->1<!-- /worldline:value --> |
-| `1.2.5` | `client-simulation` | <!-- worldline:value atlas.sweep.125.clientstep.defects -->20<!-- /worldline:value --> | <!-- worldline:value atlas.sweep.125.clientstep.detected -->14<!-- /worldline:value --> | <!-- worldline:value atlas.sweep.125.clientstep.closed -->0<!-- /worldline:value --> | <!-- worldline:value atlas.sweep.125.clientstep.survived -->6<!-- /worldline:value --> | <!-- worldline:value atlas.sweep.125.clientstep.not_activated -->0<!-- /worldline:value --> |
-| `b1.7.3` | `client-seams` | <!-- worldline:value atlas.sweep.b173.seams.defects -->12<!-- /worldline:value --> | <!-- worldline:value atlas.sweep.b173.seams.detected -->7<!-- /worldline:value --> | <!-- worldline:value atlas.sweep.b173.seams.closed -->0<!-- /worldline:value --> | <!-- worldline:value atlas.sweep.b173.seams.survived -->2<!-- /worldline:value --> | <!-- worldline:value atlas.sweep.b173.seams.not_activated -->3<!-- /worldline:value --> |
-| `1.2.5` | `client-seams` | <!-- worldline:value atlas.sweep.125.seams.defects -->12<!-- /worldline:value --> | <!-- worldline:value atlas.sweep.125.seams.detected -->7<!-- /worldline:value --> | <!-- worldline:value atlas.sweep.125.seams.closed -->0<!-- /worldline:value --> | <!-- worldline:value atlas.sweep.125.seams.survived -->3<!-- /worldline:value --> | <!-- worldline:value atlas.sweep.125.seams.not_activated -->2<!-- /worldline:value --> |
-| `b1.7.3` | `wire` | <!-- worldline:value atlas.sweep.b173.wire.defects -->20<!-- /worldline:value --> | <!-- worldline:value atlas.sweep.b173.wire.detected -->12<!-- /worldline:value --> | <!-- worldline:value atlas.sweep.b173.wire.closed -->0<!-- /worldline:value --> | <!-- worldline:value atlas.sweep.b173.wire.survived -->5<!-- /worldline:value --> | <!-- worldline:value atlas.sweep.b173.wire.not_activated -->3<!-- /worldline:value --> |
-| `1.2.5` | `wire` | <!-- worldline:value atlas.sweep.125.wire.defects -->20<!-- /worldline:value --> | <!-- worldline:value atlas.sweep.125.wire.detected -->9<!-- /worldline:value --> | <!-- worldline:value atlas.sweep.125.wire.closed -->0<!-- /worldline:value --> | <!-- worldline:value atlas.sweep.125.wire.survived -->8<!-- /worldline:value --> | <!-- worldline:value atlas.sweep.125.wire.not_activated -->3<!-- /worldline:value --> |
-| `b1.7.3` | `saves` | <!-- worldline:value atlas.sweep.b173.saves.defects -->19<!-- /worldline:value --> | <!-- worldline:value atlas.sweep.b173.saves.detected -->14<!-- /worldline:value --> | <!-- worldline:value atlas.sweep.b173.saves.closed -->0<!-- /worldline:value --> | <!-- worldline:value atlas.sweep.b173.saves.survived -->3<!-- /worldline:value --> | <!-- worldline:value atlas.sweep.b173.saves.not_activated -->2<!-- /worldline:value --> |
-| `1.2.5` | `saves` | <!-- worldline:value atlas.sweep.125.saves.defects -->20<!-- /worldline:value --> | <!-- worldline:value atlas.sweep.125.saves.detected -->14<!-- /worldline:value --> | <!-- worldline:value atlas.sweep.125.saves.closed -->0<!-- /worldline:value --> | <!-- worldline:value atlas.sweep.125.saves.survived -->5<!-- /worldline:value --> | <!-- worldline:value atlas.sweep.125.saves.not_activated -->1<!-- /worldline:value --> |
+| `b1.7.3` | `server-simulation` | <!-- worldline:value atlas.sweep.b173.lockstep.defects -->24<!-- /worldline:value --> | <!-- worldline:value atlas.sweep.b173.lockstep.detected -->17<!-- /worldline:value --> | <!-- worldline:value atlas.sweep.b173.lockstep.closed -->0<!-- /worldline:value --> | <!-- worldline:value atlas.sweep.b173.lockstep.survived -->6<!-- /worldline:value --> | <!-- worldline:value atlas.sweep.b173.lockstep.not_activated -->1<!-- /worldline:value --> |
+| `1.2.5` | `server-simulation` | <!-- worldline:value atlas.sweep.125.lockstep.defects -->23<!-- /worldline:value --> | <!-- worldline:value atlas.sweep.125.lockstep.detected -->16<!-- /worldline:value --> | <!-- worldline:value atlas.sweep.125.lockstep.closed -->0<!-- /worldline:value --> | <!-- worldline:value atlas.sweep.125.lockstep.survived -->6<!-- /worldline:value --> | <!-- worldline:value atlas.sweep.125.lockstep.not_activated -->1<!-- /worldline:value --> |
+| `b1.7.3` | `lighting` | <!-- worldline:value atlas.sweep.b173.lighting.defects -->17<!-- /worldline:value --> | <!-- worldline:value atlas.sweep.b173.lighting.detected -->14<!-- /worldline:value --> | <!-- worldline:value atlas.sweep.b173.lighting.closed -->0<!-- /worldline:value --> | <!-- worldline:value atlas.sweep.b173.lighting.survived -->3<!-- /worldline:value --> | <!-- worldline:value atlas.sweep.b173.lighting.not_activated -->0<!-- /worldline:value --> |
+| `b1.7.3` | `client-simulation` | <!-- worldline:value atlas.sweep.b173.clientstep.defects -->23<!-- /worldline:value --> | <!-- worldline:value atlas.sweep.b173.clientstep.detected -->19<!-- /worldline:value --> | <!-- worldline:value atlas.sweep.b173.clientstep.closed -->0<!-- /worldline:value --> | <!-- worldline:value atlas.sweep.b173.clientstep.survived -->4<!-- /worldline:value --> | <!-- worldline:value atlas.sweep.b173.clientstep.not_activated -->0<!-- /worldline:value --> |
+| `1.2.5` | `client-simulation` | <!-- worldline:value atlas.sweep.125.clientstep.defects -->22<!-- /worldline:value --> | <!-- worldline:value atlas.sweep.125.clientstep.detected -->16<!-- /worldline:value --> | <!-- worldline:value atlas.sweep.125.clientstep.closed -->0<!-- /worldline:value --> | <!-- worldline:value atlas.sweep.125.clientstep.survived -->6<!-- /worldline:value --> | <!-- worldline:value atlas.sweep.125.clientstep.not_activated -->0<!-- /worldline:value --> |
+| `b1.7.3` | `client-seams` | <!-- worldline:value atlas.sweep.b173.seams.defects -->12<!-- /worldline:value --> | <!-- worldline:value atlas.sweep.b173.seams.detected -->10<!-- /worldline:value --> | <!-- worldline:value atlas.sweep.b173.seams.closed -->0<!-- /worldline:value --> | <!-- worldline:value atlas.sweep.b173.seams.survived -->1<!-- /worldline:value --> | <!-- worldline:value atlas.sweep.b173.seams.not_activated -->1<!-- /worldline:value --> |
+| `1.2.5` | `client-seams` | <!-- worldline:value atlas.sweep.125.seams.defects -->12<!-- /worldline:value --> | <!-- worldline:value atlas.sweep.125.seams.detected -->9<!-- /worldline:value --> | <!-- worldline:value atlas.sweep.125.seams.closed -->0<!-- /worldline:value --> | <!-- worldline:value atlas.sweep.125.seams.survived -->2<!-- /worldline:value --> | <!-- worldline:value atlas.sweep.125.seams.not_activated -->1<!-- /worldline:value --> |
+| `b1.7.3` | `wire` | <!-- worldline:value atlas.sweep.b173.wire.defects -->20<!-- /worldline:value --> | <!-- worldline:value atlas.sweep.b173.wire.detected -->13<!-- /worldline:value --> | <!-- worldline:value atlas.sweep.b173.wire.closed -->0<!-- /worldline:value --> | <!-- worldline:value atlas.sweep.b173.wire.survived -->4<!-- /worldline:value --> | <!-- worldline:value atlas.sweep.b173.wire.not_activated -->3<!-- /worldline:value --> |
+| `1.2.5` | `wire` | <!-- worldline:value atlas.sweep.125.wire.defects -->20<!-- /worldline:value --> | <!-- worldline:value atlas.sweep.125.wire.detected -->12<!-- /worldline:value --> | <!-- worldline:value atlas.sweep.125.wire.closed -->0<!-- /worldline:value --> | <!-- worldline:value atlas.sweep.125.wire.survived -->6<!-- /worldline:value --> | <!-- worldline:value atlas.sweep.125.wire.not_activated -->2<!-- /worldline:value --> |
+| `b1.7.3` | `saves` | <!-- worldline:value atlas.sweep.b173.saves.defects -->19<!-- /worldline:value --> | <!-- worldline:value atlas.sweep.b173.saves.detected -->16<!-- /worldline:value --> | <!-- worldline:value atlas.sweep.b173.saves.closed -->0<!-- /worldline:value --> | <!-- worldline:value atlas.sweep.b173.saves.survived -->3<!-- /worldline:value --> | <!-- worldline:value atlas.sweep.b173.saves.not_activated -->0<!-- /worldline:value --> |
+| `1.2.5` | `saves` | <!-- worldline:value atlas.sweep.125.saves.defects -->20<!-- /worldline:value --> | <!-- worldline:value atlas.sweep.125.saves.detected -->15<!-- /worldline:value --> | <!-- worldline:value atlas.sweep.125.saves.closed -->0<!-- /worldline:value --> | <!-- worldline:value atlas.sweep.125.saves.survived -->5<!-- /worldline:value --> | <!-- worldline:value atlas.sweep.125.saves.not_activated -->0<!-- /worldline:value --> |
 | `b1.7.3` | `worldgen` | <!-- worldline:value atlas.sweep.b173.terrain.defects -->13<!-- /worldline:value --> | <!-- worldline:value atlas.sweep.b173.terrain.detected -->10<!-- /worldline:value --> | <!-- worldline:value atlas.sweep.b173.terrain.closed -->1<!-- /worldline:value --> | <!-- worldline:value atlas.sweep.b173.terrain.survived -->2<!-- /worldline:value --> | <!-- worldline:value atlas.sweep.b173.terrain.not_activated -->0<!-- /worldline:value --> |
 | `1.2.5` | `worldgen` | <!-- worldline:value atlas.sweep.125.terrain.defects -->14<!-- /worldline:value --> | <!-- worldline:value atlas.sweep.125.terrain.detected -->10<!-- /worldline:value --> | <!-- worldline:value atlas.sweep.125.terrain.closed -->1<!-- /worldline:value --> | <!-- worldline:value atlas.sweep.125.terrain.survived -->3<!-- /worldline:value --> | <!-- worldline:value atlas.sweep.125.terrain.not_activated -->0<!-- /worldline:value --> |
 | `b1.7.3` | `render` | <!-- worldline:value atlas.sweep.b173.render.defects -->16<!-- /worldline:value --> | <!-- worldline:value atlas.sweep.b173.render.detected -->12<!-- /worldline:value --> | <!-- worldline:value atlas.sweep.b173.render.closed -->0<!-- /worldline:value --> | <!-- worldline:value atlas.sweep.b173.render.survived -->4<!-- /worldline:value --> | <!-- worldline:value atlas.sweep.b173.render.not_activated -->0<!-- /worldline:value --> |
 | `b1.7.3` | `protocol` | <!-- worldline:value atlas.sweep.b173.protocol.defects -->17<!-- /worldline:value --> | <!-- worldline:value atlas.sweep.b173.protocol.detected -->5<!-- /worldline:value --> | <!-- worldline:value atlas.sweep.b173.protocol.closed -->0<!-- /worldline:value --> | <!-- worldline:value atlas.sweep.b173.protocol.survived -->10<!-- /worldline:value --> | <!-- worldline:value atlas.sweep.b173.protocol.not_activated -->2<!-- /worldline:value --> |
 | `1.2.5` | `protocol` | <!-- worldline:value atlas.sweep.125.protocol.defects -->20<!-- /worldline:value --> | <!-- worldline:value atlas.sweep.125.protocol.detected -->12<!-- /worldline:value --> | <!-- worldline:value atlas.sweep.125.protocol.closed -->0<!-- /worldline:value --> | <!-- worldline:value atlas.sweep.125.protocol.survived -->8<!-- /worldline:value --> | <!-- worldline:value atlas.sweep.125.protocol.not_activated -->0<!-- /worldline:value --> |
 | `b1.7.3` | `functional census` | <!-- worldline:value atlas.sweep.b173.census.defects -->13<!-- /worldline:value --> | <!-- worldline:value atlas.sweep.b173.census.detected -->8<!-- /worldline:value --> | <!-- worldline:value atlas.sweep.b173.census.closed -->0<!-- /worldline:value --> | <!-- worldline:value atlas.sweep.b173.census.survived -->4<!-- /worldline:value --> | <!-- worldline:value atlas.sweep.b173.census.not_activated -->1<!-- /worldline:value --> |
-| **Total** | <!-- worldline:value atlas.sweep.domains -->17<!-- /worldline:value --> domains | <!-- worldline:value atlas.sweep.defects -->294<!-- /worldline:value --> | <!-- worldline:value atlas.sweep.detected -->191<!-- /worldline:value --> | <!-- worldline:value atlas.sweep.closed -->2<!-- /worldline:value --> | <!-- worldline:value atlas.sweep.survived -->80<!-- /worldline:value --> | <!-- worldline:value atlas.sweep.not_activated -->21<!-- /worldline:value --> |
+| **Total** | <!-- worldline:value atlas.sweep.domains -->17<!-- /worldline:value --> domains | <!-- worldline:value atlas.sweep.defects -->305<!-- /worldline:value --> | <!-- worldline:value atlas.sweep.detected -->214<!-- /worldline:value --> | <!-- worldline:value atlas.sweep.closed -->2<!-- /worldline:value --> | <!-- worldline:value atlas.sweep.survived -->77<!-- /worldline:value --> | <!-- worldline:value atlas.sweep.not_activated -->12<!-- /worldline:value --> |
 
 `Closed now` counts defects that survived every frozen case and are detected through an opt-in
 observation key that leaves the frozen hashes unchanged. No pre-existing frozen hash or PIN changed.
@@ -91,7 +95,21 @@ Three Beta protocol detections did not reproduce, so the table counts them as su
 `proto-b173-lz-fma` (`m444-remaining-mob-drops-rest`, a 75-second timeout; three fresh reruns
 passed), `proto-b173-lz-tracker-iter` (`m115-lever-activation`; two reruns passed) and
 `proto-b173-lz-clinit` (`m127-cross-chunk-redstone-recovery`; one rerun passed). A data-driven
-smoke that fails once under a candidate is not a detection until it fails again.
+smoke that fails once under a candidate is not a detection until it fails again. The same rule holds
+for a wire session that ends in a timeout: `wire125-lz-resize` failed twice in the session `rare`.
+
+A second pass looked again at the 21 defects that no case activated and at the 80 that survived:
+
+- Nine of the 21 are now detected, eight of them by new cases: a night with mobs 4,096 blocks from the
+  origin (`cov-last-night-at-4096-tail`, and `night-fight-at-4096` in the saves of both games), diagonal
+  steps (`sound-steps-diagonal`, `sound-steps-diagonal-125`) and lit mobs (`light-night-mobs`). The
+  session `rare` detects the ninth.
+- Five of the 80 are now detected: entity order in the seams by `sound-chased` and `sound-chased-125`,
+  and tracker order (both games) and one extra random draw (1.2.5) by the session `rare`.
+- Eleven new defects cover what the first list missed: fused sums that reach the state, tracker order
+  in server simulation, and exception text in the client. Nine are detected.
+- Several reasons were wrong and are corrected in the table. The largest group is `*-lz-fma`: the
+  values are recorded, but the game rounds them to float before anything can see the changed bit.
 
 ## Blind-spot closures
 
@@ -106,31 +124,28 @@ smallest observation that would expose it.
 
 | Category | Defects | Why the frozen evidence stays equal | Smallest observation that would expose it |
 | --- | --- | --- | --- |
-| Below observation: fused movement | `*-lz-fma` in server simulation, client simulation, saves, wire, protocol, lighting and seams | `Entity.moveEntity` fuses `x*x + z*z` in the step-up test and in `distanceWalked`. A last-bit change moves a decision only on an exact boundary, and no frozen state records the values. No domain detects it. | Opt-in key recording `distanceWalkedModified` and step-up inputs per entity per tick (server-simulation and client-simulation areas: written up below). |
+| Lost in rounding: fused movement | `*-lz-fma` in server simulation, client simulation, saves, wire, protocol, lighting and seams | `Entity.moveEntity` fuses `x*x + z*z`, and the game turns each sum into a float at once (`sqrt_double` returns float, `distanceWalkedModified` is a float) or only compares it in the step-up test. The cases `feel-steps` and `walking-surfaces` record the exact distance and stay equal. | None needed: `fma-push` and `fma-ray` show that a fused sum that reaches the state is detected. |
+| Lost in rounding: rays on the server | `srv-b173-lz-fma-ray`, `srv125-lz-fma-ray` | The server narrows the point of a ray hit to float, or asks only whether the ray hits. The client keeps the point in double and detects the defect. | None. |
 | Below observation: render | `render-lz-fma` (star field), `render-lz-overflow` (one rain splash), `render-lz-clinit` (one sine read) | The change is below one pixel or lasts one frame. | A render key hashing the star display-list vertex floats. |
-| Commutes | `*-lz-gc-ref` (except Beta saves) | A cleared `RegionFileCache` soft reference reopens the region file, which reads the same header. Beta saves detects the reopened file's size in `level.dat` (`all-entities-roundtrip`). | None needed: the defect has no effect. |
-| Normalized by design | `*-last-played`, `wire-b173-mob-rot`, `wire125-player-ping`, `cli-b173-lz-identity-hash`, `*-lz-tracker-iter` and `*-lz-entity-order` on the wire | `WorldDigest` normalizes `LastPlayed`; `WireNormalizer` N6/N7 drop tracker motion and ping; `ClientstepStatsFile` rewrites stats in stat-id order. | A wire trace variant that keeps tracker packet order (wire/protocol area). |
-| Covered by another domain | NBT key order and String hashing outside saves; entity order in saves, seams, protocol; RNG, tick ties and overflow on the wire and in protocol; 1.2.5 TileTicks ties on the wire and in protocol | The domain observes final or black-box state. The same defect is detected by saves, server simulation, lighting or render (see the per-defect table). | None. |
+| No effect or covered: region file | `*-lz-gc-ref` (except Beta saves) | A region file opened again changes only `SizeOnDisk` in `level.dat`. 1.2.5 never writes that tag; in Beta, saves detects it (`all-entities-roundtrip`). | None. |
+| Normalized by design | `*-last-played`, `wire-b173-mob-rot`, `wire125-player-ping`, `cli-b173-lz-identity-hash`, `*-lz-entity-order` on the wire | `WorldDigest` normalizes `LastPlayed`; `WireNormalizer` N6/N7 drop tracker motion and ping; `ClientstepStatsFile` rewrites stats in stat-id order. | None. |
+| Random in the game | `seams-b173-lz-identity-hash`, `seams125-lz-identity-hash` | Identity hashes change from run to run in the game itself, so no trace can keep their order. | None. |
+| Covered by another domain | NBT key order and String hashing outside saves; entity order in saves and protocol; RNG, tick ties and overflow in protocol; 1.2.5 TileTicks ties on the wire and in protocol | The domain observes final or black-box state. The same defect is detected by saves, server simulation, lighting or render (see the per-defect table). | None. |
 | Synchronous or settled light | `*-light-order` outside Beta lighting | 1.2.5 Sky and Block updates commute; other Beta traces hash settled light. Beta lighting and `observe-light-updates 1` detect it. | None. |
 | Single stale read | `*-lz-clinit` in 1.2.5 client, saves, wire, seams, terrain and census | One `MathHelper` sine read returns 0 and the next call is correct. The same model is detected by 1.2.5 server simulation (`mp-world-border-tail`) and protocol. | A persistent partial-table model. |
-| Unreached | `*-lz-exc-text` on the server, `*-lz-widen` and `*-lz-resize` where mobs or strafing never occur | No case throws inside `NetworkManager`, or the site never changes a value. In 1.2.5 protocol the kick text changed in `p29-custom-payload-bounds` but the trace does not record it. | Record the `0xFF` kick reason in the p29 custom-payload trace (protocol area). |
+| No effect: exception text | `*-lz-exc-text` on the server | The server passes the text as an argument of `disconnect.genericReason`, prints only that key to its log and sends no kick packet. The client shows the text on its screen, and `mp-fault-drops` detects the change there. | None. |
+| Unreached: strafing on the wire | `wire-b173-lz-widen`, `wire125-lz-widen` | Wire sessions run without monsters, so no mob strafes on the server. | A wire session with monsters. |
+| Unreached: table size | `wire-b173-lz-resize`, `proto-b173-lz-resize` | The size of the table changes the order only near a multiple of 4,096 blocks, and these worlds stay near the origin. | A session 4,096 blocks from the origin. |
+| Unreached: knockback | `census-lz-fma` | The fused sum goes through `sqrt_double`, which returns float. | None. |
 | Out of scope | `census-sound-pitch`, `census-lz-*` | The census records server-side tables. | None. |
 
 ### Written up for other areas
 
-These closures need cases or keys in areas where other work reseals PINs, so they are described here
-instead of added:
-
-- **Server simulation (Beta and 1.2.5).** A `observe-walk 1` script key that prints
-  `distanceWalkedModified` and the two step-up squared distances as float/double bits per entity per
-  tick would expose `srv-b173-lz-fma` and `srv125-lz-fma`; stripping the lines must give the frozen
-  trace, as `observe-tiles 1` does.
-- **Client simulation (Beta and 1.2.5).** The same key in `client-trace` would expose
-  `cli-b173-lz-fma` and `cli125-lz-fma`; a key that records the first `MathHelper.sin` results would
-  expose `cli125-lz-clinit`.
-- **Protocol 1.2.5.** `p29-custom-payload-bounds` should record the `0xFF` kick reason text
-  (`proto125-lz-exc-text`), and one entity scenario should record S2C entity packet order per tick
-  (`proto125-lz-tracker-iter`); the same record in a Beta smoke would cover
+- **Client simulation 1.2.5.** A key that records the first `MathHelper.sin` results would expose
+  `cli125-lz-clinit`. Exception text in the 1.2.5 client has no defect yet, because this client has
+  no case with a lost connection.
+- **Protocol.** One entity scenario that records the order of S2C entity packets in a tick would
+  expose `proto125-lz-tracker-iter`; the same record in a Beta smoke would cover
   `proto-b173-lz-tracker-iter`.
 
 ## What Lazuli can rely on
@@ -145,7 +160,8 @@ change, so an optimization there needs its own proof.
   and wire.
 - Scheduled block ticks: delays, ordering, and ties between ticks due in the same tick.
 - Iteration order of the block-tick chunk set and of mob-spawn chunk sets (hash order and table
-  size), and the order of `World.loadedEntityList`.
+  size), the order of `World.loadedEntityList`, and the update order of the entity tracker.
+- Fused multiply-add in the push of an explosion, and in the rays that the client casts.
 - Integer overflow of the block-tick LCG and of the chunk population seed.
 - 1.2.5 TileTicks order under identity-hash ties (server simulation `nether`, saves
   `roundtrip-reload`).
@@ -156,17 +172,18 @@ change, so an optimization there needs its own proof.
 - Density noise arithmetic, including fused multiply-add, through `WORLDLINE_TERRAIN_NOISE=1`.
 - Lighting propagation, decay, sky shadow and Beta mid-drain order.
 - Packet fields, packet order and chunk payloads on the wire and in protocol.
-- Client input, sound timing and parameters, food, swing, wheel and crash report text.
+- Client input, sound timing and parameters, food, swing, wheel, crash report text, and the exception
+  text on the Beta lost-connection screen.
 - Rendering of camera, fog, light curve, ambient occlusion, sky angle, HUD, animation and entity
   order; widened float sky colour.
 
 **Still blind**
 
-- Fused or widened floating point in `Entity.moveEntity` (step-up test and walked distance), on the
-  server and the client.
+- Fused floating point in the step-up test and the walked distance of `Entity.moveEntity`, and in the
+  rays of the server: the game rounds the result to float first, so a difference is about one in 2^29.
 - Float rounding in the render star field and other sub-pixel vertex math.
-- Entity tracker update order in both games (normalized on the wire, unrecorded in protocol).
-- Exception message text (kick reasons; only crash report text is seen).
+- Entity tracker update order inside the protocol scenarios (server simulation and the wire see it).
+- Exception text in the server log, and on the 1.2.5 lost-connection screen.
 - Garbage collection timing of `RegionFileCache` soft references in 1.2.5 (the defect has no effect
   there; Beta sees it).
 - A single stale read of a static table during cyclic class initialization (`MathHelper`) outside
