@@ -242,7 +242,8 @@ public final class RealtimeRunner {
   /** A game JVM on the game JDK: the untouched classpath, behind the patched classes for an ablation. */
   private List<String> gameCommand(String heap, String classpath, RealtimeCatalog.Property ablation,
       String... main) throws Exception {
-    String path = ablation == null ? classpath : patched(classpath, ablation) + java.io.File.pathSeparator + classpath;
+    String path = ablation == null ? classpath
+        : patched(classpath, ablation) + java.io.File.pathSeparator + classpath;
     List<String> command = new ArrayList<>(List.of(twin.executable(), "-Xmx" + heap, "-Djava.awt.headless=true",
         "-cp", path));
     command.addAll(List.of(main));

@@ -48,7 +48,8 @@ final class GameJdkReseal {
           "modloadermp+jarmod/server-simulation"),
       step("server-b173-lazuli-loader", "gate/Gate.java --server-lockstep freeze-lazuli-loader",
           "lazuli-loader/server-simulation"),
-      step("server-b173-lazuli-loader+modloadermp", "gate/Gate.java --server-lockstep freeze-lazuli-loader+modloadermp",
+      step("server-b173-lazuli-loader+modloadermp", "gate/Gate.java --server-lockstep"
+          + " freeze-lazuli-loader+modloadermp",
           "lazuli-loader+modloadermp/server-simulation"),
       step("server-b173-lazuli-loader+modloadermp+probe", "gate/Gate.java --server-lockstep"
           + " freeze-lazuli-loader+modloadermp+probe",
@@ -63,7 +64,8 @@ final class GameJdkReseal {
       step("server-125", "gate/Gate.java --server-lockstep freeze --game 1.2.5", "1.2.5/vanilla/server-simulation"),
       step("server-125-forge", "gate/Gate.java --server-lockstep freeze-forge-1.2.5 --game 1.2.5",
           "1.2.5/forge-1.2.5/server-simulation"),
-      step("server-125-forge+packdoctor", "gate/Gate.java --server-lockstep freeze-forge-1.2.5+packdoctor --game 1.2.5",
+      step("server-125-forge+packdoctor", "gate/Gate.java --server-lockstep"
+          + " freeze-forge-1.2.5+packdoctor --game 1.2.5",
           "1.2.5/forge-1.2.5+packdoctor/server-simulation"),
       step("server-125-forge+bridgeprobe", "gate/Gate.java --server-lockstep"
           + " freeze-forge-1.2.5+bridgeprobe --game 1.2.5",

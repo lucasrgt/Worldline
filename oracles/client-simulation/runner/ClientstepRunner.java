@@ -294,17 +294,14 @@ public final class ClientstepRunner {
       System.out.println("  confirmed " + name + ": 1 official process, MATCH, 4/4 at " + base.substring(0, 9));
       return;
     }
-    Path produced = w.out.resolve(name + ".trace");
-    Path trace = script.resolveSibling(name + ".trace"), frozen = script.resolveSibling(name + ".sha256");
-    boolean publish = Files.readAllLines(script).contains("# clientstep: publish-trace");
-    boolean net = Files.readAllLines(script).contains("# clientstep: publish-net");
-    Path packets = script.resolveSibling(name + ".net");
     if (freeze) {
-      if (publish)
-        Files.copy(produced, trace, StandardCopyOption.REPLACE_EXISTING);
-      if (net)
-        Files.writeString(packets, ClientstepConnectRun.packets(produced), StandardCharsets.UTF_8);
-      Files.writeString(frozen, sha + "\n", StandardCharsets.UTF_8);
+      Path produced = w.out.resolve(name + ".trace");
+      List<String> lines = Files.readAllLines(script);
+      if (lines.contains("# clientstep: publish-trace"))
+        Files.copy(produced, script.resolveSibling(name + ".trace"), StandardCopyOption.REPLACE_EXISTING);
+      if (lines.contains("# clientstep: publish-net"))
+        Files.writeString(script.resolveSibling(name + ".net"), ClientstepConnectRun.packets(produced));
+      Files.writeString(frozenFile, sha + "\n", StandardCharsets.UTF_8);
       System.out.println("  froze " + name + ": " + sha);
       return;
     }

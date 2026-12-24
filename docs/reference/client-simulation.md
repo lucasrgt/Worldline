@@ -89,7 +89,7 @@ runner requires `minecraft/bin` for mapped processes and `jars/minecraft.jar!` f
 | `launcher/ClientstepScriptCatalog.java` | Blocks, items, tools, mobs and weapons the episodes use |
 | `driver/ClientstepMain.java` | Tick loop |
 | `driver/ClientstepBoot.java` | Headless boot and world load |
-| `driver/ClientstepInputs.java`, `ClientstepGuiOps.java` | Input, GUI pointer, typing and setup op application |
+| `driver/ClientstepInputs.java`, `ClientstepKeys.java`, `ClientstepGuiOps.java` | Input, key names, GUI pointer, typing and setup op application |
 | `driver/ClientstepFaults.java`, `ClientstepFaultTexpack.java`, `ClientstepFaultSaves.java`, `ClientstepFaultNbt.java`, `ClientstepFaultStats.java` | Harness-boundary client fault ops (`options.txt`, saves/Alpha/read-only dirs, stats JSON/MD5, texture pack zips, auth proxy, connect error probes) |
 | `driver/ClientstepPaidCheck.java`, `ClientstepTailAgain.java` | The check for a paid account at tick 6000; the `tail` ops for state that an earlier step left behind |
 | `driver/ClientstepRejoin.java` | The `rejoin` op: quit and reload through the menus, one click per tick |

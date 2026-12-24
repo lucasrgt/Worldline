@@ -26,7 +26,7 @@ final class LockstepScript {
   final int preload, ticks, digestEvery, observeEvery, gamemode, difficulty, maxPlayers, viewDistance;
   final boolean observeLight, observeTiles, mobs, animals, anchored, nether, end, pvp, structures,
       modded, whiteList, onlineMode;
-  /** {@code start server}: the twin calls the game's own startServer; {@code level-seed none} leaves its seed empty. */
+  /** {@code start server}: the twin calls the game's own startServer; {@code level-seed none}: an empty seed. */
   final boolean ownStart, noSeed;
   /** {@code prior-run 1}: the same server started, saved its start region and stopped before this run. */
   final boolean priorRun;

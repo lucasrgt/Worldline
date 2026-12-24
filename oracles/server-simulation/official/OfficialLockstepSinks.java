@@ -29,8 +29,8 @@ final class OfficialLockstepSinks {
       if (chunk.e != null)
         sink.chunk(chunk.j, chunk.k, chunk.b, chunk.e.a, chunk.f.a, chunk.g.a);
       else {
-        byte[][] arrays = flattened.read(chunk, worlds.generation, chunk::a, chunk::b, // getBlockID, getBlockMetadata
-            (x, y, z) -> chunk.a(co.a, x, y, z), (x, y, z) -> chunk.a(co.b, x, y, z)); // getSavedLightValue(Sky, Block)
+        byte[][] arrays = flattened.read(chunk, worlds.generation, chunk::a, chunk::b, // getBlockID, metadata
+            (x, y, z) -> chunk.a(co.a, x, y, z), (x, y, z) -> chunk.a(co.b, x, y, z)); // Sky, Block light
         sink.chunk(chunk.j, chunk.k, arrays[0], arrays[1], arrays[2], arrays[3]);
       }
     }

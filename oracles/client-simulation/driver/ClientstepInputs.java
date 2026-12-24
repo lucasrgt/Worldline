@@ -72,10 +72,10 @@ final class ClientstepInputs {
     World world = mc.theWorld;
     switch (op[0]) {
       case "key":
-        sink.key(key(op[1]), down(op[2]));
+        sink.key(ClientstepKeys.code(mc.gameSettings, op[1]), ClientstepKeys.down(op[2]));
         return echo;
       case "mouse":
-        sink.button(Integer.parseInt(op[1]), down(op[2]), pointerX, pointerY);
+        sink.button(Integer.parseInt(op[1]), ClientstepKeys.down(op[2]), pointerX, pointerY);
         return echo;
       case "wheel":
         sink.wheel(Integer.parseInt(op[1]), pointerX, pointerY);
@@ -264,12 +264,6 @@ final class ClientstepInputs {
     return "missing";
   }
 
-  /**
-   * GuiScreen.handleMouseInput inverted: GUI coordinates to LWJGL event coordinates. Vanilla maps
-   * an event at (ex, ey) to (ex * width / displayWidth, height - ey * height / displayHeight - 1)
-   * in integer arithmetic; the pointer is the smallest window pixel that maps to (x, y).
-   */
-  /** A press of the left button at GUI point (x, y), held: the polled state stays down. */
   /** Releases the left button at the pointer. */
   void release() {
     sink.button(0, false, pointerX, pointerY);
@@ -280,12 +274,18 @@ final class ClientstepInputs {
     return rejoin.step();
   }
 
+  /** A press of the left button at GUI point (x, y), held: the polled state stays down. */
   String press(int x, int y) {
     moveTo(x, y);
     sink.button(0, true, pointerX, pointerY);
     return x + "," + y;
   }
 
+  /**
+   * GuiScreen.handleMouseInput inverted: GUI coordinates to LWJGL event coordinates. Vanilla maps
+   * an event at (ex, ey) to (ex * width / displayWidth, height - ey * height / displayHeight - 1)
+   * in integer arithmetic; the pointer is the smallest window pixel that maps to (x, y).
+   */
   void moveTo(int x, int y) {
     GuiScreen screen = mc.currentScreen;
     pointerX = ClientstepGuiOps.pixel(x, screen.width, mc.displayWidth);
@@ -298,39 +298,6 @@ final class ClientstepInputs {
     sink.button(button, true, pointerX, pointerY);
     sink.button(button, false, pointerX, pointerY);
     return x + "," + y;
-  }
-
-  private int key(String name) {
-    GameSettings options = mc.gameSettings;
-    switch (name) {
-      case "forward":
-        return options.keyBindForward.keyCode;
-      case "back":
-        return options.keyBindBack.keyCode;
-      case "left":
-        return options.keyBindLeft.keyCode;
-      case "right":
-        return options.keyBindRight.keyCode;
-      case "jump":
-        return options.keyBindJump.keyCode;
-      case "sneak":
-        return options.keyBindSneak.keyCode;
-      case "inventory":
-        return options.keyBindInventory.keyCode;
-      case "drop":
-        return options.keyBindDrop.keyCode;
-      case "escape":
-        return 1; // Keyboard.KEY_ESCAPE
-      default:
-        if (name.length() == 2 && name.charAt(0) == 'h' && name.charAt(1) >= '1' && name.charAt(1) <= '9')
-          return 2 + name.charAt(1) - '1'; // Keyboard.KEY_1 + n
-        return Integer.parseInt(name);
-    }
-  }
-
-  private static boolean down(String state) {
-    ClientstepScript.require(state.equals("down") || state.equals("up"), "key state is down or up");
-    return state.equals("down");
   }
 
   private int x(String value) {
