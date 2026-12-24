@@ -1,0 +1,50 @@
+client-script 1
+# connect mode: a slow line at the login, and snowballs and eggs whose speed is told twice in one tick
+seed 17320110709
+world connect
+render frames
+rand-seed 17320802000
+dist-seed 17320802001
+math-seed 17320802002
+entity-seed 17320802003
+container-seed 17320802004
+display-seed 17320802005
+difficulty 2
+ticks 144
+digest-every 36
+entity-radius 16
+trace 5
+spawn 0,100,0
+time 1000
+monsters false
+@ 0 server fill -12 98 -14 60 99 14 1 0
+@ 0 server fill -12 100 -14 60 107 14 0 0
+@ 1 hold 30 1
+@ 20 key h1 down
+@ 21 key h1 up
+@ 22 server tp Worldline 30 100 0
+@ 40 server fling Snowball 32.5 103.5 4.5 0.4 0 0
+@ 40 server spawn PrimedTnt 33 101 4
+@ 48 server fling Egg 32.5 103.5 5.5 0.4 0 0.1
+@ 48 server spawn PrimedTnt 33 101 5
+@ 56 server fling Snowball 32.5 103.5 6.5 0 0 0.4
+@ 56 server spawn PrimedTnt 33 101 6
+@ 64 server fling Egg 32.5 103.5 7.5 -0.4 0 0.1
+@ 64 server spawn PrimedTnt 33 101 7
+@ 80 server fill 28 98 0 32 99 6 1 0
+@ 80 server give Worldline 0 326 1 0
+@ 80 server give Worldline 1 326 1 0
+@ 80 server set 30 99 2 9 0
+@ 81 server tp Worldline 30 100 1
+@ 84 look -0.00 67.23
+@ 86 mouse 1 down
+@ 87 mouse 1 up
+@ 92 server set 30 99 2 1 0
+@ 92 server tp Worldline 30 112 0
+@ 116 server set 30 100 2 92 5
+@ 116 server give Worldline 0 0 0 0
+@ 118 look -0.00 33.42
+@ 120 mouse 0 down
+@ 125 mouse 1 down
+@ 126 mouse 1 up
+@ 130 mouse 0 up

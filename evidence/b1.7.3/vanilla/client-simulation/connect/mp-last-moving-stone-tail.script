@@ -1,0 +1,175 @@
+client-script 1
+# connect mode: clicks on stones that a piston moves
+seed 17320110709
+world connect
+render frames
+rand-seed 17320802200
+dist-seed 17320802201
+math-seed 17320802202
+entity-seed 17320802203
+container-seed 17320802204
+display-seed 17320802205
+difficulty 2
+ticks 206
+digest-every 51
+entity-radius 16
+trace 5
+spawn 0,100,0
+time 1000
+monsters false
+@ 0 server fill -12 98 -14 60 99 14 1 0
+@ 0 server fill -12 100 -14 60 107 14 0 0
+@ 20 key h1 down
+@ 21 key h1 up
+@ 22 server tp Worldline 30 100 0
+@ 40 server set 30 100 3 33 1
+@ 40 server set 30 101 3 1 0
+@ 42 look -0.00 4.66
+@ 44 server set 31 100 3 76 5
+@ 44 mouse 1 down
+@ 44 mouse 1 up
+@ 45 mouse 1 down
+@ 45 mouse 1 up
+@ 46 mouse 1 down
+@ 46 mouse 1 up
+@ 47 mouse 1 down
+@ 47 mouse 1 up
+@ 48 mouse 1 down
+@ 48 mouse 1 up
+@ 49 mouse 1 down
+@ 49 mouse 1 up
+@ 50 mouse 1 down
+@ 50 mouse 1 up
+@ 51 mouse 1 down
+@ 51 mouse 1 up
+@ 52 server set 31 100 3 0 0
+@ 52 mouse 1 down
+@ 52 mouse 1 up
+@ 53 mouse 1 down
+@ 53 mouse 1 up
+@ 54 mouse 1 down
+@ 54 mouse 1 up
+@ 55 mouse 1 down
+@ 55 mouse 1 up
+@ 56 mouse 1 down
+@ 56 mouse 1 up
+@ 57 mouse 1 down
+@ 57 mouse 1 up
+@ 58 mouse 1 down
+@ 58 mouse 1 up
+@ 59 mouse 1 down
+@ 59 mouse 1 up
+@ 60 server set 31 100 3 76 5
+@ 60 mouse 1 down
+@ 60 mouse 1 up
+@ 60 look -0.00 22.53
+@ 61 mouse 1 down
+@ 61 mouse 1 up
+@ 62 mouse 1 down
+@ 62 mouse 1 up
+@ 63 mouse 1 down
+@ 63 mouse 1 up
+@ 64 mouse 1 down
+@ 64 mouse 1 up
+@ 65 mouse 1 down
+@ 65 mouse 1 up
+@ 66 mouse 1 down
+@ 66 mouse 1 up
+@ 67 mouse 1 down
+@ 67 mouse 1 up
+@ 68 server set 31 100 3 0 0
+@ 68 mouse 1 down
+@ 68 mouse 1 up
+@ 69 mouse 1 down
+@ 69 mouse 1 up
+@ 70 mouse 1 down
+@ 70 mouse 1 up
+@ 71 mouse 1 down
+@ 71 mouse 1 up
+@ 72 mouse 1 down
+@ 72 mouse 1 up
+@ 72 look -0.00 12.93
+@ 73 mouse 1 down
+@ 73 mouse 1 up
+@ 74 mouse 1 down
+@ 74 mouse 1 up
+@ 75 mouse 1 down
+@ 75 mouse 1 up
+@ 76 server set 31 100 3 76 5
+@ 76 mouse 1 down
+@ 76 mouse 1 up
+@ 77 mouse 1 down
+@ 77 mouse 1 up
+@ 78 mouse 1 down
+@ 78 mouse 1 up
+@ 79 mouse 1 down
+@ 79 mouse 1 up
+@ 80 mouse 1 down
+@ 80 mouse 1 up
+@ 81 mouse 1 down
+@ 81 mouse 1 up
+@ 82 mouse 1 down
+@ 82 mouse 1 up
+@ 83 mouse 1 down
+@ 83 mouse 1 up
+@ 84 server set 31 100 3 0 0
+@ 84 mouse 1 down
+@ 84 mouse 1 up
+@ 84 look -0.00 2.54
+@ 85 mouse 1 down
+@ 85 mouse 1 up
+@ 86 mouse 1 down
+@ 86 mouse 1 up
+@ 87 mouse 1 down
+@ 87 mouse 1 up
+@ 88 mouse 1 down
+@ 88 mouse 1 up
+@ 89 mouse 1 down
+@ 89 mouse 1 up
+@ 90 mouse 1 down
+@ 90 mouse 1 up
+@ 91 mouse 1 down
+@ 91 mouse 1 up
+@ 92 server set 31 100 3 76 5
+@ 92 mouse 1 down
+@ 92 mouse 1 up
+@ 93 mouse 1 down
+@ 93 mouse 1 up
+@ 94 mouse 1 down
+@ 94 mouse 1 up
+@ 95 mouse 1 down
+@ 95 mouse 1 up
+@ 96 mouse 1 down
+@ 96 mouse 1 up
+@ 96 look -0.00 -8.01
+@ 97 mouse 1 down
+@ 97 mouse 1 up
+@ 98 mouse 1 down
+@ 98 mouse 1 up
+@ 99 mouse 1 down
+@ 99 mouse 1 up
+@ 100 server set 31 100 3 0 0
+@ 100 mouse 1 down
+@ 100 mouse 1 up
+@ 101 mouse 1 down
+@ 101 mouse 1 up
+@ 102 mouse 1 down
+@ 102 mouse 1 up
+@ 103 mouse 1 down
+@ 103 mouse 1 up
+@ 104 mouse 1 down
+@ 104 mouse 1 up
+@ 105 mouse 1 down
+@ 105 mouse 1 up
+@ 106 mouse 1 down
+@ 106 mouse 1 up
+@ 107 mouse 1 down
+@ 107 mouse 1 up
+@ 108 mouse 1 down
+@ 108 mouse 1 up
+@ 109 mouse 1 down
+@ 109 mouse 1 up
+@ 114 server set 31 100 3 76 5
+@ 120 look -0.00 -5.51
+@ 122 mouse 0 down
+@ 194 mouse 0 up

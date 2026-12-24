@@ -1,0 +1,46 @@
+client-script 1
+# connect mode: a piston without its head goes back, one presses a boat to the floor, one pushes a painting
+seed 17320110709
+world connect
+render frames
+rand-seed 17320802400
+dist-seed 17320802401
+math-seed 17320802402
+entity-seed 17320802403
+container-seed 17320802404
+display-seed 17320802405
+difficulty 2
+ticks 174
+digest-every 43
+entity-radius 16
+trace 5
+spawn 0,100,0
+time 1000
+monsters false
+@ 0 server fill -12 98 -14 60 99 14 1 0
+@ 0 server fill -12 100 -14 60 107 14 0 0
+@ 20 key h1 down
+@ 21 key h1 up
+@ 22 server tp Worldline 30 100 0
+@ 40 server set 31 100 3 76 5
+@ 41 server set 30 100 3 33 9
+@ 48 server set 31 100 3 0 0
+@ 54 server fill 30 100 3 31 101 3 0 0
+@ 58 server set 31 100 3 76 5
+@ 59 server set 30 100 3 33 9
+@ 66 server set 31 100 3 0 0
+@ 72 server fill 30 100 3 31 101 3 0 0
+@ 76 server fill 25 100 5 27 100 7 1 0
+@ 76 server set 26 102 6 33 0
+@ 76 server set 26 102 8 1 0
+@ 78 server fling Boat 26.5 101.35 6.5 0 0 0
+@ 79 server set 26 102 7 76 4
+@ 126 server fill 28 100 -4 32 103 -4 1 0
+@ 126 server give Worldline 0 321 4 0
+@ 130 look 164.05 1.89
+@ 132 mouse 1 down
+@ 133 mouse 1 up
+@ 138 server set 28 101 -3 33 5
+@ 139 hold 8 54
+@ 141 server set 27 100 -3 1 0
+@ 141 server set 27 101 -3 76 5

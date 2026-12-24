@@ -1,0 +1,30 @@
+client-script 1
+# connect mode: sand that lands on a slab and sand that hangs in webs, while the server is not heard
+seed 17320110709
+world connect
+render frames
+rand-seed 17320802500
+dist-seed 17320802501
+math-seed 17320802502
+entity-seed 17320802503
+container-seed 17320802504
+display-seed 17320802505
+difficulty 2
+ticks 238
+digest-every 59
+entity-radius 16
+trace 5
+spawn 0,100,0
+time 1000
+monsters false
+@ 0 server fill -12 98 -14 60 99 14 1 0
+@ 0 server fill -12 100 -14 60 107 14 0 0
+@ 20 key h1 down
+@ 21 key h1 up
+@ 22 server tp Worldline 30 100 0
+@ 40 server set 34 100 4 44 0
+@ 43 server fling FallingSand 34.5 103.5 4.5 0 0 0
+@ 43 hold 25 23
+@ 80 server fill 36 100 4 36 103 4 30 0
+@ 83 server fling FallingSand 36.5 104.5 4.5 0 0 0
+@ 83 hold 130 23

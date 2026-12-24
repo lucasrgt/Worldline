@@ -1,0 +1,67 @@
+client-script 1
+# connect mode: arrows whose speed is told twice in one tick, and a wolf that belongs to somebody else
+seed 17320110709
+world connect
+render frames
+rand-seed 17320802000
+dist-seed 17320802001
+math-seed 17320802002
+entity-seed 17320802003
+container-seed 17320802004
+display-seed 17320802005
+difficulty 2
+ticks 198
+digest-every 49
+entity-radius 16
+trace 5
+spawn 0,100,0
+time 1000
+monsters false
+@ 0 server fill -12 98 -14 60 99 14 1 0
+@ 0 server fill -12 100 -14 60 107 14 0 0
+@ 20 key h1 down
+@ 21 key h1 up
+@ 22 server tp Worldline 30 100 0
+@ 41 hold 30 1
+@ 70 server fling Snowball 32.5 103.5 4.5 0.4 0 0
+@ 78 server fling Egg 32.5 103.5 5.5 0.4 0 0.1
+@ 86 server fling Arrow 32.5 103.5 6.5 0.5 0 0
+@ 86 server spawn PrimedTnt 33 101 6
+@ 94 server fling Arrow 32.5 103.5 7.5 0.5 0 0.2
+@ 94 server spawn PrimedTnt 33 101 7
+@ 110 server wolf Somebody 30.5 100 2.5
+@ 110 server give Worldline 0 280 1 0
+@ 114 look -0.00 31.38
+@ 115 mouse 0 down
+@ 116 mouse 0 up
+@ 116 look -0.00 31.38
+@ 117 mouse 0 down
+@ 118 mouse 0 up
+@ 118 look -0.00 31.38
+@ 119 mouse 0 down
+@ 120 mouse 0 up
+@ 120 look -0.00 31.38
+@ 121 mouse 0 down
+@ 122 mouse 0 up
+@ 122 look -0.00 31.38
+@ 123 mouse 0 down
+@ 124 mouse 0 up
+@ 124 look -0.00 31.38
+@ 125 mouse 0 down
+@ 126 mouse 0 up
+@ 134 server fill 28 98 2 32 99 6 1 0
+@ 134 server give Worldline 0 326 1 0
+@ 134 server give Worldline 1 326 1 0
+@ 134 server set 30 99 3 9 0
+@ 138 look -0.00 41.13
+@ 140 mouse 1 down
+@ 141 mouse 1 up
+@ 146 server set 30 99 3 1 0
+@ 146 server tp Worldline 30 112 0
+@ 170 server set 30 100 2 92 5
+@ 170 server give Worldline 0 0 0 0
+@ 172 look -0.00 33.42
+@ 174 mouse 0 down
+@ 179 mouse 1 down
+@ 180 mouse 1 up
+@ 184 mouse 0 up

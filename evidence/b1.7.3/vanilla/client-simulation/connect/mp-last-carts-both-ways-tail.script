@@ -1,0 +1,128 @@
+client-script 1
+# connect mode: carts that run round a ring in both directions, and a hook that is blown aside
+seed 17320110709
+world connect
+render frames
+rand-seed 17320802300
+dist-seed 17320802301
+math-seed 17320802302
+entity-seed 17320802303
+container-seed 17320802304
+display-seed 17320802305
+difficulty 2
+ticks 488
+digest-every 122
+entity-radius 16
+trace 5
+spawn 0,100,0
+time 1000
+monsters false
+@ 0 server fill -12 98 -14 60 99 14 1 0
+@ 0 server fill -12 100 -14 60 107 14 0 0
+@ 20 key h1 down
+@ 21 key h1 up
+@ 22 server tp Worldline 30 100 0
+@ 40 server give Worldline 0 346 1 0
+@ 42 look 150 -35
+@ 44 mouse 1 down
+@ 45 mouse 1 up
+@ 51 server spawn PrimedTnt 25 105 -6
+@ 74 mouse 1 down
+@ 75 mouse 1 up
+@ 82 look 160 -35
+@ 84 mouse 1 down
+@ 85 mouse 1 up
+@ 91 server spawn PrimedTnt 26 105 -6
+@ 114 mouse 1 down
+@ 115 mouse 1 up
+@ 122 look 140 -35
+@ 124 mouse 1 down
+@ 125 mouse 1 up
+@ 131 server spawn PrimedTnt 24 105 -5
+@ 154 mouse 1 down
+@ 155 mouse 1 up
+@ 162 look 150 -35
+@ 164 mouse 1 down
+@ 165 mouse 1 up
+@ 171 server spawn PrimedTnt 24 105 -6
+@ 194 mouse 1 down
+@ 195 mouse 1 up
+@ 202 look 160 -35
+@ 204 mouse 1 down
+@ 205 mouse 1 up
+@ 211 server spawn PrimedTnt 25 105 -6
+@ 234 mouse 1 down
+@ 235 mouse 1 up
+@ 242 look 140 -35
+@ 244 mouse 1 down
+@ 245 mouse 1 up
+@ 251 server spawn PrimedTnt 23 105 -5
+@ 274 mouse 1 down
+@ 275 mouse 1 up
+@ 280 server set 35 100 -7 76 5
+@ 280 server set 36 100 -7 76 5
+@ 280 server set 38 100 -5 76 5
+@ 280 server set 38 100 -4 76 5
+@ 280 server set 35 100 -2 76 5
+@ 280 server set 36 100 -2 76 5
+@ 280 server set 33 100 -5 76 5
+@ 280 server set 33 100 -4 76 5
+@ 280 server set 35 100 1 76 5
+@ 280 server set 36 100 1 76 5
+@ 280 server set 38 100 3 76 5
+@ 280 server set 38 100 4 76 5
+@ 280 server set 35 100 6 76 5
+@ 280 server set 36 100 6 76 5
+@ 280 server set 33 100 3 76 5
+@ 280 server set 33 100 4 76 5
+@ 280 server tp Worldline 32 100 0
+@ 281 server set 34 100 -6 66 6
+@ 281 server set 35 100 -6 27 1
+@ 281 server set 36 100 -6 27 1
+@ 281 server set 37 100 -6 66 7
+@ 281 server set 37 100 -5 27 0
+@ 281 server set 37 100 -4 27 0
+@ 281 server set 37 100 -3 66 8
+@ 281 server set 36 100 -3 27 1
+@ 281 server set 35 100 -3 27 1
+@ 281 server set 34 100 -3 66 9
+@ 281 server set 34 100 -4 27 0
+@ 281 server set 34 100 -5 27 0
+@ 281 server set 34 100 2 66 6
+@ 281 server set 35 100 2 27 1
+@ 281 server set 36 100 2 27 1
+@ 281 server set 37 100 2 66 7
+@ 281 server set 37 100 3 27 0
+@ 281 server set 37 100 4 27 0
+@ 281 server set 37 100 5 66 8
+@ 281 server set 36 100 5 27 1
+@ 281 server set 35 100 5 27 1
+@ 281 server set 34 100 5 66 9
+@ 281 server set 34 100 4 27 0
+@ 281 server set 34 100 3 27 0
+@ 282 server set 34 100 -6 66 6
+@ 282 server set 35 100 -6 27 1
+@ 282 server set 36 100 -6 27 1
+@ 282 server set 37 100 -6 66 7
+@ 282 server set 37 100 -5 27 0
+@ 282 server set 37 100 -4 27 0
+@ 282 server set 37 100 -3 66 8
+@ 282 server set 36 100 -3 27 1
+@ 282 server set 35 100 -3 27 1
+@ 282 server set 34 100 -3 66 9
+@ 282 server set 34 100 -4 27 0
+@ 282 server set 34 100 -5 27 0
+@ 282 server set 34 100 2 66 6
+@ 282 server set 35 100 2 27 1
+@ 282 server set 36 100 2 27 1
+@ 282 server set 37 100 2 66 7
+@ 282 server set 37 100 3 27 0
+@ 282 server set 37 100 4 27 0
+@ 282 server set 37 100 5 66 8
+@ 282 server set 36 100 5 27 1
+@ 282 server set 35 100 5 27 1
+@ 282 server set 34 100 5 66 9
+@ 282 server set 34 100 4 27 0
+@ 282 server set 34 100 3 27 0
+@ 284 server fling Minecart 35.5 100.5 -5.5 0.3 0 0
+@ 284 server fling Minecart 35.5 100.5 2.5 -0.3 0 0

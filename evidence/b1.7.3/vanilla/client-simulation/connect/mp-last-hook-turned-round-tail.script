@@ -1,0 +1,61 @@
+client-script 1
+# connect mode: a hook blown across due north while the line is slow
+seed 17320110709
+world connect
+render frames
+rand-seed 17320802300
+dist-seed 17320802301
+math-seed 17320802302
+entity-seed 17320802303
+container-seed 17320802304
+display-seed 17320802305
+difficulty 2
+ticks 298
+digest-every 74
+entity-radius 16
+trace 5
+spawn 0,100,0
+time 1000
+monsters false
+@ 0 server fill -12 98 -14 60 99 14 1 0
+@ 0 server fill -12 100 -14 60 107 14 0 0
+@ 20 key h1 down
+@ 21 key h1 up
+@ 22 server tp Worldline 30 100 0
+@ 40 server give Worldline 0 346 1 0
+@ 40 server fill 20 98 -34 40 99 -14 1 0
+@ 42 look 165 -35
+@ 44 mouse 1 down
+@ 45 mouse 1 up
+@ 56 server spawn PrimedTnt 26 106 -10
+@ 57 hold 8
+@ 84 mouse 1 down
+@ 85 mouse 1 up
+@ 92 look 165 -35
+@ 94 mouse 1 down
+@ 95 mouse 1 up
+@ 107 server spawn PrimedTnt 25 106 -10
+@ 108 hold 8
+@ 134 mouse 1 down
+@ 135 mouse 1 up
+@ 142 look 165 -35
+@ 144 mouse 1 down
+@ 145 mouse 1 up
+@ 158 server spawn PrimedTnt 25 106 -10
+@ 159 hold 8
+@ 184 mouse 1 down
+@ 185 mouse 1 up
+@ 192 look 165 -35
+@ 194 mouse 1 down
+@ 195 mouse 1 up
+@ 209 server spawn PrimedTnt 25 106 -11
+@ 210 hold 8
+@ 234 mouse 1 down
+@ 235 mouse 1 up
+@ 242 look 165 -35
+@ 244 mouse 1 down
+@ 245 mouse 1 up
+@ 260 server spawn PrimedTnt 25 106 -11
+@ 261 hold 8
+@ 284 mouse 1 down
+@ 285 mouse 1 up

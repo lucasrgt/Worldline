@@ -1,0 +1,58 @@
+client-script 1
+# connect mode: water poured where the same water stands, and the last slice eaten while the cake is dug
+seed 17320110709
+world connect
+render frames
+rand-seed 17320802000
+dist-seed 17320802001
+math-seed 17320802002
+entity-seed 17320802003
+container-seed 17320802004
+display-seed 17320802005
+difficulty 2
+ticks 152
+digest-every 38
+entity-radius 16
+trace 5
+spawn 0,100,0
+time 1000
+monsters false
+@ 0 server fill -12 98 -14 60 99 14 1 0
+@ 0 server fill -12 100 -14 60 107 14 0 0
+@ 20 key h1 down
+@ 21 key h1 up
+@ 22 server tp Worldline 30 100 0
+@ 40 server set 30 99 2 1 0
+@ 40 server give Worldline 0 326 1 0
+@ 40 server give Worldline 1 326 1 0
+@ 41 server tp Worldline 30 100 1
+@ 41 key h1 down
+@ 42 key h1 up
+@ 44 look -0.00 67.23
+@ 44 server set 30 99 2 9 0
+@ 46 server fill 29 99 1 31 99 3 1 0
+@ 46 server set 30 99 2 8 0
+@ 48 mouse 1 down
+@ 49 mouse 1 up
+@ 61 key h2 down
+@ 62 key h2 up
+@ 66 server fill 29 99 1 31 99 3 1 0
+@ 66 server set 30 99 2 8 0
+@ 68 mouse 1 down
+@ 69 mouse 1 up
+@ 80 server fill 28 99 0 32 99 6 1 0
+@ 80 server tp Worldline 30 112 0
+@ 104 server set 30 100 2 92 5
+@ 104 server give Worldline 3 0 0 0
+@ 106 look -9.09 33.09
+@ 108 mouse 0 down
+@ 113 mouse 1 down
+@ 114 mouse 1 up
+@ 118 mouse 0 up
+@ 124 server set 30 100 2 92 5
+@ 124 server give Worldline 3 0 0 0
+@ 126 look -9.09 33.09
+@ 128 mouse 0 down
+@ 133 mouse 1 down
+@ 134 mouse 1 up
+@ 138 mouse 0 up
