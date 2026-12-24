@@ -1,0 +1,73 @@
+client-script 1
+# Diagonal steps (forward or back with left or right) over natural ground: the step sounds follow the
+# strafed movement. Then the world is left and joined again, so its chunks load from disk.
+seed 17320110707
+world generated
+render frames
+trace 2
+sound-seam above
+rand-seed 1371
+dist-seed 1372
+math-seed 1373
+entity-seed 1374
+container-seed 1375
+display-seed 1376
+difficulty 1
+ticks 226
+digest-every 113
+entity-radius 16
+@ 2 look -177 10
+@ 2 key forward down
+@ 2 key left down
+@ 24 key forward up
+@ 24 key left up
+@ 26 look -130 11
+@ 26 key forward down
+@ 26 key right down
+@ 30 key jump down
+@ 38 key jump up
+@ 48 key forward up
+@ 48 key right up
+@ 50 look -83 12
+@ 50 key back down
+@ 50 key left down
+@ 72 key back up
+@ 72 key left up
+@ 74 look -36 13
+@ 74 key back down
+@ 74 key right down
+@ 78 key jump down
+@ 86 key jump up
+@ 96 key back up
+@ 96 key right up
+@ 98 look 11 14
+@ 98 key forward down
+@ 98 key left down
+@ 120 key forward up
+@ 120 key left up
+@ 122 look 58 15
+@ 122 key forward down
+@ 122 key right down
+@ 126 key jump down
+@ 134 key jump up
+@ 144 key forward up
+@ 144 key right up
+@ 146 look 105 16
+@ 146 key back down
+@ 146 key left down
+@ 168 key back up
+@ 168 key left up
+@ 170 look 152 17
+@ 170 key back down
+@ 170 key right down
+@ 174 key jump down
+@ 182 key jump up
+@ 192 key back up
+@ 192 key right up
+@ 198 key escape down
+@ 198 key escape up
+@ 203 rejoin
+@ 212 key forward down
+@ 212 key left down
+@ 222 key forward up
+@ 222 key left up

@@ -1,0 +1,39 @@
+client-script 1
+# A zombie hears and follows the walking player: which of the two moves first in a tick decides its path.
+seed 17320111062
+world flat
+render frames
+trace 2
+sound-seam above
+rand-seed 1391
+dist-seed 1392
+math-seed 1393
+entity-seed 1394
+container-seed 1395
+display-seed 1396
+difficulty 1
+ticks 94
+digest-every 47
+entity-radius 16
+@ 0 fill -8 22 -8 8 23 8 1 0
+@ 0 fill -8 24 -8 8 30 8 0 0
+@ 0 tp 0.5 24 0.5
+@ 0 time 14000
+@ 0 spawn Zombie 6 24 5
+@ 0 look 0 10
+@ 2 key forward down
+@ 12 key forward up
+@ 13 key left down
+@ 23 key left up
+@ 24 key back down
+@ 34 key back up
+@ 35 key right down
+@ 45 key right up
+@ 46 key forward down
+@ 56 key forward up
+@ 57 key left down
+@ 67 key left up
+@ 68 key back down
+@ 78 key back up
+@ 79 key right down
+@ 89 key right up
