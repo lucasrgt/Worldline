@@ -23,9 +23,13 @@ final class LockstepScript {
   final int version;
   final long seed, randSeed, distSeed, mathSeed, entitySeed, containerSeed;
   final long netherRandSeed, netherDistSeed, endRandSeed, endDistSeed;
-  final int preload, ticks, digestEvery, observeEvery, gamemode, difficulty, maxPlayers;
+  final int preload, ticks, digestEvery, observeEvery, gamemode, difficulty, maxPlayers, viewDistance;
   final boolean observeLight, observeTiles, mobs, animals, anchored, nether, end, pvp, structures,
-      modded, whiteList;
+      modded, whiteList, onlineMode;
+  /** {@code start server}: the twin calls the game's own startServer; {@code level-seed none} leaves its seed empty. */
+  final boolean ownStart, noSeed;
+  /** {@code prior-run 1}: the same server started, saved its start region and stopped before this run. */
+  final boolean priorRun;
   final String levelType;
   /**
    * Initial world info, read from a level.dat the driver writes before the worlds are built
@@ -82,6 +86,17 @@ final class LockstepScript {
       whiteList = flag(header.getOrDefault("white-list", "0"));
       maxPlayers = Integer.parseInt(header.getOrDefault("max-players", "20"));
       require(maxPlayers >= 1 && maxPlayers <= 256, "max-players must be 1..256");
+      viewDistance = Integer.parseInt(header.getOrDefault("view-distance", "10"));
+      onlineMode = flag(header.getOrDefault("online-mode", "0"));
+      String startValue = header.getOrDefault("start", "twin"), seedValue = header.getOrDefault("level-seed", "seed");
+      require(startValue.equals("twin") || startValue.equals("server"), "start is twin or server");
+      require(seedValue.equals("seed") || seedValue.equals("none"), "level-seed is seed or none");
+      ownStart = startValue.equals("server");
+      noSeed = seedValue.equals("none");
+      priorRun = flag(header.getOrDefault("prior-run", "0"));
+      require(ownStart || !noSeed, "level-seed none needs start server, which draws the seed");
+      require(version == 2 || !ownStart && !priorRun && !onlineMode && viewDistance == 10,
+          "start, prior-run, online-mode and view-distance need lockstep-script 2");
       time = longs(header.get("time"), 1);
       rain = longs(header.get("rain"), 2);
       thunder = longs(header.get("thunder"), 2);
@@ -90,10 +105,12 @@ final class LockstepScript {
       // other start is a level.dat, and the World constructor then takes the spawn from it.
       require(spawn != null || rain == null && thunder == null && (time == null || time[0] == 0),
           "time, rain and thunder other than a new world's come from a level.dat: add spawn X Y Z");
+      require(!ownStart || spawn == null, "start server finds no level.dat: drop spawn");
     } else {
       netherRandSeed = netherDistSeed = 0L;
-      nether = pvp = whiteList = false;
+      nether = pvp = whiteList = onlineMode = ownStart = noSeed = priorRun = false;
       maxPlayers = 20;
+      viewDistance = 10;
       time = rain = thunder = spawn = null;
     }
     if (version >= 4) {
@@ -149,7 +166,8 @@ final class LockstepScript {
       "observe-every");
   /** Keys each version adds; a header key no version up to the script's own adds fails the parse. */
   private static final java.util.Set<String> V2_KEYS = keySet("nether-rand-seed", "nether-dist-seed",
-      "nether", "pvp", "animals", "time", "rain", "thunder", "spawn", "max-players", "white-list"),
+      "nether", "pvp", "animals", "time", "rain", "thunder", "spawn", "max-players", "white-list", "view-distance",
+      "online-mode", "start", "level-seed", "prior-run"),
       V3_KEYS = keySet("mod-config", "mod-seed"),
       V4_KEYS = keySet("end-rand-seed", "end-dist-seed", "end", "structures", "level-type", "gamemode",
           "difficulty");

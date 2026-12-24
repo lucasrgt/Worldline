@@ -92,7 +92,10 @@ final class LockstepDriver {
       Files.write(directory.toPath().resolve("server.properties"),
           serverProperties(v4).getBytes(StandardCharsets.UTF_8));
     LockstepFaults.configure(script, directory);
-    game.create(script, directory);
+    if (script.onlineMode)
+      LockstepLoginService.start();
+    if (!create(directory))
+      return;
     spawn = game.spawn();
     trace.line("spawn " + spawn[0] + " " + spawn[1] + " " + spawn[2]);
     if (v2) {
@@ -155,6 +158,8 @@ final class LockstepDriver {
         for (LockstepClient client : clients)
           client.idle(game::cell);
         game.network();
+        if (script.onlineMode)
+          LockstepLoginService.finish(game);
       }
       game.tickTail();
       for (LockstepClient client : clients)
@@ -185,6 +190,35 @@ final class LockstepDriver {
     }
   }
 
+  /** Builds the server; false after a start that ends in the game's own refusal of its view distance. */
+  private boolean create(File directory) throws Exception {
+    LockstepOwnStart log = script.ownStart ? LockstepOwnStart.listen() : null;
+    boolean refused = script.viewDistance < 3 || script.viewDistance > 15;
+    try {
+      if (script.priorRun)
+        priorRun(directory);
+      game.create(script, directory);
+    } catch (IllegalArgumentException error) { // the PlayerManager constructor
+      if (!refused)
+        throw error;
+      trace.line("start refused " + error.getMessage());
+      return false;
+    }
+    LockstepScript.require(!refused, "the server took view distance " + script.viewDistance);
+    if (log != null)
+      log.lines().forEach(trace::line);
+    return true;
+  }
+
+  /** A server that stood before this one: it generates its start region, saves it and stops. */
+  private void priorRun(File directory) throws Exception {
+    LockstepScript.require(script.inputs(0).isEmpty(), "tick-0 inputs edit a save that no server wrote yet");
+    game.create(script, directory);
+    preload(game.spawn());
+    game.stop();
+    LockstepRandom.restart();
+  }
+
   private void observeDim(LockstepObserver obs, int dim, boolean setup, int digestTick) throws Exception {
     if (obs == null)
       return;
@@ -198,18 +232,22 @@ final class LockstepDriver {
     game.select(0);
   }
 
-  /** {@code max-players} and {@code white-list} other than the server's defaults end the config2 line. */
+  /** Properties other than the values every earlier script has end the config2 line. */
   private String propertiesSuffix() {
     return (script.maxPlayers != 20 ? " max-players=" + script.maxPlayers : "")
-        + (script.whiteList ? " white-list=1" : "");
+        + (script.whiteList ? " white-list=1" : "")
+        + (script.viewDistance != 10 ? " view-distance=" + script.viewDistance : "")
+        + (script.onlineMode ? " online-mode=1" : "") + (script.ownStart ? " start=server" : "")
+        + (script.priorRun ? " prior-run=1" : "") + (script.noSeed ? " level-seed=none" : "");
   }
 
   private String serverProperties(boolean v4) {
-    String base = "level-name=world\nlevel-seed=" + script.seed + "\nonline-mode=false\nallow-nether="
+    String base = "level-name=world\nlevel-seed=" + (script.noSeed ? "" : script.seed) + "\nonline-mode="
+        + script.onlineMode + "\nallow-nether="
         + script.nether + "\npvp=" + script.pvp + "\nspawn-monsters=" + script.mobs + "\nspawn-animals="
-        + script.animals + "\nallow-flight=false\nview-distance=10\nmax-players=" + script.maxPlayers
-        + "\nwhite-list=" + script.whiteList + "\n"
-        + "server-ip=\nserver-port=25565\n";
+        + script.animals + "\nallow-flight=false\nview-distance=" + script.viewDistance + "\nmax-players="
+        + script.maxPlayers + "\nwhite-list=" + script.whiteList + "\n"
+        + "server-ip=\nserver-port=" + (script.ownStart ? 0 : 25565) + "\n"; // 0: any free port
     if (!v4)
       return base;
     return base + "level-type=" + script.levelType.toUpperCase(java.util.Locale.ROOT)
@@ -227,6 +265,8 @@ final class LockstepDriver {
   private String apply(String[] input) {
     if ((script.version == 2 || script.version == 3) && LockstepFaults.OPS.contains(input[0]))
       return LockstepFaults.apply(input, spawn);
+    if (script.onlineMode && input[0].equals("login-service"))
+      return LockstepLoginService.answer(input[1]);
     if (script.version >= 2 && input[0].equals("console")) { // a line typed at the server's own console
       String command = String.join(" ", Arrays.copyOfRange(input, 1, input.length)).replace('_', ' ');
       game.console(command);

@@ -25,6 +25,11 @@ final class OfficialLockstepGame implements LockstepGame {
   }
 
   @Override
+  public void stop() {
+    worlds.stop();
+  }
+
+  @Override
   public void select(int dimension) {
     worlds.select(dimension);
   }

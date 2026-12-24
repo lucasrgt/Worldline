@@ -32,6 +32,10 @@ final class MappedLockstepWorlds {
   void create(LockstepScript script, File directory) {
     this.script = script;
     StatList.func_27092_a(); // MinecraftServer.main offset 0, which runs Block and Item <clinit>
+    if (script.ownStart) {
+      ownStart(script);
+      return;
+    }
     if (script.version >= 2) {
       createServer(script, directory);
       return;
@@ -66,12 +70,7 @@ final class MappedLockstepWorlds {
     server.pvpOn = server.propertyManagerObj.getBooleanProperty("pvp", true);
     server.allowFlight = server.propertyManagerObj.getBooleanProperty("allow-flight", false);
     server.propertyManagerObj.getIntProperty("server-port", 25565); // startServer offset 192
-    NetworkListenThread listener = LockstepSeeds.allocate(NetworkListenThread.class);
-    listener.mcServer = server;
-    listener.field_973_b = true;
-    LockstepSeeds.write(listener, NetworkListenThread.class, "pendingConnections", new java.util.ArrayList<>());
-    LockstepSeeds.write(listener, NetworkListenThread.class, "playerList", new java.util.ArrayList<>());
-    server.networkServer = listener;
+    server.networkServer = listener(server);
     server.configManager = new ServerConfigurationManager(server);
     server.entityTracker[0] = new EntityTracker(server, 0);
     server.entityTracker[1] = new EntityTracker(server, -1);
@@ -98,6 +97,51 @@ final class MappedLockstepWorlds {
       server.configManager.setPlayerManager(server.worldMngr);
     }
     world = server.worldMngr[0];
+  }
+
+  /** The NetworkListenThread without its ServerSocket and accept thread. */
+  private static NetworkListenThread listener(MinecraftServer server) {
+    NetworkListenThread listener = LockstepSeeds.allocate(NetworkListenThread.class);
+    listener.mcServer = server;
+    listener.field_973_b = true;
+    LockstepSeeds.write(listener, NetworkListenThread.class, "pendingConnections", new java.util.ArrayList<>());
+    LockstepSeeds.write(listener, NetworkListenThread.class, "playerList", new java.util.ArrayList<>());
+    return listener;
+  }
+
+  /**
+   * {@code start server}: MinecraftServer.startServer itself, in the run directory, with the port the
+   * system gives it. Its accept thread then ends, and the twin's socketless listener takes over.
+   */
+  private void ownStart(LockstepScript script) {
+    server = new MinecraftServer();
+    try {
+      java.lang.reflect.Method start = MinecraftServer.class.getDeclaredMethod("startServer");
+      start.setAccessible(true);
+      LockstepScript.require((Boolean) start.invoke(server), "startServer failed");
+      NetworkListenThread bound = server.networkServer;
+      bound.field_973_b = false;
+      ((java.net.ServerSocket) LockstepSeeds.read(bound, NetworkListenThread.class, "serverSocket")).close();
+    } catch (java.lang.reflect.InvocationTargetException error) {
+      if (error.getCause() instanceof IllegalArgumentException)
+        throw (IllegalArgumentException) error.getCause();
+      throw new IllegalStateException(error.getCause());
+    } catch (ReflectiveOperationException | java.io.IOException error) {
+      throw new IllegalStateException(error);
+    }
+    server.networkServer = listener(server);
+    world = server.worldMngr[0];
+  }
+
+  /** MinecraftServer.stopServer: saves the players and both worlds and closes the region files. */
+  void stop() {
+    try {
+      java.lang.reflect.Method stop = MinecraftServer.class.getDeclaredMethod("stopServer");
+      stop.setAccessible(true);
+      stop.invoke(server);
+    } catch (ReflectiveOperationException error) {
+      throw new IllegalStateException(error);
+    }
   }
 
   /** A level.dat's world info: a new world's WorldInfo with the script's spawn, time and weather. */

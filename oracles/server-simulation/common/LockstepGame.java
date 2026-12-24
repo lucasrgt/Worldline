@@ -15,6 +15,11 @@ interface LockstepGame {
    */
   void create(LockstepScript script, File directory) throws Exception;
 
+  /** Ends a server as its {@code stop} command does: MinecraftServer.stopServer. */
+  default void stop() {
+    throw new UnsupportedOperationException("prior-run needs a Beta 1.7.3 binding");
+  }
+
   /** Addresses every later world query and world input to dimension 0 or -1 (version 2). */
   void select(int dimension);
 

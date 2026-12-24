@@ -39,6 +39,11 @@ public final class LockstepRandom {
     roles = owner.randomRoles();
   }
 
+  /** The next server of this JVM builds its worlds again (prior-run). */
+  static void restart() {
+    worlds = -1;
+  }
+
   public static Random create(Object owner, String type, int ordinal) {
     if (script == null)
       throw new IllegalStateException("game Random created before the lockstep script: " + type);
