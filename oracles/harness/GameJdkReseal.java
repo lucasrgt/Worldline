@@ -24,8 +24,9 @@ import java.util.concurrent.TimeUnit;
  * whose inputs changed since it ran runs again. {@code --adopt-markers} records the old unkeyed {@code STEP.done}
  * markers as passes under the current keys, once, by explicit request. Without arguments every step that runs
  * headless on any host runs; {@code --local} adds the steps that need the owner's PC (a real window and the
- * pinned Mesa: window client cases and render). {@code --seal} seals the entries all of whose steps are done
- * ({@code EvidencePin seal}, which records the canonical JDK in the PIN) and prints {@code GameJdk status}.
+ * pinned Mesa: window client cases and render) or a quiet machine (realtime).
+ * {@code --seal} seals the entries all of whose steps are done ({@code EvidencePin seal}, which records
+ * the canonical JDK in the PIN) and prints {@code GameJdk status}.
  * Entries in {@code secondary.entries} are never touched.
  */
 final class GameJdkReseal {
@@ -41,14 +42,40 @@ final class GameJdkReseal {
           "modloadermp/server-simulation"),
       step("server-b173-modloadermp+probe", "gate/Gate.java --server-lockstep freeze-modloadermp+probe",
           "modloadermp+probe/server-simulation"),
+      step("server-b173-modloadermp+packdoctor", "gate/Gate.java --server-lockstep freeze-modloadermp+packdoctor",
+          "modloadermp+packdoctor/server-simulation"),
+      step("server-b173-modloadermp+jarmod", "gate/Gate.java --server-lockstep freeze-modloadermp+jarmod",
+          "modloadermp+jarmod/server-simulation"),
+      step("server-b173-lazuli-loader", "gate/Gate.java --server-lockstep freeze-lazuli-loader",
+          "lazuli-loader/server-simulation"),
+      step("server-b173-lazuli-loader+modloadermp", "gate/Gate.java --server-lockstep freeze-lazuli-loader+modloadermp",
+          "lazuli-loader+modloadermp/server-simulation"),
+      step("server-b173-lazuli-loader+modloadermp+probe", "gate/Gate.java --server-lockstep"
+          + " freeze-lazuli-loader+modloadermp+probe",
+          "lazuli-loader+modloadermp+probe/server-simulation"),
+      step("server-b173-lazuli-loader+modloadermp+packdoctor", "gate/Gate.java --server-lockstep"
+          + " freeze-lazuli-loader+modloadermp+packdoctor",
+          "lazuli-loader+modloadermp+packdoctor/server-simulation"),
+      step("server-b173-lazuli-loader+modloadermp+jarmod", "gate/Gate.java --server-lockstep"
+          + " freeze-lazuli-loader+modloadermp+jarmod",
+          "lazuli-loader+modloadermp+jarmod/server-simulation"),
       step("server-b173-ornithe", "gate/Gate.java --server-lockstep freeze-ornithe", "ornithe/server-simulation"),
       step("server-125", "gate/Gate.java --server-lockstep freeze --game 1.2.5", "1.2.5/vanilla/server-simulation"),
       step("server-125-forge", "gate/Gate.java --server-lockstep freeze-forge-1.2.5 --game 1.2.5",
           "1.2.5/forge-1.2.5/server-simulation"),
+      step("server-125-forge+packdoctor", "gate/Gate.java --server-lockstep freeze-forge-1.2.5+packdoctor --game 1.2.5",
+          "1.2.5/forge-1.2.5+packdoctor/server-simulation"),
+      step("server-125-forge+bridgeprobe", "gate/Gate.java --server-lockstep"
+          + " freeze-forge-1.2.5+bridgeprobe --game 1.2.5",
+          "1.2.5/forge-1.2.5+bridgeprobe/server-simulation"),
+      step("server-125-ornithe", "gate/Gate.java --server-lockstep freeze-ornithe --game 1.2.5",
+          "1.2.5/ornithe/server-simulation"),
       step("client-b173", L + " freeze", "vanilla/client-simulation"),
       step("client-b173-connect", L + " connect-freeze", "vanilla/client-simulation"),
       local(step("client-b173-window", L + " window-freeze", "vanilla/client-simulation")),
+      step("client-b173-seams", L + " seams-freeze", "vanilla/client-seams"),
       step("client-125", L + " freeze --game 1.2.5", "1.2.5/vanilla/client-simulation"),
+      step("client-125-seams", L + " --game 1.2.5 seams-freeze", "1.2.5/vanilla/client-seams"),
       step("wire-b173", "oracles/wire/WireOracle.java freeze --all", "vanilla/wire"),
       step("wire-125", "oracles/wire/WireOracle.java freeze --game 1.2.5 --all", "1.2.5/vanilla/wire"),
       step("saves-b173", "oracles/saves/SavesOracle.java freeze", "vanilla/saves"),
@@ -57,6 +84,9 @@ final class GameJdkReseal {
       step("worldgen-125", "oracles/worldgen/TerrainOracle.java freeze --game 1.2.5", "1.2.5/vanilla/worldgen"),
       step("protocol-b173", "gate/Gate.java --qualify protocol", "vanilla/protocol"),
       step("protocol-125", "oracles/protocol/protocol125/Protocol29Oracle.java freeze", "1.2.5/vanilla/protocol"),
+      step("protocol-125-forge", "oracles/protocol/protocol125/Protocol29Oracle.java freeze --variant forge-1.2.5",
+          "1.2.5/forge-1.2.5/protocol"),
+      local(step("realtime", "oracles/realtime/RealtimeOracle.java freeze", "vanilla/realtime")),
       step("census", "census/functional/recorder/EntityItemCensus.java freeze"),
       local(step("render", "oracles/rendering/RenderOracle.java freeze")),
       local(step("render-options", "oracles/rendering/RenderOracle.java options-freeze")));
@@ -64,7 +94,7 @@ final class GameJdkReseal {
   private GameJdkReseal() {
   }
 
-  /** A step that needs the owner's PC: a real window, or the pinned Mesa of the render oracle. */
+  /** A step that needs the owner's PC: a real window, the pinned Mesa, or a quiet host. */
   private static Step local(Step step) {
     return new Step(step.id(), true, step.command(), step.entries());
   }
@@ -87,7 +117,7 @@ final class GameJdkReseal {
     Steps steps = new Steps(root);
     if (given.contains("--plan")) {
       for (Step step : STEPS)
-        System.out.printf("  %-30s %-6s %-5s %s%n", step.id(), step.local() ? "local" : "any",
+        System.out.printf("  %-46s %-6s %-5s %s%n", step.id(), step.local() ? "local" : "any",
             steps.state(step), "java " + step.command());
       return;
     }

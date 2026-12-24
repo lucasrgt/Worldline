@@ -2,6 +2,8 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.Properties;
+import java.util.Set;
+import java.util.TreeSet;
 
 /** Proves the reseal step keys: a producer edit moves exactly its steps, written evidence moves none. */
 public final class GameJdkResealTest {
@@ -34,7 +36,30 @@ public final class GameJdkResealTest {
     } finally {
       SafeTreeDelete.delete(root);
     }
+    everyPinHasAStep();
     System.out.println("  reseal step keys self-test: passed");
+  }
+
+  /** Every entry with a PIN has a step or is secondary: an entry without either could never be canonical. */
+  private static void everyPinHasAStep() throws Exception {
+    Path root = Path.of("").toAbsolutePath().normalize();
+    Properties manifest = new Properties();
+    try (var in = Files.newInputStream(root.resolve("evidence/manifest.properties"))) {
+      manifest.load(in);
+    }
+    GameJdk jdk = GameJdk.load(root);
+    Set<String> missing = new TreeSet<>();
+    for (String key : manifest.stringPropertyNames())
+      if (key.endsWith(".pin"))
+        missing.add(key.substring(0, key.length() - ".pin".length()));
+    for (GameJdkReseal.Step step : GameJdkReseal.STEPS)
+      for (String entry : step.entries()) {
+        CaseLedgerTest.require(manifest.containsKey(entry + ".pin"), step.id() + " names no entry: " + entry);
+        CaseLedgerTest.require(!jdk.secondaryEntries().contains(entry), step.id() + " reseals secondary " + entry);
+        missing.remove(entry);
+      }
+    missing.removeAll(jdk.secondaryEntries());
+    CaseLedgerTest.require(missing.isEmpty(), "no reseal step and not secondary: " + missing);
   }
 
   private static GameJdkReseal.Step find(String id) {

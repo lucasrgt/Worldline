@@ -124,7 +124,7 @@ fails before the oracle starts. Each target prints its game JDK. A direct oracle
 ```text
 java gate/Gate.java --reseal-jdk --plan     # the steps and which are done
 java gate/Gate.java --reseal-jdk            # every step that runs headless on any host
-java gate/Gate.java --reseal-jdk --local    # on the owner's PC: those plus window and render
+java gate/Gate.java --reseal-jdk --local    # on the owner's PC: those plus window, realtime and render
 java gate/Gate.java --reseal-jdk STEP...    # named steps only
 java gate/Gate.java --reseal-jdk --seal     # EvidencePin seal of each finished entry
 java gate/Gate.java --reseal-jdk --adopt-markers  # record old STEP.done markers in the step ledger
@@ -148,17 +148,22 @@ current keys, once, when asked.
 | `gate` | `Gate.java` (the static gate; builds the modules `protocol-b173` replays) | none | any |
 | `server-b173` | `Gate.java --server-lockstep freeze` | `vanilla/server-simulation` | any |
 | `server-b173-lighting` | `--server-lockstep freeze-lighting` | `vanilla/lighting` | any |
-| `server-b173-modloadermp`, `-modloadermp+probe`, `-ornithe` | `--server-lockstep freeze-VARIANT` | the variant | any |
-| `server-125`, `server-125-forge` | `--server-lockstep freeze[-forge-1.2.5] --game 1.2.5` | 1.2.5 server simulation | any |
+| `server-b173-VARIANT` for `modloadermp`, `lazuli-loader` and `lazuli-loader+modloadermp`, for `+probe`, `+packdoctor` and `+jarmod` on the two ModLoaderMP bases, and for `ornithe` | `--server-lockstep freeze-VARIANT` | the variant | any |
+| `server-125`, `server-125-forge`, `-forge+packdoctor`, `-forge+bridgeprobe`, `-ornithe` | `--server-lockstep freeze[-VARIANT] --game 1.2.5` | 1.2.5 server simulation | any |
 | `client-b173`, `client-b173-connect`, `client-125` | `ClientLockstep.java [connect-]freeze [--game 1.2.5]` | client simulation | any |
 | `client-b173-window` | `ClientLockstep.java window-freeze` | `vanilla/client-simulation` | owner's PC |
+| `client-b173-seams`, `client-125-seams` | `ClientLockstep.java [--game 1.2.5] seams-freeze` | client seams | any |
 | `wire-b173`, `wire-125` | `WireOracle.java freeze [--game 1.2.5] --all` | wire | any |
 | `saves-b173`, `saves-125` | `SavesOracle.java freeze [--game 1.2.5]` | saves | any |
 | `worldgen-b173`, `worldgen-125` | `TerrainOracle.java freeze [--game 1.2.5]` | worldgen | any |
 | `protocol-b173` | `Gate.java --qualify protocol` | `vanilla/protocol` | any |
-| `protocol-125` | `Protocol29Oracle.java freeze` | `1.2.5/vanilla/protocol` | any |
+| `protocol-125`, `protocol-125-forge` | `Protocol29Oracle.java freeze [--variant forge-1.2.5]` | 1.2.5 protocol | any |
+| `realtime` | `RealtimeOracle.java freeze` | `vanilla/realtime` | a machine without other load |
 | `census` | `EntityItemCensus.java freeze` | unpinned | any |
 | `render`, `render-options` | `RenderOracle.java freeze`, `options-freeze` | unpinned | owner's PC (pinned Mesa) |
+
+Every PIN of the manifest belongs to a step or to `secondary.entries`; the harness self-test
+`GameJdkResealTest` fails on one that belongs to neither.
 
 `--seal` seals only entries all of whose steps are done, so `vanilla/client-simulation` waits
 for the window step. After `--local` and `--seal` on the owner's PC, set `unpinned.jdk` to the
