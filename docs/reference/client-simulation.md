@@ -33,6 +33,10 @@ java oracles/client-simulation/ClientLockstep.java window-coverage-official[:NAM
 java oracles/client-simulation/ClientLockstep.java coverage-report               # merge XML/TSV reports
 ```
 
+When a crowded host denies a game process a thread (`unable to create new native thread`), the headless
+and connect runs play that case again from the start, twice at most. The receipt's `result` names each such
+case and how often it restarted. Every other failure, and any difference between runs, fails at once.
+
 JDK 21 is required (the runner refuses another feature release because `HashMap` iteration
 order is part of the observed behaviour). The pinned inputs are those of the
 `controlled-client-tick` smoke: the official client JAR
