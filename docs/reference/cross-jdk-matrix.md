@@ -31,13 +31,35 @@ Every difference between Temurin `1.8.0_514-b01` and JDK `21.0.13+9` across all 
 | ID | JDK mechanism | Affected domains |
 |---|---|---|
 | `R1` | Trace metadata header `jdk 8` vs `jdk 21` (0 payload/pixel diffs) | Worldgen (`b1.7.3` 61/61, `1.2.5` 43/43), Render (`b1.7.3` 163/172) |
-| `R2` | `JDK-8244706`: `GZIPOutputStream` header byte 9 (`0x00` FAT on JDK 8 vs `0xFF` unknown on JDK 21); identical size and decompressed NBT | Saves (`b1.7.3` 12/20 + `index.txt`, `1.2.5` 5/8 + `index.txt`), Wire (`1.2.5` single 4 packets), Server Lockstep (`1.2.5` `players-actions`), Render (6 `level.dat` probes) |
+| `R2` | `JDK-8244706`: `GZIPOutputStream` header byte 9 (`0x00` FAT on JDK 8 vs `0xFF` unknown on JDK 21); identical size and decompressed NBT | Saves (`b1.7.3` 12/20 + `index.txt`, `1.2.5` 5/8 + `index.txt`), Wire (`1.2.5` single 4 packets), Server Lockstep (`1.2.5` `players-actions`, `forge-1.2.5` `generated-12500003`), Render (6 `level.dat` probes) |
 | `R3` | `JDK-8138696` (`Common-Cleaner` daemon thread absent on JDK 8) plus window `Thread-4/5` vs `Thread-2/3` and `process_reaper` on `threads` line | Client Lockstep (`b1.7.3` 35 headless, 13 connect, 12 window; `1.2.5` 6 headless) |
 | `R4` | `JDK-8283795`/`JDK-8304318`: `DataOutputStream.writeShort`/`writeInt` switched from single-byte writes to multi-byte array writes, shifting `BufferedOutputStream(5120)` auto-flush boundary by 1-3 bytes on Beta 1.7.3's sleep-before-flush `NetworkWriterThread` (`pk=` only, 0 sim diffs) | Server Lockstep (`b1.7.3` vanilla 24/44, `modloadermp` 10/19, `ornithe` 10/19) |
-| `R5` | `JDK-8284780`: `HashSet(Collection)` capacity `(int)(n/0.75f)+1` vs `(int)Math.ceil(n/0.75)` allocates 2x buckets at `n = 12, 24, 48, ...`, reordering `Packet60Explosion.destroyedBlockPositions` (`pk=` only, 0 sim diffs) | Server Lockstep (`forge-1.2.5` `generated-12500001`, `b1.7.3` `generated-17320110804` tick 306) |
+| `R5` | `JDK-8284780`: `HashSet(Collection)` capacity `(int)(n/0.75f)+1` vs `(int)Math.ceil(n/0.75)` allocates 2x buckets at `n = 12, 24, 48, ...`, reordering `Packet60Explosion.destroyedBlockPositions` (`pk=` only, 0 sim diffs) | Server Lockstep (`forge-1.2.5` `generated-12500001` and `generated-12500003`, `b1.7.3` `generated-17320110804` tick 306) |
 | `R6` | `JDK-8152907`/`JDK-8240633`: 1-ULP `Math.sin`/`Math.cos`/`Math.atan2` x86_64 intrinsic difference | Server Lockstep (`1.2.5` vanilla 3/7, `forge-1.2.5` 2/7), Client Lockstep (`b1.7.3` headless 3/35, window 1/12) |
 | `R7` | `JDK-8008577`/`JDK-8284840`: `DateFormat.getDateTimeInstance(SHORT, SHORT)` JRE vs CLDR formatting on Select World screen | Render (`b1.7.3` 4 scenes: `gui-select-world`, `flow-world-delete`, `flow-world-old-backup`, `flow-world-rename`) |
 | `R8` | `JDK-8222110` (`ConnectException` message `"Connection refused (Connection refused)"` vs `"Connection refused"`) and PNG/zlib deflate ratio | Render (`flow-multiplayer-connect`, `flow-texture-packs`) |
+
+### Proving a cause
+
+`JdkCauses` gives JDK 21 the Java 8 behaviour of `R2`, `R4`, `R5` and `R6`, each by one change (the
+gzip header byte, the single-byte writes, the `HashSet` capacity, `StrictMath` for the
+trigonometric calls of the game), and prints the options that apply it:
+
+```text
+java oracles/harness/jdkcause/JdkCauses.java R2,R5,R6
+JAVA_TOOL_OPTIONS="OPTIONS" WORLDLINE_LOCKSTEP_CASE=CASE java gate/Gate.java --server-lockstep ...
+```
+
+The case, run on JDK 21 with those options, must write the trace Java 8 writes. If one byte still
+differs, the named causes do not explain the case. The run is never evidence. Both processes of a
+Java 8 run agreeing shows only that the result is stable; this shows where the difference comes from.
+
+| Case | Causes that give the Java 8 trace on JDK 21 |
+|---|---|
+| `forge-1.2.5` `generated-12500001` | `R5` |
+| `forge-1.2.5` `generated-12500003` | `R2`, `R5` and `R6` together |
+| `forge-1.2.5` `generated-12500004` | `R6` |
+| `ornithe` `generated-17320110804` | `R2`, `R4`, `R5` and `R6` applied together |
 
 ## Domain summary
 
@@ -60,7 +82,7 @@ Every difference between Temurin `1.8.0_514-b01` and JDK `21.0.13+9` across all 
 | Server simulation | `b1.7.3` | `ornithe+probe` | 1 | 1/1 MATCH (2/2) | `DECLARED_INCOMPATIBLE` (min JDK 17) | n/a | probe bytecode requires JDK 17 |
 | Server simulation | `b1.7.3` | `stationapi` | 19 | 19/19 MATCH (2/2) | `DECLARED_INCOMPATIBLE` (min JDK 17) | n/a | StationAPI/Babric requires JDK 17 |
 | Server simulation | `b1.7.3` | `stationapi+probe` | 1 | 1/1 MATCH (2/2) | `DECLARED_INCOMPATIBLE` (min JDK 17) | n/a | StationAPI/Babric requires JDK 17 |
-| Server simulation | `1.2.5` | `forge-1.2.5` | 7 | 7/7 MATCH (2/2) | 7/7 2/2 MATCH | 3 | `R5` (1), `R6` (2) |
+| Server simulation | `1.2.5` | `forge-1.2.5` | 7 | 7/7 MATCH (2/2) | 7/7 2/2 MATCH | 3 | `R5` (1), `R6` (1), `R2`+`R5`+`R6` (1) |
 | Client simulation | `b1.7.3` | headless | 35 | 35/35 MATCH (4/4) | 35/35 4/4 MATCH | 35 | `R3` (32), `R3`+`R6` (3) |
 | Client simulation | `b1.7.3` | connect | 13 | 13/13 MATCH (4/4) | 13/13 4/4 MATCH | 13 | `R3` (13) |
 | Client simulation | `b1.7.3` | window | 12 | 12/12 MATCH (4/4) | 12/12 4/4 MATCH | 12 | `R3` (11), `R3`+`R6` (1) |
@@ -164,7 +186,7 @@ All 17 differing save cases and both `index.txt` files agree 4/4 on Temurin 8 wi
 | `1.2.5` | `vanilla` | `generated-12500004` | `9a34dfe5ebe8faf4e7da87e17924978f020c4e3bd9fef2a2d9c0ba9c50173689` | `f26a9a200e562b41b6a0ddfc98820e69c066499a1b87325ec71a8e37eb7571bd` | 4/4 MATCH | 1-ULP `Math.atan2`/`Math.cos`/`Math.sin` EyeOfEnderSignal velocity (`R6`) |
 | `1.2.5` | `vanilla` | `players-actions` | `8b006f0a7da88e1b3e9be5c9d93073983f4bda80d4cd59c031d1d2490e0013e9` | `0bf2447c34c0bf29ff4978811f9c97ee160c705fcfb570754822e3cc726d0c4c` | 4/4 MATCH | `pk=` only (6 lines): enchanted sword gzipped NBT byte 9 (`R2`); 0 sim diffs |
 | `1.2.5` | `forge-1.2.5` | `generated-12500001` | `60b582551f75bd1aaf59f5552665b8c4ae16e54e6aeadd1ae1318d813c2e57a6` | `c359aef6d337791dbe5a58a1d84498486c297fb4095f9211616b61c7b1625b8e` | 2/2 MATCH | `pk=` only (tick 234, 3 lines): `Packet60Explosion` `HashSet(Collection)` capacity order (`R5`); 0 sim diffs |
-| `1.2.5` | `forge-1.2.5` | `generated-12500003` | `30e3512a8a385d1d5329941485deaa8a57ce1f49b0e8e9c1d9d7612454471ebb` | `883e77a72656f8d6d4d03be8eef5f488889c74d8c73e64bb43d6d3f8fda4f455` | 2/2 MATCH | 1-ULP `Math.atan2`/`Math.cos`/`Math.sin` EyeOfEnderSignal velocity (`R6`) |
+| `1.2.5` | `forge-1.2.5` | `generated-12500003` | `30e3512a8a385d1d5329941485deaa8a57ce1f49b0e8e9c1d9d7612454471ebb` | `883e77a72656f8d6d4d03be8eef5f488889c74d8c73e64bb43d6d3f8fda4f455` | 2/2 MATCH | 1-ULP `Math.atan2`/`Math.cos`/`Math.sin` EyeOfEnderSignal velocity (`R6`) on 18 lines; `pk=` only on 6 more (3 `R5`, 3 `R2`) |
 | `1.2.5` | `forge-1.2.5` | `generated-12500004` | `4f1e59da77f7ab5a323e08b7912159800aea2585bae20d1ca2ebb876c2f28090` | `7b755fecd1aa2e5c22a15c9d5ea840c9fa4eda10cfbd13613bf025f489239eb0` | 2/2 MATCH | 1-ULP `Math.atan2`/`Math.cos`/`Math.sin` EyeOfEnderSignal velocity (`R6`) |
 
 ### Client simulation (`b1.7.3` headless, connect, window; `1.2.5` headless)
