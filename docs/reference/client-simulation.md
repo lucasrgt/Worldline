@@ -91,6 +91,7 @@ runner requires `minecraft/bin` for mapped processes and `jars/minecraft.jar!` f
 | `driver/ClientstepBoot.java` | Headless boot and world load |
 | `driver/ClientstepInputs.java`, `ClientstepGuiOps.java` | Input, GUI pointer, typing and setup op application |
 | `driver/ClientstepFaults.java`, `ClientstepFaultTexpack.java`, `ClientstepFaultSaves.java`, `ClientstepFaultNbt.java`, `ClientstepFaultStats.java` | Harness-boundary client fault ops (`options.txt`, saves/Alpha/read-only dirs, stats JSON/MD5, texture pack zips, auth proxy, connect error probes) |
+| `driver/ClientstepPaidCheck.java`, `ClientstepTailAgain.java` | The check for a paid account at tick 6000; the `tail` ops for state that an earlier step left behind |
 | `driver/ClientstepRejoin.java` | The `rejoin` op: quit and reload through the menus, one click per tick |
 | `driver/ClientstepFrame.java` | The frame: `setPartialTime` and the vanilla `EntityRenderer.updateCameraAndRender` |
 | `driver/ClientstepBoundaries.java` | The only substituted vanilla objects (render/audio/file boundaries) |
@@ -286,8 +287,9 @@ The first line is `client-script 1`. Header lines are `key value`; `#` starts a 
 keys: `seed` (world seed), `world` (`flat` or `generated`), `render` (`frames` or `none`, see
 render modes), `rand-seed`, `dist-seed`,
 `math-seed`, `entity-seed`, `container-seed`, `display-seed`, `difficulty` (0..3),
-`ticks` (1..5999), `digest-every`, `entity-radius` (blocks around the player whose entities are
-traced). Optional key: `trace` (`1` to `5`, default `1`; `trace 2` opts into `client-trace 2`
+`ticks` (1..20000), `digest-every`, `entity-radius` (blocks around the player whose entities are
+traced). Optional key `occlusion on` makes the GL stand-in offer occlusion queries: nothing is drawn, so
+every query is ready at once and says that the part can be seen. Optional key: `trace` (`1` to `5`, default `1`; `trace 2` opts into `client-trace 2`
 feel observations, `trace 3` adds per-entity animation state, `trace 4` adds perception events,
 `trace 5` adds statistics, achievements and the stats files). Inputs are `@ TICK OP ARGS...`; tick 0 inputs are applied after the world has
 loaded and before tick 1. Block coordinates `x y z` are integers relative to the world spawn point
@@ -311,7 +313,8 @@ loaded and before tick 1. Block coordinates `x y z` are integers relative to the
 | `tp x y z` | feet position (doubles, relative), motion and fall distance zeroed |
 | `time T` | `World.setWorldTime` |
 | `health N` | player health |
-| `spawn NAME x y z` | `EntityList.createEntityInWorld` at the cell centre, `entityJoinedWorld` |
+| `spawn NAME x y z [COUNT]` | `EntityList.createEntityInWorld` at the cell centre, `entityJoinedWorld`; `COUNT` puts more of them at the same point, and `Fireball`, which `EntityList` has no name for, is made directly |
+| `frame PARTIAL` | `render frames` only: one more frame at this partial tick (0 to below 1) before the next tick, as a faster display draws it |
 | `item x y z ID COUNT DAMAGE` | `EntityItem` at the cell centre, pickup delay 10 |
 | `kill R` | `setEntityDead` on every other entity within R blocks of the player |
 | `chat TEXT...` | `GuiIngame.addChatMessage` with the joined text |
@@ -319,7 +322,7 @@ loaded and before tick 1. Block coordinates `x y z` are integers relative to the
 | `lightning x y z` | spawns `EntityLightningBolt` via `World.addWeatherEffect` |
 | `ambient N` | sets `World.soundCounter` (cave ambient countdown) directly |
 | `music N` | sets `SoundManager.ticksBeforeMusic` directly |
-| `egg N` | sets `EntityChicken.timeUntilNextEgg` on loaded chickens directly (initial timer is 6000..11999 ticks, above the 5999-tick script cap) |
+| `egg N` | sets `EntityChicken.timeUntilNextEgg` on loaded chickens directly (the first egg takes 6000..11999 ticks) |
 | `particle NAME x y z dx dy dz` | `World.spawnParticle` at doubles relative to the spawn point (for `footstep` and `snowshovel`, which no vanilla code spawns) |
 | `rejoin` | with the pause menu open and `render frames`: the clicks a player makes, one screen per tick, all through the mouse event queue: this tick the pause menu's "Save and quit to title" (click sound, `leaveGameStat`, `changeWorld1(null)`, `GuiMainMenu`); the next tick the title screen's Singleplayer; the next a held press on the first world of `GuiSelectWorld`'s list, which that tick's frame selects (`GuiSlot.drawScreen` reads the polled button); the next the release and "Play Selected World", whose `selectWorld` loads the world inside `runTick` (`Minecraft.startWorld`). Each later click is written as an `i rejoin title\|select\|play X,Y` line; the world must be loaded on the fifth tick. Ticks without a world write `t` with `-` for the world fields and only the `s`, `f`, `x`, `fx`, perception and statistics lines |
 | `statfile` | `trace 5` only: the canonical text of every stats file after this tick |
@@ -334,6 +337,7 @@ loaded and before tick 1. Block coordinates `x y z` are integers relative to the
 | `fault auth-proxy ok\|deny\|error\|off` | loopback HTTP `checkserver` responder for online-mode `NetClientHandler.handleHandshake` |
 | `fault connect cancel\|refused\|unknown-host\|bad-port\|timeout\|overflow` | client-side connect/disconnect probes (`GuiConnecting` Cancel, `ThreadConnectToServer` catches, `NetworkManager` read timeout and send-queue overflow) |
 | `tail stats-json\|paid-check\|isom-loadscreen\|os-dirs` / `tail isom-run SEED SIZE` | tail probes of vanilla code no input reaches in a headless run: the stats JSON codec and syncher, the offline paid check, the isometric preview canvas and `loadScreen`, `Minecraft.getAppDir` under each operating-system name `getOs` tells apart (`os.name` restored afterwards), and the preview's own render worker (`CanvasIsomPreview.run`, `TerrainTextureManager`) over a fresh save with that seed on a SIZE x SIZE canvas; the worker runs on the main thread and a watcher thread ends it when the canvas queue is empty |
+| `tail stats-received` / `tail second-start` / `tail textures-again NAME...` | state that an earlier step left behind: a stats folder that holds only what the service last sent, a save loader built over a saves folder that is there already, and a texture engine that loads the named textures and then loads them all once more, as the 3D-glasses switch asks |
 
 Attack and use target whatever `EntityRenderer.getMouseOver` finds along the player's look, so
 aiming is done with `look`/`turn` and the trace records the ray result. Riding a minecart or
@@ -673,7 +677,7 @@ reimplementation must reproduce the same draws to match the trace.
 | `Math.random()` (one JVM-wide generator) | seeded with math-seed before boot and traced. Drawn every tick by the water, lava and fire texture animations (`TextureWaterFX` etc. via `updateDynamicTextures`), and by `EntityFX` constructors, `EntityItem`/`EntityLiving` constructors, the door aux sound and buckets |
 | Other generators: chests, furnaces, dispensers (container-seed + blockID), `Item.itemRand` (-1), `TileEntityDispenser` (-2), `Explosion` (-3), `EffectRenderer` (-4, block hit and break particles), `EntityRenderer` (-5, rain particles and sounds), `GuiIngame` (-6), `Teleporter` (-7) | seeded by role; audio, menu and render-only generators get 0; an unknown site stops the run |
 | `Minecraft.runTick` ignores mouse events when `currentTimeMillis() - systemTime > 200` (`systemTime` is set at the end of each tick and to 0 by `changeWorld`, so mouse events of the first tick after a world load are dropped) | virtual clock, 50 ms per tick; every clock call in every game class reads it |
-| `runTick` starts `ThreadCheckHasPaid` (network) at `ticksRan == 6000` | scripts are limited to 5999 ticks; the driver fails if any thread other than the vanilla timer-hack sleeper runs |
+| `runTick` starts `ThreadCheckHasPaid` (network) at `ticksRan == 6000` | in that tick the request goes to the loopback stub of `fault auth-proxy error` and the driver waits for the thread (`ClientstepPaidCheck`), so nothing leaves the machine; the driver fails if any other thread than the vanilla timer-hack sleeper runs |
 | Frames versus ticks: the real loop runs 0..10 ticks per frame, recomputes `isGamePaused` per frame and applies mouse look in `updateCameraAndRender` between ticks | exactly one tick per frame; pause state recomputed before every tick; `turn` is mouse motion for the frame after the tick |
 | Rendering loads chunks: `WorldRenderer` builds `ChunkCache`s and so loads and populates chunks around the camera, in frustum and distance order | `render frames` runs the vanilla renderer update path once per tick; `render none` leaves only logic loading |
 | How many renderers a frame rebuilds depends on wall time (`renderWorld` loops until the frame deadline) | virtual clock: exactly one `updateRenderers` call per frame |
@@ -1355,11 +1359,14 @@ absolute (`origin 0 0 0`). Additional ops:
 | `server time T` | `World.setWorldTime` |
 | `server weather clear\|rain\|thunder [TICKS]` | sets `WorldInfo` weather flags on the server (`Packet70Bed` rain events) |
 | `server lightning x y z` | adds a server `EntityLightningBolt` (`Packet71Weather`) |
+| `server fling NAME x y z mx my mz` | an entity that starts in flight with this motion (`Egg` and `FallingSand` are made directly) |
+| `server wolf OWNER x y z` | a tamed wolf that belongs to `OWNER` |
 | `server kick NAME [REASON...]` | kicks the player via `NetServerHandler.kickPlayer` (`Packet255KickDisconnect` / `GuiConnectFailed`) |
 | `server kick-login REASON...` | arms the next `NetLoginHandler` handshake to disconnect mid-login with `Packet255KickDisconnect` and `REASON` |
 | `server drop eof\|rst\|bad-packet\|bad-dir\|bad-str-neg\|bad-str-long [login\|play]` | terminates the TCP connection cleanly (EOF), abruptly (`SO_LINGER=0` RST), or injects a malformed packet header/direction/string bound on the wire mid-login or mid-play |
 | `server access ban\|unban\|ban-ip\|unban-ip\|whitelist-on\|whitelist-off\|max-players\|online-on\|online-off [ARG]` | toggles vanilla server access controls (player/IP bans, whitelist, `maxPlayers`, `onlineMode`) to exercise real mid-login rejection kicks and online-mode auth handshakes |
 | `server s2c-edge KIND` | sends targeted S2C edge packet bundles (15 kinds: `vehicle-edges`, `entity-look`, `bad-entity-ids`, `duplicate-entity`, `open-window-bad`, `set-slot-edges`, `window-items-edges`, `sign-bad`, `map-bad`, `bed-edges`, `stat-bad`, `respawn-nether`, `weather-edges`, `keepalive`, `explosion-zero`) |
+| `hold TICKS [PACKET]` | a slow line: for `TICKS` ticks (1..1000) the packets the client has read wait in its queue, from now on or from the moment the game handles a packet of number `PACKET` |
 | `reconnect [PLAYER]` | opens a fresh `GuiConnecting` to the connect-mode server after a drop or kick (optionally overriding session username) |
 | `type TEXT...` | each character as the key press and release that types it on a US layout, inside Shift when shifted |
 | `peer connect NAME` / `peer walk YAW on\|off` / `peer aim YAW PITCH` / `peer dig on\|off` / `peer slot N` / `peer hit NAME` / `peer place x y z FACE` | the second client |
@@ -1683,7 +1690,7 @@ and 26 connect cases beside the real-window ones.
   moved to another category after their code was read again.
 - Every branch that remained went into the
   [branch account](unreachable-code.md#branch-account-tested-dead-or-listed-beta-173), with a category and a reason.
-- A script has at most 5,999 ticks, so what needs five minutes of play stays a known gap: a dropped
+- A script had at most 5,999 ticks then, so what needs five minutes of play stayed a known gap: a dropped
   item that vanishes of age and the periodic save of the statistics.
 
 | Case | Ticks | Targets | Trace sha256 |
@@ -1712,19 +1719,60 @@ and 26 connect cases beside the real-window ones.
 | `mp-rare-people-tail` | 1140 | Another player who turns, dies and comes back; shots, beds, a portal and a fall out of the world | `ef01bc862e114d580ce8447668292aff12ab6dbd3d8468a6651c9e83d34ae87d` |
 | `mp-rare-things-tail` | 1120 | Boats, carts, paintings, dyes and discs on a client, a creeper's explosion, far teleports | `c965993dd125a1765d0596af5cd345ad1a230c1ec48506db1dac56906dcc2956` |
 
+### Client known gaps closed (official client JAR, JaCoCo 0.8.12)
+
+17 headless and 8 connect cases aim at the 51 known gaps that the section below left, and two of them at planted
+defects that no case detected ([Sensitivity sweep](sensitivity-sweep.md)). The suite now has <!-- worldline:value manifest.b173.vanilla.client-simulation.headless -->103<!-- /worldline:value --> headless
+and <!-- worldline:value manifest.b173.vanilla.client-simulation.connect -->28<!-- /worldline:value --> connect cases beside the real-window ones.
+
+- Tested branches of the game code: `15,873` -> **<!-- worldline:value account.b173.client.tested -->15,931<!-- /worldline:value -->** of <!-- worldline:value account.b173.client.total -->18,030<!-- /worldline:value -->, or
+  **<!-- worldline:value account.b173.client.tested_pct -->92.2%<!-- /worldline:value -->** of the reachable ones (`91.9%` before).
+- Known gaps (`rare-state`): `51` -> **<!-- worldline:value account.b173.client.rare_state -->0<!-- /worldline:value -->**. Seven branches could not be closed: no code of the
+  game can bring them about, so they are in the account as `guard`, each with its reason.
+- Every branch that remains is in the
+  [branch account](unreachable-code.md#branch-account-tested-dead-or-listed-beta-173), with a category and a reason.
+
+| Case | Ticks | Targets | Trace sha256 |
+| --- | ---: | --- | --- |
+| `cov-last-carts-against-the-curve-tail` | 268 | Rings of rail with several carts, so that some enter a curve against its turn | `2dde14fa8597b96e65a4431a81dd13f7ac334f9d01c242478a0c656af73cdea7` |
+| `cov-last-cold-empty-columns-tail` | 221 | Rain and snow over columns with no ground in the coldest land, and a far ghast | `b6f7b84895a682b456ae5e2ddaae63e0eb4ffb28dc636bb434cf8d860ef98afd` |
+| `cov-last-crack-portal-boat-tail` | 238 | A cracked piston head, a cart boarded inside a portal, boats seen from right below, a player who dies in a cart that is gone in the same tick | `df3afc5ac0287b5d79040e0d640df759084240fc81548e05861b6ecb5610ed08` |
+| `cov-last-eggs-in-a-glass-room-tail` | 94 | A hundred eggs in a glass room, until four chickens come out of one | `f089f19c51a9b492d3fe1957f4d9beb4e493a49a15a4a5194f2e3b72ade34e17` |
+| `cov-last-fireball-off-the-map-tail` | 34 | A fireball that 360 TNT throw so far in one tick that it stops over land that is not loaded | `ab5bd8e84351a09a4ff7493299323b6b7c1140acc1937a214d76812e9f5934b3` |
+| `cov-last-fireball-sent-back-tail` | 124 | A fireball hit back at its ghast before it is 25 ticks old | `6f0f6f60faec870ea705659141e853e0e3e46a16bfe9988b787866888b6a442b` |
+| `cov-last-fireball-two-bodies-tail` | 858 | Fireballs that meet two carts in one tick, the later one in the list nearer | `0d868de459a6c7b8bd7340fdfcda1eb38d2ea590d6072bbf0788090cb7f340f4` |
+| `cov-last-full-world-list-tail` | 84 | A list of worlds long enough to drag, saves without a name, statistics that the service sent earlier, a second start over the same saves | `c77174f4ead1d8f872963d342674fa9b2c4806de07f5f3d317eddf9e077be3d6` |
+| `cov-last-hidden-columns-tail` | 94 | Textures loaded twice as the 3D glasses ask, and the test of what other parts hide, seen from exactly x = 0 | `700a7fd6200fca7c4eee4f0a0d82f590b6127e3e06574da82c97dd1cc64c8f48` |
+| `cov-last-look-around-tail` | 300 | A small room at the bottom of the world: a new look every tick, then TNT that throws animals around | `f357b991a99f99b8f6b4483cee187b7c107fb03ec0c4610b48c4d5caf62f393a` |
+| `cov-last-night-at-4096-tail` | 400 | Night at x = 4096, where the size of a table decides the order in which the spawner visits chunks | `de1fdb815d1efdcd019769d1b5584a7048a54b188da92b7d69743b79b80f3554` |
+| `cov-last-rare-ground-tail` | 45 | A snowy hill at the height where snow gives way, dead bushes with no sand under them, trees that find no room | `86eafd8bad7302a59e62d3c53ee42e2c155c6a0eae550371c16b9f8ee4f93043` |
+| `cov-last-record-title-tail` | 362 | The title of a record between two ticks, a death on a mount that is gone, a cart in a portal | `11c556ed5291b193aa858f4d2708b495634c76a5af6a041cddec72038f5792fe` |
+| `cov-last-region-cache-full-tail` | 162 | A paused game that writes at the corners of 66 region files, so the cache is emptied while it is full | `e8da3f27f514f2c67e073bd03fda1ff1234ec39957695833965bfb61a87b9d01` |
+| `cov-last-sleep-on-a-ledge-tail` | 350 | Nights slept where a monster finds a place to stand beside the bed, and one with no way to it | `1311ea0723cb59d83c35c17e1c2aa573cdf2c36f5b798aad6b1f1427d073cfce` |
+| `cov-last-steep-wet-land-tail` | 56 | Land that is wet, warm and as steep as the generator allows | `ade3a409d2260afec99026c0960fbd8096b744d504b8f53b98b7a89718d75e55` |
+| `cov-last-ten-minutes-tail` | 12934 | More than ten minutes of play: an item that grows old, an oven that runs dry under a full plate, the check for a paid account at tick 6000 | `1e1ca7d2abd8416cfc8b0a4446dee8d4014a5fd6730691f44718ccb04e089688` |
+| `mp-last-bucket-and-cake-tail` | 152 | Water poured where the same water stands, and the last slice eaten while the cake is dug | `0a62255147c38f3da7326607717368df18f49f86fcb9435326a3a9db2bbc6e5d` |
+| `mp-last-carts-both-ways-tail` | 488 | Carts that run round a ring in both directions, and a hook that is blown aside | `fdbb85f1d5991e58c15b5b34d01aedb8b3a45c6314a7d4f8ceef2c94cfaf52e0` |
+| `mp-last-hook-turned-round-tail` | 298 | A hook blown across due north while the line is slow | `96a62c23244fd1650e34ebf2d60e43429e57f6108b2f41cddaeb8397bef7b08f` |
+| `mp-last-moving-stone-tail` | 206 | Clicks on stones that a piston moves | `2ca570165202ba6ce9346129110cc500ebd92a668687e150d1b9ba5640875dc4` |
+| `mp-last-pistons-on-things-tail` | 174 | A piston without its head goes back, one presses a boat to the floor, one pushes a painting | `ac6cf3aa699a535ec8e2234e1b992ca2fecfcf0c3866d3aa11e418c214f188ea` |
+| `mp-last-same-tick-flights-tail` | 198 | Arrows whose speed is told twice in one tick, and a wolf that belongs to somebody else | `938c34968f66d7c535aff239392543c7c532eeb899d811e0648c5dbc928bc7ec` |
+| `mp-last-sand-on-a-slow-line-tail` | 238 | Sand that lands on a slab and sand that hangs in webs while the server is not heard | `84ce817e4bb40a4548e07f6e39ef78ed8ca3484f9dfb37aa2a1a0675a297de41` |
+| `mp-last-slow-login-tail` | 144 | A slow line at the login, and snowballs and eggs whose speed is told twice in one tick | `2b286beee8e6ded43bcf10c94d0f651f597ecd911583a453e105c286aaa7e5da` |
+
 ### Client last gaps (official client JAR, JaCoCo 0.8.12)
 
 14 headless and 2 connect cases aim at the 253 known gaps that the earlier cases left. Each froze after
-4/4 matching runs, and no earlier hash changed. The suite now has <!-- worldline:value manifest.b173.vanilla.client-simulation.headless -->103<!-- /worldline:value --> headless
-and <!-- worldline:value manifest.b173.vanilla.client-simulation.connect -->28<!-- /worldline:value --> connect cases beside the real-window ones.
+4/4 matching runs, and no earlier hash changed. The suite now has 103 headless
+and 28 connect cases beside the real-window ones.
 
-- Tested branches of the game code: `15,738` -> **<!-- worldline:value account.b173.client.tested -->15,873<!-- /worldline:value -->** of <!-- worldline:value account.b173.client.total -->18,030<!-- /worldline:value -->, or
-  **<!-- worldline:value account.b173.client.tested_pct -->91.9%<!-- /worldline:value -->** of the reachable ones (`91.1%` before), with the measure of the section above.
-- Known gaps (`rare-state`): `253` -> **<!-- worldline:value account.b173.client.rare_state -->51<!-- /worldline:value -->**. The new cases close part of them. The rest
+- Tested branches of the game code: `15,738` -> **15,873** of 18,030, or
+  **91.9%** of the reachable ones (`91.1%` before), with the measure of the section above.
+- Known gaps (`rare-state`): `253` -> **51**. The new cases close part of them. The rest
   moved to another category after their code was read again.
 - Every branch that remains is in the
   [branch account](unreachable-code.md#branch-account-tested-dead-or-listed-beta-173), with a category and a reason.
-- A script has at most 5,999 ticks, so what needs five minutes of play stays a known gap. So does
+- A script had at most 5,999 ticks then, so what needs five minutes of play stayed a known gap. So did
   what needs more than 256 region files, or packets of the server in an order that a run seldom gives.
 
 | Case | Ticks | Targets | Trace sha256 |
@@ -2102,6 +2150,7 @@ processes; connect mode pairs the client with the untouched 1.2.5 official serve
 | `cov-gameplay-tail2-125` | Enchantment table level/lapis/book clicks, anvil height lighting, weather | `a6416abb4c1e2ab1f11672a23191058da9280dc068d13d300821c77e9aa92444` |
 | `cov-gameplay-tail3-125` | Dispenser matrix, redstone decay, fluid spread, rails, `VillageCollection`/`VillageSiege` | `5e1f2dc487868e785d88a5bf5565633cc91f043d64fc20eb720ba405084e0013` |
 | `cov-gui-menus-125` | `GuiMainMenu`, `GuiOptions`, `GuiAchievements`, `GuiSlot`, `GuiSlotServer` (`127.0.0.1:1`), `GuiTextField` | `ed19bb85b040f7c130bf027205c3e9dc2dc3fbc2f98dffaf1051c820f7d2c42c` |
+| `cov-last-look-around-125` | A small room at the bottom of the world: a new look every tick, so the exact end of each ray is recorded, then TNT that throws animals around | `f972660189ecf2388ee8b75f620b983d3359d8f41266cb749324205b35db2273` |
 | `cov-mechanisms-vehicles-125` | Minecart furnace/chest/rider physics, boats, dispensers, pressure-activated tracks | `e88129dfd8244a50855437528bf20619c919c2bc0cec7525f012f4b7b4893e92` |
 | `cov-nether-fortress-125` | `ChunkProviderHell`, `ComponentNetherBridge*`, `EntityBlaze`, `EntityMagmaCube` | `c10caa8a92cdaf339be2b44ee7a10b987a7c68f6778793109d41b2d7bd52ee97` |
 | `cov-potions-entities-tail-125` | `PotionHelper` extended splash chains, `EntityOcelot` tempt/tame/breed, wolves, cows | `8d9ed1f3fac4b4206e773e2bce270fb8e6259ac8561e3279c9fe1a4ccb2e14bb` |
@@ -2238,6 +2287,15 @@ Evidence lives in separate domains (`evidence/b1.7.3/vanilla/client-seams/` and
   `paulscode quickplay|move|att|stop` test `onSoundOptionsChanged` and `SoundSystem` APIs beyond
   vanilla `SoundManager`'s own calls. Ogg/WAV/Mus bitstream decoding and OpenAL PCM mixing are not
   simulated in the null codecs; mixed-audio WAV checksums stay in real-window OpenAL Soft runs.
+
+Two scenes of each game play sounds that depend on movement, for defects that the first scenes missed:
+
+| Script | What it plays | Trace SHA-256 |
+| --- | --- | --- |
+| `sound-steps-diagonal` | Diagonal steps over natural ground, then the world is left and joined again | `13a10faf0eeed67f07c03fcad3d5d5ffe544f3f9ce55e9394aff8cbe40624284` |
+| `sound-chased` | A zombie that hears and follows the walking player | `cb9d666b52130551a72a49cb934166062d68d2ac158cb83d22936ebaa7e609d4` |
+| `sound-steps-diagonal-125` | Diagonal steps over planks, grass, sand and wool | `d0b4f8ea2adbf10aa68cae99d8025e91242d9dcd650810cbc9f0842732acf484` |
+| `sound-chased-125` | The same chase in 1.2.5 | `e8dcca15e2132bc0a08a45c6a53052ec426f07ad493371a10118962d82c70370` |
 
 ### AWT text (`awt-seam on`, `awt` lines)
 

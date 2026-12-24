@@ -187,7 +187,6 @@ server	crafted-save	mg#a(Ldj;Liq;)Lhi;	net/minecraft/src/ChunkLoader#loadChunkIn
 server	crafted-save	net/minecraft/server/MinecraftServer#a(Lil;Ljava/lang/String;J)V	net/minecraft/server/MinecraftServer#initWorld(Lnet/minecraft/src/ISaveFormat;Ljava/lang/String;J)V	1	7:0	an Alpha world is converted when the server starts
 server	crafted-save	np#a(Ldj;IIILjava/util/Random;)V	net/minecraft/src/BlockTorch#updateTick(Lnet/minecraft/src/World;IIILjava/util/Random;)V	1	19:0	every torch gets its side when it is set
 server	host-fault	bs#run()V	net/minecraft/src/ThreadCommandReader#run()V	2	27:1 37:1	the console closes or the server stops while a line is read
-server	host-fault	cv#run()V	net/minecraft/src/ThreadLoginVerifier#run()V	2	96:0,1	asks a login server that no longer exists
 server	host-fault	jl#a(Ljava/lang/String;[Ljava/lang/Object;)V	net/minecraft/src/NetworkManager#networkShutdown(Ljava/lang/String;[Ljava/lang/Object;)V	1	4:0	depends on when the network threads run
 server	host-fault	jl#b()V	net/minecraft/src/NetworkManager#processReadPackets()V	2	6:0 45:0	a client that floods the server or stays silent for a minute
 server	host-fault	jl#b()V	net/minecraft/src/NetworkManager#processReadPackets()V	2	85:1 133:1	depends on when the network threads run
@@ -195,7 +194,7 @@ server	host-fault	jl#f()Z	net/minecraft/src/NetworkManager#sendPacket()Z	2	275:0
 server	host-fault	jl#g()Z	net/minecraft/src/NetworkManager#readPacket()Z	1	72:1	depends on when the network threads run
 server	host-fault	kq#a()V	net/minecraft/src/RegionFileCache#func_22122_a()V	1	42:1	the garbage collector frees a cached region file
 server	host-fault	kq#a(Ljava/io/File;II)Ljx;	net/minecraft/src/RegionFileCache#func_22123_a(Ljava/io/File;II)Lnet/minecraft/src/RegionFile;	1	90:1	the garbage collector frees a cached region file
-server	host-fault	ld#run()V	net/minecraft/src/NetworkAcceptThread#run()V	5	15:1 30:1 55:0 77:0,1	depends on when the network threads run
+server	host-fault	ld#run()V	net/minecraft/src/NetworkAcceptThread#run()V	4	30:1 55:0 77:0,1	depends on when the network threads run
 server	host-fault	net/minecraft/server/MinecraftServer#a(Lil;Ljava/lang/String;J)V	net/minecraft/server/MinecraftServer#initWorld(Lnet/minecraft/src/ISaveFormat;Ljava/lang/String;J)V	3	340:1 359:1 484:1	the server is stopped while it still prepares the spawn area
 server	host-fault	net/minecraft/server/MinecraftServer#c()Z	net/minecraft/server/MinecraftServer#startServer()Z	1	59:0	the server starts with less than 512 MB of memory
 server	host-fault	net/minecraft/server/MinecraftServer#run()V	net/minecraft/server/MinecraftServer#run()V	1	4:1	the server cannot start, or crashes and waits for a stop
@@ -213,21 +212,12 @@ server	real-window	net/minecraft/server/MinecraftServer#h()V	net/minecraft/serve
 server	real-window	net/minecraft/server/MinecraftServer#main([Ljava/lang/String;)V	net/minecraft/server/MinecraftServer#main([Ljava/lang/String;)V	5	14:0 19:0,1 30:0,1	the server's own window: the harness runs without a desktop
 server	real-window	q#windowClosing(Ljava/awt/event/WindowEvent;)V	net/minecraft/src/ServerWindowAdapter#windowClosing(Ljava/awt/event/WindowEvent;)V	2	14:0,1	the server's own window: the harness runs without a desktop
 server	real-window	r#actionPerformed(Ljava/awt/event/ActionEvent;)V	net/minecraft/src/ServerGuiCommandListener#actionPerformed(Ljava/awt/event/ActionEvent;)V	2	15:0,1	the server's own window: the harness runs without a desktop
-server	rare-state	ee#a()V	net/minecraft/src/NetLoginHandler#tryLogin()V	1	4:0	a server.properties with the login check on
-server	rare-state	ee#a(Lhy;)V	net/minecraft/src/NetLoginHandler#handleHandshake(Lnet/minecraft/src/Packet2Handshake;)V	1	7:0	a server.properties with the login check on
-server	rare-state	ee#a(Liv;)V	net/minecraft/src/NetLoginHandler#handleLogin(Lnet/minecraft/src/Packet1Login;)V	1	49:1	a server.properties with the login check on
-server	rare-state	mq#a([DDDIIDDDD)[D	net/minecraft/src/NoiseGeneratorOctaves2#func_4100_a([DDDIIDDDD)[D	1	27:0	a shared noise array of another size is reused
-server	rare-state	net/minecraft/server/MinecraftServer#c()Z	net/minecraft/server/MinecraftServer#startServer()Z	4	180:1 221:0 323:1 448:1	a server.properties with this address, seed or login check
-server	rare-state	nz#a(II)Z	net/minecraft/src/WorldProviderHell#canCoordinateBeSpawn(II)Z	1	33:0	the search for a start point of the Nether meets this ground
-server	rare-state	oo#<init>(Lnet/minecraft/server/MinecraftServer;II)V	net/minecraft/src/PlayerManager#<init>(Lnet/minecraft/server/MinecraftServer;II)V	2	104:0 119:0	a server.properties with a view distance outside 3 to 15
-server	rare-state	pf#c_()V	net/minecraft/src/EntitySquid#updatePlayerActionState()V	1	43:1	a random draw of zero, about one in a million million
 client	guard	aa#a(I)Liz;	net/minecraft/src/ContainerPlayer#getStackInSlot(I)Lnet/minecraft/src/ItemStack;	1	17:1	every slot number of an open window holds a slot
 client	guard	aa#a(I)Liz;	net/minecraft/src/ContainerPlayer#getStackInSlot(I)Lnet/minecraft/src/ItemStack;	1	92:1	no slot number passes the last slot
 client	guard	ac#a(Lfd;IIILjava/util/Random;)V	net/minecraft/src/BlockSnowBlock#updateTick(Lnet/minecraft/src/World;IIILjava/util/Random;)V	1	13:0	a solid block holds no light of its own
 client	guard	ae#a(Lnw;FFFFFF)V	net/minecraft/src/EntityNoteFX#renderParticle(Lnet/minecraft/src/Tessellator;FFFFFF)V	1	32:1	it is at least one tick old when drawn, which is past this stage for its short life
 client	guard	ae#a(Lnw;FFFFFF)V	net/minecraft/src/EntityNoteFX#renderParticle(Lnet/minecraft/src/Tessellator;FFFFFF)V	1	22:0	the clamp of an age that is never negative
 client	guard	ae#w_()V	net/minecraft/src/EntityNoteFX#onUpdate()V	1	138:0	a note only rises
-client	guard	ap#a(Lfd;Ljava/util/Random;III)Z	net/minecraft/src/WorldGenTallGrass#generate(Lnet/minecraft/src/World;Ljava/util/Random;III)Z	1	31:1	no column of a generated world is empty down to layer 0
 client	guard	av#a()V	net/minecraft/src/TextureCompassFX#onTick()V	1	210:1	a world always has its player
 client	guard	aw#a(Lji;)V	net/minecraft/src/TextureFX#bindImage(Lnet/minecraft/src/RenderEngine;)V	1	27:1	an animated picture belongs to blocks or to items
 client	guard	az#a(II)Liz;	net/minecraft/src/TileEntityDispenser#decrStackSize(II)Lnet/minecraft/src/ItemStack;	1	6:1	callers take only from a slot that holds a stack
@@ -314,7 +304,6 @@ client	guard	fd#a(Lbt;Lbt;ZZ)Lvf;	net/minecraft/src/World#func_28105_a(Lnet/mine
 client	guard	fd#a(Leb;III)I	net/minecraft/src/World#getSavedLightValue(Lnet/minecraft/src/EnumSkyBlock;III)I	1	77:0	callers ask only about loaded chunks
 client	guard	fd#a(Leb;IIII)V	net/minecraft/src/World#neighborLightPropagationChanged(Lnet/minecraft/src/EnumSkyBlock;IIII)V	1	14:0	a world without a sky never asks for sky light
 client	guard	fd#a(Leb;IIIIIIZ)V	net/minecraft/src/World#scheduleLightingUpdate_do(Lnet/minecraft/src/EnumSkyBlock;IIIIIIZ)V	1	31:0	light updates never nest this deep
-client	guard	fd#a(Leb;IIIIIIZ)V	net/minecraft/src/World#scheduleLightingUpdate_do(Lnet/minecraft/src/EnumSkyBlock;IIIIIIZ)V	1	258:0	the light queue would need a million entries
 client	guard	fd#a(Ljava/lang/Class;Leq;)Ljava/util/List;	net/minecraft/src/World#getEntitiesWithinAABB(Ljava/lang/Class;Lnet/minecraft/src/AxisAlignedBB;)Ljava/util/List;	1	105:1	an entity moves only with 32 blocks of loaded chunks around it
 client	guard	fd#a(Ljava/util/Collection;)V	net/minecraft/src/World#func_31054_a(Ljava/util/Collection;)V	1	4:0	no chunk loads while block entities are updated
 client	guard	fd#a(Lsn;Leq;)Ljava/util/List;	net/minecraft/src/World#getCollidingBoundingBoxes(Lnet/minecraft/src/Entity;Lnet/minecraft/src/AxisAlignedBB;)Ljava/util/List;	1	97:1	a thing moves only where the 32 blocks around it are loaded, and the picture loads what is around the player
@@ -345,6 +334,7 @@ client	guard	ga#<init>(Ldv;)V	net/minecraft/src/GuiSlotStatsBlock#<init>(Lnet/mi
 client	guard	gb#a(Lsn;F)V	net/minecraft/src/EntityCreeper#attackEntity(Lnet/minecraft/src/Entity;F)V	1	7:0	a connected client leaves the thinking of its mobs to the server
 client	guard	gb#b(Lsn;F)V	net/minecraft/src/EntityCreeper#attackBlockedEntity(Lnet/minecraft/src/Entity;F)V	1	7:0	a connected client leaves the thinking of its mobs to the server
 client	guard	gb#w_()V	net/minecraft/src/EntityCreeper#onUpdate()V	2	31:1 75:0	on a client a creeper has no target, so its state and its fuse are set back every tick
+client	guard	gc#a(III)V	net/minecraft/src/GuiChat#mouseClicked(III)V	1	36:1	the game sets the clicked name to nothing and never to a name
 client	guard	gi#a(Lsn;I)Z	net/minecraft/src/EntityWolf#attackEntityFrom(Lnet/minecraft/src/Entity;I)Z	1	236:1	a wolf never attacks itself
 client	guard	gi#f_()V	net/minecraft/src/EntityWolf#updatePlayerActionState()V	1	233:1	a connected client leaves the thinking of its mobs to the server
 client	guard	gi#o()V	net/minecraft/src/EntityWolf#onLivingUpdate()V	1	39:1	a wolf only looks at players
@@ -444,6 +434,7 @@ client	guard	kv#b(Lht;)Z	net/minecraft/src/GameSettings#getOptionOrdinalValue(Ln
 client	guard	kv#c(Lht;)Ljava/lang/String;	net/minecraft/src/GameSettings#getKeyBinding(Lnet/minecraft/src/EnumOptions;)Ljava/lang/String;	1	421:1	each option is asked only for its own kind of value
 client	guard	le#b(Lfd;IIII)V	net/minecraft/src/BlockDoor#onNeighborBlockChange(Lnet/minecraft/src/World;IIII)V	1	175:1	a connected client passes on no neighbour changes
 client	guard	lf#a(Ld;)Ld;	net/minecraft/src/Path#addPoint(Lnet/minecraft/src/PathPoint;)Lnet/minecraft/src/PathPoint;	2	4:0 26:0	a point is added once, and the list grows before it is full
+client	guard	lg#a(IIF)V	net/minecraft/src/GuiSlot#drawScreen(IIF)V	1	1456:0	the list was put back into its bounds before its bar is drawn
 client	guard	li#a(II)Z	net/minecraft/src/EmptyChunk#isAtLocation(II)Z	4	5:0,1 13:0,1	nothing asks the empty chunk for its place
 client	guard	ll#a(Low;DDDF)V	net/minecraft/src/TileEntityRenderer#renderTileEntityAt(Lnet/minecraft/src/TileEntity;DDDF)V	1	9:1	only block entities of the list reach the renderer
 client	guard	lm#a(II)Z	net/minecraft/src/Chunk#isAtLocation(II)Z	1	13:1	the cache asks a chunk only for its own place
@@ -467,6 +458,7 @@ client	guard	mg#a(IZ)V	net/minecraft/src/GuiWorldSlot#elementClicked(IZ)V	1	77:1
 client	guard	mg#a(IZ)V	net/minecraft/src/GuiWorldSlot#elementClicked(IZ)V	2	16:1 30:1	the clicked row exists
 client	guard	mm#a(ILsn;)V	net/minecraft/src/WorldClient#func_712_a(ILnet/minecraft/src/Entity;)V	1	36:0	the chunk source of a connected client answers yes for every chunk
 client	guard	mm#b(Lsn;)Z	net/minecraft/src/WorldClient#entityJoinedWorld(Lnet/minecraft/src/Entity;)Z	1	18:0	the chunk source of a connected client answers yes for every chunk
+client	guard	mm#e(IIII)Z	net/minecraft/src/WorldClient#setBlockMetadata(IIII)Z	1	27:1	only pistons and beds call this, for a block that stands in the world
 client	guard	mq#a(II)Liz;	net/minecraft/src/InventoryCrafting#decrStackSize(II)Lnet/minecraft/src/ItemStack;	1	6:1	callers take only from a slot that holds a stack
 client	guard	mu#a(Lnw;FFFFFF)V	net/minecraft/src/EntitySnowShovelFX#renderParticle(Lnet/minecraft/src/Tessellator;FFFFFF)V	1	22:0	the clamp of an age that is never negative
 client	guard	n#a(F)V	net/minecraft/src/RenderGlobal#renderSky(F)V	1	873:1	the Nether has returned before this, and no other world is without this sky
@@ -477,6 +469,7 @@ client	guard	n#a(Lgs;Lvf;ILiz;F)V	net/minecraft/src/RenderGlobal#drawBlockBreaki
 client	guard	n#a(Ljava/lang/String;DDDDDD)V	net/minecraft/src/RenderGlobal#spawnParticle(Ljava/lang/String;DDDDDD)V	3	4:1 14:1 24:0	the game, its camera and its particles exist before the world does
 client	guard	n#a(Lls;ID)I	net/minecraft/src/RenderGlobal#sortAndRender(Lnet/minecraft/src/EntityLiving;ID)I	1	56:0	the list holds a block entity once
 client	guard	n#a(Lls;ID)I	net/minecraft/src/RenderGlobal#sortAndRender(Lnet/minecraft/src/EntityLiving;ID)I	3	791:0 797:0,1	the path with occlusion queries is only taken with the glasses off
+client	guard	n#a(Lls;Z)Z	net/minecraft/src/RenderGlobal#updateRenderers(Lnet/minecraft/src/EntityLiving;Z)Z	2	497:0 600:1	the first of the two nearest places in this list is never filled
 client	guard	n#a(Lls;Z)Z	net/minecraft/src/RenderGlobal#updateRenderers(Lnet/minecraft/src/EntityLiving;Z)Z	1	310:0	the list it walks always has two places
 client	guard	n#b(Lgs;Lvf;ILiz;F)V	net/minecraft/src/RenderGlobal#drawSelectionBox(Lnet/minecraft/src/EntityPlayer;Lnet/minecraft/src/MovingObjectPosition;ILnet/minecraft/src/ItemStack;F)V	1	78:1	the target is searched again right before it is drawn
 client	guard	nb#a()V	net/minecraft/src/NetClientHandler#processReadPackets()V	1	4:1	when a connection ends the world is closed, and nothing reads from it again
@@ -595,10 +588,10 @@ client	guard	sn#c(DDD)Z	net/minecraft/src/Entity#pushOutOfBlocks(DDD)Z	1	225:1	t
 client	guard	sn#equals(Ljava/lang/Object;)Z	net/minecraft/src/Entity#equals(Ljava/lang/Object;)Z	1	4:1	stock tables compare only keys of one kind
 client	guard	sn#i(Lsn;)V	net/minecraft/src/Entity#mountEntity(Lnet/minecraft/src/Entity;)V	1	18:1	callers end a ride only for a rider
 client	guard	sn#s_()V	net/minecraft/src/Entity#updateRidden()V	2	160:0 186:0	the pitch of a mount never turns half a circle
-client	guard	sn#s_()V	net/minecraft/src/Entity#updateRidden()V	1	39:0	the tick of a rider never ends the ride
 client	guard	sn#t_()V	net/minecraft/src/Entity#preparePlayerToSpawn()V	1	4:0	a player always has its world, at a height above zero
 client	guard	so#a()I	net/minecraft/src/Packet23VehicleSpawn#getPacketSize()I	1	7:1	the size is never zero
 client	guard	st#a(Lfd;)V	net/minecraft/src/MetadataChunkBlock#func_4127_a(Lnet/minecraft/src/World;)V	1	49:0	a light update never spans so many blocks
+client	guard	st#a(Lfd;)V	net/minecraft/src/MetadataChunkBlock#func_4127_a(Lnet/minecraft/src/World;)V	1	207:0	every light update asked for starts at y 0 or above
 client	guard	tb#a(Lyl;DDDFF)V	net/minecraft/src/RenderMinecart#func_152_a(Lnet/minecraft/src/EntityMinecart;DDDFF)V	1	453:1	a cart is one of three kinds
 client	guard	tb#a(Lyl;DDDFF)V	net/minecraft/src/RenderMinecart#func_152_a(Lnet/minecraft/src/EntityMinecart;DDDFF)V	1	230:0	two points on a rail are always apart
 client	guard	tc#b(Lfd;IIILjava/util/Random;)V	net/minecraft/src/BlockFurnace#randomDisplayTick(Lnet/minecraft/src/World;IIILjava/util/Random;)V	1	242:1	a furnace faces one of four sides, and all of them were asked before
@@ -652,7 +645,6 @@ client	guard	wq#a_(FF)V	net/minecraft/src/EntityFlying#moveEntityWithHeading(FF)
 client	guard	wr#a(Liz;Lfd;Lsn;IZ)V	net/minecraft/src/ItemMap#onUpdate(Lnet/minecraft/src/ItemStack;Lnet/minecraft/src/World;Lnet/minecraft/src/Entity;IZ)V	1	20:1	only players carry items
 client	guard	xa#a(JF)F	net/minecraft/src/WorldProvider#calculateCelestialAngle(JF)F	1	38:0	the fraction of a day stays below one
 client	guard	xb#<init>(Ljava/lang/String;)V	net/minecraft/src/NBTTagString#<init>(Ljava/lang/String;)V	1	10:0	no caller stores a null text
-client	guard	xi#d()V	net/minecraft/src/StatFileWriter#func_27178_d()V	1	4:1	the player always has statistics
 client	guard	xk#a(IIII)V	net/minecraft/src/PlayerControllerMP#clickBlock(IIII)V	2	68:1 108:1	a click names a block that is there
 client	guard	xk#a(ILgs;)V	net/minecraft/src/PlayerControllerMP#func_20086_a(ILnet/minecraft/src/EntityPlayer;)V	1	4:0	an empty test: both answers do nothing
 client	guard	xm#a(IIF)V	net/minecraft/src/GuiAchievements#drawScreen(IIF)V	1	59:1	the drag state is only 0 or 1
@@ -663,6 +655,7 @@ client	guard	xt#f_()V	net/minecraft/src/EntitySquid#updatePlayerActionState()V	2
 client	guard	xz#<init>(Lfd;Ljava/lang/String;)V	net/minecraft/src/EntityOtherPlayerMP#<init>(Lnet/minecraft/src/World;Ljava/lang/String;)V	2	26:1 33:1	every named player has a name
 client	guard	xz#o()V	net/minecraft/src/EntityOtherPlayerMP#onLivingUpdate()V	2	272:0 288:0	the server never tells a client that another player has no health left
 client	guard	yc#a(Lke;)V	net/minecraft/src/GuiEditSign#actionPerformed(Lnet/minecraft/src/GuiButton;)V	1	4:0	a click on a disabled button never gets here
+client	guard	yl#a(DDDD)Lbt;	net/minecraft/src/EntityMinecart#func_515_a(DDDD)Lnet/minecraft/src/Vec3D;	1	60:1	the drawing of a cart asks this only after it found the rail at the same place
 client	guard	yl#a(II)Liz;	net/minecraft/src/EntityMinecart#decrStackSize(II)Lnet/minecraft/src/ItemStack;	1	6:1	callers take only from a slot that holds a stack
 client	guard	yl#a(ILiz;)V	net/minecraft/src/EntityMinecart#setInventorySlotContents(ILnet/minecraft/src/ItemStack;)V	1	19:0	no stock stack is above the slot limit
 client	guard	yl#a(Lgs;)Z	net/minecraft/src/EntityMinecart#interact(Lnet/minecraft/src/EntityPlayer;)Z	1	83:1	a cart is one of three kinds
@@ -673,13 +666,12 @@ client	border	ew#e(III)I	net/minecraft/src/ChunkCache#getBlockMetadata(III)I	2	1
 client	border	fd#c(IIII)Z	net/minecraft/src/World#setBlock(IIII)Z	5	3:1 9:1 15:1 21:0 36:0	past the world's edge: x or z beyond 32,000,000, or y outside 0 to 127
 client	border	fd#d(IIII)V	net/minecraft/src/World#setBlockMetadataWithNotify(IIII)V	1	9:1	past the world's edge: x or z beyond 32,000,000, or y outside 0 to 127
 client	border	fd#e(IIII)Z	net/minecraft/src/World#setBlockMetadata(IIII)Z	6	3:1 9:1 15:1 21:0 27:0 36:0	past the world's edge: x or z beyond 32,000,000, or y outside 0 to 127
-client	border	fd#n()V	net/minecraft/src/World#updateBlocksAndPlayCaveSounds()V	2	672:1 680:1	past the world's edge: x or z beyond 32,000,000, or y outside 0 to 127
+client	border	fd#n()V	net/minecraft/src/World#updateBlocksAndPlayCaveSounds()V	1	680:1	past the world's edge: x or z beyond 32,000,000, or y outside 0 to 127
 client	border	fw#a(Lsn;IIILd;I)Ld;	net/minecraft/src/Pathfinder#getSafePoint(Lnet/minecraft/src/Entity;IIILnet/minecraft/src/PathPoint;I)Lnet/minecraft/src/PathPoint;	2	86:1 124:1	a path on the lowest layer of the world
 client	border	k#a(Lfd;Ljava/util/Random;III)Z	net/minecraft/src/WorldGenForest#generate(Lnet/minecraft/src/World;Ljava/util/Random;III)Z	1	15:1	a tree at the top or the bottom of the world
 client	border	lm#c()V	net/minecraft/src/Chunk#func_1024_c()V	2	36:1 157:1	an empty column down to layer 0
-client	border	pw#a(Lfd;Ljava/util/Random;III)Z	net/minecraft/src/WorldGenTaiga1#generate(Lnet/minecraft/src/World;Ljava/util/Random;III)Z	2	47:1 60:0	a tree at the top or the bottom of the world
 client	border	wr#a(Lfd;Lsn;Liu;)V	net/minecraft/src/ItemMap#func_28011_a(Lnet/minecraft/src/World;Lnet/minecraft/src/Entity;Lnet/minecraft/src/MapData;)V	6	472:1 515:1 520:1 580:1 634:1 843:1	a map of land that reaches down to layer 0
-client	border	ws#a(Lfd;Ljava/util/Random;III)Z	net/minecraft/src/WorldGenTaiga2#generate(Lnet/minecraft/src/World;Ljava/util/Random;III)Z	2	41:1 155:1	a tree at the top or the bottom of the world
+client	border	ws#a(Lfd;Ljava/util/Random;III)Z	net/minecraft/src/WorldGenTaiga2#generate(Lnet/minecraft/src/World;Ljava/util/Random;III)Z	1	155:1	a tree at the top or the bottom of the world
 client	other-side	ay#a(II)Z	net/minecraft/src/WorldProviderSky#canCoordinateBeSpawn(II)Z	2	11:0,1	the sky dimension exists in the code, but no portal or command leads there
 client	other-side	ay#b(FF)Lbt;	net/minecraft/src/WorldProviderSky#func_4096_a(FF)Lnet/minecraft/src/Vec3D;	4	23:0,1 33:0,1	the sky dimension exists in the code, but no portal or command leads there
 client	other-side	bm#a()V	net/minecraft/src/ContainerFurnace#updateCraftingResults()V	8	16:0,1 44:0,1 73:0,1 102:0,1	the server sends window changes this way; the client only receives them
@@ -721,10 +713,8 @@ client	crafted-save	cy#n_()V	net/minecraft/src/TileEntityMobSpawner#updateEntity
 client	crafted-save	cy#n_()V	net/minecraft/src/TileEntityMobSpawner#updateEntity()V	1	177:0	only a stored delay of -1 reaches it
 client	crafted-save	fd#a(Ljava/lang/String;)Lgs;	net/minecraft/src/World#getPlayerEntityByName(Ljava/lang/String;)Lnet/minecraft/src/EntityPlayer;	2	12:1 35:1	a wolf whose owner has another name comes only from the save of another player
 client	crafted-save	fd#d()V	net/minecraft/src/World#setSpawnLocation()V	2	7:0 41:0	a level file with its spawn point below the ground
-client	crafted-save	gi#a(Lgs;)Z	net/minecraft/src/EntityWolf#interact(Lnet/minecraft/src/EntityPlayer;)Z	1	265:1	a wolf whose owner has another name comes only from the save of another player
 client	crafted-save	gi#a(Lsn;I)Z	net/minecraft/src/EntityWolf#attackEntityFrom(Lnet/minecraft/src/Entity;I)Z	1	271:1	a wolf whose owner has another name comes only from the save of another player
 client	crafted-save	gi#f_()V	net/minecraft/src/EntityWolf#updatePlayerActionState()V	3	45:1 74:0 74:1	a wolf whose owner has another name comes only from the save of another player
-client	crafted-save	gs#a(Lls;Z)V	net/minecraft/src/EntityPlayer#alertWolves(Lnet/minecraft/src/EntityLiving;Z)V	1	184:1	a wolf whose owner has another name comes only from the save of another player
 client	crafted-save	gs#a(Lnu;)V	net/minecraft/src/EntityPlayer#readEntityFromNBT(Lnet/minecraft/src/NBTTagCompound;)V	2	111:1 120:1	the game writes all three numbers of the bed or none
 client	crafted-save	hc#b()V	net/minecraft/src/MapStorage#loadIdCounts()V	1	103:1	the map numbers file holds a value of another type
 client	crafted-save	hi#a(Ljava/io/File;Ljava/util/ArrayList;IILyb;)V	net/minecraft/src/SaveConverterMcRegion#func_22181_a(Ljava/io/File;Ljava/util/ArrayList;IILnet/minecraft/src/IProgressUpdate;)V	1	78:1	an Alpha save folder that lost files
@@ -766,7 +756,7 @@ client	crafted-save	tq#b(Ljava/lang/String;)Lei;	net/minecraft/src/SaveFormatOld
 client	crafted-save	xi#<init>(Lgr;Ljava/io/File;)V	net/minecraft/src/StatFileWriter#<init>(Lnet/minecraft/src/Session;Ljava/io/File;)V	2	46:0 105:1	a statistics folder of another version or with foreign files
 client	crafted-save	yk#a(Lnu;)V	net/minecraft/src/TileEntitySign#readFromNBT(Lnet/minecraft/src/NBTTagCompound;)V	1	59:0	a stored sign line above 15 letters
 client	crafted-save	yl#a(Lnu;)V	net/minecraft/src/EntityMinecart#readEntityFromNBT(Lnet/minecraft/src/NBTTagCompound;)V	1	122:1	a stored slot number outside the inventory
-client	host-fault	cj#<init>(Lgr;Lxi;Ljava/io/File;)V	net/minecraft/src/StatsSyncher#<init>(Lnet/minecraft/src/Session;Lnet/minecraft/src/StatFileWriter;Ljava/io/File;)V	2	295:1 531:1	the statistics files are renamed by hand, or the disk stalls while they are written
+client	host-fault	cj#<init>(Lgr;Lxi;Ljava/io/File;)V	net/minecraft/src/StatsSyncher#<init>(Lnet/minecraft/src/Session;Lnet/minecraft/src/StatFileWriter;Ljava/io/File;)V	1	295:1	the statistics files are renamed by hand, or the disk stalls while they are written
 client	host-fault	cj#a(Ljava/io/File;Ljava/lang/String;Ljava/io/File;)V	net/minecraft/src/StatsSyncher#func_28214_a(Ljava/io/File;Ljava/lang/String;Ljava/io/File;)V	2	24:1 31:1	the statistics files are renamed by hand, or the disk stalls while they are written
 client	host-fault	cj#b()Z	net/minecraft/src/StatsSyncher#func_27420_b()Z	2	11:1 18:0	the statistics files are renamed by hand, or the disk stalls while they are written
 client	host-fault	cj#b(Ljava/util/Map;)V	net/minecraft/src/StatsSyncher#syncStatsFileWithMap(Ljava/util/Map;)V	3	7:0 14:0,1	the statistics files are renamed by hand, or the disk stalls while they are written
@@ -816,7 +806,6 @@ client	real-window	kp#run()V	net/minecraft/src/ThreadCheckHasPaid#run()V	2	71:0,
 client	real-window	mk#a(I)V	net/minecraft/src/LoadingScreenRenderer#setLoadingProgress(I)V	3	7:0 14:0,1	the window closes while a world loads
 client	real-window	mk#c(Ljava/lang/String;)V	net/minecraft/src/LoadingScreenRenderer#func_597_c(Ljava/lang/String;)V	3	7:0 14:0,1	the window closes while a world loads
 client	real-window	mk#d(Ljava/lang/String;)V	net/minecraft/src/LoadingScreenRenderer#displayLoadingString(Ljava/lang/String;)V	3	7:0 14:0,1	the window closes while a world loads
-client	real-window	n#a(Lls;ID)I	net/minecraft/src/RenderGlobal#sortAndRender(Lnet/minecraft/src/EntityLiving;ID)I	1	325:1	the hidden test of what other parts hide needs a real graphics card
 client	real-window	net/minecraft/client/Minecraft#<init>(Ljava/awt/Component;Ljava/awt/Canvas;Lnet/minecraft/client/MinecraftApplet;IIZ)V	net/minecraft/client/Minecraft#<init>(Ljava/awt/Component;Ljava/awt/Canvas;Lnet/minecraft/client/MinecraftApplet;IIZ)V	3	241:0 255:0,1	start-up of the launcher's frame
 client	real-window	net/minecraft/client/Minecraft#a()V	net/minecraft/client/Minecraft#startGame()V	12	4:0,1 16:0,1 58:0,1 89:0,1 101:0,1 712:0,1	start-up of the real display
 client	real-window	net/minecraft/client/Minecraft#a(II)V	net/minecraft/client/Minecraft#resize(II)V	6	1:0,1 7:0,1 26:0,1	the applet window changes size
@@ -842,7 +831,7 @@ client	real-window	net/minecraft/client/MinecraftApplet#start()V	net/minecraft/c
 client	real-window	net/minecraft/client/MinecraftApplet#stop()V	net/minecraft/client/MinecraftApplet#stop()V	2	4:0,1	the applet start-up path: a browser page passes the parameters
 client	real-window	np#read()I	net/minecraft/src/MusInputStream#read()I	2	12:0,1	decodes the encoded music files, which only the window cases load
 client	real-window	np#read([BII)I	net/minecraft/src/MusInputStream#read([BII)I	2	17:0,1	decodes the encoded music files, which only the window cases load
-client	real-window	px#a(FJ)V	net/minecraft/src/EntityRenderer#renderWorld(FJ)V	3	425:1 437:0,1	frame pacing of the real window
+client	real-window	px#a(FJ)V	net/minecraft/src/EntityRenderer#renderWorld(FJ)V	1	437:0	frame pacing of the real window
 client	real-window	px#b(F)V	net/minecraft/src/EntityRenderer#updateCameraAndRender(F)V	11	3:0 18:0,1 431:1 564:0 592:0,1 607:0,1 616:0,1	frame pacing and focus of the real window
 client	real-window	qq#<init>(Lkv;II)V	net/minecraft/src/ScaledResolution#<init>(Lnet/minecraft/src/GameSettings;II)V	1	75:1	a window that is wide but low
 client	real-window	ro#a(CI)V	net/minecraft/src/GuiTextField#textboxKeyTyped(CI)V	3	39:1 63:1 74:0	reads the clipboard of the host's desktop
@@ -917,47 +906,3 @@ client	library	paulscode/sound/libraries/SourceLWJGLOpenAL	paulscode/sound/libra
 client	library	qa	net/minecraft/src/J_JsonStringNode	4	*	the bundled JSON parser: only the statistics files reach it
 client	library	qf	net/minecraft/src/J_JsonObjectNodeSelector	1	*	the bundled JSON parser: only the statistics files reach it
 client	library	qg	net/minecraft/src/J_JsonElementNodeSelector	2	*	the bundled JSON parser: only the statistics files reach it
-client	rare-state	by#a(DDD)V	net/minecraft/src/EntitySnowball#setVelocity(DDD)V	1	31:1	a thrown thing that meets this mix of block, target and age
-client	rare-state	cf#w_()V	net/minecraft/src/EntityFireball#onUpdate()V	2	404:1 463:1	a fireball that meets two things in one tick, or its shooter after 25 ticks; a server script reaches it
-client	rare-state	cq#a(Lfd;Ljava/util/List;)Z	net/minecraft/src/SpawnerAnimals#performSleepSpawning(Lnet/minecraft/src/World;Ljava/util/List;)Z	1	477:1	a monster that starts under a bed and cannot climb to it; a server script reaches it
-client	rare-state	cv#c(DDDDDDFD)V	net/minecraft/src/RenderBlocks#func_31077_c(DDDDDDFD)V	1	8:0	a block drawn with this mix of shape, neighbours and light
-client	rare-state	dc#o()V	net/minecraft/src/EntityPlayerSP#onLivingUpdate()V	1	58:0	a connected player stands in a portal
-client	rare-state	eq#a(Lbt;Lbt;)Lvf;	net/minecraft/src/AxisAlignedBB#func_1169_a(Lnet/minecraft/src/Vec3D;Lnet/minecraft/src/Vec3D;)Lnet/minecraft/src/MovingObjectPosition;	1	218:0	a ray that meets this pair of faces at this distance; a server script reaches it
-client	rare-state	fd#v()V	net/minecraft/src/World#updateEntityList()V	1	178:1	a mount dies in the tick in which the player changes worlds
-client	rare-state	fz#w_()V	net/minecraft/src/EntityBoat#onUpdate()V	1	479:0	a boat with this water, speed, damage or rider
-client	rare-state	gc#a(III)V	net/minecraft/src/GuiChat#mouseClicked(III)V	1	36:1	a player name is clicked after a text that ends in a space
-client	rare-state	gg#a()V	net/minecraft/src/GuiDownloadTerrain#updateScreen()V	1	17:0	the server needs more than a second to send the first position
-client	rare-state	gs#a(Lls;Z)V	net/minecraft/src/EntityPlayer#alertWolves(Lnet/minecraft/src/EntityLiving;Z)V	1	45:1	the player in this mix of bed, target, item and place
-client	rare-state	hl#w_()V	net/minecraft/src/EntityItem#onUpdate()V	1	359:0	an item disappears after 6,000 ticks, and a script ends at 5,999
-client	rare-state	ji#b()V	net/minecraft/src/RenderEngine#refreshTextures()V	1	180:0	a downloaded skin or a texture pack changes while the picture is in use
-client	rare-state	ju#w_()V	net/minecraft/src/EntityFallingSand#onUpdate()V	2	271:1 303:1	this happens on a client connected to a server
-client	rare-state	kt#a(Lfd;Ljava/util/Random;III)Z	net/minecraft/src/WorldGenDeadBush#generate(Lnet/minecraft/src/World;Ljava/util/Random;III)Z	1	26:0	a dead bush planted under leaves; a server script reaches it
-client	rare-state	lg#a(IIF)V	net/minecraft/src/GuiSlot#drawScreen(IIF)V	3	320:0 1384:0 1456:0	the screen with this click, key, list or text
-client	rare-state	lx#w_()V	net/minecraft/src/EntityFish#onUpdate()V	1	113:0	a hook in this state: owner gone, target gone, or on a changed block
-client	rare-state	mm#a(IIIII)Z	net/minecraft/src/WorldClient#setBlockAndMetadata(IIIII)Z	1	29:1	a server message about a chunk this client has not seen
-client	rare-state	mm#c(IIII)Z	net/minecraft/src/WorldClient#setBlock(IIII)Z	1	27:1	a server message about a chunk this client has not seen
-client	rare-state	mm#e(IIII)Z	net/minecraft/src/WorldClient#setBlockMetadata(IIII)Z	1	27:1	a server message about a chunk this client has not seen
-client	rare-state	n#a(Lbt;Lyn;F)V	net/minecraft/src/RenderGlobal#renderEntities(Lnet/minecraft/src/Vec3D;Lnet/minecraft/src/ICamera;F)V	1	494:0	an entity below the world or outside its loaded part
-client	rare-state	n#a(Lls;ID)I	net/minecraft/src/RenderGlobal#sortAndRender(Lnet/minecraft/src/EntityLiving;ID)I	1	691:1	a thing drawn in this state
-client	rare-state	n#a(Lls;Z)Z	net/minecraft/src/RenderGlobal#updateRenderers(Lnet/minecraft/src/EntityLiving;Z)Z	2	497:0 600:1	a thing drawn in this state
-client	rare-state	net/minecraft/client/Minecraft#k()V	net/minecraft/client/Minecraft#runTick()V	1	7:0	the login check runs after 6,000 ticks of one session, and a script ends at 5,999
-client	rare-state	px#c(F)V	net/minecraft/src/EntityRenderer#renderRainSnow(F)V	1	308:0	a living thing with this mix of ground, target, health and age
-client	rare-state	qv#b(DDD)V	net/minecraft/src/EntityPainting#moveEntity(DDD)V	1	7:1	something pushes a painting
-client	rare-state	rj#a(Ljava/io/File;II)Lqj;	net/minecraft/src/RegionFileCache#func_22193_a(Ljava/io/File;II)Lnet/minecraft/src/RegionFile;	1	119:0	more than 256 region files in one session
-client	rare-state	sk#l()Z	net/minecraft/src/TileEntityFurnace#canSmelt()Z	1	75:1	a full stack of results takes 12,800 ticks, and a script ends at 5,999
-client	rare-state	sl#a(DDD)V	net/minecraft/src/EntityArrow#setVelocity(DDD)V	1	31:1	a thrown thing that meets this mix of block, target and age
-client	rare-state	sl#w_()V	net/minecraft/src/EntityArrow#onUpdate()V	1	19:1	an arrow that is level but turned in its first tick; a server script reaches it
-client	rare-state	st#a(Lfd;)V	net/minecraft/src/MetadataChunkBlock#func_4127_a(Lnet/minecraft/src/World;)V	1	207:0	the world in this mix of place, loading and time
-client	rare-state	to#a(Lfd;Llm;)V	net/minecraft/src/ChunkLoader#saveChunk(Lnet/minecraft/src/World;Lnet/minecraft/src/Chunk;)V	1	121:0	the world in this mix of place, loading and time
-client	rare-state	tq#<init>(Ljava/io/File;)V	net/minecraft/src/SaveFormatOld#<init>(Ljava/io/File;)V	1	8:1	the folder of saves is there already
-client	rare-state	uq#a(FZII)V	net/minecraft/src/GuiIngame#renderGameOverlay(FZII)V	1	1690:1	a frame at the very end of the tick in which the name of a record fades
-client	rare-state	ut#a(Lfd;IIILgs;)Z	net/minecraft/src/BlockPistonMoving#blockActivated(Lnet/minecraft/src/World;IIILnet/minecraft/src/EntityPlayer;)Z	1	4:1	a connected player clicks a stone in the two ticks in which it moves
-client	rare-state	vv#a(DDD)V	net/minecraft/src/EntityEgg#setVelocity(DDD)V	1	31:1	a thrown thing that meets this mix of block, target and age
-client	rare-state	vv#w_()V	net/minecraft/src/EntityEgg#onUpdate()V	1	589:0	an egg whose turn passes 180 degrees; a server script reaches it
-client	rare-state	xi#b(Ljava/util/Map;)V	net/minecraft/src/StatFileWriter#func_27180_b(Ljava/util/Map;)V	1	53:0	a statistic of this size or state
-client	rare-state	xk#c(IIII)V	net/minecraft/src/PlayerControllerMP#sendBlockRemoving(IIII)V	1	71:0	the server takes a block away between the picture and the tick in which it is dug
-client	rare-state	yf#a(Lcl;II)V	net/minecraft/src/ChunkProviderGenerate#populate(Lnet/minecraft/src/IChunkProvider;II)V	2	2801:1 2809:1	the generator meets this ground; a server script reaches it
-client	rare-state	yf#a([DIIIIII)[D	net/minecraft/src/ChunkProviderGenerate#func_4061_a([DIIIIII)[D	1	485:0	the generator meets this ground; a server script reaches it
-client	rare-state	yl#a(DDDD)Lbt;	net/minecraft/src/EntityMinecart#func_515_a(DDDD)Lnet/minecraft/src/Vec3D;	1	60:1	a cart with this rail, speed, cargo or rider
-client	rare-state	yl#w_()V	net/minecraft/src/EntityMinecart#onUpdate()V	1	2422:0	a cart that turns by nearly 180 degrees in one tick; a server script reaches it
-client	rare-state	yl#w_()V	net/minecraft/src/EntityMinecart#onUpdate()V	2	140:0 160:0	an angle passes 180 degrees between two ticks

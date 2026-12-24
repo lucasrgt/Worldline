@@ -185,6 +185,7 @@ All cases share fixed seeds (`WORLD_SEED=17320110707`, `RAND_SEED=17320110701`,
 | `all-entities-reload` | `stop` | `false` | Cold-JVM reload of `all-entities-roundtrip`, auditing that all 23 concrete entity types survive round-trip |
 | `nbt-edge-and-guards` | `save-all` | `false` | `NBTTagCompound.get*` missing/wrong-type defaults, `NBTBase.createTagOfType`/`getTagName`, `NBTTagList`/`NBTTagString` edges, `ChunkFile.compareTo` ties, `SaveFormatOld` directory errors, and `4096<=len<8192` truncated `.mcr` guard |
 | `maps-bounds-and-sync` | `save-all` | `false` | `MapData` off-map icon clamping (`±63`), `updateMPMapData` pixel/icon packets, out-of-bounds width/height guards, and `MapInfo` dirty-column sync flush |
+| `night-fight-at-4096` | `save-all` | `false` | A night with monsters around a player 4,096 blocks from the origin, where the size of the spawner's chunk table decides the order it visits chunks in |
 
 ### Cases 1 & 1-stop: `fresh-world` (`save-all`) and `fresh-world-stop` (`stop`)
 

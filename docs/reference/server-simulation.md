@@ -62,6 +62,7 @@ coverage. See [freezing only what is new](../guides/verifying-changes-quickly.md
 | `evidence/1.2.5/vanilla/server-simulation/` | Frozen Minecraft 1.2.5 scripts, SHA-256 files, official-JAR JaCoCo `coverage.tsv` and schema-2 `PIN` |
 | `oracles/server-simulation/ServerLockstepVariant.java`, `ServerLockstepVariants.java` | Mod variants: the PIN's loader and mod set, run directories, `verify-`/`freeze-VARIANT` |
 | `oracles/server-simulation/common/LockstepLoaderHooks.java` | Loader entry points the driver calls, and which archive owns a class |
+| `oracles/server-simulation/common/LockstepLoginService.java`, `LockstepOwnStart.java` | The stand-in for the login check of `online-mode 1`; the log lines of the game's own start (`start server`) |
 | `oracles/server-simulation/common/LockstepRegistry.java`, `LockstepTiles.java`, `LockstepNbt.java`, `LockstepModPackets.java` | Registry snapshot and namespaced ids (modded scripts), `te` lines (versions 3 and 4), canonical NBT hashes, `k` lines |
 | `oracles/server-simulation/common/LockstepFaults.java`, `LockstepNbtTree.java` | Beta 1.7.3 fault inputs on the save and list files (`nbt`, `fault-file`, `fault-chunk`) and the first-party NBT codec they edit with |
 | `oracles/server-simulation/{mapped,official}/*LockstepRegistry.java` | Name-dependent registry, tile-entity and NBT access |
@@ -255,10 +256,21 @@ Additional header keys: `nether-rand-seed`, `nether-dist-seed` (required), `neth
 independently of `spawn-monsters`; echoed in `config` only when different from `mobs`),
 `max-players N` (1..256, default 20, written to `server.properties`; the server
 refuses a login once `N` players are online), `white-list 0|1` (default 0, the property of the same
-name), `time T`, `rain T R`, `thunder T R` and
+name), the setup keys of the table below, `time T`, `rain T R`, `thunder T R` and
 `spawn X Y Z`. There is no `difficulty` key:
 Beta 1.7.3 `initWorld` sets `difficultySetting` to `spawn-monsters ? 1 : 0` and nothing else
 writes it, so a script with one is rejected. `anchor` is `none` or `client`; `preload` must be 196.
+
+Only the Beta 1.7.3 bindings have these setup keys. Each is echoed at the end of the `config2` line when
+it is not the default, so older traces are unchanged:
+
+| Key | Effect |
+| --- | --- |
+| `view-distance N` | the property of the same name (default 10). Outside 3 to 15 the game refuses to start, and the trace ends with the line `start refused` and the game's message |
+| `online-mode 0\|1` | the login check (default 0). The game asks `www.minecraft.net` about each player, and a proxy inside the JVM answers, so no run reaches the network. `@ TICK login-service yes\|no\|error` sets the next answers: YES, NO or status 500 |
+| `start twin\|server` | with `server`, the game's own `startServer` runs on a free port and its log lines enter the trace; the default is the twin's copy of it |
+| `level-seed none` | leaves the seed property empty, as in the file the game writes itself |
+| `prior-run 0\|1` | with `1`, a first server makes the start region, saves it and stops, and the case runs on a second server that reads that world. Tick-0 inputs are not allowed |
 
 A new world starts at time 0 with zero weather timers (`new WorldInfo(seed, name)`), so `time 0`
 alone keeps the new-world path. Any other `time`, `rain` or `thunder` comes from a `level.dat`,
@@ -807,7 +819,7 @@ reference's frozen hash and prints the key, and a verify checks the run's masked
 
 | Real server | Version-2 oracle |
 | --- | --- |
-| `startServer` reads `server.properties` | same keys and reads; online mode is off, so no session server is contacted and `NetLoginHandler.rand` is never used |
+| `startServer` reads `server.properties` | same keys and reads; online mode is off, so no session server is contacted and `NetLoginHandler.rand` is never used. A script with `online-mode 1` turns it on against a stand-in inside the JVM, and one with `start server` runs the real `startServer` |
 | TCP sockets, reader and writer threads | `LockstepConnection`; packets are decoded with `Packet.readPacket` and encoded with `Packet.writePacket`, so every handler runs on real packet objects |
 | Writer thread drains the send queue over time | `LockstepConnection` keeps NetworkManager's data and chunk-data queues, its `sendPacket` (one data and one chunk packet per call, the 50-call warm-up), its send-queue byte count and the 5120-byte buffer, and runs the writer's loop on `NetworkWriterSchedule`, the class the wire oracle's `WireWriterModel` runs. A Beta 1.7.3 writer is woken by `processReadPackets` and `NetworkListenThread`, flushes what it drained at the previous wake and drains again after the tick; one that nothing wakes (a kicked player) loops when its 100 ms sleep ends, two ticks later. A 1.2.5 writer loops 25 times after each tick. So `getNumChunkDataPackets` counts the queued chunk packets (the `< 4` MapChunk and `<= 2` map-data limits act), the first MapChunks wait for the warm-up, and on Beta 1.7.3 a packet reaches the client one tick after it was queued unless a buffer overflow flushes it sooner |
 | Packets queued after `networkShutdown` | never sent: the writer thread stops once `isRunning` is false. Closing the stream flushes what the writer already drained, so a Beta 1.7.3 client still receives the previous tick's packets. `serverShutdown` refuses new packets, and its 2 s `ThreadMonitorConnection` shuts the connection down 40 ticks later |
@@ -1510,17 +1522,40 @@ official JAR and its mapped twin, and no earlier hash changed.
 | `mp-dark-cell-sounds-tail` | 700 | 100 | Nine players in dark cells, each in a chunk of its own, so that the cave sound is drawn within two blocks of a player, and sand at the edge of the loaded chunks over an empty column | `533ae7b39de2d000fd4d90df8e86756c95891d64065e5fd40a24a886ebe8892c` |
 | `mp-portal-returns-tail` | 330 | 20 | Travellers who come back: to a portal that runs north to south, to a place where only a cross of stone stands, in a cart boarded inside the portal's tick, and by a console `tp` between worlds | `62a5fb35869a3154b923952f0fd16b267a8181782f50520e1c05d77fcf3de81f` |
 
+### Beta 1.7.3 server-simulation known gaps closed (105 to 112 runs)
+
+Seven more frozen cases reach the 12 known gaps that the 105 cases left. They needed setups that no
+earlier script could write: another view distance, the login check, the game's own start and a second
+start on the same world.
+
+- All server branches: `11,035 / 12,653 (87.2%)` -> **<!-- worldline:value cov.b173.server.all.raw_branches_pct -->11,035 / 12,653 (87.2%)<!-- /worldline:value -->** raw,
+  `11,035 / 11,674 (94.5%)` -> **<!-- worldline:value cov.b173.server.all.reach_branches_pct -->11,035 / 11,674 (94.5%)<!-- /worldline:value -->** reachable (lockstep cases alone).
+- Simulation branches: `8,114 / 8,232 (98.6%)` -> **<!-- worldline:value cov.b173.server.sim.reach_branches_pct -->8,114 / 8,232 (98.6%)<!-- /worldline:value -->** reachable.
+- With the frozen save cases and the external-server protocol cases: `11,286` -> **<!-- worldline:value account.b173.server.tested -->11,301<!-- /worldline:value --> / <!-- worldline:value account.b173.server.total -->12,653<!-- /worldline:value -->**, or
+  **<!-- worldline:value account.b173.server.tested_pct -->96.8%<!-- /worldline:value -->** of the reachable branches.
+- Known gaps (`rare-state`): `12` -> **<!-- worldline:value account.b173.server.rare_state -->0<!-- /worldline:value -->**.
+
+| Case | Ticks | `observe-every` | Targets | Trace sha256 |
+| --- | ---: | ---: | --- | --- |
+| `mp-own-start-tail` | 40 | 10 | The game's own start with the properties it writes itself: no address, no seed, login check on | `872e515aa6b626ac99cd24cca03c499618c34ace4b3eaa1817a3fe43ad4e0194` |
+| `mp-second-start-tail` | 60 | 5 | A server that starts again on its saved world, where animals are drawn before any new land is made; then a player travels past the old border | `aa40c36a0a7b962b633bfb3f099ec022887875d363eb3ebe23b5053775e2b9b4` |
+| `mp-login-check-tail` | 80 | 5 | A server that checks every login: two players it lets in, one the service does not know, one who comes while the service fails | `9eb4f8f7d94f9ec1c9ef08441e80aad86fc5e118648a659cccfb39e7125a7bfc` |
+| `mp-view-distance-low-tail` | 1 | 1 | View distance 2: the server refuses to start | `e42d1424edbb75b26847fdae07aee98eb89d7e01bc4126b6d9d11bded70ddd88` |
+| `mp-view-distance-high-tail` | 1 | 1 | View distance 16: the server refuses to start | `4bf2f4cbde7d9fc7f18b5e21a20c9f0dc71674693aec2de53eb7f74325768653` |
+| `mp-nether-start-on-lava-tail` | 20 | 5 | A new Nether whose search for a start point crosses ground it already planted and finds lava there | `42fecaf7c44776bf83ad3a5a793e439e79ff572cfe47dc1272f34bbe6c86f087` |
+| `mp-squid-no-sway-tail` | 60 | 5 | A squid whose first two draws are both exactly zero, so it drifts straight along z. The seed was worked back from the two draws | `d76597ad690bbce248695094f0800ecf6b90d1220440cd26c0abe723fa25c080` |
+
 ### Beta 1.7.3 server-simulation last gaps (98 to 105 runs)
 
 Seven more frozen cases aim at the 73 known gaps that the 98 cases left. Each matched 4/4 between the
 official JAR and its mapped twin, and no earlier hash changed.
 
-- All server branches: `11,017 / 12,653 (87.1%)` -> **<!-- worldline:value cov.b173.server.all.raw_branches_pct -->11,035 / 12,653 (87.2%)<!-- /worldline:value -->** raw,
-  `11,017 / 11,674 (94.4%)` -> **<!-- worldline:value cov.b173.server.all.reach_branches_pct -->11,035 / 11,674 (94.5%)<!-- /worldline:value -->** reachable (lockstep cases alone).
-- Simulation branches: `8,102 / 8,232 (98.4%)` -> **<!-- worldline:value cov.b173.server.sim.reach_branches_pct -->8,114 / 8,232 (98.6%)<!-- /worldline:value -->** reachable.
-- With the frozen save cases and the external-server protocol cases: `11,269` -> **<!-- worldline:value account.b173.server.tested -->11,286<!-- /worldline:value --> / <!-- worldline:value account.b173.server.total -->12,653<!-- /worldline:value -->**, or
-  **<!-- worldline:value account.b173.server.tested_pct -->96.7%<!-- /worldline:value -->** of the reachable branches.
-- Known gaps (`rare-state`): `73` -> **<!-- worldline:value account.b173.server.rare_state -->12<!-- /worldline:value -->**. The cases close part of them. The rest moved
+- All server branches: `11,017 / 12,653 (87.1%)` -> **11,035 / 12,653 (87.2%)** raw,
+  `11,017 / 11,674 (94.4%)` -> **11,035 / 11,674 (94.5%)** reachable (lockstep cases alone).
+- Simulation branches: `8,102 / 8,232 (98.4%)` -> **8,114 / 8,232 (98.6%)** reachable.
+- With the frozen save cases and the external-server protocol cases: `11,269` -> **11,286 / 12,653**, or
+  **96.7%** of the reachable branches.
+- Known gaps (`rare-state`): `73` -> **12**. The cases close part of them. The rest moved
   to another category after their code was read again.
 - The branches that remain are listed one by one, with a reason, in the
   [branch account](unreachable-code.md#branch-account-tested-dead-or-listed-beta-173).
@@ -2132,7 +2167,9 @@ Five additional `vanilla/lighting` cases (`light-chunk-edges`, `light-population
 `light-reload-cascade`, `light-sky-decay`, `light-world-edges`) freeze 4/4 official and mapped
 coverage over chunk borders (`x=0/15`, `z=0/15`), chunk population and Nether skylight suppression
 (`hasNoSky`), chunk unload/reload cascades and `MetadataChunkBlock` overlap coalescing, sky decay,
-and `Y=0`/`Y=127` plus safe near-world-edge light updates without modifying `light-pair`. Across all
+and `Y=0`/`Y=127` plus safe near-world-edge light updates without modifying `light-pair`. A seventh,
+`light-night-mobs`, runs from late night to full day around one player: light decides where monsters
+spawn, torches keep them away, and sunrise sets them on fire. Across all
 <!-- worldline:value manifest.b173.vanilla.lighting.cases -->6<!-- /worldline:value --> `vanilla/lighting` cases (`census/subsystems/lighting-coverage.tsv`), official-JAR JaCoCo coverage across the <!-- worldline:value cov.b173.lighting.methods -->43<!-- /worldline:value --> pure lighting methods (`World`, `Chunk`, `MetadataChunkBlock`, `NibbleArray`, `WorldProvider`, `WorldProviderHell`) is <!-- worldline:value cov.b173.lighting.raw_methods_pct -->41 / 43 (95.3%)<!-- /worldline:value --> methods, <!-- worldline:value cov.b173.lighting.raw_instr_pct -->2,170 / 2,247 (96.6%)<!-- /worldline:value --> instructions, and <!-- worldline:value cov.b173.lighting.raw_branches.compact -->275/330<!-- /worldline:value --> raw (<!-- worldline:value cov.b173.lighting.reach_branches.compact -->275/308<!-- /worldline:value --> = <!-- worldline:value cov.b173.lighting.reach_branches.pct -->89.3%<!-- /worldline:value --> ledger-reachable) branches. The `var8` flag of `MetadataChunkBlock.func_4107_a`, written `false` once and never again, is in
 the ledger (`local-const-only`, 5 branches). The branches still unhit, by method:
 
