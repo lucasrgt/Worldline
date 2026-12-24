@@ -1,0 +1,23 @@
+lockstep-script 2
+# A squid whose first draw has no part along x and none up or down: it drifts straight along z. The
+# seed is worked back from the two draws; by chance it is one squid in about a million million.
+seed 17320110707
+rand-seed 17320800601
+dist-seed 17320800602
+math-seed 17320800603
+entity-seed 212062511202192
+container-seed 17320800605
+nether-rand-seed 17320800606
+nether-dist-seed 17320800607
+mobs 0
+animals 1
+preload 196
+anchor client
+spawn -34 64 -19
+time 6000
+ticks 60
+observe-every 5
+digest-every 30
+@ 1 fill -6 100 -6 6 106 6 1 0
+@ 1 fill -5 101 -5 5 105 5 9 0
+@ 2 spawn 0 103 0 Squid 0

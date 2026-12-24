@@ -1,0 +1,16 @@
+lockstep-script 2
+# A server.properties with view distance 2: the server refuses to start.
+seed 17320110707
+rand-seed 17320800201
+dist-seed 17320800202
+math-seed 17320800203
+entity-seed 17320800204
+container-seed 17320800205
+nether-rand-seed 17320800206
+nether-dist-seed 17320800207
+mobs 0
+preload 196
+anchor none
+view-distance 2
+ticks 1
+digest-every 1

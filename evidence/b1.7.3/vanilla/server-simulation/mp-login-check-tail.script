@@ -1,0 +1,27 @@
+lockstep-script 2
+# A server that checks every login: two players it lets in, one the login service does not know, and
+# one who comes while the service fails.
+seed 17320110707
+rand-seed 17320800401
+dist-seed 17320800402
+math-seed 17320800403
+entity-seed 17320800404
+container-seed 17320800405
+nether-rand-seed 17320800406
+nether-dist-seed 17320800407
+mobs 0
+preload 196
+anchor client
+online-mode 1
+spawn -34 64 -19
+time 6000
+ticks 80
+observe-every 5
+digest-every 40
+@ 10 login 1 amy 0
+@ 20 login-service no
+@ 21 login 2 zoe 0
+@ 30 login-service error
+@ 31 login 3 kim 0
+@ 40 login-service yes
+@ 41 login 4 ned 0

@@ -1,0 +1,18 @@
+lockstep-script 2
+# A new Nether whose search for a start point crosses ground it already planted and looks at lava
+# there, which is no place to stand; it goes on and finds rock.
+seed 17320110707
+rand-seed 17320800701
+dist-seed 17320800702
+math-seed 17320800703
+entity-seed 17320800704
+container-seed 17320800705
+nether-rand-seed 17322185424
+nether-dist-seed 17320800707
+mobs 0
+preload 196
+anchor none
+nether 1
+ticks 20
+observe-every 5
+digest-every 10

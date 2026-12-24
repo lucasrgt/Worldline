@@ -1,0 +1,22 @@
+lockstep-script 2
+# A server that starts again on its saved world: animals are drawn before any new land is made, then
+# a player travels past the old border.
+seed 17320110707
+rand-seed 17320800501
+dist-seed 17320800502
+math-seed 17320800503
+entity-seed 17320800504
+container-seed 17320800505
+nether-rand-seed 17320800506
+nether-dist-seed 17320800507
+mobs 1
+animals 1
+preload 196
+anchor client
+prior-run 1
+spawn -34 64 -19
+time 6000
+ticks 60
+observe-every 5
+digest-every 30
+@ 20 tp 0 700 90 0
