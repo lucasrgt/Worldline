@@ -62,6 +62,7 @@ coverage. See [freezing only what is new](../guides/verifying-changes-quickly.md
 | `evidence/1.2.5/vanilla/server-simulation/` | Frozen Minecraft 1.2.5 scripts, SHA-256 files, official-JAR JaCoCo `coverage.tsv` and schema-2 `PIN` |
 | `oracles/server-simulation/ServerLockstepVariant.java`, `ServerLockstepVariants.java` | Mod variants: the PIN's loader and mod set, run directories, `verify-`/`freeze-VARIANT` |
 | `oracles/server-simulation/common/LockstepLoaderHooks.java` | Loader entry points the driver calls, and which archive owns a class |
+| `oracles/server-simulation/common/LockstepFlattened.java` | The vanilla arrays of a StationAPI chunk, read through its getters again only for a section whose raw storage changed |
 | `oracles/server-simulation/common/LockstepLoginService.java`, `LockstepOwnStart.java` | The stand-in for the login check of `online-mode 1`; the log lines of the game's own start (`start server`) |
 | `oracles/server-simulation/common/LockstepRegistry.java`, `LockstepTiles.java`, `LockstepNbt.java`, `LockstepModPackets.java` | Registry snapshot and namespaced ids (modded scripts), `te` lines (versions 3 and 4), canonical NBT hashes, `k` lines |
 | `oracles/server-simulation/common/LockstepFaults.java`, `LockstepNbtTree.java` | Beta 1.7.3 fault inputs on the save and list files (`nbt`, `fault-file`, `fault-chunk`) and the first-party NBT codec they edit with |

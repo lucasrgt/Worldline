@@ -1,4 +1,3 @@
-import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -11,9 +10,7 @@ import java.util.TreeSet;
  */
 final class OfficialLockstepSinks {
   private final OfficialLockstepWorlds worlds;
-  /** Rebuilt arrays of flattened chunks, valid until the next tick starts. */
-  private final Map<hi, byte[][]> flattened = new java.util.IdentityHashMap<>();
-  private int generation = -1;
+  private final LockstepFlattened flattened = new LockstepFlattened();
 
   OfficialLockstepSinks(OfficialLockstepWorlds worlds) {
     this.worlds = worlds;
@@ -32,37 +29,12 @@ final class OfficialLockstepSinks {
       if (chunk.e != null)
         sink.chunk(chunk.j, chunk.k, chunk.b, chunk.e.a, chunk.f.a, chunk.g.a);
       else {
-        if (generation != worlds.generation) {
-          flattened.clear();
-          generation = worlds.generation;
-        }
-        byte[][] arrays = flattened.computeIfAbsent(chunk, OfficialLockstepSinks::flattened);
+        byte[][] arrays = flattened.read(chunk, worlds.generation, chunk::a, chunk::b, // getBlockID, getBlockMetadata
+            (x, y, z) -> chunk.a(co.a, x, y, z), (x, y, z) -> chunk.a(co.b, x, y, z)); // getSavedLightValue(Sky, Block)
         sink.chunk(chunk.j, chunk.k, arrays[0], arrays[1], arrays[2], arrays[3]);
       }
     }
-  }
-
-  /**
-   * A chunk whose loader keeps its blocks elsewhere (StationAPI's flattened chunks leave the vanilla
-   * arrays null): the same arrays, read cell by cell through the chunk's own getters once per tick.
- * A chunk with an id above 255 gets the 65536-byte id array (low bytes, then high bytes).
-   */
-  private static byte[][] flattened(hi chunk) {
-    byte[] blocks = new byte[65536], meta = new byte[16384], sky = new byte[16384], light = new byte[16384];
-    boolean extended = false;
-    for (int x = 0; x < 16; x++)
-      for (int z = 0; z < 16; z++)
-        for (int y = 0; y < 128; y++) {
-          int index = x << 11 | z << 7 | y, shift = (index & 1) * 4, id = chunk.a(x, y, z); // getBlockID
-          LockstepScript.require(id >= 0 && id < 65536, "block id " + id + " does not fit the trace's id array");
-          blocks[index] = (byte) id;
-          blocks[32768 + index] = (byte) (id >> 8);
-          extended |= id > 255;
-          meta[index >> 1] |= (byte) ((chunk.b(x, y, z) & 15) << shift); // getBlockMetadata
-          sky[index >> 1] |= (byte) ((chunk.a(co.a, x, y, z) & 15) << shift); // getSavedLightValue(Sky)
-          light[index >> 1] |= (byte) ((chunk.a(co.b, x, y, z) & 15) << shift); // (Block)
-        }
-    return new byte[][] {extended ? blocks : Arrays.copyOf(blocks, 32768), meta, sky, light};
+    flattened.sweep(worlds.generation);
   }
 
   void entities(LockstepGame.EntitySink sink) {
