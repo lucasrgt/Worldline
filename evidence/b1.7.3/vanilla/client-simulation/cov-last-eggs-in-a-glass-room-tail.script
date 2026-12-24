@@ -1,0 +1,343 @@
+client-script 1
+# a hundred eggs thrown in a glass room, until four chickens come out of one
+seed 17320110709
+world flat
+render frames
+rand-seed 17320800600
+dist-seed 17320800601
+math-seed 17320800602
+entity-seed 17320800603
+container-seed 17320800604
+display-seed 17320800605
+difficulty 2
+ticks 94
+digest-every 23
+entity-radius 16
+trace 5
+@ 0 fill -16 6 -16 16 9 16 1 0
+@ 0 fill -16 10 -16 16 18 16 0 0
+@ 0 clear
+@ 0 tp 0.5 10 0.5
+@ 0 time 1000
+@ 0 key h1 down
+@ 1 key h1 up
+@ 4 fill -9 10 -9 9 14 9 20 0
+@ 4 fill -8 10 -8 8 13 8 0 0
+@ 4 tp 0.5 10 0.5
+@ 4 look 0 20
+@ 6 give 0 344 16 0
+@ 6 give 1 344 16 0
+@ 6 give 2 344 16 0
+@ 6 give 3 344 16 0
+@ 6 give 4 344 16 0
+@ 6 give 5 344 16 0
+@ 6 give 6 344 16 0
+@ 6 give 7 344 16 0
+@ 6 give 8 344 16 0
+@ 6 key h1 down
+@ 7 key h1 up
+@ 7 mouse 1 down
+@ 7 mouse 1 up
+@ 7 mouse 1 down
+@ 7 mouse 1 up
+@ 8 mouse 1 down
+@ 8 mouse 1 up
+@ 8 mouse 1 down
+@ 8 mouse 1 up
+@ 9 mouse 1 down
+@ 9 mouse 1 up
+@ 9 mouse 1 down
+@ 9 mouse 1 up
+@ 10 mouse 1 down
+@ 10 mouse 1 up
+@ 10 mouse 1 down
+@ 10 mouse 1 up
+@ 11 mouse 1 down
+@ 11 mouse 1 up
+@ 11 mouse 1 down
+@ 11 mouse 1 up
+@ 12 mouse 1 down
+@ 12 mouse 1 up
+@ 12 mouse 1 down
+@ 12 mouse 1 up
+@ 13 mouse 1 down
+@ 13 mouse 1 up
+@ 13 mouse 1 down
+@ 13 mouse 1 up
+@ 14 mouse 1 down
+@ 14 mouse 1 up
+@ 14 mouse 1 down
+@ 14 mouse 1 up
+@ 15 key h2 down
+@ 16 key h2 up
+@ 16 mouse 1 down
+@ 16 mouse 1 up
+@ 16 mouse 1 down
+@ 16 mouse 1 up
+@ 17 mouse 1 down
+@ 17 mouse 1 up
+@ 17 mouse 1 down
+@ 17 mouse 1 up
+@ 18 mouse 1 down
+@ 18 mouse 1 up
+@ 18 mouse 1 down
+@ 18 mouse 1 up
+@ 19 mouse 1 down
+@ 19 mouse 1 up
+@ 19 mouse 1 down
+@ 19 mouse 1 up
+@ 20 mouse 1 down
+@ 20 mouse 1 up
+@ 20 mouse 1 down
+@ 20 mouse 1 up
+@ 21 mouse 1 down
+@ 21 mouse 1 up
+@ 21 mouse 1 down
+@ 21 mouse 1 up
+@ 22 mouse 1 down
+@ 22 mouse 1 up
+@ 22 mouse 1 down
+@ 22 mouse 1 up
+@ 23 mouse 1 down
+@ 23 mouse 1 up
+@ 23 mouse 1 down
+@ 23 mouse 1 up
+@ 24 key h3 down
+@ 25 key h3 up
+@ 25 mouse 1 down
+@ 25 mouse 1 up
+@ 25 mouse 1 down
+@ 25 mouse 1 up
+@ 26 mouse 1 down
+@ 26 mouse 1 up
+@ 26 mouse 1 down
+@ 26 mouse 1 up
+@ 27 mouse 1 down
+@ 27 mouse 1 up
+@ 27 mouse 1 down
+@ 27 mouse 1 up
+@ 28 mouse 1 down
+@ 28 mouse 1 up
+@ 28 mouse 1 down
+@ 28 mouse 1 up
+@ 29 mouse 1 down
+@ 29 mouse 1 up
+@ 29 mouse 1 down
+@ 29 mouse 1 up
+@ 30 mouse 1 down
+@ 30 mouse 1 up
+@ 30 mouse 1 down
+@ 30 mouse 1 up
+@ 31 mouse 1 down
+@ 31 mouse 1 up
+@ 31 mouse 1 down
+@ 31 mouse 1 up
+@ 32 mouse 1 down
+@ 32 mouse 1 up
+@ 32 mouse 1 down
+@ 32 mouse 1 up
+@ 33 key h4 down
+@ 34 key h4 up
+@ 34 mouse 1 down
+@ 34 mouse 1 up
+@ 34 mouse 1 down
+@ 34 mouse 1 up
+@ 35 mouse 1 down
+@ 35 mouse 1 up
+@ 35 mouse 1 down
+@ 35 mouse 1 up
+@ 36 mouse 1 down
+@ 36 mouse 1 up
+@ 36 mouse 1 down
+@ 36 mouse 1 up
+@ 37 mouse 1 down
+@ 37 mouse 1 up
+@ 37 mouse 1 down
+@ 37 mouse 1 up
+@ 38 mouse 1 down
+@ 38 mouse 1 up
+@ 38 mouse 1 down
+@ 38 mouse 1 up
+@ 39 mouse 1 down
+@ 39 mouse 1 up
+@ 39 mouse 1 down
+@ 39 mouse 1 up
+@ 40 mouse 1 down
+@ 40 mouse 1 up
+@ 40 mouse 1 down
+@ 40 mouse 1 up
+@ 41 mouse 1 down
+@ 41 mouse 1 up
+@ 41 mouse 1 down
+@ 41 mouse 1 up
+@ 42 key h5 down
+@ 43 key h5 up
+@ 43 mouse 1 down
+@ 43 mouse 1 up
+@ 43 mouse 1 down
+@ 43 mouse 1 up
+@ 44 mouse 1 down
+@ 44 mouse 1 up
+@ 44 mouse 1 down
+@ 44 mouse 1 up
+@ 45 mouse 1 down
+@ 45 mouse 1 up
+@ 45 mouse 1 down
+@ 45 mouse 1 up
+@ 46 mouse 1 down
+@ 46 mouse 1 up
+@ 46 mouse 1 down
+@ 46 mouse 1 up
+@ 47 mouse 1 down
+@ 47 mouse 1 up
+@ 47 mouse 1 down
+@ 47 mouse 1 up
+@ 48 mouse 1 down
+@ 48 mouse 1 up
+@ 48 mouse 1 down
+@ 48 mouse 1 up
+@ 49 mouse 1 down
+@ 49 mouse 1 up
+@ 49 mouse 1 down
+@ 49 mouse 1 up
+@ 50 mouse 1 down
+@ 50 mouse 1 up
+@ 50 mouse 1 down
+@ 50 mouse 1 up
+@ 51 key h6 down
+@ 52 key h6 up
+@ 52 mouse 1 down
+@ 52 mouse 1 up
+@ 52 mouse 1 down
+@ 52 mouse 1 up
+@ 53 mouse 1 down
+@ 53 mouse 1 up
+@ 53 mouse 1 down
+@ 53 mouse 1 up
+@ 54 mouse 1 down
+@ 54 mouse 1 up
+@ 54 mouse 1 down
+@ 54 mouse 1 up
+@ 55 mouse 1 down
+@ 55 mouse 1 up
+@ 55 mouse 1 down
+@ 55 mouse 1 up
+@ 56 mouse 1 down
+@ 56 mouse 1 up
+@ 56 mouse 1 down
+@ 56 mouse 1 up
+@ 57 mouse 1 down
+@ 57 mouse 1 up
+@ 57 mouse 1 down
+@ 57 mouse 1 up
+@ 58 mouse 1 down
+@ 58 mouse 1 up
+@ 58 mouse 1 down
+@ 58 mouse 1 up
+@ 59 mouse 1 down
+@ 59 mouse 1 up
+@ 59 mouse 1 down
+@ 59 mouse 1 up
+@ 60 key h7 down
+@ 61 key h7 up
+@ 61 mouse 1 down
+@ 61 mouse 1 up
+@ 61 mouse 1 down
+@ 61 mouse 1 up
+@ 62 mouse 1 down
+@ 62 mouse 1 up
+@ 62 mouse 1 down
+@ 62 mouse 1 up
+@ 63 mouse 1 down
+@ 63 mouse 1 up
+@ 63 mouse 1 down
+@ 63 mouse 1 up
+@ 64 mouse 1 down
+@ 64 mouse 1 up
+@ 64 mouse 1 down
+@ 64 mouse 1 up
+@ 65 mouse 1 down
+@ 65 mouse 1 up
+@ 65 mouse 1 down
+@ 65 mouse 1 up
+@ 66 mouse 1 down
+@ 66 mouse 1 up
+@ 66 mouse 1 down
+@ 66 mouse 1 up
+@ 67 mouse 1 down
+@ 67 mouse 1 up
+@ 67 mouse 1 down
+@ 67 mouse 1 up
+@ 68 mouse 1 down
+@ 68 mouse 1 up
+@ 68 mouse 1 down
+@ 68 mouse 1 up
+@ 69 key h8 down
+@ 70 key h8 up
+@ 70 mouse 1 down
+@ 70 mouse 1 up
+@ 70 mouse 1 down
+@ 70 mouse 1 up
+@ 71 mouse 1 down
+@ 71 mouse 1 up
+@ 71 mouse 1 down
+@ 71 mouse 1 up
+@ 72 mouse 1 down
+@ 72 mouse 1 up
+@ 72 mouse 1 down
+@ 72 mouse 1 up
+@ 73 mouse 1 down
+@ 73 mouse 1 up
+@ 73 mouse 1 down
+@ 73 mouse 1 up
+@ 74 mouse 1 down
+@ 74 mouse 1 up
+@ 74 mouse 1 down
+@ 74 mouse 1 up
+@ 75 mouse 1 down
+@ 75 mouse 1 up
+@ 75 mouse 1 down
+@ 75 mouse 1 up
+@ 76 mouse 1 down
+@ 76 mouse 1 up
+@ 76 mouse 1 down
+@ 76 mouse 1 up
+@ 77 mouse 1 down
+@ 77 mouse 1 up
+@ 77 mouse 1 down
+@ 77 mouse 1 up
+@ 78 key h9 down
+@ 79 key h9 up
+@ 79 mouse 1 down
+@ 79 mouse 1 up
+@ 79 mouse 1 down
+@ 79 mouse 1 up
+@ 80 mouse 1 down
+@ 80 mouse 1 up
+@ 80 mouse 1 down
+@ 80 mouse 1 up
+@ 81 mouse 1 down
+@ 81 mouse 1 up
+@ 81 mouse 1 down
+@ 81 mouse 1 up
+@ 82 mouse 1 down
+@ 82 mouse 1 up
+@ 82 mouse 1 down
+@ 82 mouse 1 up
+@ 83 mouse 1 down
+@ 83 mouse 1 up
+@ 83 mouse 1 down
+@ 83 mouse 1 up
+@ 84 mouse 1 down
+@ 84 mouse 1 up
+@ 84 mouse 1 down
+@ 84 mouse 1 up
+@ 85 mouse 1 down
+@ 85 mouse 1 up
+@ 85 mouse 1 down
+@ 85 mouse 1 up
+@ 86 mouse 1 down
+@ 86 mouse 1 up
+@ 86 mouse 1 down
+@ 86 mouse 1 up
+@ 88 kill 40

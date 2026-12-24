@@ -1,0 +1,271 @@
+client-script 1
+# a ghast in a cage, its fireball hit back at it before it is 25 ticks old
+seed 17320110709
+world flat
+render frames
+rand-seed 17320800800
+dist-seed 17320800801
+math-seed 17320800802
+entity-seed 17320800803
+container-seed 17320800804
+display-seed 17320800805
+difficulty 2
+ticks 124
+digest-every 31
+entity-radius 16
+trace 5
+@ 0 fill -46 6 -46 46 9 46 1 0
+@ 0 fill -46 10 -46 46 18 46 0 0
+@ 0 clear
+@ 0 tp 0.5 10 0.5
+@ 0 time 1000
+@ 0 key h1 down
+@ 1 key h1 up
+@ 4 fill -5 19 -5 5 19 40 20 0
+@ 4 fill -3 9 27 3 16 34 49 0
+@ 4 fill -2 10 28 2 14 32 0 0
+@ 4 fill -1 11 27 1 13 27 0 0
+@ 4 tp 0.5 11 0.5
+@ 4 fill -1 10 -1 1 10 1 20 0
+@ 4 health 20
+@ 4 tp 0.5 11 0.5
+@ 5 spawn Ghast 0 10 30
+@ 5 look -0.00 0.65
+@ 6 mouse 0 down
+@ 6 mouse 0 up
+@ 7 mouse 0 down
+@ 7 mouse 0 up
+@ 8 mouse 0 down
+@ 8 mouse 0 up
+@ 9 mouse 0 down
+@ 9 mouse 0 up
+@ 10 mouse 0 down
+@ 10 mouse 0 up
+@ 11 mouse 0 down
+@ 11 mouse 0 up
+@ 12 mouse 0 down
+@ 12 mouse 0 up
+@ 13 mouse 0 down
+@ 13 mouse 0 up
+@ 14 mouse 0 down
+@ 14 mouse 0 up
+@ 15 mouse 0 down
+@ 15 mouse 0 up
+@ 16 mouse 0 down
+@ 16 mouse 0 up
+@ 17 mouse 0 down
+@ 17 mouse 0 up
+@ 18 mouse 0 down
+@ 18 mouse 0 up
+@ 19 mouse 0 down
+@ 19 mouse 0 up
+@ 20 mouse 0 down
+@ 20 mouse 0 up
+@ 21 mouse 0 down
+@ 21 mouse 0 up
+@ 22 mouse 0 down
+@ 22 mouse 0 up
+@ 23 mouse 0 down
+@ 23 mouse 0 up
+@ 24 mouse 0 down
+@ 24 mouse 0 up
+@ 24 health 20
+@ 24 tp 0.5 11 0.5
+@ 25 mouse 0 down
+@ 25 mouse 0 up
+@ 26 mouse 0 down
+@ 26 mouse 0 up
+@ 27 mouse 0 down
+@ 27 mouse 0 up
+@ 28 mouse 0 down
+@ 28 mouse 0 up
+@ 29 mouse 0 down
+@ 29 mouse 0 up
+@ 30 mouse 0 down
+@ 30 mouse 0 up
+@ 31 mouse 0 down
+@ 31 mouse 0 up
+@ 32 mouse 0 down
+@ 32 mouse 0 up
+@ 33 mouse 0 down
+@ 33 mouse 0 up
+@ 34 mouse 0 down
+@ 34 mouse 0 up
+@ 35 mouse 0 down
+@ 35 mouse 0 up
+@ 36 mouse 0 down
+@ 36 mouse 0 up
+@ 37 mouse 0 down
+@ 37 mouse 0 up
+@ 38 mouse 0 down
+@ 38 mouse 0 up
+@ 39 mouse 0 down
+@ 39 mouse 0 up
+@ 40 mouse 0 down
+@ 40 mouse 0 up
+@ 41 mouse 0 down
+@ 41 mouse 0 up
+@ 42 mouse 0 down
+@ 42 mouse 0 up
+@ 43 mouse 0 down
+@ 43 mouse 0 up
+@ 44 mouse 0 down
+@ 44 mouse 0 up
+@ 44 health 20
+@ 44 tp 0.5 11 0.5
+@ 45 mouse 0 down
+@ 45 mouse 0 up
+@ 46 mouse 0 down
+@ 46 mouse 0 up
+@ 47 mouse 0 down
+@ 47 mouse 0 up
+@ 48 mouse 0 down
+@ 48 mouse 0 up
+@ 49 mouse 0 down
+@ 49 mouse 0 up
+@ 50 mouse 0 down
+@ 50 mouse 0 up
+@ 51 mouse 0 down
+@ 51 mouse 0 up
+@ 52 mouse 0 down
+@ 52 mouse 0 up
+@ 53 mouse 0 down
+@ 53 mouse 0 up
+@ 54 mouse 0 down
+@ 54 mouse 0 up
+@ 55 mouse 0 down
+@ 55 mouse 0 up
+@ 56 mouse 0 down
+@ 56 mouse 0 up
+@ 57 mouse 0 down
+@ 57 mouse 0 up
+@ 58 mouse 0 down
+@ 58 mouse 0 up
+@ 59 mouse 0 down
+@ 59 mouse 0 up
+@ 60 mouse 0 down
+@ 60 mouse 0 up
+@ 61 mouse 0 down
+@ 61 mouse 0 up
+@ 62 mouse 0 down
+@ 62 mouse 0 up
+@ 63 mouse 0 down
+@ 63 mouse 0 up
+@ 64 mouse 0 down
+@ 64 mouse 0 up
+@ 64 health 20
+@ 64 tp 0.5 11 0.5
+@ 65 mouse 0 down
+@ 65 mouse 0 up
+@ 66 mouse 0 down
+@ 66 mouse 0 up
+@ 67 mouse 0 down
+@ 67 mouse 0 up
+@ 68 mouse 0 down
+@ 68 mouse 0 up
+@ 69 mouse 0 down
+@ 69 mouse 0 up
+@ 70 mouse 0 down
+@ 70 mouse 0 up
+@ 71 mouse 0 down
+@ 71 mouse 0 up
+@ 72 mouse 0 down
+@ 72 mouse 0 up
+@ 73 mouse 0 down
+@ 73 mouse 0 up
+@ 74 mouse 0 down
+@ 74 mouse 0 up
+@ 75 mouse 0 down
+@ 75 mouse 0 up
+@ 76 mouse 0 down
+@ 76 mouse 0 up
+@ 77 mouse 0 down
+@ 77 mouse 0 up
+@ 78 mouse 0 down
+@ 78 mouse 0 up
+@ 79 mouse 0 down
+@ 79 mouse 0 up
+@ 80 mouse 0 down
+@ 80 mouse 0 up
+@ 81 mouse 0 down
+@ 81 mouse 0 up
+@ 82 mouse 0 down
+@ 82 mouse 0 up
+@ 83 mouse 0 down
+@ 83 mouse 0 up
+@ 84 mouse 0 down
+@ 84 mouse 0 up
+@ 84 health 20
+@ 84 tp 0.5 11 0.5
+@ 85 mouse 0 down
+@ 85 mouse 0 up
+@ 86 mouse 0 down
+@ 86 mouse 0 up
+@ 87 mouse 0 down
+@ 87 mouse 0 up
+@ 88 mouse 0 down
+@ 88 mouse 0 up
+@ 89 mouse 0 down
+@ 89 mouse 0 up
+@ 90 mouse 0 down
+@ 90 mouse 0 up
+@ 91 mouse 0 down
+@ 91 mouse 0 up
+@ 92 mouse 0 down
+@ 92 mouse 0 up
+@ 93 mouse 0 down
+@ 93 mouse 0 up
+@ 94 mouse 0 down
+@ 94 mouse 0 up
+@ 95 mouse 0 down
+@ 95 mouse 0 up
+@ 96 mouse 0 down
+@ 96 mouse 0 up
+@ 97 mouse 0 down
+@ 97 mouse 0 up
+@ 98 mouse 0 down
+@ 98 mouse 0 up
+@ 99 mouse 0 down
+@ 99 mouse 0 up
+@ 100 mouse 0 down
+@ 100 mouse 0 up
+@ 101 mouse 0 down
+@ 101 mouse 0 up
+@ 102 mouse 0 down
+@ 102 mouse 0 up
+@ 103 mouse 0 down
+@ 103 mouse 0 up
+@ 104 mouse 0 down
+@ 104 mouse 0 up
+@ 104 health 20
+@ 104 tp 0.5 11 0.5
+@ 105 mouse 0 down
+@ 105 mouse 0 up
+@ 106 mouse 0 down
+@ 106 mouse 0 up
+@ 107 mouse 0 down
+@ 107 mouse 0 up
+@ 108 mouse 0 down
+@ 108 mouse 0 up
+@ 109 mouse 0 down
+@ 109 mouse 0 up
+@ 110 mouse 0 down
+@ 110 mouse 0 up
+@ 111 mouse 0 down
+@ 111 mouse 0 up
+@ 112 mouse 0 down
+@ 112 mouse 0 up
+@ 113 mouse 0 down
+@ 113 mouse 0 up
+@ 114 mouse 0 down
+@ 114 mouse 0 up
+@ 115 mouse 0 down
+@ 115 mouse 0 up
+@ 116 mouse 0 down
+@ 116 mouse 0 up
+@ 117 mouse 0 down
+@ 117 mouse 0 up
+@ 118 mouse 0 down
+@ 118 mouse 0 up
+@ 119 mouse 0 down
+@ 119 mouse 0 up
