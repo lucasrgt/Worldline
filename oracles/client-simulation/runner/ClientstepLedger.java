@@ -26,6 +26,8 @@ final class ClientstepLedger {
   /** What a Java 8 or 21 process prints when the host denies it a thread. */
   static final String REFUSED = "java.lang.OutOfMemoryError: unable to create";
   static final long RETRY_MILLIS = 20_000;
+  /** How often each case started again after a refusal; the receipt names them ({@link #restarts}). */
+  private static final Map<String, Integer> RESTARTS = new java.util.concurrent.ConcurrentSkipListMap<>();
 
   private ClientstepLedger() {
   }
@@ -122,10 +124,30 @@ final class ClientstepLedger {
         return;
       } catch (IllegalStateException error) {
         if (attempt == 3 || !String.valueOf(error.getMessage()).contains(REFUSED)) throw error;
+        RESTARTS.merge(ClientstepWorkspace.stem(script), 1, Integer::sum);
         System.out.println("client lockstep: the host refused a thread to " + script.getFileName()
-            + "; playing the case again from the start (attempt " + (attempt + 1) + " of 3)");
+            + "; playing the case again from the start (attempt " + (attempt + 1) + " of 3); " + host());
         Thread.sleep(RETRY_MILLIS);
       }
+  }
+
+  /** The receipt's words for the cases that started again, or nothing when none did. */
+  static String restarts() {
+    return RESTARTS.isEmpty() ? "" : "; started again after a host thread refusal: " + RESTARTS;
+  }
+
+  /** The host's load, memory and process counts at a refusal, for whoever looks for its cause. */
+  private static String host() {
+    StringBuilder text = new StringBuilder(java.time.LocalTime.now().withNano(0).toString());
+    for (String file : List.of("/proc/loadavg", "/proc/meminfo", "/proc/self/limits"))
+      try {
+        for (String line : Files.readAllLines(Path.of(file)))
+          if (line.matches("[0-9].*|(MemFree|MemAvailable|SwapFree|Committed_AS|Max processes).*"))
+            text.append(" | ").append(line.replaceAll("\\s+", " "));
+      } catch (java.io.IOException absent) {
+        text.append(" | no ").append(file);
+      }
+    return text.toString();
   }
 
   /** The scripts by name (their stem). */

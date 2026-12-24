@@ -183,7 +183,7 @@ public final class ClientstepRunner {
         && List.of("verify", "freeze", "connect-verify", "connect-freeze").contains(selector))
       VerifyReceipt.write(w.root, entry(), selector, "4/4 MATCH" + (confirmed.isEmpty() ? "" : " ("
           + (checked.size() - confirmed.size()) + " run 4/4, " + confirmed.size() + " confirmed against their 4/4"
-          + " run)"), checked, confirmed);
+          + " run)") + ClientstepLedger.restarts(), checked, confirmed);
     if (w.coverage)
       new ClientstepCoverage(w).report();
   }
