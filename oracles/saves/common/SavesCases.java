@@ -85,6 +85,8 @@ final class SavesCases {
       SavesPersistCases.mapsBoundsAndSync(game, runDirectory);
     } else if ("mcregion-upgrade-full-blocks".equals(caseName)) {
       SavesPersistCases.mcRegionUpgradeFullBlocks(game, runDirectory);
+    } else if ("night-fight-at-4096".equals(caseName)) {
+      SavesPersistCases.nightFightAt4096(game, runDirectory);
     } else {
       throw new IllegalArgumentException("unknown save case: " + caseName);
     }

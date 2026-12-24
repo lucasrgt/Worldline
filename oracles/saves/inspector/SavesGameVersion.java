@@ -51,7 +51,8 @@ final class SavesGameVersion {
       new CaseSpec("all-entities-roundtrip", "stop", null),
       new CaseSpec("all-entities-reload", "stop", "all-entities-roundtrip"),
       new CaseSpec("nbt-edge-and-guards", "save-all", null),
-      new CaseSpec("maps-bounds-and-sync", "save-all", null)));
+      new CaseSpec("maps-bounds-and-sync", "save-all", null),
+      new CaseSpec("night-fight-at-4096", "save-all", null)));
 
   private static final List<CaseSpec> MC125_CASES = Collections.unmodifiableList(Arrays.asList(
       new CaseSpec("fresh-world", "save-all", null),
@@ -82,7 +83,8 @@ final class SavesGameVersion {
       new CaseSpec("all-entities-reload", "stop", "all-entities-roundtrip"),
       new CaseSpec("nbt-edge-and-guards", "save-all", null),
       new CaseSpec("maps-bounds-and-sync", "save-all", null),
-      new CaseSpec("mcregion-upgrade-full-blocks", "convert", null)));
+      new CaseSpec("mcregion-upgrade-full-blocks", "convert", null),
+      new CaseSpec("night-fight-at-4096", "save-all", null)));
 
   final String id;
   final String evidenceRel;

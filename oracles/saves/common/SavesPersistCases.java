@@ -230,4 +230,32 @@ final class SavesPersistCases {
       ext.spawnExtraEntity(SavesGame.OVERWORLD, names[i], x, 82.0, z, 0, "");
     }
   }
+
+  /**
+   * A night fight far from the origin: around x = 4096 the spawner's chunk set crosses a multiple of 256
+   * chunks, so its table size decides the order. The mobs strafe: Beta skeletons while they shoot, and in
+   * 1.2.5, where the skeleton's new AI stands still, slimes at every jump.
+   */
+  static void nightFightAt4096(SavesGame game, File runDir) throws IOException {
+    SavesCases.writeProperties(runDir, false);
+    game.create(runDir, SavesRandom.WORLD_SEED);
+    for (int cx = 254; cx <= 258; cx++) {
+      for (int cz = -2; cz <= 2; cz++) {
+        game.preloadChunk(SavesGame.OVERWORLD, cx, cz);
+      }
+    }
+    SavesFixtures.buildPlatform(game, SavesGame.OVERWORLD, 4088, 4112, -12, 12, 80, 1);
+    game.drainLighting(SavesGame.OVERWORLD);
+    game.setWorldTime(SavesGame.OVERWORLD, 14000L);
+    game.createAndLoginPlayer("fighter", 4100.5, 81.0, 0.5, 0F, 0F, 0.0, 0.0, 0.0, 20, 0F, null,
+        new int[0][], new int[0][]);
+    game.spawnMob(SavesGame.OVERWORLD, "Skeleton", 4106.5, 81.0, 5.5, 90F, 20, false);
+    game.spawnMob(SavesGame.OVERWORLD, game.is125() ? "Slime" : "Skeleton", 4094.5, 81.0, -4.5,
+        270F, 20, false);
+    for (int tick = 0; tick < 160; tick++) {
+      game.tickServer();
+    }
+    game.runSaveAll();
+    game.drainIo();
+  }
 }
