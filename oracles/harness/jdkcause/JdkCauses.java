@@ -33,7 +33,12 @@ public final class JdkCauses {
           new Edit("java/io/DataOutputStream", "ByteArray.setInt(writeBuffer, 0, v);\n"
               + "        out.write(writeBuffer, 0, 4);", "out.write(v >>> 24 & 0xFF);\n"
               + "        out.write(v >>> 16 & 0xFF);\n        out.write(v >>> 8 & 0xFF);\n"
-              + "        out.write(v & 0xFF);")),
+              + "        out.write(v & 0xFF);"),
+          new Edit("java/io/DataOutputStream", "ByteArray.setFloat(writeBuffer, 0, v);\n"
+              + "        out.write(writeBuffer, 0, 4);\n        incCount(4);", "writeInt(Float.floatToIntBits(v));"),
+          new Edit("java/io/DataOutputStream", "ByteArray.setUnsignedShort(writeBuffer, 0, v);\n"
+              + "            out.write(writeBuffer, 0, 2);", "out.write(v >>> 8 & 0xFF);\n"
+              + "            out.write(v & 0xFF);")),
       "R5", List.of(new Edit("java/util/HashSet", "map = HashMap.newHashMap(Math.max(c.size(), 12));",
           "map = new HashMap<>(Math.max((int) (c.size() / .75f) + 1, 16));")),
       "R6", List.of());
