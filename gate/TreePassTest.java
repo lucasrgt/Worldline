@@ -1,7 +1,9 @@
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.attribute.FileTime;
 import java.time.Duration;
 import java.time.Instant;
+import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -31,6 +33,16 @@ public final class TreePassTest {
             Files.delete(root.resolve("b.txt"));
             Files.writeString(root.resolve("a.txt"), "two\n");
             require(!passes.key().equals(first), "an uncommitted edit kept the key");
+            // An edit in the second of git add: equal times, so only the time of the index makes git reread.
+            FileTime second = FileTime.from(Instant.now().minus(Duration.ofHours(1)).truncatedTo(ChronoUnit.SECONDS));
+            git(root, "config", "core.trustctime", "false");
+            Files.setLastModifiedTime(root.resolve("a.txt"), second);
+            git(root, "add", "a.txt");
+            String staged = passes.key();
+            Files.writeString(root.resolve("a.txt"), "six\n");
+            Files.setLastModifiedTime(root.resolve("a.txt"), second);
+            Files.setLastModifiedTime(root.resolve(".git/index"), second);
+            require(!passes.key().equals(staged), "an edit in the second of git add kept the key");
             Path record = root.resolve(".worldline/reports/tree-passes").resolve(first);
             Files.writeString(record, Instant.now().minus(TreePass.LIFE).minus(Duration.ofMinutes(1)).toString());
             require(passes.earlier(first) == null, "an expired pass was reused");

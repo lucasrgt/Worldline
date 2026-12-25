@@ -30,7 +30,9 @@ final class TreePass {
         Path index = Files.createTempFile("worldline-tree-", ".index");
         try {
             Path current = root.resolve(git(null, "rev-parse", "--git-path", "index"));
-            if (Files.isRegularFile(current)) Files.copy(current, index, StandardCopyOption.REPLACE_EXISTING);
+            // The copy keeps the time of the index: git rereads a file that is not older than its index.
+            if (Files.isRegularFile(current)) Files.copy(current, index, StandardCopyOption.REPLACE_EXISTING,
+                    StandardCopyOption.COPY_ATTRIBUTES);
             else Files.delete(index); // git reads an empty file as a damaged index
             git(index, "add", "--all", "--", ".");
             MessageDigest digest = HexDigest.sha256();
