@@ -210,8 +210,10 @@ public final class ClientCycle {
     oraclePaths.addAll(libraries);
     String driver = javap(subjectPaths, "worldline.smoke.clientb173.ControlledClientTickSmoke");
     String backend = javap(subjectPaths, "worldline.b173.B173ClientBackend");
+    String engine = javap(subjectPaths, "worldline.b173.B173ControlledEngine");
     String direct = javap(oraclePaths, "WorldlineClientOracle");
-    require(driver.contains("B173Runtime.tick:(I)V") && backend.contains("Minecraft.runTick:()V")
+    require(driver.contains("B173Runtime.tick:(I)V") && backend.contains("B173Engine.tick:()V")
+            && engine.contains("Minecraft.runTick:()V")
             && direct.contains("net/minecraft/client/Minecraft.k:()V")
             && driver.contains("B173PhysicsProbe.slowBlocks")
             && direct.contains("OfficialPhysicsProbe.trace")
