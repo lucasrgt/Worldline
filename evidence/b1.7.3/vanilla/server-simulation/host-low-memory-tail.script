@@ -1,0 +1,21 @@
+lockstep-script 2
+# The server's own start with less memory than it asks for.
+seed 17320110707
+rand-seed 17320824101
+dist-seed 17320824102
+math-seed 17320824103
+entity-seed 17320824104
+container-seed 17320824105
+nether-rand-seed 17320824106
+nether-dist-seed 17320824107
+mobs 0
+animals 0
+preload 196
+anchor none
+nether 0
+pvp 1
+start server
+low-memory 1
+ticks 2
+observe-every 10
+digest-every 20

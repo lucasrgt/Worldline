@@ -1,0 +1,20 @@
+client-script 1
+# The game's web code without its window, sound card or servers.
+seed 17320110804
+world flat
+render frames
+rand-seed 173208200
+dist-seed 173208201
+math-seed 173208202
+entity-seed 173208203
+container-seed 173208204
+display-seed 173208205
+difficulty 2
+ticks 10
+digest-every 6
+entity-radius 24
+trace 5
+@ 0 tp 0.5 10 0.5
+@ 2 fault part resource-thread
+@ 4 fault part skins
+@ 6 fault part paid

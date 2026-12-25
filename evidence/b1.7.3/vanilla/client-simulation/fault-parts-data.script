@@ -1,0 +1,26 @@
+client-script 1
+# Values no run makes: clocks that part, maps of another size, missing names, years of play.
+seed 17320110933
+world flat
+render none
+rand-seed 951
+dist-seed 952
+math-seed 953
+entity-seed 954
+container-seed 955
+display-seed 956
+difficulty 1
+ticks 14
+digest-every 5
+entity-radius 12
+trace 5
+@ 2 fault part clock
+@ 3 fault part map-sizes
+@ 4 fault part no-names
+@ 5 fault part played
+@ 6 fault part unknown-kinds
+@ 7 fault part pack-picture
+@ 8 fault part nameless-worlds
+@ 9 fault part walk-length
+@ 10 fault part star-field
+@ 11 fault part last-played

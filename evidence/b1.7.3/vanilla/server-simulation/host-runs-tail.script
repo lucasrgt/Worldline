@@ -1,0 +1,24 @@
+lockstep-script 2
+# MinecraftServer.run over a port that is taken, an address that is none, a stop while the world is
+# prepared and a tick of more than two seconds.
+seed 17320110707
+rand-seed 17320824101
+dist-seed 17320824102
+math-seed 17320824103
+entity-seed 17320824104
+container-seed 17320824105
+nether-rand-seed 17320824106
+nether-dist-seed 17320824107
+mobs 0
+animals 0
+preload 196
+anchor none
+nether 0
+pvp 1
+ticks 6
+observe-every 10
+digest-every 20
+@ 1 part run-port-taken
+@ 2 part run-bad-address
+@ 3 part run-stopped
+@ 4 part run-late

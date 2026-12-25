@@ -1,0 +1,25 @@
+client-script 1
+# Checks of the game that its own callers never fail, given a value that only a changed game would give.
+seed 17320110804
+world flat
+render frames
+rand-seed 173208700
+dist-seed 173208701
+math-seed 173208702
+entity-seed 173208703
+container-seed 173208704
+display-seed 173208705
+awt-seam on
+difficulty 2
+ticks 16
+digest-every 6
+entity-radius 24
+trace 5
+@ 0 tp 0.5 10 0.5
+@ 2 fault part odd-tags
+@ 3 fault part odd-clock
+@ 4 fault part odd-map
+@ 6 fault part odd-terrain
+@ 8 fault part odd-panel
+@ 10 fault part odd-sizes
+@ 12 fault part clipboard

@@ -1,0 +1,19 @@
+client-script 1
+# The game's sound code without its window, sound card or servers.
+seed 17320110804
+world flat
+render frames
+rand-seed 173208100
+dist-seed 173208101
+math-seed 173208102
+entity-seed 173208103
+container-seed 173208104
+display-seed 173208105
+difficulty 2
+ticks 10
+digest-every 6
+entity-radius 24
+trace 5
+@ 0 tp 0.5 10 0.5
+@ 2 fault part sound-engine
+@ 4 fault part sound-files

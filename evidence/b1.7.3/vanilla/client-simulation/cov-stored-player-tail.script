@@ -1,0 +1,39 @@
+client-script 1
+# a player, maps, chunks and a level file with values that the game does not write
+seed 17320110803
+world flat
+render frames
+rand-seed 1732080300
+dist-seed 1732080301
+math-seed 1732080302
+entity-seed 1732080303
+container-seed 1732080304
+display-seed 1732080305
+difficulty 2
+ticks 60
+digest-every 20
+entity-radius 24
+trace 5
+@ 0 fill -10 6 -10 10 9 10 1 0
+@ 0 fill -10 10 -10 10 18 10 0 0
+@ 0 clear
+@ 0 tp 0.5 10 0.5
+@ 0 time 1000
+@ 1 give 0 5 1 0
+@ 3 stored player Inventory/0/Slot=b:99
+@ 5 give 0 5 1 0
+@ 6 stored player Inventory/0/Slot=b:105
+@ 7 give 0 5 1 0
+@ 8 stored player Inventory/0/id=s:3000
+@ 9 stored player SpawnX=i:3
+@ 10 stored player SpawnX=i:3 SpawnY=i:64
+@ 12 stored map scale=b:9
+@ 13 stored map scale=b:-2
+@ 14 stored map width=s:64 height=s:64
+@ 15 stored map width=s:64
+@ 16 stored map height=s:64
+@ 18 stored chunk 0 0 -Data -SkyLight -BlockLight
+@ 19 stored chunk 0 0 -Entities -TileEntities
+@ 20 stored chunk 0 0 Entities=list Entities/0=c Entities/0/id=t:Nobody TileEntities=list TileEntities/0=c TileEntities/0/id=t:Nothing
+@ 22 stored level SpawnY=i:-3
+@ 23 stored level -LevelName -Time -LastPlayed -RandomSeed

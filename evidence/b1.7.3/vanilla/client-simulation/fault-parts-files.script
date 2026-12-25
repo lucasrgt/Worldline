@@ -1,0 +1,26 @@
+client-script 1
+# The game's own file code over folders no run of the world leaves: names with capitals, a busy
+# exchange, files that refuse to move, a freed region file, and half-converted Alpha worlds.
+seed 17320110933
+world flat
+render none
+rand-seed 951
+dist-seed 952
+math-seed 953
+entity-seed 954
+container-seed 955
+display-seed 956
+difficulty 1
+ticks 14
+digest-every 5
+entity-radius 12
+trace 5
+@ 2 fault part stats-names
+@ 3 fault part stats-busy
+@ 4 fault part level-refused
+@ 5 fault part pack-folder
+@ 6 fault part regions-freed
+@ 7 fault part alpha-loader
+@ 8 fault part alpha-again
+@ 9 fault part worlds-odd
+@ 10 fault part map-numbers
