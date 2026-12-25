@@ -11,12 +11,14 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Stream;
 
-/** Keeps docs/ indexed, every maintained page front-mattered, and progress vocabulary off public pages. */
+/** Keeps docs/ indexed, its links whole, its pages front-mattered, and progress vocabulary off public pages. */
 final class DocsCheck {
     private static final List<String> FIELDS = List.of("title: ", "description: ", "status: ", "since: ");
     private static final List<String> FRONTMATTER = List.of("reference", "concepts", "guides");
     private static final List<String> PUBLIC = List.of("README.md", "AGENTS.md", "docs/README.md",
             "docs/STATUS.md", "docs/reference", "docs/concepts", "docs/guides", "evidence");
+    private static final List<String> ROOT_PAGES = List.of("README.md", "AGENTS.md", "CHANGELOG.md",
+            "CONTRIBUTING.md", "SECURITY.md");
     private static final Pattern STEP = Pattern.compile("\\bstep\\(\\s*\"([a-z0-9-]+)\"");
     /** A step whose name holds the word that is kept off public pages; the page describes it in words. */
     private static final Set<String> UNNAMED = Set.of("mile" + "stone-surfaces");
@@ -27,10 +29,14 @@ final class DocsCheck {
         Path docs = root.resolve("docs");
         String index = Files.readString(docs.resolve("README.md"), StandardCharsets.UTF_8);
         List<String> problems = new ArrayList<>();
+        List<Path> linked = new ArrayList<>();
+        for (String page : ROOT_PAGES) linked.add(root.resolve(page));
         int pages = 0;
         for (Path page : files(docs)) {
             String relative = docs.relativize(page).toString().replace('\\', '/');
-            if (!relative.endsWith(".md") || relative.startsWith("history/")) continue;
+            if (!relative.endsWith(".md")) continue;
+            linked.add(page);
+            if (relative.startsWith("history/")) continue;
             pages++;
             if (!relative.equals("README.md") && !index.contains("](" + relative + ")"))
                 problems.add("unlisted in docs/README.md: " + relative);
@@ -39,6 +45,7 @@ final class DocsCheck {
             if (fronted && !frontmatter(Files.readString(page, StandardCharsets.UTF_8)))
                 problems.add("missing frontmatter: " + relative);
         }
+        problems.addAll(new DocsLinkCheck().problems(root, linked));
         for (String step : undocumentedSteps(Files.readString(root.resolve("gate/RepositoryVerify.java"),
                 StandardCharsets.UTF_8), Files.readString(docs.resolve("reference/gate.md"), StandardCharsets.UTF_8)))
             problems.add("docs/reference/gate.md does not name the gate step " + step);

@@ -7,7 +7,7 @@ final class HarnessSelfTests {
     private static final List<String> TESTS = List.of(
             "AdapterKindCheckTest", "CacheLockTest", "CaseDependenciesTest", "CaseFleetTest", "CaseLedgerTest",
             "ChangedPlanTest", "CollectionSwapCheckTest", "CommitPolicyTest", "ConflictMarkerCheckTest",
-            "CrossCheckTest", "DocValueTest", "EnvReferenceCheckTest", "EvidencePinLegacyTest",
+            "CrossCheckTest", "DocsLinkCheckTest", "DocValueTest", "EnvReferenceCheckTest", "EvidencePinLegacyTest",
             "EvidencePinTest", "FlakeHistoryTest", "FreezeProofTest", "GameJdkResealTest", "GameSlotsTest",
             "HarnessRelease8CheckTest", "LineEndingCheckTest", "LockstepScriptTest", "ManifestCaseKeysTest",
             "MiniJsonTest", "NoticesCheckTest", "OracleConsumerCheckTest", "PlaytestParityCheckTest",

@@ -113,7 +113,7 @@ measured times run alone.
 1. `conflict-markers`, `line-endings`, `configuration`, `oracle-consumers`, `evidence-pins`, `docs`,
    `doc-values`, `env-reference`, `responsibilities`, `commit-policy`, `ratchets`, `source-policy`: conflict marker
    hygiene, tool code that would write a file with the platform line separator, configuration, the
-   consumer contract, PIN hashes, the docs index, computed documentation values, the
+   consumer contract, PIN hashes, the docs index and links, computed documentation values, the
    [environment variable reference](environment.md), package owners, commit history, one-way
    counts, and file budgets and source quality. `source-policy` also checks that each path a workflow
    hashes for a cache key matches a tracked file. The cheap checks come first, so a line that is too

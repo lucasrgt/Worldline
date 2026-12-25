@@ -80,7 +80,7 @@ reproducible outputs as evidence.
   `org.lazuria.playtest` (`WorldlineSpec` is `PlaytestSpec`, `Worldline.*` is `Playtest.*`), the
   CLI command is `worldline playtest` (`worldline testkit` works for one release), output keys say
   `WORLDLINE_PLAYTEST_`, and the Gradle plugin is `org.lazuria.playtest` with a `playtest {}` block.
-  The [rename map](docs/reference/playtest/RENAME-MAP.md) lists every name, alias and kept name.
+  The [rename map](docs/reference/playtest-rename-map.md) lists every name, alias and kept name.
 - **Foreign UI:** Generic foreign UI test contract under `games/b1.7.3/adapters/client/contract-src/foreignui/testing/`,
   with Butter as reference consumer ([guide](docs/guides/foreign-ui.md)).
 - **Release documentation:** Added [Getting started](docs/guides/getting-started.md) and

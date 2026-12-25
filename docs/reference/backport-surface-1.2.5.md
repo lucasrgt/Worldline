@@ -16,7 +16,7 @@ aggregate calling-mod counts (never third-party mod identifiers or filenames).
 ## Inputs and deduplication
 
 `ModScan backport-surface` merges member calls from the local, community, and union 1.2.5 corpora
-against the Calamus [`era-correspondence 1`](era-correspondence.md) table and the official 1.2.5
+against the Calamus [`era-correspondence 1`](../../contracts/formats/era-correspondence.format) table and the official 1.2.5
 and Beta 1.7.3 JAR bytecode graphs (`EraJarIndex` and `EraDeltaClassifier`).
 
 ```sh
