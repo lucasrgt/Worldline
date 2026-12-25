@@ -1,3 +1,10 @@
+---
+title: Forced states in the lockstep scripts
+description: How the Beta 1.7.3 lockstep scripts run branches that need a fault, a stored value or a direct call, and what such a run does not show.
+status: stable
+since: 2.0
+---
+
 # Forced states
 
 Some branches of Beta 1.7.3 run only when something goes wrong, or when a value is one that the game never
@@ -57,9 +64,9 @@ copies of them, and numbers near the ones that the method compares with. The twi
 the same order, so one seed gives both the same values. A seed that starts with `f` first changes what the
 method looks at. One that starts with `g` also lets the objects that the method asks give drawn answers.
 
-`DirectSearch` found the seeds. It tries many of them on the official JAR and keeps those that run a branch no
-earlier one ran. The search is a tool for writing cases. A frozen case holds only the seeds it
-found, and no search runs when the case plays.
+The seeds were found by trying many of them on the official JAR and keeping those that ran a branch no earlier
+one ran. A frozen case holds only the seeds that were kept. No search runs when the case plays, and
+the harness has no command for one, because calls with drawn values can start threads without end.
 
 ### Made states
 

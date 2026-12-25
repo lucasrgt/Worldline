@@ -1729,8 +1729,8 @@ and 26 connect cases beside the real-window ones.
 defects that no case detected ([Sensitivity sweep](sensitivity-sweep.md)). The suite now has <!-- worldline:value manifest.b173.vanilla.client-simulation.headless -->120<!-- /worldline:value --> headless
 and <!-- worldline:value manifest.b173.vanilla.client-simulation.connect -->36<!-- /worldline:value --> connect cases beside the real-window ones.
 
-- Tested branches of the game code: `15,873` -> **<!-- worldline:value account.b173.client.tested -->15,931<!-- /worldline:value -->** of <!-- worldline:value account.b173.client.total -->18,030<!-- /worldline:value -->, or
-  **<!-- worldline:value account.b173.client.tested_pct -->92.2%<!-- /worldline:value -->** of the reachable ones (`91.9%` before).
+- Tested branches of the game code: `15,873` -> **<!-- worldline:value account.b173.client.tested -->17,240<!-- /worldline:value -->** of <!-- worldline:value account.b173.client.total -->18,030<!-- /worldline:value -->, or
+  **<!-- worldline:value account.b173.client.tested_pct -->100.0%<!-- /worldline:value -->** of the reachable ones (`91.9%` before).
 - Known gaps (`rare-state`): `51` -> **<!-- worldline:value account.b173.client.rare_state -->0<!-- /worldline:value -->**. Seven branches could not be closed: no code of the
   game can bring them about, so they are in the account as `guard`, each with its reason.
 - Every branch that remains is in the
@@ -2193,7 +2193,7 @@ processes; connect mode pairs the client with the untouched 1.2.5 official serve
 Headless alone (<!-- worldline:value manifest.125.vanilla.client-simulation.headless -->28<!-- /worldline:value --> runs) covers `logic` `199,034 / 240,293` (82.8%) instructions and
 `16,931 / 23,886` (70.9%) branches (`network` 8.3% instructions / 5.2% branches). Adding the <!-- worldline:value manifest.125.vanilla.client-simulation.connect -->7<!-- /worldline:value -->
 connect runs brings `logic` to <!-- worldline:value pin.125.vanilla.client-simulation.cov.official.logic.instructions.comma -->204,399 / 240,293<!-- /worldline:value --> (<!-- worldline:value pin.125.vanilla.client-simulation.cov.official.logic.instructions.pct -->85.1%<!-- /worldline:value -->) instructions and <!-- worldline:value pin.125.vanilla.client-simulation.cov.official.logic.branches.comma -->17,477 / 23,886<!-- /worldline:value --> (<!-- worldline:value pin.125.vanilla.client-simulation.cov.official.logic.branches.pct -->73.2%<!-- /worldline:value -->)
-branches (<!-- worldline:value cov.125.client.cat.logic.reach_branches -->17,477 / 23,381<!-- /worldline:value --> = **<!-- worldline:value cov.125.client.cat.logic.reach_branches.pct -->74.7%<!-- /worldline:value -->** after subtracting the <!-- worldline:value cov.125.client.cat.logic.dead_b -->505<!-- /worldline:value --> dead `logic` branches verified by
+branches (<!-- worldline:value cov.125.client.cat.logic.reach_branches -->17,477 / 23,304<!-- /worldline:value --> = **<!-- worldline:value cov.125.client.cat.logic.reach_branches.pct -->75.0%<!-- /worldline:value -->** after subtracting the <!-- worldline:value cov.125.client.cat.logic.dead_b -->582<!-- /worldline:value --> dead `logic` branches verified by
 `UnreachableLedgerCheck --strict` in `census/unreachable/unreachable.tsv`), and `network` to
 <!-- worldline:value pin.125.vanilla.client-simulation.cov.official.network.instructions.comma -->8,912 / 12,985<!-- /worldline:value --> (<!-- worldline:value pin.125.vanilla.client-simulation.cov.official.network.instructions.pct -->68.6%<!-- /worldline:value -->) instructions and <!-- worldline:value pin.125.vanilla.client-simulation.cov.official.network.branches.comma -->454 / 843<!-- /worldline:value --> (<!-- worldline:value pin.125.vanilla.client-simulation.cov.official.network.branches.pct -->53.9%<!-- /worldline:value -->) branches:
 
@@ -2215,7 +2215,7 @@ branches (<!-- worldline:value cov.125.client.cat.logic.reach_branches -->17,477
 
 Remaining uncovered official 1.2.5 client code falls into clear buckets:
 
-- **Dead code proven in `unreachable.tsv` (<!-- worldline:value unreachable.125.client.dead_branches -->665<!-- /worldline:value --> branches / <!-- worldline:value unreachable.125.client.dead_methods -->180<!-- /worldline:value --> methods total; <!-- worldline:value cov.125.client.cat.logic.dead_b -->505<!-- /worldline:value --> branches / <!-- worldline:value cov.125.client.cat.logic.dead_m -->91<!-- /worldline:value -->
+- **Dead code proven in `unreachable.tsv` (<!-- worldline:value unreachable.125.client.dead_branches -->770<!-- /worldline:value --> branches / <!-- worldline:value unreachable.125.client.dead_methods -->180<!-- /worldline:value --> methods total; <!-- worldline:value cov.125.client.cat.logic.dead_b -->582<!-- /worldline:value --> branches / <!-- worldline:value cov.125.client.cat.logic.dead_m -->91<!-- /worldline:value -->
   methods in `logic`):** closed-JAR RTA and bytecode constant proofs (`ChunkProviderLoadOrGenerate`
   84, `EntityRenderer` 22, `Entity` 21, `Minecraft` 17, `LongHashMapEntry` 14, `IntHashMapEntry`
   14, `ChunkProviderEnd` 11, `ComponentStrongholdRightTurn` 10, `World` 8, `ChunkProviderHell` 7,
