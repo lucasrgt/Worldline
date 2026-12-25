@@ -56,13 +56,15 @@ final class ClientstepPartData {
     return out.toString();
   }
 
+  private static final int STAR_CORNERS = 780 * 6; // the stars the fixed seed keeps, two triangles each
+
   /** The corners of the stars as they reach the graphics library: a fixed picture, built from one seed. */
   private static String starField(net.minecraft.client.Minecraft mc) {
     ClientstepReflect.call(mc.renderGlobal, RenderGlobal.class, "@m:net/minecraft/src/RenderGlobal:renderStars:()V");
     int[] raw = (int[]) ClientstepReflect.get(Tessellator.instance, Tessellator.class,
         "@f:net/minecraft/src/Tessellator:rawBuffer");
     int hash = 1;
-    for (int corner = 0; corner < 3000; corner++) {
+    for (int corner = 0; corner < STAR_CORNERS; corner++) {
       for (int axis = 0; axis < 3; axis++) {
         hash = 31 * hash + raw[corner * 8 + axis];
       }

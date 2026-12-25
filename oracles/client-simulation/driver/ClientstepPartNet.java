@@ -189,8 +189,19 @@ final class ClientstepPartNet {
     NetworkManager closing = manager(new Listener(), new Refusing(true));
     set(closing, "@f:net/minecraft/src/NetworkManager:isServerTerminating", Boolean.TRUE);
     new NetworkReaderThread(closing, "part").run();
-    return out + "reader" + state(closing) + " count=" + (NetworkManager.numReadThreads - readers) + ","
-        + (NetworkManager.numWriteThreads - writers);
+    counted(NetworkManager.numReadThreads - readers, NetworkManager.numWriteThreads - writers);
+    return out + "reader" + state(closing);
+  }
+
+  /**
+   * Each thread counts itself in once and out once. The recompiled writer counts out on every turn, a known fault of
+   * the decompiler (docs/concepts/recompile-defects.md), so the two twins cannot share a trace of this number.
+   * Its turns take 100 ms and the part ends it by the clock, so only the sign of the wrong count is fixed.
+   */
+  private static void counted(int read, int written) {
+    boolean official = !NetworkManager.class.getName().startsWith("net.minecraft.");
+    ClientstepScript.require(read == 0 && (official ? written == 0 : written < 0),
+        (official ? "official" : "recompiled") + " thread counts are " + read + " and " + written);
   }
 
   private static void stopAfter(final NetworkManager manager, final long millis) {

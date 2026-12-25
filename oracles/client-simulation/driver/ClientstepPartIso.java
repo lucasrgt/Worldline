@@ -106,12 +106,38 @@ final class ClientstepPartIso {
     draw(window);
     new ThreadRunIsoClient(window).run(); // makes the buffers, shows two pictures and ends
     out.append("shown=").append(window.shown);
+    idle(window);
     Set<Thread> before = new HashSet<>(Thread.getAllStackTraces().keySet());
     window.func_1272_b(); // the window is closed, so its nine threads end at once
     Set<Thread> started = new HashSet<>(Thread.getAllStackTraces().keySet());
     started.removeAll(before);
     started.forEach(ClientstepPartWeb::join);
     return out.append(" saves=").append(new File(home, "saves").list().length).toString();
+  }
+
+  /** One turn of the drawing thread's loop with nothing to draw, in every run: the empty list ends the loop. */
+  private static void idle(CanvasIsomPreview window) {
+    String running = "@f:net/minecraft/src/CanvasIsomPreview:running";
+    String list = "@f:net/minecraft/src/CanvasIsomPreview:imageBufferList";
+    int[] asked = new int[1];
+    Object kept = get(window, list);
+    ClientstepReflect.set(window, CanvasIsomPreview.class, list, new java.util.AbstractList<Object>() {
+      @Override
+      public Object get(int index) {
+        throw new IllegalStateException("an empty list was read");
+      }
+
+      @Override
+      public int size() {
+        asked[0]++;
+        ClientstepReflect.set(window, CanvasIsomPreview.class, running, false);
+        return 0;
+      }
+    });
+    ClientstepReflect.set(window, CanvasIsomPreview.class, running, true);
+    window.run();
+    ClientstepReflect.set(window, CanvasIsomPreview.class, list, kept);
+    ClientstepScript.require(asked[0] == 1, "the idle loop asked its list " + asked[0] + " times");
   }
 
   /** The picture of one chunk, drawn twice, and of a place whose chunk is not loaded. */
