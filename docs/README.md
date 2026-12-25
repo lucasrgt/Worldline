@@ -81,10 +81,13 @@ Every page under `docs/` outside `docs/history/` is listed here; the gate fails 
   leads to
 - [Client simulation](reference/client-simulation.md): the client lockstep recorder, `client-script` and `client-trace`
   - [Client simulation formats](reference/client-simulation/formats.md)
+  - [Client simulation evidence](reference/client-simulation/evidence.md)
   - [Client simulation coverage](reference/client-simulation/coverage.md)
   - [Client simulation in a real window](reference/client-simulation/window.md)
   - [Client simulation connect mode](reference/client-simulation/connect.md)
   - [Client simulation loader variants](reference/client-simulation/variants.md)
+  - [Client simulation for Minecraft 1.2.5](reference/client-simulation/minecraft-1.2.5.md)
+  - [Client simulation seams](reference/client-simulation/seams.md)
 - [Worldgen](reference/worldgen.md): the terrain recorder, `terrain-trace 1`
 - [Saves](reference/saves.md): the save-format recorder, `saves-digest 1` and `saves-schema 1`
 - [Mod scan](reference/mod-scan.md): `modscan-report 1`, `mod-inventory 1` and `mod-conflicts 1`
