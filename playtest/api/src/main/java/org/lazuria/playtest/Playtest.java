@@ -110,6 +110,15 @@ public final class Playtest {
     public static Fixture empty(int x, int y, int z) { return Fixture.empty(x, y, z); }
 
     public static Pos pos(int x, int y, int z) { return new Pos(x, y, z); }
+    /** A slot of a mod's machine by the role its machine map names, such as {@code slot("input")}. */
+    public static ContainerSlot slot(String role) { return new RoleSlot(role, -1); }
+    /** One slot of a role that has several, counted from 0. */
+    public static ContainerSlot slot(String role, int index) {
+        if (index < 0) throw new IllegalArgumentException("a slot index counts from 0, not " + index);
+        return new RoleSlot(role, index);
+    }
+    public static Fluid fluid(String key) { return new Fluid(key); }
+    public static Fluid gas(String key) { return new Fluid(key); }
     /**
      * A block by key: a vanilla one such as {@code b1.7.3:chest}, or a mod's, such as
      * {@code examplemod:ruby_block}, which is looked up in the game when the test uses it. It matches

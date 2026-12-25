@@ -3,12 +3,13 @@ package org.lazuria.playtest;
 import java.lang.reflect.Method;
 import java.lang.reflect.Modifier;
 import java.net.URL;
-import java.security.CodeSource;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.function.Function;
 import org.lazuria.playtest.vanilla.Blocks;
 
@@ -19,6 +20,8 @@ public final class Registry {
     private final List<PlaytestExtension> extensions;
     private final Map<Class<?>, Function<GameContext, ?>> contexts = new HashMap<>();
     private final Map<String, int[]> rotations = new HashMap<>();
+    private final List<FluidAdapter> fluids = new ArrayList<>(), gases = new ArrayList<>();
+    private final List<EnergyAdapter> energy = new ArrayList<>();
     private boolean complete;
 
     private Registry(List<PlaytestExtension> extensions) { this.extensions = extensions; }
@@ -67,6 +70,35 @@ public final class Registry {
         return this;
     }
 
+    /** Reads {@code handle.tank(name)} of the machines this adapter covers. */
+    public Registry fluids(FluidAdapter adapter) { return add(fluids, adapter); }
+    /** Reads {@code handle.gas(name)} of the machines this adapter covers. */
+    public Registry gases(FluidAdapter adapter) { return add(gases, adapter); }
+    /** Reads {@code handle.energy()} of the machines this adapter covers. */
+    public Registry energy(EnergyAdapter adapter) { return add(energy, adapter); }
+
+    private <T> Registry add(List<T> adapters, T adapter) {
+        if (adapter == null) throw new NullPointerException("adapter");
+        open();
+        adapters.add(adapter); return this;
+    }
+
+    /** Null when no adapter covers the block. */
+    FluidAdapter tanks(BlockAt block, boolean gas) {
+        for (FluidAdapter adapter : gas ? gases : fluids) if (adapter.covers(block)) return adapter;
+        return null;
+    }
+    EnergyAdapter energy(BlockAt block) {
+        for (EnergyAdapter adapter : energy) if (adapter.covers(block)) return adapter;
+        return null;
+    }
+
+    static IllegalStateException uncovered(String kind, BlockAt block) {
+        return new IllegalStateException("no " + kind + " adapter for " + block.context().machines().name(block)
+                + "\n\n  Add an adapter for its " + kind + " API to extensions in playtest.toml,\n"
+                + "  or read the raw value with tileEntity().nbt(key).");
+    }
+
     private void open() { if (complete) throw new IllegalStateException("register runs before the tests"); }
 
     <T> T context(Class<T> type, GameContext game) {
@@ -94,20 +126,23 @@ public final class Registry {
         for (PlaytestExtension extension : extensions) {
             if (!mod.equals(extension.mod())) continue;
             known = true;
-            URL found = resource(extension.getClass(), "playtest/" + file);
-            if (found != null) return ProjectSources.lines(found);
+            List<String> lines = new ExtensionFiles(extension).lines(file);
+            if (lines != null) return lines;
         }
         if (!known) throw new IllegalStateException("no extension of the mod " + mod + " is installed");
         return null;
     }
 
-    /** From the extension's own JAR: another one may hold a file of the same name. */
-    private static URL resource(Class<?> extension, String name) {
-        CodeSource source = extension.getProtectionDomain().getCodeSource();
-        try {
-            for (URL found : Collections.list(extension.getClassLoader().getResources(name)))
-                if (source != null && found.toString().contains(source.getLocation().toString())) return found;
-        } catch (java.io.IOException unreadable) { throw new java.io.UncheckedIOException(unreadable); }
-        return null;
+    /** The machine maps that the extensions ship. */
+    List<MachineMap> machines() {
+        List<MachineMap> maps = new ArrayList<>();
+        Set<URL> read = new HashSet<>();
+        for (PlaytestExtension extension : extensions) {
+            ExtensionFiles files = new ExtensionFiles(extension);
+            if (files.source() == null || !read.add(files.source())) continue;
+            for (String name : files.list("machines", ".toml"))
+                maps.add(MachineMap.parse(name.substring(name.indexOf('/') + 1), files.lines(name)));
+        }
+        return maps;
     }
 }

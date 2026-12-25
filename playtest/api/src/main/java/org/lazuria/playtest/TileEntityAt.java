@@ -43,6 +43,17 @@ public final class TileEntityAt {
         return data;
     }
 
+    /**
+     * Replaces one value of what the block entity saves, such as {@code put("BurnTime", 200)}, and loads it
+     * again. The key is one of {@link #nbt()}, and an {@code Integer} takes the type the key has in the game.
+     */
+    public TileEntityAt put(String key, Object value) {
+        if (!nbt().containsKey(key)) throw new IllegalArgumentException(this + " saves no " + key + "; it saves "
+                + String.join(", ", nbt().keySet()));
+        world.setSavedData(position, java.util.Collections.singletonMap(key, value));
+        return this;
+    }
+
     @Override public String toString() {
         String id = id();
         return id == null ? "no block entity at " + position : id + " at " + position;

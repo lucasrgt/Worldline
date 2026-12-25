@@ -25,6 +25,7 @@ public final class GameContext extends RunContext {
     private PlacedFixture fixture;
     private final Registry registry = Registry.active();
     private final Map<Class<?>, Object> extensions = new HashMap<>();
+    private Machines machines;
 
     private GameContext(TestContext context) { super(context); }
 
@@ -235,6 +236,9 @@ public final class GameContext extends RunContext {
         if (value == null) extensions.put(type, value = registry.context(type, this));
         return type.cast(value);
     }
+
+    Registry registry() { return registry; }
+    Machines machines() { return machines == null ? machines = new Machines(registry) : machines; }
 
     private WorldActions actions() { flush(); return new WorldActions(this); }
 

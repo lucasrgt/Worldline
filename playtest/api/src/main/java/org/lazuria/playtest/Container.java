@@ -37,7 +37,8 @@ public final class Container {
         BlockState block = world.block(position);
         if (!slot.belongsTo(block)) throw new IllegalArgumentException(slot + " belongs to "
                 + slot.container() + ", not " + Blocks.keyOf(block) + " at " + position);
-        return slot.index();
+        GameContext game = GameContext.active();
+        return game == null ? slot.index() : slot.index(new BlockAt(game, position));
     }
 
     private int range(int slot) {

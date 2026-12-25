@@ -1,10 +1,12 @@
 package worldline.testkit;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.TreeMap;
 import org.lazuria.playtest.TestRuntimeProvider;
 import org.lazuria.playtest.TestRuntimeRequest;
 import org.lazuria.playtest.TestRuntimeSession;
@@ -16,10 +18,14 @@ import worldline.api.GamePlayer;
 import worldline.api.GamePosition;
 import worldline.api.GameWorld;
 import worldline.api.ItemCensus;
+import worldline.api.RemoteItemStack;
 import worldline.api.RuntimeState;
 import worldline.api.WorldSource;
 
-/** Worlds that hold what is written to them and a clock, and nothing else. */
+/**
+ * Worlds that hold what is written to them and a clock, and nothing else. The block {@code examplemod:pump} is a
+ * machine with six slots and the saved numbers {@code water} and {@code energy}.
+ */
 final class BuildingRuntimeProvider implements TestRuntimeProvider {
     int opened, closed;
 
@@ -36,6 +42,8 @@ final class BuildingRuntimeProvider implements TestRuntimeProvider {
 
     private static final class World implements AutomatedMinecraftRuntime, GameWorld {
         private final Map<BlockPosition, BlockState> blocks = new HashMap<>();
+        private final Map<String, RemoteItemStack> items = new HashMap<>();
+        private final Map<String, Map<String, Object>> data = new HashMap<>();
         private final GamePlayer player = new Player();
         private long time;
 
@@ -50,6 +58,7 @@ final class BuildingRuntimeProvider implements TestRuntimeProvider {
         @Override public int blockId(String key) {
             return key.equals("examplemod:pump") ? 200 : key.equals("examplemod:lamp") ? 201 : -1;
         }
+        @Override public List<String> modNames() { return Arrays.asList("examplemod:lamp", "examplemod:pump"); }
         @Override public long time() { return time; }
         @Override public void setTime(long value) { time = value; }
         @Override public BlockState block(BlockPosition at) { return blocks.getOrDefault(at, new BlockState(0, 0)); }
@@ -66,6 +75,22 @@ final class BuildingRuntimeProvider implements TestRuntimeProvider {
                 if (at.x() < low.x() || at.y() < low.y() || at.z() < low.z()
                         || at.x() > high.x() || at.y() > high.y() || at.z() > high.z()) found.add(at);
             return found;
+        }
+        @Override public int containerSize(BlockPosition at) { return block(at).legacyId() == 200 ? 6 : -1; }
+        @Override public RemoteItemStack containerSlot(BlockPosition at, int slot) {
+            return items.get(at + "#" + slot);
+        }
+        @Override public void setContainerSlot(BlockPosition at, int slot, RemoteItemStack stack) {
+            items.put(at + "#" + slot, stack);
+        }
+        @Override public String tileEntityId(BlockPosition at) { return containerSize(at) < 0 ? null : "Pump"; }
+        @Override public Map<String, Object> savedData(BlockPosition at) {
+            if (containerSize(at) < 0) return null;
+            return data.computeIfAbsent(at.toString(), key -> new TreeMap<>(Map.of("water", 0, "energy", 0)));
+        }
+        @Override public boolean setSavedData(BlockPosition at, Map<String, Object> values) {
+            savedData(at).putAll(values);
+            return true;
         }
         @Override public List<GameEntity> entities() { return Collections.emptyList(); }
         @Override public ItemCensus items() { return ItemCensus.empty(); }

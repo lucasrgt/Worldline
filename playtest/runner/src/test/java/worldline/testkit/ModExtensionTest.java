@@ -20,12 +20,14 @@ import org.lazuria.playtest.PlaytestSpec;
 import org.lazuria.playtest.Registry;
 import org.lazuria.playtest.Rotation;
 import org.lazuria.playtest.vanilla.Blocks;
+import org.lazuria.playtest.vanilla.Items;
 import static org.lazuria.playtest.Expect.expect;
 import static org.lazuria.playtest.Expect.expectAtEnd;
 import static org.lazuria.playtest.Expect.given;
 import static org.lazuria.playtest.Playtest.block;
 import static org.lazuria.playtest.Playtest.empty;
 import static org.lazuria.playtest.Playtest.game;
+import static org.lazuria.playtest.Playtest.slot;
 import static org.lazuria.playtest.Playtest.test;
 
 /** Matchers, context extensions, rotation tables and packaged files of a mod's own extension. */
@@ -167,6 +169,9 @@ public final class ModExtensionTest {
         Files.write(classes.resolve("playtest/fixtures/line.fixture"), Arrays.asList("# line 1 x 1 x 2", "",
                 "0 0 0  b1.7.3:stone", "0 0 1  examplemod:pump:3"));
         Files.write(classes.resolve("playtest/fixtures/bad.fixture"), Arrays.asList("# bad 1 x 1 x 1", "0 0 stone"));
+        Files.createDirectories(classes.resolve("playtest/machines"));
+        Files.write(classes.resolve("playtest/machines/pump.toml"), Arrays.asList("block = \"examplemod:pump\"",
+                "[slots]", "battery = 2"));
         Files.write(classes.resolve("playtest/environments/late.toml"), Collections.singletonList("time = 18000"));
         try (URLClassLoader loader = new URLClassLoader(new URL[] {classes.toUri().toURL()},
                 ModExtensionTest.class.getClassLoader())) {
@@ -176,6 +181,8 @@ public final class ModExtensionTest {
                 test("t", game().environment("examplemod:late").fixture("examplemod:line").run(ctx -> {
                     expect(ctx.runtime().world().time()).toBe(18000L);
                     expect(ctx.rel(0, 0, 1)).toBe(block("examplemod:pump").meta(3));
+                    ctx.rel(0, 0, 1).container().put(slot("battery"), Items.COAL);
+                    expect(ctx.rel(0, 0, 1).container().get(2)).toBe(Items.COAL);
                 }));
                 test("bad", game().fixture("examplemod:bad").run(ctx -> {}));
                 test("none", game().fixture("examplemod:tank").run(ctx -> {}));

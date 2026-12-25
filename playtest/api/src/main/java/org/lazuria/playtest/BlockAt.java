@@ -56,6 +56,11 @@ public final class BlockAt implements Place {
     /** The block entity here, which may be absent. */
     public TileEntityAt tileEntity() { context.flush(); return new TileEntityAt(context.runtime().world(), pos); }
 
+    /** A tank of the machine here, as its machine map names it. */
+    public Tank tank(String name) { return new Tank(this, name, false); }
+    public Tank gas(String name) { return new Tank(this, name, true); }
+    public EnergyPort energy() { return new EnergyPort(this); }
+
     public BlockAt offset(int dx, int dy, int dz) {
         return context.block(pos.x() + dx, pos.y() + dy, pos.z() + dz);
     }

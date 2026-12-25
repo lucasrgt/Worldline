@@ -22,6 +22,8 @@ public final class Expect {
     public static ChunkExpectation expect(ChunkAt actual) { return new ChunkExpectation(actual); }
     public static <E> ListExpectation<E> expect(Collection<E> actual) { return new ListExpectation<>(actual); }
     /** A value read once. For one that later ticks change, give a lambda: {@code expect(() -> value)}. */
+    public static TankExpectation expect(Tank actual) { return new TankExpectation(actual); }
+    public static EnergyExpectation expect(EnergyPort actual) { return new EnergyExpectation(actual); }
     public static <T> Expectation<T> expect(T actual) { return new Expectation<>(actual); }
     /** A value read for each check, and again after every tick of {@code within} and {@code throughout}. */
     public static <T> LiveExpectation<T> expect(CheckedValue<T> value) { return new LiveExpectation<>(value); }
@@ -34,6 +36,8 @@ public final class Expect {
     public static RegionExpectation given(Region actual) { return expect(actual).asSetup(); }
     public static DroppedItemsExpectation given(DroppedItems actual) { return expect(actual).asSetup(); }
     public static ChunkExpectation given(ChunkAt actual) { return expect(actual).asSetup(); }
+    public static TankExpectation given(Tank actual) { return expect(actual).asSetup(); }
+    public static EnergyExpectation given(EnergyPort actual) { return expect(actual).asSetup(); }
 
     public static <T> Expectation<T> given(T actual) { return expect(actual).asSetup(); }
 

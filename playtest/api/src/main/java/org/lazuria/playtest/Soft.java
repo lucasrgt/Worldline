@@ -19,6 +19,8 @@ public final class Soft {
     public DroppedItemsExpectation expect(DroppedItems actual) { return own(Expect.expect(actual)); }
     public WorldEffectsExpectation expect(WorldEffects actual) { return own(Expect.expect(actual)); }
     public ChunkExpectation expect(ChunkAt actual) { return own(Expect.expect(actual)); }
+    public TankExpectation expect(Tank actual) { return own(Expect.expect(actual)); }
+    public EnergyExpectation expect(EnergyPort actual) { return own(Expect.expect(actual)); }
     public <E> ListExpectation<E> expect(Collection<E> actual) { return own(Expect.expect(actual)); }
     public <T> Expectation<T> expect(T actual) { return own(Expect.expect(actual)); }
     public <T> LiveExpectation<T> expect(CheckedValue<T> actual) { return own(Expect.expect(actual)); }
