@@ -80,6 +80,8 @@ Every page under `docs/` outside `docs/history/` is listed here; the gate fails 
 - [Forced states](reference/forced-states.md): the parts, stored values and direct calls that reach the branches no play
   leads to
 - [Client simulation](reference/client-simulation.md): the client lockstep recorder, `client-script` and `client-trace`
+  - [Client simulation coverage](reference/client-simulation/coverage.md)
+  - [Client simulation in a real window](reference/client-simulation/window.md)
 - [Worldgen](reference/worldgen.md): the terrain recorder, `terrain-trace 1`
 - [Saves](reference/saves.md): the save-format recorder, `saves-digest 1` and `saves-schema 1`
 - [Mod scan](reference/mod-scan.md): `modscan-report 1`, `mod-inventory 1` and `mod-conflicts 1`
