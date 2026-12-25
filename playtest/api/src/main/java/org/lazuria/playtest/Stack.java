@@ -4,7 +4,7 @@ import org.lazuria.playtest.vanilla.Blocks;
 import org.lazuria.playtest.vanilla.Items;
 import worldline.api.RemoteItemStack;
 
-/** An item stack read from a container slot. */
+/** An item stack in a slot or on the ground. */
 public final class Stack {
     private final int legacyId, count, damage;
 
@@ -24,8 +24,10 @@ public final class Stack {
     public int legacyId() { return legacyId; }
     public int count() { return count; }
     public int damage() { return damage; }
+
+    /** True for a stack of this item; without a damage value, of any variant or wear. */
     public boolean is(ItemType item) {
-        return item != null && item.legacyId() == legacyId && item.damage() == damage;
+        return item != null && item.legacyId() == legacyId && (!item.variant() || item.damage() == damage);
     }
 
     @Override public boolean equals(Object other) {

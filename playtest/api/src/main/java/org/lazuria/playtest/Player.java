@@ -15,8 +15,8 @@ public final class Player {
 
     /** Moves the player so its feet stand at the bottom centre of the block at (x, y, z). */
     public Player moveTo(int x, int y, int z) { return moveTo(new Pos(x, y, z)); }
-    public Player moveTo(Pos pos) {
-        if (pos == null) throw new NullPointerException("pos");
+    public Player moveTo(Place place) {
+        Pos pos = place.pos();
         context.flush();
         gamePlayer().teleport(new GamePosition(pos.x() + 0.5D, pos.y() + gamePlayer().eyeHeight(), pos.z() + 0.5D));
         return this;
@@ -29,11 +29,8 @@ public final class Player {
 
     /** Looks at the centre of a block, so {@code ctx.input()} clicks land on it when it is in reach. */
     public Player lookAt(int x, int y, int z) { return lookAt(new Pos(x, y, z)); }
-    public Player lookAt(BlockAt block) {
-        if (block == null) throw new NullPointerException("block"); return lookAt(block.pos());
-    }
-    public Player lookAt(Pos pos) {
-        if (pos == null) throw new NullPointerException("pos");
+    public Player lookAt(Place place) {
+        Pos pos = place.pos();
         GamePosition eyes = position();
         double x = pos.x() + 0.5D - eyes.x(), y = pos.y() + 0.5D - eyes.y(), z = pos.z() + 0.5D - eyes.z();
         return look(Math.toDegrees(Math.atan2(-x, z)), -Math.toDegrees(Math.atan2(y, Math.sqrt(x * x + z * z))));
@@ -55,9 +52,14 @@ public final class Player {
     /** The stack in the hand; null when it is empty. */
     public Stack heldItem() { context.flush(); return Stack.from(gamePlayer().heldItem()); }
 
-    public PlayerInventory inventory() { context.flush(); return new PlayerInventory(gamePlayer().items()); }
+    public PlayerInventory inventory() { context.flush(); return new PlayerInventory(context); }
     public int health() { context.flush(); return gamePlayer().health(); }
     public GamePosition position() { context.flush(); return gamePlayer().position(); }
+
+    /** The block the player stands in. */
+    public Pos pos() { context.flush(); return Entity.standing(gamePlayer().feet()); }
+
+    GameContext context() { return context; }
 
     /** The neutral runtime handle, for the methods this class does not repeat. */
     public GamePlayer gamePlayer() {

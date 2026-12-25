@@ -14,6 +14,7 @@ final class ItemVariant implements ItemType {
     @Override public String key() { return base.key(); }
     @Override public int legacyId() { return base.legacyId(); }
     @Override public int damage() { return damage; }
+    @Override public boolean variant() { return true; }
     @Override public ItemType damage(int value) { return new ItemVariant(base, value); }
     @Override public boolean equals(Object other) {
         return other instanceof ItemVariant && ((ItemVariant) other).base.equals(base)

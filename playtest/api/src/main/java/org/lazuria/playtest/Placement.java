@@ -28,7 +28,8 @@ public final class Placement {
     public BlockAt at(int x, int y, int z) { return at(new Pos(x, y, z)); }
 
     /** Places the block, then writes the chosen metadata over what the block chose on placement. */
-    public BlockAt at(Pos pos) {
+    public BlockAt at(Place place) {
+        Pos pos = place.pos();
         BlockAt block = context.block(pos);
         block.set(metadata == null ? type : type.meta(metadata));
         if (metadata != null && block.state().metadata() != metadata

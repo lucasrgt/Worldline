@@ -4,7 +4,7 @@ import org.lazuria.playtest.vanilla.Blocks;
 import worldline.api.BlockState;
 
 /** The block at one position of this test's world; every read sees the current block. */
-public final class BlockAt {
+public final class BlockAt implements Place {
     private final GameContext context;
     private final Pos pos;
 
@@ -13,7 +13,7 @@ public final class BlockAt {
         this.context = context; this.pos = pos;
     }
 
-    public Pos pos() { return pos; }
+    @Override public Pos pos() { return pos; }
 
     /** The block here now. */
     public BlockState state() {

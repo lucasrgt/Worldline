@@ -20,9 +20,11 @@ public final class TileEntityAt {
      * {@code nbt("Items.0.id")} of a chest; null when it saves no such value. Byte, short and int
      * values are {@code Integer}; compounds are maps and lists are lists.
      */
-    public Object nbt(String path) {
+    public Object nbt(String path) { return step(nbt(), path); }
+
+    static Object step(Map<String, Object> data, String path) {
         if (path == null) throw new NullPointerException("path");
-        Object value = nbt();
+        Object value = data;
         for (String part : path.split("\\.", -1)) {
             if (value instanceof Map) value = ((Map<?, ?>) value).get(part);
             else if (value instanceof List && part.matches("[0-9]{1,6}")) {
