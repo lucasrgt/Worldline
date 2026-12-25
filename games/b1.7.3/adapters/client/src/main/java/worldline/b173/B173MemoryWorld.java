@@ -26,21 +26,21 @@ import net.minecraft.src.WorldProvider;
 @SuppressWarnings("rawtypes")
 final class B173MemoryWorld implements ISaveHandler, IChunkLoader {
     private static final int HEIGHT = 128;
-    private static final int STONE_TOP = 64;
+    private static final int STONE_TOP = 64, GROUND = 8;
     private final WorldInfo info;
     private final B173VirtualFileSystem files;
     private final Map<String, byte[]> chunks = new HashMap<>();
-    private final boolean generated;
+    private final B173Terrain terrain;
     private byte[] level;
 
-    B173MemoryWorld(long seed, String name, B173VirtualFileSystem files, boolean generated) {
+    B173MemoryWorld(long seed, String name, B173VirtualFileSystem files, B173Terrain terrain) {
         info = new WorldInfo(seed, name);
-        if (generated) info.setSpawn(0, 64, 0);
+        if (terrain == B173Terrain.GENERATED) info.setSpawn(0, 64, 0);
         else info.setSpawn(8, 65, 8);
-        this.files = files; this.generated = generated;
+        this.files = files; this.terrain = terrain;
     }
 
-    boolean generated() { return generated; }
+    boolean generated() { return terrain == B173Terrain.GENERATED; }
 
     public WorldInfo loadWorldInfo() {
         files.record("world.loadInfo");
@@ -59,9 +59,12 @@ final class B173MemoryWorld implements ISaveHandler, IChunkLoader {
         files.record("chunk.load");
         byte[] saved = chunks.get(key(world, chunkX, chunkZ));
         if (saved != null) return kept(ChunkLoader.loadChunkIntoWorldFromCompound(world, read(saved)));
-        if (generated) return null;
+        if (generated()) return null;
         byte[] blocks = new byte[16 * HEIGHT * 16];
-        for (int x = 0; x < 16; x++) {
+        if (terrain == B173Terrain.EMPTY) {
+            if (chunkX == 0 && chunkZ == 0)
+                blocks[GROUND << 11 | GROUND << 7 | STONE_TOP] = (byte) Block.bedrock.blockID;
+        } else for (int x = 0; x < 16; x++) {
             for (int z = 0; z < 16; z++) {
                 for (int y = 0; y <= STONE_TOP; y++) {
                     blocks[x << 11 | z << 7 | y] =

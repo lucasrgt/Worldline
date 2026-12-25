@@ -17,6 +17,7 @@ import org.lwjgl.input.Mouse;
 import org.lwjgl.opengl.Display;
 import worldline.b173.B173Engine;
 import worldline.b173.B173HostedRuntimeProvider;
+import worldline.b173.B173Terrain;
 import worldline.cli.WorldlineCli;
 
 /**
@@ -100,17 +101,18 @@ public final class ClientstepSpecs implements B173Engine {
     return mc;
   }
 
-  /** The steps of Minecraft.startWorld, on the save folder of the loader and a flat stone world. */
+  /** The steps of Minecraft.startWorld, on the save folder of the loader and a world of the test. */
   @Override
-  public void open(String name, long seed, boolean generated) {
+  public void open(String name, long seed, B173Terrain terrain) {
     leave();
+    mc.gameSettings.difficulty = 0;
     reseed(seed);
     this.name = name;
     this.seed = seed;
     worlds++;
-    world = new ClientstepSpecWorld(folder(), seed, name, generated);
+    world = new ClientstepSpecWorld(folder(), seed, name, terrain);
     enter();
-    if (generated)
+    if (terrain == B173Terrain.GENERATED)
       mc.thePlayer.setLocationAndAngles(0.5D, mc.theWorld.findTopSolidBlock(0, 0) + mc.thePlayer.yOffset, 0.5D,
           0.0F, 0.0F);
     else

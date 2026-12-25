@@ -5,6 +5,7 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import net.minecraft.client.Minecraft;
 import net.minecraft.src.Entity;
 import net.minecraft.src.EntityItem;
 import net.minecraft.src.IInventory;
@@ -13,11 +14,10 @@ import worldline.api.BlockPosition;
 import worldline.api.BlockState;
 import worldline.api.GameEntity;
 import worldline.api.GamePosition;
-import worldline.api.GameWorld;
 import worldline.api.ItemCensus;
 
 /** Neutral live world handle over the controlled mapped world. */
-final class B173World implements GameWorld {
+final class B173World extends B173WorldSetup {
     private final B173ClientBackend owner;
     private B173Player player;
     private final B173ModKeys keys = new B173ModKeys();
@@ -185,9 +185,5 @@ final class B173World implements GameWorld {
         require(position); return B173Actions.power(world(), position);
     }
 
-    private static void require(BlockPosition position) {
-        if (position == null) throw new NullPointerException("position");
-    }
-
-    private World world() { return owner.client().theWorld; }
+    @Override Minecraft client() { return owner.client(); }
 }

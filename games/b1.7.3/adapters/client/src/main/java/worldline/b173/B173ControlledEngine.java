@@ -57,16 +57,16 @@ final class B173ControlledEngine implements B173Engine {
         return client;
     }
 
-    @Override public void open(String name, long seed, boolean generated) {
+    @Override public void open(String name, long seed, B173Terrain terrain) {
         this.name = name; this.seed = seed;
-        save = new B173MemoryWorld(seed, name, files, generated);
+        save = new B173MemoryWorld(seed, name, files, terrain);
         EntityPlayerSP player = enter();
-        if (generated) {
+        if (terrain == B173Terrain.GENERATED) {
             surface(client.theWorld, player);
             return;
         }
         player.setLocationAndAngles(8.5D, 66.0D, 8.5D, 0.0F, 0.0F);
-        require(client.theWorld.getBlockId(X, 64, Z) == Block.stone.blockID, "fixture stone missing");
+        require(client.theWorld.getBlockId(X, 64, Z) != 0, "fixture ground missing");
     }
 
     /** Generates the chunks the game loads around the spawn, in its order, and puts the player on the ground. */

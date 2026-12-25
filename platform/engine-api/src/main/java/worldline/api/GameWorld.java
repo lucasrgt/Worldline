@@ -173,6 +173,53 @@ public interface GameWorld {
         throw new UnsupportedOperationException("redstone power is not supported by this runtime");
     }
 
+    /** Sets the time of day in ticks, and the light of the sky with it. */
+    default void setTime(long time) {
+        throw new UnsupportedOperationException("setting the time is not supported by this runtime");
+    }
+
+    /** Rain, or rain with thunder, or neither, from now until it is set again. */
+    default void setWeather(boolean rain, boolean thunder) {
+        throw new UnsupportedOperationException("setting the weather is not supported by this runtime");
+    }
+
+    /** 0 peaceful, 1 easy, 2 normal or 3 hard, from now on. */
+    default void setDifficulty(int difficulty) {
+        throw new UnsupportedOperationException("setting the difficulty is not supported by this runtime");
+    }
+
+    /** Where a player without a bed appears. */
+    default BlockPosition spawnPoint() {
+        throw new UnsupportedOperationException("the spawn point is not supported by this runtime");
+    }
+
+    default void setSpawnPoint(BlockPosition position) {
+        throw new UnsupportedOperationException("the spawn point is not supported by this runtime");
+    }
+
+    /**
+     * Writes a structure as if the world had been saved with it: a block does not react before all of
+     * them stand, and then each is told about its neighbours. Returns the positions of blocks the game
+     * does not keep, such as a torch without a wall.
+     */
+    default List<BlockPosition> build(Map<BlockPosition, BlockState> blocks) {
+        throw new UnsupportedOperationException("structures are not supported by this runtime");
+    }
+
+    /**
+     * Writes these keys of the data that the block entity at {@code position} saves, in the form
+     * {@link #savedData(BlockPosition)} returns; an {@code Integer} takes the type the key has in the
+     * game. The other keys stay. Returns false when there is no block entity.
+     */
+    default boolean setSavedData(BlockPosition position, Map<String, Object> data) {
+        throw new UnsupportedOperationException("saved data writes are not supported by this runtime");
+    }
+
+    /** The loaded blocks other than air that are outside the box between two corners. */
+    default List<BlockPosition> blocksOutside(BlockPosition low, BlockPosition high) {
+        throw new UnsupportedOperationException("block searches are not supported by this runtime");
+    }
+
     /** The names installed mods gave their blocks and items, for the message of a key nobody registered. */
     default List<String> modNames() { return Collections.emptyList(); }
 
