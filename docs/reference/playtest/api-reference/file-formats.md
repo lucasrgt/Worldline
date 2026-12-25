@@ -184,12 +184,12 @@ observe min-ticks 60
 | --- | --- | --- |
 | `worldline-scenario 2` | yes | First non-comment line |
 | `name <id>` | yes | `[a-z0-9][a-z0-9._-]*`; also names the scratch directory |
-| `domain <domain>` | yes | `server-simulation`, `client-simulation`, `protocol`, `worldgen`, `saves` or `rendering` |
+| `domain <domain>` | yes | `server-simulation`, `lighting`, `client-simulation`, `protocol`, `worldgen`, `saves` or `rendering` |
 | `game <version>` | no | Default and only accepted value: `b1.7.3` |
 | `variant <variant>` | no | `vanilla` (default) or `loader+mod[+mod...]`; mod ids are sorted and must be unique |
 | `<option> <value>` | no | A shorthand option from the table below; each option once |
 | `option <key> <value>` | no | Any other option key, `[a-z0-9][a-z0-9._-]*` |
-| `@ <tick> <op> [args...]` | no | A tick-scheduled input (`server-simulation`, `client-simulation`) |
+| `@ <tick> <op> [args...]` | no | A tick-scheduled input (`server-simulation`, `lighting`, `client-simulation`) |
 | `step <op> [args...]` | no | A declarative step (other domains and mod variants) |
 | `observe <kind> [args...]` | no | An assertion on the recorded trace |
 
@@ -236,6 +236,12 @@ Version 1 ops: `set`, `fluid`, `use`, `ignite`, `break`, `spawn`, `item`. Versio
 `swing`, `sneak`, `wake`, `chat`, `sign`, `pset`, `pitem`, `pspawn`. Arguments are those of the
 [server lockstep script](../../server-simulation/formats.md#script-format-lockstep-script-1).
 
+#### lighting (vanilla)
+
+The options, steps and rules of `server-simulation`. The compiled script also has
+`observe-light-updates 1`, so the trace has a `midlight` line for each light update between two
+ticks.
+
 #### client-simulation (vanilla)
 
 | Option | Default | Rule |
@@ -269,7 +275,7 @@ Steps are `@` lines with ticks from 0 to `ticks`. Ops: `key`, `mouse`, `wheel`, 
 
 | Option | Default | Rule |
 | --- | --- | --- |
-| `case` | `fresh-world` | `fresh-world`, `fresh-world-stop`, `scripted-world`, `scripted-world-stop`, `roundtrip-reload`, `roundtrip-reload-stop`, `autosave-unload-reload` |
+| `case` | `fresh-world` | `fresh-world`, `fresh-world-stop`, `scripted-world`, `scripted-world-stop`, `roundtrip-reload`, `roundtrip-reload-stop`, `autosave-unload-reload`, `level-dat-old-missing`, `level-dat-old-corrupt`, `corrupt-region-recovery`, `chunk-unload-save-reload`, `nether-regions`, `nether-regions-reload`, `multi-player-sessions`, `session-lock-contention`, `alpha-to-mcregion-convert`, `maps-worldsaveddata`, `maps-worldsaveddata-reload`, `tile-entities-edge-values`, `tile-entities-edge-reload`, `level-dat-atomic-swap`, `region-edge-limits`, `region-cache-eviction`, `all-entities-roundtrip`, `all-entities-reload`, `nbt-edge-and-guards`, `maps-bounds-and-sync`, `night-fight-at-4096` |
 
 `step` lines are copied into the compiled spec. The official run uses only `case`.
 

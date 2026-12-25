@@ -39,7 +39,8 @@ public final class DomainTraceDiff {
         if (header.startsWith("probe-trace ")) {
             return scan(domain, expectedLabel, leftLines, actualLabel, rightLines, Mode.PROBE);
         }
-        if (domain == EvidenceDomain.SERVER_SIMULATION || header.startsWith("lockstep-trace ")) {
+        if (domain == EvidenceDomain.SERVER_SIMULATION || domain == EvidenceDomain.LIGHTING
+                || header.startsWith("lockstep-trace ")) {
             return scan(domain, expectedLabel, leftLines, actualLabel, rightLines, Mode.LOCKSTEP);
         }
         if (domain == EvidenceDomain.CLIENT_SIMULATION || header.startsWith("client-trace ")) {

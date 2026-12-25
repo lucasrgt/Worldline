@@ -3,6 +3,7 @@ package worldline.testapi;
 import java.util.Arrays;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -12,9 +13,17 @@ import worldline.testmodel.ScenarioAction;
 
 /** Domain compilers for rendering, worldgen, saves, protocol, and mod probes. */
 final class ScenarioDomainCompilers {
-    private static final Set<String> SAVES_CASES = new HashSet<String>(Arrays.asList(
+    /** The cases of evidence/b1.7.3/vanilla/saves/index.txt, in its order. */
+    static final Set<String> SAVES_CASES = new LinkedHashSet<String>(Arrays.asList(
             "fresh-world", "fresh-world-stop", "scripted-world", "scripted-world-stop",
-            "roundtrip-reload", "roundtrip-reload-stop", "autosave-unload-reload"));
+            "roundtrip-reload", "roundtrip-reload-stop", "autosave-unload-reload",
+            "level-dat-old-missing", "level-dat-old-corrupt", "corrupt-region-recovery",
+            "chunk-unload-save-reload", "nether-regions", "nether-regions-reload",
+            "multi-player-sessions", "session-lock-contention", "alpha-to-mcregion-convert",
+            "maps-worldsaveddata", "maps-worldsaveddata-reload", "tile-entities-edge-values",
+            "tile-entities-edge-reload", "level-dat-atomic-swap", "region-edge-limits",
+            "region-cache-eviction", "all-entities-roundtrip", "all-entities-reload",
+            "nbt-edge-and-guards", "maps-bounds-and-sync", "night-fight-at-4096"));
     private static final Set<String> RENDER_DIRECTIVES = new HashSet<String>(Arrays.asList(
             "armor", "hotbar", "inv", "chest-item", "furnace-item", "craft-item",
             "furnace-state", "fill", "block", "sign", "spawner", "mob", "drop",

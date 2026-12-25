@@ -1,6 +1,10 @@
 package worldline.testapi;
 
+import java.nio.file.Files;
+import java.nio.file.Paths;
+import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.List;
 import worldline.testmodel.CompiledScenario;
 import worldline.testmodel.EvidenceDomain;
 import worldline.testmodel.EvidenceScenario;
@@ -11,10 +15,11 @@ public final class ScenarioApiTest {
     private ScenarioApiTest() {
     }
 
-    public static void main(String[] arguments) {
+    public static void main(String[] arguments) throws Exception {
         variantValidation();
         builderAndRoundTrip();
         compileServerV1AndV2();
+        compileLighting();
         compileOtherDomains();
         compileProbeVariants();
         rejectInvalidInputs();
@@ -97,7 +102,16 @@ public final class ScenarioApiTest {
         require(c2.content().contains("@ 1 login 0 alice 1"), "v2 login op");
     }
 
-    private static void compileOtherDomains() {
+    private static void compileLighting() throws Exception {
+        String header = "worldline-scenario 2\nname light-pair\ndomain lighting\nseed 17320110707\n"
+                + "ticks 2\npreload 0\nanchor none\ndigest-every 2\n@ 1 set 0 100 0 89 0\n";
+        CompiledScenario light = ScenarioCompiler.compile(ScenarioFormat.parse(header));
+        require("lockstep-script 1".equals(light.targetFormat()), "lighting format");
+        require(light.content().contains("digest-every 2\nobserve-light-updates 1\n@ 1 set 0 100 0 89 0\n"),
+                "a lighting script records the light updates: " + light.content());
+    }
+
+    private static void compileOtherDomains() throws Exception {
         EvidenceScenario client = Scenarios.scenario("walk")
                 .domain(EvidenceDomain.CLIENT_SIMULATION)
                 .seed(99L)
@@ -137,6 +151,11 @@ public final class ScenarioApiTest {
                 .domain(EvidenceDomain.SAVES)
                 .saveCase("fresh-world")
                 .build();
+        List<String> frozen = new ArrayList<String>();
+        for (String line : Files.readAllLines(Paths.get("evidence/b1.7.3/vanilla/saves/index.txt")))
+            if (line.startsWith("case ")) frozen.add(line.split(" ")[1]);
+        require(frozen.equals(new ArrayList<String>(ScenarioDomainCompilers.SAVES_CASES)),
+                "a scenario file reaches every frozen save case");
         CompiledScenario cs = ScenarioCompiler.compile(saves);
         require("saves-spec 1".equals(cs.targetFormat()), "saves format");
         require("fresh-world".equals(cs.metadata("case")), "saves case");

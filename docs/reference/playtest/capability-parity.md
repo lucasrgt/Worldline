@@ -25,7 +25,7 @@ The engine column names an [evidence domain](../domains.md), a loader variant fr
 ## Matrix
 
 <!-- worldline:parity-table -->
-41 capabilities: 15 `exists`, 9 `partial`, 17 `planned`.
+41 capabilities: 16 `exists`, 9 `partial`, 16 `planned`.
 
 | Capability | Engine | SDK surface | Status | Proof | Docs |
 | --- | --- | --- | --- | --- | --- |
@@ -40,7 +40,7 @@ The engine column names an [evidence domain](../domains.md), a loader variant fr
 | `client-input-and-clients` | `client-simulation` | `game().client()`, `ctx.input()`, `ctx.player(i).client()` | planned |  | [`docs/guides/playtest/learn/client-input.md`](../../guides/playtest/learn/client-input.md) |
 | `client-seams-observation` | `client-seams` | `ctx.sounds()`, `expect(sounds).toInclude(event)` | planned |  |  |
 | `lighting-spec-runtime` | `lighting` | `runtime.provider = "b1.7.3-server-light"`, `ctx.runtime()` | partial | [`evidence/b1.7.3/vanilla/protocol/smokes/b173-static-light-transport-cycle/smoke.properties`](../../../evidence/b1.7.3/vanilla/protocol/smokes/b173-static-light-transport-cycle/smoke.properties) | [`docs/reference/playtest/api-reference/ui-and-runtime-api.md`](api-reference/ui-and-runtime-api.md) |
-| `lighting-scenario` | `lighting` | `worldline-scenario 2 domain lighting` | planned |  |  |
+| `lighting-scenario` | `lighting` | `worldline-scenario 2 domain lighting`, `worldline playtest diff lighting` | exists | [`playtest/api/src/test/java/worldline/testapi/ScenarioApiTest.java`](../../../playtest/api/src/test/java/worldline/testapi/ScenarioApiTest.java) | [`docs/reference/playtest/api-reference/file-formats.md`](api-reference/file-formats.md) |
 | `wire-session-transcript` | `wire` | `worldline-scenario 2 domain protocol`, `wire/session.trace`, `worldline playtest diff protocol` | partial | [`playtest/runner/src/test/java/worldline/testkit/PlaytestRunnerTest.java`](../../../playtest/runner/src/test/java/worldline/testkit/PlaytestRunnerTest.java) | [`docs/reference/playtest/api-reference/file-formats.md`](api-reference/file-formats.md) |
 | `wire-packet-assertions` | `wire` | `ctx.packets()`, `expect(packets).toInclude(packet(key))` | planned |  |  |
 | `protocol-scenario` | `protocol` | `worldline-scenario 2 domain protocol`, `worldline playtest run` | exists | [`playtest/api/src/test/java/worldline/testapi/ScenarioApiTest.java`](../../../playtest/api/src/test/java/worldline/testapi/ScenarioApiTest.java) | [`docs/reference/playtest/api-reference/file-formats.md`](api-reference/file-formats.md) |

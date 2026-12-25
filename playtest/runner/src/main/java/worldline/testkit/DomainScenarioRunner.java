@@ -96,7 +96,7 @@ public final class DomainScenarioRunner {
         }
         Path root = options.repositoryRoot();
         EvidenceDomain domain = scenario.domain();
-        if (domain == EvidenceDomain.SERVER_SIMULATION) {
+        if (domain == EvidenceDomain.SERVER_SIMULATION || domain == EvidenceDomain.LIGHTING) {
             Map<String, String> env = new LinkedHashMap<String, String>();
             env.put("WORLDLINE_LOCKSTEP_SCRIPT", compiledFile.toAbsolutePath().toString());
             env.put("WORLDLINE_LOCKSTEP_PROCESSES", "2");

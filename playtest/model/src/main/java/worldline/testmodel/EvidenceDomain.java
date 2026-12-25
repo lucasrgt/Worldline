@@ -1,8 +1,10 @@
 package worldline.testmodel;
 
-/** The six Worldline 2.0 evidence domains. */
+/** The evidence domains a scenario file can use. */
 public enum EvidenceDomain {
     SERVER_SIMULATION("server-simulation", "lockstep-trace", "tick"),
+    /** Server lockstep that also records every light update between two ticks. */
+    LIGHTING("lighting", "lockstep-trace", "tick"),
     CLIENT_SIMULATION("client-simulation", "client-trace", "tick"),
     PROTOCOL("protocol", "wire-trace", "packet"),
     WORLDGEN("worldgen", "terrain-trace", "chunk"),

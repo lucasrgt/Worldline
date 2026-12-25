@@ -40,7 +40,7 @@ public final class ScenarioCompiler {
             return ScenarioDomainCompilers.compileProbe(scenario);
         }
         EvidenceDomain domain = scenario.domain();
-        if (domain == EvidenceDomain.SERVER_SIMULATION) {
+        if (domain == EvidenceDomain.SERVER_SIMULATION || domain == EvidenceDomain.LIGHTING) {
             return compileServerSimulation(scenario);
         }
         if (domain == EvidenceDomain.CLIENT_SIMULATION) {
@@ -108,6 +108,9 @@ public final class ScenarioCompiler {
         out.append("anchor ").append(anchor).append('\n');
         out.append("ticks ").append(ticks).append('\n');
         out.append("digest-every ").append(digestEvery).append('\n');
+        if (scenario.domain() == EvidenceDomain.LIGHTING) {
+            out.append("observe-light-updates ").append(1).append('\n');
+        }
 
         Set<String> allowed = version2 ? LOCKSTEP_V2_OPS : LOCKSTEP_V1_OPS;
         for (ScenarioAction step : sortedTickSteps(scenario.steps(), 1, ticks, allowed)) {
