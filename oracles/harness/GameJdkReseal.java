@@ -31,6 +31,14 @@ import java.util.concurrent.TimeUnit;
  */
 final class GameJdkReseal {
   private static final String L = "oracles/client-simulation/ClientLockstep.java";
+  /** What the render steps compile and read; {@code GameJdkResealTest} holds it against RenderOracle's own list. */
+  static final List<String> RENDER = List.of("oracles/rendering/", "toolchains/",
+      "games/b1.7.3/artifacts/minecraft-b1.7.3-client.properties", "oracles/harness/HexDigest.java",
+      "oracles/harness/JvmThroughput.java", "oracles/harness/CompileStamp.java", "oracles/harness/VerifyMode.java",
+      "oracles/harness/GameSlots.java", "oracles/harness/BoundedSleep.java", "oracles/harness/TwinJava.java",
+      "oracles/harness/GameJdk.java", "oracles/harness/ObservedHashes.java", "oracles/harness/SensitivityRun.java");
+  private static final List<String> TREES = List.of("gate/", "platform/", "playtest/", "games/", "loaders/",
+      "toolchains/", "census/", "oracles/");
 
   record Step(String id, boolean local, String command, List<String> entries) { }
 
@@ -197,8 +205,9 @@ final class GameJdkReseal {
 
   /**
    * The input key of a step: its command, the canonical JDK, and the path and blob id of every file of its
-   * entries' producers. A step without entries (the gate, the census, render) keys on the trees it builds and
-   * reads. The evidence a step writes is never an input, so a finished step stays current.
+   * entries' producers. A step without entries keys on what it builds and reads: every tree for the gate and the
+   * census, {@link #RENDER} for the render steps. The evidence a step writes is never an input, so a finished
+   * step stays current.
    */
   static String key(Path root, Step step, String canonical, Properties manifest) throws Exception {
     List<String> paths = new ArrayList<>();
@@ -206,8 +215,7 @@ final class GameJdkReseal {
       for (String producer : manifest.getProperty(entry + ".producers", "").split(","))
         if (!producer.isBlank()) paths.add(producer.trim());
     if (step.entries().isEmpty())
-      paths.addAll(List.of("gate/", "platform/", "playtest/", "games/", "loaders/", "toolchains/", "census/",
-          "oracles/"));
+      paths.addAll(step.id().startsWith("render") ? RENDER : TREES);
     paths.add(step.command().split(" ")[0]);
     Map<String, String> fields = new LinkedHashMap<>();
     fields.put("command", step.command());

@@ -31,12 +31,22 @@ public final class GameJdkResealTest {
           && GameJdkReseal.key(root, wire, "8", manifest).equals(w), "a producer edit did not move exactly its step");
       CaseLedgerTest.require(!GameJdkReseal.key(root, gate, "8", manifest).equals(g),
           "the gate step ignores oracles/");
+      GameJdkReseal.Step render = find("render");
+      String v = GameJdkReseal.key(root, render, "8", manifest);
+      write(root, "oracles/wire/W.java", "3");
+      CaseLedgerTest.require(GameJdkReseal.key(root, render, "8", manifest).equals(v),
+          "the wire moved the render key");
+      write(root, "oracles/rendering/scenes/a.scene", "1");
+      CaseLedgerTest.require(!GameJdkReseal.key(root, render, "8", manifest).equals(v),
+          "a scene moved no render key");
+      write(root, "oracles/wire/W.java", "1");
       CaseLedgerTest.require(!GameJdkReseal.key(root, wire, "21", manifest).equals(w),
           "the canonical JDK is not keyed");
     } finally {
       SafeTreeDelete.delete(root);
     }
     everyPinHasAStep();
+    renderInputsAreComplete();
     System.out.println("  reseal step keys self-test: passed");
   }
 
@@ -60,6 +70,23 @@ public final class GameJdkResealTest {
       }
     missing.removeAll(jdk.secondaryEntries());
     CaseLedgerTest.require(missing.isEmpty(), "no reseal step and not secondary: " + missing);
+  }
+
+  /** Every tracked file that the render oracle names outside its own tree is an input of the render steps. */
+  private static void renderInputsAreComplete() throws Exception {
+    Path root = Path.of("").toAbsolutePath().normalize(), tree = root.resolve("oracles/rendering");
+    Set<String> named = new TreeSet<>();
+    try (var files = Files.walk(tree)) {
+      for (Path file : files.filter(path -> path.toString().endsWith(".java")).toList()) {
+        var match = java.util.regex.Pattern.compile("\"((?:gate|platform|playtest|games|loaders|toolchains|census"
+            + "|oracles)/[^\"]+)\"").matcher(Files.readString(file));
+        while (match.find())
+          if (Files.exists(root.resolve(match.group(1)))) named.add(match.group(1));
+      }
+    }
+    named.removeIf(path -> GameJdkReseal.RENDER.stream().anyMatch(input -> (path + "/").startsWith(input)
+        || path.equals(input)));
+    CaseLedgerTest.require(named.isEmpty(), "render reads files outside its reseal key: " + named);
   }
 
   private static GameJdkReseal.Step find(String id) {
