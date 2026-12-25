@@ -67,8 +67,7 @@ A failed check points at its line, as `pump-line.scenario:9`.
 ## Fixture files
 
 A fixture file is a small structure that a test builds before its first tick. It lives in `src/playtest/fixtures/`,
-ends in `.fixture`, and is usually written by [`playtest export`](../../../guides/playtest/learn/worlds-and-fixtures.md#capture-a-structure-with-playtest-export). Fixture files are planned
-for 2.0.
+ends in `.fixture`, and is usually written by [`playtest export`](../../../guides/playtest/learn/worlds-and-fixtures.md#capture-a-structure-with-playtest-export).
 
 ```playtest-fixture title="src/playtest/fixtures/pump_line.fixture"
 # pump_line 9 x 4 x 5
@@ -113,7 +112,7 @@ leaves them out. Spawn them in the test with `ctx.spawn(type, at)` and `ctx.spaw
 
 `{…}` sets the block entity of a block that has one: chest contents, furnace fuel, sign text. Playtest writes the
 block entity's `id` and its `x`, `y` and `z` itself; leave them out. The data is written like the game's NBT, in this
-subset:
+subset; `playtest export` leaves out what a new block has anyway, such as empty slots and a damage of 0:
 
 | Written as | Value |
 | --- | --- |

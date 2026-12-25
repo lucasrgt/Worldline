@@ -1,0 +1,5 @@
+# the worst night of the year
+time = 18000
+thunder = true
+difficulty = 3
+spawn = [4, 65, 4]

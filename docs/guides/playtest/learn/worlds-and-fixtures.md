@@ -68,13 +68,18 @@ The default is 173.
 Build the structure in a normal Beta 1.7.3 world, note two opposite corners, and export it:
 
 ```bash
-playtest export --world ~/.minecraft/saves/Lab --from 100 64 -20 --to 108 67 -16 --name pump_line
+playtest export --world ~/.minecraft/saves/Lab --from 100 64 -20 --to 108 67 -16 --name pump_line \
+    --block 200=examplemod:pump --block 201=examplemod:tank
 ```
 
 ```playtest-output
- EXPORT  pump_line  9 x 4 x 5  180 blocks
+ EXPORT  pump_line  9 x 4 x 5  61 blocks
  wrote src/playtest/fixtures/pump_line.fixture
 ```
+
+Beta 1.7.3 saves a block as a number and nothing else, so name each mod block in the box with `--block ID=KEY`. A block
+that has no name stops the export with its number and position, and nothing is written. The export only reads the world,
+and it writes over a fixture of the same name. Leave the world in the game first, so that all of it is saved.
 
 The file is text, one line per block that is not air: its position from the lowest corner, the block, and the block
 entity data such as chest contents. Commit it with your specs and review its diff like code:
@@ -129,8 +134,10 @@ test("the pump line fills the tank", game().fixture("pump_line").run(ctx -> {
 
 _Positions count from the fixture's lowest corner, wherever the fixture is placed in the world._
 
-Playtest places the fixture on flat ground at the same spot in every run. A missing file fails with
-`fixture pump_line not found in src/playtest/fixtures`.
+Playtest places the fixture on flat ground at the same spot in every run, in front of the player. All of its blocks
+stand before any of them reacts, as if the world had been saved with it. A missing file fails with
+`fixture pump_line not found in src/playtest/fixtures`, and a wrong line with its number, such as `pump_line.fixture:4`.
+A fixture needs flat ground, so it can't be combined with `worldgen()`.
 
 > [!WARNING]
 > Address a fixture only through `ctx.rel`, never with world coordinates: a rotated or sealed fixture lands

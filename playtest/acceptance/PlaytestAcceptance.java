@@ -16,7 +16,8 @@ import java.util.stream.Stream;
  *
  * <p>The client case runs input/InputSpec.java, which plays with the keyboard and mouse,
  * saves/SaveSpec.java, which saves worlds and opens them again, and world/WorldSpec.java, which checks sounds,
- * particles and generated terrain, and actions/ActionSpec.java, which clicks, ticks and spawns.
+ * particles and generated terrain, actions/ActionSpec.java, which clicks, ticks and spawns, and
+ * fixtures/FixtureSpec.java, which builds structures, sets the weather and shares a world between tests.
  *
  * <p>The ruby case runs ruby/RubyBlockSpec.java with the examplemod probe built from
  * loaders/probes/examplemod and requires its three tests to pass.
@@ -27,8 +28,9 @@ public final class PlaytestAcceptance {
   static final String RUBY = "playtest/acceptance/ruby/RubyBlockSpec.java";
   static final List<String> CLIENT = List.of("playtest/acceptance/input/InputSpec.java",
       "playtest/acceptance/saves/SaveSpec.java", "playtest/acceptance/world/WorldSpec.java",
-      "playtest/acceptance/actions/ActionSpec.java");
-  static final int CLIENT_TESTS = 44;
+      "playtest/acceptance/actions/ActionSpec.java", "playtest/acceptance/fixtures/FixtureSpec.java");
+  static final List<String> FIXTURES = List.of("--sources=playtest/acceptance/fixtures/project");
+  static final int CLIENT_TESTS = 89;
   final Path root = Path.of("").toAbsolutePath().normalize();
   final Path build = root.resolve(".worldline/acceptance");
   final Path classes = root.resolve(".worldline/build/classes");
@@ -71,7 +73,7 @@ public final class PlaytestAcceptance {
         "Tests  1 failed | 0 passed"))
       require(defect.contains(part), "the defect run does not show: " + part);
     String played = runSpec("client", compile("client-spec-classes", "8", CLIENT.stream().map(root::resolve).toList(),
-        List.of(module("api"), module("testmodel"), module("testapi"))), adapter, libraries, List.of(), 0, List.of());
+        List.of(module("api"), module("testmodel"), module("testapi"))), adapter, libraries, List.of(), 0, FIXTURES);
     require(played.contains("Tests  0 failed | " + CLIENT_TESTS + " passed"), "the client run did not pass");
     String ruby = runSpec("ruby", compile("ruby-spec-classes", "8", List.of(root.resolve(RUBY)),
         List.of(module("api"), module("testmodel"), module("testapi"))), adapter, libraries, List.of(), 0,
@@ -81,7 +83,7 @@ public final class PlaytestAcceptance {
       require(ruby.contains(part), "the ruby run does not show: " + part);
     System.out.println("playtest acceptance passed");
     System.out.println("  furnace control: pass; defect " + DEFECT + ": fails at tick 101");
-    System.out.println("  keyboard, mouse, saves, sounds and terrain: " + CLIENT_TESTS + " passed");
+    System.out.println("  keyboard, mouse, saves, sounds, terrain, actions and fixtures: " + CLIENT_TESTS + " passed");
     System.out.println("  ruby block with examplemod: 3 passed");
     System.out.println("  outputs: " + build.resolve("control.txt") + ", " + build.resolve("defect.txt")
         + ", " + build.resolve("ruby.txt"));

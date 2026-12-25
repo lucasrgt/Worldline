@@ -71,15 +71,21 @@ WorldlineSpec.define`.
 | `suite(String name, SuiteBody body)` | `SuiteDefinition` | Same as `describe` |
 | `beforeAll(Runnable hook)` | `void` | Runs once before the first test of the current suite |
 | `afterAll(Runnable hook)` | `void` | Runs once after the last test of the current suite |
-| `beforeEach(TestHook hook)` | `void` | Runs before every attempt of every test in the suite |
-| `afterEach(TestHook hook)` | `void` | Runs after every attempt |
-| `onTestFailed(TestHook hook)` | `void` | Runs after a failed attempt |
-| `onTestFinished(TestHook hook)` | `void` | Runs after an attempt that was not skipped |
+| `describe(String name, GameCaseBuilder game, SuiteBody body)` | `SuiteDefinition` | A suite whose tests take the settings of `game` |
+| `batch(String name, GameCaseBuilder game, SuiteBody body)` | `SuiteDefinition` | A suite whose tests share one world; see [batches](../../../guides/playtest/learn/environments-and-batches.md#share-a-world-with-a-batch) |
+| `beforeEach(GameBody hook)` | `void` | Runs before every attempt of every test in the suite |
+| `afterEach(GameBody hook)` | `void` | Runs after every attempt |
+| `onTestFailed(GameBody hook)` | `void` | Runs after a failed attempt |
+| `onTestFinished(GameBody hook)` | `void` | Runs after an attempt that was not skipped |
+| `environment(String name, Environment value)` | `void` | Names an environment for `game().environment(name)` |
+| `time(t)`, `rain()`, `thunder()`, `difficulty(n)`, `spawn(pos)` | `Environment` | World conditions, which chain |
+| `fixture(String name, Fixture value)` | `void` | Names a fixture for `game().fixture(name)` |
+| `empty(int x, int y, int z)` | `Fixture` | A box of air to build in: `floor`, `walls`, `set`, `fill` and `contents` |
 | `each(Iterable<T> values)` | `Each<T>` | Table of cases; see [Each](#each) |
 | `worldline()` | `TestCaseBuilder` | Per-test runtime settings; see [TestCaseBuilder](#testcasebuilder) |
 | `game()` | `GameCaseBuilder` | The same settings, with a `GameContext` body; see [game()](#game-and-gamecontext) |
 | `pos(int x, int y, int z)` | `Pos` | Block coordinates; a `BlockPosition` that prints as `(x, y, z)` |
-| `block(String key)` | `BlockState` | A promoted block selector, writable through `setBlock` |
+| `block(String key)` | `BlockType` | A vanilla block, or a mod's, which is looked up when the test uses it |
 | `item(String key)` | `SemanticSelector` | A promoted item selector |
 | `entity(String key)` | `SemanticSelector` | A promoted entity selector |
 | `packet(String key)` | `SemanticSelector` | A promoted packet selector |
@@ -99,7 +105,7 @@ after collection the plan is frozen (`test plan is frozen`).
 | `todo()` | test, suite | Report as `TODO` without running |
 | `only()` | test, suite | Run only the tests marked `only` in the whole run; `--ci` rejects it |
 | `concurrent()` | test, suite | Marks the test concurrent; a test with a runtime provider then fails |
-| `retry(int count)` | test | Extra attempts, 0 to 10; a pass after a retry is `FLAKY` |
+| `retry(int count)` | test, batch | Extra attempts, 0 to 10; a pass after a retry is `FLAKY` |
 | `timeout(long millis)` | test | Per-attempt limit, 1 to 7,200,000; the default is 5,000 |
 | `tag(String value)` | test | Adds a tag matching `[A-Za-z0-9._-]{1,64}` |
 
@@ -269,6 +275,7 @@ test("a stick burns for 100 ticks", game().run(ctx -> {
 | `place(BlockType type)` | `Placement` | A block to place; `facing(Facing)` or `meta(int)`, then `at(x, y, z)` or `at(Pos)` places it |
 | `block(int x, int y, int z)`, `block(BlockPosition)` | `BlockAt` | A handle on the block at a position; places nothing |
 | `at(BlockPosition)` | `BlockAt` | Same as `block`, for computed positions |
+| `rel(int x, int y, int z)` | `BlockAt` | A block of the test's [fixture](../../../guides/playtest/learn/worlds-and-fixtures.md#use-a-fixture), counted from its lowest corner and turned with it |
 | `container(BlockPosition)` | `Container` | Same as `block(position).container()` |
 | `player()` | `Player` | The local player: `moveTo(x, y, z)` puts its feet in that block; `look(yaw, pitch)`, `lookAt(block)`, `give(item, count)`, `selectSlot(n)`, `heldItem()`, `inventory()`, `health()`, `position()` |
 | `input()` | `Input` | The keyboard and mouse; see [client input](../../../guides/playtest/learn/client-input.md) |
@@ -295,6 +302,10 @@ test("a stick burns for 100 ticks", game().run(ctx -> {
 `game()` also has `seed(String)`, which reads text as the Create World screen does, `timeout(ms)`, the limit of one
 attempt, `worldgen()`, which starts in generated terrain in place of flat stone, and `autoTick()`, `autoTick(max)` and
 `manualTick()`; see [waiting for the game](../../../guides/playtest/learn/ticking-the-game.md#choose-where-auto-tick-applies).
+Four more settings prepare the world: `environment(name)` or `environment(value)`, `fixture(name)` or `fixture(value)`,
+`setupTicks(n)`, and for a fixture `rotations(ALL)` and `sealed()`; see
+[worlds and fixtures](../../../guides/playtest/learn/worlds-and-fixtures.md) and
+[rotations and sealed areas](../../../guides/playtest/learn/rotations-and-sealed-areas.md).
 
 `game()` runs the game with the local player ticked (runtime option `player=ticked`): it falls,
 walks and picks up items as in a playing client. A test that sets `runtimeOption("player", ...)`

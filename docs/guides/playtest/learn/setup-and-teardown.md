@@ -68,7 +68,7 @@ A failure inside `beforeEach` is reported as a setup failure, like [`given`](gam
 
 ```playtest-output
  FAIL PumpSpec > pump > fills a bucket
- Setup failed in beforeEach: examplemod:pump is not a known block
+ Setup failed in beforeEach: WLTEST E2101: no promoted mapping or loaded mod key for examplemod:pump
 
  ❯ PumpSpec.java:4
 ```

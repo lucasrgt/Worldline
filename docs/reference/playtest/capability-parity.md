@@ -25,7 +25,7 @@ The engine column names an [evidence domain](../domains.md), a loader variant fr
 ## Matrix
 
 <!-- worldline:parity-table -->
-44 capabilities: 23 `exists`, 12 `partial`, 9 `planned`.
+46 capabilities: 25 `exists`, 12 `partial`, 9 `planned`.
 
 | Capability | Engine | SDK surface | Status | Proof | Docs |
 | --- | --- | --- | --- | --- | --- |
@@ -45,6 +45,8 @@ The engine column names an [evidence domain](../domains.md), a loader variant fr
 | `wire-session-transcript` | `wire` | `worldline-scenario 2 domain protocol`, `wire/session.trace`, `worldline playtest diff protocol` | partial | [`playtest/runner/src/test/java/worldline/testkit/PlaytestRunnerTest.java`](../../../playtest/runner/src/test/java/worldline/testkit/PlaytestRunnerTest.java) | [`docs/reference/playtest/api-reference/file-formats.md`](api-reference/file-formats.md) |
 | `wire-packet-assertions` | `wire` | `ctx.packets()`, `expect(packets).toInclude(packet(key))` | planned |  |  |
 | `protocol-scenario` | `protocol` | `worldline-scenario 2 domain protocol`, `worldline playtest run` | exists | [`playtest/api/src/test/java/worldline/testapi/ScenarioApiTest.java`](../../../playtest/api/src/test/java/worldline/testapi/ScenarioApiTest.java) | [`docs/reference/playtest/api-reference/file-formats.md`](api-reference/file-formats.md) |
+| `client-fixtures` | `client-simulation` | `game().fixture(name).rotations(ALL).sealed()`, `ctx.rel(x, y, z)`, `worldline playtest export` | exists | [`playtest/acceptance/fixtures/FixtureSpec.java`](../../../playtest/acceptance/fixtures/FixtureSpec.java) | [`docs/guides/playtest/learn/worlds-and-fixtures.md`](../../guides/playtest/learn/worlds-and-fixtures.md) |
+| `client-environments` | `client-simulation` | `game().environment(name)`, `time(t).rain().difficulty(n)` | exists | [`playtest/acceptance/fixtures/FixtureSpec.java`](../../../playtest/acceptance/fixtures/FixtureSpec.java) | [`docs/guides/playtest/learn/environments-and-batches.md`](../../guides/playtest/learn/environments-and-batches.md) |
 | `worldgen-scenario` | `worldgen` | `worldline-scenario 2 domain worldgen`, `observe chunk-count`, `observe sha256` | exists | [`playtest/api/src/test/java/worldline/testapi/ScenarioApiTest.java`](../../../playtest/api/src/test/java/worldline/testapi/ScenarioApiTest.java) | [`docs/reference/playtest/api-reference/file-formats.md`](api-reference/file-formats.md) |
 | `worldgen-spec-assertions` | `worldgen` | `game().seed(n).worldgen()`, `expect(ctx.chunk(x, z))` | exists | [`playtest/acceptance/world/WorldSpec.java`](../../../playtest/acceptance/world/WorldSpec.java) | [`docs/guides/playtest/learn/worlds-and-fixtures.md`](../../guides/playtest/learn/worlds-and-fixtures.md) |
 | `saves-scenario` | `saves` | `worldline-scenario 2 domain saves`, `worldline playtest diff saves` | exists | [`playtest/runner/src/test/java/worldline/testkit/PlaytestRunnerTest.java`](../../../playtest/runner/src/test/java/worldline/testkit/PlaytestRunnerTest.java) | [`docs/reference/playtest/api-reference/file-formats.md`](api-reference/file-formats.md) |

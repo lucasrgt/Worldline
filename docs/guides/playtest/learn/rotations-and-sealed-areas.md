@@ -33,7 +33,9 @@ test("the pump line fills the tank", game().fixture("pump_line").rotations(ALL).
 
 Vanilla blocks that face a direction in their metadata, such as stairs, torches, doors and repeaters, are turned with
 the fixture. A mod block is turned only when its mod ships a rotation table; see
-[extensions](../authoring/extensions.md#ship-rotation-tables).
+[extensions](../authoring/extensions.md#ship-rotation-tables). What the test itself places is not turned:
+`ctx.place(block).facing(...)` keeps its compass direction in every rotation. For chosen turns, name them:
+`rotations(Rotation.NONE, Rotation.HALF)`.
 
 ## Check across seeds with --verify
 
@@ -44,8 +46,9 @@ the fixture. A mod block is turned only when its mod ships a rotation table; see
 ./gradlew playtest --verify=5   # each fixture test on 5 seeds x 4 rotations
 ```
 
-A sealed test ignores the seed, so it runs once per rotation. A failure names the seed and the rotation that broke
-it:
+The first seed is the run's own, and the others are drawn from it, so the same command checks the same seeds. A sealed
+test ignores the seed and a test that sets its own keeps it, so both run once per rotation. A failure names the seed and
+the rotation that broke it:
 
 ```playtest-output
  × PumpLineSpec > the pump line fills the tank [seed 9031] [rot 180] 1.3s
@@ -61,9 +64,9 @@ Rerun only that case with its seed and its name:
 
 ## Seal the area
 
-By default the fixture sits in the generated world, and nearby terrain, water and mobs can reach it. `sealed()`
-places it in an empty world instead: only the fixture's blocks exist, no mob spawns on its own, and a write outside
-the fixture's box fails the test:
+By default the fixture stands on flat stone, which it can spill onto, burn or push. `sealed()` places it in an empty
+world instead: besides the fixture there is only the block the player stands on, and a block that appears outside the
+fixture's box fails the test:
 
 ```java
 test("the pump never touches its neighbours", game().fixture("pump_line").sealed().run(ctx -> {
@@ -75,13 +78,16 @@ test("the pump never touches its neighbours", game().fixture("pump_line").sealed
 
 ```playtest-output
  FAIL PumpLineSpec > the pump never touches its neighbours
- write outside the sealed area
+ write outside the sealed area: b1.7.3:flowing_water [8:1] at rel(9, 0, 2), at tick 412
 
-   examplemod:pump set b1.7.3:air at rel(9, 0, 2), outside 9 x 4 x 5
-   at tick 412
+ - Expected  nothing outside 9 x 4 x 5
+ + Received  rel(9, 0, 2)
 
  ❯ PumpLineSpec.java:3
 ```
+
+The check runs after every tick, so the message has the tick the block appeared in. Worlds are peaceful unless the test
+sets a difficulty, so no monster lives long enough to matter.
 
 ## Next
 

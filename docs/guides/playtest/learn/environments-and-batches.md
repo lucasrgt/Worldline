@@ -59,7 +59,7 @@ test("the street lamp lights at night", game().environment("night_rain").run(ctx
 ```
 
 The keys are the methods above: `time`, `rain`, `thunder`, `difficulty` and `spawn = [x, y, z]`. A name declared in
-Java and in a file fails with `environment night_rain is declared twice`.
+Java and in a file fails with `environment night_rain is declared twice`, and a wrong line fails with its file and number.
 
 ## Share a world with a batch
 
@@ -83,7 +83,10 @@ batch("rail line", game().fixture("rail_line").setupTicks(600), () -> {
 ```
 
 The batch sets the game, so its tests take `ctx -> { … }` without `game().run`. Each test starts where the previous
-one stopped, and `ctx.ticks()` counts from the start of the batch.
+one stopped, and `ctx.ticks()` counts from the start of the batch. `beforeEach` still runs before each of them, and
+`onEachTick` and `expectAtEnd` end with the test that called them.
+
+`--name`, `--tag` and `--line` that pick one test of a batch run all of it, and `--shuffle` moves the batch as one.
 
 ## When a test in a batch fails
 
@@ -104,7 +107,7 @@ The world is now in an unknown state, so the rest of the batch is skipped and sa
 ```
 
 Fix the first failure and the others run again. `only`, `skip` and `retry` apply to the whole batch, not to one of
-its tests.
+its tests: write `batch(...).retry(1)`. A retry starts the batch again in a new world.
 
 ## Choose between them
 
