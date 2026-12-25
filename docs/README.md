@@ -71,6 +71,8 @@ Every page under `docs/` outside `docs/history/` is listed here; the gate fails 
 - [Server simulation](reference/server-simulation.md): the server lockstep recorder, `lockstep-script 1` and `lockstep-trace 1`
 - [Babric and Ornithe comparison](reference/babric-vs-ornithe.md): Babric/StationAPI versus Ornithe/Calamus gen2 server lockstep twins
 - [StationAPI divergence causes](reference/stationapi-divergences.md): bisection of StationAPI lockstep divergences
+- [Forced states](reference/forced-states.md): the parts, stored values and direct calls that reach the branches no play
+  leads to
 - [Client simulation](reference/client-simulation.md): the client lockstep recorder, `client-script` and `client-trace`
 - [Worldgen](reference/worldgen.md): the terrain recorder, `terrain-trace 1`
 - [Saves](reference/saves.md): the save-format recorder, `saves-digest 1` and `saves-schema 1`
