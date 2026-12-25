@@ -1,5 +1,6 @@
 package org.lazuria.playtest;
 
+import org.lazuria.playtest.vanilla.Blocks;
 import java.util.ArrayDeque;
 import java.util.Deque;
 import worldline.api.BlockState;
@@ -52,15 +53,24 @@ public final class Playtest {
     public static GameCaseBuilder game() { return new GameCaseBuilder(new TestCaseBuilder()); }
     public static Pos pos(int x, int y, int z) { return new Pos(x, y, z); }
     /**
-     * A block by key. Promoted vanilla keys work everywhere; a mod key such as
-     * {@code examplemod:ruby_block} resolves inside a {@code game().run} body, from the blocks the
-     * loaded mods named.
+     * A block by key: a vanilla one such as {@code b1.7.3:chest}, or a mod's, such as
+     * {@code examplemod:ruby_block}, which is looked up in the game when the test uses it. It matches
+     * every variant of the block; {@code meta(n)} picks one.
      */
-    public static BlockState block(String key) {
-        SemanticSelector value = SemanticSelectors.find(key) == null && GameContext.active() != null
-                ? GameContext.active().modSelector(key, Kind.BLOCK) : SemanticSelectors.require(key, Kind.BLOCK);
-        BlockState state = new BlockState(value.legacyId(), value.metadata());
-        TestMappingAccess.record(state, value.key(), value.evidence(), value.writable()); return state;
+    public static BlockType block(String key) {
+        SemanticSelector value = SemanticSelectors.find(key);
+        if (value == null) {
+            Blocks vanilla = Blocks.find(key);
+            if (vanilla != null) return vanilla;
+            if (key == null || key.indexOf(':') < 1 || key.startsWith(Blocks.NAMESPACE))
+                SemanticSelectors.require(key, Kind.BLOCK);
+            if (GameContext.active() != null) GameContext.active().modSelector(key, Kind.BLOCK);
+            return new NamedBlock(key);
+        }
+        BlockState state = SemanticSelectors.require(key, Kind.BLOCK).state();
+        TestMappingAccess.record(state, value.key(), value.evidence(), value.writable());
+        Blocks known = Blocks.byId(value.legacyId());
+        return value.metadata() > 0 ? StateBlock.of(state) : known;
     }
     /** An item by key; a mod's item or block item resolves inside a {@code game().run} body, like {@link #block}. */
     public static SemanticSelector item(String key) {

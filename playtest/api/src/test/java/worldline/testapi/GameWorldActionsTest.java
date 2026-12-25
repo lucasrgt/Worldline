@@ -33,10 +33,10 @@ public final class GameWorldActionsTest {
     private GameWorldActionsTest() {}
 
     public static void main(String[] arguments) throws Exception {
-        expectThrown(() -> block("examplemod:ruby_block"),
+        expectThrown(() -> block("examplemod:ruby_block").legacyId(),
                 "WLTEST E2101: no promoted mapping for examplemod:ruby_block");
         World world = run(ctx -> {
-            require(block("examplemod:ruby_block").equals(new BlockState(200, 0))
+            require(block("examplemod:ruby_block").state().equals(new BlockState(200, 0))
                     && item("examplemod:ruby").legacyId() == 2000
                     && item("examplemod:ruby_block").legacyId() == 200, "mod keys resolve in the body");
             expectThrown(() -> item("examplemod:emerald"),
