@@ -9,6 +9,10 @@ import java.util.ArrayList;
 import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.ExecutionException;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 import worldline.atlas.AtlasRecord;
@@ -28,7 +32,8 @@ final class PlaytestCheckCommand {
             "   or: worldline playtest cases [<case|pattern>...] [--root=DIR]",
             "   or: worldline playtest check <case|pattern>... [--candidate=CMD] [--server=FILE]"
                     + " [--mod=FILE]... [--mod-config=DIR] [--loader=ID]"
-                    + " [--root=DIR] [--work=DIR] [--out=DIR] [--timeout=SECONDS] [--keep-scratch]");
+                    + " [--root=DIR] [--work=DIR] [--out=DIR] [--jobs=N] [--timeout=SECONDS]"
+                    + " [--keep-scratch]");
     private static final String PREFIX = "atlas.case.b1.7.3.vanilla.";
     private static final String SIGNATURE = "expected.signature=";
 
@@ -44,6 +49,7 @@ final class PlaytestCheckCommand {
         List<String> patterns = new ArrayList<String>();
         PlaytestModOptions mods = new PlaytestModOptions();
         Path out = null;
+        int jobs = 1;
         for (String argument : List.of(arguments).subList(2, arguments.length)) {
             if (argument.startsWith("--root=")) {
                 options.repositoryRoot(Path.of(PlaytestCommand.optionValue(argument)));
@@ -57,6 +63,12 @@ final class PlaytestCheckCommand {
                 options.server(Path.of(PlaytestCommand.optionValue(argument)));
             } else if (argument.startsWith("--timeout=")) {
                 options.timeoutSeconds(Integer.parseInt(PlaytestCommand.optionValue(argument)));
+            } else if (argument.startsWith("--jobs=")) {
+                jobs = Integer.parseInt(PlaytestCommand.optionValue(argument));
+                if (jobs < 1 || jobs > 16) {
+                    error.println("--jobs must be from 1 to 16");
+                    return 2;
+                }
             } else if ("--keep-scratch".equals(argument)) {
                 options.keepScratch(true);
             } else if (argument.startsWith("--") && !mods.take(argument)) {
@@ -77,7 +89,11 @@ final class PlaytestCheckCommand {
             return 2;
         }
         List<FrozenCase> cases = select(options.repositoryRoot(), patterns);
-        return check ? check(cases, options, out, output) : list(cases, new FrozenCaseCheck(options), output);
+        return check ? check(cases, options, out, jobs, output) : list(cases, new FrozenCaseCheck(options), output);
+    }
+
+    /** The result of a case and how long it took. */
+    private record Timed(FrozenCaseCheck.Result result, long seconds) {
     }
 
     /** The cases of the Atlas each pattern names; a pattern that names none fails. */
@@ -128,20 +144,34 @@ final class PlaytestCheckCommand {
     }
 
     /** Exit 0 when every case that ran is the same, 3 when one differs, 1 when one failed or none ran. */
-    private static int check(List<FrozenCase> cases, ScenarioRunnerOptions options, Path out, PrintStream output)
-            throws Exception {
+    private static int check(List<FrozenCase> cases, ScenarioRunnerOptions options, Path out, int jobs,
+            PrintStream output) throws Exception {
         FrozenCaseCheck checker = new FrozenCaseCheck(options);
         Map<Status, Integer> totals = new EnumMap<Status, Integer>(Status.class);
-        for (FrozenCase item : cases) {
-            long started = System.nanoTime();
-            FrozenCaseCheck.Result result = checker.run(item);
-            totals.merge(result.status(), 1, Integer::sum);
-            output.println(result.status() + "\t" + item.key() + "\t"
-                    + (System.nanoTime() - started) / 1_000_000_000L + " s\t" + result.detail());
-            if (out != null && result.diff() != null) {
-                write(out.resolve(item.key() + ".trace"), result.trace());
-                write(out.resolve(item.key() + ".diff"), result.diff().render());
+        ExecutorService pool = Executors.newFixedThreadPool(jobs);
+        try {
+            List<Future<Timed>> running = new ArrayList<Future<Timed>>();
+            for (FrozenCase item : cases) {
+                running.add(pool.submit(() -> {
+                    long started = System.nanoTime();
+                    return new Timed(checker.run(item), (System.nanoTime() - started) / 1_000_000_000L);
+                }));
             }
+            for (Future<Timed> future : running) { // the lines keep the order of the cases
+                Timed timed = future.get();
+                FrozenCaseCheck.Result result = timed.result();
+                String key = result.item().key();
+                totals.merge(result.status(), 1, Integer::sum);
+                output.println(result.status() + "\t" + key + "\t" + timed.seconds() + " s\t" + result.detail());
+                if (out != null && result.diff() != null) {
+                    write(out.resolve(key + ".trace"), result.trace());
+                    write(out.resolve(key + ".diff"), result.diff().render());
+                }
+            }
+        } catch (ExecutionException failure) {
+            throw failure.getCause() instanceof Exception cause ? cause : failure;
+        } finally {
+            pool.shutdownNow();
         }
         boolean failed = totals.containsKey(Status.FAILED)
                 || !totals.containsKey(Status.SAME) && !totals.containsKey(Status.DIFFERENT);

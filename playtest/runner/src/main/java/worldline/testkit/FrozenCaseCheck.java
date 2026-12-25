@@ -5,6 +5,7 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
+import worldline.testmodel.EvidenceDomain;
 import worldline.testmodel.ScenarioHexDigest;
 import worldline.testmodel.TraceDiffReport;
 
@@ -54,6 +55,10 @@ public final class FrozenCaseCheck {
             }
             if (skipped != null) {
                 return new Result(item, Status.SKIPPED, skipped, null, null);
+            }
+            if (item.domain().equals(FrozenServerCheck.DOMAIN)) {
+                return new FrozenModServerCheck(ModTrial.of(options, EvidenceDomain.PROTOCOL), options)
+                        .run(item, runDir);
             }
             FrozenCasePlan plan = FrozenCasePlan.of(options.repositoryRoot(), item, runDir);
             if (options.mods() != null) {

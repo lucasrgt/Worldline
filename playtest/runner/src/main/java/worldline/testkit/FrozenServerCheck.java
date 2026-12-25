@@ -1,9 +1,11 @@
 package worldline.testkit;
 
 import java.io.IOException;
+import java.nio.channels.FileChannel;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.StandardOpenOption;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -20,6 +22,7 @@ public final class FrozenServerCheck {
     static final String DOMAIN = "protocol";
     private static final String SUITE = "evidence/b1.7.3/vanilla/protocol/suite.tsv";
     private static final String JAR = "local/artifacts/minecraft-b1.7.3-server.jar";
+    private static final String LIMIT = "WORLDLINE_EXTERNAL_TIMEOUT_SECONDS";
     private static final String REPORT = "WORLDLINE_EXTERNAL_CONFORMANCE=";
 
     private FrozenServerCheck() {
@@ -47,23 +50,46 @@ public final class FrozenServerCheck {
     }
 
     static Result run(FrozenCase item, ScenarioRunnerOptions options, Path runDir) throws Exception {
-        Path root = options.repositoryRoot(), log = runDir.resolve("recorder.log");
+        Path root = options.repositoryRoot();
         boolean candidate = options.server() != null;
         Map<String, String> environment = new LinkedHashMap<String, String>();
         GameJava.select(root, EvidenceDomain.PROTOCOL, environment);
         Path server = candidate ? options.server() : launcher(root, runDir, environment);
-        try {
-            new OfficialRecorder(EvidenceDomain.PROTOCOL,
-                    List.of("gate/Gate.java", "--external-conformance", item.name()),
-                    Map.of("WORLDLINE_EXTERNAL_SERVER", server.toString()), null)
-                    .record(root, log, options.timeoutSeconds());
-        } catch (IllegalStateException failure) {
-            String detail = reported(log, item.name());
-            return new Result(item, candidate && detail != null ? Status.DIFFERENT : Status.FAILED,
-                    detail != null ? detail : failure.getMessage(), null, null);
+        String difference = difference(item, options, server, runDir.resolve("recorder.log"), !candidate);
+        if (difference != null) {
+            return new Result(item, candidate ? Status.DIFFERENT : Status.FAILED, difference, null, null);
         }
         return new Result(item, Status.SAME, (candidate ? "the server matches" : "the official game repeats")
                 + " signature " + item.sha256(), null, null);
+    }
+
+    /**
+     * What a client saw differently on {@code server}, or null when it has the frozen signature. A server that is
+     * the official game gets the time the case itself gives to it, any other the shorter one of the conformance run.
+     */
+    static String difference(FrozenCase item, ScenarioRunnerOptions options, Path server, Path log,
+            boolean official) throws Exception {
+        Path root = options.repositoryRoot();
+        Map<String, String> environment = new LinkedHashMap<String, String>(
+                Map.of("WORLDLINE_EXTERNAL_SERVER", server.toString()));
+        if (official && System.getenv(LIMIT) == null) {
+            environment.put(LIMIT, String.valueOf(Math.min(options.timeoutSeconds(), 3600)));
+        }
+        Path locks = Files.createDirectories(root.resolve(".worldline/playtest-driver"));
+        try (FileChannel lock = FileChannel.open(locks.resolve(item.name() + ".lock"), StandardOpenOption.CREATE,
+                StandardOpenOption.WRITE)) {
+            lock.lock(); // two runs of one case share the folder of its worlds
+            new OfficialRecorder(EvidenceDomain.PROTOCOL,
+                    List.of("gate/Gate.java", "--external-conformance", item.name()), environment, null)
+                    .record(root, log, options.timeoutSeconds());
+            return null;
+        } catch (IllegalStateException failure) {
+            String detail = reported(log, item.name());
+            if (detail == null) {
+                throw failure;
+            }
+            return detail;
+        }
     }
 
     /** What the report of the run says about a case that did not pass, or null when it has no line for it. */

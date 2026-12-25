@@ -25,12 +25,7 @@ final class ModTrialFiles {
         List<String> lines = new ArrayList<String>(Files.readAllLines(pin, StandardCharsets.UTF_8));
         if (mods.config() != null && !archives.isEmpty()) {
             Path merged = Files.createDirectories(directory.resolve("config"));
-            for (String line : List.copyOf(lines)) {
-                if (line.startsWith("mod.config.dir=") && !line.endsWith("=-")) {
-                    copy(root.resolve(line.substring("mod.config.dir=".length()).trim()), merged);
-                }
-            }
-            copy(mods.config(), merged);
+            configure(root, pin, mods.config(), merged);
             lines.removeIf(line -> line.startsWith("mod.config.dir=") || line.startsWith("mod.config.sha256="));
             lines.add("mod.config.dir=" + merged);
             lines.add("mod.config.sha256=" + ScenarioHexDigest.sha256(configuration(merged)));
@@ -57,6 +52,18 @@ final class ModTrialFiles {
         Files.write(directory.resolve("archives.properties"), rows, StandardCharsets.UTF_8);
         if (!archives.isEmpty()) {
             Files.writeString(directory.resolve("jvm.options"), ModLoadProof.OPTION + "\n", StandardCharsets.UTF_8);
+        }
+    }
+
+    /** Copies the configuration of the loader into {@code target}, and over it {@code own} when there is one. */
+    static void configure(Path root, Path pin, Path own, Path target) throws IOException {
+        for (String line : Files.readAllLines(pin, StandardCharsets.UTF_8)) {
+            if (line.startsWith("mod.config.dir=") && !line.endsWith("=-")) {
+                copy(root.resolve(line.substring("mod.config.dir=".length()).trim()), target);
+            }
+        }
+        if (own != null) {
+            copy(own, target);
         }
     }
 
@@ -98,7 +105,7 @@ final class ModTrialFiles {
         }
     }
 
-    private static String sha256(Path file) throws IOException {
+    static String sha256(Path file) throws IOException {
         return ScenarioHexDigest.sha256(Files.readAllBytes(file));
     }
 }

@@ -30,12 +30,12 @@ enum ModTrialSide {
     /** Why mods cannot run in a case, or null when they can. */
     static String skipped(FrozenCase item) {
         boolean script = switch (item.domain()) {
-            case "server-simulation", "lighting" -> true;
+            case "server-simulation", "lighting", FrozenServerCheck.DOMAIN -> true;
             case "client-simulation" -> !item.source().contains("/connect/") && !item.source().contains("/window/");
             default -> false;
         };
-        return script ? null : "mods run in the cases of server-simulation and lighting, and in those of"
-                + " client-simulation that neither join a server nor open a window";
+        return script ? null : "mods run in the cases of server-simulation, lighting and protocol, and in those"
+                + " of client-simulation that neither join a server nor open a window";
     }
 
     String jar() {

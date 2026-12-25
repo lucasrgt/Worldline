@@ -66,6 +66,12 @@ record ModTrial(Path root, ModTrialSide side, Path pin, InstalledMods mods, int 
 
     /** The compiled driver, once for each version of its source and of the harness. */
     Path driver() throws Exception {
+        synchronized (ModTrial.class) { // two cases of one check can need it at once
+            return compiledDriver();
+        }
+    }
+
+    private Path compiledDriver() throws Exception {
         Path classes = root.resolve(side.classes);
         Path source = root.resolve("loaders/packdoctor/" + side.driver + ".java");
         if (side == ModTrialSide.CLIENT) {

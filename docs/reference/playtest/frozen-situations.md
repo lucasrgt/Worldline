@@ -64,6 +64,7 @@ server ones and nine of the client ones, which mostly play on a flat world.
 | --- | --- | --- |
 | `server-simulation`, `lighting` | 125 | The server version of the mod |
 | `client-simulation`, without `connect-` and `window-` | 136 | The client version |
+| `protocol` that can run alone, on `ornithe` and `lazuli-loader` | 501 | The server version |
 
 | Option | Effect |
 | --- | --- |
@@ -86,6 +87,10 @@ Without `--loader`, an archive with `fabric.mod.json` runs on `stationapi` when 
   compared with.
 - Run `java gate/Gate.java` once first, because it compiles the harness. The loader's files must be in
   `local/mods/`, and `stationapi` needs EGL.
+- In a `protocol` case a client with no loader and no mod joins the server with your mod, and must see what it
+  sees on the official one. The loader alone runs only when it does not. A mod with packets of its own always
+  differs there. The servers of ModLoaderMP and StationAPI send such a packet at each login, so `check` skips
+  these cases with them.
 - To find the mod that breaks a pack, or its conflicts and cost, use [Pack Doctor](../pack-doctor.md).
 
 ## Compare your own engine
@@ -144,6 +149,7 @@ DIFFERENT  lighting/light-pair  0 s  first difference at tick 1, block(6,100,-58
 | `--out=DIR` | none | Folder for the trace and diff of each compared case |
 | `--root=DIR` | current folder | Worldline checkout |
 | `--work=DIR` | `.worldline/playtest` | Scratch folder |
+| `--jobs=N` | `1` | How many cases run at once, up to 16; allow 2 to 4 GB of memory for each |
 | `--timeout=SECONDS` | `900` | Limit for each game or command |
 | `--keep-scratch` | off | Keeps the files of each run, with the log of the official game |
 

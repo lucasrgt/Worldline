@@ -28,13 +28,15 @@ final class PlaytestCheckCases {
                 "cases that need a group");
         require(invoke("playtest", "cases", "saves/*").out().endsWith("\n28 cases\n"), "a pattern names cases");
         RunResult mixed = invoke("playtest", "check", "protocol/m115-lever-activation", "lighting/light-pair",
-                "--candidate=unused", "--server=unused", "--work=" + temp.resolve("check"));
+                "--candidate=unused", "--server=unused", "--work=" + temp.resolve("check"), "--jobs=2");
         require(mixed.status() == 1 && mixed.out().contains("a protocol case needs --server, not --candidate")
-                && mixed.out().contains("--server is for the protocol cases"), "mixed: " + mixed.out());
+                && mixed.out().contains("--server is for the protocol cases")
+                && mixed.out().indexOf("lighting/") < mixed.out().indexOf("protocol/"), "mixed: " + mixed.out());
         RunResult unknown = invoke("playtest", "check", "saves/no-such-case");
         require(unknown.status() != 0 && unknown.err().contains("no frozen case matches saves/no-such-case"),
                 "unknown case: " + unknown.err());
         require(invoke("playtest", "check").status() == 2, "check needs a case");
+        require(invoke("playtest", "check", "saves/*", "--jobs=0").status() == 2, "jobs start at 1");
 
         Path official = Path.of("evidence/b1.7.3/vanilla/lighting/light-pair.trace").toAbsolutePath();
         Path changed = temp.resolve("changed.trace");
@@ -77,8 +79,11 @@ final class PlaytestCheckCases {
         require(client.status() == 1 && client.err().contains("for the client-simulation cases; use one of "),
                 "a loader without a client: " + client.err());
         RunResult saves = invoke("playtest", "check", "saves/region-edge-limits", work, plain);
-        require(saves.status() == 1 && saves.out().contains("mods run in the cases of server-simulation and lighting"),
+        require(saves.status() == 1 && saves.out().contains("mods run in the cases of server-simulation, lighting"),
                 "mods in saves: " + saves.out());
+        RunResult login = invoke("playtest", "check", "protocol/m115-lever-activation", work, plain);
+        require(login.status() == 1 && login.out().contains("a server with modloadermp sends a packet of its own"),
+                "a loader no client can join: " + login.out());
     }
 
     private static Path archive(Path file, String entry, String text) throws IOException {
