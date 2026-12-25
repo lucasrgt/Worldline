@@ -15,7 +15,8 @@ Lazuli.
 
 ## Commands
 
-Pinned to JDK 21 (the entry point fails closed on any other feature release). Every JVM runs with
+The entry point needs JDK 21 and refuses any other feature release. The frozen Beta 1.7.3 traces
+come from game processes on Temurin 8 ([game JDK](game-jdk.md)). Every JVM runs with
 `-Xmx1g`, with `DISPLAY` and `WAYLAND_DISPLAY` unset, and at most **2 game JVM processes** active
 concurrently (mapped pair first, then official pair; set `WORLDLINE_EXTERNAL_JOBS=1` to run game
 JVMs strictly sequentially):
@@ -138,7 +139,7 @@ seed <signed-64-bit-decimal>
 dimension <0|-1>
 region <minCx> <maxCx> <minCz> <maxCz> load <loadMinCx> <loadMaxCx> <loadMinCz> <loadMaxCz>
 aux_seeds rand=1 dist=2 math=3 entity=4 container=5
-jdk 21
+jdk 8
 jar_sha256 033a127e4a25a60b038f15369c89305a3d53752242a1cff11ae964954e79ba4d
 <cx> <cz> blocks=<sha256> meta=<sha256> skylight=<sha256> blocklight=<sha256> height=<sha256> biomes=<sha256> populated=<0|1>
 ...
@@ -156,7 +157,7 @@ dimension <0|-1>
 spawn <sx> <sy> <sz>
 preload 196 region <minCx> <maxCx> <minCz> <maxCz> walk <walkCount>
 aux_seeds rand=1 dist=2 math=3 entity=4 container=5
-jdk 21
+jdk 8
 jar_sha256 033a127e4a25a60b038f15369c89305a3d53752242a1cff11ae964954e79ba4d
 <cx> <cz> blocks=<sha256> meta=<sha256> skylight=<sha256> blocklight=<sha256> height=<sha256> biomes=<sha256> populated=<0|1>
 ...
@@ -274,82 +275,82 @@ counting exact `biomes=<sha256>` matches across the 40 generated `origin-halo` t
 
 | Name | Seed | Dim | Frozen `terrain-trace 1` SHA-256 |
 | --- | ---: | ---: | --- |
-| `m111` | `17320110707` | `0` | `1da102e16f15d5ddf112ffcd5be1b2e96c1c7efcacb9ab72474091c4373ba3d3` |
-| `m111` | `17320110707` | `-1` | `11621ed3b195618554a5fa7e33ca26bb9ac049f2bb7773a03b484d0ca46b5619` |
-| `gen-1` | `8787651006512074765` | `0` | `49eb0485492d364b5ceabed7cb9720e2f0aaeffa542c84eb21aefd536f80921c` |
-| `gen-1` | `8787651006512074765` | `-1` | `59e4840360a118f26ffd595c5643ea0bd32eef6e9adc063df7abaaf8acc313f0` |
-| `gen-2` | `3995075902523684978` | `0` | `ed8c68fec9c06f7ac24558892f9fa86a7d34f0facbb242563523854657131fa9` |
-| `gen-2` | `3995075902523684978` | `-1` | `da2917554d27196e5e257a7a796f321440c635e85c6a9ed0424833d5a6a13115` |
-| `gen-3` | `-3924399599557599251` | `0` | `4934eb45b109c7a4ab622a21225d969c7f66801ec791abf7b5ab03aa96c6f68d` |
-| `gen-3` | `-3924399599557599251` | `-1` | `53becc46ad9d649a3021f93cc04c8d3ef9e7292c1fc304da5ef76b9523235834` |
-| `gen-4` | `-5013979970455139033` | `0` | `f0f62bb089b6e21e788cb8d155a91f6b453c605066c671dc3b608d9e23b3d426` |
-| `gen-4` | `-5013979970455139033` | `-1` | `f5a4f201b2f60a15368984dde3987777736e19f8dc3b5c14486ae880624d330b` |
-| `gen-5` | `-4747530612147631737` | `0` | `9e30b43f314cc30267bc9d034bd6cbf2d90b2c284edde9b4f7483aa109c4106b` |
-| `gen-5` | `-4747530612147631737` | `-1` | `39ef35d09bd42025897dfba20c96a36b52b7ba0961bd3c0435543d44b694a5f2` |
+| `m111` | `17320110707` | `0` | `245c176f8ca0be9d9a7eac3f609e4a4df367c7257d564256bf1cf5407cab7205` |
+| `m111` | `17320110707` | `-1` | `54c124b0f3f117034b9772b84a9000fb58648d710f887bb909f1472f9955bb24` |
+| `gen-1` | `8787651006512074765` | `0` | `e5d1c6936708cc3e900df62ea39651a271a2c857b3e206f641ffe8445d180a38` |
+| `gen-1` | `8787651006512074765` | `-1` | `163b2b31d40a2bbf79df110fa734a68d81fc02615e2f8e4c62a7568923390947` |
+| `gen-2` | `3995075902523684978` | `0` | `9fe4e9911d6fa68c5bd45d31386c6dc3b015d1bb616dd5e1d691bf4a3f836011` |
+| `gen-2` | `3995075902523684978` | `-1` | `3e89f0b58ddd24d874964ed65fe0cb723c30c6dac7d4de2b4bb429a72ae2fc89` |
+| `gen-3` | `-3924399599557599251` | `0` | `48161c0d79255424d8658ac239c68d861888e036cfca4c2acd2a1176a74db6cc` |
+| `gen-3` | `-3924399599557599251` | `-1` | `93f9f2bcc3a142223b841ecf590197d20de14d154d8af7b81ed78332e98c4d85` |
+| `gen-4` | `-5013979970455139033` | `0` | `f3b10112bd12b0aa5e2e7a2256551ebf7c1c461acd56df1af34d24de5e72b754` |
+| `gen-4` | `-5013979970455139033` | `-1` | `9384b60bc6e7bc436f5fbdff62c509264420a98abee897a7139c86760bd4b22f` |
+| `gen-5` | `-4747530612147631737` | `0` | `28702e1d8ca6af7f616fb969e037117bf6583724e281e18989c4d8c85b226f2a` |
+| `gen-5` | `-4747530612147631737` | `-1` | `df62dde8a96b58502e8352b373920bc217a0100a96350b77412a29ddf280dbba` |
 
 ### Additive `origin-halo` evidence (`evidence/origin-halo-seeds.txt`, `evidence/origin-halo-digests.sha256`)
 
 | Name | Seed | Dim | Frozen `terrain-trace 1` SHA-256 |
 | --- | ---: | ---: | --- |
-| `origin-halo-gen-6` | `-7785411039766337384` | `0` | `f5b0ef4fa9f9feaae7b6cef39564b28308727e2d5e067ee0e13d96af5e19503f` |
-| `origin-halo-gen-6` | `-7785411039766337384` | `-1` | `25be2291014e2c9ba6f4785f8b032b5cce17e3e46d3c0cb85455e069fdd0167e` |
-| `origin-halo-gen-7` | `-6178871000239370707` | `0` | `ea936b69231f8ecffcf699322b2113808125a7fcb81f8592ceff22405259cfb9` |
-| `origin-halo-gen-7` | `-6178871000239370707` | `-1` | `0bb316778cbb83b01c2f405c1c8609851f010fcbe48da272f54383468d3847ab` |
-| `origin-halo-gen-8` | `-2495845776208735736` | `0` | `0260463338e2a721f4ecba3f7465f735e3553ae97bfbc6a669726892df0ea3b5` |
-| `origin-halo-gen-8` | `-2495845776208735736` | `-1` | `49dc3b808bf6aef78d9d9b477bde7d191d538fd11d5fa270654b2aba7d05015c` |
-| `origin-halo-gen-9` | `-2270817268211732211` | `0` | `424a4a5d37164977b3a917252401bfc5462885f0b334c94703736e77640ebe43` |
-| `origin-halo-gen-9` | `-2270817268211732211` | `-1` | `3a0544d5349dfabefcfeba6e9c6903e886d01b5f008fdd3f133dd0b958e8e69d` |
-| `origin-halo-gen-10` | `8566926487453650769` | `0` | `15b0066d183d923fee1b6047072db123690feb21e27a6a56cfaf8d8e9cf7eaf0` |
-| `origin-halo-gen-10` | `8566926487453650769` | `-1` | `b7b94f50f5a7f89d88a2b7cccbcf7f4576c801848c3e6c1bb0a2cb7d2405ec4a` |
-| `origin-halo-gen-11` | `5766716420697977726` | `0` | `95bdc4d60cf177bc85fedced99115157f29a8aa4023163a00242ead492ee8318` |
-| `origin-halo-gen-11` | `5766716420697977726` | `-1` | `503cebab105e870813fe12b9a112155a2569b6298527b2cb2ceec1849d982941` |
-| `origin-halo-gen-12` | `275076590430382943` | `0` | `53e4a8550cd4cf4113aa15bc6e4bdf7a562783f1b86ab11b3d63a9a4580d4458` |
-| `origin-halo-gen-12` | `275076590430382943` | `-1` | `d431d7d5c008b4e73df4256e5605c025ff8a95e444694e0b8c3237fc48bfaf8e` |
-| `origin-halo-gen-13` | `8913126086531269276` | `0` | `dd27926d628d4a4dafc3173d604ce96bcaae0df65183043ef4eab6b6c2737887` |
-| `origin-halo-gen-13` | `8913126086531269276` | `-1` | `e75f57b8a57bfeb18bf2c7956c056060fd7c346305dcd632a2b563b583b039c3` |
-| `origin-halo-gen-14` | `-6712885583999897630` | `0` | `7fce6a46e2b310ebe4bfdb05e8ec5ff4d655555a7c6c8c6ea42a8ba631ff8c82` |
-| `origin-halo-gen-14` | `-6712885583999897630` | `-1` | `7293bac6ac22764809a332b212da495fee47119a2e594eb94f6d6d7fa7d8685a` |
-| `origin-halo-gen-15` | `-4734526104465757674` | `0` | `e23ca8f8f9b22d8dfd421b00af3ca1e3c186c683e7d03de5affc1643a10aab92` |
-| `origin-halo-gen-15` | `-4734526104465757674` | `-1` | `7714469b7d1761573b419c9854f58a03dcfd32bebf88b47d20699935213ec8da` |
-| `origin-halo-gen-16` | `-2638536691077511617` | `0` | `6512ed6e557597f3ff4639c993839793fe406017a20da722a662c09144a782fc` |
-| `origin-halo-gen-16` | `-2638536691077511617` | `-1` | `96215bd1a698401ed2acafc871027c12b79201e97f1e9463424f1878b01fc579` |
-| `origin-halo-gen-17` | `4043825183504113733` | `0` | `f8c022f924a121652b4ae429ee78ff3c534b936ef065fa1817f3163dceb432e1` |
-| `origin-halo-gen-17` | `4043825183504113733` | `-1` | `1e0bf67963f44f869e96ab9965e1140900d96dcef0969dbca4d94e66529b15ba` |
-| `origin-halo-gen-18` | `643624197790184391` | `0` | `8f7859302d9e082cf645f7e635436a4b7cd84be6b2b041552762c2413313c673` |
-| `origin-halo-gen-18` | `643624197790184391` | `-1` | `0a0bf94331757267565c794f04ba4b064735c367e194113cec518d63023b816a` |
-| `origin-halo-gen-19` | `-6799070725232197759` | `0` | `d82c0f911e3d854fb7a53e7a5ba70126e3f9c18487301b042dc75f401e51c9dc` |
-| `origin-halo-gen-19` | `-6799070725232197759` | `-1` | `eac443dc67d3d42059f555ecc0d427f31c3562d153ad72a3485709689c847e52` |
-| `origin-halo-rainforest` | `-4246229291745501430` | `0` | `534f1ae93e8c9a4d9c455b62d25c83c38ce766fbe7509108f68a02ec78409c77` |
-| `origin-halo-rainforest` | `-4246229291745501430` | `-1` | `860fc17c9d0eb02661e7549a954e951f95103b98b637b8161370b74d5249e393` |
+| `origin-halo-gen-6` | `-7785411039766337384` | `0` | `d178d699b3918c8c468974cea57a920afe26ecd85b0a07354da08ecf4d2467c8` |
+| `origin-halo-gen-6` | `-7785411039766337384` | `-1` | `439e0afb0a414b0d31bb6e82871e108d6dee2df8c299c16503274dc3f1a94ef9` |
+| `origin-halo-gen-7` | `-6178871000239370707` | `0` | `614e50e0e89eed64460815895fa6244d9ecf86aeb901593cb76aac526af59bb9` |
+| `origin-halo-gen-7` | `-6178871000239370707` | `-1` | `fbeb140e914c018b542b76c497ce2fd3214da6c3d4534aa4197a8a29c60cb4ff` |
+| `origin-halo-gen-8` | `-2495845776208735736` | `0` | `15a30ab8b946a5566243ef7e4d07989a6c2b48204723d8a23bb00aa61ccaeccf` |
+| `origin-halo-gen-8` | `-2495845776208735736` | `-1` | `f4c208c22975f6754a12ce4156533e74d280a749a52792079e16035bdff4ccdf` |
+| `origin-halo-gen-9` | `-2270817268211732211` | `0` | `db56868773823f335516cc077117ae19356cea9792aae6bb4b5361e1e2221123` |
+| `origin-halo-gen-9` | `-2270817268211732211` | `-1` | `536956d50b30093fd5303ba7050e7fc01c18d20d1fbb01b710386602ea4085f3` |
+| `origin-halo-gen-10` | `8566926487453650769` | `0` | `0a2b9f3d5ccd0b6de4e6aca7c91a74c0a23b2112c38fe92c040b8cfdec30f23c` |
+| `origin-halo-gen-10` | `8566926487453650769` | `-1` | `1ad4189ef9b810df96fff7819cdc8d448cfc58cac16e329b1fa7b44ab82ac739` |
+| `origin-halo-gen-11` | `5766716420697977726` | `0` | `52a13df081fd23922f013b16c48873990ba8720e409396ac00db79e8249713da` |
+| `origin-halo-gen-11` | `5766716420697977726` | `-1` | `f1ce918b6979c4f609ab5bbf83b15fc1a696ba9628f61b2b58e9a4879b0fd48e` |
+| `origin-halo-gen-12` | `275076590430382943` | `0` | `f2fbd8ca0352f8c262e1b6afa8bcc3d107d86df48ec7023974b47b5832521d95` |
+| `origin-halo-gen-12` | `275076590430382943` | `-1` | `e34282d3fb29b23e157b4562dcd8868256d89c7a7ed00b99db67c80540bfdb28` |
+| `origin-halo-gen-13` | `8913126086531269276` | `0` | `02d2bde69bd5bae3cc11056a4da177d13af49a1e19c107a4222b866fcff3746b` |
+| `origin-halo-gen-13` | `8913126086531269276` | `-1` | `5acdb0596874a44ed26a5d529b7b8eb9ee566c475ee837e8b4e992e78b817c28` |
+| `origin-halo-gen-14` | `-6712885583999897630` | `0` | `44442165e606d0918d4f9bff8251581fb2cab57a97167a1c55570666f5144182` |
+| `origin-halo-gen-14` | `-6712885583999897630` | `-1` | `58550cdfc87970ecc9fb5d4c5392f3526288b791d75e663181e0908afc244ae2` |
+| `origin-halo-gen-15` | `-4734526104465757674` | `0` | `8dc2b3d8e34670aa85f12e3b5ff1ff71023732709986e9ea4754b3925514cb79` |
+| `origin-halo-gen-15` | `-4734526104465757674` | `-1` | `3eb4c91fc109f88b75c3a86458d4091cd8ec50c0a3daacfe959217b699435eeb` |
+| `origin-halo-gen-16` | `-2638536691077511617` | `0` | `d727f4c8cb518de0c3bb4e13a705f38817df5872e2e6d7be720ff3d1c52957b6` |
+| `origin-halo-gen-16` | `-2638536691077511617` | `-1` | `75b9103e700260c71a5fe391ecbd8b5de11dd777a5e7c5292d8b0ed72aa892a4` |
+| `origin-halo-gen-17` | `4043825183504113733` | `0` | `84b18328904148da0b3f21ccdc3dee62fbe270769910fa394a978b1a23c597fa` |
+| `origin-halo-gen-17` | `4043825183504113733` | `-1` | `ced305ebc269091ecdfc0bdc81e3dcd289957f6d2dcb3178002a8387b22c7c67` |
+| `origin-halo-gen-18` | `643624197790184391` | `0` | `2b7b2dbe1cd5b7306a8a29a09ae4d72ca6d156e0b7678252d64a0322bf4c7a5d` |
+| `origin-halo-gen-18` | `643624197790184391` | `-1` | `479892a071f63e30cc2bde255f2987976116fab65bf62b461b674376105325fa` |
+| `origin-halo-gen-19` | `-6799070725232197759` | `0` | `6fbe04fcba02dba5addce44b432fa5a9e4398fb3dc001d5aa37e9b8538db373b` |
+| `origin-halo-gen-19` | `-6799070725232197759` | `-1` | `bfa187d2e51de5bd75ffb2c4d7b4f3a3fdc6deb3a021bbb8151ee80c4ddda499` |
+| `origin-halo-rainforest` | `-4246229291745501430` | `0` | `92a0690904a63e89eefe2c48b048b1e6533daec8e43c3c4a2e08b5ab0a9b55aa` |
+| `origin-halo-rainforest` | `-4246229291745501430` | `-1` | `784535a384d3d051f3a8d921648aa5e184a084bb33b382f718eabd2fe34b8a5b` |
 
 ### Real-start evidence (`evidence/real-start-seeds.txt`, `evidence/real-start-digests.sha256`)
 
 | Name | Seed | Dim | Spawn | Walk | Preload chunk square | Total chunks | Frozen `terrain-trace 1` SHA-256 |
 | --- | ---: | ---: | --- | ---: | --- | ---: | --- |
-| `real-start-m111` | `17320110707` | `0` | `(6, 64, -58)` | 4 | `[-12..12] x [-16..8]` | 625 | `1cb06f248bf31f6f8ad274d73d341df0d5cec80e1ae3e785fdc0371ff171bf22` |
-| `nether-real-start-m111` | `17320110707` | `-1` | `(-9, 64, -85)` | 7 | `[-13..11] x [-18..6]` | 625 | `445b81401fd8acbbbe85c48016607d3fbaff8b117a5fb321d7d6ee0083f009d9` |
-| `real-start-gen-1` | `8787651006512074765` | `0` | `(0, 64, 0)` | 1 | `[-13..11] x [-13..11]` | 625 | `883da5f76a467471c0a8e6bf00e428f39541b91eda6b7e68bd892089333a9bf5` |
-| `nether-real-start-gen-1` | `8787651006512074765` | `-1` | `(6, 64, -58)` | 4 | `[-12..12] x [-16..8]` | 625 | `ba68cfde0fd8441ecad5d3b0eedebb9fddcb9091b4bd00dbbc079c722e67cb32` |
-| `real-start-gen-2` | `3995075902523684978` | `0` | `(-41, 64, -18)` | 10 | `[-15..9] x [-14..10]` | 625 | `90761665a18a790a0a540c2a48a73cc089b84faca79490e55d36635b5a534822` |
-| `nether-real-start-gen-2` | `3995075902523684978` | `-1` | `(-39, 64, -6)` | 3 | `[-15..9] x [-13..11]` | 625 | `6c652c3792f8d6ac95ae35f47d8c026651043e27a1ef6ea16d1306a85e7e9ee9` |
-| `real-start-gen-3` | `-3924399599557599251` | `0` | `(-288, 64, 96)` | 116 | `[-31..-7] x [-7..17]` | 707 | `4bec518b90cd4ee2ba6d4718604021dc05352bf0d5f9fe50452d85210132b206` |
-| `nether-real-start-gen-3` | `-3924399599557599251` | `-1` | `(-18, 64, -37)` | 8 | `[-14..10] x [-15..9]` | 625 | `f30f32838cb09b608b28d0e9dbb79b25951ca706219b45fab207a7d6ce9089a5` |
-| `real-start-gen-4` | `-5013979970455139033` | `0` | `(-9, 64, -85)` | 7 | `[-13..11] x [-18..6]` | 625 | `bcfa29114b4c87e2154f20cc94a76c05a4c950433dca726b8eca9b1eff97da75` |
-| `nether-real-start-gen-4` | `-5013979970455139033` | `-1` | `(-20, 64, 13)` | 2 | `[-14..10] x [-12..12]` | 625 | `5501cd148f12208f98a5d99db70ce1c76fc00ce2c39246c016f338bca136e4d7` |
-| `real-start-gen-5` | `-4747530612147631737` | `0` | `(76, 64, -64)` | 15 | `[-8..16] x [-17..7]` | 625 | `6754a34acaf0172b138298c36ecf9227fe4141b4462135b21aea913efcb0684c` |
-| `nether-real-start-gen-5` | `-4747530612147631737` | `-1` | `(-39, 64, -6)` | 3 | `[-15..9] x [-13..11]` | 625 | `3dafd6da84e58bd3d6a12c46e0cbeacd3d46182acec2371d84b392bd1e23f6c9` |
+| `real-start-m111` | `17320110707` | `0` | `(6, 64, -58)` | 4 | `[-12..12] x [-16..8]` | 625 | `1b8e88ce7b598b1692d74cfd5e7981e3839f8315bb229164a95334d2046d2b7b` |
+| `nether-real-start-m111` | `17320110707` | `-1` | `(-9, 64, -85)` | 7 | `[-13..11] x [-18..6]` | 625 | `52eb1c1aca56f3e045fffc7f09698a89c5f6dab8431265d0612af61fed21d4c3` |
+| `real-start-gen-1` | `8787651006512074765` | `0` | `(0, 64, 0)` | 1 | `[-13..11] x [-13..11]` | 625 | `3248209e9cb255bc9e483f5fc2a53af012d9a07ba9ff6df64bb35b95383d3ce2` |
+| `nether-real-start-gen-1` | `8787651006512074765` | `-1` | `(6, 64, -58)` | 4 | `[-12..12] x [-16..8]` | 625 | `ceb9a125417ac93eb4450dca6d2ac91be7591004621db6a8c40cce4ede91d50f` |
+| `real-start-gen-2` | `3995075902523684978` | `0` | `(-41, 64, -18)` | 10 | `[-15..9] x [-14..10]` | 625 | `92df57d91902017805217a5358957b00300048294d201470ff6058040beb1f10` |
+| `nether-real-start-gen-2` | `3995075902523684978` | `-1` | `(-39, 64, -6)` | 3 | `[-15..9] x [-13..11]` | 625 | `f203bc5731a4f97c05bebe37285024f3a02f6e51c8ee6617e7fa1740c45cdacd` |
+| `real-start-gen-3` | `-3924399599557599251` | `0` | `(-288, 64, 96)` | 116 | `[-31..-7] x [-7..17]` | 707 | `f78aceccd7bd6fcb31a6d2220c8af013f4fd8ae655a24a9e1e3d43908e68b956` |
+| `nether-real-start-gen-3` | `-3924399599557599251` | `-1` | `(-18, 64, -37)` | 8 | `[-14..10] x [-15..9]` | 625 | `ab7f0d5fd9e265ca808cbff6302d6151cb833678838c575ee0c5f74fde91ac81` |
+| `real-start-gen-4` | `-5013979970455139033` | `0` | `(-9, 64, -85)` | 7 | `[-13..11] x [-18..6]` | 625 | `2d1410792ab1882f5cc6df34cf59d6433c341e00460394f43e2d5775039ec614` |
+| `nether-real-start-gen-4` | `-5013979970455139033` | `-1` | `(-20, 64, 13)` | 2 | `[-14..10] x [-12..12]` | 625 | `5f864883c0ac2dd0d016b85f60865a8902d4273c9345e73399fcaa661a040021` |
+| `real-start-gen-5` | `-4747530612147631737` | `0` | `(76, 64, -64)` | 15 | `[-8..16] x [-17..7]` | 625 | `85544e768e09350339db3b058d7a4f8b6692d424cdfb004babf0313cd6638331` |
+| `nether-real-start-gen-5` | `-4747530612147631737` | `-1` | `(-39, 64, -6)` | 3 | `[-15..9] x [-13..11]` | 625 | `ff68ba943aa4f11bae082bfdda0e8118bf45aca861a5947b5f1c61e334e9dcdf` |
 
 ### Targeted coverage cases (`evidence/targeted-cases.txt`, `evidence/targeted-digests.sha256`)
 
 | Name | Seed | Dim | Target / Load region | Target branches closed | Frozen `terrain-trace 1` SHA-256 |
 | --- | ---: | ---: | --- | --- | --- |
-| `high-alpine-trees` | `653418597723452417` | `0` | `[7..15] x [-14..-6]` / `[5..17] x [-16..-4]` | `WorldGenForest`, `WorldGenTaiga1`, `WorldGenTaiga2` `y + h + 1 >= 128` | `8a7696a7005525afb7682b95afbf93f25e5012b5640e2fcd13448521601b42e0` |
-| `high-forest-ceiling` | `-1623774494` | `0` | `[-2..6] x [-7..1]` / `[-4..8] x [-9..3]` | `WorldGenForest` `y + h + 1 > 128` early return | `be7459c04d4c470afa94e9c3816cdb967a8746a249ecf2de77c482d00096cc55` |
-| `desert-overhang-deadbush` | `643624197790184391` | `0` | `[-26..-18] x [-26..-18]` / `[-28..-16] x [-28..-16]` | `WorldGenDeadBush` L17 leaves in downward scan | `a938bcf50b908cbab502168c453f44f2e49ad5f7fa2f6254f3385962f11cbba9` |
-| `bigtree-zero-branch` | `-6170804135334894657` | `0` | `[-6..2] x [20..28]` / `[-8..4] x [18..30]` | `WorldGenBigTree` L266-267 zero-delta branch early return | `9ca5e1a68f12018aba4ebe082e786f683908a566443ab84c1918da725268182a` |
-| `taiga1-ceiling-dirt` | `2468596843302926430` | `0` | `[0..8] x [4..12]` / `[-2..10] x [2..14]` | `WorldGenTaiga1` L28/L34 `y + h + 1 == 128` & L44 dirt surface | `01e4dd41b9983267f49897aed795615698e738a45e43cfc40c0ebc69cc8bbdcd` |
-| `taiga2-dirt-surface` | `-1049647633899374232` | `0` | `[16..24] x [-20..-12]` / `[14..26] x [-22..-10]` | `WorldGenTaiga2` L43 dirt surface under spruce | `7c4d02a8d8dfb587d5f7399605da932ba1969d694aceaab7f6bca1a54e3d84bd` |
-| `taiga2-ceiling` | `-5461046918496221342` | `0` | `[-22..-14] x [-14..-6]` / `[-24..-12] x [-16..-4]` | `WorldGenTaiga2` L27/L33 `y + h + 1 == 128` ceiling reject | `a727771419598dd51a4f0e565704df6c46109aeb45ff5fe5dc0de4418eda4466` |
+| `high-alpine-trees` | `653418597723452417` | `0` | `[7..15] x [-14..-6]` / `[5..17] x [-16..-4]` | `WorldGenForest`, `WorldGenTaiga1`, `WorldGenTaiga2` `y + h + 1 >= 128` | `3dedb4b0c1762b0721a2c498608ed3e8f49a10b77d7dcf7184e39887458c3ed5` |
+| `high-forest-ceiling` | `-1623774494` | `0` | `[-2..6] x [-7..1]` / `[-4..8] x [-9..3]` | `WorldGenForest` `y + h + 1 > 128` early return | `d580a34e83f953f1a808d4174a404de14b8ea27a1a00848275ad16afffd726c7` |
+| `desert-overhang-deadbush` | `643624197790184391` | `0` | `[-26..-18] x [-26..-18]` / `[-28..-16] x [-28..-16]` | `WorldGenDeadBush` L17 leaves in downward scan | `c2569ab876082ac2de1fec00bd0c3e4cef1fc779c1bd837ce11a269d9d46a2ca` |
+| `bigtree-zero-branch` | `-6170804135334894657` | `0` | `[-6..2] x [20..28]` / `[-8..4] x [18..30]` | `WorldGenBigTree` L266-267 zero-delta branch early return | `e9865626166a64820f707b2ca05cf74328795a3604e13a8dbed2bfa7971a5d81` |
+| `taiga1-ceiling-dirt` | `2468596843302926430` | `0` | `[0..8] x [4..12]` / `[-2..10] x [2..14]` | `WorldGenTaiga1` L28/L34 `y + h + 1 == 128` & L44 dirt surface | `cd38e66d6d09e82c396bc2e635a5b31810e81602efbabc9bf1d77adbceffa8da` |
+| `taiga2-dirt-surface` | `-1049647633899374232` | `0` | `[16..24] x [-20..-12]` / `[14..26] x [-22..-10]` | `WorldGenTaiga2` L43 dirt surface under spruce | `011d4bbcc3f5b5eee63f0c178f8aede7181daaf9870b88330076c56c223457ec` |
+| `taiga2-ceiling` | `-5461046918496221342` | `0` | `[-22..-14] x [-14..-6]` / `[-24..-12] x [-16..-4]` | `WorldGenTaiga2` L27/L33 `y + h + 1 == 128` ceiling reject | `9aee221c9f907f616b24b5963915e82dd2831eb70a5fc8bb44464980fbd63207` |
 
 #### Deterministic seed search for rare worldgen branches
 
@@ -418,10 +419,10 @@ denominators equal `Raw B total - Dead B`.
 - **Standalone Terrain (<!-- worldline:value worldgen.b173.traces -->61<!-- /worldline:value --> traces / `55` runs):** <!-- worldline:value cov.b173.worldgen.reach_branches -->1,400 / 1,411<!-- /worldline:value --> (**<!-- worldline:value cov.b173.worldgen.reach_branches.pct -->99.2%<!-- /worldline:value -->** reachable; raw
   <!-- worldline:value pin.b173.vanilla.worldgen.cov.mapped.vanilla41.branches.comma -->1,400 / 1,470<!-- /worldline:value --> = <!-- worldline:value pin.b173.vanilla.worldgen.cov.mapped.vanilla41.branches.pct -->95.2%<!-- /worldline:value --> vanilla-41, <!-- worldline:value cov.b173.worldgen.all42_raw_branches -->1,400 / 1,614<!-- /worldline:value --> = <!-- worldline:value cov.b173.worldgen.all42_raw_branches.pct -->86.7%<!-- /worldline:value --> all-<!-- worldline:value worldgen.b173.classes -->42<!-- /worldline:value -->; <!-- worldline:value pin.b173.vanilla.worldgen.cov.mapped.vanilla41.lines.comma -->1,995 / 2,046<!-- /worldline:value --> = <!-- worldline:value pin.b173.vanilla.worldgen.cov.mapped.vanilla41.lines.pct -->97.5%<!-- /worldline:value -->
   vanilla-41 lines).
-- **Union (`Frozen Terrain ∪ Frozen Server-Simulation Lockstep`, <!-- worldline:value worldgen.b173.traces -->61<!-- /worldline:value --> terrain + <!-- worldline:value manifest.b173.vanilla.server-simulation.cases -->105<!-- /worldline:value --> lockstep
+- **Union (`Frozen Terrain ∪ Frozen Server-Simulation Lockstep`, <!-- worldline:value worldgen.b173.traces -->61<!-- /worldline:value --> terrain + <!-- worldline:value manifest.b173.vanilla.server-simulation.cases -->112<!-- /worldline:value --> lockstep
   traces, including frozen `bigtree-ceiling`):** <!-- worldline:value cov.b173.worldgen.union_reach_branches -->1,407 / 1,411<!-- /worldline:value --> (**<!-- worldline:value cov.b173.worldgen.union_reach_branches.pct -->99.7%<!-- /worldline:value -->** reachable; raw
   <!-- worldline:value cov.b173.worldgen.union_vanilla41_branches -->1,407 / 1,470<!-- /worldline:value --> = <!-- worldline:value cov.b173.worldgen.union_vanilla41_branches.pct -->95.7%<!-- /worldline:value --> vanilla-41, <!-- worldline:value cov.b173.worldgen.union_all42_branches -->1,407 / 1,614<!-- /worldline:value --> = <!-- worldline:value cov.b173.worldgen.union_all42_branches.pct -->87.2%<!-- /worldline:value --> all-<!-- worldline:value worldgen.b173.classes -->42<!-- /worldline:value -->; <!-- worldline:value cov.b173.worldgen.union_vanilla41_lines -->2,005 / 2,046<!-- /worldline:value --> = <!-- worldline:value cov.b173.worldgen.union_vanilla41_lines.pct -->98.0%<!-- /worldline:value -->
-  vanilla-41 lines). Official-JAR <!-- worldline:value manifest.b173.vanilla.server-simulation.cases -->105<!-- /worldline:value -->-script `evidence/b1.7.3/vanilla/server-simulation/coverage.tsv` matches
+  vanilla-41 lines). Official-JAR <!-- worldline:value manifest.b173.vanilla.server-simulation.cases -->112<!-- /worldline:value -->-script `evidence/b1.7.3/vanilla/server-simulation/coverage.tsv` matches
   mapped lockstep across all <!-- worldline:value worldgen.b173.classes -->42<!-- /worldline:value --> worldgen classes (<!-- worldline:value cov.b173.worldgen.lockstep_branches -->1,409 / 1,614<!-- /worldline:value --> branches in lockstep alone), and
   probe arrays merge 1:1 across all 41 loaded classes (`0` length mismatches).
 

@@ -95,6 +95,22 @@ Java 8 run agreeing shows only that the result is stable; this shows where the d
 | Protocol | `1.2.5` | vanilla (Protocol 29) | 13 | 13/13 MATCH (2/2) | 13/13 2/2 MATCH | 0 | none |
 | Protocol | `b1.7.3` | vanilla (representative 20/481) | 20 | 19/20 PASS | 19/20 PASS | 0 | same 19/20 pass; `m570-repeater-diode-set` fails identically on JDK 21 (with & without `JvmThroughput`) and JDK 8 |
 
+### After the Beta 1.7.3 reseal
+
+The table above is the audit before the reseal. The Beta 1.7.3 entries now hold the Temurin 8
+values. Three things changed that the audit does not list:
+
+- **Real-window cases.** The sound manifest changed from `b298cf25...` to `d785f86a...`, because the PC
+  that froze the 13 cases has another set of sound files (3 `music`, 9 `newmusic`, 283 `newsound`,
+  16 `sound` and 14 `streaming`). The hashes of these cases mix that change with `R3` and `R6`.
+- **Render scenes.** All 244 name the Mesa package build `arch1.3` in place of `arch3.1`, and `jdk 8`
+  (`R1`). 231 differ in nothing else. `flow-hover-disabled-chat` joins `gui-select-world` and the three
+  world flows in `R7`: the date of a world changes the same pixels. `anim-player-cloak-ears-sleep`
+  shows `R8` in the size of its PNG files. `anim-texture-pack-delete` shows the home directory of the
+  host.
+- **Real-time.** The bands were measured on another machine, with a probe that sends at once
+  ([real-time](realtime.md)).
+
 Notes:
 - `forge-1.2.5+probe` does not exist in `dabb7d48f`; `forge-1.2.5` (7 cases) is the sole tracked 1.2.5 loader variant.
 - `ornithe` (19 cases) runs natively on Temurin 8 and matches Temurin 8 vanilla hashes 19/19 bit-for-bit.

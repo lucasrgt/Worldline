@@ -496,8 +496,8 @@ Every source of nondeterminism in the Beta 1.7.3 server was audited directly in 
 | `WorldInfo.LastPlayed = System.currentTimeMillis()` | `level.dat`, `level.dat_old` | Verified `TAG_Long > 0`, normalized to `0L` for both `nbt_sha256` and re-gzipped `raw_sha256` |
 | `RegionFile` chunk timestamp `(int)(currentTimeMillis / 1000L)` | `.mcr` Sector 1 (`4096..8191`) | Verified `ts > 0` iff chunk present and `ts == 0` iff absent; Sector 1 zeroed for `raw_sha256`, reported as `ts=normalized` |
 | `World.lockTimestamp`, `RegionFile.lastModified` | In-memory only | Never written to disk |
-| GZIP / zlib stream headers | `GZIPOutputStream`, `DeflaterOutputStream` | Fixed deterministic headers on JDK 21 (MTIME=0, no wall clock); `players/*.dat` and every chunk `comp_sha256` are exact unnormalized hashes |
-| `HashMap` / `HashSet` iteration (`NBTTagCompound`, `Chunk.chunkTileEntityMap`) | Game + JDK | Value-based keys; pinned strictly to JDK 21 (oracle refuses any other feature release) |
+| GZIP / zlib stream headers | `GZIPOutputStream`, `DeflaterOutputStream` | Fixed deterministic headers (MTIME=0, no wall clock; header byte 9 is 0 on Temurin 8 and 255 on JDK 21); `players/*.dat` and every chunk `comp_sha256` are exact unnormalized hashes |
+| `HashMap` / `HashSet` iteration (`NBTTagCompound`, `Chunk.chunkTileEntityMap`) | Game + JDK | Value-based keys; the frozen Beta 1.7.3 digests come from Temurin 8 |
 | Entity UUIDs | N/A | Absent in Beta 1.7.3 |
 
 ## Round-trip stability findings (`save-all` and real `stop`)
@@ -604,8 +604,8 @@ does not alter the saved format or bytes under test:
 
 All frozen evidence files live under `evidence/b1.7.3/vanilla/saves/` (bound in
 `evidence/b1.7.3/vanilla/saves/PIN`,
-`evidence.sha256=`<!-- worldline:value pin.b173.vanilla.saves.evidence_sha256 -->8e7400e9771bd05f59a3eb6f5a573910fa43398b3ecd9198b911c0353ee23641<!-- /worldline:value -->,
-`qualified.commit=`<!-- worldline:value pin.b173.vanilla.saves.qualified_commit -->92f5f4dec<!-- /worldline:value -->, <!-- worldline:value manifest.b173.vanilla.saves.evidence_files -->66<!-- /worldline:value --> files in `evidence/manifest.properties`, clean-tree 4/4 receipt
+`evidence.sha256=`<!-- worldline:value pin.b173.vanilla.saves.evidence_sha256 -->bca6d237be439876b9b6916d3ef8cabac4eeb0b90315937ae97253e2aaf69859<!-- /worldline:value -->,
+`qualified.commit=`<!-- worldline:value pin.b173.vanilla.saves.qualified_commit -->92f5f4dec<!-- /worldline:value -->, <!-- worldline:value manifest.b173.vanilla.saves.evidence_files -->67<!-- /worldline:value --> files in `evidence/manifest.properties`, clean-tree 4/4 receipt
 in `evidence/b1.7.3/vanilla/saves/receipts/verify.properties`) and are verified from a cold start
 against 4 fresh JVM processes (2 mapped + 2 official) by
 `java oracles/saves/SavesOracle.java verify`:
@@ -614,46 +614,46 @@ against 4 fresh JVM processes (2 mapped + 2 official) by
 | --- | --- | --- | --- |
 | `fresh-world.digest` | `save-all` | Case 1 (5 files, 28 OW chunks + empty `DIM-1` header) | `17149332f898957b58eaf0c3d8e0ed334d5a4f592776f1a973d1f8af98e85441` |
 | `fresh-world-stop.digest` | `stop` | Case 1-stop (5 files, 28 OW chunks, OW `SizeOnDisk=122880` in `level.dat_old`) | `9841e3b80959846c3f84f50b360487ff9bfa69852824ec11f3653a7248afc0f1` |
-| `scripted-world.digest` | `save-all` | Case 2 (12 files, 55 chunks, Overworld + `DIM-1`, `SizeOnDisk=0`) | `dc7f03e2749468996c70f4b66075353537dc5d7864d7976ca9bd987bfac80c5d` |
-| `scripted-world-stop.digest` | `stop` | Case 2-stop (12 files, 55 chunks, `SizeOnDisk=16384` / `241664`) | `4493fb6b3f8b2bdb1d7a20a0fe9d53e2d08ef13eafa168c39e77ade528329bc9` |
-| `roundtrip-reload.digest` | `save-all` | Case 3 (12 files, 55 chunks, cold reload + `save-all`) | `839cbb9be6151b6c1916231df63d2ed637d5405988acbde76392b5c9014c2050` |
-| `roundtrip-reload-stop.digest` | `stop` | Case 3-stop (12 files, 55 chunks, cold reload + `stopServer`) | `1533d5c9acede55be2dba827632bc22668590a2ec81e9fc4a03318e265e38201` |
-| `autosave-unload-reload.digest` | `autosave` | Case 4 (6 files, 55 chunks, 200 ticks, tick-40..200 autosaves + unload/reload + `playerLoggedOut`) | `9fce6a075271c6722a044a0b876369ba1ef860ea02e23aea3c6acf783e93b4aa` |
-| `level-dat-old-missing.digest` | `save-all` | Missing `level.dat` -> `level.dat_old` (`Time=159`) fallback + `save-all` | `ef048f8f622b5beaea4c539b2503c078e4e418d47cb1893437b1573a5d62807e` |
-| `level-dat-old-corrupt.digest` | `save-all` | Corrupt `level.dat` -> `level.dat_old` (`Time=18001`, spawn `60,66`) fallback + `save-all` | `4ecb24d7e1f4c1566bf6e1b34622ab5642a29790d3f66c73f290272c2fc3c95f` |
+| `scripted-world.digest` | `save-all` | Case 2 (12 files, 55 chunks, Overworld + `DIM-1`, `SizeOnDisk=0`) | `970c1aa6f79be461ea76c341eff8293f9bbca2b79360a35ca0137b973d3aed83` |
+| `scripted-world-stop.digest` | `stop` | Case 2-stop (12 files, 55 chunks, `SizeOnDisk=16384` / `241664`) | `a4f7dedb770c2efdf8c523bed67a8f8d8a91eca9f51025555ff910e564d5168d` |
+| `roundtrip-reload.digest` | `save-all` | Case 3 (12 files, 55 chunks, cold reload + `save-all`) | `656f7835d8190b3ebbed91093c549252c0b92c75887d6ede86256a7f6e9d0fce` |
+| `roundtrip-reload-stop.digest` | `stop` | Case 3-stop (12 files, 55 chunks, cold reload + `stopServer`) | `37190656ae8114c057842cc7cd99d4a2d8a5c54646bee8461402d064e3f5d7bb` |
+| `autosave-unload-reload.digest` | `autosave` | Case 4 (6 files, 55 chunks, 200 ticks, tick-40..200 autosaves + unload/reload + `playerLoggedOut`) | `9e9874767b9eec40b16e22dc6a08879b4190a2dff716d22b7a47ca0464280e3e` |
+| `level-dat-old-missing.digest` | `save-all` | Missing `level.dat` -> `level.dat_old` (`Time=159`) fallback + `save-all` | `7de2beb56b9d3e1fd8f7a4fe46523664e41c87aa1e3741aa3539f156648ec86a` |
+| `level-dat-old-corrupt.digest` | `save-all` | Corrupt `level.dat` -> `level.dat_old` (`Time=18001`, spawn `60,66`) fallback + `save-all` | `6a818cb8347fac7954d442dae9369b153253cad31247925fba0a5171ad90d178` |
 | `corrupt-region-recovery.digest` | `save-all` | Corrupt/truncated `.mcr` recovery, valid GZIP read, sector shrink/grow, `<4096B` reinit + 11 guard checks | `e881fe9e52c4823e3bcd1c60c9332136156b7ff826893e1af97b675712aaf120` |
 | `chunk-unload-save-reload.digest` | `unload` | Explicit `func_374_c` + `func_361_a` unload save & reload across OW + `DIM-1` (no `save-all`/`stop`) | `33013f4cfddd50889d6f8f32cc8b97617185382a6752a0177c8c6e1fe7b46bdb` |
-| `nether-regions.digest` | `stop` | `DIM-1/region/*.mcr` across 4 quadrants (TileEntities, `PigZombie`, `Ghast`, Minecart, `netherwalker`) | `008829c6f1800a5e2470e7786393a71c363e73c9a705db81ee4b77134bed2109` |
-| `nether-regions-reload.digest` | `stop` | Cold reload of `nether-regions` verifying Sign truncation, `MobSpawner[PigZombie:119]`, `dim=-1` player | `2b89eaed4dbcbc548887eeb15bc141cbce354a503520c13eeeeb3e3465ccf9c9` |
-| `multi-player-sessions.digest` | `save-all` | 4 players (`alice`, `bob`, `carol`, `dave`) logout/login, bed wake-up, `dim=-1`, missing/corrupt `.dat` | `d8c36d8d83c8af04bababd0ae65d3665c2ce9a6ba28336dcea01251393247b46` |
+| `nether-regions.digest` | `stop` | `DIM-1/region/*.mcr` across 4 quadrants (TileEntities, `PigZombie`, `Ghast`, Minecart, `netherwalker`) | `f6b68b78ecf128c9e8b509ee5edba7f9675092fd8bd3d9305ac07863f8a6d29c` |
+| `nether-regions-reload.digest` | `stop` | Cold reload of `nether-regions` verifying Sign truncation, `MobSpawner[PigZombie:119]`, `dim=-1` player | `601e80da1974ed529bdea23943dc404984655980eaa10622a4ae9a1acffe4e73` |
+| `multi-player-sessions.digest` | `save-all` | 4 players (`alice`, `bob`, `carol`, `dave`) logout/login, bed wake-up, `dim=-1`, missing/corrupt `.dat` | `cfe1891dd8ac8da325e27798692e4e6151c140b77a7820a825b4218bd09b609b` |
 | `session-lock-contention.digest` | `lock-guard` | Contended & truncated `session.lock` guards (`save-all` doTick log+abort, unload, `stop`, truncated) | `b1fa4199993d3bd0a91c47bb216daaa7391e2bc2411d5ab6ca66e71540859b02` |
 | `alpha-to-mcregion-convert.digest` | `convert` | Alpha/Beta-1.2 base-36 OW + `DIM-1` conversion to McRegion (`version=19132`) + post-conversion boot | `ebf5389264890344ead58f37807ad4f1bd1c2bde2e3d8419f62c3b4744315dbd` |
-| `maps-worldsaveddata.digest` | `save-all` | `data/idcounts.dat` + `data/map_0.dat` + `data/map_1.dat` across OW + Nether map holders | `c95f975856e8fdfc7586077010e3b07f47d45a28d1f7ac9bae24597dbc404bcf` |
-| `maps-worldsaveddata-reload.digest` | `save-all` | Cold reload of maps & `idcounts.dat` (`map_2`), scale clamping (`9->4`, `-2->0`), `16x16` resize | `7eeb82a0dd4e5fa12a2777aede526c90b0e68cd9eafa841eb572f09830535459` |
+| `maps-worldsaveddata.digest` | `save-all` | `data/idcounts.dat` + `data/map_0.dat` + `data/map_1.dat` across OW + Nether map holders | `88c17957cc48d9b54730dee63846b1ad416526958d325c97321c5e753d68dc1b` |
+| `maps-worldsaveddata-reload.digest` | `save-all` | Cold reload of maps & `idcounts.dat` (`map_2`), scale clamping (`9->4`, `-2->0`), `16x16` resize | `2057cc17ce769152b6d6a53ece86952e71c2cba5bb3070deb84b6e52cd2295b7` |
 | `tile-entities-edge-values.digest` | `stop` | 8 vanilla b1.7.3 TileEntities at boundary values (including moving `Piston`) | `89f1187f6811871fa93ead53722c45326eba98991a6ee78803a6ff5ef67588e5` |
 | `tile-entities-edge-reload.digest` | `stop` | Cold reload & 24-fixture guard audit of 8 vanilla b1.7.3 TileEntity types | `918982137055248e3fbc31cb40700bbbc32328fa169bdfdedd9da62bc94e1a26` |
-| `level-dat-atomic-swap.digest` | `save-all` | Synchronous `level.dat_new` inspection mid-swap (with `level.dat` absent), rename cleanup, `RegionFile` unaligned quirk & wrong-location guard | `be6ba27951249d3ff3adf2365ef08bfbe328bffe5a1d744c11c30e07d233aeae` |
+| `level-dat-atomic-swap.digest` | `save-all` | Synchronous `level.dat_new` inspection mid-swap (with `level.dat` absent), rename cleanup, `RegionFile` unaligned quirk & wrong-location guard | `c5fae9ac193eadd7ea56fecd5e1cf1762b742f45eb70eb0d85a5e32269e7819e` |
 | `region-edge-limits.digest` | `save-all` | 1->2/3->1 sector grow & hole reuse plus `RegionFile` 255-sector / 1 MB chunk overflow guard | `69bc6b17fa8a18546f7087077eb2fa61a5435907e0563d69d653c3227468addd` |
 | `region-cache-eviction.digest` | `save-all` | Opens `260` distinct `.mcr` files to trigger `RegionFileCache`'s `>= 256` eviction & close path | `fd94d625c836752ad3283304f7d8bb6c4727fea285f2aa3bdedc8303cf443e7f` |
 | `all-entities-roundtrip.digest` | `stop` | All 23 instantiable Beta 1.7.3 entity types saved cleanly via `stopServer()` | `1e34db887da399d3bc846dcbb8ddfd98b56488c219a30d76ccec15f4945fb632` |
 | `all-entities-reload.digest` | `stop` | Cold-JVM reload auditing that all 23 concrete Beta 1.7.3 entity types survive round-trip | `0f0f6af46c0f1b173b846a137e7ce71a51105d8e4a7756c372cd1732d3472d01` |
 | `nbt-edge-and-guards.digest` | `save-all` | `NBTTag*` missing/wrong-type defaults, `NBTBase` tag dispatch/names, `ChunkFile` ties, `SaveFormatOld`, `short5000` `.mcr` guard | `f5a1616d7e062fb16165d73858f52f501b05c404fc88418ba47d8ca786e4995b` |
-| `maps-bounds-and-sync.digest` | `save-all` | `MapData` off-map icon clamping (`±63`), `updateMPMapData` pixel/icon packets, out-of-bounds guards, `MapInfo` dirty-column sync | `bd8935fe70bcd92159fce350ff90bb9f20629978e041b7a085556df3e3ecd4cc` |
+| `maps-bounds-and-sync.digest` | `save-all` | `MapData` off-map icon clamping (`±63`), `updateMPMapData` pixel/icon packets, out-of-bounds guards, `MapInfo` dirty-column sync | `5daf8c0a26cab9af247554b04c8369b422b979797d3d2b4efe50d528fe4f29d7` |
 | `roundtrip-diff.txt` | `save-all` | Case 2 vs Case 3 field-level diff (182 lines, 2 identical, 10 diff; committed whole) | `2da99d7606e95c34489d10b3b0520c83f6a7f7513a3d1ac00ca36f60f4b00620` |
 | `roundtrip-diff-stop.txt` | `stop` | Case 2-stop vs Case 3-stop diff (183 lines, 2 identical, 10 diff; committed whole) | `05015e5af79a270afadb5e6e1e6dee71b1931e738eb3342b10f039ba290ef138` |
-| `index.txt` | all | `saves-index 1` manifest of <!-- worldline:value saves.b173.cases -->27<!-- /worldline:value --> cases + 2 diffs, `save-path=` tags, and SHA-256 hashes | `a1a68f924c43649abfc38a2b072c749e2ef07afad770f71209013bf0ba45c59d` |
+| `index.txt` | all | `saves-index 1` manifest of <!-- worldline:value saves.b173.cases -->28<!-- /worldline:value --> cases + 2 diffs, `save-path=` tags, and SHA-256 hashes | `2f107daccb715b8cefb944b50fdeb1dde5eca5cb0a3a5a75af1c6a0b9b7ad3ea` |
 | `schemas/*.schema` | all | <!-- worldline:value saves.b173.schemas -->36<!-- /worldline:value --> value-free `saves-schema 1` specifications (5 core, 8 TileEntities, all 23 instantiable Entities) | Verified byte-for-byte across 4 processes |
 
 ### JaCoCo 0.8.12 saves coverage (Beta 1.7.3 mapped twin and official server, 32 classes)
 
 Measured by `WORLDLINE_SAVES_JOBS=2 WORLDLINE_SAVES_COVERAGE_TWIN=both java -Xmx1g oracles/saves/SavesOracle.java coverage`
-across <!-- worldline:value saves.b173.cases -->27<!-- /worldline:value --> cases vs the prior 22-case baseline (`308 / 365 = 84.4%` reachable branches). Reachable
+across <!-- worldline:value saves.b173.cases -->28<!-- /worldline:value --> cases vs the prior 22-case baseline (`308 / 365 = 84.4%` reachable branches). Reachable
 denominators subtract the <!-- worldline:value cov.b173.saves.dead_b -->49<!-- /worldline:value --> mechanically proved dead branches (<!-- worldline:value cov.b173.saves.dead_m -->16<!-- /worldline:value --> dead methods: `28` branches;
 plus `17` dead branch guards: `ChunkLoader` +4, `RegionFile` +6, `MapStorage` +5, `MapData` +2)
 verified directly from official bytecode in `census/unreachable/unreachable.tsv` (<!-- worldline:value unreachable.rows -->2,250<!-- /worldline:value --> rows
 total across all 4 official JARs):
 
-| Twin / Scope (32 classes) | Lines (22 -> <!-- worldline:value saves.b173.cases -->27<!-- /worldline:value --> cases) | Branches (22 -> <!-- worldline:value saves.b173.cases -->27<!-- /worldline:value --> cases) | Instructions (22 -> <!-- worldline:value saves.b173.cases -->27<!-- /worldline:value --> cases) |
+| Twin / Scope (32 classes) | Lines (22 -> <!-- worldline:value saves.b173.cases -->28<!-- /worldline:value --> cases) | Branches (22 -> <!-- worldline:value saves.b173.cases -->28<!-- /worldline:value --> cases) | Instructions (22 -> <!-- worldline:value saves.b173.cases -->28<!-- /worldline:value --> cases) |
 | --- | ---: | ---: | ---: |
 | **Mapped twin (raw)** | `1,062 ->` <!-- worldline:value pin.b173.vanilla.saves.cov.mapped.lines.comma -->1,090 / 1,209<!-- /worldline:value --> (`87.8% ->` <!-- worldline:value pin.b173.vanilla.saves.cov.mapped.lines.pct -->90.2%<!-- /worldline:value -->) | `308 ->` <!-- worldline:value pin.b173.vanilla.saves.cov.mapped.branches.comma -->354 / 408<!-- /worldline:value --> (`75.5% ->` <!-- worldline:value pin.b173.vanilla.saves.cov.mapped.branches.pct -->86.8%<!-- /worldline:value -->) | `4,438 ->` <!-- worldline:value pin.b173.vanilla.saves.cov.mapped.instructions.comma -->4,536 / 4,959<!-- /worldline:value --> (`89.5% ->` <!-- worldline:value pin.b173.vanilla.saves.cov.mapped.instructions.pct -->91.5%<!-- /worldline:value -->) |
 | **Mapped twin (reachable)** | `1,062 -> 1,090 / 1,116` (`95.2% -> 97.7%`) | `308/365 ->` <!-- worldline:value cov.b173.saves.reach_branches_pct -->354 / 359 (98.6%)<!-- /worldline:value --> (`84.4% ->` <!-- worldline:value cov.b173.saves.reach_branches.pct -->98.6%<!-- /worldline:value -->) | `4,438 -> 4,536 / 4,601` (`96.5% -> 98.6%`) |

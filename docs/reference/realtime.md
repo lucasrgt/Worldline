@@ -33,7 +33,9 @@ of a fixture world that the official server generated once for seed `17320110707
 
 Six Protocol 14 probes (`RealtimeProbe`) then log in at fixed offsets. A probe stamps each
 server packet with `System.nanoTime()` of the socket read that delivered its first byte, and
-leaves Nagle's algorithm on, as the official client does.
+leaves Nagle's algorithm on, as the official client does. Only the observer turns it off. Its packets
+mark the server ticks, and with Nagle's algorithm a small packet waits for the TCP acknowledgement of the
+one before. Some ticks then had nothing to answer and looked 100 ms long.
 
 | Probe | What it does |
 | --- | --- |
@@ -114,35 +116,36 @@ report and the per-run values stay under `.worldline/realtime/`.
 
 ### Frozen bands
 
-Ten official sessions on a `c2d-standard-8` VM (AMD EPYC 7B13, 8 CPUs, Linux 6.1, JDK 21.0.13), with
-a 1-minute load average under 0.5 before and after every run:
+Ten official sessions on a desktop PC (AMD Ryzen 7 7700, 16 threads, Ubuntu 24.04 in WSL2, Temurin
+1.8.0_514) with nothing else running. The 1-minute load average was under 0.5 before every run but two,
+which started at 0.98 and 0.54:
 
 | Property | Centre | Tolerance | Spread | Ablated | Signal |
 | --- | --- | --- | --- | --- | --- |
-| `tick.interval.mean-ms` | 49.997 | 0.612 | 0.306 | 54.993 | 8.163 |
-| `tick.interval.stdev-ms` | 5.635 | 2.404 | 1.202 | 11.826 | 2.575 |
-| `time-update.interval.mean-ms` | 999.931 | 5.000 | 0.029 | 1999.763 | 199.966 |
-| `keepalive.count` | 0.000 | 0.500 | 0.000 | 1201.000 | 2402.000 |
-| `stall.500.debt-ticks` | 0.001 | 1.000 | 0.010 | 8.066 | 8.065 |
-| `stall.3000.debt-ticks` | 20.051 | 1.000 | 0.026 | 0.001 | 20.050 |
-| `login.timeout-ms` | 30037.237 | 100.000 | 38.265 | 15000.189 | 150.370 |
-| `read-timeout-ms` | 30010.137 | 100.000 | 20.974 | 20008.210 | 100.019 |
-| `kick.close-ms` | 2000.730 | 100.000 | 0.134 | 500.795 | 14.999 |
-| `chunks.flood.initial-ms` | 1198.859 | 1499.664 | 749.832 | 27347.452 | 17.436 |
-| `chunks.flood.burst-max` | 6.000 | 4.000 | 2.000 | 15.000 | 2.250 |
-| `peer.move.interval-ms` | 109.754 | 5.000 | 0.294 | 219.022 | 21.854 |
-| `peer.teleport.first-ms` | 20048.110 | 250.000 | 50.057 | 5099.491 | 59.794 |
+| `tick.interval.mean-ms` | 49.997 | 0.250 | 0.061 | 54.999 | 20.008 |
+| `tick.interval.stdev-ms` | 4.104 | 1.000 | 0.270 | 10.964 | 6.860 |
+| `time-update.interval.mean-ms` | 999.925 | 5.000 | 0.031 | 1999.782 | 199.971 |
+| `keepalive.count` | 0.000 | 0.500 | 0.000 | 1200.000 | 2400.000 |
+| `stall.500.debt-ticks` | 0.001 | 1.000 | 0.008 | 8.042 | 8.041 |
+| `stall.3000.debt-ticks` | 20.060 | 1.000 | 0.024 | -0.002 | 20.062 |
+| `login.timeout-ms` | 30040.418 | 188.080 | 94.040 | 15036.310 | 79.775 |
+| `read-timeout-ms` | 30083.530 | 139.862 | 69.931 | 20059.906 | 71.668 |
+| `kick.close-ms` | 2000.883 | 100.000 | 0.200 | 501.109 | 14.998 |
+| `chunks.flood.initial-ms` | 1251.632 | 2192.972 | 1096.486 | 21197.571 | 9.095 |
+| `chunks.flood.burst-max` | 5.000 | 2.000 | 1.000 | 16.000 | 5.500 |
+| `peer.move.interval-ms` | 99.883 | 5.000 | 0.113 | 199.993 | 20.022 |
+| `peer.teleport.first-ms` | 20049.094 | 250.000 | 49.734 | 5101.652 | 59.790 |
 | `stall.3000.peer-teleports` | 1.000 | 0.500 | 0.000 | 0.000 | 2.000 |
-| `stall.3000.drain-ms` | 10.226 | 100.000 | 5.216 | 3440.285 | 34.301 |
+| `stall.3000.drain-ms` | 11.793 | 100.000 | 2.154 | 3395.768 | 33.840 |
 | `lag.corrections` | 0.000 | 0.500 | 0.000 | 1.000 | 2.000 |
-| `client.read-timeout-ms` | 30040.264 | 100.000 | 12.790 | 20047.880 | 99.924 |
-| `client.close-ms` | 2001.526 | 100.000 | 1.110 | 509.674 | 14.919 |
+| `client.read-timeout-ms` | 30047.307 | 133.294 | 66.647 | 20019.250 | 75.233 |
+| `client.close-ms` | 2001.343 | 100.000 | 0.300 | 501.572 | 14.998 |
 
 The run-to-run spread is small for everything the server counts in ticks or sets with a timer
-(timeouts within 40 ms of 30 s, close timers within 1 ms of 2 s, stall debt within 0.03 ticks).
-Chunk delivery is the noisiest property: the flooding probe sees its 49 view chunks after 0.96
-to 1.95 s. Tick jitter and the per-flush chunk count have the weakest ablation signals (2.6 and
-2.3 tolerances).
+(timeouts within 0.15 s of 30 s, close timers within 2 ms of 2 s, stall debt within 0.03 ticks).
+Chunk delivery is the noisiest property: the flooding probe sees its 49 view chunks after 0.86
+to 2.35 s. The two properties that count single events (teleports after a stall, corrections) have the
+weakest ablation signals, exactly 2. The next one is the per-flush chunk count with 5.5.
 
 ## Verify and candidates
 

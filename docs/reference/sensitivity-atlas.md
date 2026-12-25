@@ -93,7 +93,7 @@ cleanly back to the exact frozen hash when stripped:
 
 | Opt-in key | Format / oracle | Probe target & mutant | Result & projection back to frozen hash |
 | --- | --- | --- | --- |
-| `observe-tiles 1` | `lockstep-script 1` / `lockstep-trace 1` (`te`, `te-` lines) | `b1.7.3` `mp-blocks-containers-world` (`srv-b173-furnace-tick`) | `detected` (63 `te`/`te-` lines strip to exact `273acdc5a5e0c5b764f46fa1500ddd5a4e518ddada9cd53e2ebbdf1b12f52fe2`; also detected directly via furnace state changes) |
+| `observe-tiles 1` | `lockstep-script 1` / `lockstep-trace 1` (`te`, `te-` lines) | `b1.7.3` `mp-blocks-containers-world` (`srv-b173-furnace-tick`) | `detected` (63 `te`/`te-` lines strip to exact `f483a3146d37d282938f2a90c3bfc048551a47752f393e0d6cdb81f57426b2d8`; also detected directly via furnace state changes) |
 | `observe-light-updates 1` | `lockstep-script 1` / `lockstep-trace 1` (`midlight` lines) | `b1.7.3` `block-physics` (`light-order`) | `detected` (tick 1 `midlight 0 -30 2 24 0 15` vs `0 0`; stripping `midlight` lines projects to exact `8ad7a807c36051ba1b75b88f58adafa10f7bb39b8b9eee64344ce78e86d271a1`) |
 | `observe-sound-params 1` | `client-script` / `client-trace` (`se` lines) | `1.2.5` `sound-wheel-125` (`cli125-pitch`) | `detected` (tick 18 `se step.gravel ... 3f800000` vs `3f000000`; enabled directly in frozen `sound-wheel-125.script`) |
 | `WORLDLINE_TERRAIN_ENTITIES=1` | `terrain-trace 1` (`entities=` chunk token) | `1.2.5` `real-start-m111-o` (`terrain125-worldgen-mobs`) | `detected` (chunk `14 2` `entities=1/c6d566e7b102a941` vs `entities=0`; stripping 625 `entities=` tokens projects to exact `d0d97404c9ccabb1d05ddd78e8913e7a17cf2c9b9450ef8a38a3d9285f969294`) |

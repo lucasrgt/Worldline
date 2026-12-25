@@ -74,8 +74,8 @@ domain=rendering
 mode=twins
 compiled.format=render-scene 1
 compiled.sha256=81cdfeefbb95631d46fd1512fe3f5dc321410d1df865cbc17f04ba909897c492
-baseline.sha256=4b898360015e1fe90485e07ac954dbc18bc84ca3fd5986fc5fe0d7031c8d53a1
-actual.sha256=4b898360015e1fe90485e07ac954dbc18bc84ca3fd5986fc5fe0d7031c8d53a1
+baseline.sha256=efe0a45a5aadf24271615dfb96d21e3c212eb11e70fbd9716468b116bd26073b
+actual.sha256=efe0a45a5aadf24271615dfb96d21e3c212eb11e70fbd9716468b116bd26073b
 duration.ms=440820
 summary=official-twins agreed
 worldline-diff 2

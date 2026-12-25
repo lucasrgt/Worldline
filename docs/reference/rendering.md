@@ -29,7 +29,8 @@ probes). A 4-process client
 
 ## Commands
 
-Pinned to JDK 21 (the entry point fails closed on any other feature release):
+The entry point needs JDK 21 and refuses any other feature release. The frozen scenes come from
+game processes on Temurin 8 ([game JDK](game-jdk.md)):
 
 ```text
 java -Xmx1g oracles/rendering/RenderOracle.java verify [scene...]     # 4 fresh JVMs x scenes
@@ -96,7 +97,8 @@ shim (`oracles/rendering/native/worldline_render_gl.c`), compiled on demand into
   `854x480` RGBA8 + 24-bit depth, `EGL_CONTEXT_OPENGL_COMPATIBILITY_PROFILE_BIT`)
 - **`GL_VENDOR`:** `Mesa`
 - **`GL_RENDERER`:** `llvmpipe (LLVM 23.1.5, 256 bits)`
-- **`GL_VERSION`:** `4.6 (Compatibility Profile) Mesa 26.3.1-arch3.1`
+- **`GL_VERSION`:** `4.6 (Compatibility Profile) Mesa 26.3.1-arch1.3` (the scenes were first frozen with
+  the package build `arch3.1`; no pixel changed)
 - **Default viewport / UI settings:** `854x480`, `guiScale=2` (`427x240` scaled), `FOV=70` (60 when
   submerged in water), `renderDistance=1` (Normal, 128m far plane), `viewBobbing=false`,
   `anaglyph=false`, `advancedOpengl=false`, `limitFramerate=0`, `showDebugInfo=false`.
@@ -336,7 +338,7 @@ Settings, overlay, renderer and file scenes:
 | --- | --- |
 | `flow-options-video` | `bcd579459e9c79561bf33e1e1def4eb2b0214f90fd6d48bf69fbfdf9b57579dd` |
 | `flow-options-controls` | `3959d7eb6cd44427b582fa68c2fdacceeb949a0d0dc09bbb3e84d9bdc1af56b4` |
-| `flow-multiplayer-connect` | `3d7abaa274a1abd24c9c7ada00d5a315a0de53fdc2df38b78a4c7a390cb8dc47` |
+| `flow-multiplayer-connect` | `9382447ea9cd41b8ebf8b34f632e772f3a0b0a33f0d4e985dc872d550727319b` |
 | `flow-world-create-play` | `60ccdfc24862b0ad9d6c585913a1ced5f56a62dbfc53be408363edd09f0bd73f` |
 | `opt-ao-night-on` / `-off` / `-fast` | `366e7390…` / `7466d2a0…` / `fd610602…` |
 | `opt-fast-run-loop` | `f1c1d2c4597d6ce1d2a6c268b69091e6744fbcae8e0b4c02c013c9fcd8dd7936` |
@@ -846,7 +848,7 @@ Every scene was refrozen with the settled run loop (Run loop) and matches 4/4 ac
 | `gui-video-settings` | GUI (`GuiVideoSettings`) | `397424` | `97b8962239aac3fae29255dc1651ffced474829fcf02f8c93fe944feca2819e4` |
 | `gui-controls` | GUI (`GuiControls`) | `401136` | `3ca9147c6f62054fcb636d934eaffeef4ac285dcb28bd11d1542049adad9b41b` |
 | `gui-texture-packs` | GUI (`GuiTexturePacks` + procedural pack) | `387828` | `6ffb519d9d0a8e840c6bc9106e8c257b66d7d4d830d08fcaac49d12e9834f0f5` |
-| `gui-select-world` | GUI (`GuiSelectWorld`) | `404480` | `96fe5f6c1bd0c744e8f51c20043b7f0ca3ac2ee6d7385781e5e94cba6b1cdb50` |
+| `gui-select-world` | GUI (`GuiSelectWorld`) | `404480` | `88459ed90d240c1e81eda47bdff26bf44e5800fd62f6bd63c29381905b2fd3ec` |
 | `gui-create-world` | GUI (`GuiCreateWorld`) | `375248` | `f221ef5eb14bc09eed254cf5ff78c769a79f2ea1bd205698445fdd7d278ca9aa` |
 | `gui-rename-world` | GUI (`GuiRenameWorld`) | `391704` | `c45159088287da19be4f61ecc607a0a9af4eb9b92507de5cf83d225157a839ad` |
 | `gui-delete-world` | GUI (`GuiYesNo`) | `407232` | `297691c6218490b1916dfd891181b45581cb93ca6831be259976da75dacfff6c` |
@@ -1026,7 +1028,7 @@ Findings a reimplementation can get wrong:
 ## Limitations & open scope
 
 - **Exact `rgba_sha256` portability:** Raw framebuffer hashes are bit-exact for the pinned software
-  stack (`Mesa 26.3.1-arch3.1` / `llvmpipe LLVM 23.1.5` / `LP_NUM_THREADS=1`). Cross-GPU or Vulkan
+  stack (`Mesa 26.3.1` / `llvmpipe LLVM 23.1.5` / `LP_NUM_THREADS=1`). Cross-GPU or Vulkan
   reimplementations (Lazuli) should compare against the calibrated `channel_mean`, `hist_*_16`, and
   `luma_grid` thresholds and the region criteria above.
 - **Noise model:** llvmpipe is deterministic under every setting tried, so the criteria noise floor

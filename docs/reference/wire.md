@@ -368,7 +368,7 @@ Wire baselines are bound under their own `wire` domain PINs in `evidence/manifes
 leaving `evidence/b1.7.3/vanilla/protocol/PIN` completely untouched:
 
 - **`evidence/b1.7.3/vanilla/wire/PIN`** (`schema=2`, `game=b1.7.3`, `variant=vanilla`, `domain=wire`,
-  `evidence.sha256=`<!-- worldline:value pin.b173.vanilla.wire.evidence_sha256 -->87e66b56fdb99c217552859b8baad277ee308526db5920921f19b065fe698b52<!-- /worldline:value -->,
+  `evidence.sha256=`<!-- worldline:value pin.b173.vanilla.wire.evidence_sha256 -->a1b0eecc6f418f7d3e1fcba2a2b3dd364a0616e54ff57f57e0c9787eed2f9bd7<!-- /worldline:value -->,
   `coverage.packet-dirs=`<!-- worldline:value pin.b173.vanilla.wire.cov.packet-dirs -->64/71<!-- /worldline:value -->, `coverage.reachable-packet-dirs=`<!-- worldline:value pin.b173.vanilla.wire.cov.reachable-packet-dirs -->64/64<!-- /worldline:value -->)
 - **`evidence/1.2.5/vanilla/wire/PIN`** (`schema=2`, `game=1.2.5`, `variant=vanilla`, `domain=wire`,
   `evidence.sha256=`<!-- worldline:value pin.125.vanilla.wire.evidence_sha256 -->8d7ae272ede5f22cc42b558b306ef83b8bc2e4a0eeaf83e505269b358aff86c6<!-- /worldline:value -->,

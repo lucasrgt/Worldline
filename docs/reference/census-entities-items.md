@@ -14,7 +14,8 @@ server JAR and its RetroMCP-mapped twin. It complements the existing registry/bl
 
 ## Commands
 
-Pinned to JDK 21 (the entry point fails closed on any other feature release). Always cap JVM heap
+The entry point needs JDK 21 and refuses any other feature release. The tables were recorded from
+game processes on Temurin 8. Always cap JVM heap
 at `-Xmx1g` and unset `DISPLAY`/`WAYLAND_DISPLAY` for headless runs:
 
 ```bash
