@@ -75,7 +75,7 @@ final class ModpackCliTest {
                 + "  @Override protected void define() {\n"
                 + "    test(\"pass\", c -> expect(1).toEqual(1));\n"
                 + "    test(\"req fail\", c -> expect(1).toEqual(2));\n"
-                + "    test(\"opt fail\", c -> expect(1).toEqual(3)).tag(\"optional\");\n"
+                + "    test(\"opt fail\", c -> expect(1).toEqual(3)).optional();\n"
                 + "  }\n}\n", StandardCharsets.UTF_8);
         Path artifacts = project.resolve("artifacts"), html = project.resolve("build/playtest/report.html");
         Path json = project.resolve("build/playtest/report.json"), junit = project.resolve("build/playtest/junit.xml");
