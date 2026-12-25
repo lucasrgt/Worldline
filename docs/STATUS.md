@@ -92,7 +92,7 @@ ordering instead.
 
 ## Protocol open items
 
-- Receipt: `evidence/b1.7.3/vanilla/protocol/receipt.properties`, <!-- worldline:value protocol.b173.receipt.passed_of_replayed -->577/577<!-- /worldline:value --> at commit <!-- worldline:value protocol.b173.receipt.commit -->95b8248d5<!-- /worldline:value -->, sealed.
+- Receipt: `evidence/b1.7.3/vanilla/protocol/receipt.properties`, <!-- worldline:value protocol.b173.receipt.passed_of_replayed -->577/577<!-- /worldline:value --> at commit <!-- worldline:value protocol.b173.receipt.commit -->c0ddfab5e<!-- /worldline:value -->, sealed.
   wl-g1 ran the qualify with the per-row ledger (`ledger.tsv`): 572 rows passed first time, and
   m124, m462, m556, m616 and m632 passed only on a retry. Their scenarios were fixed (wait for the
   observed state before logout, wait for the Nether arrival, retarget missed arrows, seed the spawn
