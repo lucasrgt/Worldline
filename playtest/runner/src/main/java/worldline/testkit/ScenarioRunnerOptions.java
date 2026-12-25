@@ -13,6 +13,7 @@ public final class ScenarioRunnerOptions {
     private Path baselineTrace;
     private Path scenarioFile;
     private List<String> externalCommand = Collections.<String>emptyList();
+    private Path server;
     private int timeoutSeconds = 900;
     private boolean keepScratch;
 
@@ -58,6 +59,12 @@ public final class ScenarioRunnerOptions {
         return this;
     }
 
+    /** The server program a protocol case joins in place of the official one. */
+    public ScenarioRunnerOptions server(Path server) {
+        this.server = server == null ? null : server.toAbsolutePath().normalize();
+        return this;
+    }
+
     public ScenarioRunnerOptions timeoutSeconds(int timeoutSeconds) {
         if (timeoutSeconds <= 0) {
             throw new IllegalArgumentException("timeoutSeconds must be > 0");
@@ -94,6 +101,10 @@ public final class ScenarioRunnerOptions {
 
     public boolean hasExternalCandidate() {
         return !externalCommand.isEmpty();
+    }
+
+    public Path server() {
+        return server;
     }
 
     public int timeoutSeconds() {

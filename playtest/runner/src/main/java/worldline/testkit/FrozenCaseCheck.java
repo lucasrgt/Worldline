@@ -34,6 +34,9 @@ public final class FrozenCaseCheck {
 
     /** Why this case cannot run on its own, or null when it can. */
     public String skipped(FrozenCase item) throws IOException {
+        if (item.domain().equals(FrozenServerCheck.DOMAIN)) {
+            return FrozenServerCheck.skipped(options.repositoryRoot(), item);
+        }
         return FrozenCasePlan.of(options.repositoryRoot(), item, options.workDirectory()).skipped();
     }
 
@@ -42,10 +45,19 @@ public final class FrozenCaseCheck {
         DomainScenarioRunner.cleanDirectory(runDir);
         Files.createDirectories(runDir);
         try {
-            FrozenCasePlan plan = FrozenCasePlan.of(options.repositoryRoot(), item, runDir);
-            if (plan.skipped() != null) {
-                return new Result(item, Status.SKIPPED, plan.skipped(), null, null);
+            String skipped = skipped(item);
+            if (skipped == null && !item.domain().equals(FrozenServerCheck.DOMAIN) && options.server() != null) {
+                skipped = "--server is for the protocol cases";
+            } else if (skipped == null && item.domain().equals(FrozenServerCheck.DOMAIN)) {
+                if (!options.hasExternalCandidate()) {
+                    return FrozenServerCheck.run(item, options, runDir);
+                }
+                skipped = "a protocol case needs --server, not --candidate";
             }
+            if (skipped != null) {
+                return new Result(item, Status.SKIPPED, skipped, null, null);
+            }
+            FrozenCasePlan plan = FrozenCasePlan.of(options.repositoryRoot(), item, runDir);
             if (!options.hasExternalCandidate()) {
                 official(item, plan, runDir);
                 return new Result(item, Status.SAME, "the official game repeats sha256 " + item.sha256(), null, null);

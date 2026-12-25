@@ -1,6 +1,6 @@
 ---
 title: Playtest frozen situations
-description: List the 662 Beta 1.7.3 situations with a frozen result and run any of them against a mod or another engine.
+description: List the 1,239 Beta 1.7.3 situations with a frozen result and run any of them against a mod or another engine.
 status: stable
 since: 2.0
 ---
@@ -8,13 +8,12 @@ since: 2.0
 # Playtest frozen situations
 
 Compare a mod, a port or another engine with the official Beta 1.7.3 game in situations whose result is
-already known. The [Atlas](../atlas.md) holds the list: every case with a frozen hash outside the
-[protocol suite](../domains.md).
+already known. The list is the one of the [Atlas](../atlas.md), with every row of the protocol suite.
 
 ## List the situations
 
 ```bash
-worldline playtest cases                       # all 662
+worldline playtest cases                       # all 1,239
 worldline playtest cases 'saves/*'             # one domain
 worldline playtest cases '*redstone*' '*rail*' # by subject
 ```
@@ -24,6 +23,7 @@ Each line has the name, a tab and what the situation covers.
 | Domain | Cases | What a case is |
 | --- | --- | --- |
 | `server-simulation` | 118 | A script of actions on a server, compared tick by tick |
+| `protocol` | 577 | What a client sees after it joins a server and acts: place, craft, eat, fight, smelt |
 | `lighting` | 7 | The same, with each light update between two ticks |
 | `client-simulation` | 186 | Keys and mouse on a client; `connect-` cases join a server and `window-` cases open a real window |
 | `client-seams` | 5 | Sounds and text the client asks the system for |
@@ -43,11 +43,13 @@ The official game runs the situation and must repeat the frozen hash. It runs on
 recorded on, which is not the Java of the command: see [game JDK](../game-jdk.md). Set
 `WORLDLINE_TWIN_JAVA` to use another one.
 
-Nine cases need their whole group, so `check` answers `SKIPPED` and names the command that runs it:
-`realtime/bands`, `wire/replay-world-state` and the seven `worldgen/targeted-digests` cases. A `rendering`
-case needs EGL and the Mesa version of the evidence; a `window-` case needs an X server and the sound files.
+85 cases cannot run alone, so `check` answers `SKIPPED` and names the command that runs them:
+`realtime/bands`, `wire/replay-world-state`, the seven `worldgen/targeted-digests` cases and 76 `protocol`
+cases with a runner of their own. `playtest cases` marks them `not alone`. A `rendering`
+case needs EGL and the Mesa version of the evidence; a `window-` case needs an X server and the
+sound files, plays in real time and can need `--timeout=3600`.
 
-## Compare your own version
+## Compare your own engine or mod
 
 ```bash
 worldline playtest check 'server-simulation/mp-*' \
@@ -65,6 +67,20 @@ worldline playtest check 'server-simulation/mp-*' \
 
 The official result comes from `evidence/` when it is published there. Otherwise the official game records it
 once, and `.worldline/playtest-vanilla/` keeps it, so the next comparison starts only your command.
+
+## Compare your own server
+
+A `protocol` case takes a server program instead of a command that writes a trace:
+
+```bash
+worldline playtest check 'protocol/*furnace*' --server=./my-server
+```
+
+The program starts in an empty folder with a `server.properties`, like the official server. See
+[external conformance](../external-conformance.md) for what it must read and print. A real client joins it, and
+the case is `SAME` when the client sees what it saw on the official one.
+
+## Read the result
 
 Each case prints one line with its status, name, time and first difference:
 
@@ -84,6 +100,7 @@ DIFFERENT  lighting/light-pair  0 s  first difference at tick 1, block(6,100,-58
 | Option | Default | Effect |
 | --- | --- | --- |
 | `--candidate=CMD` | none | Command to compare; without it the official game is checked |
+| `--server=FILE` | none | Server program for the `protocol` cases |
 | `--out=DIR` | none | Folder for the trace and diff of each compared case |
 | `--root=DIR` | current folder | Worldline checkout |
 | `--work=DIR` | `.worldline/playtest` | Scratch folder |

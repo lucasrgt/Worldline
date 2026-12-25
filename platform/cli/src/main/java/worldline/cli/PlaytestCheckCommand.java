@@ -16,6 +16,7 @@ import worldline.atlas.AtlasStore;
 import worldline.testkit.FrozenCase;
 import worldline.testkit.FrozenCaseCheck;
 import worldline.testkit.FrozenCaseCheck.Status;
+import worldline.testkit.FrozenServerCheck;
 import worldline.testkit.ScenarioRunnerOptions;
 
 /**
@@ -25,8 +26,8 @@ import worldline.testkit.ScenarioRunnerOptions;
 final class PlaytestCheckCommand {
     static final List<String> USAGE = List.of(
             "   or: worldline playtest cases [<case|pattern>...] [--root=DIR]",
-            "   or: worldline playtest check <case|pattern>... [--candidate=CMD] [--root=DIR] [--work=DIR]"
-                    + " [--out=DIR] [--timeout=SECONDS] [--keep-scratch]");
+            "   or: worldline playtest check <case|pattern>... [--candidate=CMD] [--server=FILE]"
+                    + " [--root=DIR] [--work=DIR] [--out=DIR] [--timeout=SECONDS] [--keep-scratch]");
     private static final String PREFIX = "atlas.case.b1.7.3.vanilla.";
     private static final String SIGNATURE = "expected.signature=";
 
@@ -50,6 +51,8 @@ final class PlaytestCheckCommand {
                 out = Path.of(PlaytestCommand.optionValue(argument));
             } else if (argument.startsWith("--candidate=")) {
                 options.externalCommand(PlaytestCommand.splitCommand(PlaytestCommand.optionValue(argument)));
+            } else if (argument.startsWith("--server=")) {
+                options.server(Path.of(PlaytestCommand.optionValue(argument)));
             } else if (argument.startsWith("--timeout=")) {
                 options.timeoutSeconds(Integer.parseInt(PlaytestCommand.optionValue(argument)));
             } else if ("--keep-scratch".equals(argument)) {
@@ -71,11 +74,12 @@ final class PlaytestCheckCommand {
     }
 
     /** The cases of the Atlas each pattern names; a pattern that names none fails. */
-    static List<FrozenCase> select(Path root, List<String> patterns) {
+    static List<FrozenCase> select(Path root, List<String> patterns) throws IOException {
         List<FrozenCase> all = new ArrayList<FrozenCase>();
         for (AtlasRecord record : AtlasStore.standard(root).kind("case")) {
             if (record.id().startsWith(PREFIX)) all.add(frozen(record));
         }
+        all.addAll(FrozenServerCheck.cases(root));
         if (patterns.isEmpty()) return all;
         List<Pattern> wanted = new ArrayList<Pattern>();
         for (String pattern : patterns) {

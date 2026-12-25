@@ -44,7 +44,7 @@ Every page under `docs/` outside `docs/history/` is listed here; the gate fails 
 - [Playtest CLI](reference/playtest/api-reference/cli.md): Gradle tasks, `playtest` commands, run options and exit codes
 - [Playtest scenario and trace formats](reference/playtest/api-reference/file-formats.md): `.scenario` files (`playtest-scenario 1`), `.fixture` files, and today's `worldline-scenario 2`, compiled targets and `worldline-diff`
 - [Playtest project files](reference/playtest/api-reference/project-files.md): snapshots, artifacts and reports
-- [Playtest frozen situations](reference/playtest/frozen-situations.md): the 662 Beta 1.7.3 situations with a frozen result, and how to run them against a mod or another engine
+- [Playtest frozen situations](reference/playtest/frozen-situations.md): the 1,239 Beta 1.7.3 situations with a frozen result, and how to run them against a mod or another engine
 - [Playtest scenario API](reference/playtest/api-reference/scenario-api.md): building, parsing and running scenarios from your own Java tools
 - [Playtest Gradle plugin](reference/playtest/api-reference/gradle-plugin.md): the 2.0 tasks and `playtest {}` block, and today's tasks, extension and discovery
 - [Playtest error codes](reference/playtest/api-reference/error-codes.md)

@@ -18,11 +18,15 @@ final class PlaytestCheckCases {
     static void run(Path temp, String copy) throws Exception {
         RunResult list = invoke("playtest", "cases");
         List<String> lines = list.out().lines().toList();
-        require(list.status() == 0 && lines.size() == 663 && lines.get(662).equals("662 cases"),
+        require(list.status() == 0 && lines.size() == 1240 && lines.get(1239).equals("1239 cases"),
                 "cases: " + lines.size() + list.err());
-        require(lines.stream().filter(line -> line.contains("\tnot alone: ")).count() == 9,
+        require(lines.stream().filter(line -> line.contains("\tnot alone: ")).count() == 85,
                 "cases that need a group");
         require(invoke("playtest", "cases", "saves/*").out().endsWith("\n28 cases\n"), "a pattern names cases");
+        RunResult mixed = invoke("playtest", "check", "protocol/m115-lever-activation", "lighting/light-pair",
+                "--candidate=unused", "--server=unused", "--work=" + temp.resolve("check"));
+        require(mixed.status() == 1 && mixed.out().contains("a protocol case needs --server, not --candidate")
+                && mixed.out().contains("--server is for the protocol cases"), "mixed: " + mixed.out());
         RunResult unknown = invoke("playtest", "check", "saves/no-such-case");
         require(unknown.status() != 0 && unknown.err().contains("no frozen case matches saves/no-such-case"),
                 "unknown case: " + unknown.err());
