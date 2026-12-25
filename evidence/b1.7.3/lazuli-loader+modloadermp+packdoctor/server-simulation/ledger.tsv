@@ -1,0 +1,4 @@
+# Case ledger of lazuli-loader+modloadermp+packdoctor/server-simulation: the latest result of each case under its input key.
+# Written case by case; see docs/reference/evidence.md#case-ledgers.
+case	result	key	commit	game.jdk	time	attempts	detail
+outcomes	PASS	6ad6e6fa546f6bdc967f955585ac64426fc3e82abae791cd3e9d39e45bcdb146	a59e95b906e26686d6667ac6aab3f41ade7abb45	21.0.12+8-LTS	2026-12-24T09:14:51Z	PASS	

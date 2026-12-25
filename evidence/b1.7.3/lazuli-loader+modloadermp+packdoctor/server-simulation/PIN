@@ -11,7 +11,7 @@ official.client.sha256=af1fa04b8006d3ef78c7e24f8de4aa56f439a74d7f314827529062d5b
 # trace must equal modloadermp+packdoctor's (equivalent.CASE.sha256).
 mapped.twin=none
 twins=intermediary,intermediary
-jdk=temurin-21.0.13+9
+jdk=temurin-1.8.0_514-b01
 loader.launch=knot
 loader.hooks=lazuli-loader
 loader.main=IntermediaryLockstepMain

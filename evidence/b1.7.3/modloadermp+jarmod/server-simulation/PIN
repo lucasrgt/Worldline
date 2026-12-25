@@ -10,7 +10,7 @@ official.client.sha256=af1fa04b8006d3ef78c7e24f8de4aa56f439a74d7f314827529062d5b
 # official obfuscated names, so each case runs twice on the official twin.
 mapped.twin=none
 twins=official,official
-jdk=temurin-21.0.13+9
+jdk=temurin-1.8.0_514-b01
 loader.launch=jar-mod
 loader.hooks=modloadermp
 loader.1=modloadermp-server-b1.7.3@238f220f994819d8ea6a6a9bc2f5dae2edf43169c9038aa59b728dade8b966e8

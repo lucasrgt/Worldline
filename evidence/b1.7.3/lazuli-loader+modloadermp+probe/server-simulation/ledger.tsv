@@ -1,0 +1,5 @@
+# Case ledger of lazuli-loader+modloadermp+probe/server-simulation: the latest result of each case under its input key.
+# Written case by case; see docs/reference/evidence.md#case-ledgers.
+case	result	key	commit	game.jdk	time	attempts	detail
+probe-c2s	PASS	011da7cbedf2ea0902cbfbf60c667bdd7425c8267074bb7b9ed1aa1e17bc6664	a59e95b906e26686d6667ac6aab3f41ade7abb45	21.0.12+8-LTS	2026-12-24T09:10:41Z	PASS	
+probe-surfaces	PASS	21e5d433ef357f953e3c676376a77bee5451f3d296badcb853ab31827d7725b9	a59e95b906e26686d6667ac6aab3f41ade7abb45	21.0.12+8-LTS	2026-12-24T09:10:25Z	PASS	

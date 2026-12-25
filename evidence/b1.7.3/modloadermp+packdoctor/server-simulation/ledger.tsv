@@ -1,0 +1,4 @@
+# Case ledger of modloadermp+packdoctor/server-simulation: the latest result of each case under its input key.
+# Written case by case; see docs/reference/evidence.md#case-ledgers.
+case	result	key	commit	game.jdk	time	attempts	detail
+outcomes	PASS	3ab7617b90496194765e5af5b69d5a014f75ee996bc67100896dba9f6388b26f	a59e95b906e26686d6667ac6aab3f41ade7abb45	21.0.12+8-LTS	2026-12-24T08:55:05Z	PASS	

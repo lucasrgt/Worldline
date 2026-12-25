@@ -10,7 +10,7 @@ official.client.sha256=af1fa04b8006d3ef78c7e24f8de4aa56f439a74d7f314827529062d5b
 # generated from the official one, each case runs twice and is compared with vanilla.
 mapped.twin=none
 twins=intermediary,intermediary
-jdk=temurin-21.0.13+9
+jdk=temurin-1.8.0_514-b01
 loader.launch=knot
 loader.hooks=lazuli-loader
 loader.main=IntermediaryLockstepMain
@@ -40,7 +40,7 @@ hazard.2=lazuli/loader/adapter/modloader/server/Stats#register()V hash-iteration
 hazard.2.reason=reads the smelting results (the game's own map) only to collect their item ids into that set
 hazard.archive.1=mixinextras-fabric-0.5.4.jar
 hazard.archive.1.reason=Mixin extension nested in fabric-loader-0.19.3, run while the loader's bridge mixin is applied; never reaches simulation state
-evidence.sha256=6ed16747896fe74654b0a7497e33ce50e6c0ec8e23b617e24bbb333c24010900
+evidence.sha256=a261cea4d762fae74f30b024290b517a8fa982bfcc281f2aa0a37a7b34164d5e
 divergence=0
 neutral.mask=pk
 # Loader-introduced differences, the same cases and ticks as modloadermp's; equivalent.variant

@@ -1,0 +1,4 @@
+# Case ledger of stationapi+packdoctor/server-simulation: the latest result of each case under its input key.
+# Written case by case; see docs/reference/evidence.md#case-ledgers.
+case	result	key	commit	game.jdk	time	attempts	detail
+outcomes	PASS	3760b163842abc061ae86aa64032399a597ee4a021f93c107db9abb2a0227a68	fd98b34afeb2ee3b5dc5823162da283b6f6ab494	21.0.12+8-LTS	2026-12-24T06:40:41Z	PASS	

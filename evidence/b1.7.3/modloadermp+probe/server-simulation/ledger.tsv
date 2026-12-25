@@ -1,0 +1,5 @@
+# Case ledger of modloadermp+probe/server-simulation: the latest result of each case under its input key.
+# Written case by case; see docs/reference/evidence.md#case-ledgers.
+case	result	key	commit	game.jdk	time	attempts	detail
+probe-c2s	PASS	e82fbb104a6f181fd24c861a8a9bfb22d1d855bc908283c05e7cf548374313aa	a59e95b906e26686d6667ac6aab3f41ade7abb45	21.0.12+8-LTS	2026-12-24T08:53:35Z	PASS	
+probe-surfaces	PASS	e4bc6365145b3a6b6647df923bd389d7bc1cdd0bf5f8617182e0a6180d72ad38	a59e95b906e26686d6667ac6aab3f41ade7abb45	21.0.12+8-LTS	2026-12-24T08:51:07Z	PASS	

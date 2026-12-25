@@ -9,7 +9,7 @@ official.client.sha256=af1fa04b8006d3ef78c7e24f8de4aa56f439a74d7f314827529062d5b
 # load it; each case runs twice on the official twin and must equal the frozen vanilla trace.
 mapped.twin=none
 twins=official,official
-jdk=temurin-21.0.13+9
+jdk=temurin-1.8.0_514-b01
 loader.launch=jar-mod
 loader.hooks=modloadermp
 loader.1=modloadermp-server-b1.7.3@238f220f994819d8ea6a6a9bc2f5dae2edf43169c9038aa59b728dade8b966e8
@@ -56,7 +56,7 @@ hazard.18=ModLoaderMp#HandleEntityTrackers(Lnl;Llq;)V hash-iteration:java/util/S
 hazard.18.reason=entity tracker registrations keyed by Class (identity hash); deterministic only with at most one registration, which every variant here has
 hazard.19=Pair#hashCode()I identity-hash:java/lang/Object.hashCode
 hazard.19.reason=Pair is a map value (tracker id and class), never a key or a set member
-evidence.sha256=8c7f6a9842cf74d8fa42b3b55302a3c41d7ced3e6d11959aeb3c116edab285f8
+evidence.sha256=04fbd4a6c4e23fc6f069cf14eb7fc3aa13a949c3dd72075f3182c878d0cc6a16
 divergence=0
 neutral.differences=10
 neutral.divergences=4

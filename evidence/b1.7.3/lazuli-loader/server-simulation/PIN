@@ -10,7 +10,7 @@ official.client.sha256=af1fa04b8006d3ef78c7e24f8de4aa56f439a74d7f314827529062d5b
 # generated from the official one, each case runs twice and is compared with vanilla.
 mapped.twin=none
 twins=intermediary,intermediary
-jdk=temurin-21.0.13+9
+jdk=temurin-1.8.0_514-b01
 loader.launch=knot
 loader.hooks=lazuli-loader
 loader.main=IntermediaryLockstepMain
@@ -45,6 +45,6 @@ hazard.5=com/llamalad7/mixinextras/injector/wrapoperation/WrapOperationInjection
 hazard.5.reason=MixinExtras extension nested in fabric-loader-0.19.3; runs only during mixin transformation with no mixins installed and never reaches simulation state
 hazard.6=com/llamalad7/mixinextras/utils/MixinInternals#bakeInjectionInfoArray(Ljava/util/Map;)V hash-iteration:java/util/Map.values
 hazard.6.reason=MixinExtras extension nested in fabric-loader-0.19.3; runs only during mixin transformation with no mixins installed and never reaches simulation state
-evidence.sha256=7865ed82de160753fd10ecf92b2dd2887d1e9ea656a847650e354922a646bdc3
+evidence.sha256=ecd6c64b5d02cbb2f08d844244926a872cc3a8d846b769708dfe13496a6d3efd
 divergence=0
 qualified.commit=eb79776b2

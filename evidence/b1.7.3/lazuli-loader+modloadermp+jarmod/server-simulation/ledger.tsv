@@ -1,0 +1,4 @@
+# Case ledger of lazuli-loader+modloadermp+jarmod/server-simulation: the latest result of each case under its input key.
+# Written case by case; see docs/reference/evidence.md#case-ledgers.
+case	result	key	commit	game.jdk	time	attempts	detail
+jarmod-surfaces	PASS	a8734926ebe061e3c75c10f73445948568afb6e86134d54c3ca865a44a8d1c2b	a59e95b906e26686d6667ac6aab3f41ade7abb45	21.0.12+8-LTS	2026-12-24T09:15:11Z	PASS	

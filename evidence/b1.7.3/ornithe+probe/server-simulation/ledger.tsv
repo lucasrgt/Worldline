@@ -1,0 +1,4 @@
+# Case ledger of ornithe+probe/server-simulation: the latest result of each case under its input key.
+# Written case by case; see docs/reference/evidence.md#case-ledgers.
+case	result	key	commit	game.jdk	time	attempts	detail
+probe-surfaces	PASS	dfeb97c1570d220e931dcab072c68426ca6f4577fd2626b8137c1c7e68b79acb	a59e95b906e26686d6667ac6aab3f41ade7abb45	21.0.12+8-LTS	2026-12-24T07:38:02Z	PASS	
