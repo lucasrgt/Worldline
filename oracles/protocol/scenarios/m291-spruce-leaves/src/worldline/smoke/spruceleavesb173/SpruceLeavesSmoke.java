@@ -89,8 +89,8 @@ public final class SpruceLeavesSmoke {
           "persisted spruce leaves drift");
       String evidence = "column=" + column + ",support=" + top.x() + ":" + top.y() + ":" + top.z()
           + ":1:0,log=" + log.x() + ":" + log.y() + ":" + log.z() + ":17:" + SPRUCE_LOG.metadata()
-          + ",leaves=" + leaf.x() + ":" + leaf.y() + ":" + leaf.z() + ":18:" + placed.metadata() + ",answer=" + live.x() + ":"
-          + live.y() + ":" + live.z() + ":18:" + placed.metadata()
+          + ",leaves=" + leaf.x() + ":" + leaf.y() + ":" + leaf.z() + ":18:" + placed.metadata()
+          + ",answer=" + live.x() + ":" + live.y() + ":" + live.z() + ":18:" + placed.metadata()
           + ",persisted=true,clients=2,disconnect=clean";
       String trace = "v1|server=official-b1.7.3|seed=" + seed
           + "|fixture=raised-stone+spruce17:1+leaves18:1|cause=packet15-item18:1|wire=packet53-leaves18:"
