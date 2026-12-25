@@ -43,6 +43,8 @@ ATLAS_EXTRA = {
                                "Inspect saved chunk/level.dat raw NBT key order on disk (covered by saves)."),
     "srv-b173-furnace-tick": ("b1.7.3", "lockstep", "mp-blocks-containers-world", "off-by-one-tick",
                               "Observe furnace tile-entity burnTime ticks (opt-in observe-tiles)."),
+    "srv-b173-mob-rot": ("b1.7.3", "lockstep", "host-parts-tail", "dropped-packet-field",
+                         "Read the yaw byte of Packet24MobSpawn without the wire's normalization."),
 
     # Domain 2: 1.2.5 server-simulation (8)
     "srv125-extra-rng": ("1.2.5", "lockstep", "world-only", "rng-draw",
@@ -85,6 +87,10 @@ ATLAS_EXTRA = {
                              "Record client player motionX/motionZ bits."),
     "cli-b173-light-order": ("b1.7.3", "clientstep", "placing", "light-order",
                              "Observe client mid-update light drain order."),
+    "cli-b173-last-played": ("b1.7.3", "clientstep", "fault-parts-data", "nbt-tag",
+                             "Write a level's LastPlayed under a fixed clock and read it back."),
+    "cli-b173-star-fma": ("b1.7.3", "clientstep", "fault-parts-data", "float-fma",
+                          "Hash the coordinates of every star."),
 
     # Domain 5: 1.2.5 client-simulation (9)
     "cli125-late-sound": ("1.2.5", "clientstep", "basics-125", "sound-delay",
