@@ -22,7 +22,7 @@ versions 1 2
 kind lines
 header client-script {version}
 comments
-doc docs/reference/client-simulation.md#script-format-client-script-1
+doc docs/reference/client-simulation/formats.md#script-format-client-script-1
 evidence evidence/b1.7.3/vanilla/client-simulation/*.script
 evidence evidence/b1.7.3/vanilla/client-simulation/**/*.script
 evidence oracles/client-simulation/mod-scripts/**/*.script

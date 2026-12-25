@@ -27,7 +27,7 @@ status stable
 versions 1 2 3 4 5
 kind lines
 header client-trace {version}
-doc docs/reference/client-simulation.md#trace-format-client-trace-1
+doc docs/reference/client-simulation/formats.md#trace-format-client-trace-1
 evidence evidence/b1.7.3/vanilla/client-simulation/*.trace
 evidence evidence/b1.7.3/vanilla/client-seams/*.trace
 evidence evidence/1.2.5/vanilla/client-seams/*.trace
