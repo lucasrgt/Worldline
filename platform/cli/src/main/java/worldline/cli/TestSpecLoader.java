@@ -140,7 +140,8 @@ final class TestSpecLoader implements Closeable {
     @Override public void close() throws IOException {
         loader.close();
         if (tempCompiledDir != null) {
-            try { RuntimeAcquisition.deleteTree(tempCompiledDir); } catch (Exception ignored) { }
+            try { RuntimeAcquisition.deleteTree(tempCompiledDir); }
+            catch (Exception error) { System.err.println("playtest: cannot delete " + tempCompiledDir + ": " + error); }
         }
     }
     private static void require(boolean condition, String message) {

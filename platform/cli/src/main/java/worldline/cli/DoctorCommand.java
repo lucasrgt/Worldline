@@ -1,6 +1,8 @@
 package worldline.cli;
 
 import java.io.IOException;
+import java.net.URISyntaxException;
+import java.nio.file.FileSystemNotFoundException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
@@ -86,7 +88,9 @@ final class DoctorCommand {
                 if (Files.isRegularFile(at.resolve("packdoctor/pack_doctor.py"))) return at;
                 if (Files.isRegularFile(at.resolve(ENTRY))) return at;
             }
-        } catch (Exception ignored) { }
+        } catch (URISyntaxException | FileSystemNotFoundException | SecurityException error) {
+            System.err.println("playtest doctor: own location unreadable, using the working directory: " + error);
+        }
         for (Path at = Paths.get("").toAbsolutePath(); at != null; at = at.getParent()) {
             if (Files.isRegularFile(at.resolve(ENTRY))) return at;
             if (Files.isRegularFile(at.resolve("packdoctor/pack_doctor.py"))) return at;
