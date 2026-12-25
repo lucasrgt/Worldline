@@ -76,12 +76,7 @@ final class CrossCheckVariants {
         List<CrossCheckModel.CheckResult> out = new ArrayList<>();
         out.add(checkVariantExact(root, "spawn.b173.ornithe-vs-vanilla", "ornithe",
                 "evidence/b1.7.3/ornithe/server-simulation/traces.sha256", vanilla, null));
-        Map<String, String> vanillaClient = new LinkedHashMap<>();
-        Path clientDir = root.resolve("evidence/b1.7.3/vanilla/client-simulation");
-        for (String name : CrossCheckModel.listSortedNames(clientDir, ".sha256")) {
-            String stem = name.substring(0, name.length() - ".sha256".length());
-            vanillaClient.put(stem, CrossCheckModel.readLines(clientDir.resolve(name)).get(0).trim());
-        }
+        Map<String, String> vanillaClient = vanillaClient(root, "ornithe");
         out.add(checkClientVariantExact(root, "spawn.b173.ornithe-client-vs-vanilla", "ornithe",
                 "evidence/b1.7.3/ornithe/client-simulation/traces.sha256", vanillaClient));
         Set<String> mlmpPure = Set.of("arrow-explosion", "block-physics", "generated-inputs",
@@ -105,6 +100,35 @@ final class CrossCheckVariants {
                 "lockstep/evidence/block-physics.sha256; stationapi/server-simulation/traces.sha256",
                 sapiIssues, "4/4 pure cases and block-physics match vanilla"));
         return out;
+    }
+
+    /**
+     * The frozen client hashes on the game JDK of the variant: a client trace names the threads of its JVM, so
+     * hashes of two Java lines never agree. A variant on JDK 21 is compared with the official client on JDK 21.
+     */
+    private static Map<String, String> vanillaClient(Path root, String variant) throws IOException {
+        Path vanilla = root.resolve("evidence/b1.7.3/vanilla/client-simulation");
+        String own = gameJdk(root.resolve("evidence/b1.7.3/" + variant + "/client-simulation/PIN"));
+        if (!own.equals(gameJdk(vanilla.resolve("PIN")))) {
+            if (!own.equals("21")) throw new IOException("no frozen client hashes on game JDK " + own);
+            return parseTraceHashes(vanilla.resolve("jdk21-hashes.txt"));
+        }
+        Map<String, String> hashes = new LinkedHashMap<>();
+        for (String name : CrossCheckModel.listSortedNames(vanilla, ".sha256")) {
+            String stem = name.substring(0, name.length() - ".sha256".length());
+            hashes.put(stem, CrossCheckModel.readLines(vanilla.resolve(name)).get(0).trim());
+        }
+        return hashes;
+    }
+
+    /** The major version in a PIN's {@code jdk=temurin-VERSION}. */
+    private static String gameJdk(Path pin) throws IOException {
+        for (String line : CrossCheckModel.readLines(pin)) {
+            if (line.startsWith("jdk=temurin-")) {
+                return line.substring("jdk=temurin-".length()).split("[.+]")[0];
+            }
+        }
+        throw new IOException("no game JDK in " + pin);
     }
 
     private static CrossCheckModel.CheckResult checkVariantExact(Path root, String id, String variant,

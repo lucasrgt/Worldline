@@ -127,7 +127,7 @@ final class ClientstepLedger {
         RESTARTS.merge(ClientstepWorkspace.stem(script), 1, Integer::sum);
         System.out.println("client lockstep: the host refused a thread to " + script.getFileName()
             + "; playing the case again from the start (attempt " + (attempt + 1) + " of 3); " + host());
-        Thread.sleep(RETRY_MILLIS);
+        BoundedSleep.millis(RETRY_MILLIS);
       }
   }
 

@@ -74,15 +74,17 @@ public final class GameJdkResealTest {
 
   /** Every tracked file that the render oracle names outside its own tree is an input of the render steps. */
   private static void renderInputsAreComplete() throws Exception {
-    Path root = Path.of("").toAbsolutePath().normalize(), tree = root.resolve("oracles/rendering");
+    Path root = Path.of("").toAbsolutePath().normalize();
     Set<String> named = new TreeSet<>();
-    try (var files = Files.walk(tree)) {
-      for (Path file : files.filter(path -> path.toString().endsWith(".java")).toList()) {
-        var match = java.util.regex.Pattern.compile("\"((?:gate|platform|playtest|games|loaders|toolchains|census"
-            + "|oracles)/[^\"]+)\"").matcher(Files.readString(file));
-        while (match.find())
-          if (Files.exists(root.resolve(match.group(1)))) named.add(match.group(1));
-      }
+    Process list = new ProcessBuilder("git", "ls-files", "oracles/rendering/*.java").directory(root.toFile())
+        .redirectErrorStream(true).start();
+    String tracked = new String(list.getInputStream().readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
+    CaseLedgerTest.require(list.waitFor() == 0 && !tracked.isBlank(), "no render sources: " + tracked);
+    for (String file : tracked.split("\n")) {
+      var match = java.util.regex.Pattern.compile("\"((?:gate|platform|playtest|games|loaders|toolchains|census"
+          + "|oracles)/[^\"]+)\"").matcher(Files.readString(root.resolve(file)));
+      while (match.find())
+        if (Files.exists(root.resolve(match.group(1)))) named.add(match.group(1));
     }
     named.removeIf(path -> GameJdkReseal.RENDER.stream().anyMatch(input -> (path + "/").startsWith(input)
         || path.equals(input)));

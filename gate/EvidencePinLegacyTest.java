@@ -8,9 +8,9 @@ import java.util.Map;
 import java.util.Properties;
 
 /**
- * Self-test of {@code <entry>.evidence.legacy-prefix} on real PINs: the b1.7.3 worldgen and wire
- * entries of this repository are copied into a temp tree at the paths they were sealed under, and
- * moved there; nothing in the tree moves.
+ * Self-test of {@code <entry>.evidence.legacy-prefix} on real evidence: the b1.7.3 worldgen and wire
+ * entries of this repository are copied into a temp tree at their old paths, sealed there and moved;
+ * nothing in the tree moves.
  */
 public final class EvidencePinLegacyTest {
     private EvidencePinLegacyTest() { }
@@ -44,6 +44,7 @@ public final class EvidencePinLegacyTest {
                         key + " receipt hash disagrees with EvidencePin under a legacy-prefix");
             }
             VerifyReceipt.write(root, "vanilla/wire", "verify", "passed", Map.of());
+            onPinnedJdk(root, "evidence/b1.7.3/vanilla/wire/"); // this test runs no game
             EvidencePin.verify(root); // the receipt of a mapped entry carries the sealed hash
             EvidencePin.seal(root, "vanilla/worldgen");
             Properties resealed = EvidencePin.load(root.resolve(EvidencePin.MANIFEST));
@@ -99,9 +100,20 @@ public final class EvidencePinLegacyTest {
     }
 
     private static final Map<String, String> WIRE_MOVES = wireMoves();
+    private static final Map<String, String> TERRAIN_MOVES =
+            Map.of("tools/harness/terrain/evidence/", "evidence/b1.7.3/vanilla/worldgen/");
+
+    /** Gives the verify receipt the game JDK of the PIN beside it. */
+    private static void onPinnedJdk(Path root, String directory) throws Exception {
+        String jdk = EvidencePin.load(root.resolve(directory + "PIN")).getProperty("jdk").replace("temurin-", "");
+        Path receipt = root.resolve(directory + "receipts/verify.properties");
+        List<String> lines = new ArrayList<>(Files.readAllLines(receipt, StandardCharsets.UTF_8));
+        lines.replaceAll(line -> line.startsWith("game.jdk=") ? "game.jdk=" + jdk : line);
+        Files.writeString(receipt, String.join("\n", lines) + "\n", StandardCharsets.UTF_8);
+    }
 
     private static Map<String, String> wireMoves() {
-        Map<String, String> moves = new LinkedHashMap<>();
+        Map<String, String> moves = new LinkedHashMap<>(); // the longer prefix first
         moves.put("tools/harness/wire/evidence/b1.7.3-multi/", "evidence/b1.7.3/vanilla/wire/multi/");
         moves.put("tools/harness/wire/evidence/", "evidence/b1.7.3/vanilla/wire/");
         return moves;
@@ -109,7 +121,7 @@ public final class EvidencePinLegacyTest {
 
     /**
      * Copies the b1.7.3 worldgen and wire entries of this repository (manifest keys, PIN, evidence)
-     * into {@code root}; returns their sealed hashes.
+     * into {@code root} at their old paths and seals them there; returns the sealed hashes.
      */
     private static Map<String, String> copyRealEntries(Path root) throws Exception {
         Path repo = Path.of("").toAbsolutePath().normalize();
@@ -117,38 +129,40 @@ public final class EvidencePinLegacyTest {
         List<String> lines = new ArrayList<>(List.of("schema=2", "games=b1.7.3", "game=b1.7.3",
                 "entries=vanilla/worldgen,vanilla/wire"));
         Map<String, String> sealed = new LinkedHashMap<>();
-        for (String game : List.of("b1.7.3"))
-            for (String side : List.of("server", "client"))
-                copy(repo, root, "games/" + game + "/artifacts/minecraft-" + game + "-" + side + ".properties");
+        for (String side : List.of("server", "client"))
+            copy(repo, root, "games/b1.7.3/artifacts/minecraft-b1.7.3-" + side + ".properties");
         copy(repo, root, GameJdk.FILE);
         for (String key : List.of("vanilla/worldgen", "vanilla/wire")) {
             for (String field : List.of("title", "pin", "producers", "qualify"))
                 lines.add(key + "." + field + "=" + real.getProperty(key + "." + field).trim());
             String pin = real.getProperty(key + ".pin").trim();
             copy(repo, root, pin);
-            // The real tree may already carry a legacy-prefix: copy each file to its sealed spelling.
-            Map<String, String> legacy = LegacyPrefix.parse(real, key);
+            Map<String, String> old = new LinkedHashMap<>(); // new prefix to old
+            (key.endsWith("wire") ? WIRE_MOVES : TERRAIN_MOVES).forEach((from, to) -> old.put(to, from));
             List<String> sealedPaths = new ArrayList<>();
             for (String file : EvidencePin.list(real, key + ".evidence")) {
-                String prefix = LegacyPrefix.longest(legacy.keySet(), file);
-                String spelled = prefix == null ? file : legacy.get(prefix) + file.substring(prefix.length());
+                String prefix = LegacyPrefix.longest(old.keySet(), file);
+                String spelled = prefix == null ? file : old.get(prefix) + file.substring(prefix.length());
                 Path target = root.resolve(spelled);
                 Files.createDirectories(target.getParent());
                 Files.copy(repo.resolve(file), target);
                 sealedPaths.add(spelled);
             }
             lines.add(key + ".evidence=" + String.join(",", sealedPaths));
-            sealed.put(key, EvidencePin.load(repo.resolve(pin)).getProperty("evidence.sha256"));
         }
         EvidencePinTest.write(root, EvidencePin.MANIFEST, String.join("\n", lines) + "\n");
+        for (String key : List.of("vanilla/worldgen", "vanilla/wire")) {
+            EvidencePin.seal(root, key);
+            sealed.put(key, EvidencePin.load(root.resolve(real.getProperty(key + ".pin").trim()))
+                    .getProperty("evidence.sha256"));
+        }
         return sealed;
     }
 
     /** Moves an entry's files from each old prefix to its new one; {@code map} adds the legacy-prefix. */
     private static void relocate(Path root, String key, Map<String, String> moves, boolean map) throws Exception {
         Properties manifest = EvidencePin.load(root.resolve(EvidencePin.MANIFEST));
-        List<String> files = new ArrayList<>();
-        List<String> pairs = new ArrayList<>();
+        List<String> files = new ArrayList<>(), pairs = new ArrayList<>();
         for (String file : EvidencePin.list(manifest, key + ".evidence")) {
             String target = file;
             for (Map.Entry<String, String> move : moves.entrySet())

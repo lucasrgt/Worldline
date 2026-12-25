@@ -214,7 +214,7 @@ public final class TerrainRunner {
 
   private void reportCheck(boolean freeze, Path trace, String name, long seed, int dim, String sha,
       String want, String key) throws Exception {
-    checked.put(key, sha);
+    checked.put(name + ".dim" + dim, sha);
     if (freeze) {
       System.out.println("  froze " + name + " (seed=" + seed + ", dim=" + dim
           + "): 4 processes MATCH, sha256 " + sha);
