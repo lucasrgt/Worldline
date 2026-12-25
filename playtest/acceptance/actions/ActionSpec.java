@@ -112,7 +112,8 @@ public final class ActionSpec extends PlaytestSpec {
                 expect(message(() -> ctx.pushButton(floor)))
                         .toBe("pushButton at (8, 64, 8): expected a button, found b1.7.3:stone [1:0]");
                 expect(message(() -> ctx.forceRandomTick(floor)))
-                        .toBe("forceRandomTick at (8, 64, 8): expected a block with random ticks, found b1.7.3:stone [1:0]");
+                        .toBe("forceRandomTick at (8, 64, 8): expected a block with random ticks, "
+                                + "found b1.7.3:stone [1:0]");
                 expect(message(() -> ctx.forceScheduledTick(floor)))
                         .toBe("forceScheduledTick at (8, 64, 8): no scheduled tick pending");
             }));
@@ -224,7 +225,8 @@ public final class ActionSpec extends PlaytestSpec {
                     s.expect(ctx.player()).hasHealth(20);
                     s.expect(ctx.player().inventory()).contains(Items.COAL);
                 }));
-                expect(message).toStartWith("2 of 3 soft assertions failed").toContain("inventory has too few b1.7.3:coal");
+                expect(message).toStartWith("2 of 3 soft assertions failed")
+                        .toContain("inventory has too few b1.7.3:coal");
             }));
         });
     }

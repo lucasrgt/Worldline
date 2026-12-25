@@ -86,7 +86,8 @@ public final class GameChecksTest {
             ctx.onEachTick(() -> expect(block(ctx)).toBe(Blocks.STONE));
             ctx.tick(300);
         }, "onEachTick broke at tick 5: block at (0, 0, 0) is not b1.7.3:stone at tick 5");
-        fails(ctx -> given(ctx.region(pos(0, 0, 0), pos(1, 0, 2))).isAll(Blocks.AIR), "Setup failed: region (0, 0, 0) to"
+        fails(ctx -> given(ctx.region(pos(0, 0, 0), pos(1, 0, 2))).isAll(Blocks.AIR),
+                "Setup failed: region (0, 0, 0) to"
                 + " (1, 0, 2) is not all b1.7.3:air: expected b1.7.3:air, was 6 of 6 blocks differ: (0, 0, 0)"
                 + " b1.7.3:stone [1:0], (1, 0, 0) b1.7.3:stone [1:0], (0, 0, 1) b1.7.3:stone [1:0], (1, 0, 1)"
                 + " b1.7.3:stone [1:0], (0, 0, 2) b1.7.3:stone [1:0], (1, 0, 2) b1.7.3:stone [1:0]");
@@ -103,7 +104,8 @@ public final class GameChecksTest {
         passes(ctx -> expect(block(ctx)).toChange().from(Blocks.STONE).to(Blocks.GLASS).when(() -> ctx.tick(5)));
         fails(ctx -> expect(block(ctx)).toChange().when(() -> ctx.tick(4)), "value did not change");
         List<Integer> numbers = java.util.Arrays.asList(4, 5);
-        expect(numbers).toContainExactly(4, 5).toContain(5).extracting(value -> value + 1).toAllMatch(value -> value > 4);
+        expect(numbers).toContainExactly(4, 5).toContain(5).extracting(value -> value + 1)
+                .toAllMatch(value -> value > 4);
         try { expect(numbers).toAllMatch(value -> value == 4); }
         catch (WorldlineAssertionError failure) {
             require(failure.received().equals("element 2 of 2: 5"), failure.received());

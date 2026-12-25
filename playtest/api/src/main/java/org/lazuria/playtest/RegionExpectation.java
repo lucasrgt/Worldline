@@ -25,7 +25,8 @@ public final class RegionExpectation extends LiveChecks<RegionExpectation> {
         if (type == null) throw new NullPointerException("type");
         return check(() -> {
             String other = list(type, false);
-            if (other != null) throw new WorldlineAssertionError(actual + " is not all " + type, type.toString(), other);
+            if (other != null) throw new WorldlineAssertionError(
+                    actual + " is not all " + type, type.toString(), other);
         });
     }
 

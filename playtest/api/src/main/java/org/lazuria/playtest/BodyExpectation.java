@@ -50,7 +50,8 @@ public abstract class BodyExpectation<S extends BodyExpectation<S>> extends Live
         int x = (int) Math.floor(feet.x()), z = (int) Math.floor(feet.z());
         for (int y = (int) Math.floor(feet.y()) - 1; y >= 0; y--) {
             BlockState block = world.runtime().world().block(new Pos(x, y, z));
-            if (block.legacyId() != 0) return String.format(java.util.Locale.ROOT, "in the air, %.1f blocks above %s at %s",
+            if (block.legacyId() != 0) return String.format(java.util.Locale.ROOT,
+                    "in the air, %.1f blocks above %s at %s",
                     feet.y() - y - 1, Blocks.keyOf(block), new Pos(x, y, z));
         }
         return "in the air, above no block";

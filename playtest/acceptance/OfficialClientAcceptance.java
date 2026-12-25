@@ -11,10 +11,11 @@ import java.util.stream.Stream;
 /**
  * Acceptance of {@code test run --official}: Java specs inside the official b1.7.3 client.
  *
- * <p>the specs of input, saves, world and actions run on the client with no loader, and mods/ProbeBlockSpec.java on each loader with
- * its first-party probe mod. Name some of vanilla, modloadermp, ornithe and stationapi to run only those;
- * stationapi compiles a native renderer, so it needs gcc and the EGL headers. -Dplaytest.classes=DIR names
- * another folder of compiled modules than the one the gate fills.
+ * <p>The specs of input, saves, world and actions run on the client with no loader, and
+ * mods/ProbeBlockSpec.java on each loader with its first-party probe mod. Name some of vanilla,
+ * modloadermp, ornithe and stationapi to run only those; stationapi compiles a native renderer, so it
+ * needs gcc and the EGL headers. -Dplaytest.classes=DIR names another folder of compiled modules than
+ * the one the gate fills.
  */
 public final class OfficialClientAcceptance {
   /** The probe each loader runs with, by its descriptor in loaders/mods. */
@@ -82,7 +83,8 @@ public final class OfficialClientAcceptance {
   private Path specs(List<String> sources, String loader) throws Exception {
     Path classes = Files.createDirectories(build.resolve(loader + "-specs"));
     Path log = build.resolve(loader + "-javac.txt");
-    List<String> command = new ArrayList<>(List.of(Path.of(System.getProperty("java.home"), "bin/javac").toString(), "-J-Xmx512m",
+    List<String> command = new ArrayList<>(List.of(Path.of(System.getProperty("java.home"), "bin/javac").toString(),
+            "-J-Xmx512m",
         "--release", "8", "-Xlint:all,-options", "-Werror", "-cp", modules(), "-d", classes.toString()));
     for (String source : sources)
       command.add(root.resolve("playtest/acceptance").resolve(source).toString());

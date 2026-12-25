@@ -27,7 +27,8 @@ public final class ItemSpawn {
     public Entity at(Place place) {
         Pos pos = place.pos();
         context.flush();
-        return new Entity(context, Entities.ITEM, context.runtime().world().spawnItem(new RemoteItemStack(item.legacyId(), count, item.damage()),
+        return new Entity(context, Entities.ITEM, context.runtime().world().spawnItem(
+                new RemoteItemStack(item.legacyId(), count, item.damage()),
                 new GamePosition(pos.x() + 0.5D, pos.y() + 0.5D, pos.z() + 0.5D)));
     }
 }

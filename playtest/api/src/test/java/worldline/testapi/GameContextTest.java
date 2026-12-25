@@ -93,7 +93,8 @@ public final class GameContextTest {
         require(deferred.getMessage().endsWith("is not b1.7.3:stone at tick 0"), "check at body end");
         IllegalStateException setup = fails(IllegalStateException.class,
                 ctx -> given(ctx.block(spot)).is(Blocks.STONE), 100);
-        require(setup.getMessage().equals("Setup failed: block at (8, 65, 8) is not b1.7.3:stone at tick 0: expected b1.7.3:stone, was b1.7.3:air [0:0]"),
+        require(setup.getMessage().equals("Setup failed: block at (8, 65, 8) is not b1.7.3:stone at tick 0: "
+                + "expected b1.7.3:stone, was b1.7.3:air [0:0]"),
                 setup.getMessage());
         IllegalStateException none = fails(IllegalStateException.class,
                 ctx -> ctx.block(spot).set(Blocks.STONE).container(), 100);
