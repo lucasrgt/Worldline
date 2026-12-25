@@ -17,6 +17,7 @@ import worldline.testkit.FrozenCase;
 import worldline.testkit.FrozenCaseCheck;
 import worldline.testkit.FrozenCaseCheck.Status;
 import worldline.testkit.FrozenServerCheck;
+import worldline.testkit.InstalledMods;
 import worldline.testkit.ScenarioRunnerOptions;
 
 /**
@@ -27,6 +28,7 @@ final class PlaytestCheckCommand {
     static final List<String> USAGE = List.of(
             "   or: worldline playtest cases [<case|pattern>...] [--root=DIR]",
             "   or: worldline playtest check <case|pattern>... [--candidate=CMD] [--server=FILE]"
+                    + " [--mod=FILE]... [--mod-config=DIR] [--loader=ID]"
                     + " [--root=DIR] [--work=DIR] [--out=DIR] [--timeout=SECONDS] [--keep-scratch]");
     private static final String PREFIX = "atlas.case.b1.7.3.vanilla.";
     private static final String SIGNATURE = "expected.signature=";
@@ -41,7 +43,9 @@ final class PlaytestCheckCommand {
     static int run(String[] arguments, PrintStream output, PrintStream error) throws Exception {
         ScenarioRunnerOptions options = new ScenarioRunnerOptions();
         List<String> patterns = new ArrayList<String>();
-        Path out = null;
+        List<Path> mods = new ArrayList<Path>();
+        Path out = null, config = null;
+        String loader = null;
         for (String argument : List.of(arguments).subList(2, arguments.length)) {
             if (argument.startsWith("--root=")) {
                 options.repositoryRoot(Path.of(PlaytestCommand.optionValue(argument)));
@@ -53,6 +57,12 @@ final class PlaytestCheckCommand {
                 options.externalCommand(PlaytestCommand.splitCommand(PlaytestCommand.optionValue(argument)));
             } else if (argument.startsWith("--server=")) {
                 options.server(Path.of(PlaytestCommand.optionValue(argument)));
+            } else if (argument.startsWith("--mod=")) {
+                mods.add(Path.of(PlaytestCommand.optionValue(argument)));
+            } else if (argument.startsWith("--mod-config=")) {
+                config = Path.of(PlaytestCommand.optionValue(argument));
+            } else if (argument.startsWith("--loader=")) {
+                loader = PlaytestCommand.optionValue(argument);
             } else if (argument.startsWith("--timeout=")) {
                 options.timeoutSeconds(Integer.parseInt(PlaytestCommand.optionValue(argument)));
             } else if ("--keep-scratch".equals(argument)) {
@@ -69,6 +79,13 @@ final class PlaytestCheckCommand {
             error.println("name a case or a pattern; `worldline playtest cases` lists them");
             return 2;
         }
+        if (mods.isEmpty() ? config != null || loader != null
+                : options.hasExternalCandidate() || options.server() != null) {
+            error.println(mods.isEmpty() ? "--mod-config and --loader need --mod"
+                    : "--mod runs the official server; it does not go with --candidate or --server");
+            return 2;
+        }
+        if (!mods.isEmpty()) options.mods(InstalledMods.of(mods, config, loader));
         List<FrozenCase> cases = select(options.repositoryRoot(), patterns);
         return check ? check(cases, options, out, output) : list(cases, new FrozenCaseCheck(options), output);
     }

@@ -1,14 +1,10 @@
 package worldline.testkit;
 
 import java.io.IOException;
-import java.io.InputStream;
-import java.io.OutputStream;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
-import java.util.zip.GZIPInputStream;
-import java.util.zip.GZIPOutputStream;
 import worldline.testmodel.ScenarioHexDigest;
 import worldline.testmodel.TraceDiffReport;
 
@@ -46,7 +42,9 @@ public final class FrozenCaseCheck {
         Files.createDirectories(runDir);
         try {
             String skipped = skipped(item);
-            if (skipped == null && !item.domain().equals(FrozenServerCheck.DOMAIN) && options.server() != null) {
+            if (skipped == null && options.mods() != null && !FrozenModCheck.DOMAINS.contains(item.domain())) {
+                skipped = "mods run in the cases of " + String.join(" and ", FrozenModCheck.DOMAINS);
+            } else if (skipped == null && !item.domain().equals(FrozenServerCheck.DOMAIN) && options.server() != null) {
                 skipped = "--server is for the protocol cases";
             } else if (skipped == null && item.domain().equals(FrozenServerCheck.DOMAIN)) {
                 if (!options.hasExternalCandidate()) {
@@ -58,6 +56,9 @@ public final class FrozenCaseCheck {
                 return new Result(item, Status.SKIPPED, skipped, null, null);
             }
             FrozenCasePlan plan = FrozenCasePlan.of(options.repositoryRoot(), item, runDir);
+            if (options.mods() != null) {
+                return new FrozenModCheck(options).run(item, plan, runDir);
+            }
             if (!options.hasExternalCandidate()) {
                 official(item, plan, runDir);
                 return new Result(item, Status.SAME, "the official game repeats sha256 " + item.sha256(), null, null);
@@ -78,11 +79,14 @@ public final class FrozenCaseCheck {
         Path kept = options.repositoryRoot().resolve(".worldline/playtest-vanilla/" + item.sha256() + ".gz");
         String expected = published(item);
         if (expected == null) {
-            expected = kept(kept, item.sha256());
+            expected = FrozenTraceStore.read(kept);
+        }
+        if (expected != null && !ScenarioHexDigest.sha256(expected).equals(item.sha256())) {
+            expected = null;
         }
         if (expected == null) {
             expected = official(item, plan, runDir);
-            keep(kept, expected);
+            FrozenTraceStore.write(kept, expected);
         }
         Path input = plan.file();
         if (input == null) {
@@ -124,25 +128,5 @@ public final class FrozenCaseCheck {
             }
         }
         return null;
-    }
-
-    /** The kept official trace, or null when there is none with this hash. */
-    private static String kept(Path file, String sha256) throws IOException {
-        if (!Files.isRegularFile(file)) {
-            return null;
-        }
-        try (InputStream in = new GZIPInputStream(Files.newInputStream(file))) {
-            String trace = new String(in.readAllBytes(), StandardCharsets.UTF_8);
-            return ScenarioHexDigest.sha256(trace).equals(sha256) ? trace : null;
-        } catch (IOException damaged) {
-            return null;
-        }
-    }
-
-    private static void keep(Path file, String trace) throws IOException {
-        Files.createDirectories(file.getParent());
-        try (OutputStream out = new GZIPOutputStream(Files.newOutputStream(file))) {
-            out.write(trace.getBytes(StandardCharsets.UTF_8));
-        }
     }
 }

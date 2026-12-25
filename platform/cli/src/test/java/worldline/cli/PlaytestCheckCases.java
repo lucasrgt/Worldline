@@ -3,11 +3,15 @@ package worldline.cli;
 import static worldline.cli.PlaytestCliTest.invoke;
 import static worldline.cli.PlaytestCliTest.require;
 
+import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
+import java.util.zip.ZipEntry;
+import java.util.zip.ZipOutputStream;
 import worldline.cli.PlaytestCliTest.RunResult;
+import worldline.testkit.InstalledMods;
 
 /** The part of {@link PlaytestCliTest} for {@code worldline playtest cases|check}. */
 final class PlaytestCheckCases {
@@ -48,5 +52,36 @@ final class PlaytestCheckCases {
                 && Files.readString(temp.resolve("found/lighting/light-pair.diff")).contains("first.unit=tick 1")
                 && Files.isRegularFile(temp.resolve("found/lighting/light-pair.trace")),
                 "different: " + differs.out() + differs.err());
+        mods(temp);
+    }
+
+    /** What the command decides about mods before it starts a server. */
+    private static void mods(Path temp) throws Exception {
+        String plain = "--mod=" + archive(temp.resolve("plain.jar"), "mod_Plain.class", "");
+        Path station = archive(temp.resolve("station.jar"), "fabric.mod.json", "{\"depends\":{\"stationapi\":\"*\"}}");
+        Path fabric = archive(temp.resolve("fabric.jar"), "fabric.mod.json", "{\"depends\":{}}");
+        require(InstalledMods.of(List.of(temp.resolve("plain.jar")), null, null).loader().equals("modloadermp")
+                && InstalledMods.of(List.of(station), null, null).loader().equals("stationapi")
+                && InstalledMods.of(List.of(fabric), null, null).loader().equals("ornithe"), "the loader of a mod");
+        String work = "--work=" + temp.resolve("check"), light = "lighting/light-pair";
+        require(invoke("playtest", "check", light, "--loader=ornithe").status() == 2
+                && invoke("playtest", "check", light, plain, "--server=unused").status() == 2, "mod options");
+        RunResult mixed = invoke("playtest", "check", light, work, plain, "--mod=" + station);
+        require(mixed.status() == 1 && mixed.err().contains("name one with --loader"), "two loaders: " + mixed.err());
+        RunResult unknown = invoke("playtest", "check", light, work, plain, "--loader=none");
+        require(unknown.status() == 1 && unknown.err().contains("no loader none; use one of ")
+                && unknown.err().contains("modloadermp, ornithe, stationapi"), "unknown loader: " + unknown.err());
+        RunResult saves = invoke("playtest", "check", "saves/region-edge-limits", work, plain);
+        require(saves.status() == 1 && saves.out().contains("mods run in the cases of server-simulation and lighting"),
+                "mods in saves: " + saves.out());
+    }
+
+    private static Path archive(Path file, String entry, String text) throws IOException {
+        try (ZipOutputStream zip = new ZipOutputStream(Files.newOutputStream(file))) {
+            zip.putNextEntry(new ZipEntry(entry));
+            zip.write(text.getBytes(StandardCharsets.UTF_8));
+            zip.closeEntry();
+        }
+        return file;
     }
 }

@@ -1,15 +1,24 @@
+import java.nio.channels.FileChannel;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.StandardOpenOption;
 import java.util.List;
 import java.util.Map;
 
 /** Run one authenticated official-server variant in a private trial directory, on its world copy or a new world. */
 final class PackOfficialTrial {
     /** Sets the twin JDK and lockstep agent that ServerLockstep's own selectors resolve before they launch. */
-    private static void prepare(ServerLockstep server, Path classes) throws Exception {
+    private static void prepare(ServerLockstep server, Path root, Path classes, ServerLockstepGame game)
+            throws Exception {
         TwinJava twin = TwinJava.resolve();
-        if (!twin.isModular()) throw new IllegalStateException("Pack Doctor trials run on a modular twin JDK");
-        server.useTrial(twin, classes.resolve("lockstep-agent.jar"));
+        if (twin.isModular()) {
+            server.useTrial(twin, classes.resolve("lockstep-agent.jar"));
+            return;
+        }
+        try (var channel = FileChannel.open(classes.resolve("trial-r8.lock"), StandardOpenOption.CREATE,
+                StandardOpenOption.WRITE); var lock = channel.lock()) { // two trials may start together
+            server.useTrial(twin, ServerLockstepBuild.prepareNonModular(root, classes, game, twin)[1]);
+        }
     }
 
     public static void main(String[] args) throws Exception {
@@ -25,6 +34,8 @@ final class PackOfficialTrial {
         var variant = ServerLockstepVariant.load(root, game, args[0]);
         var files = new java.util.Properties();
         try (var input = Files.newInputStream(dir.resolve("archives.properties"))) { files.load(input); }
+        // the script of a vanilla case names no seed for what a mod draws
+        if (files.containsKey("mod-seed")) variant.fallbackModSeed = Long.valueOf(files.getProperty("mod-seed"));
         int count = Integer.parseInt(files.getProperty("count"));
         for (int index = 0; index < count; index++) {
             String id = files.getProperty(index + ".id"), hash = files.getProperty(index + ".sha256");
@@ -40,7 +51,7 @@ final class PackOfficialTrial {
         Path classes = new ServerLockstepBuild(root, game.out(root), game).build();
         if (variant.launch.equals("knot")) ServerLockstepKnot.prepare(root, classes, variant, game.officialJar(root));
         var server = new ServerLockstep(game.id);
-        prepare(server, classes);
+        prepare(server, root, classes, game);
         // A Pack Doctor run is a diagnostic, never evidence: the agent lists unlisted hazards instead of refusing,
         // for the pack's archives and for loader modules the base's evidence never loaded.
         // The optimization lab's phase clock and JFR options, one per line; absent for every other run.

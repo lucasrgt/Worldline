@@ -24,20 +24,24 @@ final class GameJava {
 
     /** Points a recorder at the official Java of {@code domain}, unless the caller chose one. */
     static void select(Path root, EvidenceDomain domain, Map<String, String> environment) throws IOException {
+        selectFor(root, root.resolve("evidence/b1.7.3/vanilla/" + domain.id() + "/PIN"), environment);
+    }
+
+    /** The same for one PIN; false when the caller chose another Java, so frozen hashes may not repeat. */
+    static boolean selectFor(Path root, Path pin, Map<String, String> environment) throws IOException {
         for (String variable : VARIABLES) {
             if (!environment.getOrDefault(variable, "").isBlank()) {
-                return;
+                return false;
             }
         }
         Path toolchain = root.resolve(FILE);
         if (!Files.isRegularFile(toolchain)) {
-            return;
+            return false;
         }
         Properties values = load(toolchain);
-        Path pin = root.resolve("evidence/b1.7.3/vanilla/" + domain.id() + "/PIN");
         String official = "temurin-" + values.getProperty("canonical.version").trim();
         if (Files.isRegularFile(pin) && !load(pin).getProperty("jdk", "").trim().equals(official)) {
-            return;
+            return true;
         }
         Path home = root.resolve(values.getProperty("canonical.local.path").trim());
         if (!Files.isExecutable(home.resolve("bin/java"))) {
@@ -46,6 +50,7 @@ final class GameJava {
                     + "), or set " + VARIABLES.get(0));
         }
         environment.put(VARIABLES.get(0), home.toString());
+        return true;
     }
 
     private static Properties load(Path file) throws IOException {

@@ -1,6 +1,6 @@
 ---
 title: Playtest frozen situations
-description: List the 1,239 Beta 1.7.3 situations with a frozen result and run any of them against a mod or another engine.
+description: List the 1,239 Beta 1.7.3 situations with a frozen result and run any of them with a mod or on another engine.
 status: stable
 since: 2.0
 ---
@@ -49,7 +49,39 @@ cases with a runner of their own. `playtest cases` marks them `not alone`. A `re
 case needs EGL and the Mesa version of the evidence; a `window-` case needs an X server and the
 sound files, plays in real time and can need `--timeout=3600`.
 
-## Compare your own engine or mod
+## Install your mod on the official server
+
+```bash
+worldline playtest check 'server-simulation/mp-*' --mod=my-mod.jar
+```
+
+Each case runs twice on the official server: once with the loader alone and once with your mod in it. So every
+difference comes from the mod, not from the loader. `SAME` means the mod changes nothing in that situation. A
+mod that adds blocks to new terrain differs from the start of nearly every case.
+
+| Option | Effect |
+| --- | --- |
+| `--mod=FILE` | The mod's archive; repeat it for a pack |
+| `--mod-config=DIR` | Files to put in the server's `config/` |
+| `--loader=ID` | `modloadermp`, `stationapi`, `ornithe`, or the Lazuli loader: `lazuli-loader`, `lazuli-loader+modloadermp`, `lazuli-loader+stationapi` |
+
+Without `--loader`, an archive with `fabric.mod.json` runs on `stationapi` when it names StationAPI and on
+`ornithe` when it does not; any other archive runs on `modloadermp`, also when it replaces classes of the game.
+
+- Mods run in the `server-simulation` and `lighting` cases. Client cases do not take them yet.
+- When a case differs, it runs again with the mod. If the two runs differ, the line says that the mod is not
+  repeatable there: it reads the clock, a file or a random number that no seed controls.
+- The loader alone must repeat its frozen hash in the cases its [evidence](../server-simulation/variants.md)
+  lists. Its trace is kept, so the next mod starts only one server.
+- ModLoader reads `mods/` in the order of the file system, as on a real server, so a pack that depends on the
+  order of its archives can fail to start.
+- A mod compiled for a Java later than 8 runs on the Java of the command, and so does the loader it is
+  compared with.
+- Run `java gate/Gate.java` once first, because it compiles the server harness. The loader's files must be in
+  `local/mods/`, and `stationapi` needs EGL.
+- To find the mod that breaks a pack, or its conflicts and cost, use [Pack Doctor](../pack-doctor.md).
+
+## Compare your own engine
 
 ```bash
 worldline playtest check 'server-simulation/mp-*' \
@@ -101,6 +133,7 @@ DIFFERENT  lighting/light-pair  0 s  first difference at tick 1, block(6,100,-58
 | --- | --- | --- |
 | `--candidate=CMD` | none | Command to compare; without it the official game is checked |
 | `--server=FILE` | none | Server program for the `protocol` cases |
+| `--mod=FILE`, `--mod-config=DIR`, `--loader=ID` | none | Mods on the official server, as above |
 | `--out=DIR` | none | Folder for the trace and diff of each compared case |
 | `--root=DIR` | current folder | Worldline checkout |
 | `--work=DIR` | `.worldline/playtest` | Scratch folder |

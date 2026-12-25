@@ -14,6 +14,7 @@ public final class ScenarioRunnerOptions {
     private Path scenarioFile;
     private List<String> externalCommand = Collections.<String>emptyList();
     private Path server;
+    private InstalledMods mods;
     private int timeoutSeconds = 900;
     private boolean keepScratch;
 
@@ -65,6 +66,12 @@ public final class ScenarioRunnerOptions {
         return this;
     }
 
+    /** The mods a frozen case runs with on the official server. */
+    public ScenarioRunnerOptions mods(InstalledMods mods) {
+        this.mods = mods;
+        return this;
+    }
+
     public ScenarioRunnerOptions timeoutSeconds(int timeoutSeconds) {
         if (timeoutSeconds <= 0) {
             throw new IllegalArgumentException("timeoutSeconds must be > 0");
@@ -105,6 +112,10 @@ public final class ScenarioRunnerOptions {
 
     public Path server() {
         return server;
+    }
+
+    public InstalledMods mods() {
+        return mods;
     }
 
     public int timeoutSeconds() {

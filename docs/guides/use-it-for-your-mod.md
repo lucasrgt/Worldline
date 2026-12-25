@@ -140,6 +140,17 @@ worldline doctor heal local/pack-doctor/MyWorld \
   --out local/pack-doctor/healed/MyWorld
 ```
 
+### Compare with the frozen situations
+
+To see which official behavior the mod changes, run the situations whose result is already known with the mod
+installed, and read the first difference of each one:
+
+```bash
+worldline playtest check 'server-simulation/*' --mod=my-mod.jar --out=local/reports/my-mod
+```
+
+See [Playtest frozen situations](../reference/playtest/frozen-situations.md#install-your-mod-on-the-official-server).
+
 ## 3. Write and verify first-party scenario scripts
 
 Worldline provides two ways to author and verify deterministic mod scenarios: **Playtest**

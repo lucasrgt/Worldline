@@ -1,0 +1,101 @@
+package worldline.testkit;
+
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.StandardCopyOption;
+import java.util.ArrayList;
+import java.util.HexFormat;
+import java.util.List;
+import java.util.TreeSet;
+import java.util.stream.Stream;
+import worldline.testmodel.ScenarioHexDigest;
+
+/** The files one run of the official server with mods reads from its own folder. */
+final class ModTrialFiles {
+    private static final String JAR = "local/artifacts/minecraft-b1.7.3-server.jar";
+    /** Seeds what a mod draws, because the script of a vanilla case names no seed for it. */
+    private static final String MOD_SEED = "17320111300";
+
+    private ModTrialFiles() {
+    }
+
+    /** Writes what the driver reads: the loader's binding, with the configuration added, and the archives. */
+    static void write(Path root, Path pin, InstalledMods mods, Path directory, List<Path> archives)
+            throws IOException {
+        List<String> lines = new ArrayList<String>(Files.readAllLines(pin, StandardCharsets.UTF_8));
+        if (mods.config() != null && !archives.isEmpty()) {
+            Path merged = Files.createDirectories(directory.resolve("config"));
+            for (String line : List.copyOf(lines)) {
+                if (line.startsWith("mod.config.dir=") && !line.endsWith("=-")) {
+                    copy(root.resolve(line.substring("mod.config.dir=".length()).trim()), merged);
+                }
+            }
+            copy(mods.config(), merged);
+            lines.removeIf(line -> line.startsWith("mod.config.dir=") || line.startsWith("mod.config.sha256="));
+            lines.add("mod.config.dir=" + merged);
+            lines.add("mod.config.sha256=" + ScenarioHexDigest.sha256(configuration(merged)));
+        }
+        if (mods.loader().startsWith("lazuli-loader") && !archives.isEmpty()) {
+            lines.add("loader.derived=.lazuli/classpath"); // where it writes the mods it translated
+        }
+        Path target = directory.resolve("variants/b1.7.3").resolve(mods.loader()).resolve("server-simulation");
+        Files.createDirectories(target);
+        Files.write(target.resolve("PIN"), lines, StandardCharsets.UTF_8);
+        List<String> rows = new ArrayList<String>(List.of("count=" + archives.size(), "mod-seed=" + MOD_SEED));
+        Path copies = Files.createDirectories(directory.resolve("archives"));
+        for (int index = 0; index < archives.size(); index++) {
+            Path archive = archives.get(index);
+            String name = archive.getFileName().toString().replaceAll("[^A-Za-z0-9._+-]", "_");
+            Path copy = Files.copy(archive, copies.resolve(name)); // two mods of one name would overwrite each other
+            rows.add(index + ".id=playtest-mod-" + (index + 1));
+            rows.add(index + ".sha256=" + sha256(copy));
+            rows.add(index + ".path=" + copy);
+            rows.add(index + ".overlay=" + InstalledMods.replacesGame(archive, root.resolve(JAR)));
+        }
+        Files.write(directory.resolve("archives.properties"), rows, StandardCharsets.UTF_8);
+    }
+
+    /** The lines the harness hashes a configuration folder by. */
+    private static String configuration(Path folder) throws IOException {
+        TreeSet<String> names = new TreeSet<String>();
+        names(folder, "", names);
+        StringBuilder text = new StringBuilder();
+        for (String name : names) {
+            text.append(name).append('\t').append(sha256(folder.resolve(name))).append('\n');
+        }
+        return text.toString();
+    }
+
+    private static void copy(Path from, Path to) throws IOException {
+        TreeSet<String> names = new TreeSet<String>();
+        names(from, "", names);
+        for (String name : names) {
+            Files.createDirectories(to.resolve(name).getParent());
+            Files.copy(from.resolve(name), to.resolve(name), StandardCopyOption.REPLACE_EXISTING);
+        }
+    }
+
+    private static void names(Path folder, String prefix, TreeSet<String> names) throws IOException {
+        try (Stream<Path> entries = Files.list(folder)) {
+            for (Path entry : entries.toList()) {
+                String name = prefix + entry.getFileName();
+                if (Files.isDirectory(entry)) {
+                    names(entry, name + "/", names);
+                } else {
+                    names.add(name);
+                }
+            }
+        }
+    }
+
+    private static String sha256(Path file) throws IOException {
+        try {
+            return HexFormat.of().formatHex(java.security.MessageDigest.getInstance("SHA-256")
+                    .digest(Files.readAllBytes(file)));
+        } catch (java.security.NoSuchAlgorithmException impossible) {
+            throw new IllegalStateException(impossible);
+        }
+    }
+}
