@@ -26,6 +26,7 @@ public final class PlaytestRunnerTest {
         probeTraceNormalization();
         externalCandidateMatchAndDivergence();
         ModLoadCases.run();
+        TickObservationCases.run();
         System.out.println("PlaytestRunnerTest passed");
     }
 

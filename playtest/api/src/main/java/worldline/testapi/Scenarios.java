@@ -194,6 +194,37 @@ public final class Scenarios {
             return observe("chunk-count", Integer.toString(count));
         }
 
+        /** The block at x and z from the spawn point has this state at the end of a tick. */
+        public Builder observeBlockAt(int tick, int x, int y, int z, int id, int meta) {
+            return observe("block-at", Integer.toString(tick), Integer.toString(x), Integer.toString(y),
+                    Integer.toString(z), Integer.toString(id), Integer.toString(meta));
+        }
+
+        /** A player, by name or index, has these {@code key=value} fields at the end of a tick. */
+        public Builder observePlayerAt(int tick, String player, String... fields) {
+            return observeTick("player-at", tick, player, fields);
+        }
+
+        public Builder observeEntitiesAt(int tick, String entityName, int count) {
+            return observe("entities-at", Integer.toString(tick), entityName, Integer.toString(count));
+        }
+
+        /** The trace has a line with these tokens in a tick; {@code *} stands for any token. */
+        public Builder observeLineAt(int tick, String first, String... tokens) {
+            return observeTick("line-at", tick, first, tokens);
+        }
+
+        /** No tick of the trace has a line with these tokens. */
+        public Builder observeNoLine(String... tokens) {
+            return observe("no-line", tokens);
+        }
+
+        private Builder observeTick(String kind, int tick, String first, String... tokens) {
+            List<String> args = new ArrayList<String>(Arrays.asList(Integer.toString(tick), first));
+            args.addAll(Arrays.asList(tokens));
+            return observe(kind, args.toArray(new String[0]));
+        }
+
         public Builder observeMarker(String... tokens) {
             observations.add(ScenarioObservation.of("marker",
                     tokens == null ? Collections.<String>emptyList() : Arrays.asList(tokens)));

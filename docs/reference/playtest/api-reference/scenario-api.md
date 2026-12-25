@@ -87,6 +87,7 @@ immutable `EvidenceScenario`; `domain` is required.
 | `step(String op, String... args)` | `step op args` |
 | `observe(String kind, String... args)` | `observe kind args` |
 | `observeTwinsMatch()`, `observeContains(String)`, `observeMinTicks(int)`, `observeBlockStateSeen(int, int)`, `observeChunkCount(int)`, `observeMarker(String...)` | the observation of that name |
+| `observeBlockAt(int tick, int x, int y, int z, int id, int meta)`, `observePlayerAt(int tick, String player, String... fields)`, `observeEntitiesAt(int tick, String name, int count)`, `observeLineAt(int tick, String first, String... tokens)`, `observeNoLine(String... tokens)` | the [observation of one tick](file-formats.md#observations) of that name |
 
 ## ScenarioFormat
 

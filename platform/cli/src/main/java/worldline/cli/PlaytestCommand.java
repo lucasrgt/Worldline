@@ -110,6 +110,7 @@ final class PlaytestCommand {
         Path file = Paths.get(arguments[2]);
         ScenarioRunnerOptions options = new ScenarioRunnerOptions();
         List<String> candidateTokens = new ArrayList<String>();
+        PlaytestModOptions mods = new PlaytestModOptions();
         Path traceOut = null;
         Path diffOut = null;
         for (int index = 3; index < arguments.length; index++) {
@@ -132,13 +133,18 @@ final class PlaytestCommand {
                 options.timeoutSeconds(Integer.parseInt(optionValue(opt)));
             } else if ("--keep-scratch".equals(opt)) {
                 options.keepScratch(true);
-            } else {
+            } else if (!mods.take(opt)) {
                 error.println("unknown run option: " + opt);
                 return 2;
             }
         }
         if (!candidateTokens.isEmpty()) {
             options.externalCommand(candidateTokens);
+        }
+        String wrong = mods.apply(options);
+        if (wrong != null) {
+            error.println(wrong);
+            return 2;
         }
         ScenarioRunReport report = new DomainScenarioRunner().run(file, options);
         if (traceOut != null) {
@@ -221,7 +227,8 @@ final class PlaytestCommand {
                 "usage: worldline playtest validate <scenario.wlscenario>",
                 "   or: worldline playtest compile <scenario.wlscenario> [--out=FILE]",
                 "   or: worldline playtest run <scenario.wlscenario> [--root=DIR] [--work=DIR]"
-                        + " [--baseline=FILE] [--candidate=CMD] [--out=FILE] [--diff-out=FILE]",
+                        + " [--baseline=FILE] [--candidate=CMD] [--out=FILE] [--diff-out=FILE]"
+                        + " [--mod=FILE]... [--mod-config=DIR] [--loader=ID]",
                 "   or: worldline playtest diff <domain> <expected.trace> <actual.trace>")) {
             stream.println(line);
         }

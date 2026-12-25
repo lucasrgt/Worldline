@@ -101,7 +101,7 @@ record OfficialRecorder(EvidenceDomain domain, List<String> command, Map<String,
         }
         if (process.exitValue() != 0) {
             throw new IllegalStateException("domain recorder failed (exit " + process.exitValue() + "):\n"
-                    + ExternalCandidateExecutor.tail(Files.readString(log, StandardCharsets.UTF_8)));
+                    + GameLog.explain(ExternalCandidateExecutor.tail(Files.readString(log, StandardCharsets.UTF_8))));
         }
         return trace == null ? null : read(trace);
     }

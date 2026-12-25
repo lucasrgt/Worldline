@@ -27,26 +27,22 @@ final class FrozenModCheck {
     private final ModTrial trial;
     private final Path pin;
 
-    FrozenModCheck(ScenarioRunnerOptions options, ModTrialSide side) throws IOException {
-        this.root = options.repositoryRoot();
-        this.mods = options.mods();
-        this.side = side;
-        this.pin = mods.pin(root, side);
-        this.trial = new ModTrial(root, side, pin, mods, options.timeoutSeconds());
+    FrozenModCheck(ModTrial trial) {
+        this.trial = trial;
+        this.root = trial.root();
+        this.mods = trial.mods();
+        this.side = trial.side();
+        this.pin = trial.pin();
     }
 
     Result run(FrozenCase item, FrozenCasePlan plan, Path runDir) throws Exception {
-        Map<String, String> environment = new java.util.HashMap<String, String>(System.getenv());
-        if (side == ModTrialSide.CLIENT) { // a client with a loader runs on the Java of the harness only
-            environment.keySet().removeAll(GameJava.VARIABLES);
-        }
-        boolean pinned = (side == ModTrialSide.CLIENT || !mods.needsLaterJava())
-                && GameJava.selectFor(root, pin, environment);
+        ModTrial.Java java = trial.java();
+        Map<String, String> environment = java.environment();
         trial.driver(); // compiled before two games use it
         String expected, actual;
         ExecutorService pool = Executors.newSingleThreadExecutor();
         try { // the two games do not depend on each other
-            Future<String> alone = pool.submit(() -> loaderAlone(item, plan, runDir, environment, pinned));
+            Future<String> alone = pool.submit(() -> loaderAlone(item, plan, runDir, environment, java.pinned()));
             actual = trial.trace(plan.file(), mods.files(), runDir.resolve("mods-1"), environment);
             expected = alone.get();
         } catch (ExecutionException failure) {

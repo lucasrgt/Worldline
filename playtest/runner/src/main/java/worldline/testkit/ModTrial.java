@@ -5,13 +5,34 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.TimeUnit;
+import worldline.testmodel.EvidenceDomain;
 import worldline.testmodel.ScenarioHexDigest;
 
 /** Runs a script on the official game with one loader and some mods, each time in a folder of its own. */
 record ModTrial(Path root, ModTrialSide side, Path pin, InstalledMods mods, int timeoutSeconds) {
+    /** The environment that selects the Java of the game; {@code pinned} when it is that of the evidence. */
+    record Java(Map<String, String> environment, boolean pinned) {
+    }
+
+    static ModTrial of(ScenarioRunnerOptions options, EvidenceDomain domain) throws IOException {
+        Path root = options.repositoryRoot();
+        ModTrialSide side = ModTrialSide.of(domain);
+        return new ModTrial(root, side, options.mods().pin(root, side), options.mods(), options.timeoutSeconds());
+    }
+
+    Java java() throws IOException {
+        Map<String, String> environment = new HashMap<String, String>(System.getenv());
+        if (side == ModTrialSide.CLIENT) { // a client with a loader runs on the Java of the harness only
+            environment.keySet().removeAll(GameJava.VARIABLES);
+        }
+        return new Java(environment, (side == ModTrialSide.CLIENT || !mods.needsLaterJava())
+                && GameJava.selectFor(root, pin, environment));
+    }
+
     /** The trace of a script with these archives; a game that does not finish is an error with its cause. */
     String trace(Path script, List<Path> archives, Path logs, Map<String, String> environment)
             throws Exception {
@@ -34,27 +55,13 @@ record ModTrial(Path root, ModTrialSide side, Path pin, InstalledMods mods, int 
             if (exit != 0) {
                 Path log = Files.isRegularFile(game) && Files.size(game) > 0 ? game : directory.resolve("driver.log");
                 throw new IllegalStateException("the game " + (archives.isEmpty() ? "without" : "with")
-                        + " the mods did not finish:\n" + cause(log));
+                        + " the mods did not finish:\n" + GameLog.cause(log));
             }
             ModLoadProof.require(game, archives, root.resolve(side.jar()), mods.loader());
             return Files.readString(trace, StandardCharsets.UTF_8);
         } finally {
             DomainScenarioRunner.cleanDirectory(directory);
         }
-    }
-
-    /** The end of a log without the notes of the harness, from its first error when it has one. */
-    private static String cause(Path log) throws IOException {
-        List<String> lines = Files.readAllLines(log, StandardCharsets.UTF_8).stream()
-                .filter(line -> !line.matches("(LOCKSTEP|CLIENTSTEP)_AGENT_(UN)?LISTED.*")
-                        && !ModLoadProof.isLoadLine(line)).toList();
-        int first = 0;
-        while (first < lines.size() && !lines.get(first).matches(".*(Exception|Error|REFUSED)\\b.*")) {
-            first++;
-        }
-        List<String> shown = first == lines.size() ? lines.subList(Math.max(0, first - 12), first)
-                : lines.stream().skip(first).filter(line -> !line.startsWith("\tat ")).limit(8).toList();
-        return String.join("\n", shown);
     }
 
     /** The compiled driver, once for each version of its source and of the harness. */

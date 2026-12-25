@@ -339,6 +339,43 @@ builds the probe reproducibly and runs it `runs` times.
 | `chunk-count` | n | The `end <n>` line equals n |
 | `populated-all` | none | Every chunk line ends with ` populated=1` |
 | `chunk-field` | cx cz key value | The chunk line `cx cz ...` contains `key=value` |
+| `block-at` | tick x y z id [meta] | The last `b` line of that block up to the tick has this id (and metadata) |
+| `player-at` | tick player key=value... | The player's `p` line in the tick has each value |
+| `entities-at` | tick name count | The tick has this number of `e` lines with the name |
+| `line-at` | tick token... | A line of the tick starts with the tokens |
+| `no-line` | token... | No line of any tick starts with the tokens |
+
+The last five kinds read one tick of a `server-simulation`, `lighting` or `client-simulation` trace:
+
+- The lines of a tick are those from its `t <tick>` line to the next one. Tick 0 is the setup.
+- `block-at` takes the coordinates of the script. In a server script `x` and `z` count from the spawn
+  point and `y` is absolute; in a client script all three count from the origin. A trace has only the
+  blocks that changed, so the observation fails for a block that never did.
+- `block-at` and `entities-at` read the overworld of a server, and the world the player is in of a client.
+- `player` is the name or the number of a server's player; for a client write any word, such as `player`.
+  A client's position has the keys `x`, `y`, `z`, `mx`, `my`, `mz`, `yaw` and `pitch`. A decimal can be
+  written as a number, `x=0.5`, or as the bits in the trace.
+- In `line-at` and `no-line` the token `*` stands for any one word, and `key=value` matches anywhere in
+  the line.
+
+```text
+@ 1 login 0 alice 0
+@ 2 set 0 100 0 1 0
+@ 2 set 1 100 0 1 0
+@ 3 set 1 101 0 55 0
+@ 5 set 0 101 0 76 5
+observe block-at 4 1 101 0 55 0
+observe block-at 30 1 101 0 55 15
+observe player-at 40 alice hp=20 dead=0
+observe no-line e * Creeper
+```
+
+A failure says what the trace has instead, such as `it is 55:14 since tick 5`. A mistake in an
+observation is reported before the game runs.
+
+A fresh server world starts with more than 200,000 scheduled block updates, and the game runs 1,000 of
+them in a tick. Water, lava and falling sand that you place wait for their turn behind those; redstone
+wire and blocks that lose their support change at once.
 
 Any other kind fails the run with `unsupported observation kind`.
 

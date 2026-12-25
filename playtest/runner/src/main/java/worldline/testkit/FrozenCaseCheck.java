@@ -57,7 +57,7 @@ public final class FrozenCaseCheck {
             }
             FrozenCasePlan plan = FrozenCasePlan.of(options.repositoryRoot(), item, runDir);
             if (options.mods() != null) {
-                return new FrozenModCheck(options, ModTrialSide.of(plan.input().domain())).run(item, plan, runDir);
+                return new FrozenModCheck(ModTrial.of(options, plan.input().domain())).run(item, plan, runDir);
             }
             if (!options.hasExternalCandidate()) {
                 official(item, plan, runDir);

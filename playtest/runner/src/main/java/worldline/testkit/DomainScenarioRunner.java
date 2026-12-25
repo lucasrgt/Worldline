@@ -34,6 +34,7 @@ public final class DomainScenarioRunner {
         }
         ScenarioRunnerOptions effective = options == null ? new ScenarioRunnerOptions() : options;
         long started = System.nanoTime();
+        ObservationEvaluator.validate(scenario.observations());
         CompiledScenario compiled = ScenarioCompiler.compile(scenario);
         Path runDir = effective.workDirectory().resolve(scenario.name());
         cleanDirectory(runDir);
@@ -42,6 +43,9 @@ public final class DomainScenarioRunner {
         Files.writeString(compiledFile, compiled.content(), StandardCharsets.UTF_8);
 
         try {
+            if (effective.mods() != null) {
+                return withMods(scenario, compiled, compiledFile, runDir, effective, started);
+            }
             String baselineTrace;
             String baselineLabel;
             if (effective.baselineTrace() != null) {
@@ -82,6 +86,19 @@ public final class DomainScenarioRunner {
                 cleanDirectory(runDir);
             }
         }
+    }
+
+    /** The observations are checked on the official game with the mods installed; nothing else is compared. */
+    private static ScenarioRunReport withMods(EvidenceScenario scenario, CompiledScenario compiled, Path file,
+            Path runDir, ScenarioRunnerOptions options, long started) throws Exception {
+        ModTrial trial = ModTrial.of(options, scenario.domain());
+        String label = trial.mods().loader() + " with mods";
+        String trace = trial.trace(file, trial.mods().files(), runDir.resolve("mods"), trial.java().environment());
+        String sha = ScenarioHexDigest.sha256(trace);
+        List<String> failures = ObservationEvaluator.evaluate(scenario.observations(), trace, sha, true);
+        return new ScenarioRunReport(scenario, compiled, "mods", failures.isEmpty(), sha, sha, trace,
+                TraceDiffReport.match(scenario.domain(), label, label), failures, label,
+                TimeUnit.NANOSECONDS.toMillis(System.nanoTime() - started));
     }
 
     private String executeOfficial(EvidenceScenario scenario, CompiledScenario compiled,

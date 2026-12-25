@@ -200,6 +200,16 @@ java -Xmx1g -jar "$RUNNER" playtest run path/to/scenario.wlscenario \
   --candidate="./my-candidate {input} {output}"
 ```
 
+A vanilla `server-simulation`, `lighting` or `client-simulation` scenario can also run with your mod
+installed in the official game. `--mod`, `--mod-config` and `--loader` are those of `playtest check`:
+
+```bash
+java -Xmx1g -jar "$RUNNER" playtest run path/to/scenario.wlscenario --mod=my-mod.jar
+```
+
+Observations such as `block-at` and `player-at` then say what your mod must do at a tick; see
+[Observations](../reference/playtest/api-reference/file-formats.md#observations).
+
 For Gradle mod builds, configure the plugin in `playtest/gradle-plugin/` (`worldlineScenarioValidate`,
 `worldlineScenario`, `worldlineTest`) and the legacy providers (`b173-client`, `b173-server`,
 `modloader-b1.7.3`, `forge-b1.7.3`, `stationapi`). Prepare `modloader-b1.7.3` and `forge-b1.7.3`

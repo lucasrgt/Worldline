@@ -17,7 +17,6 @@ import worldline.testkit.FrozenCase;
 import worldline.testkit.FrozenCaseCheck;
 import worldline.testkit.FrozenCaseCheck.Status;
 import worldline.testkit.FrozenServerCheck;
-import worldline.testkit.InstalledMods;
 import worldline.testkit.ScenarioRunnerOptions;
 
 /**
@@ -43,9 +42,8 @@ final class PlaytestCheckCommand {
     static int run(String[] arguments, PrintStream output, PrintStream error) throws Exception {
         ScenarioRunnerOptions options = new ScenarioRunnerOptions();
         List<String> patterns = new ArrayList<String>();
-        List<Path> mods = new ArrayList<Path>();
-        Path out = null, config = null;
-        String loader = null;
+        PlaytestModOptions mods = new PlaytestModOptions();
+        Path out = null;
         for (String argument : List.of(arguments).subList(2, arguments.length)) {
             if (argument.startsWith("--root=")) {
                 options.repositoryRoot(Path.of(PlaytestCommand.optionValue(argument)));
@@ -57,20 +55,14 @@ final class PlaytestCheckCommand {
                 options.externalCommand(PlaytestCommand.splitCommand(PlaytestCommand.optionValue(argument)));
             } else if (argument.startsWith("--server=")) {
                 options.server(Path.of(PlaytestCommand.optionValue(argument)));
-            } else if (argument.startsWith("--mod=")) {
-                mods.add(Path.of(PlaytestCommand.optionValue(argument)));
-            } else if (argument.startsWith("--mod-config=")) {
-                config = Path.of(PlaytestCommand.optionValue(argument));
-            } else if (argument.startsWith("--loader=")) {
-                loader = PlaytestCommand.optionValue(argument);
             } else if (argument.startsWith("--timeout=")) {
                 options.timeoutSeconds(Integer.parseInt(PlaytestCommand.optionValue(argument)));
             } else if ("--keep-scratch".equals(argument)) {
                 options.keepScratch(true);
-            } else if (argument.startsWith("--")) {
+            } else if (argument.startsWith("--") && !mods.take(argument)) {
                 error.println("unknown " + arguments[1] + " option: " + argument);
                 return 2;
-            } else {
+            } else if (!argument.startsWith("--")) {
                 patterns.add(argument);
             }
         }
@@ -79,13 +71,11 @@ final class PlaytestCheckCommand {
             error.println("name a case or a pattern; `worldline playtest cases` lists them");
             return 2;
         }
-        if (mods.isEmpty() ? config != null || loader != null
-                : options.hasExternalCandidate() || options.server() != null) {
-            error.println(mods.isEmpty() ? "--mod-config and --loader need --mod"
-                    : "--mod runs the official game; it does not go with --candidate or --server");
+        String wrong = mods.apply(options);
+        if (wrong != null) {
+            error.println(wrong);
             return 2;
         }
-        if (!mods.isEmpty()) options.mods(InstalledMods.of(mods, config, loader));
         List<FrozenCase> cases = select(options.repositoryRoot(), patterns);
         return check ? check(cases, options, out, output) : list(cases, new FrozenCaseCheck(options), output);
     }

@@ -20,13 +20,14 @@ final class ModLoadProof {
     static final String OPTION = "-verbose:class";
     /** The lines of Java 8, and those of the later ones. */
     private static final Pattern LOADED = Pattern.compile(
-            "\\[Loaded (\\S+) from (.*)]|\\[.*\\[class,load\\s*] (\\S+) source: (.*)");
+            "\\[Loaded (\\S+) from ([^\\]]*)]|\\[[^\\]]*]\\[[^\\]]*]\\[class,load\\s*] (\\S+) source: (.*)");
 
     private ModLoadProof() {
     }
 
-    static boolean isLoadLine(String line) {
-        return LOADED.matcher(line).matches();
+    /** A log without the class list, which can start in the middle of a line of the game. */
+    static String strip(String log) {
+        return LOADED.matcher(log).replaceAll("");
     }
 
     /** Fails when an archive with classes gave none to the game. */
@@ -35,7 +36,7 @@ final class ModLoadProof {
         try (Stream<String> lines = Files.lines(log, StandardCharsets.ISO_8859_1)) {
             lines.forEach(line -> {
                 Matcher loaded = LOADED.matcher(line);
-                if (loaded.matches()) {
+                while (loaded.find()) {
                     boolean old = loaded.group(1) != null;
                     names.add(loaded.group(old ? 1 : 3));
                     String source = loaded.group(old ? 2 : 4);

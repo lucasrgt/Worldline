@@ -6,6 +6,8 @@ import worldline.testmodel.ScenarioObservation;
 
 /** Evaluates declarative TestKit 2.0 observations against a recorded trace. */
 public final class ObservationEvaluator {
+    private static final String UNSUPPORTED = "unsupported observation kind: ";
+
     private ObservationEvaluator() {
     }
 
@@ -15,15 +17,30 @@ public final class ObservationEvaluator {
         if (observations == null || observations.isEmpty()) {
             return failures;
         }
+        TickObservations ticks = null;
         String normalized = traceText == null ? "" : traceText.replace("\r\n", "\n");
         String[] lines = normalized.isEmpty() ? new String[0] : normalized.split("\n", -1);
         for (ScenarioObservation obs : observations) {
-            String failure = check(obs, normalized, lines, traceSha256, twinsMatched);
+            boolean ticked = TickObservations.KINDS.contains(obs.kind());
+            if (ticked && ticks == null) {
+                ticks = new TickObservations(lines);
+            }
+            String failure = ticked ? ticks.check(obs.kind(), obs.args())
+                    : check(obs, normalized, lines, traceSha256, twinsMatched);
             if (failure != null) {
                 failures.add(failure);
             }
         }
         return failures;
+    }
+
+    /** Fails on an observation no trace can pass, so a mistake shows before the game runs. */
+    static void validate(List<ScenarioObservation> observations) {
+        for (String failure : evaluate(observations, "", "", true)) {
+            if (failure.startsWith(UNSUPPORTED)) {
+                throw new IllegalArgumentException(failure);
+            }
+        }
     }
 
     private static String check(ScenarioObservation obs, String text, String[] lines,
@@ -129,7 +146,7 @@ public final class ObservationEvaluator {
             }
             return "chunk-field missing chunk (" + cx + "," + cz + ")";
         }
-        return "unsupported observation kind: " + kind;
+        return UNSUPPORTED + kind;
     }
 
     private static String requireArg(List<String> args, int index, String kind) {
