@@ -11,16 +11,36 @@ order: 6
 Give each test the world it needs: a seed, and a fixture, which is a small structure Playtest builds before the test
 starts. Fixtures turn a long list of `ctx.place` calls into one name you can review.
 
-## Choose the seed
+## Choose the world
 
-Every test gets a fresh world generated from its seed, a real generated world, not a flat one. Set the seed per test
-with `game().seed(n)`, or for the whole project in `playtest.toml`:
+Every test gets a fresh world. By default it is flat stone whose top layer is at `y = 64`, over bedrock, so a test
+sees only the blocks it places. `game().worldgen()` starts in the terrain that Beta 1.7.3 generates from the seed,
+with its trees, ores, caves and lakes:
 
 ```java
-test("the world has a bedrock floor", game().seed(42).run(ctx -> {
+test("this chunk has coal", game().seed(42).worldgen().run(ctx -> {
+    expect(ctx.chunk(0, 0)).toContain(Blocks.COAL_ORE, 50);
+    expect(ctx.chunk(0, 0).count(Blocks.DIAMOND_ORE, 17, 127)).toBe(0);
     expect(ctx.block(8, 0, 8)).toBe(Blocks.BEDROCK);
 }));
 ```
+
+In generated terrain the player stands on the surface at x 0 and z 0. The game itself picks a random patch of sand,
+which a test could not repeat. `ctx.chunk(x, z)` takes chunk coordinates, which are block coordinates divided by 16,
+and loads the chunk with its neighbours, because trees and ores reach across the border:
+
+| Method | Returns |
+| --- | --- |
+| `count(block)` | How many blocks of the kind the chunk holds |
+| `count(block, lowest, highest)` | The same between two heights, both included |
+| `blocks()` | Every kind and its count, by key; use it with `toMatchSnapshot` |
+| `biome()` | The biome in the middle of the chunk, such as `Forest` |
+
+Generating the terrain takes a few seconds, so such a test has 60,000 ms unless `timeout(ms)` says otherwise.
+
+## Choose the seed
+
+Set the seed per test with `game().seed(n)`, or for the whole project in `playtest.toml`:
 
 ```toml title="playtest.toml"
 [runtime]
@@ -33,7 +53,7 @@ Java's `String.hashCode()`, so `"gargamel"` gives the same world as typing it in
 whole number is read as that number, so `"42"` equals `42`:
 
 ```java
-test("the gargamel world has a bedrock floor", game().seed("gargamel").run(ctx -> {
+test("the gargamel world has a bedrock floor", game().seed("gargamel").worldgen().run(ctx -> {
     expect(ctx.block(8, 0, 8)).toBe(Blocks.BEDROCK);
 }));
 ```

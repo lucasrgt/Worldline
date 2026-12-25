@@ -30,6 +30,12 @@ final class B173Chunks {
         return keys;
     }
 
+    /** The game adds trees, ores and lakes to a chunk once its neighbours are there; they reach across the border. */
+    static void load(World world, int chunkX, int chunkZ) {
+        for (int x = chunkX - 1; x <= chunkX + 1; x++)
+            for (int z = chunkZ - 1; z <= chunkZ + 1; z++) world.getChunkFromChunkCoords(x, z);
+    }
+
     static ItemCensus items(World world, Set<Long> chunks) {
         if (world == null || chunks == null) throw new NullPointerException("chunks");
         ItemCensus census = ItemCensus.empty();

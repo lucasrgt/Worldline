@@ -8,21 +8,26 @@ import java.util.Set;
 
 /**
  * The world a test starts in: flat stone up to y 64 over bedrock, as in the controlled client of the
- * adapter, on the save folder the loader opened. What a test changes is saved there, so the world can be
+ * adapter, or the terrain of the seed, on the save folder the loader opened. What a test changes is saved there, so the world can be
  * opened again; the end of the test writes nothing more.
  */
 final class ClientstepSpecWorld implements ISaveHandler {
   private static final int STONE_TOP = 64;
   private final WorldInfo info;
   private final Set<String> written = new HashSet<String>();
+  private final boolean generated;
   private ISaveHandler save;
   private boolean over;
   private boolean reopened;
 
-  ClientstepSpecWorld(ISaveHandler save, long seed, String name) {
+  ClientstepSpecWorld(ISaveHandler save, long seed, String name, boolean generated) {
     this.save = save;
+    this.generated = generated;
     info = new WorldInfo(seed, name);
-    info.setSpawn(8, STONE_TOP + 1, 8);
+    if (generated)
+      info.setSpawn(0, STONE_TOP, 0);
+    else
+      info.setSpawn(8, STONE_TOP + 1, 8);
   }
 
   /** The same world on the save folder opened again: the loader reads level.dat and the saved chunks. */
@@ -72,6 +77,8 @@ final class ClientstepSpecWorld implements ISaveHandler {
     public Chunk loadChunk(World world, int cx, int cz) throws IOException {
       if (written.contains(cx + "/" + cz))
         return loader.loadChunk(world, cx, cz);
+      if (generated)
+        return null; // the game generates it from the seed
       byte[] blocks = new byte[32768];
       for (int column = 0; column < 256; column++)
         for (int y = 0; y <= STONE_TOP; y++)

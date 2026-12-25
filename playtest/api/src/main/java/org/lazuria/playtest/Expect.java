@@ -13,6 +13,8 @@ public final class Expect {
     public static PlayerInventoryExpectation expect(PlayerInventory actual) {
         return new PlayerInventoryExpectation(actual);
     }
+    public static WorldEffectsExpectation expect(WorldEffects actual) { return new WorldEffectsExpectation(actual); }
+    public static ChunkExpectation expect(ChunkAt actual) { return new ChunkExpectation(actual); }
     /** A precondition: a miss reports a setup failure. */
     public static GivenBlock given(BlockAt actual) { return new GivenBlock(actual); }
     public static <T> Expectation<T> expect(T actual) { return new Expectation<>(actual); }

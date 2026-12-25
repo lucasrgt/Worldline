@@ -98,6 +98,26 @@ public interface GameWorld {
         throw new UnsupportedOperationException("saved data reads are not supported by this runtime");
     }
 
+    /** The sounds this world sent out since the test began, in order. */
+    default List<WorldEffect> sounds() {
+        throw new UnsupportedOperationException("sounds are not supported by this runtime");
+    }
+
+    /** The particles this world sent out since the test began, in order. */
+    default List<WorldEffect> particles() {
+        throw new UnsupportedOperationException("particles are not supported by this runtime");
+    }
+
+    /** Loads a chunk with its eight neighbours, so its trees, ores and lakes are all there. */
+    default void loadChunk(int chunkX, int chunkZ) {
+        throw new UnsupportedOperationException("chunk loading is not supported by this runtime");
+    }
+
+    /** The name of the biome at a block column, such as {@code Forest}. */
+    default String biome(int x, int z) {
+        throw new UnsupportedOperationException("biomes are not supported by this runtime");
+    }
+
     /** Writes only the metadata of the block at {@code position}; the block is not placed again. */
     default boolean setMetadata(BlockPosition position, int metadata) {
         throw new UnsupportedOperationException("metadata writes are not supported by this runtime");

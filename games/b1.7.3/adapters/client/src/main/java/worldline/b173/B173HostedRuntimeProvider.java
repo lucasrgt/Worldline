@@ -25,6 +25,7 @@ public final class B173HostedRuntimeProvider implements TestRuntimeProvider {
             throw new IllegalArgumentException("the loader of this client has the mods; a test cannot add one");
         B173Runtime runtime = new B173Runtime(request.seed(), engine);
         try {
+            B173TestRuntimeProvider.options(runtime, request);
             runtime.bootHeadless(); runtime.loadWorld(WorldSource.at(request.worldPath()));
             if (request.runtimeOption(B173TestRuntimeProvider.PLAYER_OPTION) != null) runtime.joinPlayerToWorld();
             return new Session(runtime);

@@ -102,15 +102,19 @@ public final class ClientstepSpecs implements B173Engine {
 
   /** The steps of Minecraft.startWorld, on the save folder of the loader and a flat stone world. */
   @Override
-  public void open(String name, long seed) {
+  public void open(String name, long seed, boolean generated) {
     leave();
     reseed(seed);
     this.name = name;
     this.seed = seed;
     worlds++;
-    world = new ClientstepSpecWorld(folder(), seed, name);
+    world = new ClientstepSpecWorld(folder(), seed, name, generated);
     enter();
-    mc.thePlayer.setLocationAndAngles(START, 66.0D, START, 0.0F, 0.0F);
+    if (generated)
+      mc.thePlayer.setLocationAndAngles(0.5D, mc.theWorld.findTopSolidBlock(0, 0) + mc.thePlayer.yOffset, 0.5D,
+          0.0F, 0.0F);
+    else
+      mc.thePlayer.setLocationAndAngles(START, 66.0D, START, 0.0F, 0.0F);
   }
 
   private ISaveHandler folder() {

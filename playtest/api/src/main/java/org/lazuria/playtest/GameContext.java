@@ -40,6 +40,15 @@ public final class GameContext {
     /** The item entities lying in the world now. */
     public DroppedItems droppedItems() { flush(); return new DroppedItems(runtime().world().droppedItems()); }
 
+    /** The sounds the world sent out since the test began. */
+    public WorldEffects sounds() { flush(); return new WorldEffects("sounds", runtime().world().sounds()); }
+
+    /** The particles the world sent out since the test began. */
+    public WorldEffects particles() { flush(); return new WorldEffects("particles", runtime().world().particles()); }
+
+    /** A chunk by its chunk coordinates, block coordinates divided by 16; loads it with its neighbours. */
+    public ChunkAt chunk(int x, int z) { flush(); return new ChunkAt(runtime().world(), x, z); }
+
     /** The same handle as {@link #block(BlockPosition)}, for computed positions. */
     public BlockAt at(BlockPosition position) { return block(position); }
 

@@ -259,9 +259,14 @@ test("a stick burns for 100 ticks", game().run(ctx -> {
 | `droppedItems()` | `DroppedItems` | The item entities lying in the world now |
 | `breakBlock(BlockPosition)`, `breakBlock(BlockPosition, ItemType tool)` | `void` | Same as `block(position).breakByHand()` or `breakWith(tool)` |
 | `save()` | `WorldSave` | Saves the world and the player; `save().reopen()` also leaves the world and loads it again |
+| `sounds()`, `particles()` | `WorldEffects` | What the world sent out since the test began; `named(name)`, `atTick(t)` and `near(block, distance)` narrow it down |
+| `chunk(int x, int z)` | `ChunkAt` | A chunk by chunk coordinates; see [worlds](../../../guides/playtest/learn/worlds-and-fixtures.md#choose-the-world) |
 | `tick()`, `tick(int)` | `void` | Advances the game |
 | `tickTo(int t)` | `void` | Ticks until `ticks()` is `t`; a tick already passed fails with `tick 5 is in the past; the test is at tick 10` |
 | `ticks()` | `int` | Ticks this test has run; 0 when the body starts |
+
+`game()` also has `seed(String)`, which reads text as the Create World screen does, `timeout(ms)`, the limit of one
+attempt, and `worldgen()`, which starts in generated terrain in place of flat stone.
 
 `game()` runs the game with the local player ticked (runtime option `player=ticked`): it falls,
 walks and picks up items as in a playing client. A test that sets `runtimeOption("player", ...)`
@@ -296,6 +301,15 @@ matches every metadata value. A failure reads
 
 `expect(ctx.droppedItems()).toContainItem(item)` and `expect(ctx.player().inventory()).contains(item)`
 pass when at least one of the item is there; both take an optional count.
+
+`expect(ctx.sounds())` and `expect(ctx.particles())` have `toContain(name)`, `toContain(name, count)` with an exact
+count, `notToContain(name)` and `toBeEmpty()`. The names are those of the game, such as `random.click`,
+`random.explode` or `smoke`. They are what the world sends to every listener: the click of a button on a screen and
+the blows on a block that does not break yet are not among them. A door says `random.door_open` or
+`random.door_close` at random, in the game too.
+
+`expect(ctx.chunk(x, z))` has `toContain(block)`, `toContain(block, count)` with a minimum, and
+`notToContain(block)`.
 
 Inside a `game().run` body, `block(key)` and `item(key)` also accept a key that a loaded mod named,
 such as `examplemod:ruby_block` and `examplemod:ruby`. `place`, `set` and `toBe` take the

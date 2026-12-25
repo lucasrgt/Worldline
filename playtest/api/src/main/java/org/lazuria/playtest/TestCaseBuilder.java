@@ -8,7 +8,7 @@ import java.util.Map;
 /** Fluent Java 8 configuration for one test runtime. */
 public final class TestCaseBuilder {
     private String runtimeId;
-    private Long seed;
+    private Long seed, timeoutMillis;
     private Path mod, world;
     private final Map<String, String> runtimeOptions = new LinkedHashMap<String, String>();
     private boolean built;
@@ -23,6 +23,11 @@ public final class TestCaseBuilder {
     }
     public TestCaseBuilder seed(long value) {
         mutable(); require(seed == null, "seed is already configured"); seed = value; return this;
+    }
+    /** The time limit of one attempt in milliseconds, 5,000 unless set; {@code --timeout} overrides it. */
+    public TestCaseBuilder timeout(long millis) {
+        mutable(); require(timeoutMillis == null, "timeout is already configured");
+        require(millis >= 1 && millis <= 7_200_000L, "invalid timeout"); timeoutMillis = millis; return this;
     }
     public TestCaseBuilder mod(String value) { return mod(path(value, "mod")); }
     public TestCaseBuilder mod(Path value) {
@@ -47,7 +52,7 @@ public final class TestCaseBuilder {
     }
     public TestCase run(TestBody body) {
         mutable(); if (body == null) throw new NullPointerException("body"); built = true;
-        return new TestCase(runtimeId, seed, mod, world, runtimeOptions, body);
+        return new TestCase(runtimeId, seed, mod, world, runtimeOptions, timeoutMillis, body);
     }
     private void mutable() { if (built) throw new IllegalStateException("test case is already built"); }
     private static Path path(String value, String role) {

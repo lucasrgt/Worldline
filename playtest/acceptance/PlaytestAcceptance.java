@@ -14,8 +14,9 @@ import java.util.stream.Stream;
  * defect srv-b173-furnace-tick, and requires a pass and then a failure at tick 101. The defect exists
  * only in this runner: it attaches the sensitivity agent to that run's JVM, which no other command does.
  *
- * <p>The client case runs input/InputSpec.java, which plays with the keyboard and mouse, and
- * saves/SaveSpec.java, which saves worlds and opens them again.
+ * <p>The client case runs input/InputSpec.java, which plays with the keyboard and mouse,
+ * saves/SaveSpec.java, which saves worlds and opens them again, and world/WorldSpec.java, which checks sounds,
+ * particles and generated terrain.
  *
  * <p>The ruby case runs ruby/RubyBlockSpec.java with the examplemod probe built from
  * loaders/probes/examplemod and requires its three tests to pass.
@@ -25,8 +26,8 @@ public final class PlaytestAcceptance {
   static final String SPEC = "playtest/acceptance/furnace/FurnaceSpec.java";
   static final String RUBY = "playtest/acceptance/ruby/RubyBlockSpec.java";
   static final List<String> CLIENT = List.of("playtest/acceptance/input/InputSpec.java",
-      "playtest/acceptance/saves/SaveSpec.java");
-  static final int CLIENT_TESTS = 14;
+      "playtest/acceptance/saves/SaveSpec.java", "playtest/acceptance/world/WorldSpec.java");
+  static final int CLIENT_TESTS = 22;
   final Path root = Path.of("").toAbsolutePath().normalize();
   final Path build = root.resolve(".worldline/acceptance");
   final Path classes = root.resolve(".worldline/build/classes");
@@ -79,7 +80,7 @@ public final class PlaytestAcceptance {
       require(ruby.contains(part), "the ruby run does not show: " + part);
     System.out.println("playtest acceptance passed");
     System.out.println("  furnace control: pass; defect " + DEFECT + ": fails at tick 101");
-    System.out.println("  keyboard, mouse and saves: " + CLIENT_TESTS + " passed");
+    System.out.println("  keyboard, mouse, saves, sounds and terrain: " + CLIENT_TESTS + " passed");
     System.out.println("  ruby block with examplemod: 3 passed");
     System.out.println("  outputs: " + build.resolve("control.txt") + ", " + build.resolve("defect.txt")
         + ", " + build.resolve("ruby.txt"));

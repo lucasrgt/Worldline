@@ -10,8 +10,11 @@ public interface B173Engine {
     /** The client with its settings, textures and renderers, and no world. */
     Minecraft boot();
 
-    /** Loads the flat world a test starts in, with the player standing in it. */
-    void open(String name, long seed);
+    /**
+     * Loads the world a test starts in, with the player standing in it: flat stone, or the terrain the
+     * seed generates, where the player stands on the surface at x 0 and z 0.
+     */
+    void open(String name, long seed, boolean generated);
 
     /** Gives the player to the world, with the window in front and the mouse grabbed. */
     void play();

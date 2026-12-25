@@ -29,7 +29,7 @@ public final class B173Runtime implements SnapshotMinecraftRuntime, UiMinecraftR
     private final long initialMillis;
     private final List<B173Action> actions = new ArrayList<>();
     private final B173Input input = new B173Input(this);
-    private final boolean replayable;
+    private boolean replayable;
     private WorldSource source;
     private boolean reopened;
 
@@ -58,6 +58,9 @@ public final class B173Runtime implements SnapshotMinecraftRuntime, UiMinecraftR
 
     @Override
     public void tick() { lifecycle.tick(); }
+
+    /** Before {@link #loadWorld}: the test starts in the world its seed generates, not in the flat one. */
+    public void generateWorld() { replayable = false; backend.generate(); }
 
     /**
      * Adds the local player to the world's entities, so each tick moves it and lets it pick up
@@ -170,7 +173,7 @@ public final class B173Runtime implements SnapshotMinecraftRuntime, UiMinecraftR
     public RuntimeSnapshot snapshot() { return B173SnapshotCodec.encode(checkpoint()); }
 
     public B173Checkpoint checkpoint() {
-        if (!replayable) throw new IllegalStateException("snapshots need the controlled client");
+        if (!replayable) throw new IllegalStateException("snapshots need the controlled client and its flat world");
         if (reopened) throw new IllegalStateException("a snapshot cannot replay a world that was opened again");
         if (state() != RuntimeState.WORLD_LOADED || source == null) {
             throw new IllegalStateException("snapshot requires a loaded world");

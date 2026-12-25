@@ -21,6 +21,7 @@ import org.lwjgl.opengl.Display;
 final class B173ControlledEngine implements B173Engine {
     private static final int X = 8;
     private static final int Z = 8;
+    private static final int NEAR = 128;
     private final B173VirtualClock clock;
     private final B173VirtualFileSystem files;
     private final B173ThreadControl threads = new B173ThreadControl();
@@ -56,17 +57,31 @@ final class B173ControlledEngine implements B173Engine {
         return client;
     }
 
-    @Override public void open(String name, long seed) {
+    @Override public void open(String name, long seed, boolean generated) {
         this.name = name; this.seed = seed;
-        save = new B173MemoryWorld(seed, name, files);
+        save = new B173MemoryWorld(seed, name, files, generated);
         EntityPlayerSP player = enter();
+        if (generated) {
+            surface(client.theWorld, player);
+            return;
+        }
         player.setLocationAndAngles(8.5D, 66.0D, 8.5D, 0.0F, 0.0F);
         require(client.theWorld.getBlockId(X, 64, Z) == Block.stone.blockID, "fixture stone missing");
     }
 
+    /** Generates the chunks the game loads around the spawn, in its order, and puts the player on the ground. */
+    static void surface(World world, EntityPlayerSP player) {
+        for (int x = -NEAR; x <= NEAR; x += 16) for (int z = -NEAR; z <= NEAR; z += 16) {
+            world.getBlockId(x, 64, z);
+            while (world.updatingLighting()) continue;
+        }
+        double eyes = world.findTopSolidBlock(0, 0) + player.yOffset;
+        player.setLocationAndAngles(0.5D, eyes, 0.5D, 0.0F, 0.0F);
+    }
+
     private EntityPlayerSP enter() {
         World world = new World(save, name, seed);
-        for (int chunkX = -2; chunkX <= 2; chunkX++)
+        if (!save.generated()) for (int chunkX = -2; chunkX <= 2; chunkX++)
             for (int chunkZ = -2; chunkZ <= 2; chunkZ++) world.getChunkFromChunkCoords(chunkX, chunkZ);
         EntityPlayerSP player = new EntityPlayerSP(client, world, client.session, 0);
         player.movementInput = new MovementInputFromOptions(client.gameSettings);

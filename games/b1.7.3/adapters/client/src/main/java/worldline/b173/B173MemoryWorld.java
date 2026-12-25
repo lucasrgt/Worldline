@@ -30,13 +30,17 @@ final class B173MemoryWorld implements ISaveHandler, IChunkLoader {
     private final WorldInfo info;
     private final B173VirtualFileSystem files;
     private final Map<String, byte[]> chunks = new HashMap<>();
+    private final boolean generated;
     private byte[] level;
 
-    B173MemoryWorld(long seed, String name, B173VirtualFileSystem files) {
+    B173MemoryWorld(long seed, String name, B173VirtualFileSystem files, boolean generated) {
         info = new WorldInfo(seed, name);
-        info.setSpawn(8, 65, 8);
-        this.files = files;
+        if (generated) info.setSpawn(0, 64, 0);
+        else info.setSpawn(8, 65, 8);
+        this.files = files; this.generated = generated;
     }
+
+    boolean generated() { return generated; }
 
     public WorldInfo loadWorldInfo() {
         files.record("world.loadInfo");
@@ -55,6 +59,7 @@ final class B173MemoryWorld implements ISaveHandler, IChunkLoader {
         files.record("chunk.load");
         byte[] saved = chunks.get(key(world, chunkX, chunkZ));
         if (saved != null) return kept(ChunkLoader.loadChunkIntoWorldFromCompound(world, read(saved)));
+        if (generated) return null;
         byte[] blocks = new byte[16 * HEIGHT * 16];
         for (int x = 0; x < 16; x++) {
             for (int z = 0; z < 16; z++) {

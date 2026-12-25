@@ -22,9 +22,12 @@ final class B173ClientBackend implements GameBackend, B173ModContext {
     private B173Gui gui;
     private long rngSeed;
     private final B173ModHooks hooks = new B173ModHooks(this);
+    private final B173Effects effects;
+    private boolean generated;
 
     B173ClientBackend(long seed, B173Engine engine, B173Scheduler scheduler) {
         this.seed = seed; this.engine = engine; this.scheduler = scheduler; rngSeed = seed;
+        effects = new B173Effects(() -> client == null ? 0 : ticksRan(), seed);
     }
 
     @Override
@@ -32,7 +35,7 @@ final class B173ClientBackend implements GameBackend, B173ModContext {
 
     @Override
     public void loadWorld(WorldSource source) {
-        engine.open(source.path().getFileName().toString(), seed);
+        engine.open(source.path().getFileName().toString(), seed, generated);
         playerApi = new B173Player(this, client.thePlayer);
         worldApi = new B173World(this, playerApi);
         gui = new B173Gui(this);
@@ -68,7 +71,14 @@ final class B173ClientBackend implements GameBackend, B173ModContext {
         return Minecraft.class.getProtectionDomain().getCodeSource().getLocation().toString();
     }
 
-    void play() { client(); engine.play(); }
+    /** The world to load is the one the seed generates, not the flat one. */
+    void generate() { generated = true; }
+
+    B173Effects effects() { return effects; }
+
+    void play() { client(); engine.play(); listen(); }
+
+    private void listen() { effects.listen(client.theWorld, !(engine instanceof B173ControlledEngine)); }
 
     void save() { client(); engine.save(); }
 
@@ -77,6 +87,7 @@ final class B173ClientBackend implements GameBackend, B173ModContext {
         client(); engine.reopen();
         playerApi = new B173Player(this, client.thePlayer);
         worldApi.player(playerApi);
+        listen();
         gui = new B173Gui(this);
         reseed(rngSeed);
     }

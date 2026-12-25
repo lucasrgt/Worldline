@@ -157,6 +157,16 @@ final class B173World implements GameWorld {
 
     @Override public Map<String, Object> savedData(GameEntity entity) { return B173Entities.savedData(entity); }
 
+    @Override public List<worldline.api.WorldEffect> sounds() { return owner.effects().sounds(); }
+
+    @Override public List<worldline.api.WorldEffect> particles() { return owner.effects().particles(); }
+
+    @Override public void loadChunk(int chunkX, int chunkZ) { B173Chunks.load(world(), chunkX, chunkZ); }
+
+    @Override public String biome(int x, int z) {
+        return world().getWorldChunkManager().getBiomeGenAt(x, z).biomeName;
+    }
+
     private static void require(BlockPosition position) {
         if (position == null) throw new NullPointerException("position");
     }

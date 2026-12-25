@@ -13,6 +13,8 @@ import org.lazuria.playtest.TestRuntimeSession;
 public final class B173TestRuntimeProvider implements TestRuntimeProvider {
     /** {@code player=ticked}: the game ticks the local player, as Playtest's game() asks. */
     public static final String PLAYER_OPTION = "player", PLAYER_TICKED = "ticked";
+    /** {@code world=generated}: the terrain of the seed in place of flat stone. */
+    static final String WORLD_OPTION = "world", WORLD_GENERATED = "generated";
     @Override public String runtimeId() { return "b1.7.3"; }
 
     @Override public TestRuntimeSession open(TestRuntimeRequest request) throws Exception {
@@ -20,6 +22,7 @@ public final class B173TestRuntimeProvider implements TestRuntimeProvider {
         B173Runtime runtime = B173Runtimes.create(request.seed());
         LoadedMod<B173Mod> loaded = null;
         try {
+            options(runtime, request);
             runtime.bootHeadless(); runtime.loadWorld(WorldSource.at(request.worldPath()));
             String player = request.runtimeOption(PLAYER_OPTION);
             if (PLAYER_TICKED.equals(player)) runtime.joinPlayerToWorld();
@@ -32,6 +35,12 @@ public final class B173TestRuntimeProvider implements TestRuntimeProvider {
         } catch (Exception | Error failure) {
             runtime.close(); close(loaded, failure); throw failure;
         }
+    }
+
+    static void options(B173Runtime runtime, TestRuntimeRequest request) {
+        String world = request.runtimeOption(WORLD_OPTION);
+        if (WORLD_GENERATED.equals(world)) runtime.generateWorld();
+        else if (world != null) throw new IllegalArgumentException("runtime option world must be generated");
     }
 
     private static final class Session implements TestRuntimeSession {

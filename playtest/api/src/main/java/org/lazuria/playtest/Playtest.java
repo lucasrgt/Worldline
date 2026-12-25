@@ -25,6 +25,8 @@ public final class Playtest {
     public static TestDefinition test(String name, TestBody body) {
         if (body == null) throw new NullPointerException("body");
         TestDefinition test = new TestDefinition(name(name, "test"), body, location());
+        Long timeout = body instanceof TestCase ? ((TestCase) body).timeoutMillis() : null;
+        if (timeout != null) test.timeout(timeout);
         active().current().add(test); return test;
     }
 
