@@ -20,7 +20,8 @@ final class DocValueSync {
     private static final List<String> ROOT_DOCS = List.of(
             "README.md", "AGENTS.md", "CHANGELOG.md", "CONTRIBUTING.md");
     private static final List<String> DOC_DIRS = List.of(
-            "docs", "docs/reference", "docs/concepts", "docs/guides", "gate/architecture");
+            "docs", "docs/reference", "docs/reference/server-simulation", "docs/reference/client-simulation",
+            "docs/reference/playtest/api-reference", "docs/concepts", "docs/guides", "gate/architecture");
 
     private DocValueSync() { }
 

@@ -69,6 +69,7 @@ Every page under `docs/` outside `docs/history/` is listed here; the gate fails 
 - [Credits](reference/credits.md): the projects Worldline stands on, their licenses and the fixes sent upstream
 - [Entity and item census](reference/census-entities-items.md): observed entity and item behavior TSVs
 - [Server simulation](reference/server-simulation.md): the server lockstep recorder, `lockstep-script 1` and `lockstep-trace 1`
+  - [Server simulation coverage](reference/server-simulation/coverage.md)
 - [Babric and Ornithe comparison](reference/babric-vs-ornithe.md): Babric/StationAPI versus Ornithe/Calamus gen2 server lockstep twins
 - [StationAPI divergence causes](reference/stationapi-divergences.md): bisection of StationAPI lockstep divergences
 - [Forced states](reference/forced-states.md): the parts, stored values and direct calls that reach the branches no play
