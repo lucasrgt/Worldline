@@ -45,4 +45,17 @@ public final class ClientstepClock {
     now = start;
     nanoOrigin = start;
   }
+
+  /** A wall clock and a running clock that part ways; gives back what {@link #restore} needs. */
+  static long[] apart(long wall, long running) {
+    long[] kept = {now, nanoOrigin};
+    now = wall;
+    nanoOrigin = wall - running;
+    return kept;
+  }
+
+  static void restore(long[] kept) {
+    now = kept[0];
+    nanoOrigin = kept[1];
+  }
 }

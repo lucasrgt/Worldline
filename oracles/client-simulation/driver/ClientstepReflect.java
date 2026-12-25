@@ -90,6 +90,17 @@ final class ClientstepReflect {
     }
   }
 
+  /** Calls a declared method named by an @m:OWNER:NAME:DESC marker. */
+  static Object call(Object target, Class<?> owner, String marker, Class<?>[] types, Object... arguments) {
+    try {
+      java.lang.reflect.Method method = owner.getDeclaredMethod(marker.split(":")[2], types);
+      method.setAccessible(true);
+      return method.invoke(target, arguments);
+    } catch (ReflectiveOperationException error) {
+      throw new IllegalStateException("method fails: " + marker, error);
+    }
+  }
+
   static <T> T allocate(Class<T> type) {
     try {
       Class<?> unsafeType = Class.forName("sun.misc.Unsafe");

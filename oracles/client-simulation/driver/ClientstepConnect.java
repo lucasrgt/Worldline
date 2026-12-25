@@ -22,6 +22,8 @@ public final class ClientstepConnect {
   private final boolean keepStepping;
   private final Set<Integer> dropTicks = new HashSet<Integer>();
   private Object counter; // WireNetCounter of this client's NetworkManager
+  /** A connection of {@link ClientstepPartNet}, which no server step drives. */
+  static boolean aside;
   private Object activeManager;
   private ClientstepPeer peer;
   private int closing = -1; // ticks until this client's ThreadCloseConnection would fire
@@ -56,6 +58,9 @@ public final class ClientstepConnect {
 
   /** The rewritten end of {@code NetworkManager.<init>}: before anything is queued on it. */
   public static void created(Object manager) {
+    if (aside) {
+      return;
+    }
     ClientstepConnect self = active;
     ClientstepScript.require(self != null && self.counter == null, "a second client NetworkManager");
     self.activeManager = manager;

@@ -9,7 +9,8 @@ import jdk.internal.org.objectweb.asm.tree.TypeInsnNode;
 /**
  * Rewrites game AWT text call sites ({@code Graphics.drawString}, {@code PanelCrashReport}'s
  * {@code TextArea}, and {@code Sys.getVersion}) so opt-in {@code awt-seam on} runs observe
- * deterministic AWT text under {@code -Djava.awt.headless=true}.
+ * deterministic AWT text; the clipboard of {@code GuiScreen} can be one that a part holds, under
+ * {@code -Djava.awt.headless=true}.
  */
 final class ClientstepAwtRewriter {
   private ClientstepAwtRewriter() {
@@ -38,6 +39,11 @@ final class ClientstepAwtRewriter {
           replaced++;
         } else if ("java/awt/TextArea".equals(call.owner)) {
           call.owner = area;
+          replaced++;
+        } else if ("java/awt/Toolkit".equals(call.owner) && "getSystemClipboard".equals(call.name)) {
+          call.setOpcode(Opcodes.INVOKESTATIC);
+          call.owner = prefix + "ClientstepAwt";
+          call.desc = "(Ljava/awt/Toolkit;)Ljava/awt/datatransfer/Clipboard;";
           replaced++;
         }
       } else if (insn.getOpcode() == Opcodes.INVOKESTATIC) {

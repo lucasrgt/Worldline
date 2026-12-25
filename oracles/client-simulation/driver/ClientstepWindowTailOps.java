@@ -133,12 +133,13 @@ final class ClientstepWindowTailOps {
       applet.destroy();
       applet.clearApplet();
       ClientstepScript.require(runDir.isDirectory(), "runDir vanished");
+      ClientstepWindowOwnStart.run();
     } finally {
       frame.dispose();
     }
   }
 
-  private static void awaitGuiReady(net.minecraft.client.Minecraft target) throws InterruptedException {
+  static void awaitGuiReady(net.minecraft.client.Minecraft target) throws InterruptedException {
     for (int i = 0; i < 600; i++) {
       if (ClientstepReflect.get(target, net.minecraft.client.Minecraft.class,
           "@f:net/minecraft/client/Minecraft:ingameGUI") != null) {

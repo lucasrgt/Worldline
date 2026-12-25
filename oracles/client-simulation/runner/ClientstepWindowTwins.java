@@ -125,17 +125,19 @@ final class ClientstepWindowTwins {
       String output = Files.readString(log, StandardCharsets.UTF_8);
       ClientstepWorkspace.require(output.contains("CLIENTSTEP_WINDOW=display:" + displays.get(index).display
           + ",created:true"), "no private-display proof in " + log);
-      String source = w.twin.isModular()
-          ? (twin.equals("mapped") ? "/minecraft/bin/net/minecraft/client/Minecraft.class"
-              : "/jars/minecraft.jar!/net/minecraft/client/Minecraft.class")
-          : (twin.equals("mapped") ? "/pre-window-mapped/net/minecraft/client/Minecraft.class"
-              : "/pre-window-official.jar!/net/minecraft/client/Minecraft.class");
-      ClientstepWorkspace.require(output.replace('\\', '/').contains(source),
+      ClientstepWorkspace.require(output.replace('\\', '/').contains(source(twin)),
           "wrong Minecraft class source in " + log);
       Path wav = directories.get(directories.size() - pair.size() + index).resolve("mixed.wav");
       audio.add(twin + "-" + (index + 1) + " " + displays.get(index).backend + " "
           + ClientstepWindowWav.summary(wav));
     }
+  }
+
+  /** Where the twin's Minecraft class must come from. */
+  private String source(String twin) {
+    boolean mapped = twin.equals("mapped");
+    return (w.twin.isModular() ? mapped ? "/minecraft/bin" : "/jars/minecraft.jar!"
+        : mapped ? "/pre-window-mapped" : "/pre-window-official.jar!") + "/net/minecraft/client/Minecraft.class";
   }
 
   /** Runs one official real-window JVM under JaCoCo on a private display and returns its trace SHA-256. */
@@ -160,7 +162,7 @@ final class ClientstepWindowTwins {
       ClientstepWorkspace.require(output.contains("CLIENTSTEP_WINDOW=display:" + display.display + ",created:true"),
           "no private-display proof in " + log);
       ClientstepWorkspace.require(output.replace('\\', '/')
-          .contains("/jars/minecraft.jar!/net/minecraft/client/Minecraft.class"),
+          .contains(source("official")),
           "wrong Minecraft class source in " + log);
       String sha = HexDigest.sha256Hex(Files.readAllBytes(trace));
       Files.move(trace, out.resolve(name + ".trace"), StandardCopyOption.REPLACE_EXISTING);
@@ -216,9 +218,12 @@ final class ClientstepWindowTwins {
       Path dump = w.out.resolve("coverage/window-classes");
       Files.createDirectories(dump);
       command.add("-javaagent:" + w.jacoco("agent") + "=destfile=" + w.out.resolve("coverage/" + agent + ".exec")
-          + ",append=false,inclnolocationclasses=true,includes=*"
+          + ",append=false,inclnolocationclasses=" + w.twin.isModular() + ",includes=*"
           + ",excludes=Clientstep*:org.lwjgl.*:net.java.games.*:com.paulscode.*");
-      command.add("-Dclientstep.dump=" + dump);
+      if (w.twin.isModular())
+        command.add("-Dclientstep.dump=" + dump);
+      else
+        ClientstepCoverage.unpackGame(preWindow[1], dump);
     }
     if (w.twin.isModular()) {
       command.addAll(List.of("-cp", classes.resolve("launcher").toString(), "ClientstepLauncher",

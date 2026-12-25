@@ -46,6 +46,23 @@ final class ClientstepCoverage {
     }
   }
 
+  /** The game classes of a JAR rewritten before the run, as the launcher dumps them when it rewrites in the run. */
+  static void unpackGame(Path rewritten, Path dump) throws IOException {
+    try (java.util.zip.ZipFile jar = new java.util.zip.ZipFile(rewritten.toFile())) {
+      for (java.util.zip.ZipEntry entry : java.util.Collections.list(jar.entries())) {
+        String name = entry.getName();
+        if (!name.endsWith(".class") || name.indexOf('/') >= 0 && !name.startsWith("net/minecraft/"))
+          continue;
+        Path target = dump.resolve(name).normalize();
+        ClientstepWorkspace.require(target.startsWith(dump), "a class outside the dump: " + name);
+        Files.createDirectories(target.getParent());
+        try (java.io.InputStream in = jar.getInputStream(entry)) {
+          Files.write(target, in.readAllBytes());
+        }
+      }
+    }
+  }
+
   private void reportMode(Path dir, String dumpName, String analysedName, String xmlName, String tsvName,
       String mode, boolean html) throws Exception {
     Path all = dir.resolve(analysedName);

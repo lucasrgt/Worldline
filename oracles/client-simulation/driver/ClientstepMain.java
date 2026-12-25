@@ -203,6 +203,8 @@ public final class ClientstepMain {
    * which runs only its mouse look.
    */
   private void frameEnd(boolean frames) {
+    if (ClientstepPartOdd.called())
+      return;
     RenderBlocks.fancyGrass = mc.gameSettings.fancyGraphics;
     mc.sndManager.func_338_a(mc.thePlayer, 0F);
     if (mc.theWorld != null)
@@ -222,7 +224,7 @@ public final class ClientstepMain {
         "@m:net/minecraft/client/Minecraft:screenshotListener:()V");
   }
 
-  /** A connect-mode op (server, peer, type), fault/tail/seam op, else an input op. */
+  /** A connect-mode op (server, peer, type), fault/tail/stored/seam op, else an input op. */
   private String apply(ClientstepInputs inputs, String[] op) {
     if ("fault".equals(op[0])) {
       return ClientstepFaults.apply(mc, directory, connect, op);
@@ -236,6 +238,8 @@ public final class ClientstepMain {
       tailUsed = true;
       return ClientstepTailOps.apply(mc, directory, op);
     }
+    if ("stored".equals(op[0]))
+      return ClientstepStored.apply(mc, inputs.origin, op);
     String line = connect == null ? null : connect.apply(op);
     if (line == null && op.length > 0 && ClientstepSeamOps.handles(op[0]))
       line = ClientstepSeamOps.apply(mc, script, op, "i " + String.join(" ", op));
