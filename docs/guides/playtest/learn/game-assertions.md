@@ -122,7 +122,7 @@ fills a slot and returns the container, so puts chain; `get(slot)` reads a slot.
 ```java
 test("coal smelts one iron ore", game().run(ctx -> {
     BlockAt furnace = ctx.place(Blocks.FURNACE).at(8, 65, 8);
-    furnace.container().put(Furnace.FUEL, Items.COAL).put(Furnace.INPUT, Items.IRON_ORE);
+    furnace.container().put(Furnace.FUEL, Items.COAL).put(Furnace.INPUT, Blocks.IRON_ORE);
 
     expect(furnace.container().get(Furnace.OUTPUT)).toBe(Items.IRON_INGOT).within(220);
 }));

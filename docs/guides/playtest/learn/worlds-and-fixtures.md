@@ -144,7 +144,7 @@ test("sand falls onto the floor", game().fixture(empty(3, 4, 3).floor(Blocks.STO
 ```java
 empty(3, 2, 3)
     .set(1, 0, 1, Blocks.FURNACE)
-    .contents(1, 0, 1, c -> c.put(Furnace.FUEL, Items.COAL).put(Furnace.INPUT, Items.IRON_ORE));
+    .contents(1, 0, 1, c -> c.put(Furnace.FUEL, Items.COAL).put(Furnace.INPUT, Blocks.IRON_ORE));
 ```
 
 ## Name a fixture once

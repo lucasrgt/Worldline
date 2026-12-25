@@ -1,5 +1,6 @@
 package org.lazuria.playtest;
 
+import org.lazuria.playtest.vanilla.Blocks;
 import org.lazuria.playtest.vanilla.Items;
 import worldline.api.RemoteItemStack;
 
@@ -34,7 +35,8 @@ public final class Stack {
     }
     @Override public int hashCode() { return (31 * legacyId + count) * 31 + damage; }
     @Override public String toString() {
-        Items known = damage == 0 ? Items.byId(legacyId) : null;
-        return count + " " + (known == null ? "[" + legacyId + ":" + damage + "]" : known.key());
+        ItemType known = legacyId < 256 ? Blocks.byId(legacyId) : Items.byId(legacyId);
+        String ids = "[" + legacyId + ":" + damage + "]";
+        return count + " " + (known == null ? ids : damage == 0 ? known.key() : known.key() + " " + ids);
     }
 }

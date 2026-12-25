@@ -237,7 +237,7 @@ test("a stick burns for 100 ticks", game().run(ctx -> {
     BlockAt furnace = ctx.place(Blocks.FURNACE).at(8, 65, 8);
     furnace.container()
         .put(Furnace.FUEL, Items.STICK)
-        .put(Furnace.INPUT, Items.IRON_ORE);
+        .put(Furnace.INPUT, Blocks.IRON_ORE);
 
     ctx.tickTo(100);
     expect(furnace).toBe(Blocks.LIT_FURNACE);
@@ -253,7 +253,8 @@ test("a stick burns for 100 ticks", game().run(ctx -> {
 | `block(int x, int y, int z)`, `block(BlockPosition)` | `BlockAt` | A handle on the block at a position; places nothing |
 | `at(BlockPosition)` | `BlockAt` | Same as `block`, for computed positions |
 | `container(BlockPosition)` | `Container` | Same as `block(position).container()` |
-| `player()` | `Player` | The local player: `moveTo(x, y, z)` puts its feet in that block; `inventory()`, `health()`, `position()` |
+| `player()` | `Player` | The local player: `moveTo(x, y, z)` puts its feet in that block; `look(yaw, pitch)`, `lookAt(block)`, `give(item, count)`, `selectSlot(n)`, `heldItem()`, `inventory()`, `health()`, `position()` |
+| `input()` | `Input` | The keyboard and mouse; see [client input](../../../guides/playtest/learn/client-input.md) |
 | `spawnItem(ItemType item)` | `ItemSpawn` | An item entity to spawn; `count(n)`, then `at(x, y, z)` or `at(Pos)` spawns it at the block's centre |
 | `droppedItems()` | `DroppedItems` | The item entities lying in the world now |
 | `breakBlock(BlockPosition)`, `breakBlock(BlockPosition, ItemType tool)` | `void` | Same as `block(position).breakByHand()` or `breakWith(tool)` |
@@ -295,13 +296,15 @@ such as `examplemod:ruby_block` and `examplemod:ruby`. `place`, `set` and `toBe`
 `BlockState` that `block(key)` returns.
 
 `org.lazuria.playtest.vanilla` holds `Blocks`, `Items`, `Furnace` (`INPUT`, `FUEL`, `OUTPUT`) and
-`Facing`. `Blocks` and `Items` list only the entries the first specs use; the full lists are
-generated from the census later.
+`Facing`. `Blocks` lists every block of the [block census](../../census-entities-items.md) and is also the item with
+that id; `Items` lists the items that are not blocks. `.meta(n)` picks a block variant and `.damage(n)` an item
+variant, such as `Blocks.WOOL.meta(14)` and `Items.DYE.damage(4)`.
 
 ## Semantic selectors
 
-`block`, `item`, `entity` and `packet` accept only keys backed by promoted evidence. Today the
-catalog has <!-- worldline:value playtest.selectors.promoted -->5<!-- /worldline:value --> keys:
+`block` and `item` accept the key of every vanilla block and item, such as `b1.7.3:cobblestone`. `entity` and
+`packet` accept only keys backed by promoted evidence. The keys with promoted evidence are
+<!-- worldline:value playtest.selectors.promoted -->5<!-- /worldline:value -->:
 
 | Key | Kind | Id | Access |
 | --- | --- | --- | --- |
@@ -315,7 +318,7 @@ An unknown key fails with `WLTEST E2101`, a key of another kind with `WLTEST E21
 `SemanticSelector` exposes `key()`, `kind()`, `legacyId()`, `metadata()`, `evidence()`,
 `access()`, `stability()`, `writable()` and `requireWrite()`.
 
-For any other block, read and write through the runtime directly:
+For a block without a key, read and write through the runtime directly:
 
 ```java
 context.runtime().world().setBlock(pos(8, 65, 8), new worldline.api.BlockState(1, 0));

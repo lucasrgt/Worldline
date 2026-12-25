@@ -4,11 +4,29 @@ import java.util.Locale;
 import org.lazuria.playtest.ItemType;
 
 /**
- * Vanilla Beta 1.7.3 items. Hand-listed for now: only the items the furnace acceptance spec
- * needs. The full list is generated from the census later.
+ * The vanilla Beta 1.7.3 items that are not blocks; {@link Blocks} holds the block items. A variant
+ * is {@code Items.DYE.damage(4)}.
  */
 public enum Items implements ItemType {
-    IRON_ORE(15), IRON_PICKAXE(257), COAL(263), IRON_INGOT(265), STICK(280);
+    IRON_SHOVEL(256), IRON_PICKAXE(257), IRON_AXE(258), FLINT_AND_STEEL(259), APPLE(260), BOW(261),
+    ARROW(262), COAL(263), DIAMOND(264), IRON_INGOT(265), GOLD_INGOT(266), IRON_SWORD(267), WOODEN_SWORD(268),
+    WOODEN_SHOVEL(269), WOODEN_PICKAXE(270), WOODEN_AXE(271), STONE_SWORD(272), STONE_SHOVEL(273),
+    STONE_PICKAXE(274), STONE_AXE(275), DIAMOND_SWORD(276), DIAMOND_SHOVEL(277), DIAMOND_PICKAXE(278),
+    DIAMOND_AXE(279), STICK(280), BOWL(281), MUSHROOM_STEW(282), GOLDEN_SWORD(283), GOLDEN_SHOVEL(284),
+    GOLDEN_PICKAXE(285), GOLDEN_AXE(286), STRING(287), FEATHER(288), GUNPOWDER(289), WOODEN_HOE(290),
+    STONE_HOE(291), IRON_HOE(292), DIAMOND_HOE(293), GOLDEN_HOE(294), WHEAT_SEEDS(295), WHEAT(296),
+    BREAD(297), LEATHER_HELMET(298), LEATHER_CHESTPLATE(299), LEATHER_LEGGINGS(300), LEATHER_BOOTS(301),
+    CHAINMAIL_HELMET(302), CHAINMAIL_CHESTPLATE(303), CHAINMAIL_LEGGINGS(304), CHAINMAIL_BOOTS(305),
+    IRON_HELMET(306), IRON_CHESTPLATE(307), IRON_LEGGINGS(308), IRON_BOOTS(309), DIAMOND_HELMET(310),
+    DIAMOND_CHESTPLATE(311), DIAMOND_LEGGINGS(312), DIAMOND_BOOTS(313), GOLDEN_HELMET(314),
+    GOLDEN_CHESTPLATE(315), GOLDEN_LEGGINGS(316), GOLDEN_BOOTS(317), FLINT(318), PORKCHOP(319),
+    COOKED_PORKCHOP(320), PAINTING(321), GOLDEN_APPLE(322), SIGN(323), WOODEN_DOOR(324), BUCKET(325),
+    WATER_BUCKET(326), LAVA_BUCKET(327), MINECART(328), SADDLE(329), IRON_DOOR(330), REDSTONE(331),
+    SNOWBALL(332), BOAT(333), LEATHER(334), MILK_BUCKET(335), BRICK(336), CLAY_BALL(337), SUGAR_CANE(338),
+    PAPER(339), BOOK(340), SLIME_BALL(341), CHEST_MINECART(342), FURNACE_MINECART(343), EGG(344),
+    COMPASS(345), FISHING_ROD(346), CLOCK(347), GLOWSTONE_DUST(348), FISH(349), COOKED_FISH(350), DYE(351),
+    BONE(352), SUGAR(353), CAKE(354), BED(355), REPEATER(356), COOKIE(357), MAP(358), SHEARS(359),
+    RECORD_13(2256), RECORD_CAT(2257);
 
     private final int legacyId;
 
@@ -18,7 +36,7 @@ public enum Items implements ItemType {
     @Override public int legacyId() { return legacyId; }
     @Override public String toString() { return key(); }
 
-    /** The listed item with this id and damage 0, or null. */
+    /** The vanilla item with this id, or null. */
     public static Items byId(int legacyId) {
         for (Items value : values()) if (value.legacyId == legacyId) return value;
         return null;

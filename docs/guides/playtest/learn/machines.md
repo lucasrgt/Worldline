@@ -17,7 +17,7 @@ slot" and "the steam tank" instead of slot 0 and tank 1.
 
 ```java
 BlockAt furnace = ctx.place(Blocks.FURNACE).at(8, 65, 8);
-furnace.container().put(0, Items.IRON_ORE);
+furnace.container().put(0, Blocks.IRON_ORE);
 ```
 
 Prefer the slot's role:
@@ -34,7 +34,7 @@ constants:
 test("a stick smelts iron ore", game().run(ctx -> {
     BlockAt furnace = ctx.place(Blocks.FURNACE).at(8, 65, 8);
 
-    furnace.container().put(Furnace.FUEL, Items.STICK).put(Furnace.INPUT, Items.IRON_ORE);
+    furnace.container().put(Furnace.FUEL, Items.STICK).put(Furnace.INPUT, Blocks.IRON_ORE);
 
     expect(furnace.container().get(Furnace.OUTPUT)).toBe(Items.IRON_INGOT).within(400);
 }));
@@ -59,7 +59,7 @@ upgrade = [3, 4, 5]
 
 ```java
 BlockAt macerator = ctx.place(block("examplemod:macerator")).at(8, 65, 8);
-macerator.container().put(slot("input"), Items.IRON_ORE);
+macerator.container().put(slot("input"), Blocks.IRON_ORE);
 macerator.container().put(slot("upgrade", 1), item("examplemod:overclocker"));
 ```
 

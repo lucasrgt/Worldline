@@ -15,7 +15,7 @@ public final class FurnaceSpec extends PlaytestSpec {
             BlockAt furnace = ctx.place(Blocks.FURNACE).at(8, 65, 8);
             furnace.container()
                 .put(Furnace.FUEL, Items.STICK)
-                .put(Furnace.INPUT, Items.IRON_ORE);
+                .put(Furnace.INPUT, Blocks.IRON_ORE);
 
             // Act
             ctx.tickTo(100);

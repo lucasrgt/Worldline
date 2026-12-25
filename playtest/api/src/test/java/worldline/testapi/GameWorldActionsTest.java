@@ -62,6 +62,7 @@ public final class GameWorldActionsTest {
             require(failure.getMessage().equals("inventory has too few b1.7.3:coal")
                     && failure.received().equals("0 b1.7.3:coal (empty inventory)"), failure.getMessage());
         }
+        GameInputCases.run();
         System.out.println("GameWorldActionsTest passed");
     }
 

@@ -22,6 +22,39 @@ public final class Player {
         return this;
     }
 
+    /** Turns the head: yaw 0 looks south (+z) and 90 west; pitch 90 looks down and -90 up. */
+    public Player look(double yaw, double pitch) {
+        context.flush(); player.look((float) yaw, (float) pitch); return this;
+    }
+
+    /** Looks at the centre of a block, so {@code ctx.input()} clicks land on it when it is in reach. */
+    public Player lookAt(int x, int y, int z) { return lookAt(new Pos(x, y, z)); }
+    public Player lookAt(BlockAt block) {
+        if (block == null) throw new NullPointerException("block"); return lookAt(block.pos());
+    }
+    public Player lookAt(Pos pos) {
+        if (pos == null) throw new NullPointerException("pos");
+        GamePosition eyes = position();
+        double x = pos.x() + 0.5D - eyes.x(), y = pos.y() + 0.5D - eyes.y(), z = pos.z() + 0.5D - eyes.z();
+        return look(Math.toDegrees(Math.atan2(-x, z)), -Math.toDegrees(Math.atan2(y, Math.sqrt(x * x + z * z))));
+    }
+    public float yaw() { context.flush(); return player.yaw(); }
+    public float pitch() { context.flush(); return player.pitch(); }
+
+    /** Adds items to the inventory, as picking them up does. */
+    public Player give(ItemType item) { return give(item, 1); }
+    public Player give(ItemType item, int count) {
+        if (item == null) throw new NullPointerException("item");
+        context.flush(); player.give(item.legacyId(), count); return this;
+    }
+
+    /** Selects a hotbar slot, 0 to 8. */
+    public Player selectSlot(int slot) { context.flush(); player.selectHotbarSlot(slot); return this; }
+    public int selectedSlot() { context.flush(); return player.selectedHotbarSlot(); }
+
+    /** The stack in the hand; null when it is empty. */
+    public Stack heldItem() { context.flush(); return Stack.from(player.heldItem()); }
+
     public PlayerInventory inventory() { context.flush(); return new PlayerInventory(player.items()); }
     public int health() { context.flush(); return player.health(); }
     public GamePosition position() { context.flush(); return player.position(); }

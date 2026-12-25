@@ -55,7 +55,7 @@ Negative checks start with `notTo`: `notToEqual`, `notToBeNull`, `notToContain`.
 test("mining a ruby block keeps the player safe", game().run(ctx -> {
     BlockAt ruby = ctx.place(block("examplemod:ruby_block")).at(8, 65, 8);
     BlockAt furnace = ctx.place(Blocks.FURNACE).at(10, 65, 8);
-    furnace.container().put(Furnace.FUEL, Items.COAL).put(Furnace.INPUT, Items.IRON_ORE);
+    furnace.container().put(Furnace.FUEL, Items.COAL).put(Furnace.INPUT, Blocks.IRON_ORE);
 
     ruby.breakWith(Items.IRON_PICKAXE);
 

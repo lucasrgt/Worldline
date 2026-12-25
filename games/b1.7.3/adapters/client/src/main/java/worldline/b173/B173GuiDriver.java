@@ -52,6 +52,7 @@ final class B173GuiDriver {
         if (node == null) throw new NullPointerException("node");
         ui.require(GameUiCapability.GEOMETRY);
         if (GameUiNode.SCREEN.equals(node.role())) return viewport();
+        if (GameUiNode.BUTTON.equals(node.role())) return B173Screens.bounds(screen(), node);
         if (!GameUiNode.SLOT.equals(node.role())) throw new IllegalArgumentException("no vanilla bounds for " + node);
         GuiContainer screen = ui.container(); Slot slot = slot(screen, node.index());
         int left = (screen.width - B173Reflect.getInt(GuiContainer.class, "xSize", screen)) / 2;

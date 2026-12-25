@@ -68,6 +68,8 @@ public final class GameContext {
     public <T> T capability(Class<T> type) { return context.capability(type); }
     public Player player() { flush(); return new Player(this, context.player()); }
     public GameUi ui() { flush(); return context.ui(); }
+    /** The player's keyboard and mouse. */
+    public Input input() { flush(); return new Input(this, runtime().input()); }
     public Path artifactDirectory() { return context.artifactDirectory(); }
     public void attach(String name, String text) { context.attach(name, text); }
     public void skip(String reason) { flush(); context.skip(reason); }

@@ -10,6 +10,16 @@ public final class Expectation<T> {
     public void toEqual(T expected) {
         if (!Objects.deepEquals(actual, expected)) fail("values are not equal", expected, actual);
     }
+    /** The same as {@link #toEqual}, under a shorter name. */
+    public void toBe(T expected) { toEqual(expected); }
+
+    /** Passes when the number is at most {@code delta} away from {@code expected}. */
+    public void toBeCloseTo(double expected, double delta) {
+        if (!(delta >= 0)) throw new IllegalArgumentException("delta must not be negative");
+        double value = actual instanceof Number ? ((Number) actual).doubleValue() : Double.NaN;
+        if (!(Math.abs(value - expected) <= delta)) fail("numbers are not close", expected + " \u00b1 " + delta,
+                actual instanceof Number ? actual + " (off by " + (float) Math.abs(value - expected) + ")" : actual);
+    }
     public void notToEqual(T expected) {
         if (Objects.deepEquals(actual, expected)) fail("values are equal", "not " + expected, actual);
     }

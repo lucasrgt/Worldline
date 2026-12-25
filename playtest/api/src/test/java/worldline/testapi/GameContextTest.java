@@ -45,8 +45,8 @@ public final class GameContextTest {
             require(ctx.block(8, 65, 8).state().legacyId() == 0, "block() places nothing");
             BlockAt furnace = ctx.place(Blocks.FURNACE).at(8, 65, 8);
             require(furnace.state().equals(new BlockState(61, 3)), "the game chose the facing");
-            furnace.container().put(Furnace.FUEL, Items.STICK).put(Furnace.INPUT, Items.IRON_ORE, 4);
-            require(Stack.of(Items.IRON_ORE, 4).equals(furnace.container().get(Furnace.INPUT)), "get");
+            furnace.container().put(Furnace.FUEL, Items.STICK).put(Furnace.INPUT, Blocks.IRON_ORE, 4);
+            require(Stack.of(Blocks.IRON_ORE, 4).equals(furnace.container().get(Furnace.INPUT)), "get");
             require("4 b1.7.3:iron_ore".equals(ctx.container(spot).get(0).toString()), "stack text");
             require("Furnace".equals(furnace.tileEntity().id()) && !furnace.above().tileEntity().exists(),
                     "tile entity");
@@ -137,7 +137,7 @@ public final class GameContextTest {
         require(spot.toString().equals("(8, 65, 8)") && spot.equals(new BlockPosition(8, 65, 8))
                 && new BlockPosition(8, 65, 8).equals(spot), "Pos is a BlockPosition");
         require(Blocks.LIT_FURNACE.key().equals("b1.7.3:lit_furnace") && Blocks.FURNACE.legacyId() == 61
-                && Items.STICK.legacyId() == 280 && Items.IRON_ORE.legacyId() == 15, "vanilla ids");
+                && Items.STICK.legacyId() == 280 && Blocks.IRON_ORE.legacyId() == 15, "vanilla ids");
         require(Blocks.FURNACE.matches(new BlockState(61, 3)) && !Blocks.FURNACE.meta(2).matches(new BlockState(61, 3))
                 && Blocks.FURNACE.meta(3).matches(new BlockState(61, 3)), "metadata matching");
         require(Blocks.describe(new BlockState(62, 3)).equals("b1.7.3:lit_furnace [62:3]")

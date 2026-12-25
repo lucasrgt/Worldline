@@ -57,17 +57,17 @@ public final class IronFurnaceModel implements Model {
     public IronFurnaceModel(TestContext ctx) {
         this.ctx = ctx;
         this.furnace = ctx.place(block("examplemod:iron_furnace")).at(8, 65, 8);
-        ctx.player().give(Items.IRON_ORE, ORE);
+        ctx.player().give(Blocks.IRON_ORE, ORE);
         ctx.player().give(Items.COAL, 8);
     }
 
     public boolean isPlaced() { return !furnace.is(Blocks.AIR); }
-    public boolean hasOre() { return isPlaced() && ctx.player().inventory().count(Items.IRON_ORE) > 0; }
+    public boolean hasOre() { return isPlaced() && ctx.player().inventory().count(Blocks.IRON_ORE) > 0; }
     public boolean hasCoal() { return isPlaced() && ctx.player().inventory().count(Items.COAL) > 0; }
 
     @Action(when = "hasOre")
     public void putOre(@Between(min = 1, max = 4) int count) {
-        ctx.player().moveItems(furnace.container(), slot("input"), Items.IRON_ORE, count);
+        ctx.player().moveItems(furnace.container(), slot("input"), Blocks.IRON_ORE, count);
     }
 
     @Action(when = "hasCoal")
@@ -87,7 +87,7 @@ public final class IronFurnaceModel implements Model {
 
     @Invariant("no item is lost or made")
     public void itemsBalance() {
-        expect(ctx.countEverywhere(Items.IRON_ORE) + ctx.countEverywhere(Items.IRON_INGOT)).toBe(ORE);
+        expect(ctx.countEverywhere(Blocks.IRON_ORE) + ctx.countEverywhere(Items.IRON_INGOT)).toBe(ORE);
     }
 
     @Invariant("the output stack is 64 or fewer")

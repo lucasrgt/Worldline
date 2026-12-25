@@ -7,7 +7,6 @@ import java.util.EnumSet;
 import java.util.Set;
 import net.minecraft.src.GuiContainer;
 import net.minecraft.src.GuiCrafting;
-import net.minecraft.src.GuiInventory;
 import net.minecraft.src.GuiScreen;
 import net.minecraft.src.ItemStack;
 import net.minecraft.src.Slot;
@@ -66,9 +65,7 @@ public final class B173Gui implements GameUiInput, GameUiLayout, GameUiVisual {
         if (screen == null) return "";
         GameUi foreign = B173ForeignUi.bind(screen);
         if (foreign != null) return foreign.screen();
-        if (screen instanceof GuiInventory) return GameUiNode.INVENTORY;
-        if (screen instanceof GuiCrafting) return GameUiNode.WORKBENCH;
-        throw new IllegalStateException("unsupported screen " + screen.getClass().getSimpleName());
+        return B173Screens.name(screen);
     }
 
     @Override public List<GameUiNode> nodes() {
@@ -78,7 +75,9 @@ public final class B173Gui implements GameUiInput, GameUiLayout, GameUiVisual {
         if (screen.isEmpty()) return Collections.emptyList();
         List<GameUiNode> nodes = new ArrayList<GameUiNode>();
         nodes.add(new GameUiNode(GameUiNode.SCREEN, screen, -1, -1, 0));
-        for (int index = 0; index < slotCount(); index++) nodes.add(slot(index));
+        if (current() instanceof GuiContainer)
+            for (int index = 0; index < slotCount(); index++) nodes.add(slot(index));
+        nodes.addAll(B173Screens.buttons(current()));
         return Collections.unmodifiableList(nodes);
     }
 
@@ -117,7 +116,11 @@ public final class B173Gui implements GameUiInput, GameUiLayout, GameUiVisual {
         if (node == null) throw new NullPointerException("node");
         GameUi foreign = B173ForeignUi.bind(current());
         if (foreign != null) { foreign.click(node); return; }
-        if (!GameUiNode.SLOT.equals(node.role())) throw new IllegalArgumentException("only slots can be clicked");
+        if (GameUiNode.BUTTON.equals(node.role())) {
+            GameUiBounds bounds = driver.bounds(node); driver.click(bounds.centerX(), bounds.centerY(), 0); return;
+        }
+        if (!GameUiNode.SLOT.equals(node.role()))
+            throw new IllegalArgumentException("only slots and buttons can be clicked");
         clickSlot(node.index(), 0);
     }
 

@@ -2,6 +2,7 @@ package worldline.b173;
 
 import java.util.ArrayList;
 import java.util.List;
+import worldline.api.GameInput;
 import worldline.api.GamePlayer;
 import worldline.api.GameUi;
 import worldline.api.GameWorld;
@@ -27,6 +28,7 @@ public final class B173Runtime implements SnapshotMinecraftRuntime, UiMinecraftR
     private final long seed;
     private final long initialMillis;
     private final List<B173Action> actions = new ArrayList<>();
+    private final B173Input input = new B173Input(this);
     private WorldSource source;
 
     B173Runtime(long seed, long initialMillis) {
@@ -58,6 +60,7 @@ public final class B173Runtime implements SnapshotMinecraftRuntime, UiMinecraftR
             throw new IllegalStateException("player already joined the world");
         if (!world.entityJoinedWorld(backend.client().thePlayer))
             throw new IllegalStateException("world rejected the player");
+        B173Input.play(backend.client());
     }
 
     @Override
@@ -68,6 +71,9 @@ public final class B173Runtime implements SnapshotMinecraftRuntime, UiMinecraftR
 
     @Override
     public GamePlayer player() { return lifecycle.player(); }
+
+    @Override
+    public GameInput input() { return input; }
 
     @Override
     public GameUi ui() { return lifecycle.ui(); }

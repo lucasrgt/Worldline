@@ -7,6 +7,7 @@ import java.lang.reflect.Method;
 import net.minecraft.client.Minecraft;
 import net.minecraft.src.Achievement;
 import net.minecraft.src.GameSettings;
+import net.minecraft.src.MouseHelper;
 import net.minecraft.src.RenderEngine;
 import net.minecraft.src.StatBase;
 import net.minecraft.src.StatFileWriter;
@@ -30,12 +31,34 @@ final class B173Boundaries {
     }
 
     static final class Client extends Minecraft {
+        /** The window is in front, as Playtest's game() asks; the controlled fixtures leave it behind. */
+        boolean windowActive;
+
         Client() { super(null, null, null, 320, 240, false); }
+
+        /** The game's own steps; the headless Display always reports a window behind others. */
+        @Override public void setIngameFocus() {
+            if (!windowActive || inGameHasFocus) return;
+            inGameHasFocus = true;
+            mouseHelper.grabMouseCursor();
+            displayGuiScreen(null);
+            B173Reflect.setInt(Minecraft.class, "leftClickCounter", this, 10000);
+            B173Reflect.setInt(Minecraft.class, "mouseTicksRan", this,
+                    B173Reflect.getInt(Minecraft.class, "ticksRan", this) + 10000);
+        }
 
         @Override
         public void displayUnexpectedThrowable(UnexpectedThrowable error) {
             throw new IllegalStateException("vanilla client crashed", error.exception);
         }
+    }
+
+    /** A mouse with no window to centre it in. */
+    static final class Pointer extends MouseHelper {
+        private Pointer() { super(null); }
+        @Override public void grabMouseCursor() { deltaX = 0; deltaY = 0; }
+        @Override public void ungrabMouseCursor() {}
+        @Override public void mouseXYChange() {}
     }
 
     static final class Textures extends RenderEngine {

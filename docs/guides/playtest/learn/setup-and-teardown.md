@@ -103,7 +103,7 @@ public final class FuelSpec extends PlaytestSpec {
 
         test("a stick burns as long as the table says", game().run(ctx -> {
             BlockAt furnace = ctx.place(Blocks.FURNACE).at(8, 65, 8);
-            furnace.container().put(Furnace.FUEL, Items.STICK).put(Furnace.INPUT, Items.IRON_ORE);
+            furnace.container().put(Furnace.FUEL, Items.STICK).put(Furnace.INPUT, Blocks.IRON_ORE);
 
             ctx.tickTo(burnTicks.get(Items.STICK));
             expect(furnace).toBe(Blocks.LIT_FURNACE);

@@ -4,6 +4,7 @@ import net.minecraft.src.EntityPlayerSP;
 import net.minecraft.src.ItemStack;
 import worldline.api.GamePlayer;
 import worldline.api.ItemCensus;
+import worldline.api.RemoteItemStack;
 
 /** Neutral live player handle over the controlled local player. */
 final class B173Player extends B173Entity implements GamePlayer {
@@ -25,6 +26,21 @@ final class B173Player extends B173Entity implements GamePlayer {
     @Override public void selectHotbarSlot(int slot) {
         if (slot < 0 || slot > 8) throw new IllegalArgumentException("hotbar slot must be 0..8");
         value().inventory.currentItem = slot;
+    }
+
+    @Override public void look(float yaw, float pitch) {
+        if (!(Math.abs(yaw) <= 360000.0F) || !(Math.abs(pitch) <= 90.0F))
+            throw new IllegalArgumentException("pitch must be -90..90 and yaw a finite angle");
+        EntityPlayerSP value = value();
+        value.rotationYaw = value.prevRotationYaw = yaw;
+        value.rotationPitch = value.prevRotationPitch = pitch;
+    }
+    @Override public float yaw() { return value().rotationYaw; }
+    @Override public float pitch() { return value().rotationPitch; }
+
+    @Override public RemoteItemStack heldItem() {
+        ItemStack stack = value().inventory.getCurrentItem();
+        return stack == null ? null : new RemoteItemStack(stack.itemID, stack.stackSize, stack.getItemDamage());
     }
 
     @Override public void give(int itemId, int count) {

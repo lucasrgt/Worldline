@@ -6,8 +6,10 @@ import java.util.Map;
 import org.lazuria.playtest.SemanticSelector.Access;
 import org.lazuria.playtest.SemanticSelector.Kind;
 import org.lazuria.playtest.SemanticSelector.Stability;
+import org.lazuria.playtest.vanilla.Blocks;
+import org.lazuria.playtest.vanilla.Items;
 
-/** Small 0.x catalog containing only identifiers backed by promoted evidence. */
+/** The keys a spec can name: promoted evidence first, then every block and item of the census. */
 final class SemanticSelectors {
     private static final Map<String, SemanticSelector> VALUES;
     static {
@@ -17,6 +19,10 @@ final class SemanticSelectors {
         add(values, "b1.7.3:diamond_sword", Kind.ITEM, 276, 0, "M318", Access.READ_ONLY);
         add(values, "b1.7.3:pig", Kind.ENTITY, 90, -1, "M141", Access.READ_ONLY);
         add(values, "b1.7.3:health", Kind.PACKET, 8, -1, "M469", Access.READ_ONLY);
+        for (Blocks block : Blocks.values()) if (!values.containsKey(block.key()))
+            add(values, block.key(), Kind.BLOCK, block.legacyId(), 0, "census", Access.READ_WRITE);
+        for (Items item : Items.values()) if (!values.containsKey(item.key()))
+            add(values, item.key(), Kind.ITEM, item.legacyId(), 0, "census", Access.READ_ONLY);
         VALUES = Collections.unmodifiableMap(values);
     }
     private SemanticSelectors() {}

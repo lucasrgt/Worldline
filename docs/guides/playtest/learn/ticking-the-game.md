@@ -61,7 +61,7 @@ long a fuel burns:
 ```java
 test("a stick burns for 100 ticks", game().run(ctx -> {
     BlockAt furnace = ctx.place(Blocks.FURNACE).at(8, 65, 8);
-    furnace.container().put(Furnace.FUEL, Items.STICK).put(Furnace.INPUT, Items.IRON_ORE);
+    furnace.container().put(Furnace.FUEL, Items.STICK).put(Furnace.INPUT, Blocks.IRON_ORE);
 
     ctx.tickTo(100);
     expect(furnace).toBe(Blocks.LIT_FURNACE);
@@ -235,7 +235,7 @@ state in order:
 ```java
 test("peat burns out", game().run(ctx -> {
     BlockAt furnace = ctx.place(Blocks.FURNACE).at(8, 65, 8);
-    furnace.container().put(Furnace.FUEL, item("examplemod:peat")).put(Furnace.INPUT, Items.IRON_ORE);
+    furnace.container().put(Furnace.FUEL, item("examplemod:peat")).put(Furnace.INPUT, Blocks.IRON_ORE);
 
     expect(furnace).toPassThrough(Blocks.FURNACE, Blocks.LIT_FURNACE, Blocks.FURNACE).within(400);
 }));

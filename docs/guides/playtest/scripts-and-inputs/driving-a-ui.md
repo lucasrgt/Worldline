@@ -26,7 +26,7 @@ import static org.lazuria.playtest.Playtest.*;
 public final class InventorySpec extends PlaytestSpec {
     @Override protected void define() {
         test("moves a stack with two clicks", game().run(ctx -> {
-            ctx.player().give(Items.COBBLESTONE, 16);
+            ctx.player().give(Blocks.COBBLESTONE, 16);
             GameUi ui = ctx.ui();
             ui.openInventory();
             expect(ui.getByRole(GameUiNode.SLOT)).toExist().within(5);
@@ -35,7 +35,7 @@ public final class InventorySpec extends PlaytestSpec {
             ui.getSlot(9).click();
             ctx.tick();
 
-            expect(ui.getSlot(9)).toHaveItem(Items.COBBLESTONE, 16);
+            expect(ui.getSlot(9)).toHaveItem(Blocks.COBBLESTONE, 16);
             expect(ui.getSlot(36)).toBeEmpty();
         }));
     }
@@ -77,7 +77,7 @@ inventory, slots 0 to 4 are crafting, 5 to 8 armor, 9 to 35 the main inventory a
 Actions return the locator, so an action and its check fit on one line:
 
 ```java
-expect(ui.getSlot(9).click()).toHaveItem(Items.COBBLESTONE, 16);
+expect(ui.getSlot(9).click()).toHaveItem(Blocks.COBBLESTONE, 16);
 ```
 
 UI checks use `expect` like every other check; the

@@ -14,6 +14,8 @@ import java.util.stream.Stream;
  * defect srv-b173-furnace-tick, and requires a pass and then a failure at tick 101. The defect exists
  * only in this runner: it attaches the sensitivity agent to that run's JVM, which no other command does.
  *
+ * <p>The input case runs input/InputSpec.java, which plays with the keyboard and mouse.
+ *
  * <p>The ruby case runs ruby/RubyBlockSpec.java with the examplemod probe built from
  * loaders/probes/examplemod and requires its three tests to pass.
  */
@@ -21,6 +23,7 @@ public final class PlaytestAcceptance {
   static final String DEFECT = "srv-b173-furnace-tick";
   static final String SPEC = "playtest/acceptance/furnace/FurnaceSpec.java";
   static final String RUBY = "playtest/acceptance/ruby/RubyBlockSpec.java";
+  static final String INPUT = "playtest/acceptance/input/InputSpec.java";
   final Path root = Path.of("").toAbsolutePath().normalize();
   final Path build = root.resolve(".worldline/acceptance");
   final Path classes = root.resolve(".worldline/build/classes");
@@ -62,6 +65,9 @@ public final class PlaytestAcceptance {
         "Received  b1.7.3:lit_furnace [62:", "tick  101", "Source  FurnaceSpec.java:" + line,
         "Tests  1 failed | 0 passed"))
       require(defect.contains(part), "the defect run does not show: " + part);
+    String input = runSpec("input", compile("input-spec-classes", "8", List.of(root.resolve(INPUT)),
+        List.of(module("api"), module("testmodel"), module("testapi"))), adapter, libraries, List.of(), 0, List.of());
+    require(input.contains("Tests  0 failed | 8 passed"), "the input run did not pass");
     String ruby = runSpec("ruby", compile("ruby-spec-classes", "8", List.of(root.resolve(RUBY)),
         List.of(module("api"), module("testmodel"), module("testapi"))), adapter, libraries, List.of(), 0,
         List.of("--mod=" + exampleMod()));
@@ -70,6 +76,7 @@ public final class PlaytestAcceptance {
       require(ruby.contains(part), "the ruby run does not show: " + part);
     System.out.println("playtest acceptance passed");
     System.out.println("  furnace control: pass; defect " + DEFECT + ": fails at tick 101");
+    System.out.println("  keyboard and mouse: 8 passed");
     System.out.println("  ruby block with examplemod: 3 passed");
     System.out.println("  outputs: " + build.resolve("control.txt") + ", " + build.resolve("defect.txt")
         + ", " + build.resolve("ruby.txt"));
