@@ -25,7 +25,7 @@ The engine column names an [evidence domain](../domains.md), a loader variant fr
 ## Matrix
 
 <!-- worldline:parity-table -->
-41 capabilities: 16 `exists`, 9 `partial`, 16 `planned`.
+42 capabilities: 17 `exists`, 9 `partial`, 16 `planned`.
 
 | Capability | Engine | SDK surface | Status | Proof | Docs |
 | --- | --- | --- | --- | --- | --- |
@@ -68,6 +68,7 @@ The engine column names an [evidence domain](../domains.md), a loader variant fr
 | `scenario-semantic-coverage` | `coverage` | `worldline coverage <scenario> [trace] [min-percent]` | partial | [`platform/coverage/src/test/java/worldline/coverage/CoverageTest.java`](../../../platform/coverage/src/test/java/worldline/coverage/CoverageTest.java) |  |
 | `game-code-coverage` | `coverage` | `playtest coverage` | planned |  | [`docs/reference/unreachable-code.md`](../unreachable-code.md) |
 | `scenario-files` | `scenarios` | `worldline playtest validate`, `worldline playtest compile`, `worldline playtest run`, `worldline playtest diff`, `gradle worldlineScenarioValidate` | exists | [`platform/cli/src/test/java/worldline/cli/PlaytestCliTest.java`](../../../platform/cli/src/test/java/worldline/cli/PlaytestCliTest.java) | [`docs/reference/playtest/api-reference/cli.md`](api-reference/cli.md) |
+| `frozen-situations` | `scenarios` | `worldline playtest cases`, `worldline playtest check` | exists | [`platform/cli/src/test/java/worldline/cli/PlaytestCliTest.java`](../../../platform/cli/src/test/java/worldline/cli/PlaytestCliTest.java) | [`docs/reference/playtest/frozen-situations.md`](frozen-situations.md) |
 | `scenario-java-builder` | `scenarios` | `EvidenceScenario builder`, `DomainScenarioRunner` | exists | [`playtest/api/src/test/java/worldline/testapi/ScenarioApiTest.java`](../../../playtest/api/src/test/java/worldline/testapi/ScenarioApiTest.java) | [`docs/reference/playtest/api-reference/scenario-api.md`](api-reference/scenario-api.md) |
 | `declarative-checks` | `scenarios` | `src/playtest/checks/*.toml [[check]]` | planned |  | [`docs/guides/playtest/authoring/declarative-checks.md`](../../guides/playtest/authoring/declarative-checks.md) |
 <!-- /worldline:parity-table -->

@@ -22,7 +22,7 @@ import worldline.testmodel.TraceDiffReport;
 
 /**
  * CLI entry point for Playtest scenario validation, compilation, execution, and diffing:
- * {@code worldline playtest ...}. The pre-2.0 name {@code worldline playtest ...} works for one more
+ * {@code worldline playtest ...}. The pre-2.0 name {@code worldline testkit ...} works for one more
  * release and warns.
  */
 final class PlaytestCommand {
@@ -52,6 +52,9 @@ final class PlaytestCommand {
         }
         if ("diff".equals(sub) && arguments.length == 5) {
             return diff(arguments[2], Paths.get(arguments[3]), Paths.get(arguments[4]), output);
+        }
+        if (PlaytestCheckCommand.handles(sub)) {
+            return PlaytestCheckCommand.run(arguments, output, error);
         }
         return usage(error, 2);
     }
@@ -204,7 +207,7 @@ final class PlaytestCommand {
         return tokens;
     }
 
-    private static String optionValue(String opt) {
+    static String optionValue(String opt) {
         int eq = opt.indexOf('=');
         String value = opt.substring(eq + 1);
         if (value.isEmpty()) {
@@ -222,6 +225,7 @@ final class PlaytestCommand {
                 "   or: worldline playtest diff <domain> <expected.trace> <actual.trace>")) {
             stream.println(line);
         }
+        PlaytestCheckCommand.USAGE.forEach(stream::println);
         return code;
     }
 }

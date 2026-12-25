@@ -19,7 +19,7 @@ A command marked **runs the game** starts the official Beta 1.7.3 JARs without a
 | --- | --- |
 | `worldline init` | Creates a test project. `--loader`, `--template` and `--host-only` choose what goes in it |
 | `worldline test` | Runs, watches, lists, inspects or minimizes the specs of a JAR or class folder. Specs may **run the game** |
-| `worldline playtest` | Validates, compiles, runs or compares [scenario files](playtest/api-reference/file-formats.md). `run` **runs the game** |
+| `worldline playtest` | Validates, compiles, runs or compares [scenario files](playtest/api-reference/file-formats.md); `cases` and `check` list and run the [frozen situations](playtest/frozen-situations.md). `run` and `check` **run the game** |
 | `worldline migrate` | Writes `playtest.toml` from the older configuration files |
 | `worldline doctor` | Checks a project, or a pack with `check`, `diff`, `profile`, `heal`, `report`, `integrity` and `triage`: see [Pack Doctor](pack-doctor.md) |
 | `worldline lock` | Rewrites `playtest.lock` from the mod files of the pack |

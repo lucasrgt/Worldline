@@ -20,6 +20,7 @@ Find the reference page for the thing you're looking up. To learn Playtest step 
 | [Scenario API](playtest/api-reference/scenario-api.md) | Generating and running scenarios from your own Java tools |
 | [Machine map](playtest/machine-map.md) | The file that names a mod machine's slots, tanks and energy |
 | [Server matrix](playtest/server-matrix.md) | Every server command and `server.properties` key, and its Playtest call |
+| [Frozen situations](playtest/frozen-situations.md) | The 662 situations with a frozen result, and `playtest check` |
 | [Vanilla behaviours](playtest/vanilla-behaviours/index.md) | The behaviours `toMatchVanilla` replays, by family |
 
 ## Running tests

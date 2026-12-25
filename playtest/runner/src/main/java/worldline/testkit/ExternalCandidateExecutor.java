@@ -10,18 +10,18 @@ import java.util.List;
 import java.util.Map;
 import java.util.concurrent.TimeUnit;
 import worldline.testmodel.CompiledScenario;
-import worldline.testmodel.EvidenceScenario;
 
 /** Runs an external candidate command headlessly with compiled scenario input and trace capture. */
 final class ExternalCandidateExecutor {
     private ExternalCandidateExecutor() {
     }
 
-    static String run(EvidenceScenario scenario, CompiledScenario compiled, Path compiledFile,
-            Path scenarioFile, Path workDir, ScenarioRunnerOptions options) throws Exception {
+    static String run(CompiledScenario compiled, Path compiledFile, Path workDir,
+            ScenarioRunnerOptions options) throws Exception {
+        Path scenarioFile = options.scenarioFile();
         Path outputTrace = workDir.resolve("candidate.trace");
         Files.deleteIfExists(outputTrace);
-        List<String> expanded = expandCommand(options.externalCommand(), scenario, compiledFile,
+        List<String> expanded = expandCommand(options.externalCommand(), compiled, compiledFile,
                 outputTrace, scenarioFile, workDir, options.repositoryRoot());
         ProcessBuilder builder = new ProcessBuilder(expanded)
                 .directory(options.repositoryRoot().toFile())
@@ -30,9 +30,9 @@ final class ExternalCandidateExecutor {
         env.remove("DISPLAY");
         env.remove("WAYLAND_DISPLAY");
         env.remove("XAUTHORITY");
-        env.put("WORLDLINE_SCENARIO_NAME", scenario.name());
-        env.put("WORLDLINE_SCENARIO_DOMAIN", scenario.domain().id());
-        env.put("WORLDLINE_SCENARIO_VARIANT", scenario.variant().id());
+        env.put("WORLDLINE_SCENARIO_NAME", compiled.scenarioName());
+        env.put("WORLDLINE_SCENARIO_DOMAIN", compiled.domain().id());
+        env.put("WORLDLINE_SCENARIO_VARIANT", compiled.variant().id());
         env.put("WORLDLINE_SCENARIO_FORMAT", compiled.targetFormat());
         env.put("WORLDLINE_SCENARIO_INPUT", compiledFile.toAbsolutePath().toString());
         env.put("WORLDLINE_SCENARIO_OUTPUT", outputTrace.toAbsolutePath().toString());
@@ -73,7 +73,7 @@ final class ExternalCandidateExecutor {
                 + " or stdout");
     }
 
-    static List<String> expandCommand(List<String> template, EvidenceScenario scenario,
+    static List<String> expandCommand(List<String> template, CompiledScenario scenario,
             Path compiledFile, Path outputTrace, Path scenarioFile, Path workDir, Path root) {
         List<String> command = new ArrayList<String>(template.size());
         String scenarioPath = scenarioFile == null ? "" : scenarioFile.toAbsolutePath().toString();

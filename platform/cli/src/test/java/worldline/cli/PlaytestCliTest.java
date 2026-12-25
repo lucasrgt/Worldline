@@ -6,7 +6,7 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 
-/** CLI integration tests for {@code worldline playtest validate|compile|diff|run}. */
+/** CLI integration tests for {@code worldline playtest validate|compile|diff|run|cases|check}. */
 public final class PlaytestCliTest {
     private PlaytestCliTest() {
     }
@@ -99,6 +99,7 @@ public final class PlaytestCliTest {
                     && Files.readString(diffOut, StandardCharsets.UTF_8)
                             .contains("first.field=block(0,101,0)"),
                     "run diverge: " + runBad.out + runBad.err);
+            PlaytestCheckCases.run(temp, javaBin + " -Xmx256m " + cand + " ");
         } finally {
             try (var walk = Files.walk(temp)) {
                 for (Path p : walk.sorted(java.util.Comparator.reverseOrder()).toList()) {
@@ -109,7 +110,7 @@ public final class PlaytestCliTest {
         System.out.println("PlaytestCliTest passed");
     }
 
-    private static RunResult invoke(String... args) {
+    static RunResult invoke(String... args) {
         ByteArrayOutputStream out = new ByteArrayOutputStream();
         ByteArrayOutputStream err = new ByteArrayOutputStream();
         int status = WorldlineCli.run(args, new PrintStream(out, true, StandardCharsets.UTF_8),
@@ -118,10 +119,10 @@ public final class PlaytestCliTest {
                 err.toString(StandardCharsets.UTF_8));
     }
 
-    private record RunResult(int status, String out, String err) {
+    record RunResult(int status, String out, String err) {
     }
 
-    private static void require(boolean condition, String message) {
+    static void require(boolean condition, String message) {
         if (!condition) {
             throw new AssertionError(message);
         }

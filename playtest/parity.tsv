@@ -38,5 +38,6 @@ sensitivity-mutation	sensitivity-atlas	playtest mutate	planned		docs/reference/s
 scenario-semantic-coverage	coverage	worldline coverage <scenario> [trace] [min-percent]	partial	platform/coverage/src/test/java/worldline/coverage/CoverageTest.java	
 game-code-coverage	coverage	playtest coverage	planned		docs/reference/unreachable-code.md
 scenario-files	scenarios	worldline playtest validate; worldline playtest compile; worldline playtest run; worldline playtest diff; gradle worldlineScenarioValidate	exists	platform/cli/src/test/java/worldline/cli/PlaytestCliTest.java	docs/reference/playtest/api-reference/cli.md
+frozen-situations	scenarios	worldline playtest cases; worldline playtest check	exists	platform/cli/src/test/java/worldline/cli/PlaytestCliTest.java	docs/reference/playtest/frozen-situations.md
 scenario-java-builder	scenarios	EvidenceScenario builder; DomainScenarioRunner	exists	playtest/api/src/test/java/worldline/testapi/ScenarioApiTest.java	docs/reference/playtest/api-reference/scenario-api.md
 declarative-checks	scenarios	src/playtest/checks/*.toml [[check]]	planned		docs/guides/playtest/authoring/declarative-checks.md
