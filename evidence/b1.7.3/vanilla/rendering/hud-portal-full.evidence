@@ -5,8 +5,8 @@ resolution 854 480
 egl_platform EGL_PLATFORM_SURFACELESS_MESA
 gl_vendor Mesa
 gl_renderer llvmpipe (LLVM 23.1.5, 256 bits)
-gl_version 4.6 (Compatibility Profile) Mesa 26.3.1-arch3.1
-jdk 21
+gl_version 4.6 (Compatibility Profile) Mesa 26.3.1-arch1.3
+jdk 8
 client_jar_sha256 af1fa04b8006d3ef78c7e24f8de4aa56f439a74d7f314827529062d5bab6db4c
 no_window display_created=0 env_display=unset env_wayland=unset awt_headless=1 x11_wayland_sockets=0
 rgba_sha256 96482c3ca546004ffe5212f7258546c24455a30335787b04234b0d1e73061084

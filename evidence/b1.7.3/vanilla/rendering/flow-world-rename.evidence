@@ -5,16 +5,16 @@ resolution 854 480
 egl_platform EGL_PLATFORM_SURFACELESS_MESA
 gl_vendor Mesa
 gl_renderer llvmpipe (LLVM 23.1.5, 256 bits)
-gl_version 4.6 (Compatibility Profile) Mesa 26.3.1-arch3.1
-jdk 21
+gl_version 4.6 (Compatibility Profile) Mesa 26.3.1-arch1.3
+jdk 8
 client_jar_sha256 af1fa04b8006d3ef78c7e24f8de4aa56f439a74d7f314827529062d5bab6db4c
 no_window display_created=0 env_display=unset env_wayland=unset awt_headless=1 x11_wayland_sockets=0
-rgba_sha256 127b21c38f4c1368255c5f66397c9c4b03e253ea8bce9245252e7483fd415ae6
+rgba_sha256 864b2deed3549c2ea0cdae8803b66a017d5ef19aae44c0a8e3a8c9ef438dc4ee
 non_black_pixels 404480
-channel_mean r=30.2627 g=25.1356 b=20.8833 a=253.5667
-hist_r_16 144184 163616 71548 2708 104 2352 11780 3940 3928 0 2816 0 0 0 1016 1928
-hist_g_16 221382 118206 39760 2708 104 2352 11780 3940 3928 0 2816 0 0 0 1016 1928
-hist_b_16 302512 53344 23492 2708 104 2352 11780 3940 3928 0 2816 0 0 0 1016 1928
+channel_mean r=30.2542 g=25.1270 b=20.8744 a=253.5667
+hist_r_16 144264 163584 71524 2708 104 2352 11780 3940 3904 0 2816 0 0 0 1016 1928
+hist_g_16 221418 118218 39736 2708 104 2352 11780 3940 3904 0 2816 0 0 0 1016 1928
+hist_b_16 302544 53360 23468 2708 104 2352 11780 3940 3904 0 2816 0 0 0 1016 1928
 hist_a_16 0 0 0 0 0 0 0 0 0 0 0 0 6832 3416 0 399672
 luma_grid 32 18
 26 24 26 25 25 25 25 26 25 26 25 25 26 24 26 25 25 25 25 26 25 26 25 25 26 24 26 25 25 25 25 26
@@ -23,10 +23,10 @@ luma_grid 32 18
 13 12 13 12 13 12 12 13 12 13 12 12 13 12 13 12 13 12 12 13 12 13 12 12 13 12 13 12 13 12 12 13
 13 12 13 13 13 13 12 13 12 13 13 13 13 12 13 13 13 13 12 13 12 13 13 13 13 12 13 13 13 13 12 13
 13 12 13 13 13 12 12 13 65 55 60 56 63 43 59 24 13 12 12 13 12 12 13 12 13 12 13 13 13 12 12 13
-13 12 13 13 13 13 12 13 35 33 30 36 28 29 28 33 28 42 38 32 30 42 17 13 13 12 13 13 13 13 13 13
+13 12 13 13 13 13 12 13 35 33 30 36 28 29 28 31 33 42 32 29 35 40 20 13 13 12 13 13 13 13 13 13
 13 12 13 13 12 13 12 13 12 13 13 12 13 12 13 13 12 13 12 13 12 13 13 12 13 12 13 13 12 13 12 13
-13 12 13 12 13 12 13 13 57 69 47 65 55 20 20 16 16 18 21 18 17 19 17 13 13 12 13 12 13 12 12 13
-13 12 13 13 12 13 12 13 49 41 43 48 44 34 38 29 24 32 35 25 28 29 24 12 13 12 13 13 12 13 12 13
+13 12 13 12 13 12 13 13 57 69 47 65 55 20 20 16 17 19 18 20 15 19 18 13 13 12 13 12 13 12 12 13
+13 12 13 13 12 13 12 13 49 41 43 48 44 34 38 29 25 31 30 27 25 27 29 12 13 12 13 13 12 13 12 13
 13 12 13 12 13 12 12 13 21 18 21 20 19 18 23 13 13 12 12 13 12 12 13 12 13 12 13 12 13 12 12 13
 12 12 13 12 13 12 12 13 12 13 12 13 12 12 13 12 13 12 12 13 12 13 12 13 12 12 13 12 13 12 12 13
 13 12 13 12 12 13 12 13 12 12 13 12 13 12 13 12 12 13 12 13 12 13 13 12 13 12 13 12 12 13 12 13
@@ -40,13 +40,13 @@ probe files saves
 files dir saves
 files dir saves/world-alpha
 files dir saves/world-alpha/data
-files file saves/world-alpha/level.dat size=184 sha256=d6b98725e1695bd46422be868142d55e89be76fc11b209b549b883e718d75178
-files file saves/world-alpha/level.dat_old size=184 sha256=d6b98725e1695bd46422be868142d55e89be76fc11b209b549b883e718d75178
+files file saves/world-alpha/level.dat size=184 sha256=be9ce65203ad696cd56f17ef2cce05ceb54e949f1cca72f1734eb8b55625f2c4
+files file saves/world-alpha/level.dat_old size=184 sha256=be9ce65203ad696cd56f17ef2cce05ceb54e949f1cca72f1734eb8b55625f2c4
 files file saves/world-alpha/session.lock size=8 sha256=5dab731b75d09fb6fa1828b0821a6a6b80d3b4ee62b50e78c733921042adcba3
 files dir saves/world-legacy
 files dir saves/world-legacy/data
-files file saves/world-legacy/level.dat size=179 sha256=4dbbcda7bd26f975349a7320f0f6fd9db0ac2ef1915648b016a8722f6e8db45e
-files file saves/world-legacy/level.dat_old size=179 sha256=4dbbcda7bd26f975349a7320f0f6fd9db0ac2ef1915648b016a8722f6e8db45e
+files file saves/world-legacy/level.dat size=179 sha256=75af7a81cee00593674f56fe3a63fb3ae6013c731ae8918a6131ad710800ab86
+files file saves/world-legacy/level.dat_old size=179 sha256=75af7a81cee00593674f56fe3a63fb3ae6013c731ae8918a6131ad710800ab86
 files file saves/world-legacy/session.lock size=8 sha256=5dab731b75d09fb6fa1828b0821a6a6b80d3b4ee62b50e78c733921042adcba3
 probe click 1
 gui click 1 at=213,118 from=GuiMainMenu to=GuiSelectWorld
@@ -103,12 +103,12 @@ probe files saves
 files dir saves
 files dir saves/world-alpha
 files dir saves/world-alpha/data
-files file saves/world-alpha/level.dat size=186 sha256=50afe2387e8a58b625894392c0105482506be6b87bdd50f850560d76a99f2b75
-files file saves/world-alpha/level.dat_old size=184 sha256=d6b98725e1695bd46422be868142d55e89be76fc11b209b549b883e718d75178
+files file saves/world-alpha/level.dat size=186 sha256=9f4f80dbd0f918bf697992c66e9d73e427fa55b5e8a93526e02648aca036d1d7
+files file saves/world-alpha/level.dat_old size=184 sha256=be9ce65203ad696cd56f17ef2cce05ceb54e949f1cca72f1734eb8b55625f2c4
 files file saves/world-alpha/session.lock size=8 sha256=5dab731b75d09fb6fa1828b0821a6a6b80d3b4ee62b50e78c733921042adcba3
 files dir saves/world-legacy
 files dir saves/world-legacy/data
-files file saves/world-legacy/level.dat size=179 sha256=4dbbcda7bd26f975349a7320f0f6fd9db0ac2ef1915648b016a8722f6e8db45e
-files file saves/world-legacy/level.dat_old size=179 sha256=4dbbcda7bd26f975349a7320f0f6fd9db0ac2ef1915648b016a8722f6e8db45e
+files file saves/world-legacy/level.dat size=179 sha256=75af7a81cee00593674f56fe3a63fb3ae6013c731ae8918a6131ad710800ab86
+files file saves/world-legacy/level.dat_old size=179 sha256=75af7a81cee00593674f56fe3a63fb3ae6013c731ae8918a6131ad710800ab86
 files file saves/world-legacy/session.lock size=8 sha256=5dab731b75d09fb6fa1828b0821a6a6b80d3b4ee62b50e78c733921042adcba3
 end 114

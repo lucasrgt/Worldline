@@ -5,8 +5,8 @@ resolution 854 480
 egl_platform EGL_PLATFORM_SURFACELESS_MESA
 gl_vendor Mesa
 gl_renderer llvmpipe (LLVM 23.1.5, 256 bits)
-gl_version 4.6 (Compatibility Profile) Mesa 26.3.1-arch3.1
-jdk 21
+gl_version 4.6 (Compatibility Profile) Mesa 26.3.1-arch1.3
+jdk 8
 client_jar_sha256 af1fa04b8006d3ef78c7e24f8de4aa56f439a74d7f314827529062d5bab6db4c
 no_window display_created=0 env_display=unset env_wayland=unset awt_headless=1 x11_wayland_sockets=0
 rgba_sha256 60ccdfc24862b0ad9d6c585913a1ced5f56a62dbfc53be408363edd09f0bd73f
@@ -59,7 +59,7 @@ probe files saves
 files dir saves
 files dir saves/New World Alpha
 files dir saves/New World Alpha/data
-files file saves/New World Alpha/level.dat size=353 sha256=1e2265fc498ccb97d9f10ffd0b6fdba4ced2207b78d3f8dd370620972b7e0f7b
+files file saves/New World Alpha/level.dat size=353 sha256=ef0575a58bef33d9e18429a241abdc9948f7927d5bd8d19a4621a631fe66d8a7
 files dir saves/New World Alpha/region
 files file saves/New World Alpha/region/r.0.-1.mcr size=90112 sha256=d237a7445f9c53004d2b1db24b543560cfb5a59dde54bdc23cb9baf3b97c42ed
 files file saves/New World Alpha/region/r.0.0.mcr size=1331200 sha256=9d1c4393ff8caad12640a6be2baf4b47b94ae72b07b3d243364275a42626526b

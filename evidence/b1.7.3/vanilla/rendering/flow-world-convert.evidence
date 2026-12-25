@@ -5,8 +5,8 @@ resolution 854 480
 egl_platform EGL_PLATFORM_SURFACELESS_MESA
 gl_vendor Mesa
 gl_renderer llvmpipe (LLVM 23.1.5, 256 bits)
-gl_version 4.6 (Compatibility Profile) Mesa 26.3.1-arch3.1
-jdk 21
+gl_version 4.6 (Compatibility Profile) Mesa 26.3.1-arch1.3
+jdk 8
 client_jar_sha256 af1fa04b8006d3ef78c7e24f8de4aa56f439a74d7f314827529062d5bab6db4c
 no_window display_created=0 env_display=unset env_wayland=unset awt_headless=1 x11_wayland_sockets=0
 rgba_sha256 7dce853db264436dc4a5d4c17bcabe116ad53471196df07751051135804c4559
@@ -59,8 +59,8 @@ probe files saves
 files dir saves
 files dir saves/world-legacy
 files dir saves/world-legacy/data
-files file saves/world-legacy/level.dat size=182 sha256=6956f4bc883f4f8139846067784673c13806a4a2c9c529a1f1cf358e1190fbb1
-files file saves/world-legacy/level.dat_old size=179 sha256=4dbbcda7bd26f975349a7320f0f6fd9db0ac2ef1915648b016a8722f6e8db45e
+files file saves/world-legacy/level.dat size=182 sha256=1cb3af446e742550a2709f0984f6aaad7c0acaf1f79d0d145b464a472bf92c8b
+files file saves/world-legacy/level.dat_old size=179 sha256=75af7a81cee00593674f56fe3a63fb3ae6013c731ae8918a6131ad710800ab86
 files dir saves/world-legacy/region
 files file saves/world-legacy/region/r.-1.-1.mcr size=8192 sha256=9f1dcbc35c350d6027f98be0f5c8b43b42ca52b7604459c0c42be3aa88913d47
 files file saves/world-legacy/region/r.-1.0.mcr size=8192 sha256=9f1dcbc35c350d6027f98be0f5c8b43b42ca52b7604459c0c42be3aa88913d47

@@ -5,8 +5,8 @@ resolution 854 480
 egl_platform EGL_PLATFORM_SURFACELESS_MESA
 gl_vendor Mesa
 gl_renderer llvmpipe (LLVM 23.1.5, 256 bits)
-gl_version 4.6 (Compatibility Profile) Mesa 26.3.1-arch3.1
-jdk 21
+gl_version 4.6 (Compatibility Profile) Mesa 26.3.1-arch1.3
+jdk 8
 client_jar_sha256 af1fa04b8006d3ef78c7e24f8de4aa56f439a74d7f314827529062d5bab6db4c
 no_window display_created=0 env_display=unset env_wayland=unset awt_headless=1 x11_wayland_sockets=0
 rgba_sha256 7dce853db264436dc4a5d4c17bcabe116ad53471196df07751051135804c4559
@@ -59,8 +59,8 @@ probe files saves
 files dir saves
 files dir saves/world-alpha
 files dir saves/world-alpha/data
-files file saves/world-alpha/level.dat size=184 sha256=d6b98725e1695bd46422be868142d55e89be76fc11b209b549b883e718d75178
-files file saves/world-alpha/level.dat_old size=184 sha256=d6b98725e1695bd46422be868142d55e89be76fc11b209b549b883e718d75178
+files file saves/world-alpha/level.dat size=184 sha256=be9ce65203ad696cd56f17ef2cce05ceb54e949f1cca72f1734eb8b55625f2c4
+files file saves/world-alpha/level.dat_old size=184 sha256=be9ce65203ad696cd56f17ef2cce05ceb54e949f1cca72f1734eb8b55625f2c4
 files dir saves/world-alpha/region
 files file saves/world-alpha/region/r.-1.-1.mcr size=8192 sha256=9f1dcbc35c350d6027f98be0f5c8b43b42ca52b7604459c0c42be3aa88913d47
 files file saves/world-alpha/region/r.-1.0.mcr size=8192 sha256=9f1dcbc35c350d6027f98be0f5c8b43b42ca52b7604459c0c42be3aa88913d47

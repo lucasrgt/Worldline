@@ -5,8 +5,8 @@ resolution 854 480
 egl_platform EGL_PLATFORM_SURFACELESS_MESA
 gl_vendor Mesa
 gl_renderer llvmpipe (LLVM 23.1.5, 256 bits)
-gl_version 4.6 (Compatibility Profile) Mesa 26.3.1-arch3.1
-jdk 21
+gl_version 4.6 (Compatibility Profile) Mesa 26.3.1-arch1.3
+jdk 8
 client_jar_sha256 af1fa04b8006d3ef78c7e24f8de4aa56f439a74d7f314827529062d5bab6db4c
 no_window display_created=0 env_display=unset env_wayland=unset awt_headless=1 x11_wayland_sockets=0
 rgba_sha256 6ffb519d9d0a8e840c6bc9106e8c257b66d7d4d830d08fcaac49d12e9834f0f5
@@ -80,5 +80,5 @@ options key_key.fog:33
 options 
 probe files texturepacks
 files dir texturepacks
-files file texturepacks/worldline-procedural.zip size=29967 sha256=313590a288776754790d66e311ff1e3048f8adcc91850141c3aca02197637b8b
+files file texturepacks/worldline-procedural.zip size=28426 sha256=d302071cba35201da65597c524efcd55063e554441d0ddbfb2d2b04281cb9d09
 end 84
