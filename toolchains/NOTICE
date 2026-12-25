@@ -1,10 +1,11 @@
 Worldline patches to the Fernflower decompiler
 ===============================================
 
-This directory holds two patch files that contain modified lines of Fernflower:
+This directory holds three patch files that contain modified lines of Fernflower:
 
   fernflower-fp-nan.patch
   fernflower-fp-assoc.patch
+  fernflower-finally-loop.patch
 
 Fernflower
 Copyright 2000-2015 JetBrains s.r.o.
@@ -75,6 +76,16 @@ local machine to build the mapped twin; Worldline does not distribute it.
 
    Effect: recompiled code keeps the original IEEE-754 evaluation order.
    Reported upstream as https://github.com/MCPHackers/RetroMCP-Java/issues/264
+
+3. fernflower-finally-loop.patch
+   Modified file: src/de/fernflower/modules/decompiler/FinallyProcessor.java
+
+   - A jump back to the start of a try statement now counts as leaving it, so
+     the flag that guards its finally block is cleared there. A statement with
+     such a jump always gets that flag.
+
+   Effect: when the loop is printed around the try statement, its finally block
+   runs once, at the end of the loop, and no longer once a turn.
 
 Worldline itself is MIT-licensed; see LICENSE at the repository root. These
 patches, as modifications of Fernflower, are offered under Apache-2.0.

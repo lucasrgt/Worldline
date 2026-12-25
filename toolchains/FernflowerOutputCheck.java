@@ -10,7 +10,11 @@ import java.util.Properties;
 import java.util.concurrent.TimeUnit;
 import java.util.stream.Stream;
 
-/** Decompiles a small fixture with the pinned patched Fernflower JAR and checks the FP-safe output. */
+/**
+ * Decompiles two small fixtures with the pinned patched Fernflower JAR. The text of the first must keep its
+ * floating-point order. The second is compiled again and run: a {@code finally} around a loop must run once,
+ * at the end of the loop, as in the class it came from.
+ */
 public final class FernflowerOutputCheck {
     private static final String DESCRIPTOR = "toolchains/artifacts/fernflower.properties";
     private static final String FIXTURE = String.join("\n",
@@ -34,6 +38,37 @@ public final class FernflowerOutputCheck {
             "return var0 + var1 + var2;",
             "return var0 * var1 * var2;",
             "return !(var0 <= var2);");
+
+    /**
+     * A loop at the very start of a {@code try}. {@code thread} leaves it by its condition or by an exception,
+     * like the two network threads. {@code console} also has a {@code catch}, like the remote console of 1.2.5.
+     * {@code later} has a statement before the loop, which was always right.
+     */
+    private static final String LOOPS = String.join("\n",
+            "public class L {",
+            "  static StringBuilder log = new StringBuilder(); static int turns; static boolean go;",
+            "  static Object lock = new Object();",
+            "  static boolean on() { return turns-- > 0; }",
+            "  static void work(int fail) throws java.io.IOException {",
+            "    log.append('w'); if (turns == fail) throw new java.io.IOException(); }",
+            "  static void thread(int fail) {",
+            "    try { while (on()) { while (turns == 9) turns = 2;",
+            "        try { work(fail); } catch (java.io.IOException e) { log.append('e'); if (fail == 1) throw",
+            "            new IllegalStateException(); } }",
+            "    } finally { synchronized (lock) { log.append('F'); } } }",
+            "  static void console(int fail) {",
+            "    try { while (go) { work(fail); go = --turns > 0; }",
+            "    } catch (Exception e) { log.append('x'); } finally { log.append('F'); } }",
+            "  static void later(int fail) {",
+            "    try { log.append('s'); while (on()) { try { work(fail); } catch (java.io.IOException e) {",
+            "        log.append('e'); return; } } } finally { log.append('F'); } }",
+            "  public static void main(String[] a) {",
+            "    for (int fail : new int[] {-1, 1, 2, 7}) for (int n = 0; n < 5; n++) {",
+            "      turns = n; try { thread(fail); } catch (IllegalStateException e) { log.append('!'); }",
+            "      log.append(' '); turns = n; go = n > 0; console(fail); log.append(' '); turns = n; later(fail);",
+            "      log.append(' '); }",
+            "    System.out.print(log); }",
+            "}", "");
 
     private final Path root = Paths.get("").toAbsolutePath().normalize();
 
@@ -73,7 +108,9 @@ public final class FernflowerOutputCheck {
             for (String statement : EXPECTED) {
                 require(decompiled.contains(statement), "missing `" + statement + "` in:\n" + decompiled);
             }
-            System.out.println("Patched Fernflower output verified (" + EXPECTED.size() + " statements)");
+            loops(work, jar);
+            System.out.println("Patched Fernflower output verified (" + EXPECTED.size()
+                    + " statements, a finally block around a loop)");
         } finally {
             try (Stream<Path> walk = Files.walk(work)) {
                 for (Path path : walk.sorted(Comparator.reverseOrder()).toList()) Files.deleteIfExists(path);
@@ -81,12 +118,34 @@ public final class FernflowerOutputCheck {
         }
     }
 
-    private static void run(Path directory, String... command) throws IOException, InterruptedException {
+    /** Runs {@link #LOOPS}, then its decompiled and recompiled copy: both must print the same. */
+    private static void loops(Path work, Path jar) throws IOException, InterruptedException {
+        Path source = work.resolve("loops/L.java"), official = work.resolve("official");
+        Path decompiled = work.resolve("decompiled"), again = work.resolve("again");
+        for (Path directory : List.of(source.getParent(), official, decompiled, again))
+            Files.createDirectories(directory);
+        Files.writeString(source, LOOPS, StandardCharsets.UTF_8);
+        run(work, tool("javac"), "--release", "8", "-nowarn", "-d", official.toString(), source.toString());
+        run(work, tool("java"), "-Xmx256m", "-cp", jar.toString(),
+                "de.fernflower.main.decompiler.ConsoleDecompiler",
+                official.resolve("L.class").toString(), decompiled.toString());
+        run(work, tool("javac"), "--release", "8", "-nowarn", "-d", again.toString(),
+                decompiled.resolve("L.java").toString());
+        String want = run(work, tool("java"), "-Xmx64m", "-cp", official.toString(), "L");
+        String got = run(work, tool("java"), "-Xmx64m", "-cp", again.toString(), "L");
+        require(want.startsWith("F F sF wF wF swF ") && want.split("F", -1).length == 61,
+                "the loop fixture itself changed: " + want);
+        require(got.equals(want), "a finally block around a loop runs at the wrong time:\n  class      " + want
+                + "\n  decompiled " + got + "\n" + Files.readString(decompiled.resolve("L.java")));
+    }
+
+    private static String run(Path directory, String... command) throws IOException, InterruptedException {
         Process process = new ProcessBuilder(command).directory(directory.toFile())
                 .redirectErrorStream(true).start();
         String output = new String(process.getInputStream().readAllBytes(), StandardCharsets.UTF_8);
         require(process.waitFor(120, TimeUnit.SECONDS) && process.exitValue() == 0,
                 command[0] + " failed\n" + output);
+        return output;
     }
 
     private static String tool(String name) {

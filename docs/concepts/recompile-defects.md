@@ -290,18 +290,21 @@ themselves out in `finally`. Fernflower prints the `try` and `finally` inside th
 therefore lowers its counter once a turn, ten times a second in Beta 1.7.3. The official one lowers it once, at its
 end.
 
-- **Where.** These two classes, on the client and on the server, in Beta 1.7.3 and in 1.2.5. A search of the
-  four workspaces for a guarded `finally` inside a loop finds no other class.
+- **Where.** These two classes, on the client and on the server, in Beta 1.7.3 and in 1.2.5. The 1.2.5 server has a
+  third, `RConThreadClient`, whose `finally` closes the remote console's socket. An earlier search looked only for
+  a `finally` with a guard flag and missed it. Decompiling the four JARs with the fixed decompiler changes no other
+  behaviour: three more 1.2.5 classes (`RConThreadMain`, `RConThreadQuery`, `Minecraft`) only get other text.
 - **Effect.** `NetworkManager.numReadThreads` and `numWriteThreads`. Only the statistics panel of the server
-  window reads them, for its line `Threads: 1 + 1`. No packet, world state or save depends on them.
+  window reads them, for its line `Threads: 1 + 1`. No packet, world state or save depends on them. In 1.2.5 the
+  recompiled server also drops a remote console after its first request. No 1.2.5 case opens one.
 - **Found by.** The client case `fault-parts-net`, which runs both threads to their end: 0 on the official
   JAR, and -7 on the recompiled twin. The case counts as a known difference, not as a match: its trace is equal
   on both twins only without this number.
-- **State.** Open. The official JAR is the oracle, and its traces are right. The case requires a count of
+- **State.** Fixed in the decompiler, open in the evidence. The official JAR is the oracle, and its traces are right. The case requires a count of
   exactly 0 from the official JAR and a negative count from the recompiled twin. The wrong count has no fixed
   size: it is the number of 100 ms turns until the case stops the thread by the clock. So the case fails if
-  the game's count is ever wrong, and also when a new decompiler removes the defect. A fix needs a third
-  decompiler patch and new workspaces, which voids every 4/4 proof.
+  the game's count is ever wrong, and also when a new decompiler removes the defect. The third patch
+  below removes it. The workspaces are not built again yet, because that voids every 4/4 proof.
 
 ## Automated gate check
 
@@ -353,6 +356,7 @@ values in `patch.sha256`, comma-separated and applied in order:
 | ---: | --- | --- | --- |
 | 1 | `toolchains/fernflower-fp-nan.patch` | `3668693eee4ae94a69085f5b98fedcb28e04519d4abb41dfc04066683762652e` | FP comparison NaN-bias inversion |
 | 2 | `toolchains/fernflower-fp-assoc.patch` | `2e4173c30615869e6ebe8cf2f9da221557e194fd7b39ce437417c7e069d39415` | FP `+`/`*` reassociation |
+| 3 | `toolchains/fernflower-finally-loop.patch` | `f7e21670f5fc69955415c97b6e097584aa86148a8ee88296de5564ada3d9c5dd` | A `finally` around a loop runs once a turn |
 
 `toolchains/fernflower-fp-nan.patch` (SHA-256
 `3668693eee4ae94a69085f5b98fedcb28e04519d4abb41dfc04066683762652e`) backports upstream JetBrains
@@ -376,6 +380,11 @@ upstream equivalent of the NaN patch is `MCPHackers/Fernflower@1178fac`; that re
 drops these parentheses. See
 [Float and double arithmetic recompile defects](../reference/recompile-fp-arithmetic.md).
 
+`toolchains/fernflower-finally-loop.patch` changes `FinallyProcessor`. A loop at the very start of a `try` jumps back
+to the first instruction of that `try`. Fernflower may then print the loop around the `try`. It guards a `finally`
+with a flag that each exit clears, but it did not count that jump as an exit. It also dropped the flag when all exits
+repeat the `finally` code. Now the jump clears the flag, and a `try` with such a jump always has one.
+
 ### Reproducible build and SHA-256 pin
 
 `toolchains/artifacts/fernflower.properties` and `toolchains/FernflowerBuild.java` build the
@@ -386,11 +395,11 @@ patched decompiler deterministically into
   `34881414f593a28d7e3f952540c16f149cbb4155` (clean `src/` SHA-256
   `c5d17f9ad9cdb07aa0ab5225508cdbb7291ea22d10c17e7f83216bb17a7f8fae`).
 - Patches applied in order in an isolated `git init` staging copy and checked against
-  `patched.source.sha256` (`f255ac730f8ad0a72c4bc0031b1742b44f66c9d430f9b770589e47b1a0e91f03`).
+  `patched.source.sha256` (`6d639775f5469b04aaa28f78fef300076d224b87075133956096f98133b7b4d3`).
 - Compiled with pinned JDK 21 (`--release 8`) and packaged with sorted ZIP entries, fixed manifest
   bytes, default compression, and fixed UTC timestamp `1980-01-01T00:00:00`.
-- Pinned artifact: `local/toolchains/fernflower-patched/build/fernflower-patched-fp-assoc.jar`,
-  **551,117 bytes**, SHA-256 `cdd4e91db7017abdfc9a46507c16c1c727ade4baf70b35b6e7654f1efcbe3e41`
+- Pinned artifact: `local/toolchains/fernflower-patched/build/fernflower-patched-finally-loop.jar`,
+  **551,243 bytes**, SHA-256 `ddb47019bfebaf424092ed09c0187170fe4ab7ca76a7cd88f1c99cc405d53636`
   (verified byte-identical across clean rebuilds in `TZ=UTC` and `TZ=America/Sao_Paulo` via
   `java toolchains/FernflowerBuild.java --verify-reproducible`). The NaN-only JAR
   (`build/fernflower-patched.jar`, 551,096 bytes, SHA-256
@@ -398,7 +407,8 @@ patched decompiler deterministically into
   checkouts that still pin it keep verifying.
 - `java toolchains/FernflowerOutputCheck.java` decompiles a small fixture with the pinned
   JAR and fails unless float and double nesting keeps its parentheses, int nesting does not, and
-  `!(a <= b)` survives. `Bootstrap.java` runs it after every Fernflower build.
+  `!(a <= b)` survives. It also decompiles, recompiles and runs three methods with a loop inside `try`/`finally`,
+  which must print the same as the class they came from. `Bootstrap.java` runs it after every Fernflower build.
 
 ### Fail-closed bootstrap enforcement
 

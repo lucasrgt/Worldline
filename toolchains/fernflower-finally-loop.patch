@@ -1,0 +1,42 @@
+diff --git a/src/de/fernflower/modules/decompiler/FinallyProcessor.java b/src/de/fernflower/modules/decompiler/FinallyProcessor.java
+index ffbfbfd..578e614 100644
+--- a/src/de/fernflower/modules/decompiler/FinallyProcessor.java
++++ b/src/de/fernflower/modules/decompiler/FinallyProcessor.java
+@@ -98,7 +98,8 @@ public class FinallyProcessor {
+           }
+           else {
+ 
+-            if (DecompilerContext.getOption(IFernflowerPreferences.FINALLY_DEINLINE) && verifyFinallyEx(graph, fin, inf)) {
++            if (!startsAgain(fin, head) &&
++                DecompilerContext.getOption(IFernflowerPreferences.FINALLY_DEINLINE) && verifyFinallyEx(graph, fin, inf)) {
+               finallyBlockIDs.put(handler.id, null);
+             }
+             else {
+@@ -368,6 +369,16 @@ public class FinallyProcessor {
+     return new Record(firstcode, mapLast);
+   }
+ 
++  /** Whether a loop around the statement jumps back to its start: that leaves it without running the finally block. */
++  private static boolean startsAgain(CatchAllStatement fin, BasicBlock head) {
++    for (BasicBlock block : getAllBasicBlocks(fin.getFirst())) {
++      if (block.getSuccs().contains(head)) {
++        return true;
++      }
++    }
++    return false;
++  }
++
+   private static void insertSemaphore(ControlFlowGraph graph,
+                                       Set<BasicBlock> setTry,
+                                       BasicBlock head,
+@@ -398,8 +409,8 @@ public class FinallyProcessor {
+       List<BasicBlock> lstSucc = block.getSuccs();
+       for (BasicBlock dest : lstSucc) {
+ 
+-        // break out
+-        if (!setCopy.contains(dest) && dest != graph.getLast()) {
++        // break out, or start the statement again
++        if ((!setCopy.contains(dest) || dest == head) && dest != graph.getLast()) {
+           // disable semaphore
+           SimpleInstructionSequence seq = new SimpleInstructionSequence();
+ 
