@@ -23,11 +23,11 @@ public final class UntestedLedgerCheck {
     static final String LEDGER_PATH = "census/unreachable/untested.tsv";
     static final String ACCOUNT_PATH = "census/unreachable/account.tsv";
     static final String HEADER = "side\tcategory\tobf_target\tmapped_target\tbranches\tedges\treason";
-    static final String ACCOUNT_HEADER = "part\ttotal\ttested\tcopies";
+    static final String ACCOUNT_HEADER = "part\ttotal\ttested\tcopies\tcalled";
     static final String GAME = "b1.7.3";
     /** From "cannot happen in play" to "known gap"; see docs/reference/unreachable-code.md. */
     static final List<String> CATEGORIES = List.of("guard", "border", "other-side", "crafted-save",
-            "host-fault", "real-window", "library", "rare-state");
+            "host-fault", "real-window", "library", "witnessed", "rare-state");
     private static final List<String> SIDES = List.of("server", "client");
     /** The client JAR has two parts: the game, and the sound, Ogg and JSON libraries bundled with it. */
     private static final List<String> PARTS = List.of("server", "client", "library");
@@ -42,8 +42,11 @@ public final class UntestedLedgerCheck {
         String key() { return side + ":" + category + ":" + obfTarget; }
     }
 
-    /** {@code copies}: branches of a repeated {@code finally} block, which JaCoCo counts once. */
-    record Account(String part, int total, int tested, int copies) { }
+    /**
+     * {@code copies}: branches of a repeated {@code finally} block, which JaCoCo counts once. {@code called}: the
+     * tested branches that only a direct call over a made-up state runs, and no play or changed save.
+     */
+    record Account(String part, int total, int tested, int copies, int called) { }
 
     public static void main(String[] arguments) {
         try {
@@ -76,7 +79,7 @@ public final class UntestedLedgerCheck {
         String mode = read == 0 ? "schema-only" : "bytecode-verified " + read + "/2 JARs";
         for (Account account : accounts)
             System.out.println("  branch account (" + mode + "): " + account.part() + " " + account.total() + " = "
-                    + account.tested() + " tested + " + deadBranches(dead, account.part()) + " dead + "
+                    + account.tested() + " tested (" + account.called() + " only by a direct call) + " + deadBranches(dead, account.part()) + " dead + "
                     + listed(rows, account.part(), null) + " listed (" + listed(rows, account.part(), "rare-state")
                     + " known gaps) + " + account.copies() + " copies");
     }
@@ -115,6 +118,8 @@ public final class UntestedLedgerCheck {
                 problems.add("the " + account.part() + " account does not close: " + account.tested()
                         + " tested + " + proved + " dead + " + listed + " listed + " + account.copies()
                         + " copies is not " + account.total());
+            if (account.called() < 0 || account.called() > account.tested())
+                problems.add("the " + account.part() + " account has more called than tested branches");
         }
         return problems;
     }
@@ -217,9 +222,9 @@ public final class UntestedLedgerCheck {
 
     static List<Account> readAccounts(Path path) throws IOException {
         List<Account> accounts = new ArrayList<>();
-        for (String[] c : table(path, ACCOUNT_HEADER, 4))
+        for (String[] c : table(path, ACCOUNT_HEADER, 5))
             accounts.add(new Account(c[0], Integer.parseInt(c[1]), Integer.parseInt(c[2]),
-                    Integer.parseInt(c[3])));
+                    Integer.parseInt(c[3]), Integer.parseInt(c[4])));
         if (!accounts.stream().map(Account::part).toList().equals(PARTS))
             throw new IllegalStateException("account.tsv needs the rows server, client and library");
         return List.copyOf(accounts);

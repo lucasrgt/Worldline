@@ -19,17 +19,20 @@ final class DocValueAccount {
         }
         for (String part : List.of("server", "client"))
             for (String category : List.of("guard", "border", "other_side", "crafted_save", "host_fault",
-                    "real_window", "rare_state"))
+                    "real_window", "witnessed", "rare_state"))
                 reasons.putIfAbsent(part + "." + category, 0L);
         reasons.forEach((key, count) ->
                 DocValueFormat.put(out, "account.b173." + key, DocValueFormat.comma(count)));
         for (String[] row : DocValueFormat.readTsv(root.resolve("census/unreachable/account.tsv"), true)) {
             String key = "account.b173." + row[0];
             long total = Long.parseLong(row[1]), tested = Long.parseLong(row[2]), copies = Long.parseLong(row[3]);
+            long called = Long.parseLong(row[4]);
             long proved = dead.getOrDefault(row[0], 0L), gaps = reasons.getOrDefault(row[0] + ".rare_state", 0L);
             DocValueFormat.put(out, key + ".total", DocValueFormat.comma(total));
             DocValueFormat.put(out, key + ".tested", DocValueFormat.comma(tested));
             DocValueFormat.put(out, key + ".dead", DocValueFormat.comma(proved));
+            DocValueFormat.put(out, key + ".called", DocValueFormat.comma(called));
+            DocValueFormat.put(out, key + ".played", DocValueFormat.comma(tested - called));
             DocValueFormat.put(out, key + ".copies", DocValueFormat.comma(copies));
             DocValueFormat.put(out, key + ".listed", DocValueFormat.comma(listed.getOrDefault(row[0], 0L)));
             DocValueFormat.put(out, key + ".reasoned", DocValueFormat.comma(listed.getOrDefault(row[0], 0L) - gaps));

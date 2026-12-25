@@ -1,4 +1,4 @@
-part	total	tested	copies
-server	12653	11301	0
-client	18030	15931	5
-library	3469	126	0
+part	total	tested	copies	called
+server	12653	11658	0	257
+client	18030	17240	5	740
+library	3469	126	0	0

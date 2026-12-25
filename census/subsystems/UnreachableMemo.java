@@ -2,6 +2,8 @@ import java.util.ArrayDeque;
 import java.util.Deque;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.IdentityHashMap;
+import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Set;
 import java.util.function.Supplier;
@@ -16,6 +18,9 @@ final class UnreachableMemo {
     private final Map<String, UnreachableClassFile.Cls> classes;
     private final Map<String, Set<String>> ancestors = new HashMap<>();
     final Map<String, Boolean> checkedExceptions = new HashMap<>();
+    private final Map<UnreachableClassFile.Mth, Map<Integer, UnreachableCfg.GuardReason>> withinMethod =
+            new IdentityHashMap<>();
+    private final Map<UnreachableClassFile.Mth, UnreachablePathCode> pathCodes = new IdentityHashMap<>();
     private Set<String> shadowedCallers;
 
     private UnreachableMemo(Map<String, UnreachableClassFile.Cls> classes) {
@@ -48,6 +53,21 @@ final class UnreachableMemo {
         }
         ancestors.put(name, seen);
         return seen;
+    }
+
+    /** What the slot ranges, the repeated questions and {@link UnreachablePathProofs} prove within a method. */
+    Map<Integer, UnreachableCfg.GuardReason> withinMethod(UnreachableClassFile.Mth method) {
+        return withinMethod.computeIfAbsent(method, m -> {
+            Map<Integer, UnreachableCfg.GuardReason> guards =
+                    new LinkedHashMap<>(UnreachableRepeatProofs.analyze(m));
+            UnreachableSlotRanges.Result ranges = UnreachableSlotRanges.analyze(m);
+            String detail = ranges.fromStart() ? "whole-method:from-start" : "whole-method";
+            ranges.guards().forEach((at, taken) -> guards.putIfAbsent(at,
+                    new UnreachableCfg.GuardReason("int-range", detail, taken)));
+            UnreachablePathProofs.analyze(m, classes, pathCodes).forEach((at, taken) -> guards.putIfAbsent(at,
+                    new UnreachableCfg.GuardReason("one-path", "", taken)));
+            return guards;
+        });
     }
 
     Set<String> shadowedCallers(Supplier<Set<String>> compute) {

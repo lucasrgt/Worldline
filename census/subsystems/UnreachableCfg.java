@@ -27,8 +27,14 @@ final class UnreachableCfg {
             Set<String> deadTypes, Map<String, Map<Integer, GuardReason>> factoryGuards,
             Set<Integer> deadHandlers) {
         Map<Integer, GuardReason> extra = mergeGuards(
-                factoryGuards.getOrDefault(mkey, Map.of()), UnreachableBounds.analyzeMethod(m));
+                factoryGuards.getOrDefault(mkey, Map.of()), methodGuards(m, classes));
         return runCfg(m, classes, constFields, deadTypes, extra, deadHandlers, -1);
+    }
+
+    /** The guards one method proves on its own; the older rules give their reason first. */
+    private static Map<Integer, GuardReason> methodGuards(UnreachableClassFile.Mth m,
+            Map<String, UnreachableClassFile.Cls> classes) {
+        return mergeGuards(UnreachableBounds.analyzeMethod(m), UnreachableMemo.of(classes).withinMethod(m));
     }
 
     static Map<Integer, Integer> attributeDeadBranches(UnreachableClassFile.Mth m, CfgResult full,
@@ -41,7 +47,7 @@ final class UnreachableCfg {
             Map<String, UnreachableClassFile.Cls> classes, Map<String, Integer> constFields,
             Set<String> deadTypes, Map<Integer, GuardReason> extraFactory,
             Set<Integer> deadHandlers) {
-        Map<Integer, GuardReason> extra = mergeGuards(extraFactory, UnreachableBounds.analyzeMethod(m));
+        Map<Integer, GuardReason> extra = mergeGuards(extraFactory, methodGuards(m, classes));
         Map<Integer, Integer> result = new LinkedHashMap<>();
         List<Integer> guards = new ArrayList<>(full.guardReasons().keySet());
         if (guards.isEmpty()) return result;
@@ -152,8 +158,15 @@ final class UnreachableCfg {
     private static GuardReason evalGuard(UnreachableClassFile.Mth m, int i, Set<Integer> targets,
             Map<String, UnreachableClassFile.Cls> classes, Map<String, Integer> constFields,
             Set<String> deadTypes, Map<Integer, GuardReason> extraFactory) {
-        GuardReason factory = extraFactory.get(i);
-        if (factory != null) return factory;
+        GuardReason given = extraFactory.get(i);
+        if (given != null && !"one-path".equals(given.kind())) return given;
+        GuardReason own = constantGuard(m, i, targets, classes, constFields, deadTypes);
+        return own != null ? own : given; // the older rules give their reason first
+    }
+
+    private static GuardReason constantGuard(UnreachableClassFile.Mth m, int i, Set<Integer> targets,
+            Map<String, UnreachableClassFile.Cls> classes, Map<String, Integer> constFields,
+            Set<String> deadTypes) {
         UnreachableClassFile.Insn br = m.insns().get(i);
         if (i == 0 || targets.contains(br.pc())) return null;
         int op = br.op();
@@ -227,6 +240,7 @@ final class UnreachableCfg {
                 case "nextint1" -> "dead-branch:const-nextint1:" + side;
                 case "nextint-range" -> "dead-branch:const-nextint-range:" + detail + ":" + side;
                 case "int-range" -> "dead-branch:int-range:" + detail + ":" + side;
+                case "one-path" -> "dead-branch:one-path:" + side;
                 case "double-bound" -> "dead-branch:double-bound:" + detail + ":" + side;
                 case "call-arg" -> "dead-branch:const-call-arg:" + detail + ":" + side;
                 case "call-arg-range" -> "dead-branch:call-arg-range:" + detail + ":" + side;

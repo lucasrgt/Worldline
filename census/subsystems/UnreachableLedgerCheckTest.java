@@ -37,6 +37,8 @@ public final class UnreachableLedgerCheckTest {
             UnreachableSavesRulesTest.run(temp);
             UnreachableModTailProofsTest.run(temp);
             UnreachableRenderProofsTest.run(temp);
+            UnreachableWholeMethodProofsTest.run(temp);
+            UnreachablePathProofsTest.run(temp);
             System.out.println("  unreachable ledger self-test: passed");
         } finally {
             SafeTreeDelete.delete(temp);
