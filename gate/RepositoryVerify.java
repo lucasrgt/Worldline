@@ -189,7 +189,7 @@ final class RepositoryVerify {
         if (!build.startsWith(root) || build.equals(root))
             throw new IllegalStateException("unsafe build path: " + build);
         Files.createDirectories(build);
-        List<String> reusable = List.of("classes", "adapter-classes");
+        List<String> reusable = List.of("classes");
         try (var children = Files.list(build)) {
             for (Path child : children.toList())
                 if (!reusable.contains(child.getFileName().toString())) SafeTreeDelete.delete(child);
