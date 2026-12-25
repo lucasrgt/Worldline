@@ -25,6 +25,7 @@ public final class WorldlineCliTest {
     public static void main(String[] arguments) throws Exception {
         RepositoryLauncherTest.main(arguments);
         ProfilerCommandTest.main(arguments);
+        CliReferenceTest.run();
         String testClasses = System.getProperty("worldline.test.classes", ".worldline/build/test-classes");
         Path bundle = Files.createTempFile("worldline-cli-test", ".wlrb");
         Path left = Files.createTempFile("worldline-cli-left", ".wltrace");

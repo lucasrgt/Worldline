@@ -25,6 +25,26 @@ import worldline.atlas.AtlasStore;
 
 /** Generated Atlas inspection. Validation does not launch Minecraft. */
 final class AtlasCommand {
+    static final String[] USAGE = {
+        "worldline atlas status",
+        "worldline atlas extensions <project-root>",
+        "worldline atlas show <id>",
+        "worldline atlas search <term>",
+        "worldline atlas index <query>",
+        "worldline atlas context <query> [--format=json] [--budget=N] [--depth=N]",
+        "worldline atlas taxonomy",
+        "worldline atlas tags",
+        "worldline atlas gaps",
+        "worldline atlas coverage",
+        "worldline atlas proofs",
+        "worldline atlas sensitivity <run-directory> [--gaps]",
+        "worldline atlas evidence <id>",
+        "worldline atlas graph <id>",
+        "worldline atlas export",
+        "worldline atlas changed --since <Mn>",
+        "worldline atlas <seed> <radius-1..4> <output.html>"
+    };
+
     private AtlasCommand() {}
 
     static int run(String[] arguments, PrintStream output, PrintStream error) throws IOException {
@@ -67,23 +87,8 @@ final class AtlasCommand {
                     store -> "sha256=" + store.sha256() + "\n" + store.canonical());
         if (arguments.length == 4 && "changed".equals(arguments[1]) && "--since".equals(arguments[2]))
             return print("_CHANGED", output, error, store -> AtlasDelta.since(store, arguments[3]));
-        error.println("usage: worldline atlas status");
-        error.println("   or: worldline atlas extensions <project-root>");
-        error.println("   or: worldline atlas show <id>");
-        error.println("   or: worldline atlas search <term>");
-        error.println("   or: worldline atlas index <query>");
-        error.println("   or: worldline atlas context <query> [--format=json] [--budget=N] [--depth=N]");
-        error.println("   or: worldline atlas taxonomy");
-        error.println("   or: worldline atlas tags");
-        error.println("   or: worldline atlas gaps");
-        error.println("   or: worldline atlas coverage");
-        error.println("   or: worldline atlas proofs");
-        error.println("   or: worldline atlas sensitivity <run-directory> [--gaps]");
-        error.println("   or: worldline atlas evidence <id>");
-        error.println("   or: worldline atlas graph <id>");
-        error.println("   or: worldline atlas export");
-        error.println("   or: worldline atlas changed --since <Mn>");
-        error.println("   or: worldline atlas <seed> <radius-1..4> <output.html>");
+        String lead = "usage: ";
+        for (String line : USAGE) { error.println(lead + line); lead = "   or: "; }
         return 2;
     }
 

@@ -134,9 +134,12 @@ public final class WorldlineCli {
         error.println("usage: worldline init [--runtime=b1.7.3] [--loader=NAME] [--template=NAME] [--host-only]");
         error.println("   or: worldline doctor [tests/worldline]");
         error.println("   or: worldline doctor <check|diff|profile|heal|report|integrity|triage> TARGET ...");
-        error.println("   or: worldline playtest migrate [--root=PATH]");
+        error.println("   or: worldline migrate [--root=PATH]");
+        error.println("   or: worldline lock [--root=PATH]");
+        error.println("   or: worldline heal [--root=PATH] [--world=PATH] [--against=REF]");
+        error.println("   or: worldline test <run|watch|list|inspect|minimize> <spec.jar|classes> ...");
         error.println("   or: worldline verify-install [distribution-directory]");
-        error.println("usage: worldline replay <bundle.wlrb>");
+        error.println("   or: worldline replay <bundle.wlrb>");
         error.println("   or: worldline trace show <trace.wltrace>");
         error.println("   or: worldline trace diff <left.wltrace> <right.wltrace>");
         error.println("   or: worldline trace html <left.wltrace> [right.wltrace] <output.html>");
@@ -155,7 +158,6 @@ public final class WorldlineCli {
         error.println("   or: worldline profiler <inspect|export|compare> ...");
         error.println("   or: worldline coverage <scenario.wlscenario> [trace.wltrace] [min-percent]");
         error.println("   or: worldline census <out-dir>");
-        error.println("   or: worldline atlas <seed> <radius-1..4> <output.html>");
         error.println("   or: worldline ui <output.html>");
         error.println("   or: worldline semantics show");
         error.println("   or: worldline semantics graph");
@@ -168,21 +170,8 @@ public final class WorldlineCli {
         error.println("   or: worldline mappings audit <client.jar> <server.jar> <intermediary.jar>"
                 + " <nostalgia.jar> <retromcp.properties> <retromcp.tiny> <coverage.properties>");
         error.println("   or: worldline behaviors list");
-        error.println("   or: worldline atlas status");
-        error.println("   or: worldline atlas extensions <project-root>");
-        error.println("   or: worldline atlas show <id>");
-        error.println("   or: worldline atlas search <term>");
-        error.println("   or: worldline atlas index <query>");
-        error.println("   or: worldline atlas context <query> [--format=json] [--budget=N] [--depth=N]");
-        error.println("   or: worldline atlas taxonomy");
-        error.println("   or: worldline atlas tags");
-        error.println("   or: worldline atlas gaps");
-        error.println("   or: worldline atlas coverage");
-        error.println("   or: worldline atlas sensitivity <run-directory>");
-        error.println("   or: worldline atlas evidence <id>");
-        error.println("   or: worldline atlas graph <id>");
-        error.println("   or: worldline atlas export");
-        error.println("   or: worldline atlas changed --since <Mn>"); return 2;
+        for (String line : AtlasCommand.USAGE) error.println("   or: " + line);
+        return 2;
     }
 
     private static void explain(TraceDiff difference, PrintStream output) {
