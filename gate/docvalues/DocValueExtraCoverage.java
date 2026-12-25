@@ -98,7 +98,7 @@ final class DocValueExtraCoverage {
         }
         DocValueFormat.put(out, "cov.b173.lighting.classes", DocValueFormat.plain(classes.size()));
         DocValueFormat.put(out, "cov.b173.lighting.methods", DocValueFormat.plain(rows.size()));
-        emitSummary("cov.b173.lighting", sum[0], sum[1], sum[2], sum[3], sum[4], sum[5], 0L, sum[6], true, out);
+        emitSummary("cov.b173.lighting", sum, 0L, sum[6], true, out);
     }
 
     private static Map<String, long[]> loadLightingMethodDead(Path root) throws IOException {
@@ -143,14 +143,12 @@ final class DocValueExtraCoverage {
             long[] d = b173RenderCat.getOrDefault(e.getKey(), new long[2]);
             totDeadM += d[0];
             totDeadB += d[1];
-            emitSummary("cov.b173.render.cat." + e.getKey(), v[0], v[1], v[2], v[3], v[4], v[5],
-                    d[0], d[1], false, out);
+            emitSummary("cov.b173.render.cat." + e.getKey(), v, d[0], d[1], false, out);
         }
-        emitSummary("cov.b173.render", targetTot[0], targetTot[1], targetTot[2], targetTot[3],
-                targetTot[4], targetTot[5], totDeadM, totDeadB, false, out);
+        emitSummary("cov.b173.render", targetTot, totDeadM, totDeadB, false, out);
         DocValueFormat.put(out, "cov.b173.render.all.classes", DocValueFormat.plain(allClasses));
         DocValueFormat.put(out, "cov.b173.render.all.exec_classes", DocValueFormat.plain(all[6]));
-        emitSummary("cov.b173.render.all", all[0], all[1], all[2], all[3], all[4], all[5], 0L, 0L, false, out);
+        emitSummary("cov.b173.render.all", all, 0L, 0L, false, out);
     }
 
     private static void collectClientCoverage(Path root, String game, String gk, String tsvRel,
@@ -167,20 +165,22 @@ final class DocValueExtraCoverage {
         }
         Map<String, long[]> byCat = new LinkedHashMap<>();
         Map<String, Long> clsCnt = new LinkedHashMap<>();
-        long[] all = new long[7], mod = new long[7];
+        long[] all = new long[9], mod = new long[9];
         long allClasses = 0L, modClasses = 0L;
+        Map<String, long[]> forced = DocValueForced.byClass(root, game, "client");
         for (String[] r : DocValueFormat.readTsv(p, true)) {
             String cat = r[0], named = r[1], off = r[2];
             long ic = Long.parseLong(r[3]), it = Long.parseLong(r[4]);
             long bc = Long.parseLong(r[5]), bt = Long.parseLong(r[6]);
             long mc = Long.parseLong(r[7]), mt = Long.parseLong(r[8]);
+            long[] f = DocValueForced.of(forced, named);
             allClasses++;
-            addRow(all, ic, it, bc, bt, mc, mt);
+            addRow(all, ic, it, bc, bt, mc, mt, f[0], f[1]);
             clsCnt.merge(cat, 1L, Long::sum);
-            addRow(byCat.computeIfAbsent(cat, k -> new long[7]), ic, it, bc, bt, mc, mt);
+            addRow(byCat.computeIfAbsent(cat, k -> new long[9]), ic, it, bc, bt, mc, mt, f[0], f[1]);
             if ((off.indexOf('/') < 0 || off.startsWith("net/minecraft/")) && modSimple.contains(named)) {
                 modClasses++;
-                addRow(mod, ic, it, bc, bt, mc, mt);
+                addRow(mod, ic, it, bc, bt, mc, mt, f[0], f[1]);
             }
         }
         long allDeadM = 0L, allDeadB = 0L;
@@ -192,25 +192,24 @@ final class DocValueExtraCoverage {
             String cp = "cov." + gk + ".client.cat." + cat;
             DocValueFormat.put(out, cp + ".classes", DocValueFormat.plain(clsCnt.getOrDefault(cat, 0L)));
             DocValueFormat.put(out, cp + ".exec_classes", DocValueFormat.plain(v[6]));
-            emitSummary(cp, v[0], v[1], v[2], v[3], v[4], v[5], d[0], d[1], false, out);
+            emitSummary(cp, v, d[0], d[1], false, out);
         }
         long[] modDead = loadModUsedClientDead(root, game, modFull);
-        long[] l = byCat.getOrDefault("logic", new long[7]), n = byCat.getOrDefault("network", new long[7]);
+        long[] both = byCat.getOrDefault("logic", new long[9]).clone();
+        long[] n = byCat.getOrDefault("network", new long[9]);
+        java.util.Arrays.setAll(both, i -> both[i] + n[i]);
         long[] ld = clientCatDead.getOrDefault("logic", new long[2]);
         long[] nd = clientCatDead.getOrDefault("network", new long[2]);
         long lnCls = clsCnt.getOrDefault("logic", 0L) + clsCnt.getOrDefault("network", 0L);
         DocValueFormat.put(out, "cov." + gk + ".client.logic_network.classes", DocValueFormat.plain(lnCls));
-        emitSummary("cov." + gk + ".client.logic_network", l[0] + n[0], l[1] + n[1], l[2] + n[2],
-                l[3] + n[3], l[4] + n[4], l[5] + n[5], ld[0] + nd[0], ld[1] + nd[1], true, out);
+        emitSummary("cov." + gk + ".client.logic_network", both, ld[0] + nd[0], ld[1] + nd[1], true, out);
         DocValueFormat.put(out, "cov." + gk + ".client.all.classes", DocValueFormat.comma(allClasses));
         DocValueFormat.put(out, "cov." + gk + ".client.all.classes.plain", DocValueFormat.plain(allClasses));
         DocValueFormat.put(out, "cov." + gk + ".client.all.exec_classes", DocValueFormat.plain(all[6]));
-        emitSummary("cov." + gk + ".client.all", all[0], all[1], all[2], all[3], all[4], all[5],
-                allDeadM, allDeadB, true, out);
+        emitSummary("cov." + gk + ".client.all", all, allDeadM, allDeadB, true, out);
         DocValueFormat.put(out, "cov." + gk + ".client.mod_used.classes", DocValueFormat.plain(modClasses));
         DocValueFormat.put(out, "cov." + gk + ".client.mod_used.exec_classes", DocValueFormat.plain(mod[6]));
-        emitSummary("cov." + gk + ".client.mod_used", mod[0], mod[1], mod[2], mod[3], mod[4], mod[5],
-                modDead[0], modDead[1], true, out);
+        emitSummary("cov." + gk + ".client.mod_used", mod, modDead[0], modDead[1], true, out);
     }
 
     private static Set<String> loadModClasses(Path p) throws IOException {
@@ -237,20 +236,20 @@ final class DocValueExtraCoverage {
         return dead;
     }
 
-    private static void addRow(long[] acc, long ic, long it, long bc, long bt, long mc, long mt) {
-        acc[0] += ic;
-        acc[1] += it;
-        acc[2] += bc;
-        acc[3] += bt;
-        acc[4] += mc;
-        acc[5] += mt;
-        if (mc > 0L) {
+    /** Adds instructions, branches and methods, each covered then total, and what a case forces, if given. */
+    private static void addRow(long[] acc, long... row) {
+        for (int i = 0; i < row.length; i++) {
+            acc[i < 6 ? i : i + 1] += row[i];
+        }
+        if (row[4] > 0L) {
             acc[6]++;
         }
     }
 
-    private static void emitSummary(String prefix, long ic, long it, long bc, long bt, long mc, long mt,
-            long deadM, long deadB, boolean emitDead, Map<String, String> out) {
+    private static void emitSummary(String prefix, long[] v, long deadM, long deadB, boolean emitDead,
+            Map<String, String> out) {
+        long ic = v[0], it = v[1], bc = v[2], bt = v[3], mc = v[4], mt = v[5];
+        long mLive = mc - (v.length > 7 ? v[7] : 0L), bLive = bc - (v.length > 7 ? v[8] : 0L);
         if (emitDead) {
             putChecked(out, prefix + ".dead_m", DocValueFormat.comma(deadM));
             putChecked(out, prefix + ".dead_b", DocValueFormat.comma(deadB));
@@ -267,16 +266,16 @@ final class DocValueExtraCoverage {
         putChecked(out, prefix + ".raw_branches.compact", bc + "/" + bt);
         putChecked(out, prefix + ".raw_branches.pct", DocValueFormat.pct1(bc, bt));
         putChecked(out, prefix + ".raw_branches_pct", DocValueFormat.ratioPct1(bc, bt));
-        long reachM = Math.max(mc, mt - deadM), reachB = Math.max(bc, bt - deadB);
-        putChecked(out, prefix + ".reach_methods", DocValueFormat.ratio(mc, reachM));
-        putChecked(out, prefix + ".reach_methods.pct", DocValueFormat.pct1(mc, reachM));
-        putChecked(out, prefix + ".reach_methods_pct", DocValueFormat.ratioPct1(mc, reachM));
-        putChecked(out, prefix + ".reach_branches", DocValueFormat.ratio(bc, reachB));
-        putChecked(out, prefix + ".reach_branches.compact", bc + "/" + reachB);
-        putChecked(out, prefix + ".reach_branches.pct", DocValueFormat.pct1(bc, reachB));
-        putChecked(out, prefix + ".reach_branches.pct2", DocValueFormat.pct2(bc, reachB));
-        putChecked(out, prefix + ".reach_branches_pct", DocValueFormat.ratioPct1(bc, reachB));
-        putChecked(out, prefix + ".reach_branches_pp", DocValueFormat.ppDiff1(bc, reachB, bt));
+        long reachM = Math.max(mLive, mt - deadM), reachB = Math.max(bLive, bt - deadB);
+        putChecked(out, prefix + ".reach_methods", DocValueFormat.ratio(mLive, reachM));
+        putChecked(out, prefix + ".reach_methods.pct", DocValueFormat.pct1(mLive, reachM));
+        putChecked(out, prefix + ".reach_methods_pct", DocValueFormat.ratioPct1(mLive, reachM));
+        putChecked(out, prefix + ".reach_branches", DocValueFormat.ratio(bLive, reachB));
+        putChecked(out, prefix + ".reach_branches.compact", bLive + "/" + reachB);
+        putChecked(out, prefix + ".reach_branches.pct", DocValueFormat.pct1(bLive, reachB));
+        putChecked(out, prefix + ".reach_branches.pct2", DocValueFormat.pct2(bLive, reachB));
+        putChecked(out, prefix + ".reach_branches_pct", DocValueFormat.ratioPct1(bLive, reachB));
+        putChecked(out, prefix + ".reach_branches_pp", DocValueFormat.ppDiff1(bLive, reachB, bt));
     }
 
     private static void putChecked(Map<String, String> out, String key, String value) {

@@ -94,9 +94,10 @@ final class DocValueDomainCoverage {
         List<String[]> rows = DocValueFormat.readTsv(root.resolve(relPath), true);
         Map<String, long[]> buckets = new LinkedHashMap<>();
         for (String b : BUCKET_ORDER) {
-            buckets.put(b, new long[9]);
+            buckets.put(b, new long[11]);
         }
-        long[] sim = new long[9], all = new long[9], wgLock = new long[2];
+        long[] sim = new long[11], all = new long[11], wgLock = new long[2];
+        Map<String, long[]> forced = DocValueForced.byClass(root, "b173".equals(gk) ? "b1.7.3" : "1.2.5", "server");
         List<String> simMissed = new ArrayList<>();
         List<long[]> simMissedNums = new ArrayList<>();
         for (String[] r : rows) {
@@ -105,8 +106,9 @@ final class DocValueDomainCoverage {
             long[] b = DocValueFormat.parseRatio(r[4]);
             long[] ins = DocValueFormat.parseRatio(r[5]);
             long[] dead = deadByCls.getOrDefault(cls, new long[3]);
-            addBucket(buckets.computeIfAbsent(sub, k -> new long[9]), m, b, ins, dead);
-            addBucket(all, m, b, ins, dead);
+            long[] f = DocValueForced.of(forced, cls);
+            addBucket(buckets.computeIfAbsent(sub, k -> new long[11]), m, b, ins, dead, f);
+            addBucket(all, m, b, ins, dead, f);
             if ("b1.7.3".equals(gk) || "b173".equals(gk)) {
                 if (DocValueClassSets.B173_WORLDGEN.contains(cls)) {
                     wgLock[0] += b[0];
@@ -114,7 +116,7 @@ final class DocValueDomainCoverage {
                 }
             }
             if (ServerLockstepSubsystems.SIMULATION.contains(sub)) {
-                addBucket(sim, m, b, ins, dead);
+                addBucket(sim, m, b, ins, dead, f);
                 simMissed.add(cls);
                 simMissedNums.add(new long[] {b[1] - b[0]});
             }
@@ -147,37 +149,38 @@ final class DocValueDomainCoverage {
         }
     }
 
-    private static void addBucket(long[] a, long[] m, long[] b, long[] ins, long[] d) {
+    private static void addBucket(long[] a, long[] m, long[] b, long[] ins, long[] d, long[] f) {
         a[0] += m[0]; a[1] += m[1]; a[2] += b[0]; a[3] += b[1];
         a[4] += ins[0]; a[5] += ins[1]; a[6] += d[0]; a[7] += d[1]; a[8] += d[2];
+        a[9] += f[0]; a[10] += f[1];
     }
 
     private static void emitBucket(String prefix, long[] a, Map<String, String> out) {
         long mCov = a[0], mTot = a[1], bCov = a[2], bTot = a[3], iCov = a[4], iTot = a[5];
         long dm = a[6], db = a[7], nt = a[8];
-        long mReach = mTot - dm, bReach = bTot - db;
+        long mReach = mTot - dm, bReach = bTot - db, mLive = mCov - a[9], bLive = bCov - a[10];
         DocValueFormat.put(out, prefix + ".raw_methods", DocValueFormat.ratio(mCov, mTot));
         DocValueFormat.put(out, prefix + ".raw_methods.compact", mCov + "/" + mTot);
         DocValueFormat.put(out, prefix + ".raw_methods_pct", DocValueFormat.ratioPct1(mCov, mTot));
         DocValueFormat.put(out, prefix + ".dead_m", DocValueFormat.comma(dm));
-        DocValueFormat.put(out, prefix + ".reach_methods_pct", DocValueFormat.ratioPct1(mCov, mReach));
-        DocValueFormat.put(out, prefix + ".reach_methods_pp", DocValueFormat.ppDiff1(mCov, mReach, mTot));
+        DocValueFormat.put(out, prefix + ".reach_methods_pct", DocValueFormat.ratioPct1(mLive, mReach));
+        DocValueFormat.put(out, prefix + ".reach_methods_pp", DocValueFormat.ppDiff1(mLive, mReach, mTot));
         DocValueFormat.put(out, prefix + ".raw_branches", DocValueFormat.ratio(bCov, bTot));
         DocValueFormat.put(out, prefix + ".raw_branches.compact", bCov + "/" + bTot);
         DocValueFormat.put(out, prefix + ".raw_branches_pct", DocValueFormat.ratioPct1(bCov, bTot));
         DocValueFormat.put(out, prefix + ".dead_b", DocValueFormat.comma(db));
         DocValueFormat.put(out, prefix + ".nonterm_b", DocValueFormat.comma(nt));
-        DocValueFormat.put(out, prefix + ".reach_branches", DocValueFormat.ratio(bCov, bReach));
-        DocValueFormat.put(out, prefix + ".reach_branches.compact", bCov + "/" + bReach);
-        DocValueFormat.put(out, prefix + ".reach_branches.pct", DocValueFormat.pct1(bCov, bReach));
-        DocValueFormat.put(out, prefix + ".reach_branches.pct2", DocValueFormat.pct2(bCov, bReach));
-        DocValueFormat.put(out, prefix + ".reach_branches_pct", DocValueFormat.ratioPct1(bCov, bReach));
-        DocValueFormat.put(out, prefix + ".reach_branches_pp", DocValueFormat.ppDiff1(bCov, bReach, bTot));
-        DocValueFormat.put(out, prefix + ".rem_reach_branches", DocValueFormat.comma(bReach - bCov));
+        DocValueFormat.put(out, prefix + ".reach_branches", DocValueFormat.ratio(bLive, bReach));
+        DocValueFormat.put(out, prefix + ".reach_branches.compact", bLive + "/" + bReach);
+        DocValueFormat.put(out, prefix + ".reach_branches.pct", DocValueFormat.pct1(bLive, bReach));
+        DocValueFormat.put(out, prefix + ".reach_branches.pct2", DocValueFormat.pct2(bLive, bReach));
+        DocValueFormat.put(out, prefix + ".reach_branches_pct", DocValueFormat.ratioPct1(bLive, bReach));
+        DocValueFormat.put(out, prefix + ".reach_branches_pp", DocValueFormat.ppDiff1(bLive, bReach, bTot));
+        DocValueFormat.put(out, prefix + ".rem_reach_branches", DocValueFormat.comma(bReach - bLive));
         DocValueFormat.put(out, prefix + ".term_reach_branches",
-                DocValueFormat.ratio(bCov, bReach - nt));
+                DocValueFormat.ratio(bLive, bReach - nt));
         DocValueFormat.put(out, prefix + ".term_reach_branches_pct",
-                DocValueFormat.ratioPct1(bCov, bReach - nt));
+                DocValueFormat.ratioPct1(bLive, bReach - nt));
         DocValueFormat.put(out, prefix + ".raw_instr", iCov + "/" + iTot);
         DocValueFormat.put(out, prefix + ".raw_instr.comma", DocValueFormat.ratio(iCov, iTot));
         DocValueFormat.put(out, prefix + ".raw_instr_pct", DocValueFormat.ratioPct1(iCov, iTot));
