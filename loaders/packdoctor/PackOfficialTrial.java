@@ -34,8 +34,6 @@ final class PackOfficialTrial {
         var variant = ServerLockstepVariant.load(root, game, args[0]);
         var files = new java.util.Properties();
         try (var input = Files.newInputStream(dir.resolve("archives.properties"))) { files.load(input); }
-        // the script of a vanilla case names no seed for what a mod draws
-        if (files.containsKey("mod-seed")) variant.fallbackModSeed = Long.valueOf(files.getProperty("mod-seed"));
         int count = Integer.parseInt(files.getProperty("count"));
         for (int index = 0; index < count; index++) {
             String id = files.getProperty(index + ".id"), hash = files.getProperty(index + ".sha256");

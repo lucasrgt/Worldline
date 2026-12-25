@@ -69,8 +69,13 @@ final class PlaytestCheckCases {
         RunResult mixed = invoke("playtest", "check", light, work, plain, "--mod=" + station);
         require(mixed.status() == 1 && mixed.err().contains("name one with --loader"), "two loaders: " + mixed.err());
         RunResult unknown = invoke("playtest", "check", light, work, plain, "--loader=none");
-        require(unknown.status() == 1 && unknown.err().contains("no loader none; use one of ")
+        require(unknown.status() == 1
+                && unknown.err().contains("no loader none for the server-simulation cases; use one of ")
                 && unknown.err().contains("modloadermp, ornithe, stationapi"), "unknown loader: " + unknown.err());
+        RunResult client = invoke("playtest", "check", "client-simulation/beds", work, plain,
+                "--loader=lazuli-loader+modloadermp");
+        require(client.status() == 1 && client.err().contains("for the client-simulation cases; use one of "),
+                "a loader without a client: " + client.err());
         RunResult saves = invoke("playtest", "check", "saves/region-edge-limits", work, plain);
         require(saves.status() == 1 && saves.out().contains("mods run in the cases of server-simulation and lighting"),
                 "mods in saves: " + saves.out());

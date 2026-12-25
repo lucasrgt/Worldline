@@ -1,5 +1,7 @@
+import java.nio.channels.FileChannel;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.StandardOpenOption;
 import java.util.Properties;
 import java.util.concurrent.TimeUnit;
 
@@ -41,10 +43,14 @@ final class PackClientTrial {
       boolean overlay = "true".equals(files.getProperty(i + ".overlay"));
       variant.archives.add(new ClientstepVariant.Archive("mod", id, hash, variant.hooks, overlay, archive));
     }
-    Path classes = new ClientstepBuild(w).build();
-    Path agentJar = new ClientstepBuild(w).buildAgent(classes);
-    if ("knot".equals(variant.launch)) {
-      ClientstepKnot.prepare(w, classes, variant);
+    Path classes, agentJar;
+    try (var channel = FileChannel.open(w.out.resolve("trial.lock"), StandardOpenOption.CREATE,
+        StandardOpenOption.WRITE); var lock = channel.lock()) { // two trials may start together
+      classes = new ClientstepBuild(w).build();
+      agentJar = new ClientstepBuild(w).buildAgent(classes);
+      if ("knot".equals(variant.launch)) {
+        ClientstepKnot.prepare(w, classes, variant);
+      }
     }
     // The optimization lab's phase clock and JFR options, one per line; absent for every other run.
     Path extra = dir.resolve("jvm.options");

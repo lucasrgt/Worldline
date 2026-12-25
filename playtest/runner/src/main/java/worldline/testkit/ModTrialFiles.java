@@ -6,15 +6,13 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
 import java.util.ArrayList;
-import java.util.HexFormat;
 import java.util.List;
 import java.util.TreeSet;
 import java.util.stream.Stream;
 import worldline.testmodel.ScenarioHexDigest;
 
-/** The files one run of the official server with mods reads from its own folder. */
+/** The files one run of the official game with mods reads from its own folder. */
 final class ModTrialFiles {
-    private static final String JAR = "local/artifacts/minecraft-b1.7.3-server.jar";
     /** Seeds what a mod draws, because the script of a vanilla case names no seed for it. */
     private static final String MOD_SEED = "17320111300";
 
@@ -22,8 +20,8 @@ final class ModTrialFiles {
     }
 
     /** Writes what the driver reads: the loader's binding, with the configuration added, and the archives. */
-    static void write(Path root, Path pin, InstalledMods mods, Path directory, List<Path> archives)
-            throws IOException {
+    static void write(Path root, ModTrialSide side, Path pin, InstalledMods mods, Path directory,
+            List<Path> archives) throws IOException {
         List<String> lines = new ArrayList<String>(Files.readAllLines(pin, StandardCharsets.UTF_8));
         if (mods.config() != null && !archives.isEmpty()) {
             Path merged = Files.createDirectories(directory.resolve("config"));
@@ -40,21 +38,31 @@ final class ModTrialFiles {
         if (mods.loader().startsWith("lazuli-loader") && !archives.isEmpty()) {
             lines.add("loader.derived=.lazuli/classpath"); // where it writes the mods it translated
         }
-        Path target = directory.resolve("variants/b1.7.3").resolve(mods.loader()).resolve("server-simulation");
+        if (!archives.isEmpty() && lines.stream().noneMatch(line -> line.startsWith("loader.mod-seed="))) {
+            lines.add("loader.mod-seed=" + MOD_SEED);
+        }
+        Path target = directory.resolve("variants/b1.7.3").resolve(mods.loader()).resolve(side.folder);
         Files.createDirectories(target);
         Files.write(target.resolve("PIN"), lines, StandardCharsets.UTF_8);
-        List<String> rows = new ArrayList<String>(List.of("count=" + archives.size(), "mod-seed=" + MOD_SEED));
+        List<String> rows = new ArrayList<String>(List.of("count=" + archives.size()));
         Path copies = Files.createDirectories(directory.resolve("archives"));
         for (int index = 0; index < archives.size(); index++) {
             Path archive = archives.get(index);
-            String name = archive.getFileName().toString().replaceAll("[^A-Za-z0-9._+-]", "_");
-            Path copy = Files.copy(archive, copies.resolve(name)); // two mods of one name would overwrite each other
+            Path copy = Files.copy(archive, copies.resolve(name(archive))); // fails for two mods of one name
             rows.add(index + ".id=playtest-mod-" + (index + 1));
             rows.add(index + ".sha256=" + sha256(copy));
             rows.add(index + ".path=" + copy);
-            rows.add(index + ".overlay=" + InstalledMods.replacesGame(archive, root.resolve(JAR)));
+            rows.add(index + ".overlay=" + InstalledMods.replacesGame(archive, root.resolve(side.jar())));
         }
         Files.write(directory.resolve("archives.properties"), rows, StandardCharsets.UTF_8);
+        if (!archives.isEmpty()) {
+            Files.writeString(directory.resolve("jvm.options"), ModLoadProof.OPTION + "\n", StandardCharsets.UTF_8);
+        }
+    }
+
+    /** The file name of an archive in the run, without what a line of the harness cannot hold. */
+    static String name(Path archive) {
+        return archive.getFileName().toString().replaceAll("[^A-Za-z0-9._+-]", "_");
     }
 
     /** The lines the harness hashes a configuration folder by. */
@@ -91,11 +99,6 @@ final class ModTrialFiles {
     }
 
     private static String sha256(Path file) throws IOException {
-        try {
-            return HexFormat.of().formatHex(java.security.MessageDigest.getInstance("SHA-256")
-                    .digest(Files.readAllBytes(file)));
-        } catch (java.security.NoSuchAlgorithmException impossible) {
-            throw new IllegalStateException(impossible);
-        }
+        return ScenarioHexDigest.sha256(Files.readAllBytes(file));
     }
 }

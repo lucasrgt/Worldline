@@ -146,10 +146,11 @@ To see which official behavior the mod changes, run the situations whose result 
 installed, and read the first difference of each one:
 
 ```bash
-worldline playtest check 'server-simulation/*' --mod=my-mod.jar --out=local/reports/my-mod
+worldline playtest check 'server-simulation/*' --mod=my-mod-server.jar --out=local/reports/my-mod
+worldline playtest check 'client-simulation/cov-*' --mod=my-mod-client.jar --out=local/reports/my-mod
 ```
 
-See [Playtest frozen situations](../reference/playtest/frozen-situations.md#install-your-mod-on-the-official-server).
+See [Playtest frozen situations](../reference/playtest/frozen-situations.md#install-your-mod-in-the-official-game).
 
 ## 3. Write and verify first-party scenario scripts
 

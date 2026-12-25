@@ -82,7 +82,7 @@ final class PlaytestCheckCommand {
         if (mods.isEmpty() ? config != null || loader != null
                 : options.hasExternalCandidate() || options.server() != null) {
             error.println(mods.isEmpty() ? "--mod-config and --loader need --mod"
-                    : "--mod runs the official server; it does not go with --candidate or --server");
+                    : "--mod runs the official game; it does not go with --candidate or --server");
             return 2;
         }
         if (!mods.isEmpty()) options.mods(InstalledMods.of(mods, config, loader));

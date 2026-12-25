@@ -66,7 +66,7 @@ public final class ScenarioRunnerOptions {
         return this;
     }
 
-    /** The mods a frozen case runs with on the official server. */
+    /** The mods a frozen case runs with on the official game. */
     public ScenarioRunnerOptions mods(InstalledMods mods) {
         this.mods = mods;
         return this;

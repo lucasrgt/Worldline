@@ -6,7 +6,6 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
-import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 import java.util.stream.Stream;
@@ -14,7 +13,7 @@ import java.util.zip.ZipEntry;
 import java.util.zip.ZipFile;
 
 /**
- * The mods a check installs on the official server: their archives, the folder of their configuration
+ * The mods a check installs on the official game: their archives, the folder of their configuration
  * files or null, and the loader that runs them.
  */
 public record InstalledMods(List<Path> files, Path config, String loader) {
@@ -45,20 +44,21 @@ public record InstalledMods(List<Path> files, Path config, String loader) {
     }
 
     /** The binding of the loader with no mod, which the frozen evidence holds. */
-    Path pin(Path root) throws IOException {
-        Path pin = root.resolve(LOADERS).resolve(loader).resolve("server-simulation/PIN").normalize();
-        List<String> known = loaders(root);
+    Path pin(Path root, ModTrialSide side) throws IOException {
+        Path pin = root.resolve(LOADERS).resolve(loader).resolve(side.folder + "/PIN").normalize();
+        List<String> known = loaders(root, side);
         if (!known.contains(loader)) {
-            throw new IllegalArgumentException("no loader " + loader + "; use one of " + String.join(", ", known));
+            throw new IllegalArgumentException("no loader " + loader + " for the " + side.folder + " cases; use one of "
+                    + String.join(", ", known));
         }
         return pin;
     }
 
-    private static List<String> loaders(Path root) throws IOException {
+    private static List<String> loaders(Path root, ModTrialSide side) throws IOException {
         List<String> names = new ArrayList<String>();
         try (Stream<Path> variants = Files.list(root.resolve(LOADERS))) {
             for (Path variant : variants.sorted().toList()) {
-                Path pin = variant.resolve("server-simulation/PIN");
+                Path pin = variant.resolve(side.folder + "/PIN");
                 if (Files.isRegularFile(pin) && Files.readAllLines(pin).contains("claim=loader-neutral")) {
                     names.add(variant.getFileName().toString());
                 }
@@ -78,15 +78,10 @@ public record InstalledMods(List<Path> files, Path config, String loader) {
         }
     }
 
-    /** Whether the archive replaces a class of the official server, so it goes ahead of it in the class path. */
+    /** Whether the archive replaces a class of the official game, so it goes ahead of it in the class path. */
     static boolean replacesGame(Path archive, Path official) throws IOException {
-        Set<String> game = new HashSet<String>();
-        try (ZipFile zip = new ZipFile(official.toFile())) {
-            zip.stream().map(ZipEntry::getName).filter(name -> name.endsWith(".class")).forEach(game::add);
-        }
-        try (ZipFile zip = new ZipFile(archive.toFile())) {
-            return zip.stream().anyMatch(entry -> game.contains(entry.getName()));
-        }
+        Set<String> game = ModLoadProof.classes(official);
+        return ModLoadProof.classes(archive).stream().anyMatch(game::contains);
     }
 
     /** Whether a class of these mods needs a Java later than 8. */

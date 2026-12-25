@@ -17,7 +17,7 @@ import worldline.testmodel.EvidenceDomain;
  */
 final class GameJava {
     private static final String FILE = "toolchains/artifacts/game-jdk.properties";
-    private static final List<String> VARIABLES = List.of("WORLDLINE_TWIN_JAVA", "WORLDLINE_GAME_JAVA");
+    static final List<String> VARIABLES = List.of("WORLDLINE_TWIN_JAVA", "WORLDLINE_GAME_JAVA");
 
     private GameJava() {
     }

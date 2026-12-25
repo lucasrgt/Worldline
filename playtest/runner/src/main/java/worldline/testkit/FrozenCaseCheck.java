@@ -42,8 +42,8 @@ public final class FrozenCaseCheck {
         Files.createDirectories(runDir);
         try {
             String skipped = skipped(item);
-            if (skipped == null && options.mods() != null && !FrozenModCheck.DOMAINS.contains(item.domain())) {
-                skipped = "mods run in the cases of " + String.join(" and ", FrozenModCheck.DOMAINS);
+            if (skipped == null && options.mods() != null) {
+                skipped = ModTrialSide.skipped(item);
             } else if (skipped == null && !item.domain().equals(FrozenServerCheck.DOMAIN) && options.server() != null) {
                 skipped = "--server is for the protocol cases";
             } else if (skipped == null && item.domain().equals(FrozenServerCheck.DOMAIN)) {
@@ -57,7 +57,7 @@ public final class FrozenCaseCheck {
             }
             FrozenCasePlan plan = FrozenCasePlan.of(options.repositoryRoot(), item, runDir);
             if (options.mods() != null) {
-                return new FrozenModCheck(options).run(item, plan, runDir);
+                return new FrozenModCheck(options, ModTrialSide.of(plan.input().domain())).run(item, plan, runDir);
             }
             if (!options.hasExternalCandidate()) {
                 official(item, plan, runDir);
