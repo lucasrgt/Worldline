@@ -39,9 +39,9 @@ public final class UntestedLedgerCheckTest {
 
     /** The server has 3 listed and 4 dead branches; one more is a copy. */
     private static List<String> verify(List<UntestedLedgerCheck.Row> rows, int listedAndDead) {
-        var accounts = List.of(new UntestedLedgerCheck.Account("server", 101 + listedAndDead, 100, 1),
-                new UntestedLedgerCheck.Account("client", 10, 10, 0),
-                new UntestedLedgerCheck.Account("library", 17, 10, 0));
+        var accounts = List.of(new UntestedLedgerCheck.Account("server", 101 + listedAndDead, 100, 1, 7),
+                new UntestedLedgerCheck.Account("client", 10, 10, 0, 0),
+                new UntestedLedgerCheck.Account("library", 17, 10, 0, 0));
         var dead = new ArrayList<UnreachableLedgerCheck.Row>();
         dead.add(dead("class", "zz", 3, "dead-class:rta-unreachable"));
         dead.add(dead("branch", TARGET + "@12", 1, "dead-branch:const-field-zero:ab#c:Z:never-taken"));

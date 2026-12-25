@@ -184,7 +184,7 @@ public final class UnreachableLedgerCheck {
 
     private static final List<String> BRANCH_PROOFS = List.of(
             "const-field-zero:", "const-field-init:", "dead-instanceof:", "const-nextint1:",
-            "const-nextint-range:", "int-range:", "double-bound:", "const-call-arg:",
+            "const-nextint-range:", "int-range:", "one-path:", "double-bound:", "const-call-arg:",
             "call-arg-range:", "fresh-single-use-zero:", "const-size-buffer:", "implied-can-place:",
             "byte-array-value-set:", "int-field-range:", "const-ref-field:", "arg-type:",
             "bitmask-range:", "bitmask-switch:", "nonnull-field:", "nonnull-ref:", "local-null:",
