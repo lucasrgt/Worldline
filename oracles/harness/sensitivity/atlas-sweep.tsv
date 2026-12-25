@@ -144,11 +144,12 @@ b1.7.3	census	census-sound-pitch	sound-param	survived	all	out-of-scope: Census i
 b1.7.3	census	census-swap-dims	swapped-field	detected	all	-
 b1.7.3	census	census-tool-speed	swapped-field	detected	all	-
 b1.7.3	clientstep	cli-b173-extra-rng	rng-draw	detected	basics	-
+b1.7.3	clientstep	cli-b173-last-played	nbt-tag	detected	fault-parts-data	-
 b1.7.3	clientstep	cli-b173-light-order	light-order	detected	cov-blocks-placement-tail	-
 b1.7.3	clientstep	cli-b173-lz-clinit	class-init-order	detected	cov-entities-world-tail	-
 b1.7.3	clientstep	cli-b173-lz-entity-order	entity-list-order	detected	cov-mobs-anim	-
 b1.7.3	clientstep	cli-b173-lz-exc-text	exception-text	detected	mp-fault-drops	-
-b1.7.3	clientstep	cli-b173-lz-fma	float-fma	survived	basics	below-observation: Entity.moveEntity turns each fused sum into a float at once (sqrt_double returns float and distanceWalkedModified is a float) or only compares it in the step-up test, so the changed last bit is lost. A fused sum that reaches the state is detected: srv-b173-lz-fma-push, cli-b173-lz-fma-ray.
+b1.7.3	clientstep	cli-b173-lz-fma	float-fma	detected	fault-parts-data	-
 b1.7.3	clientstep	cli-b173-lz-fma-push	float-fma	detected	cov-rare-mobs-tail	-
 b1.7.3	clientstep	cli-b173-lz-fma-ray	float-fma	detected	basics	-
 b1.7.3	clientstep	cli-b173-lz-gc-ref	gc-reference-timing	survived	basics	covered-elsewhere: A region file opened again changes only SizeOnDisk in level.dat, which this domain does not compare; saves detects it (all-entities-roundtrip).
@@ -159,6 +160,7 @@ b1.7.3	clientstep	cli-b173-lz-resize	collection-resize	detected	cov-last-night-a
 b1.7.3	clientstep	cli-b173-lz-string-hash	string-hashcode	survived	basics	covered-elsewhere: Traces hold in-memory state, not NBT write order; saves detects it (save-key-order, save125-key-order, save*-lz-string-hash).
 b1.7.3	clientstep	cli-b173-lz-tick-tie	scheduled-tick-tie	detected	cov-blocks-redstone-tail	-
 b1.7.3	clientstep	cli-b173-lz-widen	float-strictfp	detected	combat	-
+b1.7.3	clientstep	cli-b173-star-fma	float-fma	survived	fault-parts-data	no-effect: The star field has one fixed seed, and all 4,680 corners reach the graphics library as float with the same bits with and without the fused sums (proof in sensitivity-sweep.md; fault-parts-data records them).
 b1.7.3	clientstep	cli-b173-swap-motion	swapped-field	detected	basics	-
 b1.7.3	clientstep	client-damage	swapped-field	detected	combat	-
 b1.7.3	clientstep	client-jump	swapped-field	detected	basics	-
@@ -173,7 +175,7 @@ b1.7.3	lighting	light-delay-tick	off-by-one-tick	detected	light-pair	-
 b1.7.3	lighting	light-extra-rng	rng-draw	detected	light-pair	-
 b1.7.3	lighting	light-lz-clinit	class-init-order	detected	light-reload-cascade	-
 b1.7.3	lighting	light-lz-entity-order	entity-list-order	detected	light-reload-cascade	-
-b1.7.3	lighting	light-lz-fma	float-fma	survived	light-chunk-edges	below-observation: Entity.moveEntity turns each fused sum into a float at once (sqrt_double returns float and distanceWalkedModified is a float) or only compares it in the step-up test, so the changed last bit is lost. A fused sum that reaches the state is detected: srv-b173-lz-fma-push, cli-b173-lz-fma-ray.
+b1.7.3	lighting	light-lz-fma	float-fma	survived	light-chunk-edges	covered-elsewhere: The game rounds the fused sum to float at once, and here no trace keeps a walk where that moves the float. The same defect is detected where a case does: srv-b173-lz-fma (host-parts-tail) and cli-b173-lz-fma (fault-parts-data).
 b1.7.3	lighting	light-lz-gc-ref	gc-reference-timing	survived	light-reload-cascade	covered-elsewhere: A region file opened again changes only SizeOnDisk in level.dat, which this domain does not compare; saves detects it (all-entities-roundtrip).
 b1.7.3	lighting	light-lz-hash-iter	hash-iteration-order	detected	light-reload-cascade	-
 b1.7.3	lighting	light-lz-overflow	integer-overflow	detected	light-reload-cascade	-
@@ -194,7 +196,7 @@ b1.7.3	lockstep	srv-b173-furnace-tick	off-by-one-tick	detected	mp-blocks-contain
 b1.7.3	lockstep	srv-b173-lz-clinit	class-init-order	detected	mp-chunk-reload	-
 b1.7.3	lockstep	srv-b173-lz-entity-order	entity-list-order	detected	players-actions	-
 b1.7.3	lockstep	srv-b173-lz-exc-text	exception-text	not-activated	players-actions	no-effect: The server passes the text as an argument of disconnect.genericReason, prints only that key to its log and sends no kick packet. The client shows the text, and cli-b173-lz-exc-text is detected (mp-fault-drops).
-b1.7.3	lockstep	srv-b173-lz-fma	float-fma	survived	players-actions	below-observation: Entity.moveEntity turns each fused sum into a float at once (sqrt_double returns float and distanceWalkedModified is a float) or only compares it in the step-up test, so the changed last bit is lost. A fused sum that reaches the state is detected: srv-b173-lz-fma-push, cli-b173-lz-fma-ray.
+b1.7.3	lockstep	srv-b173-lz-fma	float-fma	detected	host-parts-tail	-
 b1.7.3	lockstep	srv-b173-lz-fma-push	float-fma	detected	generated-17320110800	-
 b1.7.3	lockstep	srv-b173-lz-fma-ray	float-fma	survived	generated-17320110801	below-observation: The server narrows the point where a ray hits to float, or asks only whether it hits; the client keeps the point in double and detects the same defect (cli-b173-lz-fma-ray, cli125-lz-fma-ray).
 b1.7.3	lockstep	srv-b173-lz-gc-ref	gc-reference-timing	survived	players-actions	covered-elsewhere: A region file opened again changes only SizeOnDisk in level.dat, which this domain does not compare; saves detects it (all-entities-roundtrip).
@@ -205,6 +207,7 @@ b1.7.3	lockstep	srv-b173-lz-string-hash	string-hashcode	survived	players-actions
 b1.7.3	lockstep	srv-b173-lz-tick-tie	scheduled-tick-tie	detected	players-actions	-
 b1.7.3	lockstep	srv-b173-lz-tracker-iter	hash-iteration-order	detected	players-actions	-
 b1.7.3	lockstep	srv-b173-lz-widen	float-strictfp	detected	mp-entities-vehicles-tail4	-
+b1.7.3	lockstep	srv-b173-mob-rot	dropped-packet-field	detected	host-parts-tail	-
 b1.7.3	lockstep	srv-b173-nbt-key-order	nbt-key-order	survived	save-cycles	covered-elsewhere: Traces hold in-memory state, not NBT write order; saves detects it (save-key-order, save125-key-order, save*-lz-string-hash).
 b1.7.3	lockstep	srv-b173-swap-motion	swapped-field	detected	players-actions	-
 b1.7.3	protocol	proto-b173-chunk-nibble	dropped-packet-field	detected	m112-fixed-seed-lighting	-
@@ -215,7 +218,7 @@ b1.7.3	protocol	proto-b173-light-order	light-order	survived	m112-fixed-seed-ligh
 b1.7.3	protocol	proto-b173-lz-clinit	class-init-order	survived	m127-cross-chunk-redstone-recovery	non-reproducing: The one failing smoke (m115, m127) passed again on rerun; data-driven smokes assert outcomes, and server simulation, saves and lighting detect the same defect where it applies.
 b1.7.3	protocol	proto-b173-lz-entity-order	entity-list-order	survived	m115-lever-activation	covered-elsewhere: One swapped update order; these traces keep final saved state or normalize tracker motion (N6). server-simulation, lighting, seams and render detect it.
 b1.7.3	protocol	proto-b173-lz-exc-text	exception-text	not-activated	m115-lever-activation	no-effect: The server passes the text as an argument of disconnect.genericReason, prints only that key to its log and sends no kick packet. The client shows the text, and cli-b173-lz-exc-text is detected (mp-fault-drops).
-b1.7.3	protocol	proto-b173-lz-fma	float-fma	survived	m444-remaining-mob-drops-rest	below-observation: Entity.moveEntity turns each fused sum into a float at once (sqrt_double returns float and distanceWalkedModified is a float) or only compares it in the step-up test, so the changed last bit is lost. A fused sum that reaches the state is detected: srv-b173-lz-fma-push, cli-b173-lz-fma-ray.
+b1.7.3	protocol	proto-b173-lz-fma	float-fma	survived	m444-remaining-mob-drops-rest	covered-elsewhere: The game rounds the fused sum to float at once, and here no trace keeps a walk where that moves the float. The same defect is detected where a case does: srv-b173-lz-fma (host-parts-tail) and cli-b173-lz-fma (fault-parts-data).
 b1.7.3	protocol	proto-b173-lz-gc-ref	gc-reference-timing	survived	m115-lever-activation	covered-elsewhere: A region file opened again changes only SizeOnDisk in level.dat, which this domain does not compare; saves detects it (all-entities-roundtrip).
 b1.7.3	protocol	proto-b173-lz-overflow	integer-overflow	survived	m115-lever-activation	black-box: Protocol and wire assert observable outcomes; server-simulation detects the same defect.
 b1.7.3	protocol	proto-b173-lz-resize	collection-resize	not-activated	m115-lever-activation	not-reached: The size of the table changes the order only within about 8 chunks of a multiple of 256 chunks (4,096 blocks), and these worlds stay near the origin. Saves detects it at 4,096 blocks (night-fight-at-4096).
@@ -233,7 +236,7 @@ b1.7.3	render	render-hud-color	render-hud	detected	gui-inventory	-
 b1.7.3	render	render-light-curve	light-value	detected	opt-cave-ao-on	-
 b1.7.3	render	render-lz-clinit	class-init-order	survived	terrain-day-fancy	single-read: One stale MathHelper sine read (1.2.5, terrain, render, census) is overwritten on the next call; Beta ChunkBlockMap early init is detected by saves and lighting.
 b1.7.3	render	render-lz-entity-order	entity-list-order	detected	anim-entity-death	-
-b1.7.3	render	render-lz-fma	float-fma	survived	terrain-night	below-observation: The fused star-field vertices move by one ulp, below one pixel.
+b1.7.3	render	render-lz-fma	float-fma	survived	terrain-night	no-effect: The star field has one fixed seed, and all 4,680 corners reach the graphics library as float with the same bits with and without the fused sums (proof in sensitivity-sweep.md; fault-parts-data records them).
 b1.7.3	render	render-lz-hash-iter	hash-iteration-order	detected	anim-creeper-fuse	-
 b1.7.3	render	render-lz-identity-hash	identity-hash	survived	terrain-day-fancy	normalized-or-commutes: Stats files are rewritten in stat-id order by ClientstepStatsFile; RenderManager map order commutes. 1.2.5 TileTicks ties are detected by server-simulation (nether) and saves (roundtrip-reload).
 b1.7.3	render	render-lz-overflow	integer-overflow	survived	anim-rain-snow-edge	single-read: One saturated rain-splash position hash moves one splash particle in one frame of one scene.
@@ -242,10 +245,10 @@ b1.7.3	render	render-options-fancy	swapped-field	detected	options	-
 b1.7.3	render	render-sky-angle	off-by-one-tick	detected	terrain-day-fancy	-
 b1.7.3	saves	rounded-nbt	nbt-tag	detected	roundtrip-reload	-
 b1.7.3	saves	save-b173-extra-rng	rng-draw	detected	scripted-world	-
-b1.7.3	saves	save-b173-last-played	nbt-tag	survived	fresh-world	normalized: Data.LastPlayed is wall clock; WorldDigest normalizes it by design.
+b1.7.3	saves	save-b173-last-played	nbt-tag	survived	fresh-world	covered-elsewhere: Data.LastPlayed is wall clock, so WorldDigest normalizes it. client-simulation sets the clock and detects the same defect (cli-b173-last-played, fault-parts-data).
 b1.7.3	saves	save-b173-lz-clinit	class-init-order	detected	autosave-unload-reload	-
 b1.7.3	saves	save-b173-lz-entity-order	entity-list-order	survived	night-fight-at-4096	covered-elsewhere: One swapped update order; these traces keep final saved state or normalize tracker motion (N6). server-simulation, lighting, seams and render detect it.
-b1.7.3	saves	save-b173-lz-fma	float-fma	survived	autosave-unload-reload	below-observation: Entity.moveEntity turns each fused sum into a float at once (sqrt_double returns float and distanceWalkedModified is a float) or only compares it in the step-up test, so the changed last bit is lost. A fused sum that reaches the state is detected: srv-b173-lz-fma-push, cli-b173-lz-fma-ray.
+b1.7.3	saves	save-b173-lz-fma	float-fma	survived	autosave-unload-reload	covered-elsewhere: The game rounds the fused sum to float at once, and here no trace keeps a walk where that moves the float. The same defect is detected where a case does: srv-b173-lz-fma (host-parts-tail) and cli-b173-lz-fma (fault-parts-data).
 b1.7.3	saves	save-b173-lz-gc-ref	gc-reference-timing	detected	all-entities-roundtrip	-
 b1.7.3	saves	save-b173-lz-hash-iter	hash-iteration-order	detected	scripted-world	-
 b1.7.3	saves	save-b173-lz-overflow	integer-overflow	detected	scripted-world	-
@@ -264,7 +267,7 @@ b1.7.3	seams	seams-b173-late-sound	sound-delay	detected	sound-above-and-below	-
 b1.7.3	seams	seams-b173-lz-clinit	class-init-order	detected	sound-steps-diagonal	-
 b1.7.3	seams	seams-b173-lz-crash-text	exception-text	detected	awt-text-seams	-
 b1.7.3	seams	seams-b173-lz-entity-order	entity-list-order	detected	sound-chased	-
-b1.7.3	seams	seams-b173-lz-fma	float-fma	survived	awt-text-seams	below-observation: Entity.moveEntity turns each fused sum into a float at once (sqrt_double returns float and distanceWalkedModified is a float) or only compares it in the step-up test, so the changed last bit is lost. A fused sum that reaches the state is detected: srv-b173-lz-fma-push, cli-b173-lz-fma-ray.
+b1.7.3	seams	seams-b173-lz-fma	float-fma	survived	awt-text-seams	covered-elsewhere: The game rounds the fused sum to float at once, and here no trace keeps a walk where that moves the float. The same defect is detected where a case does: srv-b173-lz-fma (host-parts-tail) and cli-b173-lz-fma (fault-parts-data).
 b1.7.3	seams	seams-b173-lz-hash-iter	hash-iteration-order	detected	awt-text-seams	-
 b1.7.3	seams	seams-b173-lz-identity-hash	identity-hash	not-activated	awt-text-seams	random-in-the-game: The order of identity hashes changes from run to run in the game itself, so no trace can keep it; the seam scripts write no statistics, the only place where this domain walks such a map.
 b1.7.3	seams	seams-b173-lz-overflow	integer-overflow	detected	awt-text-seams	-
@@ -290,14 +293,14 @@ b1.7.3	wire	wire-b173-extra-rng	rng-draw	detected	multi	-
 b1.7.3	wire	wire-b173-lz-clinit	class-init-order	detected	single	-
 b1.7.3	wire	wire-b173-lz-entity-order	entity-list-order	survived	rare	covered-elsewhere: One swapped update order; these traces keep final saved state or normalize tracker motion (N6). server-simulation, lighting, seams and render detect it.
 b1.7.3	wire	wire-b173-lz-exc-text	exception-text	not-activated	single	no-effect: The server passes the text as an argument of disconnect.genericReason, prints only that key to its log and sends no kick packet. The client shows the text, and cli-b173-lz-exc-text is detected (mp-fault-drops).
-b1.7.3	wire	wire-b173-lz-fma	float-fma	survived	single	below-observation: Entity.moveEntity turns each fused sum into a float at once (sqrt_double returns float and distanceWalkedModified is a float) or only compares it in the step-up test, so the changed last bit is lost. A fused sum that reaches the state is detected: srv-b173-lz-fma-push, cli-b173-lz-fma-ray.
+b1.7.3	wire	wire-b173-lz-fma	float-fma	survived	single	covered-elsewhere: The game rounds the fused sum to float at once, and here no trace keeps a walk where that moves the float. The same defect is detected where a case does: srv-b173-lz-fma (host-parts-tail) and cli-b173-lz-fma (fault-parts-data).
 b1.7.3	wire	wire-b173-lz-gc-ref	gc-reference-timing	survived	single	covered-elsewhere: A region file opened again changes only SizeOnDisk in level.dat, which this domain does not compare; saves detects it (all-entities-roundtrip).
 b1.7.3	wire	wire-b173-lz-overflow	integer-overflow	detected	multi	-
 b1.7.3	wire	wire-b173-lz-resize	collection-resize	not-activated	rare	not-reached: The size of the table changes the order only within about 8 chunks of a multiple of 256 chunks (4,096 blocks), and these worlds stay near the origin. Saves detects it at 4,096 blocks (night-fight-at-4096).
 b1.7.3	wire	wire-b173-lz-tick-tie	scheduled-tick-tie	detected	multi	-
 b1.7.3	wire	wire-b173-lz-tracker-iter	hash-iteration-order	detected	rare	-
 b1.7.3	wire	wire-b173-lz-widen	float-strictfp	not-activated	rare	not-reached: Wire sessions run with spawn-monsters=false, so no mob strafes on the server; player strafe input is computed by the client. server-simulation, client-simulation, saves and lighting detect it.
-b1.7.3	wire	wire-b173-mob-rot	dropped-packet-field	survived	single	normalized: 0x18 MobSpawn rot is normalized by WireNormalizer N6.
+b1.7.3	wire	wire-b173-mob-rot	dropped-packet-field	survived	single	covered-elsewhere: 0x18 MobSpawn rot is normalized by WireNormalizer N6. server-simulation writes the packet of a fixed mob and detects the same defect (srv-b173-mob-rot, host-parts-tail).
 b1.7.3	wire	wire-b173-swap-spawn-xy	swapped-field	detected	single	-
 b1.7.3	wire	wire-health	dropped-packet-field	detected	single	-
 b1.7.3	wire	wire-prechunk-z	dropped-packet-field	detected	single	-

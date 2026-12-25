@@ -93,14 +93,17 @@ def build(folder):
     classes.mkdir()
     exports = ["--add-exports", "java.base/jdk.internal.org.objectweb.asm=ALL-UNNAMED",
                "--add-exports", "java.base/jdk.internal.org.objectweb.asm.tree=ALL-UNNAMED"]
-    subprocess.run(["javac", "-J-Xmx1g", *exports, "-d", classes, HERE.parent / "HexDigest.java",
+    javac, twin = "javac", os.environ.get("WORLDLINE_TWIN_JAVA")
+    if twin and (Path(twin) / "lib/tools.jar").is_file():  # a Java 8 twin: its own javac, which has no modules
+        javac, exports = str(Path(twin) / "bin/javac"), ["-XDignore.symbol.file"]
+    subprocess.run([javac, "-J-Xmx1g", *exports, "-d", classes, HERE.parent / "HexDigest.java",
                     *agent_sources()], check=True)
     manifest = folder / "manifest"
     manifest.write_text("Premain-Class: AtlasAgent\n")
     subprocess.run(["jar", "cfm", folder / "lockstep-agent.jar", manifest, "-C", classes, "."], check=True)
     hook_classes = folder / "hook-classes"
     hook_classes.mkdir()
-    subprocess.run(["javac", "-J-Xmx1g", "-d", hook_classes, *sorted(HERE.glob("*Hooks.java"))], check=True)
+    subprocess.run([javac, "-J-Xmx1g", "-d", hook_classes, *sorted(HERE.glob("*Hooks.java"))], check=True)
     subprocess.run(["jar", "cf", folder / "hooks.jar", "-C", hook_classes, "."], check=True)
 
 

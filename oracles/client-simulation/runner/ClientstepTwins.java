@@ -41,6 +41,12 @@ final class ClientstepTwins {
     return preHeadless;
   }
 
+  /** Rewrites the class trees a release 8 twin launches from; a modular twin rewrites as it loads. */
+  void prepare(Path script) throws Exception {
+    if (!w.twin.isModular())
+      ensurePre(ClientstepConnectRun.connect(script), new ClientstepConnectRun(w, classes));
+  }
+
   /**
    * Runs both twins twice and returns the single agreed trace hash. At most two game JVMs of one case
    * run at once (the two runs of one twin); each takes a slot of the machine's budget (GameSlots). The
@@ -57,8 +63,7 @@ final class ClientstepTwins {
     official = w.officialJar();
     boolean connect = ClientstepConnectRun.connect(script);
     ClientstepConnectRun server = new ClientstepConnectRun(w, classes);
-    if (!w.twin.isModular())
-      ensurePre(connect, server);
+    prepare(script);
     List<Path> traces = new ArrayList<>(), directories = new ArrayList<>();
     // CLIENTSTEP_SEQUENTIAL=1: one game JVM at a time (each run is awaited before the next starts)
     boolean sequential = "1".equals(System.getenv("CLIENTSTEP_SEQUENTIAL"));
@@ -159,8 +164,7 @@ final class ClientstepTwins {
     String name = ClientstepWorkspace.stem(script);
     official = w.officialJar();
     boolean connect = ClientstepConnectRun.connect(script);
-    if (!w.twin.isModular())
-      ensurePre(connect, new ClientstepConnectRun(w, classes));
+    prepare(script);
     String execName = connect ? "connect-" + name : name;
     Path directory = w.out.resolve("runs/" + execName + "-official-cov");
     if (Files.exists(directory))

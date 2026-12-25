@@ -90,7 +90,7 @@ ATLAS_EXTRA = {
     "cli-b173-last-played": ("b1.7.3", "clientstep", "fault-parts-data", "nbt-tag",
                              "Write a level's LastPlayed under a fixed clock and read it back."),
     "cli-b173-star-fma": ("b1.7.3", "clientstep", "fault-parts-data", "float-fma",
-                          "Hash the coordinates of every star."),
+                          "None: every star corner is the same float (proof in sensitivity-sweep.md)."),
 
     # Domain 5: 1.2.5 client-simulation (9)
     "cli125-late-sound": ("1.2.5", "clientstep", "basics-125", "sound-delay",

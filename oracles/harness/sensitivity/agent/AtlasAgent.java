@@ -1,6 +1,7 @@
 import java.lang.instrument.ClassFileTransformer;
 import java.lang.instrument.Instrumentation;
 import java.net.URL;
+import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.security.ProtectionDomain;
@@ -49,6 +50,19 @@ public final class AtlasAgent implements ClassFileTransformer {
     LockstepAgent.premain(arguments, instrumentation);
   }
 
+  /** Whether the class comes from the workspace, or from TwinJava's stamped copy of it for a Java 8 twin. */
+  private static boolean mapped(Path resource, Path workspace, String file) {
+    if (resource.equals(workspace.resolve(file))) return true;
+    for (Path at = resource.getParent(); at != null && at.getFileName() != null; at = at.getParent()) {
+      String tree = at.getFileName().toString();
+      boolean inner = tree.equals("mapped-r8"), rewritten = tree.matches("pre-(headless|connect)-mapped");
+      if (inner || rewritten)
+        return Files.isRegularFile(inner ? at.resolve(".mapped-r8.stamp") : at.resolveSibling(tree + ".stamp"))
+            && resource.equals(at.resolve(file));
+    }
+    return false;
+  }
+
   @Override
   public byte[] transform(ClassLoader loader, String name, Class<?> type, ProtectionDomain domain, byte[] bytes) {
     if (name == null || !name.startsWith("net/minecraft/")) return null;
@@ -66,7 +80,7 @@ public final class AtlasAgent implements ClassFileTransformer {
         throw new IllegalStateException("expected a mapped class file: " + location);
       Path mapped = Paths.get(System.getProperty("sensitivity.mapped")).toRealPath();
       Path resource = Paths.get(location.toURI()).toRealPath();
-      if (!resource.equals(mapped.resolve(name + ".class")))
+      if (!mapped(resource, mapped, name + ".class"))
         throw new IllegalStateException("class outside mapped input: " + resource);
       ClassNode node = new ClassNode();
       new ClassReader(bytes).accept(node, 0);
