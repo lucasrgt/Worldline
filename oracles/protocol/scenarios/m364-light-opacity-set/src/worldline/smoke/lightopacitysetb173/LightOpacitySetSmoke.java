@@ -7,8 +7,13 @@ import java.security.MessageDigest;
 import java.time.Duration;
 import worldline.api.*;
 import worldline.b173server.*;
+import worldline.smoke.saved.SavedChunk;
 
-/** Places glass 20, leaves 18, and ice 79 and freezes distinct Packet51 sky-light nibbles. */
+/**
+ * Places glass 20, leaves 18, and ice 79 and freezes distinct Packet51 sky-light nibbles. A leaf is placed
+ * as 18:8, and the server's random ticks take the 8 away. So 18:8 is asked where no tick can come before:
+ * of the answer to the first leaf, and of the file for the second, whose player leaves with the placement.
+ */
 public final class LightOpacitySetSmoke {
   private LightOpacitySetSmoke() {
   }
@@ -25,7 +30,7 @@ public final class LightOpacitySetSmoke {
     B173DedicatedServer server =
         new B173DedicatedServer(jar, workspace, port, seed, timeout, 3, true);
     B173WireClient actor = new B173WireClient("127.0.0.1", port, user, timeout), reader = null;
-    BlockPosition top, west, east, log, glass, ice, leaf;
+    BlockPosition top, west, east, log, glass, ice, live, leaf;
     int column;
     BlockState glassBlock = new BlockState(20, 0), iceBlock = new BlockState(79, 0),
                leafBlock = new BlockState(18, 8);
@@ -34,7 +39,7 @@ public final class LightOpacitySetSmoke {
     try {
       server.boot();
       B173PlayerSeed.writeInventory(workspace, user, 4.5D, 60D, 4.5D, new int[] {0, 1, 2, 3, 4},
-          new int[] {1, 20, 79, 17, 18}, new int[] {32, 1, 1, 1, 1}, new int[] {0, 0, 0, 0, 0});
+          new int[] {1, 20, 79, 17, 18}, new int[] {32, 1, 1, 1, 2}, new int[] {0, 0, 0, 0, 0});
       actor.connect();
       actor.synchronizePose();
       require(actor.awaitInventory().occupiedSlots() == 5, "light-opacity inventory drift");
@@ -62,17 +67,21 @@ public final class LightOpacitySetSmoke {
       actor.selectHeldSlot(2);
       ice = place(actor, east, BlockFace.UP, 79);
       actor.selectHeldSlot(4);
+      live = place(actor, west, BlockFace.WEST, leafBlock);
+      RemoteWorldView view = worldline.test.WorldlineSmokeAwait.observe(actor, 40);
+      require(view.blockAt(glass.x(), glass.y(), glass.z()).equals(glassBlock)
+              && view.blockAt(ice.x(), ice.y(), ice.z()).equals(iceBlock),
+          "live light-opacity placement drift");
       leaf = BlockFace.UP.adjacent(log);
       actor.placeHeldBlock(log, BlockFace.UP);
-      actor.awaitBlock(leaf, leafBlock);
-      RemoteWorldView live = worldline.test.WorldlineSmokeAwait.observe(actor, 40);
-      require(live.blockAt(glass.x(), glass.y(), glass.z()).equals(glassBlock)
-              && live.blockAt(ice.x(), ice.y(), ice.z()).equals(iceBlock)
-              && live.blockAt(leaf.x(), leaf.y(), leaf.z()).equals(leafBlock),
-          "live light-opacity placement drift");
       actor.close();
       awaitPlayers(server, 0);
       server.save();
+      SavedChunk saved = SavedChunk.read(workspace, cx, cz);
+      require(saved.at(leaf).equals(leafBlock) && saved.at(glass).equals(glassBlock)
+              && saved.at(ice).equals(iceBlock) && saved.at(log).equals(new BlockState(17, 0)),
+          "saved light-opacity block drift: leaf " + saved.at(leaf) + ", glass " + saved.at(glass) + ", ice "
+              + saved.at(ice) + ", log " + saved.at(log));
       reader = new B173WireClient("127.0.0.1", port, user, timeout);
       reader.connect();
       reader.synchronizePose();
@@ -88,8 +97,7 @@ public final class LightOpacitySetSmoke {
               && after.blockAt(local(glass.x(), cx), glass.y(), local(glass.z(), cz))
                   .equals(glassBlock)
               && after.blockAt(local(ice.x(), cx), ice.y(), local(ice.z(), cz)).equals(iceBlock)
-              && after.blockAt(local(leaf.x(), cx), leaf.y(), local(leaf.z(), cz))
-                  .equals(leafBlock),
+              && after.blockAt(local(leaf.x(), cx), leaf.y(), local(leaf.z(), cz)).legacyId() == 18,
           "persisted light-opacity block drift");
       gSky = after.skyLightAt(local(glass.x(), cx), glass.y(), local(glass.z(), cz));
       lSky = after.skyLightAt(local(leaf.x(), cx), leaf.y(), local(leaf.z(), cz));
@@ -104,9 +112,9 @@ public final class LightOpacitySetSmoke {
           + ",west=" + cell(west, 1, 0) + ",glass=" + cell(glass, 20, 0) + ":sky" + gSky + ":block"
           + gBlk + ",east=" + cell(east, 1, 0) + ",ice=" + cell(ice, 79, 0) + ":sky" + iSky
           + ":block" + iBlk + ",log=" + cell(log, 17, 0) + ",leaves=" + cell(leaf, 18, 8) + ":sky"
-          + lSky + ":block" + lBlk + ",persisted=true,clients=2,disconnect=clean";
+          + lSky + ":block" + lBlk + ",answer=" + cell(live, 18, 8) + ",persisted=true,clients=2,disconnect=clean";
       String trace = "v1|server=official-b1.7.3|seed=" + seed
-          + "|fixture=raised-stone+glass20+oak17+leaves18+ice79|cause=packet15-item20+packet15-item18+packet15-item79|wire=packet53-glass20:0+packet53-leaves18:8+packet53-ice79:0|oracle=fresh-login-packet51-distinct-sky-light|"
+          + "|fixture=raised-stone+glass20+oak17+leaves18+ice79|cause=packet15-item20+packet15-item18+packet15-item79|wire=packet53-glass20:0+packet53-leaves18:8+packet53-ice79:0|oracle=saved-chunk-leaves18:8+fresh-login-packet51-distinct-sky-light|"
           + evidence;
       System.out.println("WORLDLINE_M364_SET=" + evidence);
       System.out.println("WORLDLINE_M364_TRACE=" + trace);
