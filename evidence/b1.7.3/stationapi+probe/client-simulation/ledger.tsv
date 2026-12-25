@@ -1,0 +1,4 @@
+# Case ledger of stationapi+probe/client-simulation: the latest result of each case under its input key.
+# Written case by case; see docs/reference/evidence.md#case-ledgers.
+case	result	key	commit	game.jdk	time	attempts	detail
+probe-surfaces	PASS	a730ea37e0e74988985a2b36929b5fcbde40e022a2ca0a0b81df5e96c1b9db22	fd98b34afeb2ee3b5dc5823162da283b6f6ab494	21.0.12+8-LTS	2026-12-24T06:40:53Z	PASS	
