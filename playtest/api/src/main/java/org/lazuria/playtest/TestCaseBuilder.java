@@ -50,9 +50,10 @@ public final class TestCaseBuilder {
         require(!runtimeOptions.containsKey(key), "runtime option is already configured");
         runtimeOptions.put(key, value); return this;
     }
-    public TestCase run(TestBody body) {
+    public TestCase run(TestBody body) { return run(null, body); }
+    TestCase run(GameSetup setup, TestBody body) {
         mutable(); if (body == null) throw new NullPointerException("body"); built = true;
-        return new TestCase(runtimeId, seed, mod, world, runtimeOptions, timeoutMillis, body);
+        return new TestCase(runtimeId, seed, mod, world, runtimeOptions, timeoutMillis, setup, body);
     }
     private void mutable() { if (built) throw new IllegalStateException("test case is already built"); }
     private static Path path(String value, String role) {

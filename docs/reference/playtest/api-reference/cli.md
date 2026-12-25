@@ -28,11 +28,14 @@ playtest doctor [--run] [--against REF]     # check a modpack without Gradle
 playtest lock                               # rewrite playtest.lock without Gradle
 playtest heal                               # heal a world copy without Gradle
 playtest migrate [--root=DIR]               # write playtest.toml from the old config files
+playtest export --world DIR --from X Y Z --to X Y Z --name NAME   # write a fixture file from a saved world
 ```
 
 `playtestDoctor` reads the mods without starting the game. `--run` also starts the game with the pack, and
-`--against REF` compares the pack with its version at a Git ref, such as `origin/main`. `playtest export` is
-planned for fixture capture once fixture runtime support lands. The modpack tasks are covered in
+`--against REF` compares the pack with its version at a Git ref, such as `origin/main`. `playtest export` also takes
+`--block ID=KEY` for each mod block and `--sources DIR` for a folder other than `src/playtest`; see
+[capture a structure](../../../guides/playtest/learn/worlds-and-fixtures.md#capture-a-structure-with-playtest-export).
+The modpack tasks are covered in
 [test a modpack](../../../guides/playtest/testing-a-modpack/modpacks.md) and
 [maintain a modpack](../../../guides/playtest/modpacks/maintain-a-modpack.md).
 
@@ -74,6 +77,7 @@ setting in [playtest.toml](../config-reference.md).
 | Option | Default | Effect |
 | --- | --- | --- |
 | `--seed=N` | `[runtime] seed`, else `173` | Seed of every test that doesn't set its own |
+| `--sources=DIR` | `src/playtest` | The folder of the project's `fixtures` and `environments` |
 | `--verify=N` | off | Runs each fixture test on `N` seeds and in four rotations; see [rotations](../../../guides/playtest/learn/rotations-and-sealed-areas.md) |
 | `--repeat=N` | `1` | Runs each test `N` times and fails when the runs differ |
 | `--runs=N` | `100` | Generated sequences per [state machine](../../../guides/playtest/learn/state-machines.md) test |

@@ -14,8 +14,8 @@ final class OfficialSpecsCommand {
     /** Options this process has answered, or names again with absolute paths. */
     private static final List<String> ANSWERED = List.of("--official", "--root", "--mod", "--mod-config", "--loader",
             "--provider", "--auto-runtime", "--acquire-runtime", "--use-project-mods", "--matrix", "--only",
-            "--without", "--classpath", "--world", "--artifacts", "--snapshots", "--runtime-lock", "--json",
-            "--junit", "--html");
+            "--without", "--classpath", "--world", "--artifacts", "--snapshots", "--sources", "--runtime-lock",
+            "--json", "--junit", "--html");
 
     private OfficialSpecsCommand() {}
 
@@ -47,7 +47,8 @@ final class OfficialSpecsCommand {
         }
         line.addAll(List.of("--provider=" + OfficialClientSpecs.PROVIDER, "--loader=" + loader,
                 "--world=" + absolute(parsed.world), "--artifacts=" + absolute(parsed.artifacts),
-                "--snapshots=" + absolute(parsed.snapshots), "--runtime-lock=" + absolute(parsed.runtimeLock),
+                "--snapshots=" + absolute(parsed.snapshots), "--sources=" + absolute(parsed.sources),
+                "--runtime-lock=" + absolute(parsed.runtimeLock),
                 "--json=" + absolute(parsed.json), "--junit=" + absolute(parsed.junit)));
         if (parsed.html != null) line.add("--html=" + absolute(parsed.html));
         if (specs.size() > 1) line.add("--classpath=" + String.join(File.pathSeparator,

@@ -11,11 +11,11 @@ public final class WorldlineExamplesSpec extends PlaytestSpec {
         describe("blocks", () -> {
             test("places glass", context -> {
                 context.setBlock(pos(8, 65, 8), block("b1.7.3:glass"));
-                expect(context.block(pos(8, 65, 8))).toEqual(block("b1.7.3:glass"));
+                expect(context.block(pos(8, 65, 8))).toBe(block("b1.7.3:glass"));
             }).tag("block");
             it("persists across a tick", context -> {
                 context.setBlock(pos(8, 65, 8), block("b1.7.3:glass")); context.tick();
-                expect(context.block(8, 65, 8)).toEqual(block("b1.7.3:glass"));
+                expect(context.block(8, 65, 8)).toBe(block("b1.7.3:glass"));
             });
         });
         describe("player", () -> {

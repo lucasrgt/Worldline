@@ -24,7 +24,7 @@ final class TestBatchRunner {
                     "collection failed: " + describe(failure), false);
         }
         boolean hasOnly = false; int selected = 0;
-        for (TestPlan plan : plans) hasOnly |= TestPlanExecutor.hasOnly(plan);
+        for (TestPlan plan : plans) hasOnly |= TestPlanExecutor.hasOnly(plan, options);
         for (TestPlan plan : plans) selected += TestPlanExecutor.select(plan, options, hasOnly).size();
         sink.runStarted(plans, selected);
         for (TestPlan plan : plans) sink.fileCollected(plan);

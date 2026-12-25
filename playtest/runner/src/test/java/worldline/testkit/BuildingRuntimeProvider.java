@@ -1,0 +1,70 @@
+package worldline.testkit;
+
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import org.lazuria.playtest.TestRuntimeProvider;
+import org.lazuria.playtest.TestRuntimeRequest;
+import org.lazuria.playtest.TestRuntimeSession;
+import worldline.api.AutomatedMinecraftRuntime;
+import worldline.api.BlockPosition;
+import worldline.api.BlockState;
+import worldline.api.GameEntity;
+import worldline.api.GamePlayer;
+import worldline.api.GameWorld;
+import worldline.api.ItemCensus;
+import worldline.api.RuntimeState;
+import worldline.api.WorldSource;
+
+/** Worlds that hold what is written to them and a clock, and nothing else. */
+final class BuildingRuntimeProvider implements TestRuntimeProvider {
+    int opened, closed;
+
+    @Override public String runtimeId() { return "b1.7.3"; }
+
+    @Override public TestRuntimeSession open(TestRuntimeRequest request) {
+        opened++;
+        World world = new World();
+        return new TestRuntimeSession() {
+            @Override public AutomatedMinecraftRuntime runtime() { return world; }
+            @Override public void close() { closed++; }
+        };
+    }
+
+    private static final class World implements AutomatedMinecraftRuntime, GameWorld {
+        private final Map<BlockPosition, BlockState> blocks = new HashMap<>();
+        private final GamePlayer player = new PlaytestContractTest.Player();
+        private long time;
+
+        @Override public void bootHeadless() {}
+        @Override public void loadWorld(WorldSource source) {}
+        @Override public void tick() { time++; }
+        @Override public RuntimeState state() { return RuntimeState.WORLD_LOADED; }
+        @Override public GameWorld world() { return this; }
+        @Override public GamePlayer player() { return player; }
+        @Override public void close() {}
+
+        @Override public long time() { return time; }
+        @Override public void setTime(long value) { time = value; }
+        @Override public BlockState block(BlockPosition at) { return blocks.getOrDefault(at, new BlockState(0, 0)); }
+        @Override public boolean setBlock(BlockPosition at, BlockState state) {
+            return !state.equals(blocks.put(at, state));
+        }
+        @Override public List<BlockPosition> build(Map<BlockPosition, BlockState> structure) {
+            blocks.putAll(structure);
+            return Collections.emptyList();
+        }
+        @Override public List<BlockPosition> blocksOutside(BlockPosition low, BlockPosition high) {
+            List<BlockPosition> found = new ArrayList<>();
+            for (BlockPosition at : blocks.keySet())
+                if (at.x() < low.x() || at.y() < low.y() || at.z() < low.z()
+                        || at.x() > high.x() || at.y() > high.y() || at.z() > high.z()) found.add(at);
+            return found;
+        }
+        @Override public List<GameEntity> entities() { return Collections.emptyList(); }
+        @Override public ItemCensus items() { return ItemCensus.empty(); }
+        @Override public ItemCensus blocks() { return ItemCensus.empty(); }
+    }
+}

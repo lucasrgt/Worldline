@@ -59,8 +59,8 @@ public final class B173Runtime implements SnapshotMinecraftRuntime, UiMinecraftR
     @Override
     public void tick() { lifecycle.tick(); }
 
-    /** Before {@link #loadWorld}: the test starts in the world its seed generates, not in the flat one. */
-    public void generateWorld() { replayable = false; backend.generate(); }
+    /** Before {@link #loadWorld}: the test starts in this world, not in the flat one. */
+    public void terrain(B173Terrain value) { replayable = false; backend.terrain(value); }
 
     /**
      * Adds the local player to the world's entities, so each tick moves it and lets it pick up

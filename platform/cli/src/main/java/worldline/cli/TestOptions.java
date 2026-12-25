@@ -22,6 +22,7 @@ final class TestOptions {
     final Path source; final String spec;
     Path mod, modConfig, root = Paths.get(""), world = Paths.get("worldline-test-world");
     Path artifacts = Paths.get("build/playtest/artifacts"), snapshots = Paths.get("snapshots");
+    Path sources = Paths.get("src", "playtest");
     Path runtimeLock = Paths.get(".worldline/official-runtime.lock");
     Path json = Paths.get("build/playtest/report.json"), junit = Paths.get("build/playtest/junit.xml");
     Path html;
@@ -53,6 +54,7 @@ final class TestOptions {
             else if (option.startsWith("--world=")) parsed.world = Paths.get(value(option));
             else if (option.startsWith("--artifacts=")) parsed.artifacts = Paths.get(value(option));
             else if (option.startsWith("--snapshots=")) parsed.snapshots = Paths.get(value(option));
+            else if (option.startsWith("--sources=")) parsed.sources = Paths.get(value(option));
             else if (option.startsWith("--runtime-lock=")) parsed.runtimeLock = Paths.get(value(option));
             else if (option.startsWith("--provider=")) {
                 parsed.providerName = value(option); parsed.providerExplicit = true;
@@ -100,7 +102,8 @@ final class TestOptions {
 
     RunnerOptions options() {
         RunnerOptions value = new RunnerOptions().provider(provider).world(world).artifacts(artifacts)
-                .snapshots(snapshots).runtimeLock(runtimeLock).seed(seed).retry(retry).bail(bail).line(line).ci(ci)
+                .snapshots(snapshots).sources(sources).verify(verify)
+                .runtimeLock(runtimeLock).seed(seed).retry(retry).bail(bail).line(line).ci(ci)
                 .allowOnly(allowOnly).updateSnapshots(update).minimize(minimize).shuffle(shuffle).file(file)
                 .passWithNoTests(allowEmpty).unicode(unicode).overlay(overlay).name(name).tag(tag);
         if (mod != null) value.mod(mod); if (timeout > 0) value.timeout(timeout); return value;

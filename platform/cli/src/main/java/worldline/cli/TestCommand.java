@@ -106,17 +106,15 @@ final class TestCommand {
         try (TestSpecLoader loader = new TestSpecLoader(parsed.source, parsed.classpath)) {
             List<PlaytestSpec> specs = loader.loadAll(parsed.spec);
             parsed.provider = provider(parsed, specs, loader.classLoader());
-            int rounds = Math.max(1, Math.max(parsed.repeat, parsed.verify));
+            int rounds = Math.max(1, parsed.repeat);
             TestRunResult result = null;
             for (int r = 0; r < rounds; r++) {
-                long savedSeed = parsed.seed;
-                if (parsed.verify > 1) parsed.seed = savedSeed + r;
                 RunnerOptions options = parsed.options();
                 List<TestReporter> reporters = parsed.reporters(output);
                 TestReporter reporter = reporters.size() == 1 ? reporters.get(0)
                         : new CompositeReporter(reporters.toArray(new TestReporter[0]));
                 try { result = new TestRunner().run(specs, options, reporter); }
-                finally { reporter.close(); parsed.seed = savedSeed; }
+                finally { reporter.close(); }
                 copyArtifactAliases(result);
                 if (!result.passed()) break;
             }

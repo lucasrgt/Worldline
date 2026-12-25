@@ -5,8 +5,10 @@ import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Random;
+import java.util.Set;
 import org.lazuria.playtest.SuiteDefinition;
 import org.lazuria.playtest.TestPlan;
 
@@ -17,38 +19,66 @@ final class TestPlanExecutor {
         List<CollectedTest> selected = select(plan, options, globalOnly);
         List<TestResult> results = new ArrayList<>(); List<SuiteDefinition> active = new ArrayList<>();
         String fatal = null;
-        for (int index = 0; index < selected.size(); index++) {
-            CollectedTest test = selected.get(index);
+        for (int index = 0; index < selected.size() && fatal == null; ) {
+            List<CollectedTest> unit = unit(selected, index);
             if (options.bail > 0 && control.failures >= options.bail) {
-                TestResult interrupted = terminal(test, index, plan.specName(), TestStatus.INTERRUPTED,
-                        "bail threshold reached", options.seed);
-                results.add(interrupted); sink.testFinished(interrupted);
-                control.progress.finished(interrupted); continue;
+                for (CollectedTest test : unit) finish(terminal(test, index++, plan.specName(),
+                        TestStatus.INTERRUPTED, "bail threshold reached", options.seed), results, sink, control);
+                continue;
             }
-            if (!test.skipped && !test.todo) try { transition(active, test.suites); }
-            catch (RuntimeException | Error failure) {
-                fatal = "suite hook failed: " + describe(failure); break;
+            List<TestResult> finished;
+            try {
+                if (!unit.get(0).skipped && !unit.get(0).todo) enter(active, unit.get(0));
+                for (CollectedTest test : unit) sink.testQueued(test.path);
+                finished = unit.get(0).batch != null && !unit.get(0).skipped
+                        ? new BatchExecutor(options, sink, control.progress).run(index, plan.specName(), unit,
+                                test -> enter(active, test))
+                        : Collections.singletonList(execute(index, plan.specName(), unit.get(0), options, sink,
+                                control.progress));
+            } catch (SuiteHookFailure failure) { fatal = failure.getMessage(); break; }
+            for (TestResult result : finished) {
+                finish(result, results, sink, control);
+                if (RuntimeIsolationException.class.getName().equals(result.errorType()))
+                    fatal = result.errorMessage();
             }
-            sink.testQueued(test.path);
-            TestResult result = execute(index, plan.specName(), test, options, sink, control.progress);
-            results.add(result);
-            for (java.nio.file.Path artifact : result.artifacts()) sink.artifactRecorded(test.path, artifact);
-            sink.testFinished(result);
-            control.progress.finished(result);
-            if (RuntimeIsolationException.class.getName().equals(result.errorType())) {
-                fatal = result.errorMessage(); break;
-            }
-            if (result.status() == TestStatus.FAILED || result.status() == TestStatus.INTERRUPTED)
-                control.failures++;
+            index += unit.size();
         }
         try { exit(active, 0); }
         catch (RuntimeException | Error failure) { fatal = append(fatal, "afterAll failed: " + describe(failure)); }
         return new TestRunResult(results, 0, fatal, true);
     }
 
+    /** The tests from {@code index} on that share a world: one, unless it is in a batch. */
+    private static List<CollectedTest> unit(List<CollectedTest> selected, int index) {
+        CollectedTest first = selected.get(index);
+        int end = index + 1;
+        while (first.batch != null && !first.skipped && end < selected.size()
+                && selected.get(end).batch == first.batch) end++;
+        return selected.subList(index, end);
+    }
+
+    private static void finish(TestResult result, List<TestResult> results, TestReporter sink, RunControl control) {
+        results.add(result);
+        for (java.nio.file.Path artifact : result.artifacts()) sink.artifactRecorded(result.path(), artifact);
+        sink.testFinished(result);
+        control.progress.finished(result);
+        if (result.status() == TestStatus.FAILED
+                || result.status() == TestStatus.INTERRUPTED && result.errorType() != null) control.failures++;
+    }
+
+    private static final class SuiteHookFailure extends RuntimeException {
+        private static final long serialVersionUID = 1L;
+        SuiteHookFailure(Throwable cause) { super("suite hook failed: " + describe(cause), cause); }
+    }
+
+    private static void enter(List<SuiteDefinition> active, CollectedTest test) {
+        try { transition(active, test.suites); }
+        catch (RuntimeException | Error failure) { throw new SuiteHookFailure(failure); }
+    }
+
     private TestResult execute(int index, String spec, CollectedTest test, RunnerOptions options,
             TestReporter reporter, RunnerProgress progress) {
-        TestSettings settings = TestSettings.resolve(test.definition.body(), options);
+        TestSettings settings = TestSettings.resolve(test.body, options);
         if (test.todo) return terminal(test, index, spec, TestStatus.TODO, "todo", settings.seed);
         if (test.skipped) return terminal(test, index, spec, TestStatus.SKIPPED, "skipped", settings.seed);
         try { settings.validate(options); }
@@ -58,7 +88,7 @@ final class TestPlanExecutor {
         String id = id(spec, test.path, index); ArtifactStore artifacts;
         try { artifacts = new ArtifactStore(options.artifacts, id); }
         catch (Exception failure) { return failure(test, index, spec, 0, 0, settings.seed, failure, null); }
-        int retries = Math.max(options.retry, test.definition.retries()); long duration = 0;
+        int retries = Math.max(options.retry, test.retries()); long duration = 0;
         AttemptOutcome last = null;
         AttemptExecutor executor = new AttemptExecutor(test, options, settings, artifacts);
         for (int attempt = 1; attempt <= retries + 1; attempt++) {
@@ -78,22 +108,39 @@ final class TestPlanExecutor {
         return failure(test, index, spec, duration, retries + 1, settings.seed, last.failure, artifacts);
     }
 
-    static boolean hasOnly(TestPlan plan) {
-        for (CollectedTest test : PlanIndex.collect(plan)) if (test.only) return true; return false;
+    static boolean hasOnly(TestPlan plan, RunnerOptions options) {
+        for (CollectedTest test : PlanIndex.collect(plan, options)) if (test.only) return true; return false;
     }
     static List<CollectedTest> select(TestPlan plan, RunnerOptions options, boolean hasOnly) {
-        List<CollectedTest> selected = new ArrayList<>();
-        for (CollectedTest test : PlanIndex.collect(plan)) {
-            if (hasOnly && !test.only) continue;
-            if (options.namePattern != null && !options.namePattern.matcher(test.path).find()) continue;
-            if (options.filePattern != null
-                    && !options.filePattern.matcher(test.definition.location().file()).find()) continue;
-            if (options.tag != null && !test.definition.tags().contains(options.tag)) continue;
-            if (options.line > 0 && test.definition.location().line() != options.line) continue;
-            selected.add(test);
-        }
-        if (options.shuffle) Collections.shuffle(selected, new Random(options.seed)); return selected;
+        List<CollectedTest> tests = PlanIndex.collect(plan, options), selected = new ArrayList<>();
+        Set<Object> batches = Collections.newSetFromMap(new IdentityHashMap<>());
+        for (CollectedTest test : tests)
+            if (test.batch != null && matches(test, options, hasOnly)) batches.add(test.batch);
+        for (CollectedTest test : tests)
+            if (test.batch == null ? matches(test, options, hasOnly) : batches.contains(test.batch)) selected.add(test);
+        return options.shuffle ? shuffled(selected, new Random(options.seed)) : selected;
     }
+
+    private static boolean matches(CollectedTest test, RunnerOptions options, boolean hasOnly) {
+        return (!hasOnly || test.only)
+                && (options.namePattern == null || options.namePattern.matcher(test.path).find())
+                && (options.filePattern == null
+                        || options.filePattern.matcher(test.definition.location().file()).find())
+                && (options.tag == null || test.definition.tags().contains(options.tag))
+                && (options.line <= 0 || test.definition.location().line() == options.line);
+    }
+
+    /** The tests of a batch stay together and in order. */
+    private static List<CollectedTest> shuffled(List<CollectedTest> tests, Random random) {
+        List<List<CollectedTest>> units = new ArrayList<>();
+        for (int index = 0; index < tests.size(); index += units.get(units.size() - 1).size())
+            units.add(unit(tests, index));
+        Collections.shuffle(units, random);
+        List<CollectedTest> result = new ArrayList<>();
+        for (List<CollectedTest> unit : units) result.addAll(unit);
+        return result;
+    }
+
     private static void transition(List<SuiteDefinition> active, List<SuiteDefinition> target) {
         int common = 0;
         while (common < active.size() && common < target.size() && active.get(common) == target.get(common)) common++;
@@ -109,17 +156,17 @@ final class TestPlanExecutor {
             for (int hook = hooks.size() - 1; hook >= 0; hook--) hooks.get(hook).run();
         }
     }
-    private static TestResult terminal(CollectedTest test, int index, String spec,
+    static TestResult terminal(CollectedTest test, int index, String spec,
             TestStatus status, String note, long seed) {
         return result(test, id(spec, test.path, index), spec, status, note, null, 0, 0, seed, null);
     }
-    private static TestResult failure(CollectedTest test, int index, String spec, long duration,
+    static TestResult failure(CollectedTest test, int index, String spec, long duration,
             int attempts, long seed, Throwable failure, ArtifactStore artifacts) {
         return result(test, id(spec, test.path, index), spec,
                 interrupted(failure) ? TestStatus.INTERRUPTED : TestStatus.FAILED,
                 null, failure, duration, attempts, seed, artifacts);
     }
-    private static TestResult result(CollectedTest test, String id, String spec, TestStatus status,
+    static TestResult result(CollectedTest test, String id, String spec, TestStatus status,
             String note, Throwable failure, long duration, int attempts, long seed, ArtifactStore artifacts) {
         TestResult.Builder builder = TestResult.builder(id, spec, test.path, test.definition.location());
         builder.status = status; builder.note = note; builder.durationMillis = duration;
@@ -149,7 +196,7 @@ final class TestPlanExecutor {
         for (Throwable value = failure; value != null; value = value.getCause())
             if (value instanceof InterruptedException) return true; return false;
     }
-    private static String id(String spec, String path, int index) {
+    static String id(String spec, String path, int index) {
         try {
             byte[] digest = MessageDigest.getInstance("SHA-256").digest(
                     (spec + "\n" + path + "\n" + index).getBytes(StandardCharsets.UTF_8));

@@ -11,6 +11,7 @@ final class Rules {
     private static final int NAMED = 5;
     private final GameContext context;
     private final List<Runnable> eachTick = new ArrayList<>();
+    private Runnable seal;
     private final List<Checks<?>> last = new ArrayList<>();
     private final List<Pulse> pulses = new ArrayList<>();
 
@@ -27,6 +28,9 @@ final class Rules {
         eachTick.add(rule);
     }
 
+    /** A rule that is not the test's own: it fails under its own name. */
+    void seal(Runnable rule) { seal = rule; }
+
     void atEnd(Checks<?> checks) { last.add(checks); }
 
     /** Takes the torch or lever at {@code source} away again when {@code ticks} ticks have run. */
@@ -37,6 +41,7 @@ final class Rules {
             pulses.remove(pulse);
             context.runtime().world().setBlock(pulse.source, new BlockState(0, 0));
         }
+        sealed();
         for (Runnable rule : new ArrayList<>(eachTick)) {
             Throwable failure = context.probe(rule);
             if (failure == null) continue;
@@ -45,7 +50,17 @@ final class Rules {
         }
     }
 
-    void finish() { for (Checks<?> checks : last) checks.last(); }
+    /** The rules of one test end with it; a pulse it began does not. */
+    void next() { eachTick.clear(); last.clear(); }
+
+    private void sealed() {
+        Throwable failure = seal == null ? null : context.probe(seal);
+        if (failure == null) return;
+        seal = null;
+        GameContext.raise(GameContext.told(failure, failure.getMessage() + ", at tick " + context.ticks()));
+    }
+
+    void finish() { sealed(); for (Checks<?> checks : last) checks.last(); }
 
     /** Ticks until nothing in the world is due to change, and returns how many ticks that took. */
     int settle(int maximum) {

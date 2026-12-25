@@ -24,7 +24,8 @@ public final class BlockAt implements Place {
     public BlockAt set(BlockType type) {
         if (type == null) throw new NullPointerException("type");
         context.flush();
-        if (!context.runtime().world().setBlock(pos, type.state()))
+        if (!context.runtime().world().setBlock(pos, type.state()) // which also says no when nothing changes
+                && !type.state().equals(context.runtime().world().block(pos)))
             throw new IllegalStateException("runtime rejected block write at " + pos);
         context.observe(pos);
         return this;
@@ -59,6 +60,7 @@ public final class BlockAt implements Place {
         return context.block(pos.x() + dx, pos.y() + dy, pos.z() + dz);
     }
     public BlockAt above() { return offset(0, 1, 0); }
+    public BlockAt above(int blocks) { return offset(0, blocks, 0); }
     public BlockAt below() { return offset(0, -1, 0); }
     public BlockAt north() { return offset(0, 0, -1); }
     public BlockAt south() { return offset(0, 0, 1); }
@@ -67,5 +69,5 @@ public final class BlockAt implements Place {
 
     GameContext context() { return context; }
 
-    @Override public String toString() { return "block at " + pos + ": " + Blocks.describe(state()); }
+    @Override public String toString() { return "block at " + context.name(pos) + ": " + Blocks.describe(state()); }
 }

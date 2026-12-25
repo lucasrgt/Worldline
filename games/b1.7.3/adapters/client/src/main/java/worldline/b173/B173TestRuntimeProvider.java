@@ -13,8 +13,8 @@ import org.lazuria.playtest.TestRuntimeSession;
 public final class B173TestRuntimeProvider implements TestRuntimeProvider {
     /** {@code player=ticked}: the game ticks the local player, as Playtest's game() asks. */
     public static final String PLAYER_OPTION = "player", PLAYER_TICKED = "ticked";
-    /** {@code world=generated}: the terrain of the seed in place of flat stone. */
-    static final String WORLD_OPTION = "world", WORLD_GENERATED = "generated";
+    /** {@code world=generated}, the terrain of the seed, or {@code world=empty}, in place of flat stone. */
+    static final String WORLD_OPTION = "world", WORLD_GENERATED = "generated", WORLD_EMPTY = "empty";
     @Override public String runtimeId() { return "b1.7.3"; }
 
     @Override public TestRuntimeSession open(TestRuntimeRequest request) throws Exception {
@@ -39,8 +39,10 @@ public final class B173TestRuntimeProvider implements TestRuntimeProvider {
 
     static void options(B173Runtime runtime, TestRuntimeRequest request) {
         String world = request.runtimeOption(WORLD_OPTION);
-        if (WORLD_GENERATED.equals(world)) runtime.generateWorld();
-        else if (world != null) throw new IllegalArgumentException("runtime option world must be generated");
+        if (WORLD_GENERATED.equals(world)) runtime.terrain(B173Terrain.GENERATED);
+        else if (WORLD_EMPTY.equals(world)) runtime.terrain(B173Terrain.EMPTY);
+        else if (world != null)
+            throw new IllegalArgumentException("runtime option world must be generated or empty");
     }
 
     private static final class Session implements TestRuntimeSession {

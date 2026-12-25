@@ -23,7 +23,7 @@ final class B173ClientBackend implements GameBackend, B173ModContext {
     private long rngSeed;
     private final B173ModHooks hooks = new B173ModHooks(this);
     private final B173Effects effects;
-    private boolean generated;
+    private B173Terrain terrain = B173Terrain.FLAT;
 
     B173ClientBackend(long seed, B173Engine engine, B173Scheduler scheduler) {
         this.seed = seed; this.engine = engine; this.scheduler = scheduler; rngSeed = seed;
@@ -35,7 +35,7 @@ final class B173ClientBackend implements GameBackend, B173ModContext {
 
     @Override
     public void loadWorld(WorldSource source) {
-        engine.open(source.path().getFileName().toString(), seed, generated);
+        engine.open(source.path().getFileName().toString(), seed, terrain);
         playerApi = new B173Player(this, client.thePlayer);
         worldApi = new B173World(this, playerApi);
         gui = new B173Gui(this);
@@ -71,8 +71,7 @@ final class B173ClientBackend implements GameBackend, B173ModContext {
         return Minecraft.class.getProtectionDomain().getCodeSource().getLocation().toString();
     }
 
-    /** The world to load is the one the seed generates, not the flat one. */
-    void generate() { generated = true; }
+    void terrain(B173Terrain value) { terrain = value; }
 
     B173Effects effects() { return effects; }
 

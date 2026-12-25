@@ -11,10 +11,10 @@ public interface B173Engine {
     Minecraft boot();
 
     /**
-     * Loads the world a test starts in, with the player standing in it: flat stone, or the terrain the
-     * seed generates, where the player stands on the surface at x 0 and z 0.
+     * Loads the world a test starts in, with the player standing in it: at x 8 and z 8 on y 64, or on the
+     * surface at x 0 and z 0 of generated terrain. Difficulty is peaceful.
      */
-    void open(String name, long seed, boolean generated);
+    void open(String name, long seed, B173Terrain terrain);
 
     /** Gives the player to the world, with the window in front and the mouse grabbed. */
     void play();

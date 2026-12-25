@@ -29,17 +29,25 @@ public enum Blocks implements BlockType, ItemType {
 
     /** Block ids are contiguous from air. */
     private static final Blocks[] BY_ID = values();
+    /** What the keys of the vanilla game start with. */
+    public static final String NAMESPACE = "b1.7.3:";
     private final int legacyId;
 
     Blocks(int legacyId) { this.legacyId = legacyId; }
 
-    @Override public String key() { return "b1.7.3:" + name().toLowerCase(Locale.ROOT); }
+    @Override public String key() { return NAMESPACE + name().toLowerCase(Locale.ROOT); }
     @Override public int legacyId() { return legacyId; }
     @Override public String toString() { return key(); }
 
     /** The vanilla block with this id, or null. */
     public static Blocks byId(int legacyId) {
         return legacyId >= 0 && legacyId < BY_ID.length ? BY_ID[legacyId] : null;
+    }
+
+    /** The vanilla block with this key, such as {@code b1.7.3:chest}, or null. */
+    public static Blocks find(String key) {
+        for (Blocks block : BY_ID) if (block.key().equals(key)) return block;
+        return null;
     }
 
     /** The key of a vanilla block, such as {@code b1.7.3:stone}, or the ids of any other. */

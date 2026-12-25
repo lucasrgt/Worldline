@@ -1,0 +1,10 @@
+# workshop 5 x 3 x 3
+0 0 0  b1.7.3:stone
+0 1 0  b1.7.3:chest  {Items: [{Slot: 0, id: 263, Count: 16}, {Slot: 26, id: 35, Count: 2, Damage: 14}]}
+1 0 1  b1.7.3:stone
+1 1 1  b1.7.3:torch:5
+2 0 0  b1.7.3:lit_furnace:3  {BurnTime: 1200, CookTime: 135, Items: [{Slot: 0, id: 15, Count: 4}, {Slot: 1, id: 263, Count: 8}]}
+3 0 0  b1.7.3:mob_spawner  {Delay: 600, EntityId: "Skeleton"}
+4 0 0  b1.7.3:stone
+4 0 1  b1.7.3:wall_sign:3  {Text1: "say \"hi\"", Text2: "50 % off"}
+4 0 2  b1.7.3:wool:14

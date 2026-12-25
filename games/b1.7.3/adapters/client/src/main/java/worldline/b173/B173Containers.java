@@ -42,6 +42,17 @@ final class B173Containers {
         return tag == null ? null : B173SavedData.of(tag);
     }
 
+    static boolean setSavedData(World world, BlockPosition position, Map<String, Object> data) {
+        if (data == null) throw new NullPointerException("data");
+        NBTTagCompound tag = tag(world, position);
+        if (tag == null) return false;
+        B173TagWriter.merge(tag, data);
+        TileEntity entity = world.getBlockTileEntity(position.x(), position.y(), position.z());
+        entity.readFromNBT(tag);
+        entity.onInventoryChanged();
+        return true;
+    }
+
     private static NBTTagCompound tag(World world, BlockPosition position) {
         TileEntity entity = world.getBlockTileEntity(position.x(), position.y(), position.z());
         if (entity == null) return null;

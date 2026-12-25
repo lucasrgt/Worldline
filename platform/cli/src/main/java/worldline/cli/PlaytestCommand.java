@@ -53,6 +53,9 @@ final class PlaytestCommand {
         if ("diff".equals(sub) && arguments.length == 5) {
             return diff(arguments[2], Paths.get(arguments[3]), Paths.get(arguments[4]), output);
         }
+        if ("export".equals(sub)) {
+            return ExportCommand.run(arguments, output, error);
+        }
         if (PlaytestCheckCommand.handles(sub)) {
             return PlaytestCheckCommand.run(arguments, output, error);
         }
@@ -232,6 +235,7 @@ final class PlaytestCommand {
                 "   or: worldline playtest diff <domain> <expected.trace> <actual.trace>")) {
             stream.println(line);
         }
+        stream.println(ExportCommand.USAGE);
         PlaytestCheckCommand.USAGE.forEach(stream::println);
         return code;
     }

@@ -1,5 +1,7 @@
 package org.lazuria.playtest;
 
+import worldline.api.BlockState;
+
 /** Evidence-backed versioned selector that never exposes obfuscated names. */
 public final class SemanticSelector implements ItemType {
     public enum Kind { BLOCK, ITEM, ENTITY, PACKET }
@@ -23,6 +25,7 @@ public final class SemanticSelector implements ItemType {
     public String evidence() { return evidence; }
     public Access access() { return access; }
     public Stability stability() { return stability; }
+    BlockState state() { return new BlockState(legacyId, Math.max(metadata, 0)); }
     public boolean writable() { return access == Access.READ_WRITE; }
     public SemanticSelector requireWrite() {
         if (!writable()) throw new IllegalStateException("WLTEST E2104: " + key

@@ -165,7 +165,7 @@ public final class PlaytestContractTest {
     }
     private static final class Divergence extends PlaytestSpec {
         @Override protected void define() {
-            test("block divergence", context -> expect(context.block(pos(1, 64, 2)))
+            test("block divergence", context -> expect(context.testContext().block(pos(1, 64, 2)))
                     .toEqual(new BlockState(20, 0)));
         }
     }
@@ -192,7 +192,7 @@ public final class PlaytestContractTest {
     }
     private static final class UnmappedWrite extends PlaytestSpec {
         @Override protected void define() {
-            test("raw block write", context -> context.setBlock(pos(1, 64, 2), new BlockState(20, 0)));
+            test("raw block write", ctx -> ctx.testContext().setBlock(pos(1, 64, 2), new BlockState(20, 0)));
         }
     }
     private static boolean contains(TestResult result, String name) {
@@ -286,7 +286,7 @@ public final class PlaytestContractTest {
             return ItemCensus.empty();
         }
     }
-    private static final class Player implements GamePlayer {
+    static final class Player implements GamePlayer {
         @Override public int id() {
             return 1;
         }
