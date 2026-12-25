@@ -474,5 +474,5 @@ r -
 c+ 10 4 6bed0ee1f6236a48
 fx 0 0 0 0
 d 10 blocks=3a423aaa1044f6f25fffea8b6b67b04c7a7ad09383c5d0402a30719f657db64c meta=2fc7e72010bc6c656febb0281d9b38eaf972626d5636d6fdc5acb521ccde01d9 light=e4ac729825799bed0c55529f2b2fad4f91832b789f5866587d5a2a8e0a971896
-threads Common-Cleaner,Timer_hack_thread,main
+threads Timer_hack_thread,main
 end 478

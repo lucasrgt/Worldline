@@ -4,13 +4,13 @@ domain=server-simulation
 official.server.sha256=033a127e4a25a60b038f15369c89305a3d53752242a1cff11ae964954e79ba4d
 official.client.sha256=af1fa04b8006d3ef78c7e24f8de4aa56f439a74d7f314827529062d5bab6db4c
 mapped.twin=retromcp-b1.7.3
-jdk=temurin-21.0.12+8
+jdk=temurin-1.8.0_514-b01
 variant=vanilla
-evidence.sha256=6aafef1d7d49c5302e35d468a14e4193722f9f74ff3715852776cb6cb1c1823e
-inputs=105 lockstep cases (27 earlier vanilla cases, 17 server-simulation tail cases, 12 rare-event and long-duration cases, 3 fault cases, 7 crowd cases of 16 to 64 players and 39 coverage-tail cases)
+evidence.sha256=72791314d3b0c3ab2e7323777fd23ab26cb3d528965b7dd7335bf8bff507b62a
+inputs=112 lockstep cases (27 earlier vanilla cases, 17 server-simulation tail cases, 12 rare-event and long-duration cases, 3 fault cases, 7 crowd cases of 16 to 64 players and 46 coverage-tail cases)
 twins=official,mapped
 divergence=0
-# JaCoCo 0.8.12 aggregate over the official server JAR across all 105 frozen scripts; see docs/reference/server-simulation.md.
+# JaCoCo 0.8.12 aggregate over the official server JAR across all 112 frozen scripts; see docs/reference/server-simulation.md.
 coverage.official.methods=2721/3288
 coverage.official.instructions=111477/125680
 coverage.official.branches=11035/12653

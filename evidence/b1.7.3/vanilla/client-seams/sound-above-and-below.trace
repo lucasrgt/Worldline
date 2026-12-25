@@ -1094,5 +1094,5 @@ sb setVolume BgMusic 3f400000
 d 88 blocks=1aa1ba9c1bd898a01b99b4b91aa07305f60249eb40c83fc3e54df57d1c00e18a meta=dbee610341f400d5f4cb98aa37f026d57729905fbe7994c3aab01a93eebdd509 light=ecfd6c19ba82b44f6543498836fd7b1d9583c8bd744ea272520747708ecc4dff
 i sound-opts 1.0 0.75
 sb cleanup
-threads Common-Cleaner,Timer_hack_thread,main
+threads Timer_hack_thread,main
 end 1098
