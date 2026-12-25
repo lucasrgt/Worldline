@@ -47,6 +47,9 @@ final class BuildingRuntimeProvider implements TestRuntimeProvider {
         @Override public GamePlayer player() { return player; }
         @Override public void close() {}
 
+        @Override public int blockId(String key) {
+            return key.equals("examplemod:pump") ? 200 : key.equals("examplemod:lamp") ? 201 : -1;
+        }
         @Override public long time() { return time; }
         @Override public void setTime(long value) { time = value; }
         @Override public BlockState block(BlockPosition at) { return blocks.getOrDefault(at, new BlockState(0, 0)); }

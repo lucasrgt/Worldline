@@ -8,6 +8,7 @@ import java.nio.file.StandardCopyOption;
 import java.util.List;
 import java.util.Map;
 import org.lazuria.playtest.PlaytestSpec;
+import org.lazuria.playtest.Registry;
 import org.lazuria.playtest.SuiteDefinition;
 import org.lazuria.playtest.TestCase;
 import org.lazuria.playtest.TestDefinition;
@@ -106,10 +107,11 @@ final class TestCommand {
         try (TestSpecLoader loader = new TestSpecLoader(parsed.source, parsed.classpath)) {
             List<PlaytestSpec> specs = loader.loadAll(parsed.spec);
             parsed.provider = provider(parsed, specs, loader.classLoader());
+            Registry registry = Registry.of(loader.extensions());
             int rounds = Math.max(1, parsed.repeat);
             TestRunResult result = null;
             for (int r = 0; r < rounds; r++) {
-                RunnerOptions options = parsed.options();
+                RunnerOptions options = parsed.options().registry(registry);
                 List<TestReporter> reporters = parsed.reporters(output);
                 TestReporter reporter = reporters.size() == 1 ? reporters.get(0)
                         : new CompositeReporter(reporters.toArray(new TestReporter[0]));

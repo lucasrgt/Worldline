@@ -35,11 +35,15 @@ public final class Expect {
     public static DroppedItemsExpectation given(DroppedItems actual) { return expect(actual).asSetup(); }
     public static ChunkExpectation given(ChunkAt actual) { return expect(actual).asSetup(); }
 
+    public static <T> Expectation<T> given(T actual) { return expect(actual).asSetup(); }
+
     /** The checks on it run once, when the test body returns. */
     public static BlockExpectation expectAtEnd(BlockAt actual) { return expect(actual).asLast(); }
     public static PlayerExpectation expectAtEnd(Player actual) { return expect(actual).asLast(); }
     public static RegionExpectation expectAtEnd(Region actual) { return expect(actual).asLast(); }
     public static DroppedItemsExpectation expectAtEnd(DroppedItems actual) { return expect(actual).asLast(); }
+    /** For something that reads the game itself, such as what {@code ctx.ext(type)} gives. */
+    public static <T> LiveExpectation<T> expectAtEnd(T actual) { return expectAtEnd(() -> actual); }
     public static <T> LiveExpectation<T> expectAtEnd(CheckedValue<T> value) { return expect(value).asLast(); }
 
     /** Runs every {@code s.expect} in the block, then fails once with all that failed. */

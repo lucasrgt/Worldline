@@ -2,7 +2,9 @@ package org.lazuria.playtest;
 
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import org.lazuria.playtest.vanilla.Blocks;
 import worldline.api.BlockFace;
 import worldline.api.BlockPosition;
@@ -21,6 +23,8 @@ public final class GameContext extends RunContext {
     private Checks<?> pending;
     private boolean prepared, resumed;
     private PlacedFixture fixture;
+    private final Registry registry = Registry.active();
+    private final Map<Class<?>, Object> extensions = new HashMap<>();
 
     private GameContext(TestContext context) { super(context); }
 
@@ -38,6 +42,7 @@ public final class GameContext extends RunContext {
         current.context = context;
         current.resumed = true;
         current.rules.next();
+        current.extensions.clear();
     }
 
     /** A hook as the runner calls it. */
@@ -221,6 +226,14 @@ public final class GameContext extends RunContext {
 
     private static String known(List<String> names) {
         return names.isEmpty() ? "" : "; the installed mods have " + String.join(", ", names);
+    }
+
+    /** What an extension added for its mod, such as {@code ctx.ext(Energy.class).at(cell)}; one per test. */
+    public <T> T ext(Class<T> type) {
+        if (type == null) throw new NullPointerException("type");
+        Object value = extensions.get(type);
+        if (value == null) extensions.put(type, value = registry.context(type, this));
+        return type.cast(value);
     }
 
     private WorldActions actions() { flush(); return new WorldActions(this); }

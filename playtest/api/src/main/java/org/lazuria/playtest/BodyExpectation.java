@@ -6,10 +6,10 @@ import worldline.api.GameEntity;
 import worldline.api.GamePosition;
 
 /** The assertions that the player and every other entity share. */
-public abstract class BodyExpectation<S extends BodyExpectation<S>> extends LiveChecks<S> {
+public abstract class BodyExpectation<T, S extends BodyExpectation<T, S>> extends HandleChecks<T, S> {
     private final GameContext world;
 
-    BodyExpectation(GameContext world) { this.world = world; }
+    BodyExpectation(GameContext world, T actual) { super(actual); this.world = world; }
 
     abstract GameEntity body();
     abstract int health();

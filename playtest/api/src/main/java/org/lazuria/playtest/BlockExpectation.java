@@ -4,13 +4,8 @@ import org.lazuria.playtest.vanilla.Blocks;
 import worldline.api.BlockState;
 
 /** Assertions on the block at one position. */
-public final class BlockExpectation extends LiveChecks<BlockExpectation> {
-    private final BlockAt actual;
-
-    BlockExpectation(BlockAt actual) {
-        if (actual == null) throw new NullPointerException("subject");
-        this.actual = actual;
-    }
+public final class BlockExpectation extends HandleChecks<BlockAt, BlockExpectation> {
+    BlockExpectation(BlockAt actual) { super(actual); }
 
     @Override BlockExpectation self() { return this; }
 

@@ -49,8 +49,9 @@ final class PlacedFixture {
             throw new IllegalStateException(cell.source == null ? unknown.getMessage()
                     : cell.source + ": " + unknown.getMessage(), unknown);
         }
-        return new BlockState(state.legacyId(),
-                Turns.metadata(state.legacyId(), state.metadata(), turn.quarters()));
+        return new BlockState(state.legacyId(), Blocks.byId(state.legacyId()) == null
+                ? Registry.active().turn(cell.block.key(), state.metadata(), turn.quarters())
+                : Turns.metadata(state.legacyId(), state.metadata(), turn.quarters()));
     }
 
     /** A block that a piston moves keeps its direction in its data too. */

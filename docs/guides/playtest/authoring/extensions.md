@@ -16,7 +16,7 @@ your mod with the same tools.
 
 | Part | Written as | Used in a test as |
 | --- | --- | --- |
-| Context extension | A class with a `TestContext` constructor | `ctx.ext(Energy.class).at(cell)` |
+| Context extension | A class with a `GameContext` constructor | `ctx.ext(Energy.class).at(cell)` |
 | Matchers | `@Matcher` methods; see [custom matchers](custom-matchers.md) | `expect(cell).to(EnergyMatchers::storesEnergy, 500)` |
 | Fixtures | Files in `playtest/fixtures/` | `game().fixture("examplemod:reactor_room")` |
 | Environments | Files in `playtest/environments/` | `game().environment("examplemod:blackout")` |
@@ -32,18 +32,40 @@ A context extension is a class that gets the test's [`ctx`](test-context.md) and
 package example;
 
 import org.lazuria.playtest.BlockAt;
-import org.lazuria.playtest.TestContext;
+import org.lazuria.playtest.GameContext;
 
 public final class Energy {
-    private final TestContext ctx;
+    private final GameContext ctx;
 
-    public Energy(TestContext ctx) {
+    public Energy(GameContext ctx) {
         this.ctx = ctx;
     }
 
     public EnergyCell at(BlockAt cell) {
-        return new EnergyCell(cell.pos(), cell.tileEntity().nbt("energy"), cell.tileEntity().nbt("capacity"));
+        return new EnergyCell(cell);
     }
+}
+```
+
+What `at` returns should keep the block and read it when asked. A copy of the values would still show the old ones when
+`within` checks again a tick later:
+
+```java title="src/playtest/java/example/EnergyCell.java"
+package example;
+
+import org.lazuria.playtest.BlockAt;
+import org.lazuria.playtest.Pos;
+
+public final class EnergyCell {
+    private final BlockAt block;
+
+    EnergyCell(BlockAt block) {
+        this.block = block;
+    }
+
+    public Pos pos() { return block.pos(); }
+    public int stored() { return (Integer) block.tileEntity().nbt("energy"); }
+    public int capacity() { return (Integer) block.tileEntity().nbt("capacity"); }
 }
 ```
 
@@ -78,8 +100,9 @@ north, east, south and west:
 registry.rotation("examplemod:pump", 2, 5, 3, 4);
 ```
 
-A block with a facing and no table fails the rotated test with
-`examplemod:pump has no rotation table; rotation 90 would keep it facing north`.
+Without a table, a block in the fixture with metadata other than 0 fails the rotated test with
+`examplemod:pump has no rotation table; rotation 90 would keep its metadata 2`. When a block's metadata is not a
+direction, say so with a table of no values: `registry.rotation("examplemod:lamp")`.
 
 ## Package an extension
 
@@ -117,7 +140,13 @@ examplemod-playtest/src/main/
 ```
 
 Fixtures and environments from an extension are named with your mod id, `examplemod:reactor_room`, so they never
-clash with the project's own.
+clash with the project's own. The extension class gives that id:
+
+```java
+@Override public String mod() {
+    return "examplemod";
+}
+```
 
 ## List extensions in playtest.toml
 

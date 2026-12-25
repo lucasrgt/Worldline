@@ -169,9 +169,10 @@ first divergence.
 | `expect(T actual)` | `Expectation<T>` |
 | `expect(Collection<E> actual)` | `ListExpectation<E>`, which adds `toAllMatch(test)` and `extracting(function)` |
 | `expect(() -> value)` | `LiveExpectation<T>`, which reads the value again for each check |
+| `expect(value).to(Type::matcher, ...)` | The same assertions, after a [matcher](../../../guides/playtest/authoring/custom-matchers.md) of your own; `notTo` passes when it fails |
 | `expect` of a block, region, player, inventory, entity, dropped items, sounds or chunk | The assertions of [game assertions](../../../guides/playtest/learn/game-assertions.md) |
-| `given(handle)` | The same assertions as a precondition: a miss fails with `Setup failed: ...` |
-| `expectAtEnd(handle)`, `expectAtEnd(() -> value)` | The same assertions, run once when the test body returns |
+| `given(handle)`, `given(T actual)` | The same assertions as a precondition: a miss fails with `Setup failed: ...` |
+| `expectAtEnd(handle)`, `expectAtEnd(T actual)`, `expectAtEnd(() -> value)` | The same assertions, run once when the test body returns |
 | `softly(s -> { s.expect(...)...; })` | `void`; runs every assertion, then fails once with all that failed |
 | `expect(WorldlineEvidence actual)` | `BehaviorExpectation` |
 | `expectThrown(Class<? extends RuntimeException> type, Runnable action)` | `void` |
@@ -301,6 +302,7 @@ test("a stick burns for 100 ticks", game().run(ctx -> {
 | `tick()`, `tick(int)` | `void` | Advances the game |
 | `tickTo(int t)` | `void` | Ticks until `ticks()` is `t`; a tick already passed fails with `tick 5 is in the past; the test is at tick 10` |
 | `ticks()` | `int` | Ticks this test has run; 0 when the body starts |
+| `ext(Class<T> type)` | `T` | What an [extension](../../../guides/playtest/authoring/extensions.md) registered for its mod; one object per test |
 
 `game()` also has `seed(String)`, which reads text as the Create World screen does, `timeout(ms)`, the limit of one
 attempt, `worldgen()`, which starts in generated terrain in place of flat stone, and `autoTick()`, `autoTick(max)` and

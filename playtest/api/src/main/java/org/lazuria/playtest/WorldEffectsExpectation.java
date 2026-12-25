@@ -1,13 +1,8 @@
 package org.lazuria.playtest;
 
 /** Assertions on the sounds or particles of the world. */
-public final class WorldEffectsExpectation extends LiveChecks<WorldEffectsExpectation> {
-    private final WorldEffects actual;
-
-    WorldEffectsExpectation(WorldEffects actual) {
-        if (actual == null) throw new NullPointerException("actual");
-        this.actual = actual;
-    }
+public final class WorldEffectsExpectation extends HandleChecks<WorldEffects, WorldEffectsExpectation> {
+    WorldEffectsExpectation(WorldEffects actual) { super(actual); }
 
     @Override WorldEffectsExpectation self() { return this; }
     @Override String subject() { return actual.kind(); }

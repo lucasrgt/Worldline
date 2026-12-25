@@ -69,7 +69,7 @@ public final class GameCaseBuilder {
 
     /** Starts in a named environment: one the spec declared, or a file in {@code src/playtest/environments}. */
     public GameCaseBuilder environment(String name) {
-        names.environments.checked(name);
+        names.environments.wanted(name);
         setup.environment = () -> names.environments.find(name); return this;
     }
 
@@ -80,7 +80,7 @@ public final class GameCaseBuilder {
 
     /** Builds a named structure first: one the spec declared, or a file in {@code src/playtest/fixtures}. */
     public GameCaseBuilder fixture(String name) {
-        names.fixtures.checked(name);
+        names.fixtures.wanted(name);
         setup.fixture = () -> names.fixtures.find(name); return this;
     }
 

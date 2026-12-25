@@ -112,6 +112,37 @@ public abstract class Matchers<T, S extends Matchers<T, S>> extends Checks<S> {
                 "value is not an instance of expected type", type));
     }
 
+    /** Passes when a {@link Matcher} of your own does: {@code to(EnergyMatchers::storesEnergy, 500)}. */
+    public final LiveExpectation<T> to(MatcherMethod.None<? super T> matcher) {
+        String call = MatcherMethod.call(matcher);
+        return live().check(() -> MatchResult.require(true, matcher.match(value()), call));
+    }
+    public final <A> LiveExpectation<T> to(MatcherMethod.One<? super T, A> matcher, A first) {
+        String call = MatcherMethod.call(matcher, first);
+        return live().check(() -> MatchResult.require(true, matcher.match(value(), first), call));
+    }
+    public final <A, B> LiveExpectation<T> to(MatcherMethod.Two<? super T, A, B> matcher, A first, B second) {
+        String call = MatcherMethod.call(matcher, first, second);
+        return live().check(() -> MatchResult.require(true, matcher.match(value(), first, second), call));
+    }
+
+    /** Passes when the matcher fails. */
+    public final LiveExpectation<T> notTo(MatcherMethod.None<? super T> matcher) {
+        String call = MatcherMethod.call(matcher);
+        return live().checkNot(() -> MatchResult.require(false, matcher.match(value()), call));
+    }
+    public final <A> LiveExpectation<T> notTo(MatcherMethod.One<? super T, A> matcher, A first) {
+        String call = MatcherMethod.call(matcher, first);
+        return live().checkNot(() -> MatchResult.require(false, matcher.match(value(), first), call));
+    }
+    public final <A, B> LiveExpectation<T> notTo(MatcherMethod.Two<? super T, A, B> matcher, A first, B second) {
+        String call = MatcherMethod.call(matcher, first, second);
+        return live().checkNot(() -> MatchResult.require(false, matcher.match(value(), first, second), call));
+    }
+
+    /** A matcher asks its value again after a tick, so the checks can wait from here on. */
+    LiveExpectation<T> live() { return new LiveExpectation<>(actual).like(this); }
+
     public final S toMatchSnapshot(String name) { return check(() -> SnapshotExpectation.match(name, value())); }
 
     private boolean number() { return value() instanceof Number; }

@@ -33,7 +33,7 @@ public final class EnergyMatchers implements PlaytestExtension {
 }
 ```
 
-The first parameter is the value under test; the others are the matcher's arguments. A `@Matcher` method must be
+The first parameter is the value under test; the others, two at most, are the matcher's arguments. A `@Matcher` method must be
 `public static` and return `MatchResult`, or the run stops before any test with
 `EnergyMatchers.storesEnergy: a @Matcher must be public static and return MatchResult`.
 
@@ -71,7 +71,8 @@ expect(ctx.ext(Energy.class).at(cell)).to(EnergyMatchers::storesEnergy, 500).wit
 expect(ctx.ext(Energy.class).at(cell)).notTo(EnergyMatchers::storesEnergy, 0);
 ```
 
-A negated matcher fails when the value is right, so it needs a message for that case too. Give `pass` one:
+Like every check that something is not there, `notTo` takes `throughout` but not `within`. A negated matcher fails when
+the value is right, so it needs a message for that case too. Give `pass` one:
 
 ```java
 if (cell.stored() == expected) return MatchResult.pass("energy cell at " + cell.pos() + " stores " + expected + " EU");
@@ -88,7 +89,7 @@ Without it, a failed `notTo` prints `expected storesEnergy(0) to fail`.
 | `MatchResult.fail(message)` | The value is wrong; `message` is the first line of the failure |
 | `.expected(text)` | Adds the `- Expected` line |
 | `.received(text)` | Adds the `+ Received` line |
-| `.at(pos)` | Marks the block in the report and in screenshots |
+| `.at(block)` | Names the block or position in the report |
 
 A matcher must not tick the game or change the world: it only reads. `within` and `throughout` call it after every
 tick, so a matcher that writes would change the result it checks.

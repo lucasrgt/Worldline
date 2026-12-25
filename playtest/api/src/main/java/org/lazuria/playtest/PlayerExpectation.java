@@ -3,10 +3,8 @@ package org.lazuria.playtest;
 import worldline.api.GameEntity;
 
 /** Assertions on the player. */
-public final class PlayerExpectation extends BodyExpectation<PlayerExpectation> {
-    private final Player actual;
-
-    PlayerExpectation(GameContext context, Player actual) { super(context); this.actual = actual; }
+public final class PlayerExpectation extends BodyExpectation<Player, PlayerExpectation> {
+    PlayerExpectation(GameContext context, Player actual) { super(context, actual); }
 
     @Override PlayerExpectation self() { return this; }
     @Override String subject() { return "player"; }

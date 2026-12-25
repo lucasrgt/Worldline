@@ -1,6 +1,5 @@
 package org.lazuria.playtest;
 
-import java.nio.file.Path;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
@@ -15,8 +14,6 @@ final class FixtureFile {
             Pattern.compile("(\\d+) +(\\d+) +(\\d+) +([^\\s:{]+:[^\\s:{]+)(?::(\\d+))?(?: +(\\{.*}))?");
 
     private FixtureFile() {}
-
-    static Fixture read(Path file) { return parse(file.getFileName().toString(), ProjectSources.lines(file)); }
 
     /** {@code file} names the lines in a message, such as {@code pump_line.fixture:4}. */
     static Fixture parse(String file, List<String> lines) {

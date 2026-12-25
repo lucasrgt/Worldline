@@ -86,6 +86,12 @@ public abstract class Checks<S extends Checks<S>> {
         else report(null);
     }
 
+    /** Takes over the reason, the precondition and the soft list of the checks before these. */
+    final S like(Checks<?> other) {
+        reason = other.reason; soft = other.soft; setup = other.setup;
+        return other.atEnd ? asLast() : self();
+    }
+
     final S softly(Soft list) { soft = list; return self(); }
     final S asSetup() { setup = true; return self(); }
     final S asLast() {

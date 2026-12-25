@@ -7,13 +7,8 @@ import java.util.function.Function;
 import java.util.function.Predicate;
 
 /** Assertions on the items lying in the world. */
-public final class DroppedItemsExpectation extends LiveChecks<DroppedItemsExpectation> {
-    private final DroppedItems actual;
-
-    DroppedItemsExpectation(DroppedItems actual) {
-        if (actual == null) throw new NullPointerException("actual");
-        this.actual = actual;
-    }
+public final class DroppedItemsExpectation extends HandleChecks<DroppedItems, DroppedItemsExpectation> {
+    DroppedItemsExpectation(DroppedItems actual) { super(actual); }
 
     @Override DroppedItemsExpectation self() { return this; }
     @Override String subject() { return "dropped items"; }

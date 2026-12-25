@@ -5,6 +5,7 @@ public final class LiveExpectation<T> extends Matchers<T, LiveExpectation<T>> {
     LiveExpectation(CheckedValue<T> value) { super(value, true); }
 
     @Override LiveExpectation<T> self() { return this; }
+    @Override LiveExpectation<T> live() { return this; }
 
     /** Ticks until the checks pass, at most {@code ticks} times; they run before the first tick too. */
     public LiveExpectation<T> within(int ticks) { return waitWithin(ticks); }

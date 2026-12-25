@@ -15,6 +15,7 @@ import worldline.mods.ModArtifact;
 import worldline.mods.ModLoader;
 import worldline.modtest.ModTestResult;
 import org.lazuria.playtest.ProjectSources;
+import org.lazuria.playtest.Registry;
 import org.lazuria.playtest.SnapshotExpectation;
 import org.lazuria.playtest.TestHook;
 import org.lazuria.playtest.TestObservation;
@@ -122,6 +123,7 @@ final class AttemptExecutor {
                         allowed == null && options.updateSnapshots);
                 SnapshotExpectation.install((name, value) -> store.match(test.path, name, value));
                 ProjectSources.install(options.sources);
+                Registry.install(options.registry);
                 world.prepare(test, context);
                 for (TestHook hook : test.beforeEach) hook.run(context);
                 context.phase("Test body");
@@ -131,6 +133,7 @@ final class AttemptExecutor {
             finally {
                 SnapshotExpectation.clear();
                 ProjectSources.clear();
+                Registry.clear();
                 if (context != null) {
                     try { context.phase("Cleanup"); }
                     catch (Throwable displayFailure) { failure = combine(failure, displayFailure); }

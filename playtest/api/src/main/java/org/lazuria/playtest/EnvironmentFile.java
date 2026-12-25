@@ -1,6 +1,5 @@
 package org.lazuria.playtest;
 
-import java.nio.file.Path;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
@@ -14,10 +13,10 @@ final class EnvironmentFile {
 
     private EnvironmentFile() {}
 
-    static Environment read(Path file) {
+    /** {@code file} names the lines in a message. */
+    static Environment parse(String file, List<String> lines) {
         Environment environment = Environment.DEFAULT;
         Set<String> keys = new HashSet<>();
-        List<String> lines = ProjectSources.lines(file);
         for (int index = 0; index < lines.size(); index++) {
             String line = lines.get(index).trim();
             if (line.isEmpty() || line.startsWith("#")) continue;
@@ -27,7 +26,7 @@ final class EnvironmentFile {
                 if (!keys.add(entry.group(1))) throw new IllegalArgumentException(entry.group(1) + " is set twice");
                 environment = with(environment, entry.group(1), entry.group(2));
             } catch (IllegalArgumentException failure) {
-                throw new IllegalStateException(ProjectSources.shown(file) + ":" + (index + 1) + ": "
+                throw new IllegalStateException(file + ":" + (index + 1) + ": "
                         + failure.getMessage(), failure);
             }
         }

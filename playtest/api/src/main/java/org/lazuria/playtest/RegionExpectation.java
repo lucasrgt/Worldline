@@ -6,14 +6,9 @@ import org.lazuria.playtest.vanilla.Blocks;
 import worldline.api.BlockState;
 
 /** Assertions on a box of blocks. */
-public final class RegionExpectation extends LiveChecks<RegionExpectation> {
+public final class RegionExpectation extends HandleChecks<Region, RegionExpectation> {
     private static final int LISTED = 10;
-    private final Region actual;
-
-    RegionExpectation(Region actual) {
-        if (actual == null) throw new NullPointerException("actual");
-        this.actual = actual;
-    }
+    RegionExpectation(Region actual) { super(actual); }
 
     @Override RegionExpectation self() { return this; }
     @Override String subject() { return "region"; }

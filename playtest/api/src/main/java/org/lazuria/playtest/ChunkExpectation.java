@@ -1,13 +1,8 @@
 package org.lazuria.playtest;
 
 /** Assertions on the blocks of a chunk. */
-public final class ChunkExpectation extends LiveChecks<ChunkExpectation> {
-    private final ChunkAt actual;
-
-    ChunkExpectation(ChunkAt actual) {
-        if (actual == null) throw new NullPointerException("actual");
-        this.actual = actual;
-    }
+public final class ChunkExpectation extends HandleChecks<ChunkAt, ChunkExpectation> {
+    ChunkExpectation(ChunkAt actual) { super(actual); }
 
     @Override ChunkExpectation self() { return this; }
     @Override String subject() { return actual.toString(); }

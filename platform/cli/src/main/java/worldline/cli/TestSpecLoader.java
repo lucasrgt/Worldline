@@ -11,11 +11,15 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Enumeration;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.ServiceLoader;
 import java.util.jar.JarEntry;
 import java.util.jar.JarFile;
 import javax.tools.JavaCompiler;
 import javax.tools.ToolProvider;
+import org.lazuria.playtest.PlaytestExtension;
 import org.lazuria.playtest.PlaytestSpec;
 
 /** Loads specs from a compiled class directory, a spec JAR, or a Java source directory. */
@@ -84,6 +88,18 @@ final class TestSpecLoader implements Closeable {
             specs.add(spec.getDeclaredConstructor().newInstance());
         }
         require(!specs.isEmpty(), "no PlaytestSpec classes discovered"); return specs;
+    }
+    /** The extensions among the specs, and those that a JAR on the classpath names in its services file. */
+    List<PlaytestExtension> extensions() throws ReflectiveOperationException, IOException {
+        Map<Class<?>, PlaytestExtension> found = new LinkedHashMap<>();
+        for (String candidate : classNames()) {
+            Class<?> type = Class.forName(candidate, false, loader);
+            if (PlaytestExtension.class.isAssignableFrom(type) && !Modifier.isAbstract(type.getModifiers()))
+                found.put(type, (PlaytestExtension) type.getDeclaredConstructor().newInstance());
+        }
+        for (PlaytestExtension named : ServiceLoader.load(PlaytestExtension.class, loader))
+            found.putIfAbsent(named.getClass(), named);
+        return new ArrayList<>(found.values());
     }
     private List<String> classNames() throws IOException {
         List<String> values = new ArrayList<>();

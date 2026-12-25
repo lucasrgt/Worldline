@@ -2,7 +2,9 @@ package worldline.testkit;
 
 import java.nio.file.Path;
 import java.nio.file.Paths;
+import java.util.Collections;
 import java.util.regex.Pattern;
+import org.lazuria.playtest.Registry;
 import org.lazuria.playtest.TestRuntimeProvider;
 
 /** Validated options for one deterministic runner invocation. */
@@ -18,6 +20,7 @@ public final class RunnerOptions {
     boolean timeoutOverride, overlay;
     Pattern namePattern, filePattern;
     String tag;
+    Registry registry = Registry.of(Collections.emptyList());
 
     public RunnerOptions provider(TestRuntimeProvider value) { provider = value; return this; }
     public RunnerOptions mod(Path value) { modPath = value; return this; }
@@ -28,6 +31,10 @@ public final class RunnerOptions {
     public RunnerOptions sources(Path value) { sources = required(value, "sources"); return this; }
     /** Runs each test of a fixture on this many seeds, in all four rotations; 0 runs it as it asks. */
     public RunnerOptions verify(int value) { verify = (int) bounded(value, 0, 1_000, "verify"); return this; }
+    /** What the extensions of the run offer; see {@link Registry#of}. */
+    public RunnerOptions registry(Registry value) {
+        if (value == null) throw new NullPointerException("registry"); registry = value; return this;
+    }
     public RunnerOptions runtimeLock(Path value) { runtimeLock = required(value, "runtime lock"); return this; }
     public RunnerOptions seed(long value) { seed = value; return this; }
     public RunnerOptions timeout(long value) {

@@ -1,13 +1,8 @@
 package org.lazuria.playtest;
 
 /** Assertions on the player's inventory. */
-public final class PlayerInventoryExpectation extends LiveChecks<PlayerInventoryExpectation> {
-    private final PlayerInventory actual;
-
-    PlayerInventoryExpectation(PlayerInventory actual) {
-        if (actual == null) throw new NullPointerException("actual");
-        this.actual = actual;
-    }
+public final class PlayerInventoryExpectation extends HandleChecks<PlayerInventory, PlayerInventoryExpectation> {
+    PlayerInventoryExpectation(PlayerInventory actual) { super(actual); }
 
     @Override PlayerInventoryExpectation self() { return this; }
     @Override String subject() { return "inventory"; }
