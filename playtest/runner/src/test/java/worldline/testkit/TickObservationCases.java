@@ -17,7 +17,9 @@ final class TickObservationCases {
             + "p 1 bob play chp=20 hp=7\ne 6 Pig 404ec00000000000 0\nw -1\nb 61 101 66 87 0\ne 7 Pig 0 0\n"
             + "t 2 time=2\nb 61 101 66 55 15\ni spawn 61 102 66 Pig 0 1\nend 2\n";
     private static final String CLIENT = "client-trace 1\norigin 0 64 0 player=0\nsetup time=0\n"
-            + "t 1 time=1\np 3fe0000000000000 4050 0 0 0 0 c3340000 0 g=0 hp=20\nb 3 64 0 55 14\n";
+            + "t 1 time=1\np 3fe0000000000000 4050 0 0 0 0 c3340000 0 g=0 hp=20\nb 3 64 0 55 14\n"
+            + "s step.grass 2\nf smoke 1\n"
+            + "t 2 time=2\n";
 
     private TickObservationCases() {
     }
@@ -44,6 +46,11 @@ final class TickObservationCases {
         holds(CLIENT, "block-at", "1", "3", "0", "0", "55", "14");
         holds(CLIENT, "player-at", "1", "player", "x=0.5", "yaw=-180", "hp=20");
         fails(CLIENT, "x is 0.5", "player-at", "1", "player", "x=1");
+        holds(CLIENT, "sound-at", "1", "step.grass");
+        holds(CLIENT, "particle-at", "1", "smoke", "1");
+        fails(CLIENT, "there are only step.grass 2", "sound-at", "1", "step.grass", "1");
+        fails(CLIENT, "there are none", "sound-at", "2", "step.grass");
+        fails(SERVER, "only a client trace", "sound-at", "1", "step.grass");
         refused("write observe block-at", "block-at", "x", "1", "1", "1", "1");
         refused("each one a whole number", "block-at", "1", "1", "1", "1", "stone");
         refused("write observe block-at", "block-at", "1", "1");
@@ -57,6 +64,9 @@ final class TickObservationCases {
                 .observeBlockAt(2, 1, 101, 0, 55, 15).observePlayerAt(1, "alice", "hp=20")
                 .observeEntitiesAt(1, "Pig", 1).observeLineAt(2, "i", "spawn").observeNoLine("e", "*", "Creeper")
                 .build();
+        require(Scenarios.scenario("sound").domain(EvidenceDomain.CLIENT_SIMULATION)
+                .observeSoundAt(3, "step.grass").build().observations().get(0)
+                .equals(ScenarioObservation.of("sound-at", List.of("3", "step.grass"))), "a sound in the API");
         List<String> failures = ObservationEvaluator.evaluate(scenario.observations(), SERVER, "", true);
         require(scenario.observations().size() == 5 && failures.isEmpty(), "the API: " + failures);
     }

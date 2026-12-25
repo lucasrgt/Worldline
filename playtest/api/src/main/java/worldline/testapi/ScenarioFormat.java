@@ -24,7 +24,7 @@ public final class ScenarioFormat {
     private static final Set<String> SHORTHAND_OPTIONS = Collections.unmodifiableSet(
             new HashSet<String>(Arrays.asList(
                     "seed", "ticks", "preload", "mobs", "anchor", "digest-every", "dimension",
-                    "mode", "world", "render", "difficulty", "entity-radius", "case", "scene",
+                    "mode", "world", "render", "difficulty", "entity-radius", "trace", "case", "scene",
                     "side", "graphics", "render-distance", "gui-scale", "time", "weather",
                     "partial-ticks", "screen", "hide-gui", "health", "air", "held",
                     "script-version", "nether", "pvp", "rand-seed", "dist-seed", "math-seed",

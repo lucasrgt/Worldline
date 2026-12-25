@@ -12,7 +12,8 @@ import java.util.TreeMap;
  * from the spawn point of a server, and all three from the origin of a client.
  */
 final class TickObservations {
-    static final List<String> KINDS = List.of("block-at", "player-at", "entities-at", "line-at", "no-line");
+    static final List<String> KINDS = List.of("block-at", "player-at", "entities-at", "sound-at",
+            "particle-at", "line-at", "no-line");
     private static final List<String> CLIENT_PLAYER = List.of("x", "y", "z", "mx", "my", "mz", "yaw", "pitch");
 
     private static final String BLOCK = "block-at TICK X Y Z ID [META]";
@@ -72,6 +73,8 @@ final class TickObservations {
             need(args, 3, "player-at TICK PLAYER KEY=VALUE...");
         } else if (kind.equals("entities-at")) {
             need(args, 3, "entities-at TICK NAME COUNT");
+        } else if (kind.equals("sound-at") || kind.equals("particle-at")) {
+            need(args, 2, kind + " TICK NAME [COUNT]");
         }
         if (!ticks.containsKey(tick)) {
             return at + "the run has no tick " + tick;
@@ -80,6 +83,8 @@ final class TickObservations {
             case "block-at" -> block(tick, rest);
             case "player-at" -> player(tick, rest);
             case "entities-at" -> entities(tick, rest);
+            case "sound-at" -> effects(tick, "s ", rest);
+            case "particle-at" -> effects(tick, "f ", rest);
             default -> ticks.get(tick).stream().anyMatch(line -> matches(line, rest)) ? null : "no such line";
         };
         return found == null ? null : at + found;
@@ -128,6 +133,22 @@ final class TickObservations {
         long count = overworld(ticks.get(tick)).stream().filter(line -> line.startsWith("e ")
                 && line.split(" ")[2].equals(args.get(0))).count();
         return count == Long.parseLong(args.get(1)) ? null : "there are " + count;
+    }
+
+    /** The sounds or the particles the game asked for in a tick of a client. */
+    private String effects(int tick, String prefix, List<String> args) {
+        if (!client) {
+            return "only a client trace has sounds and particles";
+        }
+        List<String> heard = ticks.get(tick).stream().filter(line -> line.startsWith(prefix))
+                .map(line -> line.substring(prefix.length())).toList();
+        for (String line : heard) {
+            String[] cell = line.split(" ");
+            if (cell[0].equals(args.get(0)) && (args.size() == 1 || cell[1].equals(args.get(1)))) {
+                return null;
+            }
+        }
+        return heard.isEmpty() ? "there are none" : "there are only " + String.join(", ", heard);
     }
 
     /** The lines of a server's tick before those of its nether; a client has one dimension at a time. */

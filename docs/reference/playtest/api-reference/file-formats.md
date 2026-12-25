@@ -253,6 +253,7 @@ ticks.
 | `difficulty` | `1` | 0 to 3 |
 | `digest-every` | `20` | Positive |
 | `entity-radius` | `12` | Positive |
+| `trace` | `1` | 1 to 4: how much the trace [records](../../client-simulation/formats.md#feel-observations-client-trace-2); from 2 on, each sound with its place, volume and pitch, and the camera |
 | `rand-seed` to `display-seed` | `101` to `106` | Random role seeds |
 
 Steps are `@` lines with ticks from 0 to `ticks`. Ops: `key`, `mouse`, `wheel`, `turn`, `look`,
@@ -342,10 +343,12 @@ builds the probe reproducibly and runs it `runs` times.
 | `block-at` | tick x y z id [meta] | The last `b` line of that block up to the tick has this id (and metadata) |
 | `player-at` | tick player key=value... | The player's `p` line in the tick has each value |
 | `entities-at` | tick name count | The tick has this number of `e` lines with the name |
+| `sound-at` | tick name [count] | A client asked for this sound in the tick, that many times when a count is given |
+| `particle-at` | tick name [count] | The same for a particle |
 | `line-at` | tick token... | A line of the tick starts with the tokens |
 | `no-line` | token... | No line of any tick starts with the tokens |
 
-The last five kinds read one tick of a `server-simulation`, `lighting` or `client-simulation` trace:
+The last seven kinds read one tick of a `server-simulation`, `lighting` or `client-simulation` trace:
 
 - The lines of a tick are those from its `t <tick>` line to the next one. Tick 0 is the setup.
 - `block-at` takes the coordinates of the script. In a server script `x` and `z` count from the spawn
@@ -355,6 +358,9 @@ The last five kinds read one tick of a `server-simulation`, `lighting` or `clien
 - `player` is the name or the number of a server's player; for a client write any word, such as `player`.
   A client's position has the keys `x`, `y`, `z`, `mx`, `my`, `mz`, `yaw` and `pitch`. A decimal can be
   written as a number, `x=0.5`, or as the bits in the trace.
+- `sound-at` takes the name the game uses, such as `step.grass`; doors, clicks and other world events are `x`
+  lines with a number, so check them with `line-at TICK x 1003`. `line-at TICK t screen=-` checks that no window is
+  open.
 - In `line-at` and `no-line` the token `*` stands for any one word, and `key=value` matches anywhere in
   the line.
 

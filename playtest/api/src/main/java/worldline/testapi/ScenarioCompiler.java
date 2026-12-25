@@ -83,18 +83,15 @@ public final class ScenarioCompiler {
         out.append("rand-seed ").append(scenario.option("rand-seed", "17320110701")).append('\n');
         out.append("dist-seed ").append(scenario.option("dist-seed", "17320110702")).append('\n');
         out.append("math-seed ").append(scenario.option("math-seed", "17320110703")).append('\n');
-        out.append("entity-seed ").append(scenario.option("entity-seed", "17320110704"))
-                .append('\n');
-        out.append("container-seed ").append(scenario.option("container-seed", "17320110705"))
-                .append('\n');
+        out.append("entity-seed ").append(scenario.option("entity-seed", "17320110704")).append('\n');
+        out.append("container-seed ").append(scenario.option("container-seed", "17320110705")).append('\n');
         if (version2) {
             out.append("nether-rand-seed ")
                     .append(scenario.option("nether-rand-seed", "17320110711")).append('\n');
             out.append("nether-dist-seed ")
                     .append(scenario.option("nether-dist-seed", "17320110712")).append('\n');
             if (scenario.option("nether") != null) {
-                out.append("nether ").append(parseBit(scenario.option("nether"), "nether"))
-                        .append('\n');
+                out.append("nether ").append(parseBit(scenario.option("nether"), "nether")).append('\n');
             }
             if (scenario.option("pvp") != null) {
                 out.append("pvp ").append(parseBit(scenario.option("pvp"), "pvp")).append('\n');
@@ -153,12 +150,18 @@ public final class ScenarioCompiler {
         out.append("seed ").append(seed).append('\n');
         out.append("world ").append(world).append('\n');
         out.append("render ").append(render).append('\n');
+        int trace = parsePositiveInt(scenario.option("trace", "1"), "trace");
+        if (trace > 4) {
+            throw new IllegalArgumentException("client trace must be 1..4: " + trace);
+        }
+        if (trace > 1) { // the first version has no such line, so old scenarios compile to the same script
+            out.append("trace ").append(trace).append('\n');
+        }
         out.append("rand-seed ").append(scenario.option("rand-seed", "101")).append('\n');
         out.append("dist-seed ").append(scenario.option("dist-seed", "102")).append('\n');
         out.append("math-seed ").append(scenario.option("math-seed", "103")).append('\n');
         out.append("entity-seed ").append(scenario.option("entity-seed", "104")).append('\n');
-        out.append("container-seed ").append(scenario.option("container-seed", "105"))
-                .append('\n');
+        out.append("container-seed ").append(scenario.option("container-seed", "105")).append('\n');
         out.append("display-seed ").append(scenario.option("display-seed", "106")).append('\n');
         out.append("difficulty ").append(difficulty).append('\n');
         out.append("ticks ").append(ticks).append('\n');

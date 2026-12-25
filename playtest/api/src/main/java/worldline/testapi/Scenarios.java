@@ -209,6 +209,11 @@ public final class Scenarios {
             return observe("entities-at", Integer.toString(tick), entityName, Integer.toString(count));
         }
 
+        /** A sound of a client run, such as {@code step.grass}. */
+        public Builder observeSoundAt(int tick, String sound) {
+            return observeTick("sound-at", tick, sound);
+        }
+
         /** The trace has a line with these tokens in a tick; {@code *} stands for any token. */
         public Builder observeLineAt(int tick, String first, String... tokens) {
             return observeTick("line-at", tick, first, tokens);

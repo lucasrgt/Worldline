@@ -25,7 +25,7 @@ The engine column names an [evidence domain](../domains.md), a loader variant fr
 ## Matrix
 
 <!-- worldline:parity-table -->
-42 capabilities: 17 `exists`, 11 `partial`, 14 `planned`.
+42 capabilities: 17 `exists`, 12 `partial`, 13 `planned`.
 
 | Capability | Engine | SDK surface | Status | Proof | Docs |
 | --- | --- | --- | --- | --- | --- |
@@ -38,7 +38,7 @@ The engine column names an [evidence domain](../domains.md), a loader variant fr
 | `client-spec-runtime` | `client-simulation` | `runtime.provider = "b1.7.3"`, `ctx.player()`, `ctx.block(pos)`, `ctx.setBlock(pos, state)` | exists | [`evidence/b1.7.3/vanilla/protocol/smokes/testkit-cycle/smoke.properties`](../../../evidence/b1.7.3/vanilla/protocol/smokes/testkit-cycle/smoke.properties) | [`docs/reference/playtest/api-reference/java-api.md`](api-reference/java-api.md) |
 | `client-ui-actions` | `client-simulation` | `ctx.ui()`, `GameUiQuery.click()`, `GameUiQuery.dragTo(target)`, `GameUiQuery.press(key)`, `ctx.awaitUi(query, ticks)` | exists | [`evidence/b1.7.3/vanilla/protocol/smokes/gui-actions/smoke.properties`](../../../evidence/b1.7.3/vanilla/protocol/smokes/gui-actions/smoke.properties) | [`docs/reference/playtest/api-reference/ui-and-runtime-api.md`](api-reference/ui-and-runtime-api.md) |
 | `client-input-and-clients` | `client-simulation` | `game().client()`, `ctx.input()`, `ctx.player(i).client()` | planned |  | [`docs/guides/playtest/learn/client-input.md`](../../guides/playtest/learn/client-input.md) |
-| `client-seams-observation` | `client-seams` | `ctx.sounds()`, `expect(sounds).toInclude(event)` | planned |  |  |
+| `client-seams-observation` | `client-seams` | `observe sound-at, particle-at`, `option trace`, `planned: ctx.sounds()` | partial | [`playtest/runner/src/test/java/worldline/testkit/PlaytestRunnerTest.java`](../../../playtest/runner/src/test/java/worldline/testkit/PlaytestRunnerTest.java) | [`docs/reference/playtest/api-reference/file-formats.md`](api-reference/file-formats.md) |
 | `lighting-spec-runtime` | `lighting` | `runtime.provider = "b1.7.3-server-light"`, `ctx.runtime()` | partial | [`evidence/b1.7.3/vanilla/protocol/smokes/b173-static-light-transport-cycle/smoke.properties`](../../../evidence/b1.7.3/vanilla/protocol/smokes/b173-static-light-transport-cycle/smoke.properties) | [`docs/reference/playtest/api-reference/ui-and-runtime-api.md`](api-reference/ui-and-runtime-api.md) |
 | `lighting-scenario` | `lighting` | `worldline-scenario 2 domain lighting`, `worldline playtest diff lighting` | exists | [`playtest/api/src/test/java/worldline/testapi/ScenarioApiTest.java`](../../../playtest/api/src/test/java/worldline/testapi/ScenarioApiTest.java) | [`docs/reference/playtest/api-reference/file-formats.md`](api-reference/file-formats.md) |
 | `wire-session-transcript` | `wire` | `worldline-scenario 2 domain protocol`, `wire/session.trace`, `worldline playtest diff protocol` | partial | [`playtest/runner/src/test/java/worldline/testkit/PlaytestRunnerTest.java`](../../../playtest/runner/src/test/java/worldline/testkit/PlaytestRunnerTest.java) | [`docs/reference/playtest/api-reference/file-formats.md`](api-reference/file-formats.md) |
