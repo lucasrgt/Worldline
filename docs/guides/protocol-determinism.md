@@ -370,6 +370,14 @@ the checked outcome stays exact. Each smoke's `MAP.md` gives its reason under `D
 | `m451-armor-reduction-set` | Up to four spawner zombies per cycle keep hitting while `heal` eats and while the next phase waits, so 8 golden apples and 8 pork could run out before the leather phase | 32 golden apples and 32 pork per session |
 | `b173-mushroom-random-tick-conformance-cycle` | The place handler sends the target Packet53 before the Packet103 that replaces the held stack, so the slot can be read stale right after the last placement appears | The driver waits up to 20 ticks for that Packet103 after each placement |
 | `m131-dual-dimension-session` | Same seed and Nether chunk as m130, with the same unseeded first spawn and un-reseeded `hellRNG` | `level.dat` spawn pinned to `(24, 64, 0)` before boot, as in m130 |
+| `m364-light-opacity-set`, `m209-leaves`, `m291-spruce-leaves`, `m292-birch-leaves` | `BlockLeaves.updateTick` takes the 8 from a placed leaf near a log, so a fresh login read `18:0` instead of `18:8` when a random tick came first (about 13% when the login comes 2.9 s after the placement) | The answer to a first leaf and the saved region file are checked; the second leaf is placed last, by a player who leaves with the placement, so no tick comes between |
+| `m454-peaceful-despawn-set` | The server updates an entity only with 32 loaded blocks around it and removes a mob at Peaceful only in its update. It loads 196 blocks around a spawn it draws without the seed, so in some runs a saved natural mob stood outside | `level.dat` spawn pinned to `(24, 64, 0)` before boot, as in m130; the removal is awaited on the server's own clock |
+| `m423-slimeball-set` | The server refuses a block where a body stands. The hunt for a slime sometimes ended with the player in the cell of the workbench, which was placed after it | The workbench is placed before the first slime |
+
+The three causes were shown on the official server. `m364`: the leaf read `18:0` 2.9 s after its
+placement. `m454`: with the spawn pinned far away, mobs at the edge stayed for 400 ticks and went as soon
+as the player came near enough to load the chunks around them. `m423`: the refused workbench was accepted
+once the player stepped out of its cell.
 
 Rejected proposals, each of which loosened a check: `m594` `hold<=5480` or `hold<=5600` (the poll
 could end before 2,400 ticks), `m555` accepting the first unlit sample, `m570` returning before the

@@ -22,6 +22,16 @@ Official server symbols:
 This map does not claim M435 natural identity without difficulty, loot,
 combat, spider type `52`, M363 skeleton pairing, or M390 spider pairing.
 
+Determinism: `World.updateEntityWithOptionalForce` updates an entity only with
+the chunks 32 blocks around it loaded, and `EntityMob.onUpdate` is what removes a
+mob at Peaceful. The official server loads 196 blocks around the world's spawn at
+its start and draws that spawn without the seed, so in some runs a natural mob
+that the Easy server saved stood where the Peaceful server never updated it. The
+smoke writes the spawn `24:64:0` before the first boot, as M133 does: every place
+within the 8 chunks where the Easy server puts mobs is then updated. A mob that a
+spawner makes at Peaceful goes in the server's next tick; the smoke waits 40 ticks
+of the server's own clock for that.
+
 Frozen trace:
 
 ```text

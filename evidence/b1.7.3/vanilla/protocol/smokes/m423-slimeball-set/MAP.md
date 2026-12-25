@@ -24,6 +24,9 @@ admits only size 1 slimes, so every kill is a size 1 kill and the only variation
 left is the drop roll: 19 kills miss with (1/3)^19 = 8.6e-10. Hunts whose slime
 escapes before it dies use the separate 64-hunt budget. The earlier proposal of
 30 kills was arbitrary.
+The workbench is placed before the first slime: the official
+`World.canBlockBePlacedAt` refuses a block where a body stands, and a hunt can end
+with the player in that cell.
 
 Frozen trace:
 
