@@ -29,16 +29,24 @@ public final class B173Runtime implements SnapshotMinecraftRuntime, UiMinecraftR
     private final long initialMillis;
     private final List<B173Action> actions = new ArrayList<>();
     private final B173Input input = new B173Input(this);
+    private final boolean replayable;
     private WorldSource source;
 
-    B173Runtime(long seed, long initialMillis) {
+    B173Runtime(long seed, long initialMillis) { this(seed, initialMillis, null); }
+
+    /** A session on a client that runs already; it has its own clock and files, and no snapshots. */
+    B173Runtime(long seed, B173Engine engine) { this(seed, 0L, engine); }
+
+    private B173Runtime(long seed, long initialMillis, B173Engine engine) {
         this.seed = seed;
         this.initialMillis = initialMillis;
         clock = new B173VirtualClock(initialMillis);
         files = new B173VirtualFileSystem();
         scheduler = new B173Scheduler();
-        backend = new B173ClientBackend(seed, clock, files, scheduler);
+        backend = new B173ClientBackend(seed, engine == null ? new B173ControlledEngine(clock, files) : engine,
+                scheduler);
         lifecycle = new ControlledMinecraftRuntime(backend);
+        replayable = engine == null;
     }
 
     @Override
@@ -55,12 +63,7 @@ public final class B173Runtime implements SnapshotMinecraftRuntime, UiMinecraftR
      * items, as in a playing client. The controlled fixtures leave it out and keep the player still.
      */
     public void joinPlayerToWorld() {
-        net.minecraft.src.World world = backend.client().theWorld;
-        if (world.loadedEntityList.contains(backend.client().thePlayer))
-            throw new IllegalStateException("player already joined the world");
-        if (!world.entityJoinedWorld(backend.client().thePlayer))
-            throw new IllegalStateException("world rejected the player");
-        B173Input.play(backend.client());
+        backend.play();
     }
 
     @Override
@@ -160,6 +163,7 @@ public final class B173Runtime implements SnapshotMinecraftRuntime, UiMinecraftR
     public RuntimeSnapshot snapshot() { return B173SnapshotCodec.encode(checkpoint()); }
 
     public B173Checkpoint checkpoint() {
+        if (!replayable) throw new IllegalStateException("snapshots need the controlled client");
         if (state() != RuntimeState.WORLD_LOADED || source == null) {
             throw new IllegalStateException("snapshot requires a loaded world");
         }

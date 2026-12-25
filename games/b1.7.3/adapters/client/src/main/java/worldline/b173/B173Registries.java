@@ -40,10 +40,10 @@ final class B173Registries {
     static TreeMap<String, String> entities() {
         @SuppressWarnings("unchecked")
         java.util.Map<Integer, Class<?>> byId = (java.util.Map<Integer, Class<?>>)
-                B173Reflect.get(EntityList.class, "IDtoClassMapping", null);
+                B173Reflect.get(EntityList.class, "@f:net/minecraft/src/EntityList:IDtoClassMapping", null);
         @SuppressWarnings("unchecked")
         java.util.Map<Class<?>, String> byClass = (java.util.Map<Class<?>, String>)
-                B173Reflect.get(EntityList.class, "classToStringMapping", null);
+                B173Reflect.get(EntityList.class, "@f:net/minecraft/src/EntityList:classToStringMapping", null);
         TreeMap<String, String> rows = new TreeMap<>();
         for (java.util.Map.Entry<Integer, Class<?>> entry : byId.entrySet()) {
             int id = entry.getKey();
@@ -91,11 +91,13 @@ final class B173Registries {
         StringBuilder inputs = new StringBuilder();
         if (recipe instanceof ShapedRecipes) {
             ShapedRecipes shaped = (ShapedRecipes) recipe;
-            Object shapedItems = B173Reflect.get(ShapedRecipes.class, "recipeItems", shaped);
+            Object shapedItems = B173Reflect.get(ShapedRecipes.class,
+                    "@f:net/minecraft/src/ShapedRecipes:recipeItems", shaped);
             for (ItemStack stack : (ItemStack[]) shapedItems) append(inputs, stack);
         } else if (recipe instanceof ShapelessRecipes) {
             ShapelessRecipes shapeless = (ShapelessRecipes) recipe;
-            Object looseItems = B173Reflect.get(ShapelessRecipes.class, "recipeItems", shapeless);
+            Object looseItems = B173Reflect.get(ShapelessRecipes.class,
+                    "@f:net/minecraft/src/ShapelessRecipes:recipeItems", shapeless);
             for (Object value : (java.util.List<?>) looseItems) append(inputs, (ItemStack) value);
         }
         if (inputs.length() == 0) return "none";

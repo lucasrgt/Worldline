@@ -107,6 +107,9 @@ public interface GameWorld {
         throw new UnsupportedOperationException("dropped item reads are not supported by this runtime");
     }
 
+    /** The names installed mods gave their blocks and items, for the message of a key nobody registered. */
+    default List<String> modNames() { return Collections.emptyList(); }
+
     /** The item id a mod registered under {@code key}, such as {@code examplemod:ruby}, or -1. */
     default int itemId(String key) {
         throw new UnsupportedOperationException("item keys are not supported by this runtime");

@@ -42,9 +42,9 @@ final class B173Boundaries {
             inGameHasFocus = true;
             mouseHelper.grabMouseCursor();
             displayGuiScreen(null);
-            B173Reflect.setInt(Minecraft.class, "leftClickCounter", this, 10000);
-            B173Reflect.setInt(Minecraft.class, "mouseTicksRan", this,
-                    B173Reflect.getInt(Minecraft.class, "ticksRan", this) + 10000);
+            B173Reflect.setInt(Minecraft.class, "@f:net/minecraft/client/Minecraft:leftClickCounter", this, 10000);
+            B173Reflect.setInt(Minecraft.class, "@f:net/minecraft/client/Minecraft:mouseTicksRan", this,
+                    B173Reflect.getInt(Minecraft.class, "@f:net/minecraft/client/Minecraft:ticksRan", this) + 10000);
         }
 
         @Override

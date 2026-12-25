@@ -2,7 +2,10 @@ package worldline.b173;
 
 import java.lang.reflect.Field;
 
-/** Checked reflective access to the mapped fields controlled by the adapter. */
+/**
+ * Checked reflective access to the fields controlled by the adapter. A field is named by a marker
+ * {@code @f:OWNER:NAME}, which the bytecode remappers translate for the official client.
+ */
 final class B173Reflect {
     private B173Reflect() {}
 
@@ -33,7 +36,7 @@ final class B173Reflect {
 
     private static Field field(Class<?> owner, String name) {
         try {
-            Field field = owner.getDeclaredField(name);
+            Field field = owner.getDeclaredField(name.substring(name.lastIndexOf(':') + 1));
             field.setAccessible(true);
             return field;
         } catch (ReflectiveOperationException error) {

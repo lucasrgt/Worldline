@@ -1,5 +1,6 @@
 package worldline.b173;
 
+import net.minecraft.client.Minecraft;
 import net.minecraft.src.Entity;
 import net.minecraft.src.EntityPlayer;
 import net.minecraft.src.EntityPlayerSP;
@@ -31,7 +32,7 @@ public final class B173MovementTrace {
 
     /** Runs every scenario and returns {@code name:tick;tick;...|name:...}. */
     public static String trace(B173Runtime runtime) {
-        B173Boundaries.Client client = runtime.backend().client();
+        Minecraft client = runtime.backend().client();
         World world = client.theWorld;
         EntityPlayerSP player = client.thePlayer;
         MovementInput previous = player.movementInput;
@@ -110,7 +111,7 @@ public final class B173MovementTrace {
         player.motionX = 0D; player.motionY = 0D; player.motionZ = 0D;
         player.onGround = false; player.isCollidedHorizontally = false;
         player.isInWeb = false; player.fire = 0;
-        B173Reflect.setFloat(Entity.class, "fallDistance", player, 0F);
+        B173Reflect.setFloat(Entity.class, "@f:net/minecraft/src/Entity:fallDistance", player, 0F);
     }
 
     private static String bits(double value) {

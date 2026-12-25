@@ -23,8 +23,16 @@ final class B173ModKeys {
         put(items, key, itemId);
     }
 
-    int blockId(String key) { Integer value = blocks.get(key); return value == null ? -1 : value; }
-    int itemId(String key) { Integer value = items.get(key); return value == null ? -1 : value; }
+    /** The id a mod named here, or that of the block an installed mod gave this name; -1 for none. */
+    int blockId(String key) {
+        Integer value = blocks.get(key);
+        return value != null ? value : items.containsKey(key) || key.indexOf(':') < 1 ? -1 : B173ModNames.block(key);
+    }
+
+    int itemId(String key) {
+        Integer value = items.get(key);
+        return value != null ? value : blocks.containsKey(key) || key.indexOf(':') < 1 ? -1 : B173ModNames.item(key);
+    }
 
     private void put(Map<String, Integer> ids, String key, int id) {
         if (blocks.containsKey(key) || items.containsKey(key) || ids.containsValue(id))

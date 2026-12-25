@@ -1,12 +1,13 @@
 package worldline.api;
 
-/** Immutable Beta block ID and metadata pair. */
+/** Immutable block ID and metadata pair. The game itself has IDs up to 255; StationAPI gives mods higher ones. */
 public final class BlockState {
+    private static final int MAX_ID = 0xFFFF;
     private final int legacyId;
     private final int metadata;
 
     public BlockState(int legacyId, int metadata) {
-        if (legacyId < 0 || legacyId > 255) throw new IllegalArgumentException("block ID must be 0..255");
+        if (legacyId < 0 || legacyId > MAX_ID) throw new IllegalArgumentException("block ID must be 0.." + MAX_ID);
         if (metadata < 0 || metadata > 15) throw new IllegalArgumentException("metadata must be 0..15");
         this.legacyId = legacyId;
         this.metadata = metadata;

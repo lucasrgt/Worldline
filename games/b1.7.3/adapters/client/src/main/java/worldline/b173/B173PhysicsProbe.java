@@ -1,5 +1,6 @@
 package worldline.b173;
 
+import net.minecraft.client.Minecraft;
 import net.minecraft.src.Entity;
 import net.minecraft.src.EntityPlayerSP;
 import net.minecraft.src.World;
@@ -14,7 +15,7 @@ public final class B173PhysicsProbe {
 
     public static SlowBlocks slowBlocks(B173Runtime runtime, int ticks) {
         require(runtime != null && ticks > 0 && ticks <= 32, "invalid slow-block probe");
-        B173Boundaries.Client client = runtime.backend().client();
+        Minecraft client = runtime.backend().client();
         World world = client.theWorld; EntityPlayerSP player = client.thePlayer;
         corridor(world, 1, 0); int air = horizontal(player, ticks);
         corridor(world, 1, 30); int web = horizontal(player, ticks);
@@ -26,7 +27,7 @@ public final class B173PhysicsProbe {
 
     public static LadderClimb ladder(B173Runtime runtime, int ticks) {
         require(runtime != null && ticks > 0 && ticks <= 32, "invalid ladder probe");
-        B173Boundaries.Client client = runtime.backend().client();
+        Minecraft client = runtime.backend().client();
         World world = client.theWorld; EntityPlayerSP player = client.thePlayer;
         ladderFixture(world, false); int air = vertical(player, ticks);
         ladderFixture(world, true); int climb = vertical(player, ticks);
@@ -77,7 +78,7 @@ public final class B173PhysicsProbe {
         player.motionX = 0D; player.motionY = 0D; player.motionZ = 0D;
         player.onGround = true; player.isCollidedHorizontally = false;
         player.isInWeb = false;
-        B173Reflect.setFloat(Entity.class, "fallDistance", player, 0F);
+        B173Reflect.setFloat(Entity.class, "@f:net/minecraft/src/Entity:fallDistance", player, 0F);
     }
 
     private static int milli(double value) { return (int) Math.round(value * 1000D); }

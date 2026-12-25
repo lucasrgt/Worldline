@@ -59,11 +59,11 @@ final class B173Screens {
             throw new IllegalArgumentException("button index out of range: " + node.index());
         GuiButton button = (GuiButton) controls.get(node.index());
         return new GameUiBounds(button.xPosition, button.yPosition,
-                B173Reflect.getInt(GuiButton.class, "width", button),
-                B173Reflect.getInt(GuiButton.class, "height", button));
+                B173Reflect.getInt(GuiButton.class, "@f:net/minecraft/src/GuiButton:width", button),
+                B173Reflect.getInt(GuiButton.class, "@f:net/minecraft/src/GuiButton:height", button));
     }
 
     private static List<?> controls(GuiScreen screen) {
-        return (List<?>) B173Reflect.get(GuiScreen.class, "controlList", screen);
+        return (List<?>) B173Reflect.get(GuiScreen.class, "@f:net/minecraft/src/GuiScreen:controlList", screen);
     }
 }

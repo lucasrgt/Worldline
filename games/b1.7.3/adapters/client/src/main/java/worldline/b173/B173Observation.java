@@ -77,16 +77,19 @@ public final class B173Observation {
                 + selectedSlot + ":" + blockColumn[0] + ":" + blockColumn[1];
     }
 
-    static B173Observation capture(B173Boundaries.Client client, long rngSeed) {
+    static B173Observation capture(Minecraft client, long rngSeed) {
         World world = client.theWorld;
         if (world == null) throw new IllegalStateException("world is not loaded");
         return new B173Observation(
-                B173Reflect.getInt(Minecraft.class, "ticksRan", client), world.getWorldTime(),
-                rngSeed, B173Reflect.getLong(Minecraft.class, "systemTime", client),
+                B173Reflect.getInt(Minecraft.class,
+                        "@f:net/minecraft/client/Minecraft:ticksRan", client), world.getWorldTime(),
+                rngSeed, B173Reflect.getLong(Minecraft.class, "@f:net/minecraft/client/Minecraft:systemTime", client),
                 world.loadedEntityList.size(),
-                B173Reflect.getInt(RenderGlobal.class, "cloudOffsetX", client.renderGlobal),
-                B173Reflect.getInt(GuiIngame.class, "updateCounter", client.ingameGUI),
-                B173Reflect.getInt(EntityRenderer.class, "rendererUpdateCount", client.entityRenderer),
+                B173Reflect.getInt(RenderGlobal.class,
+                        "@f:net/minecraft/src/RenderGlobal:cloudOffsetX", client.renderGlobal),
+                B173Reflect.getInt(GuiIngame.class, "@f:net/minecraft/src/GuiIngame:updateCounter", client.ingameGUI),
+                B173Reflect.getInt(EntityRenderer.class,
+                        "@f:net/minecraft/src/EntityRenderer:rendererUpdateCount", client.entityRenderer),
                 Double.doubleToLongBits(client.thePlayer.posX),
                 Double.doubleToLongBits(client.thePlayer.posY),
                 Double.doubleToLongBits(client.thePlayer.posZ), client.thePlayer.health,

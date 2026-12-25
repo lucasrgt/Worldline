@@ -1,6 +1,7 @@
 package org.lazuria.playtest;
 
 import java.nio.file.Path;
+import java.util.List;
 import worldline.api.AutomatedMinecraftRuntime;
 import worldline.api.BlockPosition;
 import worldline.api.GameUi;
@@ -84,9 +85,13 @@ public final class GameContext {
         int id = kind == SemanticSelector.Kind.ITEM ? runtime().world().itemId(key) : -1;
         if (id < 0) id = runtime().world().blockId(key);
         if (id < 0) throw new IllegalArgumentException("WLTEST E2101: no promoted mapping or loaded mod key for "
-                + key);
+                + key + known(runtime().world().modNames()));
         return new SemanticSelector(key, kind, id, 0, "mod", SemanticSelector.Access.READ_ONLY,
                 SemanticSelector.Stability.EXPERIMENTAL);
+    }
+
+    private static String known(List<String> names) {
+        return names.isEmpty() ? "" : "; the installed mods have " + String.join(", ", names);
     }
 
     void defer(BlockCheck check) { flush(); pending = check; }

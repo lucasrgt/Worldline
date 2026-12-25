@@ -2,6 +2,7 @@ package worldline.b173;
 
 import java.lang.reflect.Field;
 import java.security.MessageDigest;
+import net.minecraft.client.Minecraft;
 import net.minecraft.src.ChunkCoordinates;
 import net.minecraft.src.EntityPlayerSP;
 import net.minecraft.src.TextureCompassFX;
@@ -14,7 +15,7 @@ public final class B173CompassProbe {
 
     public static String trace(B173Runtime runtime) {
         require(runtime != null, "runtime is required");
-        B173Boundaries.Client client = runtime.backend().client();
+        Minecraft client = runtime.backend().client();
         World world = client.theWorld; EntityPlayerSP player = client.thePlayer;
         ChunkCoordinates spawn = world.getSpawnPoint(); double y = player.posY;
         String east0 = sample(client, player, spawn.x + 16.5D, y, spawn.z + 0.5D, 0F);
@@ -30,7 +31,7 @@ public final class B173CompassProbe {
                 + ",west0=" + west0 + ",west180=" + west180;
     }
 
-    private static String sample(B173Boundaries.Client client, EntityPlayerSP player,
+    private static String sample(Minecraft client, EntityPlayerSP player,
             double x, double y, double z, float yaw) {
         player.setLocationAndAngles(x, y, z, yaw, 0F);
         TextureCompassFX texture = new TextureCompassFX(client); texture.onTick();

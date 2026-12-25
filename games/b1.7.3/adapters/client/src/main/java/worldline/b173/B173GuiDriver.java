@@ -55,8 +55,10 @@ final class B173GuiDriver {
         if (GameUiNode.BUTTON.equals(node.role())) return B173Screens.bounds(screen(), node);
         if (!GameUiNode.SLOT.equals(node.role())) throw new IllegalArgumentException("no vanilla bounds for " + node);
         GuiContainer screen = ui.container(); Slot slot = slot(screen, node.index());
-        int left = (screen.width - B173Reflect.getInt(GuiContainer.class, "xSize", screen)) / 2;
-        int top = (screen.height - B173Reflect.getInt(GuiContainer.class, "ySize", screen)) / 2;
+        int left = (screen.width - B173Reflect.getInt(GuiContainer.class,
+                "@f:net/minecraft/src/GuiContainer:xSize", screen)) / 2;
+        int top = (screen.height - B173Reflect.getInt(GuiContainer.class,
+                "@f:net/minecraft/src/GuiContainer:ySize", screen)) / 2;
         return new GameUiBounds(left + slot.xDisplayPosition, top + slot.yDisplayPosition, 16, 16);
     }
 

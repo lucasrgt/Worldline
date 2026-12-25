@@ -121,6 +121,8 @@ final class B173World implements GameWorld {
 
     B173ModKeys keys() { return keys; }
 
+    @Override public List<String> modNames() { return B173ModNames.all(); }
+
     @Override public int blockId(String key) {
         if (key == null) throw new NullPointerException("key");
         return keys.blockId(key);

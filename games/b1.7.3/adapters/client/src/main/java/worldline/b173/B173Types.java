@@ -1,21 +1,31 @@
 package worldline.b173;
 
 import net.minecraft.src.Entity;
+import net.minecraft.src.EntityArrow;
+import net.minecraft.src.EntityBoat;
 import net.minecraft.src.EntityChicken;
 import net.minecraft.src.EntityCow;
 import net.minecraft.src.EntityCreeper;
+import net.minecraft.src.EntityEgg;
+import net.minecraft.src.EntityFallingSand;
+import net.minecraft.src.EntityFireball;
 import net.minecraft.src.EntityFish;
 import net.minecraft.src.EntityGhast;
 import net.minecraft.src.EntityItem;
+import net.minecraft.src.EntityLightningBolt;
 import net.minecraft.src.EntityLiving;
+import net.minecraft.src.EntityMinecart;
+import net.minecraft.src.EntityPainting;
 import net.minecraft.src.EntityPig;
 import net.minecraft.src.EntityPigZombie;
 import net.minecraft.src.EntityPlayer;
 import net.minecraft.src.EntitySheep;
 import net.minecraft.src.EntitySkeleton;
 import net.minecraft.src.EntitySlime;
+import net.minecraft.src.EntitySnowball;
 import net.minecraft.src.EntitySpider;
 import net.minecraft.src.EntitySquid;
+import net.minecraft.src.EntityTNTPrimed;
 import net.minecraft.src.EntityWolf;
 import net.minecraft.src.EntityZombie;
 
@@ -41,20 +51,16 @@ final class B173Types {
         if (entity instanceof EntityFish) return "minecraft:fish-hook";
         if (entity instanceof EntityItem) return "minecraft:item";
         if (entity instanceof EntityLiving) return "minecraft:mob";
-        return named(entity.getClass().getSimpleName());
-    }
-
-    private static String named(String simple) {
-        if ("EntityFallingSand".equals(simple)) return "minecraft:falling-block";
-        if ("EntityTNTPrimed".equals(simple)) return "minecraft:tnt";
-        if ("EntityArrow".equals(simple)) return "minecraft:arrow";
-        if ("EntitySnowball".equals(simple)) return "minecraft:snowball";
-        if ("EntityEgg".equals(simple)) return "minecraft:egg";
-        if ("EntityBoat".equals(simple)) return "minecraft:boat";
-        if ("EntityMinecart".equals(simple)) return "minecraft:minecart";
-        if ("EntityPainting".equals(simple)) return "minecraft:painting";
-        if ("EntityFireball".equals(simple)) return "minecraft:fireball";
-        if ("EntityLightningBolt".equals(simple)) return "minecraft:lightning";
+        if (entity instanceof EntityFallingSand) return "minecraft:falling-block";
+        if (entity instanceof EntityTNTPrimed) return "minecraft:tnt";
+        if (entity instanceof EntityArrow) return "minecraft:arrow";
+        if (entity instanceof EntitySnowball) return "minecraft:snowball";
+        if (entity instanceof EntityEgg) return "minecraft:egg";
+        if (entity instanceof EntityBoat) return "minecraft:boat";
+        if (entity instanceof EntityMinecart) return "minecraft:minecart";
+        if (entity instanceof EntityPainting) return "minecraft:painting";
+        if (entity instanceof EntityFireball) return "minecraft:fireball";
+        if (entity instanceof EntityLightningBolt) return "minecraft:lightning";
         return "worldline:unknown";
     }
 }

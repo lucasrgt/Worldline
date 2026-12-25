@@ -55,9 +55,11 @@ final class B173Recipes {
         ItemCensus inputs = ItemCensus.empty();
         if (recipe instanceof ShapedRecipes) {
             inputs = B173Items.add(inputs,
-                    (ItemStack[]) B173Reflect.get(ShapedRecipes.class, "recipeItems", recipe));
+                    (ItemStack[]) B173Reflect.get(ShapedRecipes.class,
+                            "@f:net/minecraft/src/ShapedRecipes:recipeItems", recipe));
         } else if (recipe instanceof ShapelessRecipes) {
-            List<?> stacks = (List<?>) B173Reflect.get(ShapelessRecipes.class, "recipeItems", recipe);
+            List<?> stacks = (List<?>) B173Reflect.get(ShapelessRecipes.class,
+                    "@f:net/minecraft/src/ShapelessRecipes:recipeItems", recipe);
             if (stacks != null) {
                 for (Object stack : stacks) inputs = B173Items.add(inputs, (ItemStack) stack);
             }
@@ -74,9 +76,10 @@ final class B173Recipes {
         List<RemoteItemStack> inputs = new ArrayList<RemoteItemStack>();
         if (recipe instanceof ShapedRecipes) {
             if (!add(inputs, (ItemStack[]) B173Reflect.get(
-                    ShapedRecipes.class, "recipeItems", recipe))) return null;
+                    ShapedRecipes.class, "@f:net/minecraft/src/ShapedRecipes:recipeItems", recipe))) return null;
         } else if (recipe instanceof ShapelessRecipes) {
-            List<?> stacks = (List<?>) B173Reflect.get(ShapelessRecipes.class, "recipeItems", recipe);
+            List<?> stacks = (List<?>) B173Reflect.get(ShapelessRecipes.class,
+                    "@f:net/minecraft/src/ShapelessRecipes:recipeItems", recipe);
             if (stacks != null) for (Object raw : stacks) {
                 RemoteItemStack value = stack((ItemStack) raw);
                 if (value == null) return null;
@@ -122,11 +125,13 @@ final class B173Recipes {
     private static ItemCensus leftovers(IRecipe recipe) {
         if (recipe instanceof ShapedRecipes) {
             return B173Items.addContainer(ItemCensus.empty(),
-                    (ItemStack[]) B173Reflect.get(ShapedRecipes.class, "recipeItems", recipe));
+                    (ItemStack[]) B173Reflect.get(ShapedRecipes.class,
+                            "@f:net/minecraft/src/ShapedRecipes:recipeItems", recipe));
         }
         ItemCensus census = ItemCensus.empty();
         if (recipe instanceof ShapelessRecipes) {
-            List<?> stacks = (List<?>) B173Reflect.get(ShapelessRecipes.class, "recipeItems", recipe);
+            List<?> stacks = (List<?>) B173Reflect.get(ShapelessRecipes.class,
+                    "@f:net/minecraft/src/ShapelessRecipes:recipeItems", recipe);
             if (stacks != null) {
                 for (Object stack : stacks) census = B173Items.addContainer(census, (ItemStack) stack);
             }
