@@ -55,6 +55,11 @@ public final class SlimeballSetSmoke {
       require(actor.awaitInventory().occupiedSlots() == 11, "slimeball actor inventory drift");
       pave(actor, B173SlimeballAccess.waitChunk(actor, cx, cz), room);
       worldline.test.WorldlineSmokeAwait.observe(actor, 5);
+      // The server refuses a block where a body stands, the player's own too, and a hunt can end in this cell.
+      // So the workbench comes before the first slime.
+      actor.selectHeldSlot(4);
+      bench =
+          place(actor, new BlockPosition(room.x() - 1, room.y() - 1, room.z()), BlockFace.UP, 58);
       actor.selectHeldSlot(1);
       spawner = place(actor, new BlockPosition(room.x(), room.y() - 1, room.z()), BlockFace.UP, 52);
       require(spawner.y() < 16, "slime spawner was not below y=16");
@@ -104,11 +109,8 @@ public final class SlimeballSetSmoke {
       }
       require(drop.item().legacyId() == 341, "slime Packet21 slimeball id drift");
       B173SlimeballAccess.go(actor, room.x() + 1.5D, room.y(), room.z() + 0.5D);
-      int benchSlot = B173SlimeballAccess.find(actor.inventory(), 58);
-      require(benchSlot >= 36, "workbench 58 lost");
-      actor.selectHeldSlot(benchSlot - 36);
-      bench =
-          place(actor, new BlockPosition(room.x() - 1, room.y() - 1, room.z()), BlockFace.UP, 58);
+      actor.selectHeldSlot(8);
+      actor.awaitBlock(bench, new BlockState(58, 0));
       worldline.test.WorldlineSmokeAwait.observe(actor, 5);
       actor.openWorkbench(bench, BlockFace.UP);
       require(B173SlimeballCrafts.apply(actor) == 29 && has(actor.inventory(), 29)

@@ -30,6 +30,10 @@ public final class PeacefulDespawnSetSmoke {
     BlockPosition top, first, second;
     int column;
     try {
+      // The official server draws the world's spawn and loads 196 blocks around it at its start. An entity is
+      // updated only with 32 loaded blocks around it, and only an updated mob is removed at Peaceful. Around
+      // this spawn the loaded area holds every place where the easy server can put a mob.
+      B173LevelDatSpawn.seed(workspace.resolve("world/level.dat"), seed, 24, 64, 0);
       server.boot();
       B173PlayerSeed.writeInventory(workspace, user, 4.5D, 60D, 4.5D, new int[] {0, 1, 2, 3},
           new int[] {1, 2, 52, 52}, new int[] {32, 48, 1, 1}, new int[] {0, 0, 0, 0});
@@ -119,7 +123,7 @@ public final class PeacefulDespawnSetSmoke {
       require(actor.awaitInventory().occupiedSlots() >= 1,
           "peaceful-despawn-set peaceful inventory drift");
       server.setTime(14000L);
-      B173HostileAccess.requireAbsent(actor, 40);
+      B173PeacefulWatch.requireAbsent(actor, 40);
       actor.close();
       awaitPlayers(server, 0);
       server.save();
