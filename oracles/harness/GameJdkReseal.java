@@ -171,7 +171,8 @@ final class GameJdkReseal {
     environment.remove("WORLDLINE_GAME_JAVA");
     environment.remove("WORLDLINE_VERIFY");
     environment.put("WORLDLINE_TWIN_JAVA", java8.toString());
-    environment.put("WORLDLINE_FREEZE_FULL", "1");
+    if (!step.id().equals("gate")) // the gate freezes nothing, and its self-tests check that proofs are reused
+      environment.put("WORLDLINE_FREEZE_FULL", "1");
     if (!step.local()) {
       environment.remove("DISPLAY");
       environment.remove("WAYLAND_DISPLAY");
