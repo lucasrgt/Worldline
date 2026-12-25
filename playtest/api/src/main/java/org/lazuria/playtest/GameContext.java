@@ -154,6 +154,14 @@ public final class GameContext extends RunContext {
     /** The item entities lying in the world now. */
     public DroppedItems droppedItems() { flush(); return new DroppedItems(this); }
 
+    /** How many of an item the player, every container and the ground hold, whatever its damage value. */
+    public int countEverywhere(ItemType item) {
+        if (item == null) throw new NullPointerException("item");
+        if (item.variant()) throw new IllegalArgumentException("countEverywhere counts every variant of " + item.key());
+        flush();
+        return runtime().world().items().count(item.legacyId()) + runtime().player().items().count(item.legacyId());
+    }
+
     /** The sounds the world sent out since the test began. */
     public WorldEffects sounds() { flush(); return new WorldEffects("sounds", this, GameWorld::sounds); }
 

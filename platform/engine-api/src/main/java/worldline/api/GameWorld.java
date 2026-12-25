@@ -223,6 +223,11 @@ public interface GameWorld {
     /** The names installed mods gave their blocks and items, for the message of a key nobody registered. */
     default List<String> modNames() { return Collections.emptyList(); }
 
+    /** How many of an item fit in one slot. */
+    default int itemLimit(int itemId) {
+        throw new UnsupportedOperationException("item limits are not supported by this runtime");
+    }
+
     /** The item id a mod registered under {@code key}, such as {@code examplemod:ruby}, or -1. */
     default int itemId(String key) {
         throw new UnsupportedOperationException("item keys are not supported by this runtime");

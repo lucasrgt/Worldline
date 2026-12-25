@@ -32,7 +32,10 @@ public final class Container {
     public Stack get(ContainerSlot slot) { return get(index(slot)); }
     public Stack get(int slot) { return Stack.from(world.containerSlot(position, range(slot))); }
 
-    private int index(ContainerSlot slot) {
+    RemoteItemStack stack(int slot) { return world.containerSlot(position, range(slot)); }
+    void stack(int slot, RemoteItemStack stack) { world.setContainerSlot(position, range(slot), stack); }
+
+    int index(ContainerSlot slot) {
         if (slot == null) throw new NullPointerException("slot");
         BlockState block = world.block(position);
         if (!slot.belongsTo(block)) throw new IllegalArgumentException(slot + " belongs to "

@@ -137,8 +137,8 @@ final class AttemptExecutor {
                 if (context != null) {
                     try { context.phase("Cleanup"); }
                     catch (Throwable displayFailure) { failure = combine(failure, displayFailure); }
-                    if (failure != null) failure = hooks(test.failed, context, failure);
-                    if (failure != null) failure = hooks(context.dynamicFailed(), context, failure);
+                    if (writeFailure && failure != null) failure = hooks(test.failed, context, failure);
+                    if (writeFailure && failure != null) failure = hooks(context.dynamicFailed(), context, failure);
                     failure = hooks(test.afterEach, context, failure);
                     if (skipped == null) failure = hooks(context.dynamicFinished(), context, failure);
                     if (skipped == null) failure = hooks(test.finished, context, failure);

@@ -102,7 +102,7 @@ final class TestOptions {
 
     RunnerOptions options() {
         RunnerOptions value = new RunnerOptions().provider(provider).world(world).artifacts(artifacts)
-                .snapshots(snapshots).sources(sources).verify(verify)
+                .snapshots(snapshots).sources(sources).verify(verify).runs(runs)
                 .runtimeLock(runtimeLock).seed(seed).retry(retry).bail(bail).line(line).ci(ci)
                 .allowOnly(allowOnly).updateSnapshots(update).minimize(minimize).shuffle(shuffle).file(file)
                 .passWithNoTests(allowEmpty).unicode(unicode).overlay(overlay).name(name).tag(tag);

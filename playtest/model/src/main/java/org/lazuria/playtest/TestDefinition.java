@@ -11,7 +11,7 @@ public final class TestDefinition implements TestNode {
     private final TestLocation location;
     private final List<String> tags = new ArrayList<>();
     private boolean skip, todo, only, concurrent, optional, frozen;
-    private int retries, successes, attempts;
+    private int retries, successes, attempts, actions;
     private long timeoutMillis = 5_000L;
 
     TestDefinition(String name, TestBody body, TestLocation location) {
@@ -38,6 +38,14 @@ public final class TestDefinition implements TestNode {
         mutable(); require(count >= 1 && count <= 1000, "attempts must be between 1 and 1000");
         attempts = count; return this;
     }
+    /** Marks a test that plays sequences of a model; {@link #actions(int)} changes how long they get. */
+    TestDefinition stateful() { actions = 30; return this; }
+    /** The most actions in one sequence of a {@code stateful} test: 30 unless set. */
+    public TestDefinition actions(int count) {
+        mutable(); require(count >= 1 && count <= 1000, "actions must be between 1 and 1000");
+        require(actions > 0, "actions(n) is for a stateful test");
+        actions = count; return this;
+    }
     public TestDefinition timeout(long millis) {
         mutable(); require(millis >= 1 && millis <= 7_200_000L, "invalid timeout");
         timeoutMillis = millis; return this;
@@ -48,6 +56,8 @@ public final class TestDefinition implements TestNode {
     }
     void freeze() {
         frozen = true;
+        if (actions > 0 && (retries > 0 || successes > 0 || attempts > 0))
+            throw refused("a stateful test runs on many seeds already, without retry or requiredSuccesses");
         if (successes == 0 && attempts == 0) return;
         if (successes == 0 || attempts == 0) throw refused("requiredSuccesses(k) and attempts(n) go together");
         if (successes > attempts)
@@ -66,6 +76,8 @@ public final class TestDefinition implements TestNode {
     /** How many attempts must pass, or 0 for a test that runs on one seed. */
     public int requiredSuccesses() { return successes; }
     public int attempts() { return attempts; }
+    /** The most actions in one sequence, or 0 for a test that is not {@code stateful}. */
+    public int actions() { return actions; }
     public int retries() { return retries; }
     public long timeoutMillis() { return timeoutMillis; }
     private void mutable() { if (frozen) throw new IllegalStateException("test plan is frozen"); }

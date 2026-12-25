@@ -40,6 +40,17 @@ public final class Playtest {
         return test(name, TestCase.plain(body));
     }
 
+    /**
+     * Plays random sequences of the actions of a model and checks its invariants after each: 100 of them, or
+     * {@code --runs}. A failure is shrunk to the shortest sequence that still fails.
+     */
+    public static TestDefinition stateful(String name, ModelTest model) {
+        return stateful(name, active().game(), model);
+    }
+    public static TestDefinition stateful(String name, GameCaseBuilder game, ModelTest model) {
+        require(model, "model");
+        return test(name, game.run(model::play).playing(model)).stateful();
+    }
     public static TestDefinition it(String name, TestCase body) { return test(name, body); }
     public static TestDefinition it(String name, GameBody body) { return test(name, body); }
     public static TestDefinition it(String name, PlainBody body) { return test(name, body); }

@@ -21,6 +21,12 @@ public final class BlockAt implements Place {
         return context.runtime().world().block(pos);
     }
 
+    /** Whether the block here now is of this type; {@code expect(block).toBe(type)} checks it in a test. */
+    public boolean is(BlockType type) {
+        if (type == null) throw new NullPointerException("type");
+        context.flush(); return type.matches(state());
+    }
+
     public BlockAt set(BlockType type) {
         if (type == null) throw new NullPointerException("type");
         context.flush();

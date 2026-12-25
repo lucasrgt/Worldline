@@ -83,6 +83,8 @@ final class B173World extends B173WorldSetup {
                 ((int) Math.floor(player.position().z())) >> 4);
     }
 
+    @Override public int itemLimit(int itemId) { return B173Items.limit(itemId); }
+
     @Override public ItemCensus items() {
         ItemCensus census = ItemCensus.empty();
         for (Object value : world().loadedEntityList) {

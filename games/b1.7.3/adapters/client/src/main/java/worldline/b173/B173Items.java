@@ -13,6 +13,12 @@ import worldline.api.WearCensus;
 final class B173Items {
     private B173Items() {}
 
+    static int limit(int id) {
+        Item item = id < 0 || id >= Item.itemsList.length ? null : Item.itemsList[id];
+        if (item == null) throw new IllegalArgumentException("no item has id " + id);
+        return item.getItemStackLimit();
+    }
+
     static ItemCensus add(ItemCensus census, ItemStack stack) {
         return stack == null ? census : census.plus(stack.itemID, stack.stackSize);
     }

@@ -45,6 +45,21 @@ public final class Player {
         context.flush(); gamePlayer().give(item.legacyId(), count); return this;
     }
 
+    /**
+     * Moves items from the inventory into a slot, up to {@code count}. Returns how many moved: fewer when the
+     * player has fewer or the slot has no room.
+     */
+    public int moveItems(Container to, ContainerSlot slot, ItemType item, int count) {
+        if (item == null) throw new NullPointerException("item");
+        if (count < 1) throw new IllegalArgumentException("count must be at least 1, not " + count);
+        context.flush(); return new ItemMoves(context).put(to, to.index(slot), item, count);
+    }
+
+    /** Moves the stack of a slot into the inventory. Returns how many moved; what has no room stays. */
+    public int takeAll(Container from, ContainerSlot slot) {
+        context.flush(); return new ItemMoves(context).take(from, from.index(slot));
+    }
+
     /** Selects a hotbar slot, 0 to 8. */
     public Player selectSlot(int slot) { context.flush(); gamePlayer().selectHotbarSlot(slot); return this; }
     public int selectedSlot() { context.flush(); return gamePlayer().selectedHotbarSlot(); }

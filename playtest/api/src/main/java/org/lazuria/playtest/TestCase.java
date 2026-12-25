@@ -16,6 +16,7 @@ public final class TestCase implements TestBody {
     private final Long timeoutMillis;
     private final GameSetup setup;
     private boolean plain;
+    private ModelTest model;
     private final TestBody body;
 
     TestCase(String runtimeId, Long seed, Path mod, Path world,
@@ -29,6 +30,9 @@ public final class TestCase implements TestBody {
         TestCase test = new TestCaseBuilder().run(context -> body.run());
         test.plain = true; return test;
     }
+    TestCase playing(ModelTest model) { this.model = model; return this; }
+    /** What a {@code stateful} test plays, or null for any other test. */
+    public ModelTest model() { return model; }
     /** True when the body does not use the game, so that no game needs to start for it. */
     public boolean plain() { return plain; }
     public String runtimeId() { return runtimeId; }
@@ -59,7 +63,7 @@ public final class TestCase implements TestBody {
             String name = worlds == 0 ? "" : " [seed " + variant + "]";
             for (Rotation turn : seeds == 0 ? setup.rotations : Rotation.ALL)
                 variants.put(name + " [rot " + turn.degrees() + "]", new TestCase(runtimeId, variant, mod, this.world,
-                        runtimeOptions, timeoutMillis, setup.turned(turn), body));
+                        runtimeOptions, timeoutMillis, setup.turned(turn), body).playing(model));
         }
         return variants;
     }

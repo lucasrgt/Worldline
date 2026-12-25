@@ -90,6 +90,8 @@ final class TestPlanExecutor {
         catch (Exception failure) { return failure(test, index, spec, 0, 0, settings.seed, failure, null); }
         if (test.definition.attempts() > 0)
             return new ChanceExecutor(options, reporter, progress).run(index, spec, test, settings, artifacts);
+        if (test.definition.actions() > 0)
+            return new ModelExecutor(options, progress, test, settings, artifacts).run(index, spec, reporter);
         int retries = Math.max(options.retry, test.retries()); long duration = 0;
         AttemptOutcome last = null;
         AttemptExecutor executor = new AttemptExecutor(test, options, settings, artifacts);

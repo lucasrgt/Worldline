@@ -15,7 +15,7 @@ public final class RunnerOptions {
     Path sources = Paths.get("src", "playtest");
     Path runtimeLock = Paths.get(".worldline/official-runtime.lock");
     long seed = 173L, timeout = 5_000L;
-    int verify, retry, bail, line, minimizeBudget = 64;
+    int verify, runs = 100, retry, bail, line, minimizeBudget = 64;
     boolean ci, allowOnly, updateSnapshots, minimize, shuffle, passWithNoTests, unicode = true;
     boolean timeoutOverride, overlay;
     Pattern namePattern, filePattern;
@@ -31,6 +31,8 @@ public final class RunnerOptions {
     public RunnerOptions sources(Path value) { sources = required(value, "sources"); return this; }
     /** Runs each test of a fixture on this many seeds, in all four rotations; 0 runs it as it asks. */
     public RunnerOptions verify(int value) { verify = (int) bounded(value, 0, 1_000, "verify"); return this; }
+    /** How many sequences each stateful test plays. */
+    public RunnerOptions runs(int value) { runs = (int) bounded(value, 1, 1_000_000, "runs"); return this; }
     /** What the extensions of the run offer; see {@link Registry#of}. */
     public RunnerOptions registry(Registry value) {
         if (value == null) throw new NullPointerException("registry"); registry = value; return this;

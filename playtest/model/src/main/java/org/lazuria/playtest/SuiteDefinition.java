@@ -54,6 +54,8 @@ public final class SuiteDefinition implements TestNode {
         } else {
             TestDefinition test = (TestDefinition) node;
             picked = test.skipped() || test.onlyMode() || test.retries() > 0;
+            if (test.actions() > 0) throw new IllegalStateException(test.name()
+                    + ": a stateful test needs a new world per run, so it can't be in the batch \"" + name + '"');
             if (test.attempts() > 0) throw new IllegalStateException(test.name()
                     + ": requiredSuccesses needs a new world per attempt, so it can't be in the batch \"" + name + '"');
         }
