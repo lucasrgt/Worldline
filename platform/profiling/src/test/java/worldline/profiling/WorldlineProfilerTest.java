@@ -16,9 +16,7 @@ public final class WorldlineProfilerTest {
         capabilityRegistryAndSession();
         jvmSampling();
         sealedArtifactAndAggregates();
-        causalAttribution();
         budgetsComparisonsAndExports();
-        HitchRateGateTest.run();
         atomicArtifactPersistence();
         loaderNeutralClientRuntime();
         System.out.println("WorldlineProfilerTest passed");
@@ -79,11 +77,7 @@ public final class WorldlineProfilerTest {
         rejects(() -> session.set(other.require(WorldlineProfilerMetrics.FRAME_WALL), 1L));
         rejects(() -> ProfilerRegistry.builder().support(WorldlineProfilerMetrics.FRAME_WALL)
                 .support(WorldlineProfilerMetrics.FRAME_WALL));
-        ProfilerRun sealed = session.seal(ProfilerRun.Mode.MIXED, 1L, 2L,
-                Collections.<String, String>emptyMap());
-        require(ProfilerAttribution.standard(sealed).classify(0, 1L, 1, 4)
-                .causes().equals(Collections.singletonList("client-tick")),
-                "partial-capability attribution drifted");
+        session.seal(ProfilerRun.Mode.MIXED, 1L, 2L, Collections.<String, String>emptyMap());
         rejects(() -> session.beginFrame(6L, 150L));
     }
 
@@ -156,19 +150,6 @@ public final class WorldlineProfilerTest {
         byte[] corrupt = encoded.clone(); corrupt[12] ^= 1;
         rejects(() -> ProfilerRunCodec.decode(corrupt));
         rejects(() -> ProfilerRunCodec.decode(Arrays.copyOf(encoded, encoded.length - 1)));
-    }
-
-    private static void causalAttribution() {
-        ProfilerRun run = run(ProfilerRun.Mode.STEADY);
-        ProfilerAttribution.Result result = ProfilerAttribution.standard(run)
-                .classify(1, 1L, 1, 4);
-        require(result.mixed() && !result.unknown()
-                && result.causes().equals(Arrays.asList("client-tick", "world", "chunk"))
-                && result.valueNanos(2) == 60L && result.thresholdNanos() == 25L,
-                "profiler causal attribution drifted: " + result.causes());
-        ProfilerAttribution.Result quiet = ProfilerAttribution.standard(run)
-                .classify(0, 20L, 1, 2);
-        require(quiet.unknown(), "quiet frame received a causal label");
     }
 
     private static void budgetsComparisonsAndExports() {

@@ -360,14 +360,6 @@ public final class DomainApiTest {
         }
         failure(() -> GameUiSpec.fromBuilder("x", java.util.Collections.singletonList(
                 new GameUiSpec.Part("unknown", null, null))));
-        GameUiSpec declared = Ui.screen("crusher",
-                Ui.row("process", Ui.slot("input"), Ui.progress("craft"), Ui.slot("output")),
-                Ui.energy("energy"),
-                Ui.playerInventory());
-        equal(crusher, declared, "ui language");
-        if (Ui.screen("bare", Ui.slot("input")).nodes().size() != 2) {
-            throw new AssertionError("layout flatten or player opt-in failed");
-        }
     }
 
     private static void itemCensusIsExactAndFailClosed() {

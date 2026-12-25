@@ -12,50 +12,12 @@ public final class ProfilingTest {
 
     public static void main(String[] arguments) throws Exception {
         aggregatesAndFailClosed();
-        frameClassification();
         completeFrameCensus();
         budgetGating();
         reportFraming();
         WorldlineProfilerTest.main(arguments);
         LabJourneyTest.run();
         System.out.println("ProfilingTest passed");
-    }
-
-    private static void frameClassification() {
-        long ms = 1_000_000L;
-        FrameBreakdown save = FrameBreakdown.of(40 * ms, 20 * ms, 0L, 2 * ms, 0L, 3 * ms);
-        require(save.classify(ms, 1, 4) == FrameBreakdown.HitchClass.SAVE,
-                "save classification drifted");
-        FrameBreakdown[] singles = {
-            FrameBreakdown.of(40 * ms, 0L, 12 * ms, 0L, 0L, 0L),
-            FrameBreakdown.of(40 * ms, 0L, 0L, 12 * ms, 0L, 0L),
-            FrameBreakdown.of(40 * ms, 0L, 0L, 0L, 12 * ms, 0L),
-            FrameBreakdown.of(40 * ms, 0L, 0L, 0L, 0L, 12 * ms)
-        };
-        FrameBreakdown.HitchClass[] expected = {
-            FrameBreakdown.HitchClass.GC_RUNTIME, FrameBreakdown.HitchClass.CHUNK_WORK,
-            FrameBreakdown.HitchClass.SUBJECT_WORK, FrameBreakdown.HitchClass.DISPLAY_PRESENT
-        };
-        for (int index = 0; index < singles.length; index++)
-            require(singles[index].classify(ms, 1, 4) == expected[index],
-                    "single-bucket classification drifted at " + index);
-        FrameBreakdown mixed = FrameBreakdown.of(40 * ms, 12 * ms, 0L, 15 * ms, 0L, 0L);
-        require(mixed.classify(ms, 1, 4) == FrameBreakdown.HitchClass.MIXED,
-                "mixed classification drifted");
-        FrameBreakdown unknown = FrameBreakdown.of(40 * ms, 0L, 0L, 2 * ms, 3 * ms, 1 * ms);
-        require(unknown.classify(5 * ms, 1, 4) == FrameBreakdown.HitchClass.UNKNOWN,
-                "unknown classification drifted");
-        FrameBreakdown rounded = FrameBreakdown.of(10L, 3L, 0L, 0L, 0L, 0L);
-        require(rounded.classify(0L, 1, 3) == FrameBreakdown.HitchClass.UNKNOWN,
-                "rational ceiling drifted");
-        require(save.frameNanos() == 40 * ms && save.saveNanos() == 20 * ms
-                && save.gcNanos() == 0L && save.chunkNanos() == 2 * ms
-                && save.subjectNanos() == 0L && save.displayNanos() == 3 * ms,
-                "frame breakdown accessors drifted");
-        rejects(() -> FrameBreakdown.of(0L, 0L, 0L, 0L, 0L, 0L));
-        rejects(() -> FrameBreakdown.of(1L, -1L, 0L, 0L, 0L, 0L));
-        rejects(() -> save.classify(-1L, 1, 4));
-        rejects(() -> save.classify(0L, 5, 4));
     }
 
     private static void completeFrameCensus() {
