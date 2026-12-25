@@ -1,7 +1,7 @@
 ---
 title: Mods
 description: How mods are evidenced as variants of each domain, and what may be claimed about them.
-status: draft
+status: stable
 since: 2.0
 ---
 
@@ -36,4 +36,4 @@ hash of the mod configuration. Both sides refuse to compare when a local hash di
 loader binaries are supplied by the user, verified by descriptors, and never committed.
 First-party probe mods are the exception: their source is committed and built reproducibly.
 
-The work plan is in [mods plan](mods-plan.md).
+The [mods plan of 2.0](../history/2.0/mods-plan.md) keeps the decisions and the steps that were left.

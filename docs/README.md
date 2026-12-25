@@ -108,7 +108,6 @@ Every page under `docs/` outside `docs/history/` is listed here; the gate fails 
 - [Recompile defects](concepts/recompile-defects.md)
 - [Evidence policy](concepts/evidence-policy.md)
 - [Mods](concepts/mods.md)
-- [Mods plan](concepts/mods-plan.md)
 
 ## Guides
 
