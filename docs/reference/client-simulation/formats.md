@@ -253,54 +253,7 @@ Music: as in `client-trace 2`, the driver runs the countdown of `ticksBeforeMusi
 vanilla `SoundManager.rand` (seeded 0 by the rewriter); when it reaches 0 the driver writes
 `s TICK music music:random - - - <musicVolume> 1.0` and the `snd music=` field shows the new delay
 (`12000 + rand.nextInt(12000)`). Which track would play is not observed. Why this restatement is
-the vanilla countdown is in the next section.
-
-#### Music countdown (CANONICAL)
-
-The music countdown is the one piece of vanilla logic the driver restates instead of running,
-because its real path cannot run headless: `SoundManager.playRandomMusicIfReady` returns at once
-unless the static `SoundManager.loaded` is set, and setting it means
-`SoundManager.tryToSetLibraryAndCodecs`, which builds a paulscode `SoundSystem`. Its constructor
-starts the `CommandThread` and sleeps 200 ms of wall time (`snooze(200)`), and every play command
-goes through that thread. The driver allows no thread beyond the vanilla timer-hack sleeper and
-no wall clock, and the music pool would need the downloaded sound resources, which are not part
-of `minecraft.jar`.
-
-What the driver reproduces is the vanilla client on a machine where OpenAL cannot open a device,
-with its resources installed. Read from the official JAR:
-
-- `LibraryLWJGLOpenAL.init` turns the `LWJGLException` of `AL.create` into a
-  `SoundSystemException`;
-- `SoundSystem()` tries each library `SoundSystemConfig` lists (`LibraryLWJGLOpenAL`, added by
-  `tryToSetLibraryAndCodecs`), and when `init` throws `SoundSystemException` it falls back to
-  `init(paulscode.sound.Library)`, the silent library titled "No Sound";
-- `SoundSystem.playing(name)` is false without a library or a source of that name, and otherwise
-  returns `Source.playing()`, which is false while the source has no channel;
-- the silent library never gives a source a channel: `Library.createChannel` returns null (and
-  the base `Channel.playing()` is the constant false).
-
-So `playing("BgMusic")` and `playing("streaming")` are always false and neither music nor a record
-ever holds the countdown. `playRandomMusicIfReady` then reduces to: return unless
-`musicVolume != 0`; if `ticksBeforeMusic > 0`, decrement it and return; otherwise draw a track
-from the music pool (`SoundPool.rand`, a generator of its own) and, when the pool is not empty,
-set `ticksBeforeMusic = rand.nextInt(12000) + 12000` from `SoundManager.rand`.
-`ClientstepFeel.tickMusic` makes the same checks in the same order, reads and writes the vanilla
-field, and draws from the vanilla `SoundManager.rand` (seeded by the rewriter like every other
-`new Random()`, so the initial `rand.nextInt(12000)` of the field initializer is the vanilla
-draw). The track draw is not made: `SoundPool.rand` feeds nothing else and no file is played.
-Timing is the vanilla call site's: the override replaces only the method body, and
-`PlayerControllerSP.updateController` calls it from `runTick` while the game is not paused,
-exactly once per tick.
-
-Below `client-trace 2` the countdown is not run. `SoundManager.rand` and `ticksBeforeMusic` feed
-nothing but the music countdown and the `snd music=` field, which those traces do not write.
-
-A client whose OpenAL works holds the countdown while a track or a record plays; that client is
-not what this trace records. The intervention audit's CL-03 describes that client.
-
-The `particle NAME x y z dx dy dz` input op calls `World.spawnParticle` with coordinates relative
-to the spawn point. It exists for `footstep` and `snowshovel`, which `RenderGlobal.spawnParticle`
-dispatches but no Beta 1.7.3 code spawns.
+the vanilla countdown is in [Music countdown](../client-simulation.md#music-countdown-canonical).
 
 #### Perception scripts
 
