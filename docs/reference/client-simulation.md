@@ -1949,11 +1949,11 @@ collecting new hazard call sites).
   startup queries without native LWJGL. For `ornithe`, `loader.hooks=none` needs only Ornithe Meta's
   `-Dfabric.fixPackageAccess=true` and `-Dfabric.gameVersion=b1.7.3`.
 - **lazuli-loader (`loader.hooks=lazuli-loader`):** the lazuli-loader's client archive is a Fabric mod
-  beside the game under Ornithe's Knot, as on the server ([lazuli-loader](server-simulation.md#lazuli-loader-knot-ornithe-host)).
+  beside the game under Ornithe's Knot, as on the server ([lazuli-loader](server-simulation/variants.md#lazuli-loader-knot-ornithe-host)).
   With no adapter archive it injects no hook site: `lazuli-loader` runs the vanilla cases against
   vanilla, and `lazuli-loader+probe` runs `ornithe+probe`'s case with the loader's `mod` line added.
   `equivalent.variant` (`ClientstepEquivalence`) checks a variant against another loader's frozen
-  evidence with the server's rules ([cross-loader equivalence](server-simulation.md#cross-loader-equivalence)):
+  evidence with the server's rules ([cross-loader equivalence](server-simulation/variants.md#cross-loader-equivalence)):
   the same hash for a loader-neutral case, the same masked hash (`equivalent.<case>.sha256`) for a
   native-era one.
 - **Modded scripts (`client-script 2`):** Native-era cases declare `client-script 2` with pinned

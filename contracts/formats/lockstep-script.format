@@ -12,7 +12,7 @@ versions 1 2 3 4
 kind lines
 header lockstep-script {version}
 comments
-doc docs/reference/server-simulation.md#script-format-lockstep-script-1
+doc docs/reference/server-simulation/formats.md#script-format-lockstep-script-1
 evidence evidence/b1.7.3/vanilla/server-simulation/*.script
 evidence evidence/b1.7.3/vanilla/lighting/*.script
 evidence evidence/**/server-simulation/*.script

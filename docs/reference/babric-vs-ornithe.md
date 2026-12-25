@@ -257,7 +257,7 @@ Beta 1.7.3 `ornithe/client-simulation` (35/35) still verifies.
 The lazuli-loader (the Java loader of the Lazuli project) runs as a Fabric mod on the same Ornithe
 stack: Fabric Loader 0.19.3, Calamus gen2 and Knot. Its `lazuli-loader` variants (server and client)
 add only its archive to `ornithe`'s, and its `+probe` variants add it to `ornithe+probe`'s; the
-[server](server-simulation.md#lazuli-loader-knot-ornithe-host) and
+[server](server-simulation/variants.md#lazuli-loader-knot-ornithe-host) and
 [client](client-simulation.md#loader-variants) references give the cases and the equivalence check.
 
 ## 11. StationAPI on Ornithe through the Lazuli loader bridge

@@ -234,7 +234,7 @@ Version 1 ops: `set`, `fluid`, `use`, `ignite`, `break`, `spawn`, `item`. Versio
 `logout`, `move`, `look`, `movelook`, `flying`, `steer`, `slot`, `dig-start`, `dig-finish`,
 `dig-status`, `drop`, `place`, `use-air`, `attack`, `interact`, `click`, `close`, `respawn`,
 `swing`, `sneak`, `wake`, `chat`, `sign`, `pset`, `pitem`, `pspawn`. Arguments are those of the
-[server lockstep script](../../server-simulation.md#script-format-lockstep-script-1).
+[server lockstep script](../../server-simulation/formats.md#script-format-lockstep-script-1).
 
 #### client-simulation (vanilla)
 

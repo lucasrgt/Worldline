@@ -6,7 +6,7 @@ status stable
 versions 1 2 3 4
 kind lines
 header lockstep-trace {version}
-doc docs/reference/server-simulation.md#trace-format-lockstep-trace-1
+doc docs/reference/server-simulation/formats.md#trace-format-lockstep-trace-1
 evidence evidence/b1.7.3/vanilla/server-simulation/*.trace
 evidence evidence/b1.7.3/vanilla/lighting/*.trace
 
