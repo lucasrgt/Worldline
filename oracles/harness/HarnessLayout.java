@@ -12,7 +12,7 @@ final class HarnessLayout {
     /** Folders whose top-level sources compile into the gate class path (see gate/Gate.java). */
     static final List<String> GATE_SOURCES = List.of("gate", "gate/pins", "gate/crosscheck",
             "gate/docvalues", "oracles/harness", "oracles/server-simulation", "oracles/protocol",
-                    "census/subsystems");
+            "census/subsystems", "census/unreachable");
     /** The former flat tools/harness root: gate sources that name each other by class name. */
     static final List<String> TOP_LEVEL = List.of("gate", "oracles/harness", "oracles/server-simulation",
             "oracles/protocol");

@@ -60,7 +60,8 @@ jobs:
               'oracles/harness/**/*.java',
               'oracles/server-simulation/**/*.java',
               'oracles/protocol/**/*.java',
-              'census/subsystems/**/*.java'
+              'census/subsystems/**/*.java',
+              'census/unreachable/**/*.java'
             ) }}
       - name: Cache module builds and test receipts
         uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
@@ -116,7 +117,8 @@ jobs:
               'oracles/harness/**/*.java',
               'oracles/server-simulation/**/*.java',
               'oracles/protocol/**/*.java',
-              'census/subsystems/**/*.java'
+              'census/subsystems/**/*.java',
+              'census/unreachable/**/*.java'
             ) }}
           restore-keys: |
             worldline-gate-${{ runner.os }}-

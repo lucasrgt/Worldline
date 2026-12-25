@@ -61,7 +61,8 @@ run record is written.
 
 The gate compiles the Java sources that sit directly in `gate/`, `gate/pins/`, `gate/crosscheck/`,
 `gate/docvalues/`, `oracles/harness/`, `oracles/server-simulation/`, `oracles/protocol/` and
-`census/subsystems/` into `.worldline/gate/classes` (`compileHarness` in `gate/Gate.java`). It
+`census/subsystems/` and
+`census/unreachable/` into `.worldline/gate/classes` (`compileHarness` in `gate/Gate.java`). It
 starts each self-test and check from the repository root as `java -cp CLASSES NAME` (`harness` in
 `gate/RepositoryVerify.java`). One child is rerun the same way:
 

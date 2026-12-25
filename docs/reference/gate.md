@@ -148,7 +148,7 @@ measured times run alone.
 ### What the gate does not repeat
 
 - `unreachable-ledger` keeps what the analyser found in each JAR. The key covers the JAR, the JDK and
-  the analyser's sources (`census/subsystems/UnreachableFindingsCache.java`). The ledger is compared
+  the analyser's sources (`census/unreachable/UnreachableFindingsCache.java`). The ledger is compared
   with those findings on every run.
 - The `pre-push` hook runs `java gate/Gate.java --pre-push`. When the whole gate passed on the same
   tree in the last 24 hours, it runs only the checks that read the history or the local inputs:

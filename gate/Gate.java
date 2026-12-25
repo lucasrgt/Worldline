@@ -187,7 +187,7 @@ public final class Gate {
         List<Path> sources = new ArrayList<>();
         // The gate class path; keep it equal to HarnessLayout.GATE_SOURCES.
         for (String folder : List.of("gate", "gate/pins", "gate/crosscheck", "gate/docvalues", "oracles/harness",
-                "oracles/server-simulation", "oracles/protocol", "census/subsystems"))
+                "oracles/server-simulation", "oracles/protocol", "census/subsystems", "census/unreachable"))
             try (Stream<Path> stream = Files.list(root.resolve(folder))) {
                 stream.filter(path -> path.toString().endsWith(".java")).forEach(sources::add); }
         sources.sort(null);

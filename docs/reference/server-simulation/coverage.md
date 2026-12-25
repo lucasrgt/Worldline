@@ -451,7 +451,7 @@ official JAR and its mapped twin, and no earlier hash changed.
 
 Sixteen additional frozen Beta 1.7.3 vanilla lockstep cases (`4/4` official/mapped match, `0` diffs
 across all `66` pre-existing `.sha256` files, using `animals`, `fill`, and `pfill` where compact)
-plus expanded mechanical bytecode dead-code proofs in `census/subsystems/` (`2,252` rows in
+plus expanded mechanical bytecode dead-code proofs in `census/unreachable/` (`2,252` rows in
 `census/unreachable/unreachable.tsv` across all 4 official JARs, 647 dead simulation branches +
 4 separate `nonterm-branch` guards in `b1.7.3/server`, `0` runtime JaCoCo conflicts) move
 official-JAR coverage as follows:
