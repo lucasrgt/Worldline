@@ -297,14 +297,11 @@ end.
 - **Effect.** `NetworkManager.numReadThreads` and `numWriteThreads`. Only the statistics panel of the server
   window reads them, for its line `Threads: 1 + 1`. No packet, world state or save depends on them. In 1.2.5 the
   recompiled server also drops a remote console after its first request. No 1.2.5 case opens one.
-- **Found by.** The client case `fault-parts-net`, which runs both threads to their end: 0 on the official
-  JAR, and -7 on the recompiled twin. The case counts as a known difference, not as a match: its trace is equal
-  on both twins only without this number.
-- **State.** Fixed in the decompiler, open in the evidence. The official JAR is the oracle, and its traces are right. The case requires a count of
-  exactly 0 from the official JAR and a negative count from the recompiled twin. The wrong count has no fixed
-  size: it is the number of 100 ms turns until the case stops the thread by the clock. So the case fails if
-  the game's count is ever wrong, and also when a new decompiler removes the defect. The third patch
-  below removes it. The workspaces are not built again yet, because that voids every 4/4 proof.
+- **Found by.** The client case `fault-parts-net`, which runs both threads to their end. It read 0 on the official
+  JAR and -7 on the twin of the old decompiler.
+- **State.** Fixed by the third patch below. The Beta 1.7.3 twins are built with it, and the case now requires a
+  count of exactly 0 from both twins. The 1.2.5 twins are not built again yet. A new twin voids every 4/4 proof
+  that ran on the old one, so those proofs are repeated before the next seal.
 
 ## Automated gate check
 
