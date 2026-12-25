@@ -286,7 +286,7 @@ public final class PlaytestContractTest {
             return ItemCensus.empty();
         }
     }
-    static final class Player implements GamePlayer {
+    private static final class Player implements GamePlayer {
         @Override public int id() {
             return 1;
         }

@@ -13,6 +13,7 @@ import worldline.api.BlockPosition;
 import worldline.api.BlockState;
 import worldline.api.GameEntity;
 import worldline.api.GamePlayer;
+import worldline.api.GamePosition;
 import worldline.api.GameWorld;
 import worldline.api.ItemCensus;
 import worldline.api.RuntimeState;
@@ -35,7 +36,7 @@ final class BuildingRuntimeProvider implements TestRuntimeProvider {
 
     private static final class World implements AutomatedMinecraftRuntime, GameWorld {
         private final Map<BlockPosition, BlockState> blocks = new HashMap<>();
-        private final GamePlayer player = new PlaytestContractTest.Player();
+        private final GamePlayer player = new Player();
         private long time;
 
         @Override public void bootHeadless() {}
@@ -66,5 +67,18 @@ final class BuildingRuntimeProvider implements TestRuntimeProvider {
         @Override public List<GameEntity> entities() { return Collections.emptyList(); }
         @Override public ItemCensus items() { return ItemCensus.empty(); }
         @Override public ItemCensus blocks() { return ItemCensus.empty(); }
+    }
+
+    private static final class Player implements GamePlayer {
+        @Override public int id() { return 1; }
+        @Override public String type() { return "player"; }
+        @Override public String username() { return "Player"; }
+        @Override public GamePosition position() { return new GamePosition(8, 64, 8); }
+        @Override public void teleport(GamePosition position) {}
+        @Override public boolean alive() { return true; }
+        @Override public int health() { return 20; }
+        @Override public int selectedHotbarSlot() { return 0; }
+        @Override public void selectHotbarSlot(int slot) {}
+        @Override public ItemCensus items() { return ItemCensus.empty(); }
     }
 }
