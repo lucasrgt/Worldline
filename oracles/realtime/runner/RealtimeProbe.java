@@ -15,7 +15,7 @@ import java.util.concurrent.locks.LockSupport;
  * A Protocol 14 client that stamps every server packet with the {@code System.nanoTime()} of the
  * socket read that delivered its first byte. It frames packets with the wire oracle's decoder and
  * sends only the client packets the real-time scenarios need. Like the official client it leaves
- * Nagle's algorithm on and writes each packet whole.
+ * Nagle's algorithm on and writes each packet whole. Only the observer turns it off ({@link #sendAtOnce}).
  */
 final class RealtimeProbe implements AutoCloseable {
   /** One server packet: arrival time, id and raw bytes (id first). {@code time} is set for UpdateTime. */
@@ -85,6 +85,14 @@ final class RealtimeProbe implements AutoCloseable {
   /** A right click on a block out of reach: the server answers with two BlockChange packets. */
   void place(int x, int y, int z) throws IOException {
     send(packet(0x0F).i(x).b(y).i(z).b(0).sh(-1));
+  }
+
+  /**
+   * Turns Nagle's algorithm off. With it, small packets wait for the TCP acknowledgement of the one before,
+   * and some server ticks get no Place to answer. The burst that marks such a tick is then missing.
+   */
+  void sendAtOnce() throws IOException {
+    socket.setTcpNoDelay(true);
   }
 
   synchronized void send(Packet packet) throws IOException {

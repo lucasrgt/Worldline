@@ -42,6 +42,7 @@ final class RealtimeSession {
     start = System.nanoTime();
     int port = server.port;
     observer = RealtimeProbe.login("RtObserver", port, 30_000);
+    observer.sendAtOnce();
     double[] spawn = observer.position();
     int pingX = (int) Math.floor(spawn[0]), pingZ = (int) Math.floor(spawn[2]);
     loop("observer-flying", 50, () -> observer.flying(true));
