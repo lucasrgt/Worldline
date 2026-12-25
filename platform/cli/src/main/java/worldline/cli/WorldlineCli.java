@@ -151,7 +151,7 @@ public final class WorldlineCli {
         error.println("   or: worldline scenario inspect <scenario.wlscenario>");
         error.println("   or: worldline scenario validate <scenario.wlscenario>");
         error.println("   or: worldline scenario run <scenario.wlscenario> <seed> <trace.wltrace>");
-        error.println("   or: worldline playtest <validate|compile|run|diff|cases|check> ...");
+        error.println("   or: worldline playtest <validate|compile|run|diff|export|cases|check> ...");
         error.println("   or: worldline fuzz <out-dir> <seed> <cases> <max-steps> [left.jar] [right.jar]");
         error.println("   or: worldline debug <scenario.wlscenario> <seed>");
         error.println("   or: worldline profile <scenario.wlscenario> <seed> [budget.properties]");
