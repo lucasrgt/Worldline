@@ -44,7 +44,8 @@ An optional failure keeps its whole output, with its own symbol and count:
  Tests  1 passed | 1 optional failed
 ```
 
-`optional()` works on a `describe` too, and covers every test in it.
+`optional()` works on a `describe` too, and covers every test in it. An optional test that passes only after a
+[`retry`](../writing-tests/writing-tests.md) counts as passed, not as flaky.
 
 ## Require k passes out of n
 
@@ -78,7 +79,8 @@ run stops as soon as the outcome is decided:
 ```
 
 Rerun one failing case with `game().seed(174)`. `requiredSuccesses` can't be combined with `retry`: `retry` reruns
-the same seed and reports a pass after a retry as flaky, which answers a different question.
+the same seed and reports a pass after a retry as flaky, which answers a different question. It can't be used inside a
+[batch](../learn/environments-and-batches.md) either: each attempt needs a new world.
 
 ## Choose between them
 

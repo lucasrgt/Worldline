@@ -20,6 +20,9 @@ final class TestSettings {
         this.runtimeOptions = runtimeOptions;
         this.requiresRuntime = requiresRuntime;
     }
+    TestSettings seed(long value) {
+        return new TestSettings(value, mod, world, runtimeId, runtimeOptions, requiresRuntime);
+    }
     static TestSettings resolve(TestBody body, RunnerOptions options) {
         if (!(body instanceof TestCase)) {
             return new TestSettings(options.seed, options.modPath, options.worldPath, null,

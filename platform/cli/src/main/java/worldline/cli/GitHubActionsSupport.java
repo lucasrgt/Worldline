@@ -22,8 +22,8 @@ final class GitHubActionsSupport {
         if (active()) {
             for (TestResult test : result.tests()) {
                 if (test.status() != TestStatus.FAILED && test.status() != TestStatus.INTERRUPTED
-                        && test.status() != TestStatus.FLAKY) continue;
-                String kind = test.tags().contains("optional") ? "warning" : "error";
+                        && test.status() != TestStatus.FLAKY && test.status() != TestStatus.OPTIONAL_FAILED) continue;
+                String kind = test.status() == TestStatus.OPTIONAL_FAILED ? "warning" : "error";
                 String file = test.location() == null ? test.spec() : test.location().file();
                 int line = test.failureLine() > 0 ? test.failureLine()
                         : (test.location() != null ? test.location().line() : 1);
@@ -40,6 +40,7 @@ final class GitHubActionsSupport {
                 .append("| Passed | ").append(result.count(TestStatus.PASSED)).append(" |\n")
                 .append("| Failed | ").append(result.count(TestStatus.FAILED)).append(" |\n")
                 .append("| Flaky | ").append(result.count(TestStatus.FLAKY)).append(" |\n")
+                .append("| Optional failed | ").append(result.count(TestStatus.OPTIONAL_FAILED)).append(" |\n")
                 .append("| Skipped | ").append(result.count(TestStatus.SKIPPED)).append(" |\n\n");
         if (result.count(TestStatus.FAILED) > 0 || result.count(TestStatus.INTERRUPTED) > 0) {
             md.append("| Failed test | Location | Message |\n| --- | --- | --- |\n");

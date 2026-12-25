@@ -17,7 +17,7 @@ public final class JUnitReporter implements TestReporter {
                 .append("\" failures=\"").append(result.count(TestStatus.FAILED)
                         + result.count(TestStatus.INTERRUPTED) + result.count(TestStatus.FLAKY))
                 .append("\" skipped=\"").append(result.count(TestStatus.SKIPPED)
-                        + result.count(TestStatus.TODO)).append("\" time=\"")
+                        + result.count(TestStatus.TODO) + result.count(TestStatus.OPTIONAL_FAILED)).append("\" time=\"")
                 .append(result.durationMillis() / 1000.0D).append("\">\n");
         for (TestResult test : result.tests()) {
             xml.append("  <testcase classname=\"").append(ReportText.xml(test.spec()))
@@ -31,6 +31,9 @@ public final class JUnitReporter implements TestReporter {
                                 ? "passed only after retry" : test.errorMessage())).append("</failure>");
             } else if (test.status() == TestStatus.SKIPPED || test.status() == TestStatus.TODO) {
                 xml.append("<skipped message=\"").append(ReportText.xml(test.note())).append("\"/>");
+            } else if (test.status() == TestStatus.OPTIONAL_FAILED) { // JUnit has no failure that passes
+                xml.append("<skipped message=\"optional test failed: ").append(ReportText.xml(test.errorMessage()))
+                        .append("\"/>");
             }
             xml.append("</testcase>\n");
         }

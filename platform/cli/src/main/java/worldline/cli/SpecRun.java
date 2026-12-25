@@ -7,9 +7,7 @@ import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.ArrayList;
 import java.util.Arrays;
-import java.util.LinkedHashMap;
 import java.util.List;
-import java.util.Map;
 import worldline.projectconfig.ConfigLoader;
 import worldline.projectconfig.ConfigLocations;
 import worldline.projectconfig.ConfigMigration;
@@ -150,24 +148,10 @@ public final class SpecRun {
         if (result == null || result.fatalError() != null) return 101;
         if (result.tests().isEmpty() && !allowEmpty) return 101;
         int failed = 0;
-        Map<String, List<TestResult>> kGroups = new LinkedHashMap<>();
-        for (TestResult test : result.tests()) {
-            String kTag = findTagPrefix(test.tags(), "k-of-n:");
-            if (kTag != null) {
-                kGroups.computeIfAbsent(test.spec() + ":" + kTag, k -> new ArrayList<>()).add(test);
-                continue;
-            }
-            if (test.tags().contains("optional")) continue;
+        for (TestResult test : result.tests())
             if (test.status() == TestStatus.FAILED || test.status() == TestStatus.INTERRUPTED
                     || test.status() == TestStatus.FLAKY) failed++;
-        }
-        for (Map.Entry<String, List<TestResult>> entry : kGroups.entrySet()) {
-            int required = Integer.parseInt(entry.getKey().substring(entry.getKey().lastIndexOf(':') + 1));
-            int passed = 0;
-            for (TestResult t : entry.getValue()) if (t.status() == TestStatus.PASSED) passed++;
-            if (passed < required) failed++;
-        }
-        return failed == 0 ? 0 : Math.min(100, failed);
+        return Math.min(100, failed);
     }
 
     private static int init(String[] arguments, PrintStream output) throws Exception {
@@ -215,10 +199,5 @@ public final class SpecRun {
     private static boolean hasNoFlag(List<String> flags, String prefix) {
         for (String f : flags) if (f.equals(prefix) || f.startsWith(prefix + "=")) return false;
         return true;
-    }
-
-    private static String findTagPrefix(List<String> tags, String prefix) {
-        for (String t : tags) if (t.startsWith(prefix)) return t;
-        return null;
     }
 }

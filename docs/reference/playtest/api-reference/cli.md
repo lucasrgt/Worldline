@@ -130,7 +130,7 @@ With `worldline test`, an unknown option fails with `worldline command failed: u
 | `1` to `100` | That many required tests failed; `100` means 100 or more |
 | `101` | The run stopped before any test, such as on a bad `playtest.toml` or an unknown option |
 
-Optional failures (`optional` tag), skipped tests and todos don't count; a flaky test does. `./gradlew playtest`
+Optional failures (tests marked `optional()`), skipped tests and todos don't count; a flaky test does. `./gradlew playtest`
 fails the build whenever the count is not 0. See
 [required and optional tests](../../../guides/playtest/authoring/required-and-optional.md).
 

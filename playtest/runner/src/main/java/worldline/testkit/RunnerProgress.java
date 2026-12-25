@@ -22,7 +22,7 @@ final class RunnerProgress {
         switch (result.status()) {
             case PASSED: passed++; break;
             case FLAKY: flaky++; break;
-            case FAILED: case INTERRUPTED:
+            case FAILED: case INTERRUPTED: case OPTIONAL_FAILED:
                 failed++; lastFailure = clean(result.path() + ": " + result.errorMessage()); break;
             default: skipped++; break;
         }

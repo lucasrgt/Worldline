@@ -23,7 +23,7 @@ public class DefaultReporter implements TestReporter {
     @Override public void testFinished(TestResult result) {
         output.println(" " + ReportText.symbol(result.status(), unicode) + " " + result.path()
                 + duration(result));
-        if (result.status() == TestStatus.FAILED) failure(result);
+        if (result.status() == TestStatus.FAILED || result.status() == TestStatus.OPTIONAL_FAILED) failure(result);
     }
     @Override public void runFinished(TestRunResult result) {
         output.println();
@@ -32,7 +32,9 @@ public class DefaultReporter implements TestReporter {
                 + result.count(TestStatus.PASSED) + " passed | "
                 + result.count(TestStatus.FLAKY) + " flaky | "
                 + result.count(TestStatus.SKIPPED) + " skipped | "
-                + result.count(TestStatus.TODO) + " todo");
+                + result.count(TestStatus.TODO) + " todo"
+                + (result.count(TestStatus.OPTIONAL_FAILED) == 0 ? ""
+                        : " | " + result.count(TestStatus.OPTIONAL_FAILED) + " optional failed"));
         output.println(" Duration  " + result.durationMillis() + "ms");
     }
     protected void failure(TestResult result) {

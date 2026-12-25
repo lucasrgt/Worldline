@@ -9,7 +9,8 @@ public final class AgentReporter implements TestReporter {
         if (output == null) throw new NullPointerException("output"); this.output = output;
     }
     @Override public void testFinished(TestResult result) {
-        if (result.status() != TestStatus.FAILED && result.status() != TestStatus.FLAKY) return;
+        if (result.status() != TestStatus.FAILED && result.status() != TestStatus.FLAKY
+                && result.status() != TestStatus.OPTIONAL_FAILED) return;
         output.println(result.status() + " " + result.path() + " @ " + result.location());
         if (result.errorType() != null) output.println("error=" + result.errorType() + ":"
                 + String.valueOf(result.errorMessage()));

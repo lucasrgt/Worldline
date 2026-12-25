@@ -168,7 +168,7 @@ public final class CliDocPasteTest {
         @Override protected void define() {
             Playtest.test("f1", c -> Expect.expect(1).toEqual(2));
             Playtest.test("f2", c -> Expect.expect(1).toEqual(3));
-            Playtest.test("opt", c -> Expect.expect(1).toEqual(4)).tag("optional");
+            Playtest.test("opt", c -> Expect.expect(1).toEqual(4)).optional();
         }
     }
 

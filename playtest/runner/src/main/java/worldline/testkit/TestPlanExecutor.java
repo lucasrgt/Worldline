@@ -88,6 +88,8 @@ final class TestPlanExecutor {
         String id = id(spec, test.path, index); ArtifactStore artifacts;
         try { artifacts = new ArtifactStore(options.artifacts, id); }
         catch (Exception failure) { return failure(test, index, spec, 0, 0, settings.seed, failure, null); }
+        if (test.definition.attempts() > 0)
+            return new ChanceExecutor(options, reporter, progress).run(index, spec, test, settings, artifacts);
         int retries = Math.max(options.retry, test.retries()); long duration = 0;
         AttemptOutcome last = null;
         AttemptExecutor executor = new AttemptExecutor(test, options, settings, artifacts);
@@ -169,7 +171,9 @@ final class TestPlanExecutor {
     static TestResult result(CollectedTest test, String id, String spec, TestStatus status,
             String note, Throwable failure, long duration, int attempts, long seed, ArtifactStore artifacts) {
         TestResult.Builder builder = TestResult.builder(id, spec, test.path, test.definition.location());
-        builder.status = status; builder.note = note; builder.durationMillis = duration;
+        builder.status = !test.optional() ? status : status == TestStatus.FAILED ? TestStatus.OPTIONAL_FAILED
+                : status == TestStatus.FLAKY ? TestStatus.PASSED : status;
+        builder.note = note; builder.durationMillis = duration;
         builder.attempts = attempts; builder.seed = seed; builder.tags.addAll(test.definition.tags());
         if (failure != null) {
             builder.errorType = failure.getClass().getName(); builder.errorMessage = failure.getMessage();

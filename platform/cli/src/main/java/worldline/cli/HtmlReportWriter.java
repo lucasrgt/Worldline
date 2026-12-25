@@ -44,6 +44,7 @@ final class HtmlReportWriter {
                 .append(card("Passed", result.count(TestStatus.PASSED)))
                 .append(card("Failed", result.count(TestStatus.FAILED)))
                 .append(card("Flaky", result.count(TestStatus.FLAKY)))
+                .append(card("Optional failed", result.count(TestStatus.OPTIONAL_FAILED)))
                 .append(card("Skipped", result.count(TestStatus.SKIPPED)))
                 .append(card("Todo", result.count(TestStatus.TODO)))
                 .append("</div>\n<table><thead><tr><th>Test</th><th>Status</th><th>Duration</th><th>Seed</th>")

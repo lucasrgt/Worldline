@@ -41,6 +41,11 @@ final class CollectedTest {
         return retries;
     }
 
+    boolean optional() {
+        for (SuiteDefinition suite : suites) if (suite.optionalMode()) return true;
+        return definition.optionalMode();
+    }
+
     /** False for a test whose body and hooks never ask for a game. */
     boolean usesGame() {
         return !(body instanceof TestCase) || !((TestCase) body).plain()

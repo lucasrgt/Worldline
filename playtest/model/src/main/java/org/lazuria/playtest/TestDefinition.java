@@ -10,8 +10,8 @@ public final class TestDefinition implements TestNode {
     private final TestBody body;
     private final TestLocation location;
     private final List<String> tags = new ArrayList<>();
-    private boolean skip, todo, only, concurrent, frozen;
-    private int retries;
+    private boolean skip, todo, only, concurrent, optional, frozen;
+    private int retries, successes, attempts;
     private long timeoutMillis = 5_000L;
 
     TestDefinition(String name, TestBody body, TestLocation location) {
@@ -26,6 +26,18 @@ public final class TestDefinition implements TestNode {
         mutable(); require(count >= 0 && count <= 10, "retry must be between 0 and 10");
         retries = count; return this;
     }
+    /** Reports a failure of this test without failing the run. */
+    public TestDefinition optional() { mutable(); optional = true; return this; }
+    /** Passes when {@code count} of the {@link #attempts}, each on the next seed, pass. */
+    public TestDefinition requiredSuccesses(int count) {
+        mutable(); require(count >= 1, "requiredSuccesses must be at least 1");
+        successes = count; return this;
+    }
+    /** How many seeds {@link #requiredSuccesses} tries at most. */
+    public TestDefinition attempts(int count) {
+        mutable(); require(count >= 1 && count <= 1000, "attempts must be between 1 and 1000");
+        attempts = count; return this;
+    }
     public TestDefinition timeout(long millis) {
         mutable(); require(millis >= 1 && millis <= 7_200_000L, "invalid timeout");
         timeoutMillis = millis; return this;
@@ -34,7 +46,15 @@ public final class TestDefinition implements TestNode {
         mutable(); require(value != null && value.matches("[A-Za-z0-9._-]{1,64}"), "invalid tag");
         if (!tags.contains(value)) tags.add(value); return this;
     }
-    void freeze() { frozen = true; }
+    void freeze() {
+        frozen = true;
+        if (successes == 0 && attempts == 0) return;
+        if (successes == 0 || attempts == 0) throw refused("requiredSuccesses(k) and attempts(n) go together");
+        if (successes > attempts)
+            throw refused(successes + " successes are more than the " + attempts + " attempts");
+        if (retries > 0) throw refused("requiredSuccesses can't be combined with retry");
+    }
+    private IllegalStateException refused(String message) { return new IllegalStateException(name + ": " + message); }
     public TestBody body() { return body; }
     public TestLocation location() { return location; }
     public List<String> tags() { return Collections.unmodifiableList(tags); }
@@ -42,6 +62,10 @@ public final class TestDefinition implements TestNode {
     public boolean todoMode() { return todo; }
     public boolean onlyMode() { return only; }
     public boolean concurrentMode() { return concurrent; }
+    public boolean optionalMode() { return optional; }
+    /** How many attempts must pass, or 0 for a test that runs on one seed. */
+    public int requiredSuccesses() { return successes; }
+    public int attempts() { return attempts; }
     public int retries() { return retries; }
     public long timeoutMillis() { return timeoutMillis; }
     private void mutable() { if (frozen) throw new IllegalStateException("test plan is frozen"); }

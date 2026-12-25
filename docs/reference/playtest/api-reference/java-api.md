@@ -106,6 +106,9 @@ after collection the plan is frozen (`test plan is frozen`).
 | `only()` | test, suite | Run only the tests marked `only` in the whole run; `--ci` rejects it |
 | `concurrent()` | test, suite | Marks the test concurrent; a test with a runtime provider then fails |
 | `retry(int count)` | test, batch | Extra attempts, 0 to 10; a pass after a retry is `FLAKY` |
+| `optional()` | test, suite | A failure is reported as `OPTIONAL_FAILED` and does not fail the run |
+| `requiredSuccesses(int k)` | test | With `attempts(n)`: passes when `k` of the attempts pass; no `retry`, no batch |
+| `attempts(int n)` | test | Runs the test on `n` seeds in a row, from its own, until the outcome is decided |
 | `timeout(long millis)` | test | Per-attempt limit, 1 to 7,200,000; the default is 5,000 |
 | `tag(String value)` | test | Adds a tag matching `[A-Za-z0-9._-]{1,64}` |
 

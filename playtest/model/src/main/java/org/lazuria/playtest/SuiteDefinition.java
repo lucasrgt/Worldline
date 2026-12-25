@@ -11,7 +11,7 @@ public final class SuiteDefinition implements TestNode {
     private final List<Runnable> beforeAll = new ArrayList<>(), afterAll = new ArrayList<>();
     private final List<TestHook> beforeEach = new ArrayList<>(), afterEach = new ArrayList<>();
     private final List<TestHook> failed = new ArrayList<>(), finished = new ArrayList<>();
-    private boolean skip, todo, only, concurrent, batch, frozen;
+    private boolean skip, todo, only, concurrent, optional, batch, frozen;
     private int retries;
 
     SuiteDefinition(String name) { this.name = name; }
@@ -20,6 +20,8 @@ public final class SuiteDefinition implements TestNode {
     public SuiteDefinition todo() { mutable(); todo = true; return this; }
     public SuiteDefinition only() { mutable(); only = true; return this; }
     public SuiteDefinition concurrent() { mutable(); concurrent = true; return this; }
+    /** Reports the failures of these tests without failing the run. */
+    public SuiteDefinition optional() { mutable(); optional = true; return this; }
     /** Runs a failed test of this group again, up to {@code count} times; a batch runs again as a whole. */
     public SuiteDefinition retry(int count) {
         mutable();
@@ -52,6 +54,8 @@ public final class SuiteDefinition implements TestNode {
         } else {
             TestDefinition test = (TestDefinition) node;
             picked = test.skipped() || test.onlyMode() || test.retries() > 0;
+            if (test.attempts() > 0) throw new IllegalStateException(test.name()
+                    + ": requiredSuccesses needs a new world per attempt, so it can't be in the batch \"" + name + '"');
         }
         if (picked) throw new IllegalStateException("only, skip and retry apply to the whole batch \"" + name
                 + "\", not to " + node.name());
@@ -67,6 +71,7 @@ public final class SuiteDefinition implements TestNode {
     public boolean todoMode() { return todo; }
     public boolean onlyMode() { return only; }
     public boolean concurrentMode() { return concurrent; }
+    public boolean optionalMode() { return optional; }
     public int retries() { return retries; }
     /** True when the tests of this group share one world. */
     public boolean batchMode() { return batch; }

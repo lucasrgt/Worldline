@@ -11,6 +11,7 @@ final class ReportText {
             if (status == TestStatus.TODO) return "TODO";
             if (status == TestStatus.FLAKY) return "FLAKY";
             if (status == TestStatus.INTERRUPTED) return "STOP";
+            if (status == TestStatus.OPTIONAL_FAILED) return "OPTIONAL";
             return "RUN";
         }
         if (status == TestStatus.PASSED) return "✓";
@@ -19,6 +20,7 @@ final class ReportText {
         if (status == TestStatus.TODO) return "□";
         if (status == TestStatus.FLAKY) return "!";
         if (status == TestStatus.INTERRUPTED) return "■";
+        if (status == TestStatus.OPTIONAL_FAILED) return "○";
         return "·";
     }
     static String json(String value) {
