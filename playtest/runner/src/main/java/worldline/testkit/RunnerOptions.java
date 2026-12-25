@@ -10,9 +10,10 @@ public final class RunnerOptions {
     TestRuntimeProvider provider;
     Path modPath, worldPath = Paths.get("worldline-test-world");
     Path artifacts = Paths.get(".worldline/test-results"), snapshots = Paths.get("__snapshots__");
+    Path sources = Paths.get("src", "playtest");
     Path runtimeLock = Paths.get(".worldline/official-runtime.lock");
     long seed = 173L, timeout = 5_000L;
-    int retry, bail, line, minimizeBudget = 64;
+    int verify, retry, bail, line, minimizeBudget = 64;
     boolean ci, allowOnly, updateSnapshots, minimize, shuffle, passWithNoTests, unicode = true;
     boolean timeoutOverride, overlay;
     Pattern namePattern, filePattern;
@@ -23,6 +24,10 @@ public final class RunnerOptions {
     public RunnerOptions world(Path value) { worldPath = required(value, "world"); return this; }
     public RunnerOptions artifacts(Path value) { artifacts = required(value, "artifacts"); return this; }
     public RunnerOptions snapshots(Path value) { snapshots = required(value, "snapshots"); return this; }
+    /** The folder of the project's {@code fixtures} and {@code environments}. */
+    public RunnerOptions sources(Path value) { sources = required(value, "sources"); return this; }
+    /** Runs each test of a fixture on this many seeds, in all four rotations; 0 runs it as it asks. */
+    public RunnerOptions verify(int value) { verify = (int) bounded(value, 0, 1_000, "verify"); return this; }
     public RunnerOptions runtimeLock(Path value) { runtimeLock = required(value, "runtime lock"); return this; }
     public RunnerOptions seed(long value) { seed = value; return this; }
     public RunnerOptions timeout(long value) {

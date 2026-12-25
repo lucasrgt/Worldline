@@ -11,6 +11,7 @@ import worldline.extension.ExtensionContract;
 import worldline.extension.ExtensionEvidence;
 import worldline.extension.ExtensionMode;
 import worldline.extension.WorldlineExtensionPlan;
+import org.lazuria.playtest.TestCaseBuilder;
 import org.lazuria.playtest.TestContext;
 import org.lazuria.playtest.Playtest;
 import worldline.test.WorldlineSpec;
@@ -41,7 +42,7 @@ public final class ExtensionTestSpecs {
         }
         @Override protected void define() {
             Playtest.test(plan.manifest().id() + " / " + contract.id() + " / " + mode.token(),
-                    context -> execute(plan, contract, mode, context)).tag("extension")
+                    new TestCaseBuilder().run(context -> execute(plan, contract, mode, context))).tag("extension")
                     .tag(plan.manifest().id()).tag(mode.token());
         }
     }

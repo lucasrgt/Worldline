@@ -33,7 +33,7 @@ public abstract class BodyExpectation<S extends BodyExpectation<S>> extends Live
         return check(() -> {
             GamePosition feet = body().feet();
             if (!Entity.standing(feet).equals(expected))
-                throw wrong("is not at " + expected, "at " + expected, Entity.where(feet));
+                throw wrong("is not at " + world.name(expected), "at " + world.name(expected), Entity.where(feet));
         });
     }
 

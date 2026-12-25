@@ -21,7 +21,8 @@ public final class BlockExpectation extends LiveChecks<BlockExpectation> {
         if (expected == null) throw new NullPointerException("expected");
         return check(() -> {
             BlockState state = actual.state();
-            if (!expected.matches(state)) throw new WorldlineAssertionError("block at " + actual.pos() + " is not "
+            if (!expected.matches(state)) throw new WorldlineAssertionError("block at "
+                    + actual.context().name(actual.pos()) + " is not "
                     + expected + " at tick " + actual.context().ticks(), expected.toString(), Blocks.describe(state));
         });
     }

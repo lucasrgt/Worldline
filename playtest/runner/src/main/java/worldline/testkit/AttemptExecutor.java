@@ -5,9 +5,7 @@ import java.util.List;
 import java.util.concurrent.Callable;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.ExecutorService;
-import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
-import java.util.concurrent.ThreadFactory;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.TimeoutException;
 import java.util.concurrent.atomic.AtomicReference;
@@ -16,11 +14,11 @@ import worldline.minimization.ScenarioMinimizer;
 import worldline.mods.ModArtifact;
 import worldline.mods.ModLoader;
 import worldline.modtest.ModTestResult;
+import org.lazuria.playtest.ProjectSources;
 import org.lazuria.playtest.SnapshotExpectation;
 import org.lazuria.playtest.TestHook;
 import org.lazuria.playtest.TestObservation;
 import org.lazuria.playtest.TestMappingAccess;
-import org.lazuria.playtest.TestRuntimeRequest;
 import org.lazuria.playtest.TestRuntimeSession;
 import worldline.trace.CanonicalStateDocument;
 
@@ -39,10 +37,17 @@ final class AttemptExecutor {
         this.test = test; this.options = options; this.settings = settings; this.artifacts = artifacts;
     }
 
+    /** One attempt in a fresh world. */
     AttemptOutcome execute(int number, long timeout, List<String> allowed, boolean writeFailure) {
-        ExecutorService executor = Executors.newSingleThreadExecutor(new DaemonThreads());
+        return execute(number, timeout, allowed, writeFailure, new AttemptWorld(), false);
+    }
+
+    /** One attempt in {@code world}, which stays open for the next test when this one passes and {@code keep}. */
+    AttemptOutcome execute(int number, long timeout, List<String> allowed, boolean writeFailure,
+            AttemptWorld world, boolean keep) {
+        ExecutorService executor = world.thread;
         long started = System.nanoTime();
-        Future<AttemptOutcome> future = executor.submit(new Attempt(number, allowed, writeFailure));
+        Future<AttemptOutcome> future = executor.submit(new Attempt(number, allowed, writeFailure, world, keep));
         try { return future.get(timeout, TimeUnit.MILLISECONDS); }
         catch (TimeoutException error) {
             future.cancel(true);
@@ -63,7 +68,7 @@ final class AttemptExecutor {
         } catch (ExecutionException error) {
             Throwable cause = error.getCause() == null ? error : error.getCause();
             return new AttemptOutcome(cause, null, null, elapsed(started));
-        } finally { executor.shutdownNow(); }
+        } finally { if (!keep || world.over()) executor.shutdownNow(); }
     }
 
     void minimize(AttemptOutcome original, long timeout) {
@@ -94,22 +99,19 @@ final class AttemptExecutor {
     }
 
     private final class Attempt implements Callable<AttemptOutcome> {
-        private final int number; private final List<String> allowed; private final boolean writeFailure;
+        private final int number; private final List<String> allowed; private final boolean writeFailure, keep;
+        private final AttemptWorld world;
         private final RunnerProgress.Attempt progress = AttemptExecutor.this.progress;
-        Attempt(int number, List<String> allowed, boolean writeFailure) {
+        Attempt(int number, List<String> allowed, boolean writeFailure, AttemptWorld world, boolean keep) {
             this.number = number; this.allowed = allowed; this.writeFailure = writeFailure;
+            this.world = world; this.keep = keep;
         }
         @Override public AttemptOutcome call() {
-            long started = System.nanoTime(); TestRuntimeSession session = null;
-            RuntimeLease lease = null; TestExecutionContext context = null;
+            long started = System.nanoTime(); TestExecutionContext context = null;
             Throwable failure = null; String skipped = null;
             try {
-                if (options.provider != null) {
-                    lease = RuntimeLease.acquire(options.runtimeLock);
-                    session = options.provider.open(
-                            new TestRuntimeRequest(settings.seed, settings.world,
-                                    settings.mod, test.path, settings.runtimeOptions));
-                }
+                world.open(test, settings, options);
+                TestRuntimeSession session = world.session();
                 context = new TestExecutionContext(settings.seed, number,
                         session, artifacts, allowed);
                 if (allowed == null && progress != null) {
@@ -119,13 +121,16 @@ final class AttemptExecutor {
                 SnapshotStore store = new SnapshotStore(options.snapshots,
                         allowed == null && options.updateSnapshots);
                 SnapshotExpectation.install((name, value) -> store.match(test.path, name, value));
+                ProjectSources.install(options.sources);
+                world.prepare(test, context);
                 for (TestHook hook : test.beforeEach) hook.run(context);
                 context.phase("Test body");
-                test.definition.body().run(context);
+                test.body.run(context);
             } catch (SkipSignal signal) { skipped = signal.getMessage(); }
             catch (Throwable caught) { failure = caught; }
             finally {
                 SnapshotExpectation.clear();
+                ProjectSources.clear();
                 if (context != null) {
                     try { context.phase("Cleanup"); }
                     catch (Throwable displayFailure) { failure = combine(failure, displayFailure); }
@@ -142,10 +147,7 @@ final class AttemptExecutor {
                     catch (Throwable displayFailure) { failure = combine(failure, displayFailure); }
                     finally { progress.close(); }
                 }
-                if (session != null) try { session.close(); }
-                catch (Throwable closeFailure) { failure = combine(failure, closeFailure); }
-                if (lease != null) try { lease.close(); }
-                catch (Throwable lockFailure) { failure = combine(failure, lockFailure); }
+                if (!keep || failure != null) failure = world.close(failure);
                 TestObservation.clear();
                 TestMappingAccess.clear();
                 activeContext.compareAndSet(context, null);
@@ -159,7 +161,7 @@ final class AttemptExecutor {
         catch (Throwable hookFailure) { failure = combine(failure, hookFailure); }
         return failure;
     }
-    private static Throwable combine(Throwable primary, Throwable next) {
+    static Throwable combine(Throwable primary, Throwable next) {
         if (primary == null) return next; primary.addSuppressed(next); return primary;
     }
     private static boolean sameFailure(Throwable left, Throwable right) {
@@ -175,10 +177,5 @@ final class AttemptExecutor {
     }
     private static String describe(Throwable failure) {
         return failure.getClass().getSimpleName() + ": " + String.valueOf(failure.getMessage());
-    }
-    private static final class DaemonThreads implements ThreadFactory {
-        @Override public Thread newThread(Runnable task) {
-            Thread thread = new Thread(task, "worldline-test-attempt"); thread.setDaemon(true); return thread;
-        }
     }
 }

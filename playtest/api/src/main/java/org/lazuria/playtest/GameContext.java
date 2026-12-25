@@ -1,32 +1,78 @@
 package org.lazuria.playtest;
 
-import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import org.lazuria.playtest.vanilla.Blocks;
-import worldline.api.AutomatedMinecraftRuntime;
 import worldline.api.BlockFace;
 import worldline.api.BlockPosition;
 import worldline.api.GameEntity;
-import worldline.api.GameUi;
 import worldline.api.GameWorld;
 
 /**
- * The context of a {@code game().run(ctx -> ...)} body: blocks bound to this test's world, a tick
- * count and checks at a chosen tick. {@link #testContext()} reaches every {@link TestContext} method.
+ * The context of a test or hook that uses the game: blocks bound to this test's world, a tick count and
+ * checks at a chosen tick. A test and its hooks share one, for one attempt.
  */
-public final class GameContext {
+public final class GameContext extends RunContext {
     static final int AUTO_TICKS = 200;
-    private static final ThreadLocal<GameContext> ACTIVE = new ThreadLocal<>();
-    private final TestContext context;
+    private static final ThreadLocal<GameContext> ACTIVE = new ThreadLocal<>(), CURRENT = new ThreadLocal<>();
     private final Rules rules = new Rules(this);
     private int ticks, autoTicks, probing;
     private Checks<?> pending;
+    private boolean prepared, resumed;
+    private PlacedFixture fixture;
 
-    GameContext(TestContext context) {
-        if (context == null) throw new NullPointerException("context");
-        this.context = context;
+    private GameContext(TestContext context) { super(context); }
+
+    /** The one context that a test, its setup and its hooks share. */
+    static GameContext of(TestContext context) {
+        GameContext current = CURRENT.get();
+        if (current == null || current.context != context) CURRENT.set(current = new GameContext(context));
+        return current;
+    }
+
+    /** The next test of a batch goes on in the world and at the tick of the one before it. */
+    static void resume(TestContext context) {
+        GameContext current = CURRENT.get();
+        if (current == null) throw new IllegalStateException("no test of this batch ran before");
+        current.context = context;
+        current.resumed = true;
+        current.rules.next();
+    }
+
+    /** A hook as the runner calls it. */
+    static TestHook hook(GameBody body) {
+        if (body == null) throw new NullPointerException("hook");
+        return context -> of(context).run(body);
+    }
+
+    /** Runs a body, a hook or the setup in this context, and the check it ends with. */
+    void run(GameBody body) throws Exception {
+        GameContext outer = ACTIVE.get();
+        ACTIVE.set(this);
+        try {
+            body.run(this);
+            flush();
+        } catch (Exception | Error stopped) { // by a line after a check that failed
+            flush();
+            throw stopped;
+        } finally {
+            if (outer == null) ACTIVE.remove(); else ACTIVE.set(outer);
+        }
+    }
+
+    /** What the test asked for before its body, once; the ticks of the test count from its end. */
+    void prepare(GameBody setup) throws Exception {
+        if (prepared) return;
+        prepared = true;
+        run(setup);
+        ticks = 0;
+    }
+
+    /** The body: its ticks count from 0, whatever the hooks before it ticked. */
+    void body(GameBody body) throws Exception {
+        if (!resumed) ticks = 0;
+        run(ctx -> { body.run(ctx); finish(); });
     }
 
     /** The block at a position, bound to this test's world. */
@@ -35,6 +81,12 @@ public final class GameContext {
     public Region region(Place from, Place to) { flush(); return new Region(this, from.pos(), to.pos()); }
 
     public BlockAt block(BlockPosition position) { flush(); return new BlockAt(this, pos(position)); }
+
+    /** The block at a position of the test's fixture, counted from its lowest corner and turned with it. */
+    public BlockAt rel(int x, int y, int z) {
+        if (fixture == null) throw new IllegalStateException("ctx.rel needs a fixture: game().fixture(...)");
+        return block(fixture.rel(x, y, z));
+    }
 
     /** A block to place: {@code ctx.place(Blocks.FURNACE).at(8, 65, 8)}. */
     public Placement place(BlockType type) { flush(); return new Placement(this, type); }
@@ -120,7 +172,7 @@ public final class GameContext {
 
     /** Ticks this test has run; 0 when the body starts. */
     public int ticks() { if (autoTicks() > 0) flush(); return ticks; }
-    public void tick() { flush(); step(); }
+    @Override public void tick() { flush(); step(); }
     /** Ticks until {@link #ticks()} is {@code tick}; fails when that tick has already passed. */
     public void tickTo(int tick) {
         flush();
@@ -152,23 +204,11 @@ public final class GameContext {
         try { part.run(); flush(); } finally { autoTicks = before; }
     }
 
-    public long seed() { return context.seed(); }
-    public int attempt() { return context.attempt(); }
-    public AutomatedMinecraftRuntime runtime() { return context.runtime(); }
-    public <T> T capability(Class<T> type) { return context.capability(type); }
     public Player player() { flush(); return new Player(this); }
-    public GameUi ui() { flush(); return context.ui(); }
     /** The player's keyboard and mouse. */
     public Input input() { flush(); return new Input(this, runtime().input()); }
-    public Path artifactDirectory() { return context.artifactDirectory(); }
-    public void attach(String name, String text) { context.attach(name, text); }
-    public void skip(String reason) { flush(); context.skip(reason); }
-    /** The underlying test context, for the methods this class does not repeat. */
-    public TestContext testContext() { flush(); return context; }
-
     static GameContext active() { return ACTIVE.get(); }
-    void activate() { ACTIVE.set(this); }
-    static void deactivate() { ACTIVE.remove(); }
+    @Override GameContext self() { return this; }
 
     SemanticSelector modSelector(String key, SemanticSelector.Kind kind) {
         int id = kind == SemanticSelector.Kind.ITEM ? runtime().world().itemId(key) : -1;
@@ -186,6 +226,12 @@ public final class GameContext {
     private WorldActions actions() { flush(); return new WorldActions(this); }
 
     Rules rules() { return rules; }
+    void fixture(PlacedFixture value) { fixture = value; }
+
+    /** A position as the test named it: {@code rel(4, 1, 0)} inside its fixture. */
+    String name(BlockPosition at) {
+        return fixture != null && fixture.holds(at) ? fixture.name(at) : pos(at).toString();
+    }
     int autoTicks() { return probing > 0 ? 0 : autoTicks; }
     void autoTicks(int maximum) {
         if (maximum < 0) throw new IllegalArgumentException("auto-tick needs at least 1 tick");
@@ -227,9 +273,20 @@ public final class GameContext {
         throw (RuntimeException) failure;
     }
 
+    /** A failure while the test was being set up, by a hook or by a part of {@code game()}. */
+    static Throwable setup(String where, Throwable failure) {
+        String message = String.valueOf(failure.getMessage()).replaceFirst("^Setup failed: ", "");
+        IllegalStateException setup = new IllegalStateException("Setup failed in " + where + ": " + message, failure);
+        setup.setStackTrace(failure.getStackTrace());
+        return setup;
+    }
+
     /** The failure with a lead in its message, at the same line. */
     static Throwable named(Throwable failure, String lead) {
-        String message = lead + ": " + failure.getMessage();
+        return told(failure, lead + ": " + failure.getMessage());
+    }
+
+    static Throwable told(Throwable failure, String message) {
         Throwable named = failure instanceof WorldlineAssertionError
                 ? ((WorldlineAssertionError) failure).told(message) : new IllegalStateException(message, failure);
         named.setStackTrace(failure.getStackTrace());
@@ -237,8 +294,7 @@ public final class GameContext {
     }
 
     /** The body returned: the last check and those for the end run. */
-    void finish() { flush(); rules.finish(); flush(); }
-
+    private void finish() { flush(); rules.finish(); flush(); }
 
     void advanceTo(int tick, StackTraceElement[] origin) {
         try { tickTo(tick); }
@@ -246,7 +302,7 @@ public final class GameContext {
     }
 
     /** Nothing waits on the last check any more: it fails now if it failed. */
-    void flush() {
+    @Override void flush() {
         Checks<?> checks = pending;
         pending = null;
         if (checks != null) checks.settle();

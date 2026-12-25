@@ -1,8 +1,13 @@
 package worldline.testkit;
 
 import java.util.ArrayList;
+import java.util.Collections;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import org.lazuria.playtest.SuiteDefinition;
+import org.lazuria.playtest.TestBody;
+import org.lazuria.playtest.TestCase;
 import org.lazuria.playtest.TestDefinition;
 import org.lazuria.playtest.TestHook;
 import org.lazuria.playtest.TestNode;
@@ -11,9 +16,12 @@ import org.lazuria.playtest.TestPlan;
 /** Deterministically flattens a collected plan while preserving declaration order. */
 final class PlanIndex {
     private final List<CollectedTest> tests = new ArrayList<>();
+    private final RunnerOptions options;
 
-    static List<CollectedTest> collect(TestPlan plan) {
-        PlanIndex index = new PlanIndex();
+    private PlanIndex(RunnerOptions options) { this.options = options; }
+
+    static List<CollectedTest> collect(TestPlan plan, RunnerOptions options) {
+        PlanIndex index = new PlanIndex(options);
         index.visit(plan.root(), new ArrayList<SuiteDefinition>(), new ArrayList<TestHook>(),
                 new ArrayList<TestHook>(), new ArrayList<TestHook>(), new ArrayList<TestHook>(),
                 false, false, false, false, "");
@@ -34,16 +42,39 @@ final class PlanIndex {
         boolean nextOnly = only || suite.onlyMode(), nextConcurrent = concurrent || suite.concurrentMode();
         for (TestNode child : suite.children()) {
             if (child instanceof SuiteDefinition) {
+                int first = tests.size();
                 visit((SuiteDefinition) child, suites, nextBefore, nextAfter, nextFailed,
                         nextFinished, nextSkip, nextTodo, nextOnly, nextConcurrent, nextPrefix);
+                if (((SuiteDefinition) child).batchMode()) batch(tests.subList(first, tests.size()));
             } else {
                 TestDefinition test = (TestDefinition) child;
-                tests.add(new CollectedTest(test, append(nextPrefix, test.name()), suites,
-                        nextBefore, nextAfter, nextFailed, nextFinished,
-                        nextSkip || test.skipped(), nextTodo || test.todoMode(),
-                        nextOnly || test.onlyMode(), nextConcurrent || test.concurrentMode()));
+                for (Map.Entry<String, TestBody> variant : variants(test.body()).entrySet())
+                    tests.add(new CollectedTest(test, variant.getValue(), variant.getKey(),
+                            append(nextPrefix, test.name()) + variant.getKey(), suites,
+                            nextBefore, nextAfter, nextFailed, nextFinished,
+                            nextSkip || test.skipped(), nextTodo || test.todoMode(),
+                            nextOnly || test.onlyMode(), nextConcurrent || test.concurrentMode()));
             }
         }
+    }
+
+    /** A batch that runs in several rotations is several batches, each with all of its tests in order. */
+    private static void batch(List<CollectedTest> tests) {
+        Map<String, List<CollectedTest>> worlds = new LinkedHashMap<>();
+        for (CollectedTest test : tests)
+            worlds.computeIfAbsent(test.variant, name -> new ArrayList<>()).add(test);
+        List<CollectedTest> ordered = new ArrayList<>();
+        for (List<CollectedTest> world : worlds.values()) {
+            for (CollectedTest test : world) test.batch = world;
+            ordered.addAll(world);
+        }
+        for (int index = 0; index < ordered.size(); index++) tests.set(index, ordered.get(index));
+    }
+
+    private Map<String, TestBody> variants(TestBody body) {
+        return body instanceof TestCase
+                ? new LinkedHashMap<>(((TestCase) body).variants(options.verify, options.seed))
+                : Collections.singletonMap("", body);
     }
 
     private static String append(String prefix, String name) {
