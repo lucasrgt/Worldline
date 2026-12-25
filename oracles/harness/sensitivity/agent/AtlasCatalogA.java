@@ -18,6 +18,7 @@ final class AtlasCatalogA {
     add(map, "srv-b173-nbt-key-order", s(MC + "NBTTagCompound", "writeTagContents", D_OUT, "nbt-keys", "", "", 0));
     add(map, "srv-b173-furnace-tick", s(MC + "TileEntityFurnace", "updateEntity", "()V",
         "put-int", "furnaceBurnTime", "", 0));
+    add(map, "srv-b173-mob-rot", s(MC + "Packet24MobSpawn", "writePacketData", WRITE, "get-int", "yaw", "", 0));
 
     // Domain 2: 1.2.5 server-simulation (8)
     add(map, "srv125-extra-rng", s(MC + "World", "tickBlocksAndAmbiance", "()V", "extra-rng", "", "", 0));
@@ -49,6 +50,9 @@ final class AtlasCatalogA {
     add(map, "cli-b173-extra-rng", s(MC + "World", "updateWeather", "()V", "extra-rng", "", "", 0));
     add(map, "cli-b173-swap-motion", s(MC + "Entity", "moveEntity", "(DDD)V", "swap-dbl", "motionX", "motionZ", 0));
     add(map, "cli-b173-light-order", s(MC + "World", "updatingLighting", "()Z", "light-list", "", "", 0));
+    add(map, "cli-b173-last-played", s(MC + "NBTTagCompound", "setLong", "(Ljava/lang/String;J)V",
+        "nbt-long", "LastPlayed", "", 0));
+    add(map, "cli-b173-star-fma", s(MC + "RenderGlobal", "renderStars", "()V", "lz-fma", "", "", -1));
 
     // Domain 5: 1.2.5 client-simulation (9)
     add(map, "cli125-late-sound", s(MC + "World", "playSoundAtEntity",
