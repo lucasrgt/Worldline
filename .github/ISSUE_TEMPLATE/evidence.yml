@@ -1,0 +1,35 @@
+name: Difference from the official game
+description: A trace, a hash or a documented behavior does not match the official JAR.
+labels: [evidence]
+body:
+  - type: markdown
+    attributes:
+      value: The official JAR decides. Do not attach it, and do not attach decompiled sources.
+  - type: dropdown
+    id: game
+    attributes:
+      label: Game version
+      options: [Beta 1.7.3, 1.2.5]
+    validations:
+      required: true
+  - type: input
+    id: case
+    attributes:
+      label: Domain and case
+      placeholder: server-simulation, basics
+    validations:
+      required: true
+  - type: textarea
+    id: difference
+    attributes:
+      label: First difference
+      description: The tick, the field and both values. Say how often you ran it.
+    validations:
+      required: true
+  - type: input
+    id: java
+    attributes:
+      label: Java version of the game process
+      placeholder: Temurin 8u514
+    validations:
+      required: true

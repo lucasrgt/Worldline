@@ -1,6 +1,7 @@
 # Contributing to Worldline
 
 [AGENTS.md](AGENTS.md) holds the repository rules; they apply to every contributor.
+The [code of conduct](CODE_OF_CONDUCT.md) holds everywhere in the project.
 
 ## Workflow
 
