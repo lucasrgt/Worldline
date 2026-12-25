@@ -60,7 +60,7 @@ public final class GameWorldActionsTest {
             throw new AssertionError("empty inventory passed");
         } catch (WorldlineAssertionError failure) {
             require(failure.getMessage().equals("inventory has too few b1.7.3:coal")
-                    && failure.received().equals("0 b1.7.3:coal (empty inventory)"), failure.getMessage());
+                    && failure.received().equals("0 (empty inventory)"), failure.getMessage());
         }
         GameInputCases.run();
         System.out.println("GameWorldActionsTest passed");

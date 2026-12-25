@@ -6,10 +6,12 @@ import org.lazuria.playtest.vanilla.Blocks;
 import worldline.api.BlockPosition;
 import worldline.api.BlockState;
 
-/** What a test asked for on a later tick. */
+/** What a test asked for on every tick, on a later tick or at its end. */
 final class Rules {
     private static final int NAMED = 5;
     private final GameContext context;
+    private final List<Runnable> eachTick = new ArrayList<>();
+    private final List<Checks<?>> last = new ArrayList<>();
     private final List<Pulse> pulses = new ArrayList<>();
 
     Rules(GameContext context) { this.context = context; }
@@ -20,6 +22,13 @@ final class Rules {
         Pulse(BlockPosition source, int end) { this.source = source; this.end = end; }
     }
 
+    void onEachTick(Runnable rule) {
+        if (rule == null) throw new NullPointerException("rule");
+        eachTick.add(rule);
+    }
+
+    void atEnd(Checks<?> checks) { last.add(checks); }
+
     /** Takes the torch or lever at {@code source} away again when {@code ticks} ticks have run. */
     void pulse(BlockPosition source, int ticks) { pulses.add(new Pulse(source, context.ticks() + ticks)); }
 
@@ -28,7 +37,15 @@ final class Rules {
             pulses.remove(pulse);
             context.runtime().world().setBlock(pulse.source, new BlockState(0, 0));
         }
+        for (Runnable rule : new ArrayList<>(eachTick)) {
+            Throwable failure = context.probe(rule);
+            if (failure == null) continue;
+            eachTick.clear();
+            GameContext.raise(GameContext.named(failure, "onEachTick broke at tick " + context.ticks()));
+        }
     }
+
+    void finish() { for (Checks<?> checks : last) checks.last(); }
 
     /** Ticks until nothing in the world is due to change, and returns how many ticks that took. */
     int settle(int maximum) {
@@ -39,7 +56,7 @@ final class Rules {
             if (count == maximum) throw new WorldlineAssertionError("the world did not settle within " + maximum
                     + " ticks", "nothing moving", moving.size() + " moving: "
                     + String.join(", ", moving.subList(0, Math.min(NAMED, moving.size()))));
-            context.tick();
+            context.step();
         }
     }
 

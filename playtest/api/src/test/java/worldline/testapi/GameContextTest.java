@@ -20,7 +20,7 @@ import worldline.api.RemoteItemStack;
 import worldline.api.RuntimeState;
 import worldline.api.WorldSource;
 import org.lazuria.playtest.BlockAt;
-import org.lazuria.playtest.BlockCheck;
+import org.lazuria.playtest.BlockExpectation;
 import org.lazuria.playtest.GameBody;
 import org.lazuria.playtest.Pos;
 import org.lazuria.playtest.Stack;
@@ -93,7 +93,7 @@ public final class GameContextTest {
         require(deferred.getMessage().endsWith("is not b1.7.3:stone at tick 0"), "check at body end");
         IllegalStateException setup = fails(IllegalStateException.class,
                 ctx -> given(ctx.block(spot)).is(Blocks.STONE), 100);
-        require(setup.getMessage().equals("Setup failed: (8, 65, 8) was b1.7.3:air [0:0], expected b1.7.3:stone"),
+        require(setup.getMessage().equals("Setup failed: block at (8, 65, 8) is not b1.7.3:stone at tick 0: expected b1.7.3:stone, was b1.7.3:air [0:0]"),
                 setup.getMessage());
         IllegalStateException none = fails(IllegalStateException.class,
                 ctx -> ctx.block(spot).set(Blocks.STONE).container(), 100);
@@ -124,8 +124,8 @@ public final class GameContextTest {
                 && past.getStackTrace()[0].getFileName().equals("GameContextTest.java"), "atTick past tick");
     }
 
-    private static void atTick(BlockCheck check, int tick) throws Exception {
-        try { BlockCheck.class.getMethod("atTick", int.class).invoke(check, tick); }
+    private static void atTick(BlockExpectation check, int tick) throws Exception {
+        try { BlockExpectation.class.getMethod("atTick", int.class).invoke(check, tick); }
         catch (java.lang.reflect.InvocationTargetException failure) {
             if (failure.getCause() instanceof RuntimeException) throw (RuntimeException) failure.getCause();
             throw failure;

@@ -17,12 +17,12 @@ import worldline.api.GameWorld;
  * count and checks at a chosen tick. {@link #testContext()} reaches every {@link TestContext} method.
  */
 public final class GameContext {
-    private static final int SETTLE_TICKS = 200;
+    static final int AUTO_TICKS = 200;
     private static final ThreadLocal<GameContext> ACTIVE = new ThreadLocal<>();
     private final TestContext context;
     private final Rules rules = new Rules(this);
-    private int ticks;
-    private BlockCheck pending;
+    private int ticks, autoTicks, probing;
+    private Checks<?> pending;
 
     GameContext(TestContext context) {
         if (context == null) throw new NullPointerException("context");
@@ -119,8 +119,8 @@ public final class GameContext {
     public WorldSave save() { flush(); runtime().saveWorld(); return new WorldSave(this); }
 
     /** Ticks this test has run; 0 when the body starts. */
-    public int ticks() { return ticks; }
-    public void tick() { flush(); context.tick(); ticks++; rules.ticked(); }
+    public int ticks() { if (autoTicks() > 0) flush(); return ticks; }
+    public void tick() { flush(); step(); }
     /** Ticks until {@link #ticks()} is {@code tick}; fails when that tick has already passed. */
     public void tickTo(int tick) {
         flush();
@@ -133,9 +133,24 @@ public final class GameContext {
         for (int index = 0; index < count; index++) tick();
     }
 
+    /** Runs a check after every tick until the test ends; it cannot tick the game itself. */
+    public void onEachTick(Runnable check) { flush(); rules.onEachTick(check); }
+
     /** Ticks until no block tick is pending, no piston moves and no block falls; returns the ticks it took. */
-    public int settle() { return settle(SETTLE_TICKS); }
+    public int settle() { return settle(autoTicks > 0 ? autoTicks : AUTO_TICKS); }
     public int settle(int maximum) { flush(); return rules.settle(maximum); }
+
+    /** Numbered steps that run as they are chained, so that a failure names its step. */
+    public Sequence sequence() { flush(); return new Sequence(this); }
+
+    /** Runs a part of the test in which every check waits up to 200 ticks to pass. */
+    public void autoTick(Runnable part) { autoTick(AUTO_TICKS, part); }
+    public void autoTick(int maximum, Runnable part) {
+        flush();
+        int before = autoTicks;
+        autoTicks(maximum);
+        try { part.run(); flush(); } finally { autoTicks = before; }
+    }
 
     public long seed() { return context.seed(); }
     public int attempt() { return context.attempt(); }
@@ -171,32 +186,76 @@ public final class GameContext {
     private WorldActions actions() { flush(); return new WorldActions(this); }
 
     Rules rules() { return rules; }
+    int autoTicks() { return probing > 0 ? 0 : autoTicks; }
+    void autoTicks(int maximum) {
+        if (maximum < 0) throw new IllegalArgumentException("auto-tick needs at least 1 tick");
+        autoTicks = maximum;
+    }
 
     List<Entity> falling() { return entities(org.lazuria.playtest.vanilla.Entities.FALLING_BLOCK); }
 
-    void defer(BlockCheck check) { flush(); pending = check; }
-
-    void claim(BlockCheck check) {
-        if (pending != check) throw new IllegalStateException("atTick must follow its toBe directly");
-        pending = null;
+    /** One tick, with the checks that follow every tick. */
+    void step() {
+        if (probing > 0) throw new IllegalStateException("a check cannot tick the game");
+        context.tick(); ticks++; rules.ticked();
     }
+
+    /** Another {@code expect} begins: the one before it gets no more chance to wait. */
+    void turn(Checks<?> next) { if (pending != next) flush(); }
+    void pend(Checks<?> checks) { pending = checks; }
+
+    boolean claim(Checks<?> checks) {
+        if (pending != checks) return false;
+        pending = null; return true;
+    }
+
+    /** What the checks in {@code action} fail with at this tick, or null; they do not wait. */
+    Throwable probe(Runnable action) {
+        Checks<?> outer = pending;
+        pending = null; probing++;
+        try { return failure(() -> { action.run(); flush(); }); }
+        finally { pending = outer; probing--; }
+    }
+
+    static Throwable failure(Runnable action) {
+        try { action.run(); return null; }
+        catch (AssertionError | RuntimeException failure) { return failure; }
+    }
+
+    static void raise(Throwable failure) {
+        if (failure instanceof Error) throw (Error) failure;
+        throw (RuntimeException) failure;
+    }
+
+    /** The failure with a lead in its message, at the same line. */
+    static Throwable named(Throwable failure, String lead) {
+        String message = lead + ": " + failure.getMessage();
+        Throwable named = failure instanceof WorldlineAssertionError
+                ? ((WorldlineAssertionError) failure).told(message) : new IllegalStateException(message, failure);
+        named.setStackTrace(failure.getStackTrace());
+        return named;
+    }
+
+    /** The body returned: the last check and those for the end run. */
+    void finish() { flush(); rules.finish(); flush(); }
+
 
     void advanceTo(int tick, StackTraceElement[] origin) {
         try { tickTo(tick); }
         catch (IllegalStateException failure) { failure.setStackTrace(origin); throw failure; }
     }
 
-    /** Runs a check left without atTick at the current tick. */
+    /** Nothing waits on the last check any more: it fails now if it failed. */
     void flush() {
-        BlockCheck check = pending;
+        Checks<?> checks = pending;
         pending = null;
-        if (check != null) check.run();
+        if (checks != null) checks.settle();
     }
 
     void observe(BlockPosition position) {
-        TestObservation.record(ticks, "block[" + position.x() + "," + position.y() + "," + position.z() + "]",
-                "BLOCK_STATE");
+        observe("block[" + position.x() + "," + position.y() + "," + position.z() + "]", "BLOCK_STATE");
     }
+    void observe(String field, String role) { TestObservation.record(ticks, field, role); }
 
     static Pos pos(BlockPosition position) {
         if (position == null) throw new NullPointerException("position");

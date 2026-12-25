@@ -13,6 +13,14 @@ public final class WorldlineAssertionError extends AssertionError {
         divergence = TestObservation.current();
     }
 
+    private WorldlineAssertionError(String message, WorldlineAssertionError source) {
+        super(message, source.getCause());
+        expected = source.expected; received = source.received; divergence = source.divergence;
+    }
+
+    /** The same failure under another message. */
+    WorldlineAssertionError told(String message) { return new WorldlineAssertionError(message, this); }
+
     public String expected() { return expected; }
     public String received() { return received; }
     public TestDivergence divergence() { return divergence; }
