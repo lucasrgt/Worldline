@@ -78,6 +78,11 @@ interface LockstepGame {
     throw new IllegalArgumentException("this game has no console input");
   }
 
+  /** One part of the game's own code over a state no run of the world leads to; what it answered. */
+  default String part(String name) throws java.io.IOException {
+    throw new IllegalArgumentException("part needs a Beta 1.7.3 binding");
+  }
+
   /**
    * Version 2: the world inputs use, ignite and break act through this connection's
    * EntityPlayerMP and its ItemInWorldManager (false while it is not logged in).

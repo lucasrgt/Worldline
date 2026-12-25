@@ -30,6 +30,8 @@ final class LockstepScript {
   final boolean ownStart, noSeed;
   /** {@code prior-run 1}: the same server started, saved its start region and stopped before this run. */
   final boolean priorRun;
+  /** The server JVM gets less than the 512 MB startServer warns about (ServerLockstep reads it too). */
+  final boolean lowMemory;
   final String levelType;
   /**
    * Initial world info, read from a level.dat the driver writes before the worlds are built
@@ -94,6 +96,8 @@ final class LockstepScript {
       ownStart = startValue.equals("server");
       noSeed = seedValue.equals("none");
       priorRun = flag(header.getOrDefault("prior-run", "0"));
+      lowMemory = flag(header.getOrDefault("low-memory", "0"));
+      require(ownStart || !lowMemory, "low-memory needs start server, which looks at the memory");
       require(ownStart || !noSeed, "level-seed none needs start server, which draws the seed");
       require(version == 2 || !ownStart && !priorRun && !onlineMode && viewDistance == 10,
           "start, prior-run, online-mode and view-distance need lockstep-script 2");
@@ -108,7 +112,7 @@ final class LockstepScript {
       require(!ownStart || spawn == null, "start server finds no level.dat: drop spawn");
     } else {
       netherRandSeed = netherDistSeed = 0L;
-      nether = pvp = whiteList = onlineMode = ownStart = noSeed = priorRun = false;
+      nether = pvp = whiteList = onlineMode = ownStart = noSeed = priorRun = lowMemory = false;
       maxPlayers = 20;
       viewDistance = 10;
       time = rain = thunder = spawn = null;
@@ -167,7 +171,7 @@ final class LockstepScript {
   /** Keys each version adds; a header key no version up to the script's own adds fails the parse. */
   private static final java.util.Set<String> V2_KEYS = keySet("nether-rand-seed", "nether-dist-seed",
       "nether", "pvp", "animals", "time", "rain", "thunder", "spawn", "max-players", "white-list", "view-distance",
-      "online-mode", "start", "level-seed", "prior-run"),
+      "online-mode", "start", "level-seed", "prior-run", "low-memory"),
       V3_KEYS = keySet("mod-config", "mod-seed"),
       V4_KEYS = keySet("end-rand-seed", "end-dist-seed", "end", "structures", "level-type", "gamemode",
           "difficulty");

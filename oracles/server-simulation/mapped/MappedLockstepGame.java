@@ -69,6 +69,11 @@ final class MappedLockstepGame implements LockstepGame {
   }
 
   @Override
+  public String part(String name) throws java.io.IOException {
+    return LockstepParts.play(java.util.Collections.emptyMap(), worlds.server, worlds.server.worldMngr[0], name);
+  }
+
+  @Override
   public void connect(LockstepConnection connection, boolean op) {
     players.connect(connection, op);
   }

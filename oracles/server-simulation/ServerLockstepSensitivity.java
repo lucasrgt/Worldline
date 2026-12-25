@@ -55,8 +55,8 @@ final class ServerLockstepSensitivity {
   }
 
   /** A script line "observe-light-updates 1" turns on the agent's light probe. */
-  static boolean observesLight(Path script) throws IOException {
-    return Files.readAllLines(script).stream().map(String::trim).anyMatch(s -> s.matches("observe-light-updates +1"));
+  static boolean has(Path script, String header) throws IOException {
+    return Files.readAllLines(script).stream().map(String::trim).anyMatch(s -> s.matches(header));
   }
 
   static void run(ServerLockstep server, Path root, ServerLockstepGame game, Path classes, String selector)

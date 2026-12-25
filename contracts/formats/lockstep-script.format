@@ -58,6 +58,7 @@ enum badflag bad
 enum start-mode twin server
 enum level-seed-mode seed none
 enum login-answer yes no error
+enum part-name net-queue net-errors net-threads net-timers net-accept regions-freed log-lines console-end convert-slow borders run-port-taken run-bad-address run-stopped run-late walk-length mob-spawn odd-tags window-log window-stats window-players window-command window-close window-start
 enum simpleop logout drop use-air close respawn swing wake eof mute
 enum digop dig-start dig-finish
 enum targetop attack interact
@@ -142,6 +143,9 @@ line level-seed v2 once noscan
   mode level-seed-mode
 # Optional: start and stop the server once before the traced run.
 line prior-run v2 once noscan
+  on bool01
+# Optional, start server only: the server JVM has 448 MB, less than startServer asks for.
+line low-memory v2 once noscan
   on bool01
 line time v2-4 once
   time long
@@ -272,6 +276,28 @@ line @ console v2-3 noscan
   tick ticks
   'console'
   command text ...
+
+# one part of the game's own code over a state no run of the world leads to
+line @ part v2 noscan
+  tick ticks
+  'part'
+  name part-name
+
+# one method of the game over values no play leads to, once for each seed (oracles/harness/direct)
+line @ part-direct v2 noscan
+  tick ticks
+  'part'
+  'direct'
+  seeds /[fg]?[0-9]+(,[fg]?[0-9]+)*/
+  official text
+  mapped text
+
+# one state made by hand and the calls over it (oracles/harness/direct/DirectCraft.java)
+line @ part-craft v2 noscan
+  tick ticks
+  'part'
+  'craft'
+  state text
 
 # what the stand-in for the login service answers from now on (online-mode 1)
 line @ login-service v2 noscan

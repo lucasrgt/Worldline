@@ -306,7 +306,8 @@ public final class ServerLockstep {
       for (Path overlay : variant.overlays(world).reversed())
         gameCp = overlay + java.io.File.pathSeparator + gameCp;
     String main = side.equals("mapped") ? "MappedLockstepMain" : "OfficialLockstepMain";
-    List<String> command = new ArrayList<>(List.of(twin.executable(), "-Xmx1g"));
+    List<String> command = new ArrayList<>(List.of(twin.executable(),
+        ServerLockstepSensitivity.has(script, "low-memory +1") ? "-Xmx448m" : "-Xmx1g"));
     if (twin.isModular()) {
       command.addAll(List.of("--add-exports", ASM + "=ALL-UNNAMED", "--add-exports", ASM + ".tree=ALL-UNNAMED",
           "--add-opens", "java.base/java.util=ALL-UNNAMED", "--add-opens", "java.base/java.lang=ALL-UNNAMED"));
@@ -315,7 +316,8 @@ public final class ServerLockstep {
     }
     command.add("-Djava.awt.headless=true");
     command.addAll(game.jvmOptions());
-    if (ServerLockstepSensitivity.observesLight(script)) command.add("-Dlockstep.observeLight=true");
+    if (ServerLockstepSensitivity.has(script, "observe-light-updates +1"))
+      command.add("-Dlockstep.observeLight=true");
     List<Path> gamePaths = side.equals("mapped") ? List.of(workspace) : List.of(official);
     command.addAll(ServerLockstepAgent.options(agentJar, classes.resolve(side), gamePaths, policy, world));
     command.addAll(agent); // after LockstepAgent, so JaCoCo instruments the rewritten classes

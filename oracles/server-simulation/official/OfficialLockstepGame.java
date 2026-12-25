@@ -75,6 +75,11 @@ final class OfficialLockstepGame implements LockstepGame {
   }
 
   @Override
+  public String part(String name) throws java.io.IOException {
+    return LockstepParts.play(OfficialLockstepPartNames.table(), worlds.server, worlds.server.e[0], name);
+  }
+
+  @Override
   public void connect(LockstepConnection connection, boolean op) {
     players.connect(connection, op);
   }

@@ -58,6 +58,9 @@ public final class LockstepAgent implements ClassFileTransformer {
     if (name.startsWith("sun/reflect/Generated")
         && "sun.reflect.DelegatingClassLoader".equals(loader.getClass().getName()))
       return null;
+    if (name.equals("sun/reflect/misc/Trampoline") // Swing's own listener calls on Java 8, a class of the JDK
+        && "sun.reflect.misc.MethodUtil".equals(loader.getClass().getName()))
+      return null;
     if (loader == system) {
       if (!policy.remapped() || !"net/fabricmc/loader/impl/game/patch/GameTransformer".equals(name))
         return null;

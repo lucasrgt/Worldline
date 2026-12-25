@@ -68,6 +68,7 @@ final class ServerLockstepBuild {
     Path lockstep = root.resolve("oracles/server-simulation");
     List<Path> common = sources(lockstep.resolve("common"));
     common.add(root.resolve("oracles/harness/HexDigest.java"));
+    common.addAll(sources(root.resolve("oracles/harness/direct")));
     common.add(root.resolve("oracles/wire/sync/NetworkWriterSchedule.java")); // the wire's writer schedule
     javac(classes.resolve("launcher"), null, sources(lockstep.resolve("launcher")), false);
     List<Path> agent = sources(lockstep.resolve("agent"));
@@ -81,6 +82,9 @@ final class ServerLockstepBuild {
     List<Path> officialSources = new ArrayList<>(common);
     officialSources.addAll(sources(lockstep.resolve(game.officialSources)));
     javac(classes.resolve("official"), official, officialSources, false);
+    if (Files.isDirectory(root.resolve("local/workspaces/" + game.id)))
+      Files.copy(root.resolve("local/workspaces/" + game.id + "/conf/mappings.tiny"),
+          classes.resolve("official/worldline-names.tiny"));
     extractResources(official, classes.resolve("resources"));
   }
 

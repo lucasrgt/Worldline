@@ -71,7 +71,8 @@ final class ServerLockstepGame {
     List<Path> inputs = new ArrayList<>(List.of(lockstep.resolve("ServerLockstep.java"),
         lockstep.resolve("ServerLockstepBuild.java"),
         lockstep.resolve("ServerLockstepAgent.java"), root.resolve("oracles/harness/HexDigest.java"),
-        root.resolve("oracles/wire/sync/NetworkWriterSchedule.java"), mappedBin(root), officialJar(root)));
+        root.resolve("oracles/wire/sync/NetworkWriterSchedule.java"), root.resolve("oracles/harness/direct"),
+        mappings(root), mappedBin(root), officialJar(root)));
     for (String part : List.of("common", "launcher", "agent", "generator", mappedSources, officialSources))
       inputs.add(lockstep.resolve(part));
     return inputs;
