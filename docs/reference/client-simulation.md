@@ -794,7 +794,7 @@ health, inventory and position, and then plays seeded or systematic input:
 `basics.trace` is published next to its script, because the script carries the comment line
 `# clientstep: publish-trace` (a directive the runner reads; as a comment it changes no script
 bytes); the others are frozen by hash, and `verify`
-left each agreed trace at `.worldline/clientstep/<name>.trace`. A full `verify` over all <!-- worldline:value manifest.b173.vanilla.client-simulation.headless -->120<!-- /worldline:value -->
+left each agreed trace at `.worldline/clientstep/<name>.trace`. A full `verify` over all <!-- worldline:value manifest.b173.vanilla.client-simulation.headless -->136<!-- /worldline:value -->
 headless scripts runs 4 processes per case (2 mapped, 2 official).
 
 ## Coverage
@@ -1723,10 +1723,42 @@ and 26 connect cases beside the real-window ones.
 | `mp-rare-people-tail` | 1140 | Another player who turns, dies and comes back; shots, beds, a portal and a fall out of the world | `0ebdbc50dbd7441f4700bad5dc00c210e267398b5efd89b28018aca720ad1f0c` |
 | `mp-rare-things-tail` | 1120 | Boats, carts, paintings, dyes and discs on a client, a creeper's explosion, far teleports | `0b80fce23960e3f7a97b5c382f14d1a3ab607547c8533551945f9e83a05d213e` |
 
+### Client forced states
+
+Sixteen cases run the branches that no play of the world reaches. On Java 8 each gave the same trace in two runs of
+the official JAR and two of its mapped twin, and no earlier hash changed. [Forced states](forced-states.md) says
+how they work and what they do not show.
+
+- <!-- worldline:value account.b173.client.called -->740<!-- /worldline:value --> tested branches run only when a case calls the method directly over a made-up state. They
+  show what the code does there, not that a player gets there.
+- `fault-parts-net` has one **known difference** and is not counted as equal to the official game. The recompiled
+  `NetworkWriterThread` and `NetworkReaderThread` count themselves out too often, a fault of the decompiler
+  ([Recompile defects](../concepts/recompile-defects.md)). The case checks that the official count is exact, and
+  the number is not in the shared trace. The other 15 cases have no known difference.
+
+| Case | Ticks | What it brings about | Known difference | Trace sha256 |
+| --- | ---: | --- | --- | --- |
+| `calls-made-states-tail` | 8 | Single methods called over states built by hand | none | `eb2079bc75a4b1c40d781b4126699d5e165bc1cdde50bccc83464b9b053da271` |
+| `calls-searched-values-tail` | 8 | Single methods called with values drawn from a kept seed | none | `66f30ebb08dfbe64498256b6a2d4484e2edd12f7f09bdfdeb67e086882cac78a` |
+| `cov-stored-blocks-tail` | 120 | Block entities loaded with values that only a changed save holds | none | `84070ff85fc26fde42a83a82dbfc36df946c113f8130fb1ca102e6e548294672` |
+| `cov-stored-entities-tail` | 1260 | Entities loaded with values that only a changed save holds | none | `af9d417eaee1ab7850e38d03ba00b71bc2ec71d6ec9f3b0a0a39e6f028f35c68` |
+| `cov-stored-player-tail` | 60 | A player, a map, a chunk and a level loaded with such values | none | `d8fb301dba4e392e930bdf8d5ddf39ee9ae3f28e5c13271f8d214bdfd1c23598` |
+| `fault-parts-borders` | 12 | The outermost layers and columns of the world | none | `8caf3570f250ea69ee2d48f8009af186a1b8d851aa2b236f6fcc6eb1bbcf90d7` |
+| `fault-parts-damaged` | 14 | A damaged save and a folder without a name | none | `123d59905846b2a7c6aafb043c2a31d20b6ce0c7a32b1e42faa1d6ccf1f3a703` |
+| `fault-parts-data` | 14 | Values that no run makes, the vertices of the star field and the time of the last play | none | `622e6de6541b05f8036fd9d09ebcedea22b1065e82bad63c2f28291feddab871` |
+| `fault-parts-files` | 14 | Folders and files that no run of the world leaves | none | `ef14af56e058ac893e0c309f61ad6db37606680dd4b5851f704aba541cbc9190` |
+| `fault-parts-net` | 14 | The network threads in each order, a cancelled connection, a missing skin | `NetworkWriterThread`, `NetworkReaderThread` | `fab4103511b36b7b1a6835af21df5827b99587c653b4ea375d9a8039beffb1db` |
+| `fault-parts-iso` | 10 | The map image | none | `053cd81de7f3747deb8ccaa0ddb689a1b7d00b43edbec8819ac26fc272cd2f49` |
+| `fault-parts-loop` | 16 | The game's own loop over a stand-in for its window | none | `7c2e097e97fb5d2265b618c48b0fba6fcd6f52cf5776ce20068ad80cc564359d` |
+| `fault-parts-odd` | 16 | Checks that the game's own callers never fail | none | `1749b0b1818bc65bbd83e3f3e55d944e8ea56fe9b5c70d29583ede3219c89bbd` |
+| `fault-parts-sound` | 10 | Sound code over a stand-in for the sound card | none | `5521cbbb68dff4d4c08244a13545033cf75aa2a8a2d97b70b9003de1fe7ecf5e` |
+| `fault-parts-start` | 16 | The game's own start | none | `a27bb72d842d464cdf0c44430cf71ea0a7673288bac05cca72201435ffd87844` |
+| `fault-parts-web` | 10 | Web code over stand-ins for the servers | none | `de658d3657b9208bf410a9721a43e21b26190aa359d859490f1862a9a8ce696f` |
+
 ### Client known gaps closed (official client JAR, JaCoCo 0.8.12)
 
 17 headless and 8 connect cases aim at the 51 known gaps that the section below left, and two of them at planted
-defects that no case detected ([Sensitivity sweep](sensitivity-sweep.md)). The suite now has <!-- worldline:value manifest.b173.vanilla.client-simulation.headless -->120<!-- /worldline:value --> headless
+defects that no case detected ([Sensitivity sweep](sensitivity-sweep.md)). The suite now has <!-- worldline:value manifest.b173.vanilla.client-simulation.headless -->136<!-- /worldline:value --> headless
 and <!-- worldline:value manifest.b173.vanilla.client-simulation.connect -->36<!-- /worldline:value --> connect cases beside the real-window ones.
 
 - Tested branches of the game code: `15,873` -> **<!-- worldline:value account.b173.client.tested -->17,240<!-- /worldline:value -->** of <!-- worldline:value account.b173.client.total -->18,030<!-- /worldline:value -->, or

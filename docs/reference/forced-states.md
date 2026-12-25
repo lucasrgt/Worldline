@@ -32,9 +32,9 @@ branch that depends on which thread is first runs on every play, in every order.
 | `fault-parts-data` | `clock`, `map-sizes`, `no-names`, `played`, `unknown-kinds`, `star-field`, `last-played` and more | Values that no run makes |
 | `fault-parts-damaged` | `damaged-save`, `nameless-folder` | Things that only a changed save holds, used later |
 | `fault-parts-borders` | `borders` | The outermost layers and columns of the world |
-| `window/parts-loop`, `window/parts-start` | `loop-*`, `start-*`, `unfocused`, `frame-limits`, `closing-load` | The game's own loop and start over a stand-in for its window |
-| `window/parts-sound`, `window/parts-web`, `window/parts-iso` | `sound-*`, `resource-thread`, `skins`, `paid`, `iso-*` | Sound, web and map-image code with stand-ins for the sound card and the servers |
-| `window/parts-odd` | `odd-*`, `clipboard` | Checks that the game's own callers never fail |
+| `fault-parts-loop`, `fault-parts-start` | `loop-*`, `start-*`, `unfocused`, `frame-limits`, `closing-load` | The game's own loop and start over a stand-in for its window |
+| `fault-parts-sound`, `fault-parts-web`, `fault-parts-iso` | `sound-*`, `resource-thread`, `skins`, `paid`, `iso-*` | Sound, web and map-image code with stand-ins for the sound card and the servers |
+| `fault-parts-odd` | `odd-*`, `clipboard` | Checks that the game's own callers never fail |
 
 A stand-in is not a real device. These cases compare the game's code up to the call into the
 device, and nothing after it.

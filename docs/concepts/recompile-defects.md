@@ -283,6 +283,26 @@ The client JAR shares 24 of the 25 server methods above (every server method exc
 - `ClippingHelper.isBoxInFrustum` (client): flips all 8 frustum plane tests on `NaN` bounding
   boxes, changing whether an entity with a `NaN` AABB is culled.
 
+## Known defect: a `finally` around a loop moves inside it
+
+`NetworkWriterThread.run` and `NetworkReaderThread.run` count themselves in, loop inside `try`, and count
+themselves out in `finally`. Fernflower prints the `try` and `finally` inside the loop. The recompiled thread
+therefore lowers its counter once a turn, ten times a second in Beta 1.7.3. The official one lowers it once, at its
+end.
+
+- **Where.** These two classes, on the client and on the server, in Beta 1.7.3 and in 1.2.5. A search of the
+  four workspaces for a guarded `finally` inside a loop finds no other class.
+- **Effect.** `NetworkManager.numReadThreads` and `numWriteThreads`. Only the statistics panel of the server
+  window reads them, for its line `Threads: 1 + 1`. No packet, world state or save depends on them.
+- **Found by.** The client case `fault-parts-net`, which runs both threads to their end: 0 on the official
+  JAR, and -7 on the recompiled twin. The case counts as a known difference, not as a match: its trace is equal
+  on both twins only without this number.
+- **State.** Open. The official JAR is the oracle, and its traces are right. The case requires a count of
+  exactly 0 from the official JAR and a negative count from the recompiled twin. The wrong count has no fixed
+  size: it is the number of 100 ms turns until the case stops the thread by the clock. So the case fails if
+  the game's count is ever wrong, and also when a new decompiler removes the defect. A fix needs a third
+  decompiler patch and new workspaces, which voids every 4/4 proof.
+
 ## Automated gate check
 
 `oracles/harness/BytecodeFpComparisons.java`, `oracles/harness/BytecodeFpArithmetic.java`, and

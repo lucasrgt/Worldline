@@ -63,10 +63,10 @@ The client seam domains also run the classic client defects under seam names (`l
 
 | Game | Domain | Defects | Detected | Closed now | Survived | Not activated |
 | --- | --- | ---: | ---: | ---: | ---: | ---: |
-| `b1.7.3` | `server-simulation` | <!-- worldline:value atlas.sweep.b173.lockstep.defects -->24<!-- /worldline:value --> | <!-- worldline:value atlas.sweep.b173.lockstep.detected -->17<!-- /worldline:value --> | <!-- worldline:value atlas.sweep.b173.lockstep.closed -->0<!-- /worldline:value --> | <!-- worldline:value atlas.sweep.b173.lockstep.survived -->6<!-- /worldline:value --> | <!-- worldline:value atlas.sweep.b173.lockstep.not_activated -->1<!-- /worldline:value --> |
+| `b1.7.3` | `server-simulation` | <!-- worldline:value atlas.sweep.b173.lockstep.defects -->25<!-- /worldline:value --> | <!-- worldline:value atlas.sweep.b173.lockstep.detected -->19<!-- /worldline:value --> | <!-- worldline:value atlas.sweep.b173.lockstep.closed -->0<!-- /worldline:value --> | <!-- worldline:value atlas.sweep.b173.lockstep.survived -->5<!-- /worldline:value --> | <!-- worldline:value atlas.sweep.b173.lockstep.not_activated -->1<!-- /worldline:value --> |
 | `1.2.5` | `server-simulation` | <!-- worldline:value atlas.sweep.125.lockstep.defects -->23<!-- /worldline:value --> | <!-- worldline:value atlas.sweep.125.lockstep.detected -->16<!-- /worldline:value --> | <!-- worldline:value atlas.sweep.125.lockstep.closed -->0<!-- /worldline:value --> | <!-- worldline:value atlas.sweep.125.lockstep.survived -->6<!-- /worldline:value --> | <!-- worldline:value atlas.sweep.125.lockstep.not_activated -->1<!-- /worldline:value --> |
 | `b1.7.3` | `lighting` | <!-- worldline:value atlas.sweep.b173.lighting.defects -->17<!-- /worldline:value --> | <!-- worldline:value atlas.sweep.b173.lighting.detected -->14<!-- /worldline:value --> | <!-- worldline:value atlas.sweep.b173.lighting.closed -->0<!-- /worldline:value --> | <!-- worldline:value atlas.sweep.b173.lighting.survived -->3<!-- /worldline:value --> | <!-- worldline:value atlas.sweep.b173.lighting.not_activated -->0<!-- /worldline:value --> |
-| `b1.7.3` | `client-simulation` | <!-- worldline:value atlas.sweep.b173.clientstep.defects -->23<!-- /worldline:value --> | <!-- worldline:value atlas.sweep.b173.clientstep.detected -->19<!-- /worldline:value --> | <!-- worldline:value atlas.sweep.b173.clientstep.closed -->0<!-- /worldline:value --> | <!-- worldline:value atlas.sweep.b173.clientstep.survived -->4<!-- /worldline:value --> | <!-- worldline:value atlas.sweep.b173.clientstep.not_activated -->0<!-- /worldline:value --> |
+| `b1.7.3` | `client-simulation` | <!-- worldline:value atlas.sweep.b173.clientstep.defects -->25<!-- /worldline:value --> | <!-- worldline:value atlas.sweep.b173.clientstep.detected -->21<!-- /worldline:value --> | <!-- worldline:value atlas.sweep.b173.clientstep.closed -->0<!-- /worldline:value --> | <!-- worldline:value atlas.sweep.b173.clientstep.survived -->4<!-- /worldline:value --> | <!-- worldline:value atlas.sweep.b173.clientstep.not_activated -->0<!-- /worldline:value --> |
 | `1.2.5` | `client-simulation` | <!-- worldline:value atlas.sweep.125.clientstep.defects -->22<!-- /worldline:value --> | <!-- worldline:value atlas.sweep.125.clientstep.detected -->16<!-- /worldline:value --> | <!-- worldline:value atlas.sweep.125.clientstep.closed -->0<!-- /worldline:value --> | <!-- worldline:value atlas.sweep.125.clientstep.survived -->6<!-- /worldline:value --> | <!-- worldline:value atlas.sweep.125.clientstep.not_activated -->0<!-- /worldline:value --> |
 | `b1.7.3` | `client-seams` | <!-- worldline:value atlas.sweep.b173.seams.defects -->12<!-- /worldline:value --> | <!-- worldline:value atlas.sweep.b173.seams.detected -->10<!-- /worldline:value --> | <!-- worldline:value atlas.sweep.b173.seams.closed -->0<!-- /worldline:value --> | <!-- worldline:value atlas.sweep.b173.seams.survived -->1<!-- /worldline:value --> | <!-- worldline:value atlas.sweep.b173.seams.not_activated -->1<!-- /worldline:value --> |
 | `1.2.5` | `client-seams` | <!-- worldline:value atlas.sweep.125.seams.defects -->12<!-- /worldline:value --> | <!-- worldline:value atlas.sweep.125.seams.detected -->9<!-- /worldline:value --> | <!-- worldline:value atlas.sweep.125.seams.closed -->0<!-- /worldline:value --> | <!-- worldline:value atlas.sweep.125.seams.survived -->2<!-- /worldline:value --> | <!-- worldline:value atlas.sweep.125.seams.not_activated -->1<!-- /worldline:value --> |
@@ -80,7 +80,7 @@ The client seam domains also run the classic client defects under seam names (`l
 | `b1.7.3` | `protocol` | <!-- worldline:value atlas.sweep.b173.protocol.defects -->17<!-- /worldline:value --> | <!-- worldline:value atlas.sweep.b173.protocol.detected -->5<!-- /worldline:value --> | <!-- worldline:value atlas.sweep.b173.protocol.closed -->0<!-- /worldline:value --> | <!-- worldline:value atlas.sweep.b173.protocol.survived -->10<!-- /worldline:value --> | <!-- worldline:value atlas.sweep.b173.protocol.not_activated -->2<!-- /worldline:value --> |
 | `1.2.5` | `protocol` | <!-- worldline:value atlas.sweep.125.protocol.defects -->20<!-- /worldline:value --> | <!-- worldline:value atlas.sweep.125.protocol.detected -->12<!-- /worldline:value --> | <!-- worldline:value atlas.sweep.125.protocol.closed -->0<!-- /worldline:value --> | <!-- worldline:value atlas.sweep.125.protocol.survived -->8<!-- /worldline:value --> | <!-- worldline:value atlas.sweep.125.protocol.not_activated -->0<!-- /worldline:value --> |
 | `b1.7.3` | `functional census` | <!-- worldline:value atlas.sweep.b173.census.defects -->13<!-- /worldline:value --> | <!-- worldline:value atlas.sweep.b173.census.detected -->8<!-- /worldline:value --> | <!-- worldline:value atlas.sweep.b173.census.closed -->0<!-- /worldline:value --> | <!-- worldline:value atlas.sweep.b173.census.survived -->4<!-- /worldline:value --> | <!-- worldline:value atlas.sweep.b173.census.not_activated -->1<!-- /worldline:value --> |
-| **Total** | <!-- worldline:value atlas.sweep.domains -->17<!-- /worldline:value --> domains | <!-- worldline:value atlas.sweep.defects -->305<!-- /worldline:value --> | <!-- worldline:value atlas.sweep.detected -->214<!-- /worldline:value --> | <!-- worldline:value atlas.sweep.closed -->2<!-- /worldline:value --> | <!-- worldline:value atlas.sweep.survived -->77<!-- /worldline:value --> | <!-- worldline:value atlas.sweep.not_activated -->12<!-- /worldline:value --> |
+| **Total** | <!-- worldline:value atlas.sweep.domains -->17<!-- /worldline:value --> domains | <!-- worldline:value atlas.sweep.defects -->308<!-- /worldline:value --> | <!-- worldline:value atlas.sweep.detected -->218<!-- /worldline:value --> | <!-- worldline:value atlas.sweep.closed -->2<!-- /worldline:value --> | <!-- worldline:value atlas.sweep.survived -->76<!-- /worldline:value --> | <!-- worldline:value atlas.sweep.not_activated -->12<!-- /worldline:value --> |
 
 `Closed now` counts defects that survived every frozen case and are detected through an opt-in
 observation key that leaves the frozen hashes unchanged. No pre-existing frozen hash or PIN changed.
@@ -119,18 +119,28 @@ growth and decay for the others. None is detected. Two runs activated no defect 
 reruns, so they stay survivors. A smoke checks what a player sees in the end, and these defects leave
 that equal.
 
-Of the 41 Beta 1.7.3 defects that survive in their own domain, another Beta domain detects 26 as the same
-defect and 3 under another name (`census-sound-pitch`, `srv-b173-nbt-key-order` and
-`proto-b173-tick-delay`). No domain detects the other 12:
+A fourth pass wrote the cases that the last twelve needed. Two parts record what the older traces rounded or
+normalized away: `host-parts-tail` (server) and `fault-parts-data` (client). Each defect was run twice on
+Java 8, after an unmodified run gave the frozen hash.
 
-| Defects | Rows | Reason |
+| Defect | Detected by | What the trace keeps |
 | --- | --- | --- |
-| `*-lz-fma` in server simulation, client simulation, saves, wire, protocol, lighting and seams | 7 | Lost in rounding |
-| `render-lz-fma` | 1 | Below one pixel |
-| `cli-b173-lz-identity-hash`, `render-lz-identity-hash` | 2 | The order commutes or is rewritten |
-| `save-b173-last-played`, `wire-b173-mob-rot` | 2 | Normalized by design |
+| `srv-b173-lz-fma` | `host-parts-tail` | The walked distance of eight steps, where the last bit decides the float |
+| `cli-b173-lz-fma` | `fault-parts-data` | The same on the client |
+| `cli-b173-last-played` (for `save-b173-last-played`) | `fault-parts-data` | The time of the last play, under a set clock |
+| `srv-b173-mob-rot` (for `wire-b173-mob-rot`) | `host-parts-tail` | The bytes of one mob's spawn packet |
 
-### Two defects with a proof of no effect
+Of the 40 Beta 1.7.3 defects that survive in their own domain, another Beta domain now detects
+36. The other 4 rows are the three defects with a proof below, so no Beta defect is left without a test or a
+proof.
+
+### Three defects with a proof of no effect
+
+`cli-b173-star-fma` and `render-lz-fma` fuse the sums that place the stars. `RenderGlobal.renderStars` draws them
+from one fixed seed, so the star field is a constant, and its only output is the corners it hands to the
+`Tessellator`, which stores each as a float. The class was run on Java 8 with and without the defect. The sums
+differ in their last bit, but all 4,680 corners of the 780 stars are equal bit by bit. `fault-parts-data` records
+every corner, and any one changed bit changes its hash.
 
 `cli-b173-lz-identity-hash` and `render-lz-identity-hash` reverse the order of maps whose keys use the
 identity hash. No test can detect them, because the order has no visible effect in the game:
@@ -159,11 +169,11 @@ smallest observation that would expose it.
 
 | Category | Defects | Why the frozen evidence stays equal | Smallest observation that would expose it |
 | --- | --- | --- | --- |
-| Lost in rounding: fused movement | `*-lz-fma` in server simulation, client simulation, saves, wire, protocol, lighting and seams | `Entity.moveEntity` fuses `x*x + z*z`, and the game turns each sum into a float at once (`sqrt_double` returns float, `distanceWalkedModified` is a float) or only compares it in the step-up test. The cases `feel-steps` and `walking-surfaces` record the exact distance and stay equal. | None needed: `fma-push` and `fma-ray` show that a fused sum that reaches the state is detected. |
+| Lost in rounding: fused movement | `*-lz-fma` in 1.2.5 server and client simulation, and in both games in saves, wire, protocol, lighting and seams | `Entity.moveEntity` fuses `x*x + z*z`, and the game turns each sum into a float at once (`sqrt_double` returns float, `distanceWalkedModified` is a float) or only compares it in the step-up test. A walk where the last bit decides the float is rare. In Beta, `host-parts-tail` and `fault-parts-data` hold eight such steps and detect the defect. | For 1.2.5: the same eight steps. |
 | Lost in rounding: rays on the server | `srv-b173-lz-fma-ray`, `srv125-lz-fma-ray` | The server narrows the point of a ray hit to float, or asks only whether the ray hits. The client keeps the point in double and detects the defect. | None. |
-| Below observation: render | `render-lz-fma` (star field), `render-lz-overflow` (one rain splash), `render-lz-clinit` (one sine read) | The change is below one pixel or lasts one frame. | A render key hashing the star display-list vertex floats. |
+| Below observation: render | `render-lz-fma` (star field), `render-lz-overflow` (one rain splash), `render-lz-clinit` (one sine read) | The change is below one pixel or lasts one frame. | None for the star field, which has a proof of no effect. |
 | No effect or covered: region file | `*-lz-gc-ref` (except Beta saves) | A region file opened again changes only `SizeOnDisk` in `level.dat`. 1.2.5 never writes that tag; in Beta, saves detects it (`all-entities-roundtrip`). | None. |
-| Normalized by design | `*-last-played`, `wire-b173-mob-rot`, `wire125-player-ping`, `cli-b173-lz-identity-hash`, `*-lz-entity-order` on the wire | `WorldDigest` normalizes `LastPlayed`; `WireNormalizer` N6/N7 drop tracker motion and ping; `ClientstepStatsFile` rewrites stats in stat-id order. | None. |
+| Normalized by design | `*-last-played`, `wire-b173-mob-rot`, `wire125-player-ping`, `cli-b173-lz-identity-hash`, `*-lz-entity-order` on the wire | `WorldDigest` normalizes `LastPlayed` and Beta client simulation detects it; `WireNormalizer` N6/N7 drop tracker motion and ping; `ClientstepStatsFile` rewrites stats in stat-id order. | None. |
 | Random in the game | `seams-b173-lz-identity-hash`, `seams125-lz-identity-hash` | Identity hashes change from run to run in the game itself, so no trace can keep their order. | None. |
 | Covered by another domain | NBT key order and String hashing outside saves; entity order in saves and protocol; RNG, tick ties and overflow in protocol; 1.2.5 TileTicks ties on the wire and in protocol | The domain observes final or black-box state. The same defect is detected by saves, server simulation, lighting or render (see the per-defect table). | None. |
 | Synchronous or settled light | `*-light-order` outside Beta lighting | 1.2.5 Sky and Block updates commute; other Beta traces hash settled light. Beta lighting and `observe-light-updates 1` detect it. | None. |
@@ -214,9 +224,9 @@ change, so an optimization there needs its own proof.
 
 **Still blind**
 
-- Fused floating point in the step-up test and the walked distance of `Entity.moveEntity`, and in the
-  rays of the server: the game rounds the result to float first, so a difference is about one in 2^29.
-- Float rounding in the render star field and other sub-pixel vertex math.
+- Fused floating point in the rays of the server, and in 1.2.5 in the walked distance of
+  `Entity.moveEntity`: the game rounds the result to float first, so a difference is about one in 2^29.
+- Float rounding in sub-pixel vertex math other than the Beta star field, which has a proof.
 - Entity tracker update order inside the protocol scenarios (server simulation and the wire see it).
 - Exception text in the server log, and on the 1.2.5 lost-connection screen.
 - Garbage collection timing of `RegionFileCache` soft references in 1.2.5 (the defect has no effect
