@@ -17,6 +17,9 @@ public final class BlockState {
 
     public int metadata() { return metadata; }
 
+    /** The same block with another metadata value. */
+    public BlockState meta(int value) { return new BlockState(legacyId, value); }
+
     @Override public boolean equals(Object other) {
         if (this == other) return true;
         if (!(other instanceof BlockState)) return false;

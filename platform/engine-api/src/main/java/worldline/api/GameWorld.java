@@ -142,6 +142,37 @@ public interface GameWorld {
         throw new UnsupportedOperationException("dropped item reads are not supported by this runtime");
     }
 
+    /**
+     * Right-clicks the block at {@code position} as the local player with what it holds, through the
+     * client's own click code. A null face is the one the player sees, or the top one.
+     */
+    default void useBlock(BlockPosition position, BlockFace face) {
+        throw new UnsupportedOperationException("using a block is not supported by this runtime");
+    }
+
+    /** Runs the random tick of the block at {@code position}; false when the block has none. */
+    default boolean randomTick(BlockPosition position) {
+        throw new UnsupportedOperationException("random ticks are not supported by this runtime");
+    }
+
+    /** Runs and removes the tick the block at {@code position} asked for; false when none is pending. */
+    default boolean scheduledTick(BlockPosition position) {
+        throw new UnsupportedOperationException("scheduled ticks are not supported by this runtime");
+    }
+
+    /** The blocks that still have a scheduled tick to come, and the pistons on the move. */
+    default List<BlockPosition> movingBlocks() {
+        throw new UnsupportedOperationException("scheduled ticks are not supported by this runtime");
+    }
+
+    /**
+     * Powers an empty place or a solid block with a redstone torch or a lever, and returns where that
+     * stands; null when neither fits.
+     */
+    default BlockPosition power(BlockPosition position) {
+        throw new UnsupportedOperationException("redstone power is not supported by this runtime");
+    }
+
     /** The names installed mods gave their blocks and items, for the message of a key nobody registered. */
     default List<String> modNames() { return Collections.emptyList(); }
 

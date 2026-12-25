@@ -1,5 +1,8 @@
 package worldline.b173;
 
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
 import net.minecraft.src.EntityPlayerSP;
 import net.minecraft.src.ItemStack;
 import worldline.api.GamePlayer;
@@ -63,6 +66,24 @@ final class B173Player extends B173Entity implements GamePlayer {
         ItemCensus census = B173Items.add(ItemCensus.empty(), value().inventory.mainInventory);
         census = B173Items.add(census, value().inventory.armorInventory);
         return B173Items.add(census, value().inventory.getItemStack());
+    }
+
+    @Override public List<RemoteItemStack> slots() {
+        List<RemoteItemStack> result = new ArrayList<>();
+        for (int slot = 0; slot < value().inventory.getSizeInventory(); slot++) {
+            ItemStack stack = value().inventory.getStackInSlot(slot);
+            result.add(stack == null ? null
+                    : new RemoteItemStack(stack.itemID, stack.stackSize, stack.getItemDamage()));
+        }
+        return Collections.unmodifiableList(result);
+    }
+
+    @Override public void setSlot(int slot, RemoteItemStack stack) {
+        if (slot < 0 || slot >= value().inventory.getSizeInventory())
+            throw new IllegalArgumentException("no inventory slot " + slot);
+        value().inventory.setInventorySlotContents(slot, stack == null ? null
+                : new ItemStack(stack.legacyId(), stack.count(), stack.damage()));
+        value().inventory.onInventoryChanged();
     }
 
     @Override public worldline.api.WearCensus wear() {

@@ -1,6 +1,7 @@
 package worldline.b173;
 
 import net.minecraft.src.Entity;
+import net.minecraft.src.EntityList;
 import worldline.api.GameEntity;
 import worldline.api.GamePosition;
 
@@ -27,7 +28,18 @@ class B173Entity implements GameEntity {
         return new GamePosition(value.posX, value.posY, value.posZ);
     }
 
-    @Override public boolean alive() { return !value().isDead; }
+    @Override public boolean alive() { return value().isEntityAlive(); }
+
+    @Override public GamePosition feet() {
+        Entity value = value();
+        return new GamePosition(value.posX, value.boundingBox.minY, value.posZ);
+    }
+
+    @Override public boolean onGround() { return value().onGround; }
+
+    @Override public boolean burning() { return value().isBurning(); }
+
+    @Override public String savedName() { return EntityList.getEntityString(value()); }
 
     @Override public void teleport(GamePosition position) {
         if (position == null) throw new NullPointerException("position");

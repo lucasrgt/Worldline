@@ -167,6 +167,24 @@ final class B173World implements GameWorld {
         return world().getWorldChunkManager().getBiomeGenAt(x, z).biomeName;
     }
 
+    @Override public void useBlock(BlockPosition position, worldline.api.BlockFace face) {
+        require(position); B173Actions.use(owner.client(), position, face);
+    }
+
+    @Override public boolean randomTick(BlockPosition position) {
+        require(position); return B173Actions.randomTick(world(), position);
+    }
+
+    @Override public boolean scheduledTick(BlockPosition position) {
+        require(position); return B173Actions.scheduledTick(world(), position);
+    }
+
+    @Override public List<BlockPosition> movingBlocks() { return B173Actions.moving(world()); }
+
+    @Override public BlockPosition power(BlockPosition position) {
+        require(position); return B173Actions.power(world(), position);
+    }
+
     private static void require(BlockPosition position) {
         if (position == null) throw new NullPointerException("position");
     }
