@@ -1,0 +1,22 @@
+client-script 1
+# The game's own loop code over a stand-in for its window.
+seed 17320110804
+world flat
+render frames
+rand-seed 173208500
+dist-seed 173208501
+math-seed 173208502
+entity-seed 173208503
+container-seed 173208504
+display-seed 173208505
+difficulty 2
+ticks 16
+digest-every 6
+entity-radius 24
+trace 5
+@ 0 fill -10 6 -10 10 9 10 1 0
+@ 0 tp 0.5 10 0.5
+@ 2 fault part loop-menu
+@ 4 fault part loop-world
+@ 6 fault part loop-ends
+@ 8 fault part loop-window

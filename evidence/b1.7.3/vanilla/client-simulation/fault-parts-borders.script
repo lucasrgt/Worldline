@@ -1,0 +1,19 @@
+client-script 1
+# the outermost layers and columns of the world, where no script can put its player
+seed 17320110804
+world flat
+render frames
+rand-seed 1732080400
+dist-seed 1732080401
+math-seed 1732080402
+entity-seed 1732080403
+container-seed 1732080404
+display-seed 1732080405
+difficulty 2
+ticks 12
+digest-every 6
+entity-radius 24
+trace 5
+@ 0 tp 0.5 5 0.5
+@ 0 time 1000
+@ 2 fault part borders

@@ -1,0 +1,24 @@
+client-script 1
+# The game's own start code over a stand-in for its window.
+seed 17320110804
+world flat
+render frames
+rand-seed 173208600
+dist-seed 173208601
+math-seed 173208602
+entity-seed 173208603
+container-seed 173208604
+display-seed 173208605
+difficulty 2
+ticks 16
+digest-every 6
+entity-radius 24
+trace 5
+@ 0 fill -10 6 -10 10 9 10 1 0
+@ 0 tp 0.5 10 0.5
+@ 2 fault part start-modes
+@ 4 fault part start-applet
+@ 6 fault part start-main
+@ 8 fault part unfocused
+@ 10 fault part frame-limits
+@ 12 fault part closing-load

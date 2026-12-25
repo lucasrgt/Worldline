@@ -1,0 +1,154 @@
+lockstep-script 2
+# Methods of the game called over states and arguments no play leads to. Each number names one draw of
+# values (oracles/harness/direct/DirectCalls.java); a search over the official JAR picked these draws.
+seed 17320110707
+rand-seed 17320824101
+dist-seed 17320824102
+math-seed 17320824103
+entity-seed 17320824104
+container-seed 17320824105
+nether-rand-seed 17320824106
+nether-dist-seed 17320824107
+mobs 0
+animals 0
+preload 196
+anchor none
+nether 0
+pvp 1
+ticks 8
+observe-every 10
+digest-every 20
+@ 8 part direct f225,g4999 au#a(I)Lfy; net/minecraft/src/ContainerFurnace#func_27086_a(I)Lnet/minecraft/src/ItemStack;
+@ 8 part direct g183 bh#a(I)Lfy; net/minecraft/src/ContainerChest#func_27086_a(I)Lnet/minecraft/src/ItemStack;
+@ 8 part direct g438,g486,g33631 cl#a(IIZLem;)Lfy; net/minecraft/src/Container#func_27085_a(IIZLnet/minecraft/src/EntityPlayer;)Lnet/minecraft/src/ItemStack;
+@ 8 part direct 0,g3,g34,g50 dd#a(III)I net/minecraft/src/ChunkCache#getBlockId(III)I
+@ 8 part direct g6,f9,g11 dj#a(Lco;IIIIIIZ)V net/minecraft/src/World#func_484_a(Lnet/minecraft/src/EnumSkyBlock;IIIIIIZ)V
+@ 8 part direct g7 dj#a(Z)Z net/minecraft/src/World#TickUpdates(Z)Z
+@ 8 part direct g486,g1214,g3074,g4278,g6703,g9739 dj#e()V net/minecraft/src/World#updateEntities()V
+@ 8 part direct f5,f713 dl#a(Z)V net/minecraft/src/EntityPlayerMP#onUpdateEntity(Z)V
+@ 8 part direct 0 dx#b(J)Ljava/lang/Object; net/minecraft/src/PlayerHash#remove(J)Ljava/lang/Object;
+@ 8 part direct 0,f1 ej#a(Lej;)Lej; net/minecraft/src/Item#setContainerItem(Lnet/minecraft/src/Item;)Lnet/minecraft/src/Item;
+@ 8 part direct g14 ey#a(Lfy;[Ljava/lang/Object;)V net/minecraft/src/CraftingManager#addRecipe(Lnet/minecraft/src/ItemStack;[Ljava/lang/Object;)V
+@ 8 part direct 1,g7,g10 ff#equals(Ljava/lang/Object;)Z net/minecraft/src/EntityTrackerEntry#equals(Ljava/lang/Object;)Z
+@ 8 part direct g7 fx#b()Lfy; net/minecraft/src/InventoryPlayer#getCurrentItem()Lnet/minecraft/src/ItemStack;
+@ 8 part direct f1,f21,6,f57 fy#c()Z net/minecraft/src/ItemStack#func_21132_c()Z
+@ 8 part direct 0 gk#a(II)Lfy; net/minecraft/src/TileEntityChest#decrStackSize(II)Lnet/minecraft/src/ItemStack;
+@ 8 part direct 4 go#c(I)Log; net/minecraft/src/MCHash#lookupEntry(I)Lnet/minecraft/src/MCHashEntry;
+@ 8 part direct 0,3,f33 gt#a(Ljava/io/DataInputStream;Z)Lgt; net/minecraft/src/Packet#readPacket(Ljava/io/DataInputStream;Z)Lnet/minecraft/src/Packet;
+@ 8 part direct f21 ha#a(Lms;)V net/minecraft/src/NetServerHandler#handleUpdateSign(Lnet/minecraft/src/Packet130UpdateSign;)V
+@ 8 part direct g7 hi#a(Ljh;)V net/minecraft/src/Chunk#addTileEntity(Lnet/minecraft/src/TileEntity;)V
+@ 8 part direct g107 hn#a(Lfy;Lem;Ldj;IIII)Z net/minecraft/src/ItemReed#onItemUse(Lnet/minecraft/src/ItemStack;Lnet/minecraft/src/EntityPlayer;Lnet/minecraft/src/World;IIII)Z
+@ 8 part direct 0 jh#b(Liq;)V net/minecraft/src/TileEntity#writeToNBT(Lnet/minecraft/src/NBTTagCompound;)V
+@ 8 part direct f1,f89 kf#a(DDD)V net/minecraft/src/EntityPainting#moveEntity(DDD)V
+@ 8 part direct g11 ln#g_()V net/minecraft/src/TileEntityFurnace#updateEntity()V
+@ 8 part direct g3,g18 lq#R()V net/minecraft/src/Entity#onEntityUpdate()V
+@ 8 part direct g6 lq#equals(Ljava/lang/Object;)Z net/minecraft/src/Entity#equals(Ljava/lang/Object;)Z
+@ 8 part direct g3,f9,f21,g1886 mo#a(Ljava/io/DataOutputStream;Lht;)V net/minecraft/src/DataWatcher#writeWatchableObject(Ljava/io/DataOutputStream;Lnet/minecraft/src/WatchableObject;)V
+@ 8 part direct 1 mu#k()V net/minecraft/src/TileEntityPiston#clearPistonTileEntity()V
+@ 8 part direct 0 nl#a(Llq;)V net/minecraft/src/EntityTracker#trackEntity(Lnet/minecraft/src/Entity;)V
+@ 8 part direct g7 ns#d()Lns; net/minecraft/src/StatBase#func_27053_d()Lnet/minecraft/src/StatBase;
+@ 8 part direct g15 of#a(II)Lfy; net/minecraft/src/InventoryCraftResult#decrStackSize(II)Lnet/minecraft/src/ItemStack;
+@ 8 part direct g2,g23 oo#c(Ldl;)V net/minecraft/src/PlayerManager#func_543_c(Lnet/minecraft/src/EntityPlayerMP;)V
+@ 8 part direct f5 pu#b(III)Z net/minecraft/src/ItemInWorldManager#removeBlock(III)Z
+@ 8 part direct 0,g2,g7 gr#a(Ljava/io/DataInputStream;)V net/minecraft/src/Packet104WindowItems#readPacketData(Ljava/io/DataInputStream;)V
+@ 8 part direct 0,g2,g3 ls#a(Ljava/io/DataInputStream;)V net/minecraft/src/Packet23VehicleSpawn#readPacketData(Ljava/io/DataInputStream;)V
+@ 8 part direct f5685,f345 fu#a(I)Lfy; net/minecraft/src/ContainerWorkbench#func_27086_a(I)Lnet/minecraft/src/ItemStack;
+@ 8 part direct 2 go#a(ILjava/lang/Object;)V net/minecraft/src/MCHash#addKey(ILjava/lang/Object;)V
+@ 8 part direct g2 ak#a(II)Lfy; net/minecraft/src/TileEntityDispenser#decrStackSize(II)Lnet/minecraft/src/ItemStack;
+@ 8 part direct 0,f1,g2,f5 ay#a(Lay;)I net/minecraft/src/ChunkCoordinates#compareChunkCoordinate(Lnet/minecraft/src/ChunkCoordinates;)I
+@ 8 part direct f1,g11,g23,g35,g83,g211 bj#m_()V net/minecraft/src/EntityFireball#onUpdate()V
+@ 8 part direct g2 cl#a(Lcp;)V net/minecraft/src/Container#onCraftGuiOpened(Lnet/minecraft/src/ICrafting;)V
+@ 8 part direct g2 df#<init>(Llq;)V net/minecraft/src/Packet71Weather#<init>(Lnet/minecraft/src/Entity;)V
+@ 8 part direct g2 dj#a(Ljava/lang/Class;Lcz;)Ljava/util/List; net/minecraft/src/World#getEntitiesWithinAABB(Ljava/lang/Class;Lnet/minecraft/src/AxisAlignedBB;)Ljava/util/List;
+@ 8 part direct 0,f5937 dj#b(IIILjh;)V net/minecraft/src/World#updateTileEntityChunkAndDoNothing(IIILnet/minecraft/src/TileEntity;)V
+@ 8 part direct f1,2 dj#f()Z net/minecraft/src/World#func_6156_d()Z
+@ 8 part direct 0,g2 dl#b(Llq;I)V net/minecraft/src/EntityPlayerMP#onItemPickup(Lnet/minecraft/src/Entity;I)V
+@ 8 part direct 0 dx#c(J)Lkd; net/minecraft/src/PlayerHash#removeKey(J)Lnet/minecraft/src/PlayerHashEntry;
+@ 8 part direct 0,f1 ej#f()Z net/minecraft/src/Item#func_25005_e()Z
+@ 8 part direct f1 ey#b(Lfy;[Ljava/lang/Object;)V net/minecraft/src/CraftingManager#addShapelessRecipe(Lnet/minecraft/src/ItemStack;[Ljava/lang/Object;)V
+@ 8 part direct g535 fx#d(Lfy;)I net/minecraft/src/InventoryPlayer#func_21082_c(Lnet/minecraft/src/ItemStack;)I
+@ 8 part direct 0 gl#l_()Z net/minecraft/src/EntityFallingSand#canBeCollidedWith()Z
+@ 8 part direct g2 gt#a(Ljava/lang/String;Ljava/io/DataOutputStream;)V net/minecraft/src/Packet#writeString(Ljava/lang/String;Ljava/io/DataOutputStream;)V
+@ 8 part direct 0,g138 hd#a(Ld;)Ld; net/minecraft/src/Path#addPoint(Lnet/minecraft/src/PathPoint;)Lnet/minecraft/src/PathPoint;
+@ 8 part direct g6 hi#b()V net/minecraft/src/Chunk#func_353_b()V
+@ 8 part direct 0,f1,g23,37,g235,g527,f1665 hq#m_()V net/minecraft/src/EntityFish#onUpdate()V
+@ 8 part direct f1 jh#i()V net/minecraft/src/TileEntity#onInventoryChanged()V
+@ 8 part direct f1,g55,g87 ki#equals(Ljava/lang/Object;)Z net/minecraft/src/NextTickListEntry#equals(Ljava/lang/Object;)Z
+@ 8 part direct 0 ln#l()V net/minecraft/src/TileEntityFurnace#smeltItem()V
+@ 8 part direct g2,g6 lq#T()Z net/minecraft/src/Entity#isEntityAlive()Z
+@ 8 part direct g106 lq#g(DDD)Z net/minecraft/src/Entity#func_28005_g(DDD)Z
+@ 8 part direct f1,g3,g2955,g9794,g15746,g81574 mo#a(Ljava/util/List;Ljava/io/DataOutputStream;)V net/minecraft/src/DataWatcher#writeObjectsInListToStream(Ljava/util/List;Ljava/io/DataOutputStream;)V
+@ 8 part direct g11 net/minecraft/server/MinecraftServer#g()V net/minecraft/server/MinecraftServer#stopServer()V
+@ 8 part direct g7 nl#a(Llq;IIZ)V net/minecraft/src/EntityTracker#trackEntity(Lnet/minecraft/src/Entity;IIZ)V
+@ 8 part direct g7,g26,g30,12,g78,42 nu#m_()V net/minecraft/src/EntityEgg#onUpdate()V
+@ 8 part direct g47,g127,f221,g287 oh#format(Ljava/util/logging/LogRecord;)Ljava/lang/String; net/minecraft/src/ConsoleLogFormatter#format(Ljava/util/logging/LogRecord;)Ljava/lang/String;
+@ 8 part direct f1 pr#a(II)Lfy; net/minecraft/src/EntityMinecart#decrStackSize(II)Lnet/minecraft/src/ItemStack;
+@ 8 part direct g2 y#a()V net/minecraft/src/PlayerInstance#onUpdate()V
+@ 8 part direct 0,f1 eo#a(Ljava/io/DataOutputStream;)V net/minecraft/src/Packet15Place#writePacketData(Ljava/io/DataOutputStream;)V
+@ 8 part direct 0,f1 ke#a(Ljava/io/DataOutputStream;)V net/minecraft/src/Packet102WindowClick#writePacketData(Ljava/io/DataOutputStream;)V
+@ 8 part direct 0,g3,f5,g6,f9,4,f37 mo#a(Ljava/io/DataInputStream;)Ljava/util/List; net/minecraft/src/DataWatcher#readWatchableObjects(Ljava/io/DataInputStream;)Ljava/util/List;
+@ 8 part direct g2 jh#a(Ljava/lang/Class;Ljava/lang/String;)V net/minecraft/src/TileEntity#addMapping(Ljava/lang/Class;Ljava/lang/String;)V
+@ 8 part direct g2 ak#a(ILfy;)V net/minecraft/src/TileEntityDispenser#setInventorySlotContents(ILnet/minecraft/src/ItemStack;)V
+@ 8 part direct 0,g2,g3,f5,g6,g38 ay#equals(Ljava/lang/Object;)Z net/minecraft/src/ChunkCoordinates#equals(Ljava/lang/Object;)Z
+@ 8 part direct g11 cl#a(Lhp;I)Lel; net/minecraft/src/Container#func_20127_a(Lnet/minecraft/src/IInventory;I)Lnet/minecraft/src/Slot;
+@ 8 part direct g39,f569 dj#a(Lba;Lba;ZZ)Lnh; net/minecraft/src/World#func_28099_a(Lnet/minecraft/src/Vec3D;Lnet/minecraft/src/Vec3D;ZZ)Lnet/minecraft/src/MovingObjectPosition;
+@ 8 part direct 0 dj#a(Ljava/util/Collection;)V net/minecraft/src/World#func_31047_a(Ljava/util/Collection;)V
+@ 8 part direct 0,4 dj#c(IIIIII)[B net/minecraft/src/World#getChunkData(IIIIII)[B
+@ 8 part direct g2,g7 dj#f(Llq;)V net/minecraft/src/World#removePlayer(Lnet/minecraft/src/Entity;)V
+@ 8 part direct f753 dx#a(JLjava/lang/Object;)V net/minecraft/src/PlayerHash#add(JLjava/lang/Object;)V
+@ 8 part direct g442 eh#a(Llq;I)Z net/minecraft/src/EntityWolf#attackEntityFrom(Lnet/minecraft/src/Entity;I)Z
+@ 8 part direct g3,g23 em#a(III)Lbw; net/minecraft/src/EntityPlayer#goToSleep(III)Lnet/minecraft/src/EnumStatus;
+@ 8 part direct f5,g23,g11098 fx#e(Lfy;)I net/minecraft/src/InventoryPlayer#func_21083_d(Lnet/minecraft/src/ItemStack;)I
+@ 8 part direct 0,g43,f69,g167,g198 gi#a(Ldj;IIIII)V net/minecraft/src/BlockPistonBase#playBlock(Lnet/minecraft/src/World;IIIII)V
+@ 8 part direct f5 gt#a(I)Lgt; net/minecraft/src/Packet#getNewPacket(I)Lnet/minecraft/src/Packet;
+@ 8 part direct g10 ha#a()V net/minecraft/src/NetServerHandler#handlePackets()V
+@ 8 part direct g2,f117,f185,g207,g367 he#a(Lbl;II)V net/minecraft/src/ChunkProviderServer#populate(Lnet/minecraft/src/IChunkProvider;II)V
+@ 8 part direct g2 hi#e(III)V net/minecraft/src/Chunk#removeChunkBlockTileEntity(III)V
+@ 8 part direct g10 hz#a(II)Lfy; net/minecraft/src/InventoryCrafting#decrStackSize(II)Lnet/minecraft/src/ItemStack;
+@ 8 part direct 1 jj#a(Ldj;IIIIZI)Z net/minecraft/src/BlockRail#func_27032_a(Lnet/minecraft/src/World;IIIIZI)Z
+@ 8 part direct 2 ln#a(II)Lfy; net/minecraft/src/TileEntityFurnace#decrStackSize(II)Lnet/minecraft/src/ItemStack;
+@ 8 part direct g3,g14,g118,g191,g222 lq#a(DDD)V net/minecraft/src/Entity#moveEntity(DDD)V
+@ 8 part direct g7,g11 ls#a()I net/minecraft/src/Packet23VehicleSpawn#getPacketSize()I
+@ 8 part direct f1 mo#b()Ljava/util/ArrayList; net/minecraft/src/DataWatcher#getChangedObjects()Ljava/util/ArrayList;
+@ 8 part direct f1 nq#a(I)V net/minecraft/src/RailLogic#func_27083_a(I)V
+@ 8 part direct f1,g87 o#a(I)Lfy; net/minecraft/src/ContainerPlayer#func_27086_a(I)Lnet/minecraft/src/ItemStack;
+@ 8 part direct g699,g802 ol#a(Ldj;Llq;Lfv;)V net/minecraft/src/ItemMap#func_28024_a(Lnet/minecraft/src/World;Lnet/minecraft/src/Entity;Lnet/minecraft/src/MapData;)V
+@ 8 part direct 0,g6,64 pr#a(Lem;)Z net/minecraft/src/EntityMinecart#interact(Lnet/minecraft/src/EntityPlayer;)Z
+@ 8 part direct g67 y#a(Ldl;)V net/minecraft/src/PlayerInstance#addPlayer(Lnet/minecraft/src/EntityPlayerMP;)V
+@ 8 part direct 0,f1,f9 fe#a(Ljava/io/DataInputStream;)V net/minecraft/src/Packet103SetSlot#readPacketData(Ljava/io/DataInputStream;)V
+@ 8 part direct 0,f1,g3 kt#a(Ljava/io/DataInputStream;)V net/minecraft/src/Packet60Explosion#readPacketData(Ljava/io/DataInputStream;)V
+@ 8 part direct 0,f1,f17,g66 oq#a(Ljava/io/DataInputStream;)V net/minecraft/src/Packet52MultiBlockChange#readPacketData(Ljava/io/DataInputStream;)V
+@ 8 part direct g20431,g56687 bp#a(Ldj;ZZ)I net/minecraft/src/SpawnerAnimals#performSpawning(Lnet/minecraft/src/World;ZZ)I
+@ 8 part direct g63,0,g10 fy#a(ILlq;)V net/minecraft/src/ItemStack#damageItem(ILnet/minecraft/src/Entity;)V
+@ 8 part direct g3,1 gt#a(IZZLjava/lang/Class;)V net/minecraft/src/Packet#addIdClassMapping(IZZLjava/lang/Class;)V
+@ 8 part direct 10,2 ln#a(ILfy;)V net/minecraft/src/TileEntityFurnace#setInventorySlotContents(ILnet/minecraft/src/ItemStack;)V
+@ 8 part direct g6,g254 al#a(Lfy;Ldj;Lem;)Lfy; net/minecraft/src/ItemBucket#onItemRightClick(Lnet/minecraft/src/ItemStack;Lnet/minecraft/src/World;Lnet/minecraft/src/EntityPlayer;)Lnet/minecraft/src/ItemStack;
+@ 8 part direct 0 ba#<init>(DDD)V net/minecraft/src/Vec3D#<init>(DDD)V
+@ 8 part direct g102 cl#a(I)Lfy; net/minecraft/src/Container#func_27086_a(I)Lnet/minecraft/src/ItemStack;
+@ 8 part direct 0,g3,f77,21 d#equals(Ljava/lang/Object;)Z net/minecraft/src/PathPoint#equals(Ljava/lang/Object;)Z
+@ 8 part direct f1,g15,g22,11,g183,g207,g286,g559,254,g1614 dj#a(Lco;IIII)V net/minecraft/src/World#neighborLightPropagationChanged(Lnet/minecraft/src/EnumSkyBlock;IIII)V
+@ 8 part direct g3,g43,g199 dj#a(Llq;Z)V net/minecraft/src/World#updateEntityWithOptionalForce(Lnet/minecraft/src/Entity;Z)V
+@ 8 part direct g3 dj#d(IIIII)V net/minecraft/src/World#playNoteAt(IIIII)V
+@ 8 part direct f1,g154,g770,212 dj#h()V net/minecraft/src/World#tick()V
+@ 8 part direct 0 ej#<init>(I)V net/minecraft/src/Item#<init>(I)V
+@ 8 part direct f5 ep#a(Llq;I)Z net/minecraft/src/EntityMob#attackEntityFrom(Lnet/minecraft/src/Entity;I)Z
+@ 8 part direct g2 ff#b()Lgt; net/minecraft/src/EntityTrackerEntry#getSpawnPacket()Lnet/minecraft/src/Packet;
+@ 8 part direct 0,g3 gi#c(Ldj;III)V net/minecraft/src/BlockPistonBase#onBlockAdded(Lnet/minecraft/src/World;III)V
+@ 8 part direct g63 go#b(I)Z net/minecraft/src/MCHash#containsItem(I)Z
+@ 8 part direct g51 ha#a(Lfm;)V net/minecraft/src/NetServerHandler#handleFlying(Lnet/minecraft/src/Packet10Flying;)V
+@ 8 part direct g46,g174,g510 he#a(ZLpj;)Z net/minecraft/src/ChunkProviderServer#saveChunks(ZLnet/minecraft/src/IProgressUpdate;)Z
+@ 8 part direct g2 hl#a(Llq;FF)V net/minecraft/src/EntityLiving#faceEntity(Lnet/minecraft/src/Entity;FF)V
+@ 8 part direct g30 jk#<init>(Ljava/lang/String;)V net/minecraft/src/Packet3Chat#<init>(Ljava/lang/String;)V
+@ 8 part direct g18,g22,g63 lq#E()V net/minecraft/src/Entity#updateRidden()V
+@ 8 part direct g10 lq#b(Llq;)V net/minecraft/src/Entity#mountEntity(Lnet/minecraft/src/Entity;)V
+@ 8 part direct f1,g2,56,83 lv#a(Ldj;)V net/minecraft/src/MetadataChunkBlock#func_4107_a(Lnet/minecraft/src/World;)V
+@ 8 part direct 0,f1 mo#a(ILjava/lang/Object;)V net/minecraft/src/DataWatcher#addObject(ILjava/lang/Object;)V
+@ 8 part direct g2 mu#a(F)F net/minecraft/src/TileEntityPiston#func_31007_a(F)F
+@ 8 part direct g10,g27 ni#a(Lfy;Ldj;Lem;)Lfy; net/minecraft/src/ItemBoat#onItemRightClick(Lnet/minecraft/src/ItemStack;Lnet/minecraft/src/World;Lnet/minecraft/src/EntityPlayer;)Lnet/minecraft/src/ItemStack;
+@ 8 part direct 0 nq#d(Lnq;)V net/minecraft/src/RailLogic#func_598_d(Lnet/minecraft/src/RailLogic;)V
+@ 8 part direct 0,f1,g3,g14 oa#equals(Ljava/lang/Object;)Z net/minecraft/src/ChunkPosition#equals(Ljava/lang/Object;)Z
+@ 8 part direct 0,1,g1419 ol#a(Lfy;Ldj;Llq;IZ)V net/minecraft/src/ItemMap#func_28018_a(Lnet/minecraft/src/ItemStack;Lnet/minecraft/src/World;Lnet/minecraft/src/Entity;IZ)V
+@ 8 part direct g15,g26,f29,f49,g90,f177 pr#m_()V net/minecraft/src/EntityMinecart#onUpdate()V
+@ 8 part direct f101 y#a(Lgt;)V net/minecraft/src/PlayerInstance#sendPacketToPlayersInInstance(Lnet/minecraft/src/Packet;)V
+@ 8 part direct 0 fm#a(Ljava/io/DataOutputStream;)V net/minecraft/src/Packet10Flying#writePacketData(Ljava/io/DataOutputStream;)V
+@ 8 part direct 0,f1,f17 li#a(Ljava/io/DataInputStream;)V net/minecraft/src/Packet50PreChunk#readPacketData(Ljava/io/DataInputStream;)V

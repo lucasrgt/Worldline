@@ -1,0 +1,42 @@
+client-script 1
+# entities as only a changed save holds them: grounded snowballs, nameless sand and paintings, a stranger's wolf
+seed 17320110801
+world flat
+render frames
+rand-seed 1732080100
+dist-seed 1732080101
+math-seed 1732080102
+entity-seed 1732080103
+container-seed 1732080104
+display-seed 1732080105
+difficulty 2
+ticks 1260
+digest-every 20
+entity-radius 24
+trace 5
+@ 0 fill -10 6 -10 10 9 10 1 0
+@ 0 fill -10 10 -10 10 18 10 0 0
+@ 0 clear
+@ 0 tp 0.5 10 0.5
+@ 0 time 1000
+@ 2 stored entity Snowball 4.5 10.1 0.5 inGround=b:1 shake=b:3 xTile=s:4 yTile=s:73 zTile=s:0 inTile=b:1
+@ 2 stored entity Snowball 0.6 10.1 0.6 inGround=b:1 shake=b:0 xTile=s:0 yTile=s:73 zTile=s:0 inTile=b:1
+@ 3 stored entity Snowball 5.5 10.1 3.5 inGround=b:1 xTile=s:5 yTile=s:73 zTile=s:3 inTile=b:4
+@ 4 stored entity FallingSand 3.5 14 3.5 Tile=b:0
+@ 5 stored entity Painting 3.5 12 3.5 Motive=t:Nothing
+@ 5 stored painting Nothing
+@ 5 stored painting Aztec
+@ 6 stored entity Painting 3.5 12 3.5 -Motive
+@ 7 stored entity Pig 6.5 10 6.5 -Health
+@ 8 stored entity Pig 6.5 10 -6.5 Motion/0=d:11 Motion/1=d:-12 Motion/2=d:30 -FallDistance -Fire
+@ 9 stored entity Pig 6.5 10 -6.5 id=t:Nobody
+@ 10 stored entity-number 99
+@ 11 stored entity-number 50
+@ 12 stored entity Wolf 2.5 10 0.5 Owner=t:Somebody Sitting=b:0
+@ 12 fill -6 9 -6 -4 9 -4 9 0
+@ 13 stored entity Wolf -4.5 9.5 -4.5 Owner=t:Somebody Sitting=b:0
+@ 20 look -90 20
+@ 22 mouse 0 down
+@ 23 mouse 0 up
+@ 40 mouse 0 down
+@ 41 mouse 0 up

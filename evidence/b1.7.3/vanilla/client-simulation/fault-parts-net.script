@@ -1,0 +1,22 @@
+client-script 1
+# The network code in each order its threads can meet, a cancelled connection and a missing skin.
+seed 17320110933
+world flat
+render none
+rand-seed 951
+dist-seed 952
+math-seed 953
+entity-seed 954
+container-seed 955
+display-seed 956
+difficulty 1
+ticks 14
+digest-every 5
+entity-radius 12
+trace 5
+@ 2 fault part net-queue
+@ 3 fault part net-errors
+@ 4 fault part net-threads
+@ 5 fault part net-timers
+@ 6 fault part connect-cancelled
+@ 7 fault part skin-refused

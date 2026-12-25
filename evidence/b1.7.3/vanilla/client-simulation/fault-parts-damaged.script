@@ -1,0 +1,19 @@
+client-script 1
+# Things as only a changed save holds them, met by the code that uses them later.
+seed 17320110804
+world flat
+render frames
+rand-seed 173208400
+dist-seed 173208401
+math-seed 173208402
+entity-seed 173208403
+container-seed 173208404
+display-seed 173208405
+difficulty 2
+ticks 14
+digest-every 6
+entity-radius 24
+trace 5
+@ 0 tp 0.5 5 0.5
+@ 2 fault part damaged-save
+@ 6 fault part nameless-folder

@@ -1,0 +1,61 @@
+lockstep-script 2
+# Methods of the game called over states written by hand: the fields that matter are set, and the calls to
+# the rest of the game get the answers given here (oracles/harness/direct/DirectCraft.java).
+seed 17320110707
+rand-seed 17320824101
+dist-seed 17320824102
+math-seed 17320824103
+entity-seed 17320824104
+container-seed 17320824105
+nether-rand-seed 17320824106
+nether-dist-seed 17320824107
+mobs 0
+animals 0
+preload 196
+anchor none
+nether 0
+pvp 1
+ticks 8
+observe-every 10
+digest-every 20
+@ 8 part craft p=EntityPlayer{};h=MovingObjectPosition{typeOfHit=EnumMovingObjectType.TILE};w=World{rayTraceBlocks_do(3)=$h,canMineBlock(4)=true,getBlockMaterial(3)=Material.water,getBlockMetadata(3)=7};!ItemBucket{isFull=0}.onItemRightClick(null,$w,$p)
+@ 8 part craft p=EntityPlayer{};h=MovingObjectPosition{typeOfHit=EnumMovingObjectType.TILE};w=World{rayTraceBlocks_do(3)=$h,canMineBlock(4)=true,getBlockMaterial(3)=Material.lava,getBlockMetadata(3)=7};!ItemBucket{isFull=0}.onItemRightClick(null,$w,$p)
+@ 8 part craft p=EntityPlayer{};h=MovingObjectPosition{typeOfHit=EnumMovingObjectType.ENTITY,entityHit=EntityCow{}};w=World{rayTraceBlocks_do(3)=$h};!ItemBucket{isFull=0}.onItemRightClick(null,$w,$p);!ItemBucket{isFull=8}.onItemRightClick(null,$w,$p);$h.entityHit:=EntityPig{};!ItemBucket{isFull=0}.onItemRightClick(null,$w,$p)
+@ 8 part craft r=java/util/Random{nextInt(1)=1000};b=BiomeGenBase{getSpawnableList(1)=list(SpawnListEntry{spawnRarityRate=1})};w=World{playerEntities=list(EntityPlayer{}),getSpawnPoint(0)=ChunkCoordinates{},countEntities(1)=0,getWorldChunkManager(0)=WorldChunkManager{func_4066_a(1)=$b},isBlockNormalCube(3)=true,rand=$r};!SpawnerAnimals.performSpawning($w,true,true)
+@ 8 part craft s=ItemStack(264,3,0);l=Slot{getStack(0)=$s,isItemValid(1)=false,onSlotChanged(0)=null,putStack(1)=null,onPickupFromSlot(1)=null};c=ContainerPlayer{inventorySlots=list($l)};p=EntityPlayer{inventory=InventoryPlayer{itemStack=$s}};!$c.func_27085_a(0,0,false,$p)
+@ 8 part craft s=ItemStack(264,3,0);t=ItemStack(264,0,0);l=Slot{getStack(0)=$t,isItemValid(1)=false,onSlotChanged(0)=null,putStack(1)=null,onPickupFromSlot(1)=null};c=ContainerPlayer{inventorySlots=list($l)};p=EntityPlayer{inventory=InventoryPlayer{itemStack=$s}};!$c.func_27085_a(0,0,false,$p)
+@ 8 part craft c=ChunkCache{chunkArray=[*Chunk:[Chunk^1]]};!$c.getBlockId(-1,5,0);!$c.getBlockId(16,5,0);!$c.getBlockId(0,5,-1);!$c.getBlockId(0,5,16)
+@ 8 part craft World.field_4268_y:=49;w=World{worldProvider=WorldProvider{}};!$w.func_484_a(EnumSkyBlock.Block,0,0,0,0,0,0,false)
+@ 8 part craft w=World{scheduledTickTreeSet=java/util/TreeSet(),scheduledTickSet=set(1)};!$w.TickUpdates(true)
+@ 8 part craft h=PlayerHash{hashArray=huge([PlayerHashEntry^16])};!$h.resizeTable(32)
+@ 8 part craft w=EntityWolf(any(World));$w.setIsAngry(true);!$w.attackEntityFrom($w,1);!$w.attackEntityFrom(null,1)
+@ 8 part craft w=WorldServer{removePlayer(1)=null};s=ServerConfigurationManager{mcServer=net/minecraft/server/MinecraftServer{getWorldManager(1)=$w},func_28172_a(1)=null,func_28170_a(2)=null,func_30008_g(1)=null};p=EntityPlayerMP{health=0,dimension=0,boundingBox=AxisAlignedBB.getBoundingBox(0d,0d,0d,1d,1d,1d),setWorldHandler(1)=null,playerNetServerHandler=NetServerHandler{sendPacket(1)=null,teleportTo(5)=null}};!$s.sendPlayerToOtherDimension($p);!$s.sendPlayerToOtherDimension($p)
+@ 8 part craft !EntityTrackerEntry{trackedEntity=EntityMinecart{minecartType=3}}.getSpawnPacket()
+@ 8 part craft !EntityTrackerEntry{trackedEntity=EntityFallingSand{blockID=1}}.getSpawnPacket()
+@ 8 part craft Item.itemsList[264].maxDamage:=10;s=ItemStack(264,1,5);!$s.func_21132_c();t=ItemStack(264,1,0);!$t.func_21132_c()
+@ 8 part craft StatList.field_25101_D:=true;StatList.field_25099_E:=false;!StatList.func_25091_c()
+@ 8 part craft StatList.field_25101_D:=true;StatList.field_25099_E:=true;StatList.field_25104_C:=map();StatList.field_25123_a:=list();StatList.field_25093_z:=StatList.field_25093_z;Item.itemsList[5]:=null;!StatList.func_25091_c()
+@ 8 part craft Block.blocksList[1]:=Block{getMobilityFlag(0)=0|0|1};w=World{getBlockTileEntity(3)=null,setBlockAndMetadata(5)=true,setBlockTileEntity(4)=null,getBlockId(3)=1,getBlockMetadata(3)=0,setBlockWithNotify(4)=true,playSoundEffect(6)=null,rand=java/util/Random(1L)};!BlockPistonBase{isSticky=true}.playBlock($w,0,5,0,1,0)
+@ 8 part craft h=MCHash();$h.addKey(5,'a');!$h.addKey(5,'b');!$h.lookup(5)
+@ 8 part craft h=MCHash{slots=huge([MCHashEntry^16])};!$h.grow(32)
+@ 8 part craft !Packet.addIdClassMapping(0,true,true,Packet);!Packet.addIdClassMapping(99,true,true,Packet0KeepAlive)
+@ 8 part craft Packet.serverPacketIdList:=set(99);!Packet.readPacket(java/io/DataInputStream(java/io/ByteArrayInputStream([byte:99])),true)
+@ 8 part craft p=EntityPlayerMP{func_22057_E(0)=false|false|true|true,onUpdateEntity(1)=null,moveEntity(3)=null,handleFalling(2)=null,boundingBox=AxisAlignedBB.getBoundingBox(0d,0d,0d,1d,1d,1d),username='a'};w=WorldServer{getCollidingBoundingBoxes(2)=list()|list(1),func_27069_b(1)=true};m=net/minecraft/server/MinecraftServer{getWorldManager(1)=$w,configManager=ServerConfigurationManager{func_613_b(1)=null}};!NetServerHandler{mcServer=$m,playerEntity=$p,hasMoved=true}.handleFlying(Packet10Flying{moving=true,xPosition=1d,stance=1d})
+@ 8 part craft c=Chunk{blocks=[byte^32768],heightMap=[byte^256],skylightMap=NibbleArray(32768),worldObj=World{worldProvider=WorldProvider{},getHeightValue(2)=0,scheduleLightingUpdate(7)=null}};!$c.func_353_b()
+@ 8 part craft TileEntity.classToNameMap:=map('Q',1);!TileEntity.addMapping(TileEntity,'Q')
+@ 8 part craft FurnaceRecipes.smeltingBase:=FurnaceRecipes{getSmeltingResult(1)=ItemStack(264,1,0)|ItemStack(265,1,0)};f=TileEntityFurnace{furnaceItemStacks=[ItemStack:ItemStack(15,2,0),null,ItemStack(264,1,0)]};!$f.smeltItem()
+@ 8 part craft Item.itemsList[265]:=Item{getItemStackLimit(0)=1|64};f=TileEntityFurnace{furnaceItemStacks=[ItemStack:ItemStack(15,2,0),null,ItemStack(265,1,0)]};!$f.canSmelt()
+@ 8 part craft w=World{getEntitiesWithinAABBExcludingEntity(2)=list(),entityJoinedWorld(1)=true,handleMaterialAcceleration(3)=false,isAABBInMaterial(2)=false,isMaterialInBB(2)=false,playSoundEffect(6)=null,isBlockNormalCube(3)=false,getBlockId(3)=0,rand=java/util/Random(1L)};b=EntityLightningBolt($w,0d,0d,0d);$b.field_27018_b:=1;$b.rand:=java/util/Random(1L);c=EntityMinecart($w);$c.riddenByEntity:=$b;$b.ridingEntity:=$c;$w.getEntitiesWithinAABBExcludingEntity(null,null).add($c);!$b.updateRidden();!$b.ridingEntity
+@ 8 part craft w=World{doChunksNearChunkExist(4)=true,getChunkFromChunkCoords(2)=Chunk{func_21101_g(0)=true}};!MetadataChunkBlock(EnumSkyBlock.Block,0,0,0,0,0,0).func_4107_a($w)
+@ 8 part craft w=World{getBlockId(3)=84,getBlockMetadata(3)=1|0,singleplayerWorld=true};!ItemRecord{}.onItemUse(null,null,$w,0,0,0,0);!ItemRecord{}.onItemUse(null,null,$w,0,0,0,0)
+@ 8 part craft r=ShapelessRecipes(ItemStack(1,1,0),list(ItemStack(5,1,-1)));!$r.func_21134_a(InventoryCrafting{func_21084_a(2)=ItemStack(5,1,2)|null|null|null|null|null|null|null|null});!$r.func_21134_a(InventoryCrafting{func_21084_a(2)=ItemStack(4,1,2)|null|null|null|null|null|null|null|null})
+@ 8 part craft d=DataWatcher();$d.addObject(1,5s);!$d.addObject(1,6s);!$d.addObject(32,6s);!$d.addObject(2,6L)
+@ 8 part craft b=java/io/ByteArrayOutputStream();o=java/io/DataOutputStream($b);!DataWatcher.writeWatchableObject($o,WatchableObject(1,2,5s));!DataWatcher.writeWatchableObject($o,WatchableObject(3,2,5f));!DataWatcher.writeWatchableObject($o,WatchableObject(6,2,ChunkCoordinates(1,2,3)));!DataWatcher.writeWatchableObject($o,WatchableObject(7,2,5f));!$b.toByteArray()
+@ 8 part craft net/minecraft/server/MinecraftServer.field_6037_b:=java/util/HashMap(map('a',2,'b',0));m=net/minecraft/server/MinecraftServer{worldMngr=[WorldServer^0],networkServer=NetworkListenThread{handleNetworkListenThread(0)=null},configManager=ServerConfigurationManager{onTick(0)=null},entityTracker=[EntityTracker^0],field_9010_p=list(),commandLineParser(0)=null};!$m.doTick();!net/minecraft/server/MinecraftServer.field_6037_b.size()
+@ 8 part craft w=World{getBlockId(3)=0,getBlockMetadata(3)=0,setBlockMetadataWithNotify(4)=null};r=RailLogic{worldObj=$w,trackY=5,connectedTracks=list(ChunkPosition(0,5,1),ChunkPosition(1,5,0),ChunkPosition(0,5,-1))};!$r.func_598_d(RailLogic{trackX=9,trackZ=9});$r.connectedTracks:=list(ChunkPosition(0,5,1),ChunkPosition(1,5,0),ChunkPosition(-1,5,0));!$r.func_598_d(RailLogic{trackX=9,trackZ=9});$r.connectedTracks:=list(ChunkPosition(0,5,1),ChunkPosition(-1,5,0),ChunkPosition(0,5,-1));!$r.func_598_d(RailLogic{trackX=9,trackZ=9});$r.connectedTracks:=list(ChunkPosition(1,5,0),ChunkPosition(-1,5,0),ChunkPosition(0,5,-1));!$r.func_598_d(RailLogic{trackX=9,trackZ=9})
+@ 8 part craft !StatBase{statId=1000,statName='x'}.func_27053_d()
+@ 8 part craft s=ItemStack(1,1,0);l=Slot{func_27006_b(0)=true,getStack(0)=$s,onSlotChanged(0)=null};!ContainerPlayer{inventorySlots=fill(46,$l),func_28126_a(4)=null}.func_27086_a(45)
+@ 8 part craft w=World{getBlockId(3)=66,getBlockMetadata(3)=0,getEntitiesWithinAABBExcludingEntity(2)=null,isBlockNormalCube(3)=false};c=EntityMinecart{worldObj=$w,boundingBox=AxisAlignedBB.getBoundingBox(0d,0d,0d,1d,1d,1d),rand=java/util/Random(1L),func_182_g(3)=null|Vec3D.createVector(0d,0d,0d),moveEntity(3)=null};!$c.onUpdate();d=EntityMinecart{worldObj=$w,boundingBox=AxisAlignedBB.getBoundingBox(0d,0d,0d,1d,1d,1d),rand=java/util/Random(1L),func_182_g(3)=Vec3D.createVector(0d,0d,0d)|null,moveEntity(3)=null};!$d.onUpdate()
+@ 8 part craft !ItemInWorldManager{thisWorld=WorldServer{getBlockId(3)=1,getBlockMetadata(3)=0,setBlockWithNotify(4)=false}}.removeBlock(0,0,0)
+@ 8 part craft p=EntityPlayerMP{loadedChunks=list(),field_420_ah=set()};!PlayerInstance{players=list($p,1),currentChunk=ChunkCoordIntPair(0,0)}.removePlayer($p)
+@ 8 part craft !EntityTNTPrimed{isDead=true}.canBeCollidedWith();!EntityTNTPrimed{isDead=false}.canBeCollidedWith()

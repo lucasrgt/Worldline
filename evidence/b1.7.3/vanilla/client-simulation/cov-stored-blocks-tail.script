@@ -1,0 +1,40 @@
+client-script 1
+# block entities as only a changed save holds them: slots outside the inventory, a long sign, a wrong note, an unknown spawner
+seed 17320110802
+world flat
+render frames
+rand-seed 1732080200
+dist-seed 1732080201
+math-seed 1732080202
+entity-seed 1732080203
+container-seed 1732080204
+display-seed 1732080205
+difficulty 2
+ticks 120
+digest-every 20
+entity-radius 24
+trace 5
+@ 0 fill -10 6 -10 10 9 10 1 0
+@ 0 fill -10 10 -10 10 18 10 0 0
+@ 0 clear
+@ 0 tp 0.5 10 0.5
+@ 0 time 1000
+@ 1 fill 3 10 0 3 10 0 23 0
+@ 1 fill 3 10 2 3 10 2 54 0
+@ 1 fill 3 10 4 3 10 4 61 0
+@ 1 fill 3 10 6 3 10 6 25 0
+@ 1 fill 3 10 -2 3 10 -2 63 0
+@ 1 fill 3 10 -4 3 10 -4 52 0
+@ 1 fill 3 10 -6 3 10 -6 52 0
+@ 3 stored tile 3 10 0 Items/0=c Items/0/Slot=b:99 Items/0/id=s:1 Items/0/Count=b:1 Items/0/Damage=s:0 Items/1=c Items/1/Slot=b:-3 Items/1/id=s:1 Items/1/Count=b:1 Items/1/Damage=s:0
+@ 3 stored tile 3 10 2 Items/0=c Items/0/Slot=b:99 Items/0/id=s:1 Items/0/Count=b:1 Items/0/Damage=s:0 Items/1=c Items/1/Slot=b:-3 Items/1/id=s:1 Items/1/Count=b:1 Items/1/Damage=s:0
+@ 3 stored tile 3 10 4 Items/0=c Items/0/Slot=b:99 Items/0/id=s:1 Items/0/Count=b:1 Items/0/Damage=s:0 Items/1=c Items/1/Slot=b:-3 Items/1/id=s:1 Items/1/Count=b:1 Items/1/Damage=s:0
+@ 5 stored tile 3 10 4 BurnTime=s:50
+@ 6 stored tile 3 10 6 note=b:30
+@ 7 stored tile 3 10 6 note=b:-5
+@ 8 stored tile 3 10 -2 Text1=t:abcdefghijklmnopqrstuvwxyz -Text4
+@ 9 stored tile 3 10 -4 EntityId=t:Nobody Delay=s:5
+@ 10 stored tile 3 10 -6 Delay=s:-1
+@ 11 stored tile 3 10 2 id=t:Nothing
+@ 12 stored tile 3 10 2 -Items
+@ 20 look -90 10
