@@ -99,8 +99,8 @@ Playtest builds your mod, loads it the way its loader would, and gives each test
 the game runs inside the test.
 
 This example runs on the `vanilla` loader, with the ruby mod patched in as a jar-mod. On `modloader`, `forge` and
-`stationapi`, tests are read-only today and can't place or break blocks yet; see
-[what each loader can do today](../testing-your-mod/java-specs.md#know-what-each-loader-can-do-today).
+`stationapi`, `./gradlew playtest` can't place or break blocks yet; to test your mod there, use
+[the official client](../testing-your-mod/java-specs.md#run-your-specs-in-the-official-client).
 
 ## When it fails
 

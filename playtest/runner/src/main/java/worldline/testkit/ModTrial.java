@@ -66,14 +66,18 @@ record ModTrial(Path root, ModTrialSide side, Path pin, InstalledMods mods, int 
 
     /** The compiled driver, once for each version of its source and of the harness. */
     Path driver() throws Exception {
+        return driver(side.driver, "loaders/packdoctor/" + side.driver + ".java");
+    }
+
+    /** The same for a driver of its own, compiled against the harness of this side. */
+    Path driver(String name, String source) throws Exception {
         synchronized (ModTrial.class) { // two cases of one check can need it at once
-            return compiledDriver();
+            return compiledDriver(name, root.resolve(source));
         }
     }
 
-    private Path compiledDriver() throws Exception {
+    private Path compiledDriver(String name, Path source) throws Exception {
         Path classes = root.resolve(side.classes);
-        Path source = root.resolve("loaders/packdoctor/" + side.driver + ".java");
         if (side == ModTrialSide.CLIENT) {
             Path log = Files.createDirectories(root.resolve(".worldline/playtest-driver")).resolve("client.log");
             compile(List.of("java", "-Xmx1g", root.resolve("oracles/client-simulation/ClientLockstep.java")
@@ -84,7 +88,7 @@ record ModTrial(Path root, ModTrialSide side, Path pin, InstalledMods mods, int 
         }
         String key = ScenarioHexDigest.sha256(Files.readString(source) + Files.getLastModifiedTime(classes));
         Path out = root.resolve(".worldline/playtest-driver/" + key.substring(0, 16));
-        if (!Files.isRegularFile(out.resolve(side.driver + ".class"))) {
+        if (!Files.isRegularFile(out.resolve(name + ".class"))) {
             Files.createDirectories(out);
             compile(List.of("javac", "-J-Xmx1g", "-cp", classes.toString(), "-d", out.toString(),
                     source.toString()), out.resolve("javac.log"));

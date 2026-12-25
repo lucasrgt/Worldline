@@ -25,7 +25,7 @@ The engine column names an [evidence domain](../domains.md), a loader variant fr
 ## Matrix
 
 <!-- worldline:parity-table -->
-42 capabilities: 17 `exists`, 13 `partial`, 12 `planned`.
+43 capabilities: 19 `exists`, 13 `partial`, 11 `planned`.
 
 | Capability | Engine | SDK surface | Status | Proof | Docs |
 | --- | --- | --- | --- | --- | --- |
@@ -55,7 +55,8 @@ The engine column names an [evidence domain](../domains.md), a loader variant fr
 | `loader-modloader` | `modloadermp` | `loader = "modloader"`, `runtime.provider = "modloader-b1.7.3"`, `variant modloadermp+worldline-probe` | exists | [`evidence/b1.7.3/vanilla/protocol/smokes/m767-modloader-forge-testkit-provider/smoke.properties`](../../../evidence/b1.7.3/vanilla/protocol/smokes/m767-modloader-forge-testkit-provider/smoke.properties) | [`docs/guides/loader-variants.md`](../../guides/loader-variants.md) |
 | `loader-stationapi` | `stationapi` | `loader = "stationapi"`, `runtime.provider = "stationapi-b1.7.3"`, `variant stationapi+worldline-probe` | exists | [`evidence/b1.7.3/vanilla/protocol/smokes/m620-stationapi-testkit-driver/smoke.properties`](../../../evidence/b1.7.3/vanilla/protocol/smokes/m620-stationapi-testkit-driver/smoke.properties) | [`docs/guides/loader-variants.md`](../../guides/loader-variants.md) |
 | `loader-forge-b1.7.3` | `forge-1.0.6` | `runtime.provider = "forge-b1.7.3"`, `loader = "forge"` | partial | [`evidence/b1.7.3/vanilla/protocol/smokes/m767-modloader-forge-testkit-provider/smoke.properties`](../../../evidence/b1.7.3/vanilla/protocol/smokes/m767-modloader-forge-testkit-provider/smoke.properties) | [`docs/reference/playtest/api-reference/ui-and-runtime-api.md`](api-reference/ui-and-runtime-api.md) |
-| `loader-ornithe` | `ornithe` | `loader = "ornithe"` | planned |  |  |
+| `loader-ornithe` | `ornithe` | `worldline test run --official --loader=ornithe` | exists | [`playtest/acceptance/OfficialClientAcceptance.java`](../../../playtest/acceptance/OfficialClientAcceptance.java) | [`docs/guides/playtest/testing-your-mod/java-specs.md`](../../guides/playtest/testing-your-mod/java-specs.md) |
+| `official-client-specs` | `mod-variants` | `worldline test run SPECS --official --mod=JAR` | exists | [`playtest/acceptance/OfficialClientAcceptance.java`](../../../playtest/acceptance/OfficialClientAcceptance.java) | [`docs/guides/playtest/testing-your-mod/java-specs.md`](../../guides/playtest/testing-your-mod/java-specs.md) |
 | `game-1.2.5-forge` | `forge-1.2.5` | `game = "1.2.5"`, `loader = "forge"` | planned |  | [`docs/reference/playtest/config-reference.md`](config-reference.md) |
 | `loader-detection` | `mod-variants` | `loader = "auto"`, `mods = [archives]` | exists | [`platform/projectconfig/src/test/java/worldline/projectconfig/LoaderHostsTest.java`](../../../platform/projectconfig/src/test/java/worldline/projectconfig/LoaderHostsTest.java) | [`docs/reference/playtest/config-reference.md`](config-reference.md) |
 | `loader-matrix` | `mod-variants` | `[matrix] loader = [hosts]` | partial | [`platform/cli/src/test/java/worldline/cli/ModpackCliTest.java`](../../../platform/cli/src/test/java/worldline/cli/ModpackCliTest.java) | [`docs/reference/playtest/config-reference.md`](config-reference.md) |

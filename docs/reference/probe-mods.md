@@ -264,3 +264,14 @@ java -Xmx512m loaders/probes/examplemod/BuildExampleModProbe.java --install --ve
 
 `playtest/acceptance/PlaytestAcceptance.java` builds it, checks the pin and runs
 `playtest/acceptance/ruby/RubyBlockSpec.java` with it.
+
+## Probes in the official client
+
+`playtest/acceptance/OfficialClientAcceptance.java` runs one spec, `playtest/acceptance/mods/ProbeBlockSpec.java`, in
+the official client with the client probes of ModLoaderMP, Ornithe and StationAPI from `local/mods`, side by side.
+Without a loader it runs `playtest/acceptance/input/InputSpec.java`. Name loaders to run only those:
+
+```bash
+java -Xmx1g playtest/acceptance/OfficialClientAcceptance.java
+java -Xmx1g playtest/acceptance/OfficialClientAcceptance.java modloadermp ornithe
+```

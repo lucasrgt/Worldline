@@ -20,20 +20,20 @@ import worldline.testkit.TestReporter;
 final class TestOptions {
     static final String DEFAULT_PROVIDER = "worldline.b173.B173TestRuntimeProvider";
     final Path source; final String spec;
-    Path mod, world = Paths.get("worldline-test-world");
+    Path mod, modConfig, root = Paths.get(""), world = Paths.get("worldline-test-world");
     Path artifacts = Paths.get("build/playtest/artifacts"), snapshots = Paths.get("snapshots");
     Path runtimeLock = Paths.get(".worldline/official-runtime.lock");
     Path json = Paths.get("build/playtest/report.json"), junit = Paths.get("build/playtest/junit.xml");
     Path html;
     String providerName = DEFAULT_PROVIDER, reporterNames = "default", tag;
     String game = "b1.7.3", loaderName = "auto";
-    final List<Path> classpath = new ArrayList<>();
+    final List<Path> classpath = new ArrayList<>(), mods = new ArrayList<>();
     final List<String> only = new ArrayList<>(), without = new ArrayList<>();
     final List<String> matrixHosts = new ArrayList<>();
     Pattern name, file; TestRuntimeProvider provider; long seed = 173L, timeout;
     int retry, bail, line, verify, repeat = 1, runs = 100;
     boolean ci, allowOnly, update, minimize, shuffle, allowEmpty, overlay, debugJvm, providerExplicit;
-    boolean autoRuntime, acquireRuntime, useProjectMods, unicode = true;
+    boolean official, autoRuntime, acquireRuntime, useProjectMods, unicode = true;
 
     private TestOptions(Path source, String spec) { this.source = source; this.spec = spec; }
 
@@ -44,7 +44,11 @@ final class TestOptions {
         String[] opts = Arrays.copyOfRange(arguments, firstOption, arguments.length);
         for (int i = 0; i < opts.length; i++) {
             String option = opts[i];
-            if (option.startsWith("--mod=")) parsed.mod = Paths.get(value(option));
+            if (option.startsWith("--mod=")) {
+                parsed.mods.add(Paths.get(value(option))); parsed.mod = parsed.mods.get(0);
+            } else if (option.startsWith("--mod-config=")) parsed.modConfig = Paths.get(value(option));
+            else if (option.startsWith("--root=")) parsed.root = Paths.get(value(option));
+            else if (option.equals("--official")) parsed.official = true;
             else if (option.startsWith("--classpath=")) parsed.classpath.addAll(classpath(value(option)));
             else if (option.startsWith("--world=")) parsed.world = Paths.get(value(option));
             else if (option.startsWith("--artifacts=")) parsed.artifacts = Paths.get(value(option));

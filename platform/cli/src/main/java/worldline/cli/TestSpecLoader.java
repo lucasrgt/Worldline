@@ -56,6 +56,8 @@ final class TestSpecLoader implements Closeable {
     }
 
     ClassLoader classLoader() { return loader; }
+    /** The compiled specs: a folder or a JAR. */
+    Path path() { return sourcePath; }
 
     PlaytestSpec load(String name) throws ReflectiveOperationException {
         require(name != null && name.matches(

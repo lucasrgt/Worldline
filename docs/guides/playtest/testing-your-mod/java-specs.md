@@ -1,6 +1,6 @@
 ---
 title: Mods in Java specs
-description: Load your mod with its loader, know what a test can do on each loader today, and keep mod tests stable.
+description: Run Java specs in the official client with your mod on ModLoader, Ornithe or StationAPI, and keep them stable.
 status: draft
 since: 2.0
 order: 1
@@ -8,56 +8,75 @@ order: 1
 
 # Mods in Java specs
 
-Run your specs against your mod as its loader loads it. How to write the tests themselves is in
+Run your specs in the official client with your mod, as its loader loads it. How to write the tests themselves is in
 [writing tests](../writing-tests/writing-tests.md); this page covers what changes with the loader.
 
-## Load your mod
+## Run your specs in the official client
 
-`./gradlew playtest` builds your mod and loads it before every test. Playtest picks the loader from your mod, and
-`loader` in `playtest.toml` overrides it; see [loader](../getting-started/install.md#loader):
+Compile your specs, build your mod, and give both to `worldline test run` with `--official`:
 
-```toml title="playtest.toml"
-loader = "modloader"
+```bash
+worldline test run build/spec-classes --official --mod=build/libs/my-mod.jar
 ```
 
-Every test still gets a fresh game with your mod loaded, so nothing a test does reaches the next one.
+Playtest installs the mod in the official Beta 1.7.3 client the way a player does, with its loader, and starts that
+client without a window. It finds the loader in the archive; `--loader` overrides it. When the loader finished
+without loading your mod, the run stops with an error instead of testing the game without it.
 
-## Know what each loader can do today
+| `--loader` | The client starts with |
+| --- | --- |
+| `vanilla` | no loader; the default when there is no `--mod` |
+| `modloader` | ModLoader and ModLoaderMP |
+| `ornithe` | Ornithe on Fabric Loader |
+| `stationapi` | StationAPI on Fabric Loader; needs `gcc` and the EGL headers |
 
-| Loader | Loads your mod | A test can read | A test can write |
-| --- | --- | --- | --- |
-| `vanilla` | yes | the world, the player, entities, screens | blocks, items, input, screens |
-| `modloader` | the first-party probe only | time, the player, its position | nothing yet |
-| `forge` (Forge 1.0.6) | the first-party probe only | time, the player, its position | nothing yet |
-| `stationapi` | the first-party probe only | time, the player, its position | nothing yet |
-| `lazuli` | planned | planned | planned |
+Give `--mod` once for each archive your mod needs, and `--mod-config=DIR` for the files of its `config` folder. The
+official JARs and the loader archives must be under `local/`; see [getting started](../../getting-started.md).
 
-On ModLoader, Forge and StationAPI, specs are read-only today and run the first-party probe mod in place of yours.
-Loading your archive and write access come with the first-party loader extensions; they are planned, not available.
-A test that writes on a read-only loader fails at that call:
+The client starts once for the run. Every test gets a new flat world with the same seeds, whose top layer is at
+`y = 64`, and the player stands at `8.5, 66, 8.5`, so nothing a test does reaches the next one.
 
-```playtest-output
- FAIL BootSpec > places a ruby block
- place is not available on loader stationapi yet: specs are read-only there
+## Name your blocks and items
 
- ❯ BootSpec.java:6
-```
-
-## Check that your loader boots and ticks
-
-What a read-only loader can already prove is that the game starts with it, ticks, and keeps the player alive:
+`block(key)` and `item(key)` take `namespace:name`. Playtest reads the names from the game after your mod registered
+them, so the same key works on every loader:
 
 ```java
-test("the game ticks with the loader", game().run(ctx -> {
-    ctx.tick(20);
+public final class ProbeSpec extends PlaytestSpec {
+    @Override protected void define() {
+        test("the probe adds one to its metadata every ten ticks", game().run(ctx -> {
+            BlockAt probe = ctx.place(block("worldline:probe_block")).at(8, 65, 10);
 
-    expect(ctx.ticks()).toBe(20);
-    expect(ctx.player()).hasHealth(20);
-}));
+            ctx.tick(25);
+
+            expect(probe.state().metadata()).toBe(2);
+        }));
+    }
+}
 ```
 
-To check that vanilla behaviour survives your mod, replay a recorded scene with
-[`toMatchVanilla`](../learn/snapshots-and-vanilla.md#check-that-vanilla-is-untouched).
+StationAPI and Ornithe mods register that name themselves. A ModLoader mod has only the name it gave to the block,
+such as `probeBlock`, so write it as `probe_block`; the namespace is used only when two mods share a name. A key that
+no mod has fails with `WLTEST E2101` and lists the names that the installed mods have.
+
+## Know what a test can do in it
+
+| In the official client | Status |
+| --- | --- |
+| Place and read blocks, items, entities and the player | works on every loader |
+| Keyboard and mouse, vanilla screens and containers | works on every loader |
+| `ctx.snapshot()` and restoring one | not available; every test starts from a new world instead |
+| Pictures of the screen | not available; the client draws nothing |
+| A dedicated server | not available; see the [server matrix](../../../reference/playtest/server-matrix.md) |
+
+When a run fails, `official-client/game.log` and `official-client/loader.log` in the artifacts folder hold what the
+game and the loader printed.
+
+`./gradlew playtest` does not start this client yet: it uses the providers in
+[runtimes](../overview/runtimes.md#know-what-a-test-can-do-today).
+
+To see which official behavior your mod changes without writing a spec, run the
+[frozen situations](../../../reference/playtest/frozen-situations.md#install-your-mod-in-the-official-game) with it.
 
 ## Keep mod tests stable
 

@@ -64,7 +64,7 @@ loader = "stationapi"
 ```
 
 A loader that can't load your mod fails before the run and names the loader to use. What each loader can do today
-is in [mods in Java specs](../testing-your-mod/java-specs.md#know-what-each-loader-can-do-today).
+is in [runtimes](../overview/runtimes.md#know-what-a-test-can-do-today).
 
 ## Mix mod types
 

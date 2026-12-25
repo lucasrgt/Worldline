@@ -202,7 +202,7 @@ Scenarios run Beta 1.7.3 only. Remove the `game` line, or set it to `b1.7.3`.
 ### only first-party probe mods are supported in probe-spec 1
 
 Today a scenario runs on a loader other than vanilla only with Playtest's own probe mod. To test your own mod on its
-loader, see [mods in Java specs](../testing-your-mod/java-specs.md#know-what-each-loader-can-do-today).
+loader, see [mods in Java specs](../testing-your-mod/java-specs.md#run-your-specs-in-the-official-client).
 
 ### unsupported step op: tp
 

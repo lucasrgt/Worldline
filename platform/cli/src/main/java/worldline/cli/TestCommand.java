@@ -48,6 +48,12 @@ final class TestCommand {
                 return 0;
             }
         }
+        if (parsed.official) {
+            if (!"run".equals(arguments[1])) throw new IllegalArgumentException("--official goes with test run");
+            return official(arguments, parsed, output);
+        }
+        if (parsed.mods.size() > 1 || parsed.modConfig != null)
+            throw new IllegalArgumentException("more than one --mod, and --mod-config, need --official");
         if ("watch".equals(arguments[1])) return TestWatch.run(parsed, output, error);
         if ("minimize".equals(arguments[1])) parsed.minimize = true;
         if (parsed.matrixHosts.size() <= 1) return SpecRun.exitCode(execute(parsed, output), parsed.allowEmpty);
@@ -65,6 +71,23 @@ final class TestCommand {
         }
         output.println(" Matrix  " + String.join(" | ", summary));
         return maxCode;
+    }
+
+    private static int official(String[] arguments, TestOptions parsed, PrintStream output) throws IOException {
+        if (parsed.useProjectMods) {
+            Path given = parsed.mod;
+            applyProjectModpack(parsed, output);
+            if (given == null && parsed.mod != null) parsed.mods.add(parsed.mod);
+        }
+        List<String> hosts = parsed.matrixHosts.isEmpty() ? List.of(parsed.loaderName) : parsed.matrixHosts;
+        Path artifacts = parsed.artifacts;
+        int worst = 0;
+        for (String host : hosts) {
+            parsed.loaderName = host;
+            if (hosts.size() > 1) parsed.artifacts = artifacts.resolve(host);
+            worst = Math.max(worst, OfficialSpecsCommand.run(arguments, parsed, output));
+        }
+        return worst;
     }
 
     static TestRunResult execute(TestOptions parsed, PrintStream output)
@@ -213,7 +236,7 @@ final class TestCommand {
 
     private static int usage(PrintStream output, int status) {
         output.println("usage: worldline test <run|watch|list|inspect|minimize> <spec.jar|classes> [spec.class] [options]");
-        output.println("options: --classpath=PATHS --mod=JAR --world=DIR --provider=CLASS|none --reporter=default,verbose,dot,json,junit,agent");
+        output.println("options: --classpath=PATHS --mod=JAR --official --mod-config=DIR --loader=ID --world=DIR --provider=CLASS|none --reporter=default,verbose,dot,json,junit,agent");
         output.println("         --name=REGEX --file=REGEX --tag=TAG --line=N --seed=N --timeout=MS --retry=N --bail=N");
         output.println(
                 "         --ci --allow-only -u --minimize --shuffle --pass-with-no-tests --no-unicode --overlay");

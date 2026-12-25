@@ -70,9 +70,12 @@ Not every runtime is finished on every loader. This is what runs today:
 | `stationapi` | yes, read-only | planned | the first-party probe only | not yet | not yet |
 | `lazuli` | planned | planned | planned | planned | planned |
 
-On `modloader`, `forge` and `stationapi`, a test runs with the first-party probe mod in place of yours, and can read
-the tick count, the player, its health and its position. Loading your archive and writing to the world come with
-the first-party loader extensions; they are planned, not available. A write on a read-only loader fails at that call:
+This table is about the providers that `./gradlew playtest` uses. `worldline test run --official` runs the same specs
+in the official client with your own mod on ModLoader, Ornithe or StationAPI, and there a test writes too; see
+[mods in Java specs](../testing-your-mod/java-specs.md#run-your-specs-in-the-official-client).
+
+With the providers of `modloader`, `forge` and `stationapi`, a test runs with the first-party probe mod in place of
+yours, and can read the tick count, the player, its health and its position. A write fails at that call:
 
 ```playtest-output
  FAIL BootSpec > places a ruby block
@@ -87,9 +90,8 @@ lists each call and its status.
 ## Choose a runtime
 
 - **Data and logic only:** a test with no `game()`.
-- **Your mod's blocks, items and screens:** `game()`. Today that needs `loader = "vanilla"` to write to the world.
-- **Your mod on its own loader:** set `loader`, and check that the game starts and ticks with it; see
-  [mods in Java specs](../testing-your-mod/java-specs.md#check-that-your-loader-boots-and-ticks).
+- **Your mod's blocks, items and screens, on its own loader:** `game()`, run with `--official`; see
+  [mods in Java specs](../testing-your-mod/java-specs.md#run-your-specs-in-the-official-client).
 - **A server and its clients:** `game().server().players(n)`; see [test on a server](../servers/overview.md).
 
 ## Next

@@ -152,6 +152,17 @@ worldline playtest check 'client-simulation/cov-*' --mod=my-mod-client.jar --out
 
 See [Playtest frozen situations](../reference/playtest/frozen-situations.md#install-your-mod-in-the-official-game).
 
+### Test your mod with Java specs
+
+To check what your own blocks and items do, write a Java spec and run it in the official client with the mod
+installed on ModLoader, Ornithe or StationAPI:
+
+```bash
+worldline test run build/spec-classes --official --mod=my-mod.jar
+```
+
+See [Mods in Java specs](playtest/testing-your-mod/java-specs.md).
+
 ## 3. Write and verify first-party scenario scripts
 
 Worldline provides two ways to author and verify deterministic mod scenarios: **Playtest**

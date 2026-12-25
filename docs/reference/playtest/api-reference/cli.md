@@ -58,6 +58,17 @@ setting in [playtest.toml](../config-reference.md).
 | `--only MOD[,MOD]` | none | Runs with only these mods, plus the mods they need |
 | `--without MOD[,MOD]` | none | Runs with every mod except these |
 
+`worldline test run` also takes these, which put your mod in the
+[official client](../../../guides/playtest/testing-your-mod/java-specs.md#run-your-specs-in-the-official-client):
+
+| Option | Default | Effect |
+| --- | --- | --- |
+| `--official` | off | Runs the specs in the official client |
+| `--mod=JAR` | none | A mod archive to install; repeat it for each archive |
+| `--mod-config=DIR` | none | Files to put in the game's `config` folder |
+| `--loader=ID` | found in the archives | `vanilla`, `modloader`, `ornithe` or `stationapi` |
+| `--root=DIR` | the current folder | The Worldline checkout that has `local/` |
+
 ### World and repeats
 
 | Option | Default | Effect |
