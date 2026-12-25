@@ -72,7 +72,9 @@ Every page under `docs/` outside `docs/history/` is listed here; the gate fails 
   - [Server simulation formats](reference/server-simulation/formats.md)
   - [Server simulation loader variants](reference/server-simulation/variants.md)
   - [Server simulation determinism](reference/server-simulation/determinism.md)
+  - [Server simulation evidence](reference/server-simulation/evidence.md)
   - [Server simulation coverage](reference/server-simulation/coverage.md)
+  - [Server simulation for Minecraft 1.2.5](reference/server-simulation/minecraft-1.2.5.md)
 - [Babric and Ornithe comparison](reference/babric-vs-ornithe.md): Babric/StationAPI versus Ornithe/Calamus gen2 server lockstep twins
 - [StationAPI divergence causes](reference/stationapi-divergences.md): bisection of StationAPI lockstep divergences
 - [Forced states](reference/forced-states.md): the parts, stored values and direct calls that reach the branches no play
