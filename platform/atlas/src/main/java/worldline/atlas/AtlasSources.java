@@ -37,6 +37,9 @@ final class AtlasSources {
             records.addAll(AtlasScenarioImport.load());
             records.addAll(AtlasBehaviorImport.load(root));
             records.addAll(AtlasFunctionalCensusImport.load(root));
+            records.addAll(AtlasCaseImport.load(root));
+            records.addAll(AtlasCodeImport.load(root));
+            records.addAll(AtlasCapabilityImport.load(root));
             List<WorldlineExtensionPlan> plans = WorldlineExtensionDiscovery.discover(
                     extensionRoot, loader, capabilities);
             records.addAll(AtlasExtensionImport.load(plans));

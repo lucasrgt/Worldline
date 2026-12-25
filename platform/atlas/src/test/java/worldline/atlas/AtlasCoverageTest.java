@@ -172,12 +172,11 @@ public final class AtlasCoverageTest {
         for (AtlasRecord gap : gaps) {
             if (gap.id().startsWith("atlas.coverage-unit.")) coverageGaps.add(gap.id());
         }
-        Set<String> expectedGaps = new HashSet<String>(java.util.Arrays.asList(
-                "atlas.coverage-unit.animation.ORACLE",
-                "atlas.coverage-unit.animation.TESTABILITY",
-                "atlas.coverage-unit.animation.REPRODUCIBILITY"));
-        require(coverageGaps.equals(expectedGaps),
-                "declared coverage matrix gap set drifted: " + coverageGaps);
+        require(coverageGaps.isEmpty(), "declared coverage matrix gap set drifted: " + coverageGaps);
+        AtlasRecord animation = store.get("atlas.case.b1.7.3.vanilla.rendering.anim-cow-walk");
+        require(AtlasStatus.VERIFIED.equals(animation.status())
+                && animation.refs().contains("atlas.subsystem.animation"),
+                "the frozen animation scenes fill the animation units");
         String matrix = AtlasQuery.coverage(store);
         require(matrix.contains("1/1")
                 && matrix.contains("source=declared-coverage-unit"), "coverage matrix");

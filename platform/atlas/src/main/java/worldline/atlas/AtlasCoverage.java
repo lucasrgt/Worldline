@@ -36,7 +36,8 @@ final class AtlasCoverage {
         }
         if ("CONTROL".equals(dimension)) return controlled(existing, subsystem);
         if ("TESTABILITY".equals(dimension)) return hasKind(existing, subsystem, AtlasKind.EXPERIMENT)
-                || signedKind(existing, subsystem, AtlasKind.CLAIM);
+                || signedKind(existing, subsystem, AtlasKind.CLAIM)
+                || signedKind(existing, subsystem, AtlasKind.CASE);
         if ("ORACLE".equals(dimension)) return oracle(existing, subsystem);
         if ("REPRODUCIBILITY".equals(dimension)) return signed(existing, subsystem);
         if ("OBSERVABILITY".equals(dimension)) {
@@ -47,7 +48,8 @@ final class AtlasCoverage {
                     || hasKind(existing, subsystem, AtlasKind.API)
                     || hasKind(existing, subsystem, AtlasKind.MAPPING_SET)
                     || hasKind(existing, subsystem, AtlasKind.NAMESPACE)
-                    || hasKind(existing, subsystem, AtlasKind.CLAIM);
+                    || hasKind(existing, subsystem, AtlasKind.CLAIM)
+                    || hasKind(existing, subsystem, AtlasKind.CASE);
         }
         if ("DETERMINISM".equals(dimension)) return determinism(existing, subsystem);
         throw new IllegalArgumentException("dimension " + dimension);
@@ -99,7 +101,7 @@ final class AtlasCoverage {
 
     private static boolean signed(List<AtlasRecord> existing, String subsystem) {
         for (AtlasRecord record : existing) {
-            if ((!AtlasKind.EXPERIMENT.equals(record.kind())
+            if ((!AtlasKind.EXPERIMENT.equals(record.kind()) && !AtlasKind.CASE.equals(record.kind())
                     && !AtlasKind.CLAIM.equals(record.kind())) || !refers(record, subsystem)) continue;
             for (String item : record.evidence()) {
                 if (item.startsWith("expected.signature=") || AtlasSchema.shaToken(item)) return true;
@@ -137,6 +139,7 @@ final class AtlasCoverage {
     }
 
     private static boolean refers(AtlasRecord record, String subsystem) {
-        return record.refs().contains("atlas.subsystem." + subsystem);
+        return AtlasSchema.SCOPE.equals(record.scope())
+                && record.refs().contains("atlas.subsystem." + subsystem);
     }
 }

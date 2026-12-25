@@ -17,9 +17,15 @@ public final class AtlasKind {
     public static final String MAPPING_SET = "mapping-set";
     public static final String NAMESPACE = "namespace";
     public static final String ECOSYSTEM_CLAIM = "ecosystem-claim";
+    /** A frozen case of an evidence domain. */
+    public static final String CASE = "case";
+    /** The branch account of a game class. */
+    public static final String CODE = "code";
+    /** A Playtest capability. */
+    public static final String CAPABILITY = "capability";
     private static final String[] ALL = { ECOSYSTEM_CLAIM, COVERAGE_UNIT, MAPPING_SET,
             HYPOTHESIS, EXPERIMENT, INVARIANT, SUBSYSTEM, NAMESPACE, SCENARIO, CLAIM, BOUNDARY,
-            LOADER, FIELD, ROLE, API };
+            LOADER, FIELD, ROLE, API, CASE, CODE, CAPABILITY };
 
     private AtlasKind() {}
 

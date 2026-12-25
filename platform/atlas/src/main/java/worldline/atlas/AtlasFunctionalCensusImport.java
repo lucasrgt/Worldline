@@ -1,7 +1,6 @@
 package worldline.atlas;
 
 import java.io.IOException;
-import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.DirectoryStream;
@@ -10,6 +9,7 @@ import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import worldline.atlas.AtlasTable.Row;
 
 /** Expands every finite Functional Census family into one Atlas claim per matrix cell. */
 final class AtlasFunctionalCensusImport {
@@ -178,27 +178,5 @@ final class AtlasFunctionalCensusImport {
     private static String key(String subject, String template) { return subject + "#" + template; }
     private static String safe(String value) { return value.replace(',', ';').replace('\n', ' '); }
 
-    private static List<Row> table(Path path) throws IOException {
-        List<String> lines = Files.readAllLines(path, StandardCharsets.UTF_8);
-        if (lines.isEmpty()) throw new IllegalArgumentException("empty TSV " + path);
-        String[] header = lines.get(0).split("\t", -1);
-        List<Row> rows = new ArrayList<Row>();
-        for (int line = 1; line < lines.size(); line++) {
-            if (lines.get(line).trim().isEmpty() || lines.get(line).startsWith("#")) continue;
-            String[] values = lines.get(line).split("\t", -1);
-            if (values.length != header.length) throw new IllegalArgumentException("TSV width " + path);
-            Map<String, String> fields = new LinkedHashMap<String, String>();
-            for (int field = 0; field < header.length; field++) fields.put(header[field], values[field]);
-            rows.add(new Row(fields));
-        }
-        return rows;
-    }
-
-    private static final class Row {
-        private final Map<String, String> fields;
-        Row(Map<String, String> fields) { this.fields = fields; }
-        String get(String key) {
-            String value = fields.get(key); return value == null ? "" : value;
-        }
-    }
+    private static List<Row> table(Path path) throws IOException { return AtlasTable.read(path); }
 }

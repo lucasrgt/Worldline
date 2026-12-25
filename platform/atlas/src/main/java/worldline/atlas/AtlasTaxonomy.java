@@ -47,6 +47,12 @@ public final class AtlasTaxonomy {
         tags.add("status-" + record.status().toLowerCase(Locale.US).replace('_', '-'));
         tags.add("certainty-" + AtlasCertainty.of(record).toLowerCase(Locale.US));
         tags.add("artifact-" + artifact(record.artifact()));
+        tags.add("scope-" + record.scope());
+        String proof = control(record.control(), "proof");
+        if (!proof.isEmpty()) {
+            tags.add("proof-" + proof);
+            tags.add("variant-" + control(record.control(), "variant"));
+        }
         String layer = control(record.control(), "layer");
         if (!layer.isEmpty()) tags.add("layer-" + layer.toLowerCase(Locale.US));
         String surface = control(record.control(), "automation");
@@ -159,13 +165,13 @@ public final class AtlasTaxonomy {
     }
 
     private static String artifact(String value) {
-        if (AtlasSchema.CLIENT.equals(value)) return "client";
-        if (AtlasSchema.SERVER.equals(value)) return "server";
+        if (value.startsWith("minecraft-") && value.endsWith("-client")) return "client";
+        if (value.startsWith("minecraft-") && value.endsWith("-server")) return "server";
         if (AtlasSchema.WORLDLINE.equals(value)) return "worldline";
         return "external";
     }
 
-    private static String control(String value, String key) {
+    static String control(String value, String key) {
         for (String item : value.split(";", -1)) {
             if (item.startsWith(key + "=")) return item.substring(key.length() + 1);
         }

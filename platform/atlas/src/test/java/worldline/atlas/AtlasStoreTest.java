@@ -210,8 +210,8 @@ public final class AtlasStoreTest {
         require(AtlasGaps.list(first).stream().noneMatch(
                 record -> record.id().startsWith("atlas.claim.entity-")),
                 "completed entity Census regressed");
-        try { AtlasSynchronization.validateAll(Paths.get(".")); }
-        catch (java.io.IOException error) { throw new AssertionError(error); }
+        try { AtlasSynchronization.validateAll(Paths.get(".")); AtlasProofsTest.verify(first); }
+        catch (Exception error) { throw new AssertionError(error); }
         require(first.get("atlas.role.CLIENT_TICK_ROOT").canonical()
                 .equals(AtlasRecord.parse(tick.canonical()).canonical()), "record round-trip");
         require(SemanticCatalog.standard().role("CLIENT_TICK_ROOT").known(), "catalog known");

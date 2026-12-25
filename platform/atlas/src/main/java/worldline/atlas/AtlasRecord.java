@@ -38,7 +38,7 @@ public final class AtlasRecord {
             throw new IllegalArgumentException("kind mismatch " + id);
         }
         if (artifact == null || artifact.isEmpty()) throw new IllegalArgumentException("artifact");
-        if (!AtlasSchema.SCOPE.equals(scope)) throw new IllegalArgumentException("scope");
+        if (!AtlasSchema.scope(scope)) throw new IllegalArgumentException("scope");
         if (subject == null || subject.indexOf('\n') >= 0 || subject.indexOf('=') >= 0) {
             throw new IllegalArgumentException("subject");
         }

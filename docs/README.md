@@ -77,6 +77,7 @@ Every page under `docs/` outside `docs/history/` is listed here; the gate fails 
   - [Server simulation for Minecraft 1.2.5](reference/server-simulation/minecraft-1.2.5.md)
 - [Babric and Ornithe comparison](reference/babric-vs-ornithe.md): Babric/StationAPI versus Ornithe/Calamus gen2 server lockstep twins
 - [StationAPI divergence causes](reference/stationapi-divergences.md): bisection of StationAPI lockstep divergences
+- [Knowledge Atlas](reference/atlas.md): search which situations have a proof and what is still open.
 - [Forced states](reference/forced-states.md): the parts, stored values and direct calls that reach the branches no play
   leads to
 - [Client simulation](reference/client-simulation.md): the client lockstep recorder, `client-script` and `client-trace`

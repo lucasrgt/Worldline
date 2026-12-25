@@ -9,6 +9,7 @@ import java.nio.file.Paths;
 import java.nio.file.StandardOpenOption;
 import java.util.List;
 import java.util.Properties;
+import java.util.function.Function;
 import worldline.analysis.AtlasRequest;
 import worldline.analysis.AtlasRunner;
 import worldline.atlas.AtlasDelta;
@@ -18,8 +19,8 @@ import worldline.atlas.AtlasContext;
 import worldline.atlas.AtlasContextQuery;
 import worldline.atlas.AtlasHit;
 import worldline.atlas.AtlasIndex;
+import worldline.atlas.AtlasProofs;
 import worldline.atlas.AtlasQuery;
-import worldline.atlas.AtlasRecord;
 import worldline.atlas.AtlasStore;
 
 /** Generated Atlas inspection. Validation does not launch Minecraft. */
@@ -29,34 +30,43 @@ final class AtlasCommand {
     static int run(String[] arguments, PrintStream output, PrintStream error) throws IOException {
         if (arguments.length == 4 && arguments[1].matches("-?[0-9]+"))
             return renderSeed(arguments, output);
-        if (arguments.length == 2 && "status".equals(arguments[1])) return status(output, error);
+        if (arguments.length == 2 && "status".equals(arguments[1]))
+            return print("", output, error, AtlasQuery::status);
         if (arguments.length == 3 && "extensions".equals(arguments[1]))
             return AtlasExtensionCommand.run(arguments[2], output, error);
         if (arguments.length == 3 && "show".equals(arguments[1]))
-            return show(arguments[2], output, error);
+            return print("_SHOW", output, error, store -> store.get(arguments[2]).canonical());
         if (arguments.length == 3 && "search".equals(arguments[1]))
-            return search(arguments[2], output, error);
+            return print("_SEARCH", output, error,
+                    store -> AtlasQuery.search(store.search(arguments[2])));
         if (arguments.length == 3 && "index".equals(arguments[1]))
-            return index(arguments[2], output, error);
+            return print("_INDEX", output, error, store -> AtlasContextQuery.index(store,
+                    AtlasIndex.search(store, arguments[2], 50)));
         if (arguments.length >= 3 && "context".equals(arguments[1]))
             return context(arguments, output, error);
         if (arguments.length == 2 && "taxonomy".equals(arguments[1]))
-            return taxonomy(output, error);
-        if (arguments.length == 2 && "tags".equals(arguments[1])) return tags(output, error);
-        if (arguments.length == 2 && "gaps".equals(arguments[1])) return gaps(output, error);
+            return print("_TAXONOMY", output, error, AtlasQuery::taxonomy);
+        if (arguments.length == 2 && "tags".equals(arguments[1]))
+            return print("_TAGS", output, error, AtlasQuery::tags);
+        if (arguments.length == 2 && "gaps".equals(arguments[1]))
+            return print("_GAPS", output, error, store -> AtlasQuery.gaps(AtlasGaps.list(store)));
         if (arguments.length == 4 && "sensitivity".equals(arguments[1]) && "--gaps".equals(arguments[3]))
             return AtlasSensitivityCommand.gaps(Paths.get(arguments[2]), output);
         if (arguments.length == 3 && "sensitivity".equals(arguments[1]))
             return AtlasSensitivityCommand.show(Paths.get(arguments[2]), output);
         if (arguments.length == 2 && "coverage".equals(arguments[1]))
-            return coverage(output, error);
+            return print("_COVERAGE", output, error, AtlasQuery::coverage);
+        if (arguments.length == 2 && "proofs".equals(arguments[1]))
+            return print("_PROOFS", output, error, AtlasProofs::render);
         if (arguments.length == 3 && "evidence".equals(arguments[1]))
-            return evidence(arguments[2], output, error);
+            return print("_EVIDENCE", output, error, store -> AtlasQuery.evidence(store.get(arguments[2])));
         if (arguments.length == 3 && "graph".equals(arguments[1]))
-            return graph(arguments[2], output, error);
-        if (arguments.length == 2 && "export".equals(arguments[1])) return export(output, error);
+            return print("_GRAPH", output, error, store -> AtlasGraph.render(store, arguments[2]));
+        if (arguments.length == 2 && "export".equals(arguments[1]))
+            return print("_EXPORT", output, error,
+                    store -> "sha256=" + store.sha256() + "\n" + store.canonical());
         if (arguments.length == 4 && "changed".equals(arguments[1]) && "--since".equals(arguments[2]))
-            return changed(arguments[3], output, error);
+            return print("_CHANGED", output, error, store -> AtlasDelta.since(store, arguments[3]));
         error.println("usage: worldline atlas status");
         error.println("   or: worldline atlas extensions <project-root>");
         error.println("   or: worldline atlas show <id>");
@@ -67,6 +77,7 @@ final class AtlasCommand {
         error.println("   or: worldline atlas tags");
         error.println("   or: worldline atlas gaps");
         error.println("   or: worldline atlas coverage");
+        error.println("   or: worldline atlas proofs");
         error.println("   or: worldline atlas sensitivity <run-directory> [--gaps]");
         error.println("   or: worldline atlas evidence <id>");
         error.println("   or: worldline atlas graph <id>");
@@ -105,42 +116,13 @@ final class AtlasCommand {
         return Paths.get(relative.trim());
     }
 
-    private static int status(PrintStream output, PrintStream error) {
+    /** Prints {@code NAME=PASS} and the text built from the loaded Atlas, or the reason it failed. */
+    private static int print(String name, PrintStream output, PrintStream error,
+            Function<AtlasStore, String> body) {
         try {
-            AtlasStore store = load();
-            output.print("WORLDLINE_ATLAS=PASS\n");
-            output.print(AtlasQuery.status(store));
-            return 0;
-        } catch (RuntimeException failure) {
-            return fail(error, failure);
-        }
-    }
-
-    private static int show(String id, PrintStream output, PrintStream error) {
-        try {
-            output.print("WORLDLINE_ATLAS_SHOW=PASS\n");
-            output.print(load().get(id).canonical());
-            return 0;
-        } catch (RuntimeException failure) {
-            return fail(error, failure);
-        }
-    }
-
-    private static int search(String term, PrintStream output, PrintStream error) {
-        try {
-            output.print("WORLDLINE_ATLAS_SEARCH=PASS\n");
-            output.print(AtlasQuery.search(load().search(term)));
-            return 0;
-        } catch (RuntimeException failure) {
-            return fail(error, failure);
-        }
-    }
-
-    private static int index(String query, PrintStream output, PrintStream error) {
-        try {
-            AtlasStore store = load();
-            output.print("WORLDLINE_ATLAS_INDEX=PASS\n");
-            output.print(AtlasContextQuery.index(store, AtlasIndex.search(store, query, 50)));
+            String text = body.apply(load());
+            output.print(String.format("WORLDLINE_ATLAS%s=PASS\n", name));
+            output.print(text);
             return 0;
         } catch (RuntimeException failure) {
             return fail(error, failure);
@@ -172,89 +154,6 @@ final class AtlasCommand {
         try { return Integer.parseInt(option.substring(prefix.length())); }
         catch (NumberFormatException failure) {
             throw new IllegalArgumentException("invalid " + prefix.substring(2, prefix.length() - 1));
-        }
-    }
-
-    private static int taxonomy(PrintStream output, PrintStream error) {
-        try {
-            output.print("WORLDLINE_ATLAS_TAXONOMY=PASS\n");
-            output.print(AtlasQuery.taxonomy(load()));
-            return 0;
-        } catch (RuntimeException failure) {
-            return fail(error, failure);
-        }
-    }
-
-    private static int tags(PrintStream output, PrintStream error) {
-        try {
-            output.print("WORLDLINE_ATLAS_TAGS=PASS\n");
-            output.print(AtlasQuery.tags(load()));
-            return 0;
-        } catch (RuntimeException failure) {
-            return fail(error, failure);
-        }
-    }
-
-    private static int gaps(PrintStream output, PrintStream error) {
-        try {
-            output.print("WORLDLINE_ATLAS_GAPS=PASS\n");
-            output.print(AtlasQuery.gaps(AtlasGaps.list(load())));
-            return 0;
-        } catch (RuntimeException failure) {
-            return fail(error, failure);
-        }
-    }
-
-    private static int coverage(PrintStream output, PrintStream error) {
-        try {
-            output.print("WORLDLINE_ATLAS_COVERAGE=PASS\n");
-            output.print(AtlasQuery.coverage(load()));
-            return 0;
-        } catch (RuntimeException failure) {
-            return fail(error, failure);
-        }
-    }
-
-    private static int evidence(String id, PrintStream output, PrintStream error) {
-        try {
-            AtlasRecord record = load().get(id);
-            output.print("WORLDLINE_ATLAS_EVIDENCE=PASS\n");
-            output.print(AtlasQuery.evidence(record));
-            return 0;
-        } catch (RuntimeException failure) {
-            return fail(error, failure);
-        }
-    }
-
-    private static int graph(String id, PrintStream output, PrintStream error) {
-        try {
-            output.print("WORLDLINE_ATLAS_GRAPH=PASS\n");
-            output.print(AtlasGraph.render(load(), id));
-            return 0;
-        } catch (RuntimeException failure) {
-            return fail(error, failure);
-        }
-    }
-
-    private static int export(PrintStream output, PrintStream error) {
-        try {
-            AtlasStore store = load();
-            output.print("WORLDLINE_ATLAS_EXPORT=PASS\n");
-            output.print("sha256=" + store.sha256() + "\n");
-            output.print(store.canonical());
-            return 0;
-        } catch (RuntimeException failure) {
-            return fail(error, failure);
-        }
-    }
-
-    private static int changed(String since, PrintStream output, PrintStream error) {
-        try {
-            output.print("WORLDLINE_ATLAS_CHANGED=PASS\n");
-            output.print(AtlasDelta.since(load(), since));
-            return 0;
-        } catch (RuntimeException failure) {
-            return fail(error, failure);
         }
     }
 
