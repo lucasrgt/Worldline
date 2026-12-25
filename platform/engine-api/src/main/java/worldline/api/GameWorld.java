@@ -2,6 +2,7 @@ package worldline.api;
 
 import java.util.Collections;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 
 /** Stable neutral automation surface for a loaded world. */
@@ -81,6 +82,20 @@ public interface GameWorld {
     /** The saved id of the block entity at {@code position}, such as {@code Furnace}, or null. */
     default String tileEntityId(BlockPosition position) {
         throw new UnsupportedOperationException("block entity reads are not supported by this runtime");
+    }
+
+    /**
+     * What the block entity at {@code position} would save, or null when there is none: compounds are
+     * maps in name order, lists are lists, byte, short and int are {@code Integer}, and the other tags
+     * are {@code Long}, {@code Float}, {@code Double}, {@code String} and {@code byte[]}.
+     */
+    default Map<String, Object> savedData(BlockPosition position) {
+        throw new UnsupportedOperationException("saved data reads are not supported by this runtime");
+    }
+
+    /** The same for what an entity of this world would save. */
+    default Map<String, Object> savedData(GameEntity entity) {
+        throw new UnsupportedOperationException("saved data reads are not supported by this runtime");
     }
 
     /** Writes only the metadata of the block at {@code position}; the block is not placed again. */

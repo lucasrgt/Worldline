@@ -31,6 +31,7 @@ public final class B173Runtime implements SnapshotMinecraftRuntime, UiMinecraftR
     private final B173Input input = new B173Input(this);
     private final boolean replayable;
     private WorldSource source;
+    private boolean reopened;
 
     B173Runtime(long seed, long initialMillis) { this(seed, initialMillis, null); }
 
@@ -65,6 +66,12 @@ public final class B173Runtime implements SnapshotMinecraftRuntime, UiMinecraftR
     public void joinPlayerToWorld() {
         backend.play();
     }
+
+    @Override
+    public void saveWorld() { lifecycle.world(); backend.save(); }
+
+    @Override
+    public void reopenWorld() { lifecycle.world(); backend.reopen(); reopened = true; }
 
     @Override
     public RuntimeState state() { return lifecycle.state(); }
@@ -164,6 +171,7 @@ public final class B173Runtime implements SnapshotMinecraftRuntime, UiMinecraftR
 
     public B173Checkpoint checkpoint() {
         if (!replayable) throw new IllegalStateException("snapshots need the controlled client");
+        if (reopened) throw new IllegalStateException("a snapshot cannot replay a world that was opened again");
         if (state() != RuntimeState.WORLD_LOADED || source == null) {
             throw new IllegalStateException("snapshot requires a loaded world");
         }

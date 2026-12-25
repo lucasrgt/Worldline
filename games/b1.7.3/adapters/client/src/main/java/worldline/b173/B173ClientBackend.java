@@ -70,6 +70,17 @@ final class B173ClientBackend implements GameBackend, B173ModContext {
 
     void play() { client(); engine.play(); }
 
+    void save() { client(); engine.save(); }
+
+    /** The handles of the world stay; the player is a new one, as in the game. */
+    void reopen() {
+        client(); engine.reopen();
+        playerApi = new B173Player(this, client.thePlayer);
+        worldApi.player(playerApi);
+        gui = new B173Gui(this);
+        reseed(rngSeed);
+    }
+
     void key(int key, boolean pressed, char character) { engine.key(key, pressed, character); }
 
     void mouse(int button, boolean pressed, int wheel, int x, int y) {

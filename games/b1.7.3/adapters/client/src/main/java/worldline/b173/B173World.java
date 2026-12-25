@@ -3,6 +3,7 @@ package worldline.b173;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import net.minecraft.src.Entity;
 import net.minecraft.src.EntityItem;
@@ -18,10 +19,13 @@ import worldline.api.ItemCensus;
 /** Neutral live world handle over the controlled mapped world. */
 final class B173World implements GameWorld {
     private final B173ClientBackend owner;
-    private final B173Player player;
+    private B173Player player;
     private final B173ModKeys keys = new B173ModKeys();
 
     B173World(B173ClientBackend owner, B173Player player) { this.owner = owner; this.player = player; }
+
+    /** The player of the world after it was opened again; the names of the mods stay. */
+    void player(B173Player value) { player = value; }
 
     @Override public long time() { return world().getWorldTime(); }
 
@@ -146,6 +150,12 @@ final class B173World implements GameWorld {
     @Override public String tileEntityId(BlockPosition position) {
         return B173Containers.tileEntityId(world(), position);
     }
+
+    @Override public Map<String, Object> savedData(BlockPosition position) {
+        return B173Containers.savedData(world(), position);
+    }
+
+    @Override public Map<String, Object> savedData(GameEntity entity) { return B173Entities.savedData(entity); }
 
     private static void require(BlockPosition position) {
         if (position == null) throw new NullPointerException("position");

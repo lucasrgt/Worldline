@@ -25,6 +25,9 @@ final class B173ControlledEngine implements B173Engine {
     private final B173VirtualFileSystem files;
     private final B173ThreadControl threads = new B173ThreadControl();
     private B173Boundaries.Client client;
+    private B173MemoryWorld save;
+    private String name;
+    private long seed;
 
     B173ControlledEngine(B173VirtualClock clock, B173VirtualFileSystem files) {
         this.clock = clock; this.files = files;
@@ -54,17 +57,37 @@ final class B173ControlledEngine implements B173Engine {
     }
 
     @Override public void open(String name, long seed) {
-        World world = new World(new B173MemoryWorld(seed, name, files), name, seed);
+        this.name = name; this.seed = seed;
+        save = new B173MemoryWorld(seed, name, files);
+        EntityPlayerSP player = enter();
+        player.setLocationAndAngles(8.5D, 66.0D, 8.5D, 0.0F, 0.0F);
+        require(client.theWorld.getBlockId(X, 64, Z) == Block.stone.blockID, "fixture stone missing");
+    }
+
+    private EntityPlayerSP enter() {
+        World world = new World(save, name, seed);
         for (int chunkX = -2; chunkX <= 2; chunkX++)
             for (int chunkZ = -2; chunkZ <= 2; chunkZ++) world.getChunkFromChunkCoords(chunkX, chunkZ);
         EntityPlayerSP player = new EntityPlayerSP(client, world, client.session, 0);
         player.movementInput = new MovementInputFromOptions(client.gameSettings);
-        player.setLocationAndAngles(8.5D, 66.0D, 8.5D, 0.0F, 0.0F);
         client.theWorld = world;
         client.thePlayer = player;
         client.renderViewEntity = player;
         client.effectRenderer = new EffectRenderer(world, client.renderEngine);
-        require(world.getBlockId(X, 64, Z) == Block.stone.blockID, "fixture stone missing");
+        return player;
+    }
+
+    @Override public void save() {
+        require(client.theWorld.playerEntities.contains(client.thePlayer), "only a world with its player is saved");
+        save.write(client.theWorld);
+    }
+
+    @Override public void reopen() {
+        save();
+        client.displayGuiScreen(null);
+        EntityPlayerSP player = enter();
+        client.theWorld.spawnPlayerWithLoadedChunks(player);
+        require(client.theWorld.playerEntities.contains(player), "the saved player did not join the world");
     }
 
     @Override public void play() {

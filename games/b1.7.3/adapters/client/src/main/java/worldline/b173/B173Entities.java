@@ -15,6 +15,7 @@ import net.minecraft.src.EntitySquid;
 import net.minecraft.src.EntityWolf;
 import net.minecraft.src.EntityZombie;
 import net.minecraft.src.IInventory;
+import net.minecraft.src.NBTTagCompound;
 import net.minecraft.src.World;
 import worldline.api.BlockPosition;
 import worldline.api.GameEntity;
@@ -62,6 +63,13 @@ final class B173Entities {
         if (entity.isDead) return false;
         world.setEntityDead(entity);
         return true;
+    }
+
+    static Map<String, Object> savedData(GameEntity handle) {
+        if (!(handle instanceof B173Entity)) throw new IllegalArgumentException("foreign entity handle");
+        NBTTagCompound tag = new NBTTagCompound();
+        ((B173Entity) handle).entity.writeToNBT(tag);
+        return B173SavedData.of(tag);
     }
 
     static ItemCensus itemsAt(World world, BlockPosition position) {

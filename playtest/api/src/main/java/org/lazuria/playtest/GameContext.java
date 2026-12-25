@@ -48,6 +48,9 @@ public final class GameContext {
 
     public void setBlock(BlockPosition position, BlockType type) { block(position).set(type); }
 
+    /** Saves the world and the player now; {@code ctx.save().reopen()} also loads them again. */
+    public WorldSave save() { flush(); runtime().saveWorld(); return new WorldSave(this); }
+
     /** Ticks this test has run; 0 when the body starts. */
     public int ticks() { return ticks; }
     public void tick() { flush(); context.tick(); ticks++; }
@@ -67,7 +70,7 @@ public final class GameContext {
     public int attempt() { return context.attempt(); }
     public AutomatedMinecraftRuntime runtime() { return context.runtime(); }
     public <T> T capability(Class<T> type) { return context.capability(type); }
-    public Player player() { flush(); return new Player(this, context.player()); }
+    public Player player() { flush(); return new Player(this); }
     public GameUi ui() { flush(); return context.ui(); }
     /** The player's keyboard and mouse. */
     public Input input() { flush(); return new Input(this, runtime().input()); }

@@ -1,5 +1,6 @@
 package worldline.b173;
 
+import java.util.Map;
 import net.minecraft.src.IInventory;
 import net.minecraft.src.ItemStack;
 import net.minecraft.src.NBTTagCompound;
@@ -31,11 +32,22 @@ final class B173Containers {
 
     static String tileEntityId(World world, BlockPosition position) {
         if (position == null) throw new NullPointerException("position");
+        NBTTagCompound tag = tag(world, position);
+        return tag == null ? null : tag.getString("id");
+    }
+
+    static Map<String, Object> savedData(World world, BlockPosition position) {
+        if (position == null) throw new NullPointerException("position");
+        NBTTagCompound tag = tag(world, position);
+        return tag == null ? null : B173SavedData.of(tag);
+    }
+
+    private static NBTTagCompound tag(World world, BlockPosition position) {
         TileEntity entity = world.getBlockTileEntity(position.x(), position.y(), position.z());
         if (entity == null) return null;
         NBTTagCompound tag = new NBTTagCompound();
         entity.writeToNBT(tag);
-        return tag.getString("id");
+        return tag;
     }
 
     private static IInventory require(World world, BlockPosition position, int slot) {

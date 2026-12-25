@@ -83,7 +83,7 @@ the block that is there when they check, so the same handle follows the block ac
 | --- | --- |
 | `set(block)` | Writes a block, vanilla or `block("modid:name")` |
 | `container()` | Its furnace, chest or dispenser slots: `put(slot, item)`, `get(slot)` |
-| `tileEntity()` | Its TileEntity, for mod data: `nbt(key)` |
+| `tileEntity()` | Its TileEntity: `id()`, and the data it saves with `nbt(path)`, such as `nbt("Items.0.Count")` |
 | `pos()` | Its plain position, a `Pos` |
 | `offset(dx, dy, dz)` | The handle that many blocks away |
 | `above()`, `below()`, `north()`, `south()`, `east()`, `west()` | The neighbouring handle |
@@ -177,7 +177,7 @@ Camera journeys move the view the same way on every run, for frame-time and rend
 | --- | --- |
 | `server()` | The dedicated server of `game().server()`; fails in singleplayer |
 | `save()` | Writes the world to disk |
-| `save().reopen()` | Saves, stops the game and starts it again from the save |
+| `save().reopen()` | Saves, leaves the world and loads it again from the save |
 
 ```java
 ctx.server().runCommand("time set 13000");

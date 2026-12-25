@@ -11,7 +11,7 @@ import java.util.stream.Stream;
 /**
  * Acceptance of {@code test run --official}: Java specs inside the official b1.7.3 client.
  *
- * <p>input/InputSpec.java runs on the client with no loader, and mods/ProbeBlockSpec.java on each loader with
+ * <p>input/InputSpec.java and saves/SaveSpec.java run on the client with no loader, and mods/ProbeBlockSpec.java on each loader with
  * its first-party probe mod. Name some of vanilla, modloadermp, ornithe and stationapi to run only those;
  * stationapi compiles a native renderer, so it needs gcc and the EGL headers. -Dplaytest.classes=DIR names
  * another folder of compiled modules than the one the gate fills.
@@ -48,7 +48,7 @@ public final class OfficialClientAcceptance {
     for (Map.Entry<String, Process> run : runs.entrySet()) {
       int status = run.getValue().waitFor();
       Path log = acceptance.build.resolve(run.getKey() + ".txt");
-      String expected = run.getKey().equals(VANILLA) ? "0 failed | 8 passed" : "0 failed | 4 passed";
+      String expected = run.getKey().equals(VANILLA) ? "0 failed | 14 passed" : "0 failed | 5 passed";
       boolean passed = status == 0 && Files.readString(log).contains("Tests  " + expected);
       System.out.println((passed ? "passed " : "FAILED ") + run.getKey() + ": " + log);
       if (!passed) {
@@ -69,7 +69,8 @@ public final class OfficialClientAcceptance {
     Path output = build.resolve(loader);
     List<String> command = new ArrayList<>(List.of(Path.of(System.getProperty("java.home"), "bin/java").toString(),
         "-Xmx512m", "-cp", modules(), "worldline.cli.WorldlineCli", "test", "run",
-        specs(modded ? "mods/ProbeBlockSpec.java" : "input/InputSpec.java", loader).toString(), "--official",
+        specs(modded ? List.of("mods/ProbeBlockSpec.java") : List.of("input/InputSpec.java", "saves/SaveSpec.java"),
+            loader).toString(), "--official",
         "--loader=" + loader, "--world=" + output.resolve("world"), "--artifacts=" + output.resolve("results"),
         "--reporter=default", "--timeout=60000"));
     if (modded)
@@ -77,15 +78,16 @@ public final class OfficialClientAcceptance {
     return command;
   }
 
-  private Path specs(String source, String loader) throws Exception {
+  private Path specs(List<String> sources, String loader) throws Exception {
     Path classes = Files.createDirectories(build.resolve(loader + "-specs"));
     Path log = build.resolve(loader + "-javac.txt");
-    Process javac = new ProcessBuilder(Path.of(System.getProperty("java.home"), "bin/javac").toString(), "-J-Xmx512m",
-        "--release", "8", "-Xlint:all,-options", "-Werror", "-cp", modules(), "-d", classes.toString(),
-        root.resolve("playtest/acceptance").resolve(source).toString()).redirectErrorStream(true)
-        .redirectOutput(log.toFile()).start();
+    List<String> command = new ArrayList<>(List.of(Path.of(System.getProperty("java.home"), "bin/javac").toString(), "-J-Xmx512m",
+        "--release", "8", "-Xlint:all,-options", "-Werror", "-cp", modules(), "-d", classes.toString()));
+    for (String source : sources)
+      command.add(root.resolve("playtest/acceptance").resolve(source).toString());
+    Process javac = new ProcessBuilder(command).redirectErrorStream(true).redirectOutput(log.toFile()).start();
     if (javac.waitFor() != 0)
-      throw new IllegalStateException(source + " does not compile:\n" + Files.readString(log));
+      throw new IllegalStateException(sources + " do not compile:\n" + Files.readString(log));
     return classes;
   }
 

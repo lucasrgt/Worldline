@@ -25,7 +25,7 @@ The engine column names an [evidence domain](../domains.md), a loader variant fr
 ## Matrix
 
 <!-- worldline:parity-table -->
-43 capabilities: 19 `exists`, 13 `partial`, 11 `planned`.
+43 capabilities: 20 `exists`, 13 `partial`, 10 `planned`.
 
 | Capability | Engine | SDK surface | Status | Proof | Docs |
 | --- | --- | --- | --- | --- | --- |
@@ -47,7 +47,7 @@ The engine column names an [evidence domain](../domains.md), a loader variant fr
 | `worldgen-scenario` | `worldgen` | `worldline-scenario 2 domain worldgen`, `observe chunk-count`, `observe sha256` | exists | [`playtest/api/src/test/java/worldline/testapi/ScenarioApiTest.java`](../../../playtest/api/src/test/java/worldline/testapi/ScenarioApiTest.java) | [`docs/reference/playtest/api-reference/file-formats.md`](api-reference/file-formats.md) |
 | `worldgen-spec-assertions` | `worldgen` | `game().seed(n).worldgen()`, `expect(ctx.chunk(x, z))` | planned |  | [`docs/guides/playtest/learn/worlds-and-fixtures.md`](../../guides/playtest/learn/worlds-and-fixtures.md) |
 | `saves-scenario` | `saves` | `worldline-scenario 2 domain saves`, `worldline playtest diff saves` | exists | [`playtest/runner/src/test/java/worldline/testkit/PlaytestRunnerTest.java`](../../../playtest/runner/src/test/java/worldline/testkit/PlaytestRunnerTest.java) | [`docs/reference/playtest/api-reference/file-formats.md`](api-reference/file-formats.md) |
-| `saves-reopen-and-nbt` | `saves` | `ctx.save().reopen()`, `expect(nbt)` | planned |  | [`docs/guides/playtest/learn/servers-and-players.md`](../../guides/playtest/learn/servers-and-players.md) |
+| `saves-reopen-and-nbt` | `saves` | `ctx.save().reopen()`, `tileEntity().nbt(path)` | exists | [`playtest/acceptance/saves/SaveSpec.java`](../../../playtest/acceptance/saves/SaveSpec.java) | [`docs/reference/playtest/api-reference/java-api.md`](api-reference/java-api.md) |
 | `realtime-timing` | `realtime` | `playtest realtime` | planned |  | [`docs/reference/realtime.md`](../realtime.md) |
 | `render-scenario` | `rendering` | `worldline-scenario 2 domain rendering`, `worldline playtest diff rendering` | exists | [`playtest/runner/src/test/java/worldline/testkit/PlaytestRunnerTest.java`](../../../playtest/runner/src/test/java/worldline/testkit/PlaytestRunnerTest.java) | [`docs/reference/playtest/api-reference/file-formats.md`](api-reference/file-formats.md) |
 | `render-screenshot-diff` | `rendering` | `ctx.screenshot(name)`, `GameUiImage.difference(expected).within(pixels, delta)` | partial | [`platform/engine-api/src/test/java/worldline/api/GameUiImageTest.java`](../../../platform/engine-api/src/test/java/worldline/api/GameUiImageTest.java) | [`docs/guides/playtest/screenshots-and-renders/renders.md`](../../guides/playtest/screenshots-and-renders/renders.md) |

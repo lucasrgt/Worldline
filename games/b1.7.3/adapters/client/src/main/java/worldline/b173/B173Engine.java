@@ -16,6 +16,12 @@ public interface B173Engine {
     /** Gives the player to the world, with the window in front and the mouse grabbed. */
     void play();
 
+    /** Writes the world and the player, as the game does on its own while it runs. */
+    void save();
+
+    /** Leaves the world, which saves it, and loads it again; the player is in it, as after {@link #play}. */
+    void reopen();
+
     /** What the game does before the ticks of a frame: the clock goes on 50 ms. */
     void beforeTick();
 

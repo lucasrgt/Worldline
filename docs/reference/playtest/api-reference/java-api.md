@@ -258,6 +258,7 @@ test("a stick burns for 100 ticks", game().run(ctx -> {
 | `spawnItem(ItemType item)` | `ItemSpawn` | An item entity to spawn; `count(n)`, then `at(x, y, z)` or `at(Pos)` spawns it at the block's centre |
 | `droppedItems()` | `DroppedItems` | The item entities lying in the world now |
 | `breakBlock(BlockPosition)`, `breakBlock(BlockPosition, ItemType tool)` | `void` | Same as `block(position).breakByHand()` or `breakWith(tool)` |
+| `save()` | `WorldSave` | Saves the world and the player; `save().reopen()` also leaves the world and loads it again |
 | `tick()`, `tick(int)` | `void` | Advances the game |
 | `tickTo(int t)` | `void` | Ticks until `ticks()` is `t`; a tick already passed fails with `tick 5 is in the past; the test is at tick 10` |
 | `ticks()` | `int` | Ticks this test has run; 0 when the body starts |
@@ -269,8 +270,13 @@ itself keeps its own value.
 `BlockAt` reads the current block on every call: `state()`, `set(BlockType)`, `container()`,
 `breakByHand()` and `breakWith(ItemType tool)` (the block's own removal and harvest code runs, so
 drops spawn as in the game),
-`tileEntity()` (its saved id, such as `Furnace`, or none), `pos()`, `offset(dx, dy, dz)`,
+`tileEntity()`, `pos()`, `offset(dx, dy, dz)`,
 `above()`, `below()`, `north()`, `south()`, `east()` and `west()`.
+
+`tileEntity()` reads the block entity: `id()` is its saved id, such as `Furnace`, or null, and `nbt(path)` is one
+value of what it saves, such as `nbt("Text1")` of a sign or `nbt("Items.0.id")` of a chest. A path steps through
+compounds by name and through lists by index; a path that is not there gives null. Byte, short and int values are
+`Integer`, and `nbt()` is the whole compound as a `Map`.
 
 `Container` writes and reads slots: `put(slot, item)`, `put(slot, item, count)` and `get(slot)`.
 A slot is a typed constant such as `Furnace.FUEL` or a plain index. Errors name the problem:

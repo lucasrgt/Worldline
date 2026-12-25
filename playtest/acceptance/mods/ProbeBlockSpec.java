@@ -29,6 +29,19 @@ public final class ProbeBlockSpec extends PlaytestSpec {
                 expect(probe.state().metadata()).toBe(2);
             }));
 
+            test("goes on after the world is saved and opened again", game().run(ctx -> {
+                // Arrange
+                BlockAt probe = ctx.place(block(PROBE)).at(8, 65, 10);
+                ctx.tick(25);
+
+                // Act
+                ctx.save().reopen();
+
+                // Assert
+                expect(probe.state().legacyId()).toBe(block(PROBE).legacyId());
+                expect(probe.state().metadata()).toBe(2);
+            }));
+
             test("goes away when the player digs it", game().run(ctx -> {
                 // Arrange
                 BlockAt probe = ctx.place(block(PROBE)).at(8, 65, 10);

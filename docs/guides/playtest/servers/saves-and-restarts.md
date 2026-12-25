@@ -28,7 +28,11 @@ test("the tank keeps its water after a restart", game().server().players(1).run(
 ```
 
 After `reopen`, the same `ctx` works on the new game, block handles included, and `ctx.ticks()` keeps counting.
-It works the same in singleplayer with `game()`.
+
+This works today in singleplayer with `game()`: the client leaves the world, which saves it, and loads it again, as
+"Save and quit to title" does. With `worldline test run --official` the world is on disk and the mod loader reads
+it back, so the test also covers what your mod saves. Entity handles from before `reopen` belong to the world that
+was left; read `ctx.runtime().world().entities()` again.
 
 ## Save without stopping
 

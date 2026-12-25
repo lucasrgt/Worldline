@@ -35,6 +35,9 @@ public final class ClientstepSpecs implements B173Engine {
   private final ClientstepScript script;
   private final Minecraft mc;
   private int worlds;
+  private ClientstepSpecWorld world;
+  private String name;
+  private long seed;
 
   private ClientstepSpecs(File directory, ClientstepScript script) {
     this.directory = directory;
@@ -102,12 +105,23 @@ public final class ClientstepSpecs implements B173Engine {
   public void open(String name, long seed) {
     leave();
     reseed(seed);
+    this.name = name;
+    this.seed = seed;
+    worlds++;
+    world = new ClientstepSpecWorld(folder(), seed, name);
+    enter();
+    mc.thePlayer.setLocationAndAngles(START, 66.0D, START, 0.0F, 0.0F);
+  }
+
+  private ISaveHandler folder() {
     ISaveFormat saves = (ISaveFormat) ClientstepReflect.get(mc, Minecraft.class,
         "@f:net/minecraft/client/Minecraft:saveLoader");
-    ISaveHandler handler = saves.getSaveLoader("playtest-" + ++worlds, false);
+    return saves.getSaveLoader("playtest-" + worlds, false);
+  }
+
+  private void enter() {
     mc.playerController = new PlayerControllerSP(mc);
-    mc.changeWorld2(new World(new ClientstepSpecWorld(handler, seed, name), name, seed), "Loading level");
-    mc.thePlayer.setLocationAndAngles(START, 66.0D, START, 0.0F, 0.0F);
+    mc.changeWorld2(new World(world, name, seed), "Loading level");
     mc.displayGuiScreen(null);
     ClientstepScript.require(mc.inGameHasFocus, "the client did not take in-game focus");
   }
@@ -130,6 +144,20 @@ public final class ClientstepSpecs implements B173Engine {
   public void play() {
     ClientstepScript.require(mc.theWorld.loadedEntityList.contains(mc.thePlayer), "the player is not in the world");
     ClientstepReflect.set(mc, Minecraft.class, "@f:net/minecraft/client/Minecraft:leftClickCounter", 0);
+  }
+
+  @Override
+  public void save() {
+    mc.theWorld.saveWorld(true, null);
+  }
+
+  /** "Save and quit to title", then the world in the list again. */
+  @Override
+  public void reopen() {
+    mc.changeWorld1(null);
+    world.reopened(folder());
+    enter();
+    play();
   }
 
   /** The start of one frame of Minecraft.run, before its tick. */
@@ -189,7 +217,9 @@ public final class ClientstepSpecs implements B173Engine {
   private void leave() {
     Keyboard.worldlineReset();
     Mouse.worldlineReset();
-    if (mc.theWorld != null)
+    if (mc.theWorld != null) {
+      world.end();
       mc.changeWorld1(null);
+    }
   }
 }
