@@ -1,0 +1,5 @@
+block = "b1.7.3:chest"
+
+[slots]
+shelf = [0, 1, 2]
+last = 26

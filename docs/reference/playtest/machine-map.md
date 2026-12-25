@@ -15,11 +15,11 @@ Look up a key of a machine map. For how to use one in a test, see
 
 | Key | Type | Required | Use |
 | --- | --- | --- | --- |
-| `block` | string | yes | The block the map describes, `modid:name` |
+| `block` | string or array of strings | yes | The block the map describes, `modid:name` |
 | `slots.<role>` | integer or array of integers | no | Item slot numbers for a role |
 | `tanks.<name>` | integer | no | Fluid tank index, as the mod's liquids API numbers it |
 | `gases.<name>` | integer | no | Gas tank index, as the mod's API numbers it |
-| `energy.port` | integer | no | Energy port index, as the mod's energy API numbers it |
+| `energy.port` | integer | no | Energy port index, as the mod's energy API numbers it; 0 when absent |
 
 A key written as `table.key` lives under a `[table]` header: `slots.input` is `input` under `[slots]`.
 
@@ -29,7 +29,10 @@ A key written as `table.key` lives under a `[table]` header: `slots.input` is `i
   `examplemod-macerator.toml`.
 - An [extension](../../guides/playtest/authoring/extensions.md) ships its maps in `playtest/machines/` in its
   resources. A project map for the same block replaces the extension's.
-- Two maps for the same `block` in one place fail with both file names.
+- Two maps for the same `block` in one place fail with both file names. The maps of all extensions are one place.
+
+A broken line stops the first test that names a port, with the file and the line:
+`machine map examplemod-macerator.toml:5: slot 1 is output and battery`.
 
 ## `block`
 
@@ -38,6 +41,12 @@ The block id. A map for a block that doesn't exist in the run fails with
 
 ```toml title="src/playtest/machines/examplemod-macerator.toml"
 block = "examplemod:macerator"
+```
+
+Give a list when a machine is two blocks, such as one that is lit and one that is not:
+
+```toml
+block = ["b1.7.3:furnace", "b1.7.3:lit_furnace"]
 ```
 
 ## `[slots]`
@@ -76,7 +85,7 @@ hydrogen = 0
 ## `[energy]`
 
 `port` is the energy port's index in the mod's energy API, used as `handle.energy()`. Reading it needs an adapter
-for that API.
+for that API. A machine with one port needs no `[energy]` table; with one, a failed tank assertion shows the energy too.
 
 ```toml
 [energy]

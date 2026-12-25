@@ -367,6 +367,21 @@ such as `examplemod:ruby_block` and `examplemod:ruby`. `place`, `set` and `toBe`
 that id; `Items` lists the items that are not blocks. `.meta(n)` picks a block variant and `.damage(n)` an item
 variant, such as `Blocks.WOOL.meta(14)` and `Items.DYE.damage(4)`.
 
+### Machine ports
+
+`container()` takes a slot number, a constant such as `Furnace.INPUT`, or `slot("role")` and `slot("role", index)` from
+a [machine map](../machine-map.md). Tanks and energy are read through the adapter that an extension registers; see
+[machines](../../../guides/playtest/learn/machines.md).
+
+| Method | Returns | Description |
+| --- | --- | --- |
+| `block.tank(name)`, `block.gas(name)` | `Tank` | `fill(fluid, amount)`, `amount()` and `fluid()`, null when empty |
+| `block.energy()` | `EnergyPort` | `charge(amount)` and `stored()` |
+| `fluid(key)`, `gas(key)`, `Fluids.WATER`, `Fluids.LAVA` | `Fluid` | What a tank holds |
+| `expect(tank)` | `TankExpectation` | `contains(fluid)`, `contains(fluid, amount)` for that amount or more, and `isEmpty()` |
+| `expect(energy)` | `EnergyExpectation` | `hasStored(amount)`, exactly |
+| `block.tileEntity().put(key, value)` | `TileEntityAt` | Replaces one saved value of the block entity and loads it again |
+
 ## Semantic selectors
 
 `block` and `item` accept the key of every vanilla block and item, such as `b1.7.3:cobblestone`. `entity` and

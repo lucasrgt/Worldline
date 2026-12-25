@@ -1,0 +1,13 @@
+# A furnace, whose burn time stands for energy and whose cook time stands for a tank.
+block = ["b1.7.3:furnace", "b1.7.3:lit_furnace"]
+
+[slots]
+input = 0
+fuel = 1
+output = 2
+
+[tanks]
+progress = 0
+
+[energy]
+port = 0

@@ -17,7 +17,8 @@ import java.util.stream.Stream;
  * <p>The client case runs input/InputSpec.java, which plays with the keyboard and mouse,
  * saves/SaveSpec.java, which saves worlds and opens them again, and world/WorldSpec.java, which checks sounds,
  * particles and generated terrain, actions/ActionSpec.java, which clicks, ticks and spawns, and
- * fixtures/FixtureSpec.java, which builds structures, sets the weather and shares a world between tests.
+ * fixtures/FixtureSpec.java, which builds structures, sets the weather and shares a world between tests,
+ * and machines/MachineSpec.java, which names the ports of a furnace and reads them through an extension.
  *
  * <p>The ruby case runs ruby/RubyBlockSpec.java with the examplemod probe built from
  * loaders/probes/examplemod and requires its three tests to pass.
@@ -28,9 +29,10 @@ public final class PlaytestAcceptance {
   static final String RUBY = "playtest/acceptance/ruby/RubyBlockSpec.java";
   static final List<String> CLIENT = List.of("playtest/acceptance/input/InputSpec.java",
       "playtest/acceptance/saves/SaveSpec.java", "playtest/acceptance/world/WorldSpec.java",
-      "playtest/acceptance/actions/ActionSpec.java", "playtest/acceptance/fixtures/FixtureSpec.java");
+      "playtest/acceptance/actions/ActionSpec.java", "playtest/acceptance/fixtures/FixtureSpec.java",
+      "playtest/acceptance/machines/FurnacePorts.java", "playtest/acceptance/machines/MachineSpec.java");
   static final List<String> FIXTURES = List.of("--sources=playtest/acceptance/fixtures/project");
-  static final int CLIENT_TESTS = 89;
+  static final int CLIENT_TESTS = 93;
   final Path root = Path.of("").toAbsolutePath().normalize();
   final Path build = root.resolve(".worldline/acceptance");
   final Path classes = root.resolve(".worldline/build/classes");
@@ -83,7 +85,8 @@ public final class PlaytestAcceptance {
       require(ruby.contains(part), "the ruby run does not show: " + part);
     System.out.println("playtest acceptance passed");
     System.out.println("  furnace control: pass; defect " + DEFECT + ": fails at tick 101");
-    System.out.println("  keyboard, mouse, saves, sounds, terrain, actions and fixtures: " + CLIENT_TESTS + " passed");
+    System.out.println("  keyboard, mouse, saves, sounds, terrain, actions, fixtures and machines: "
+        + CLIENT_TESTS + " passed");
     System.out.println("  ruby block with examplemod: 3 passed");
     System.out.println("  outputs: " + build.resolve("control.txt") + ", " + build.resolve("defect.txt")
         + ", " + build.resolve("ruby.txt"));

@@ -20,6 +20,8 @@ your mod with the same tools.
 | Matchers | `@Matcher` methods; see [custom matchers](custom-matchers.md) | `expect(cell).to(EnergyMatchers::storesEnergy, 500)` |
 | Fixtures | Files in `playtest/fixtures/` | `game().fixture("examplemod:reactor_room")` |
 | Environments | Files in `playtest/environments/` | `game().environment("examplemod:blackout")` |
+| Machine maps | Files in `playtest/machines/`; see [machines](../learn/machines.md#name-a-mods-slots) | `container().put(slot("input"), item)` |
+| Port adapters | `energy(...)`, `fluids(...)` and `gases(...)` in `register`; see [machines](../learn/machines.md#write-an-adapter) | `handle.energy().charge(500)` |
 | Rotation tables | `rotation(...)` in `register` | Turning your blocks with `rotations(ALL)` |
 
 Logic lives in Java; data lives in files. Every part is optional.
