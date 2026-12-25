@@ -7,8 +7,13 @@ import java.security.MessageDigest;
 import java.time.Duration;
 import worldline.api.*;
 import worldline.b173server.*;
+import worldline.smoke.saved.SavedChunk;
 
-/** Places official leaves 18 beside oak log 17 on raised stone and freezes persisted 18:8. */
+/**
+ * Places official leaves 18 beside oak log 17 on raised stone and freezes persisted 18:8.
+ * A random tick takes the 8 from a leaf near a log. So the state is asked of the answer to a first leaf,
+ * and of the saved file for the second one, whose player leaves with the placement.
+ */
 public final class LeavesSmoke {
   private LeavesSmoke() {
   }
@@ -25,13 +30,13 @@ public final class LeavesSmoke {
     B173DedicatedServer server =
         new B173DedicatedServer(jar, workspace, port, seed, timeout, 3, true);
     B173WireClient actor = new B173WireClient("127.0.0.1", port, user, timeout), reader = null;
-    BlockPosition top, log, leaf;
+    BlockPosition top, log, live, leaf;
     int column;
     BlockState placed;
     try {
       server.boot();
       B173PlayerSeed.writeInventory(workspace, user, 4.5D, 60D, 4.5D, new int[] {0, 1, 2},
-          new int[] {1, 17, 18}, new int[] {32, 1, 1}, new int[] {0, 0, 0});
+          new int[] {1, 17, 18}, new int[] {32, 1, 2}, new int[] {0, 0, 0});
       actor.connect();
       actor.synchronizePose();
       require(actor.awaitInventory().occupiedSlots() == 3, "leaves inventory drift");
@@ -53,15 +58,20 @@ public final class LeavesSmoke {
       actor.selectHeldSlot(1);
       log = place(actor, top, BlockFace.EAST, 17);
       actor.selectHeldSlot(2);
+      placed = new BlockState(18, 8);
+      live = BlockFace.UP.adjacent(log);
+      actor.placeHeldBlock(log, BlockFace.UP);
+      actor.awaitBlock(live, placed);
+      require(actor.sustainTicks(5).blockAt(live.x(), live.y(), live.z()).equals(placed),
+          "live leaves drift");
       leaf = BlockFace.UP.adjacent(top);
       actor.placeHeldBlock(top, BlockFace.UP);
-      placed = new BlockState(18, 8);
-      actor.awaitBlock(leaf, placed);
-      require(actor.sustainTicks(5).blockAt(leaf.x(), leaf.y(), leaf.z()).equals(placed),
-          "live leaves drift");
       actor.close();
       awaitPlayers(server, 0);
       server.save();
+      SavedChunk saved = SavedChunk.read(workspace, cx, cz);
+      require(saved.at(leaf).equals(placed) && saved.at(log).equals(new BlockState(17, 0)),
+          "saved leaves drift: leaf " + saved.at(leaf) + ", log " + saved.at(log));
       reader = new B173WireClient("127.0.0.1", port, user, timeout);
       reader.connect();
       reader.synchronizePose();
@@ -70,15 +80,16 @@ public final class LeavesSmoke {
                   .equals(new BlockState(1, 0))
               && after.blockAt(local(log.x(), cx), log.y(), local(log.z(), cz))
                   .equals(new BlockState(17, 0))
-              && after.blockAt(local(leaf.x(), cx), leaf.y(), local(leaf.z(), cz)).equals(placed),
+              && leafOf(after.blockAt(local(leaf.x(), cx), leaf.y(), local(leaf.z(), cz)), placed),
           "persisted leaves drift");
       String evidence = "column=" + column + ",support=" + top.x() + ":" + top.y() + ":" + top.z()
           + ":1:0,log=" + log.x() + ":" + log.y() + ":" + log.z() + ":17:0,leaves=" + leaf.x() + ":"
-          + leaf.y() + ":" + leaf.z() + ":18:" + placed.metadata()
+          + leaf.y() + ":" + leaf.z() + ":18:" + placed.metadata() + ",answer=" + live.x() + ":"
+          + live.y() + ":" + live.z() + ":18:" + placed.metadata()
           + ",persisted=true,clients=2,disconnect=clean";
       String trace = "v1|server=official-b1.7.3|seed=" + seed
           + "|fixture=raised-stone+oak17+leaves18|cause=packet15-item18|wire=packet53-leaves18:"
-          + placed.metadata() + "|oracle=live-block18:8+fresh-login|" + evidence;
+          + placed.metadata() + "|oracle=live-block18:8+saved-chunk18:8+fresh-login|" + evidence;
       System.out.println("WORLDLINE_M209_LEAVES=" + evidence);
       System.out.println("WORLDLINE_M209_TRACE=" + trace);
       System.out.println("WORLDLINE_M209_SIGNATURE=" + sha(trace));
@@ -96,6 +107,9 @@ public final class LeavesSmoke {
           if (q.blockAt(x, y, z).legacyId() == 3 && water(q.blockAt(x, y + 1, z).legacyId()))
             return new BlockPosition(cx * 16 + x, y, cz * 16 + z);
     throw new IllegalStateException("no deterministic leaves foundation");
+  }
+  private static boolean leafOf(BlockState seen, BlockState placed) {
+    return seen.legacyId() == 18 && (seen.metadata() & 3) == (placed.metadata() & 3);
   }
   private static void require(boolean v, String m) {
     if (!v)

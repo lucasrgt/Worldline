@@ -7,11 +7,15 @@ import java.security.MessageDigest;
 import java.time.Duration;
 import worldline.api.*;
 import worldline.b173server.*;
+import worldline.smoke.saved.SavedChunk;
 
-/** Places official spruce leaves 18:1 beside spruce log 17:1 and freezes persisted 18:9. */
+/**
+ * Places official spruce leaves 18:1 beside spruce log 17:1 and freezes persisted 18:9.
+ * A random tick takes the 8 from a leaf near a log. So the state is asked of the answer to a first leaf,
+ * and of the saved file for the second one, whose player leaves with the placement.
+ */
 public final class SpruceLeavesSmoke {
-  private static final BlockState OAK_LEAVES = new BlockState(18, 8),
-                                  SPRUCE_LOG = new BlockState(17, 1),
+  private static final BlockState SPRUCE_LOG = new BlockState(17, 1),
                                   SPRUCE_LEAVES = new BlockState(18, 9);
   private SpruceLeavesSmoke() {
   }
@@ -28,19 +32,19 @@ public final class SpruceLeavesSmoke {
     B173DedicatedServer server =
         new B173DedicatedServer(jar, workspace, port, seed, timeout, 3, true);
     B173WireClient actor = new B173WireClient("127.0.0.1", port, user, timeout), reader = null;
-    BlockPosition top, log, leaf;
+    BlockPosition top, log, live, leaf;
     int column;
     BlockState placed;
     try {
       server.boot();
       B173PlayerSeed.writeInventory(workspace, user, 4.5D, 60D, 4.5D, new int[] {0, 1, 2},
-          new int[] {1, 17, 18}, new int[] {32, 1, 1}, new int[] {0, 1, 1});
+          new int[] {1, 17, 18}, new int[] {32, 1, 2}, new int[] {0, 1, 1});
       actor.connect();
       actor.synchronizePose();
       RemoteInventoryView inventory = actor.awaitInventory();
       require(inventory.occupiedSlots() == 3
               && new RemoteItemStack(17, 1, 1).equals(inventory.slot(37).item())
-              && new RemoteItemStack(18, 1, 1).equals(inventory.slot(38).item()),
+              && new RemoteItemStack(18, 2, 1).equals(inventory.slot(38).item()),
           "spruce leaves inventory drift");
       RemoteChunkSnapshot initial = actor.awaitRemoteChunk(cx, cz).chunkAt(cx, cz);
       top = foundation(initial, cx, cz);
@@ -60,16 +64,20 @@ public final class SpruceLeavesSmoke {
       actor.selectHeldSlot(1);
       log = placeMeta(actor, top, BlockFace.EAST, SPRUCE_LOG);
       actor.selectHeldSlot(2);
+      placed = SPRUCE_LEAVES;
+      live = BlockFace.UP.adjacent(log);
+      actor.placeHeldBlock(log, BlockFace.UP);
+      actor.awaitBlock(live, placed);
+      require(actor.sustainTicks(5).blockAt(live.x(), live.y(), live.z()).equals(placed),
+          "live spruce leaves drift");
       leaf = BlockFace.UP.adjacent(top);
       actor.placeHeldBlock(top, BlockFace.UP);
-      placed = SPRUCE_LEAVES;
-      actor.awaitBlock(leaf, placed);
-      require(actor.sustainTicks(5).blockAt(leaf.x(), leaf.y(), leaf.z()).equals(placed)
-              && !placed.equals(OAK_LEAVES) && placed.metadata() != 8,
-          "live spruce leaves drift");
       actor.close();
       awaitPlayers(server, 0);
       server.save();
+      SavedChunk saved = SavedChunk.read(workspace, cx, cz);
+      require(saved.at(leaf).equals(placed) && saved.at(log).equals(SPRUCE_LOG),
+          "saved spruce leaves drift: leaf " + saved.at(leaf) + ", log " + saved.at(log));
       reader = new B173WireClient("127.0.0.1", port, user, timeout);
       reader.connect();
       reader.synchronizePose();
@@ -77,16 +85,16 @@ public final class SpruceLeavesSmoke {
       require(after.blockAt(local(top.x(), cx), top.y(), local(top.z(), cz))
                   .equals(new BlockState(1, 0))
               && after.blockAt(local(log.x(), cx), log.y(), local(log.z(), cz)).equals(SPRUCE_LOG)
-              && after.blockAt(local(leaf.x(), cx), leaf.y(), local(leaf.z(), cz)).equals(placed)
-              && !placed.equals(OAK_LEAVES),
+              && leafOf(after.blockAt(local(leaf.x(), cx), leaf.y(), local(leaf.z(), cz)), placed),
           "persisted spruce leaves drift");
       String evidence = "column=" + column + ",support=" + top.x() + ":" + top.y() + ":" + top.z()
           + ":1:0,log=" + log.x() + ":" + log.y() + ":" + log.z() + ":17:" + SPRUCE_LOG.metadata()
-          + ",leaves=" + leaf.x() + ":" + leaf.y() + ":" + leaf.z() + ":18:" + placed.metadata()
+          + ",leaves=" + leaf.x() + ":" + leaf.y() + ":" + leaf.z() + ":18:" + placed.metadata() + ",answer=" + live.x() + ":"
+          + live.y() + ":" + live.z() + ":18:" + placed.metadata()
           + ",persisted=true,clients=2,disconnect=clean";
       String trace = "v1|server=official-b1.7.3|seed=" + seed
           + "|fixture=raised-stone+spruce17:1+leaves18:1|cause=packet15-item18:1|wire=packet53-leaves18:"
-          + placed.metadata() + "|oracle=live-block18:9+fresh-login|" + evidence;
+          + placed.metadata() + "|oracle=live-block18:9+saved-chunk18:9+fresh-login|" + evidence;
       System.out.println("WORLDLINE_M291_LEAVES=" + evidence);
       System.out.println("WORLDLINE_M291_TRACE=" + trace);
       System.out.println("WORLDLINE_M291_SIGNATURE=" + sha(trace));
@@ -115,6 +123,9 @@ public final class SpruceLeavesSmoke {
           if (q.blockAt(x, y, z).legacyId() == 3 && water(q.blockAt(x, y + 1, z).legacyId()))
             return new BlockPosition(cx * 16 + x, y, cz * 16 + z);
     throw new IllegalStateException("no deterministic spruce leaves foundation");
+  }
+  private static boolean leafOf(BlockState seen, BlockState placed) {
+    return seen.legacyId() == 18 && (seen.metadata() & 3) == (placed.metadata() & 3);
   }
   private static void require(boolean v, String m) {
     if (!v)
