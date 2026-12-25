@@ -68,6 +68,13 @@ public final class ClientstepAwt {
     }
   }
 
+  /** The host's clipboard, or the one a part holds in its place. */
+  static java.awt.datatransfer.Clipboard clipboard;
+
+  public static java.awt.datatransfer.Clipboard getSystemClipboard(java.awt.Toolkit toolkit) {
+    return clipboard == null ? toolkit.getSystemClipboard() : clipboard;
+  }
+
   public static String lwjglVersion() {
     return "headless";
   }

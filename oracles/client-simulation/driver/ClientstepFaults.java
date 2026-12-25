@@ -62,6 +62,8 @@ final class ClientstepFaults {
           return echo + " " + screenInfo(mc);
         case "auth-proxy":
           return echo + " " + authProxy(op);
+        case "part":
+          return echo + " " + part(mc, runDir, op);
         case "connect":
           ClientstepScript.require(connect != null, "fault connect requires world connect");
           return echo + " " + connect.fault(op);
@@ -71,6 +73,24 @@ final class ClientstepFaults {
     } catch (IOException error) {
       throw new IllegalStateException("fault op failed: " + echo, error);
     }
+  }
+
+  private static String part(net.minecraft.client.Minecraft mc, File runDir, String[] op) throws IOException {
+    ClientstepScript.require(op.length >= 3, "fault part needs a name");
+    if (op[2].equals("direct") || op[2].equals("craft"))
+      return ClientstepPartOdd.direct(mc, op);
+    String line = ClientstepPartFiles.apply(mc, runDir, op[2]);
+    line = line == null ? ClientstepPartNet.apply(mc, op[2]) : line;
+    line = line == null ? ClientstepPartData.apply(mc, op[2]) : line;
+    line = line == null ? ClientstepPartSaves.apply(mc, op[2]) : line;
+    line = line == null ? ClientstepPartSound.apply(mc, runDir, op[2]) : line;
+    line = line == null ? ClientstepPartWeb.apply(mc, runDir, op[2]) : line;
+    line = line == null ? ClientstepPartIso.apply(mc.theWorld, runDir, op[2]) : line;
+    line = line == null ? ClientstepPartLoop.apply(mc, runDir, op[2]) : line;
+    line = line == null ? ClientstepPartStart.apply(mc, runDir, op[2]) : line;
+    line = line == null ? ClientstepPartOdd.apply(mc, op[2]) : line;
+    ClientstepScript.require(line != null, "unknown fault part: " + op[2]);
+    return line;
   }
 
   private static String options(net.minecraft.client.Minecraft mc, File runDir, String[] op)

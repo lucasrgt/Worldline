@@ -11,7 +11,7 @@ import org.lwjgl.input.Mouse;
  */
 final class ClientstepInputs {
   private final net.minecraft.client.Minecraft mc;
-  private final int[] origin;
+  final int[] origin;
   private final ClientstepScript script;
   private final ClientstepStats stats;
   private final ClientstepModTrace modTrace;

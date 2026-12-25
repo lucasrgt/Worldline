@@ -750,6 +750,29 @@ line @ fault-auth-proxy
   'auth-proxy'
   mode /ok|deny|error|off/
   note comment ...
+# one part of the game's own code over a state no run of the world leads to
+line @ fault-part
+  tick uint
+  'fault'
+  'part'
+  name /stats-names|stats-busy|level-refused|pack-folder|regions-freed|alpha-loader|alpha-again|worlds-odd|map-numbers|net-queue|net-errors|net-threads|net-timers|connect-cancelled|skin-refused|clock|map-sizes|no-names|played|unknown-kinds|pack-picture|nameless-worlds|walk-length|star-field|last-played|borders|damaged-save|nameless-folder|sound-engine|sound-files|resource-thread|skins|paid|iso-window|iso-folders|iso-terrain|loop-menu|loop-world|loop-ends|loop-window|start-modes|start-applet|start-main|unfocused|frame-limits|closing-load|clipboard|odd-tags|odd-clock|odd-map|odd-terrain|odd-panel|odd-sizes/
+  note comment ...
+# one method of the game over values no play leads to, once for each seed (oracles/harness/direct)
+line @ fault-part-direct
+  tick uint
+  'fault'
+  'part'
+  'direct'
+  seeds /[fg]?[0-9]+(,[fg]?[0-9]+)*/
+  official text
+  mapped text
+# one state made by hand and the calls over it (oracles/harness/direct/DirectCraft.java)
+line @ fault-part-craft
+  tick uint
+  'fault'
+  'part'
+  'craft'
+  state text
 line @ fault-connect
   tick uint
   'fault'
@@ -829,6 +852,13 @@ line @ tail-textures
   'tail'
   'textures-again'
   names text ...
+# b1.7.3: edit a thing as a save holds it and let the game read it back: entity KIND X Y Z, tile X Y Z,
+# chunk CX CZ, player, map or level, then edits (-PATH or PATH=TYPE:VALUE); entity-number N, painting NAME: no edit
+line @ stored
+  tick uint
+  'stored'
+  what /entity|entity-number|painting|tile|chunk|player|map|level/
+  words text ...
 # b1.7.3 real-window startup/applet/crash tail probe
 line @ window-tail
   tick uint

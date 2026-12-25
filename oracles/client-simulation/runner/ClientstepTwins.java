@@ -159,6 +159,8 @@ final class ClientstepTwins {
     String name = ClientstepWorkspace.stem(script);
     official = w.officialJar();
     boolean connect = ClientstepConnectRun.connect(script);
+    if (!w.twin.isModular())
+      ensurePre(connect, new ClientstepConnectRun(w, classes));
     String execName = connect ? "connect-" + name : name;
     Path directory = w.out.resolve("runs/" + execName + "-official-cov");
     if (Files.exists(directory))
@@ -233,12 +235,8 @@ final class ClientstepTwins {
       command.addAll(w.game.jvmOptions());
       command.addAll(tmpDir());
       if (agent != null) {
-        Path dump = w.out.resolve("coverage/classes");
-        Files.createDirectories(dump);
-        command.add("-javaagent:" + w.jacoco("agent") + "=destfile=" + w.out.resolve("coverage/" + agent + ".exec")
-            + ",append=false,inclnolocationclasses=true,includes=*"
-            + ",excludes=Clientstep*:org.lwjgl.*:Wire*:NetworkWriterSchedule*:BoundedSleep"
-            + ",exclclassloader=WireLauncher"); // the peer's loader: its client is the wire's, not this one
+        Path dump = Files.createDirectories(w.out.resolve("coverage/classes"));
+        command.add(coverageAgent(agent));
         command.add("-Dclientstep.dump=" + dump);
       }
       command.addAll(properties);
@@ -257,6 +255,10 @@ final class ClientstepTwins {
           "-Dclientstep.game=" + w.game.id, "-Duser.home=" + directory, "-Xmx1g"));
       command.addAll(w.game.jvmOptions());
       command.addAll(tmpDir());
+      if (agent != null) {
+        ClientstepCoverage.unpackGame(pre[1], w.out.resolve("coverage/classes"));
+        command.add(coverageAgent(agent));
+      }
       command.addAll(properties);
       command.addAll(List.of("-cp", game, mainClass,
           script.toString(), trace.toString(), directory.toString()));
@@ -266,6 +268,13 @@ final class ClientstepTwins {
         .redirectErrorStream(true).redirectOutput(log(trace).toFile());
     TwinJava.stripDisplay(builder);
     return GameSlots.start(builder, "client " + trace.getFileName());
+  }
+
+  private String coverageAgent(String name) {
+    return "-javaagent:" + w.jacoco("agent") + "=destfile=" + w.out.resolve("coverage/" + name + ".exec")
+        + ",append=false,inclnolocationclasses=" + w.twin.isModular() + ",includes=*"
+        + ",excludes=Clientstep*:org.lwjgl.*:Wire*:NetworkWriterSchedule*:BoundedSleep"
+        + ",exclclassloader=WireLauncher"; // the peer's loader: its client is the wire's, not this one
   }
 
   /** TMPDIR, when set, becomes the twin's java.io.tmpdir. */

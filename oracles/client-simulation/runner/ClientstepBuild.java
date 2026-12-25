@@ -48,6 +48,8 @@ final class ClientstepBuild {
     javac(classes.resolve("launcher"), null, launcher, List.of("--add-exports", asm + "=ALL-UNNAMED",
         "--add-exports", asm + ".tree=ALL-UNNAMED", "--add-exports", asm + ".commons=ALL-UNNAMED"));
     List<Path> driver = sources(w.game.driver(w.root));
+    if (!w.game.is125())
+      driver.addAll(sources(w.root.resolve("oracles/harness/direct")));
     if (w.game.is125()) {
       SHARED_DRIVER.forEach(name -> driver.add(home.resolve("driver").resolve(name)));
       driver.sort(null);
@@ -59,6 +61,7 @@ final class ClientstepBuild {
         "ClientstepRemap", w.workspace.resolve("conf/mappings.tiny").toString(),
         w.workspace.resolve("minecraft/bin").toString(), classes.resolve("mapped").toString(),
         classes.resolve("official").toString()), 120);
+    Files.copy(w.workspace.resolve("conf/mappings.tiny"), classes.resolve("official/worldline-names.tiny"));
     extractResources(w.officialJar(), classes.resolve("resources"), false);
     if (w.game.is125())
       extractResources(w.workspace.resolve("minecraft/jars/deobfuscated.jar"), classes.resolve("resources"), true);
@@ -73,6 +76,7 @@ final class ClientstepBuild {
     List<Path> inputs = new ArrayList<>(List.of(home.resolve("runner/ClientstepBuild.java"),
         home.resolve("headless"), home.resolve("launcher"), home.resolve("driver"), home.resolve("agent"),
         w.game.driver(w.root), w.root.resolve("oracles/harness/HexDigest.java"),
+        w.root.resolve("oracles/harness/direct"),
         w.root.resolve("oracles/harness/SafeTreeDelete.java"),
         w.root.resolve("oracles/harness/BoundedSleep.java"),
         w.root.resolve("games/b1.7.3/adapters/client/headless-src/org/lwjgl"),

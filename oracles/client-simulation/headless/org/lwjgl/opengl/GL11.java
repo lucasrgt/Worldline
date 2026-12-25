@@ -14,7 +14,7 @@ public final class GL11 {
     public static final int GL_FRONT = 1028;
     public static final int GL_RGBA = 6408;
     public static final int GL_UNSIGNED_BYTE = 5121;
-    public static final int GL_NO_ERROR = 0;
+    public static final int GL_NO_ERROR = 0, GL_INVALID_OPERATION = 1282;
     public static final int GL_VENDOR = 7936;
     public static final int GL_RENDERER = 7937;
     public static final int GL_VERSION = 7938;
@@ -153,8 +153,12 @@ public final class GL11 {
     public static void glReadBuffer(int mode) {}
     public static void glReadPixels(int x, int y, int width, int height,
             int format, int type, ByteBuffer pixels) {}
-    public static int glGetError() { return GL_NO_ERROR; }
-    public static String glGetString(int name) { return "headless"; }
+    /** The answer of glGetError; a script part sets it. */
+    public static int worldlineError = GL_NO_ERROR;
+    public static int glGetError() { return worldlineError; }
+    /** The driver's name a part gives, or null. */
+    public static String worldlineVendor;
+    public static String glGetString(int name) { return worldlineVendor == null ? "headless" : worldlineVendor; }
     public static void glViewport(int x, int y, int width, int height) {}
     public static void glEnable(int capability) {}
     public static void glDisable(int capability) {}
