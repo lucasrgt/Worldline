@@ -24,6 +24,15 @@ final class ServerLockstepModCoverage {
   private ServerLockstepModCoverage() {
   }
 
+  /** The report of one case: a mod variant has its own. One case at a time. */
+  static synchronized void either(Path root, Path out, String name, ServerLockstepGame game,
+      ServerLockstepVariant variant) throws Exception {
+    if (variant == null)
+      ServerLockstepCoverage.report(root, out, name, game);
+    else
+      report(root, out, name, game, variant);
+  }
+
   static void report(Path root, Path out, String name, ServerLockstepGame game,
       ServerLockstepVariant variant) throws Exception {
     List<ServerLockstepVariant.Archive> mods = modArchives(variant);

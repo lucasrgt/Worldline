@@ -10,7 +10,7 @@ import java.util.List;
 import java.util.Map;
 import org.lwjgl.opengl.GL11;
 import worldline.direct.DirectCalls;
-import worldline.direct.DirectSearch;
+import worldline.direct.DirectHeld;
 
 /**
  * {@code @ TICK fault part NAME} for checks that the game's own callers never fail: the part calls the game's
@@ -48,14 +48,13 @@ final class ClientstepPartOdd {
   }
 
   /** A chunk whose two lists have a name and no value, and a save folder whose level has no name. */
-  @SuppressWarnings("unchecked")
   private static String tags(World world) {
     NBTTagCompound level = new NBTTagCompound();
     ChunkLoader.storeChunkInCompound(world.getChunkFromChunkCoords(0, 0), world, level);
-    Map<String, NBTBase> inside = (Map<String, NBTBase>) ClientstepReflect.get(level, NBTTagCompound.class,
+    Map<?, ?> inside = (Map<?, ?>) ClientstepReflect.get(level, NBTTagCompound.class,
         "@f:net/minecraft/src/NBTTagCompound:tagMap");
-    inside.put("Entities", null);
-    inside.put("TileEntities", null);
+    DirectHeld.put(inside, "Entities", null);
+    DirectHeld.put(inside, "TileEntities", null);
     Chunk read = ChunkLoader.loadChunkIntoWorldFromCompound(world, level);
     java.io.File saves = new java.io.File("part-nameless");
     ClientstepScript.require(new java.io.File(saves, "one").mkdirs(), "the save folder exists");
@@ -178,8 +177,7 @@ final class ClientstepPartOdd {
     calls = calls == null ? new DirectCalls(mc.getClass().getClassLoader(), mc) : calls;
     if (op[2].equals("craft"))
       return calls.craft(op[3]);
-    return op[3].equals("search") ? DirectSearch.run(calls, op[4], Integer.parseInt(op[5]))
-        : calls.line(op[3], op[4].replace('~', '#'), op[5].replace('~', '#')); // # starts a comment
+    return calls.line(op[3], op[4].replace('~', '#'), op[5].replace('~', '#')); // # starts a comment
   }
 
   /** The preview of an empty chunk, then of the chunks whose first or last block is the last whole number. */
@@ -229,20 +227,19 @@ final class ClientstepPartOdd {
     return out.toString().trim();
   }
 
-  @SuppressWarnings("unchecked")
   private static String sizes(net.minecraft.client.Minecraft mc) {
     ClientstepPartGame game = new ClientstepPartGame(null, null, 854, 480, false).share(mc);
     ClientstepReflect.call(game, net.minecraft.client.Minecraft.class,
         "@m:net/minecraft/client/Minecraft:resize:(II)V", new Class<?>[] {int.class, int.class}, 0, -3);
     StringBuilder out = new StringBuilder("size=").append(game.displayWidth).append('x').append(game.displayHeight);
-    List<Object> names = (List<Object>) ClientstepReflect.get(null, GLAllocation.class,
+    List<?> names = (List<?>) ClientstepReflect.get(null, GLAllocation.class,
         "@f:net/minecraft/src/GLAllocation:textureNames");
-    List<Object> lists = (List<Object>) ClientstepReflect.get(null, GLAllocation.class,
+    List<?> lists = (List<?>) ClientstepReflect.get(null, GLAllocation.class,
         "@f:net/minecraft/src/GLAllocation:displayLists");
     List<Object> keptNames = new ArrayList<>(names), keptLists = new ArrayList<>(lists);
     lists.clear();
     names.clear();
-    names.add(7);
+    DirectHeld.add(names, 7);
     try {
       GLAllocation.deleteTexturesAndDisplayLists();
       out.append(" freed");
@@ -250,8 +247,8 @@ final class ClientstepPartOdd {
       out.append(" overflow");
     }
     names.clear();
-    names.addAll(keptNames);
-    lists.addAll(keptLists);
+    keptNames.forEach(one -> DirectHeld.add(names, one));
+    keptLists.forEach(one -> DirectHeld.add(lists, one));
     return out.toString();
   }
 }

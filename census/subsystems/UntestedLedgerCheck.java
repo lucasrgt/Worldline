@@ -79,7 +79,8 @@ public final class UntestedLedgerCheck {
         String mode = read == 0 ? "schema-only" : "bytecode-verified " + read + "/2 JARs";
         for (Account account : accounts)
             System.out.println("  branch account (" + mode + "): " + account.part() + " " + account.total() + " = "
-                    + account.tested() + " tested (" + account.called() + " only by a direct call) + " + deadBranches(dead, account.part()) + " dead + "
+                    + account.tested() + " tested (" + account.called() + " only by a direct call) + "
+                    + deadBranches(dead, account.part()) + " dead + "
                     + listed(rows, account.part(), null) + " listed (" + listed(rows, account.part(), "rare-state")
                     + " known gaps) + " + account.copies() + " copies");
     }

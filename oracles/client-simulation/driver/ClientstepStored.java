@@ -3,10 +3,10 @@ package net.minecraft.src;
 import java.io.ByteArrayOutputStream;
 import java.io.DataOutputStream;
 import java.io.IOException;
-import java.security.MessageDigest;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
+import worldline.direct.DirectHeld;
 
 /**
  * {@code stored WHAT ... EDIT...}: the game writes a thing as its save would hold it, the edits change that
@@ -113,10 +113,9 @@ final class ClientstepStored {
     return tag;
   }
 
-  @SuppressWarnings("unchecked")
   private static void put(NBTBase at, String name, NBTBase value) {
     if (at instanceof NBTTagList) {
-      List<Object> items = (List<Object>) ClientstepReflect.get(at, NBTTagList.class,
+      List<?> items = (List<?>) ClientstepReflect.get(at, NBTTagList.class,
           "@f:net/minecraft/src/NBTTagList:tagList");
       int index = Integer.parseInt(name);
       if (value == null)
@@ -124,7 +123,7 @@ final class ClientstepStored {
       else if (index == items.size())
         ((NBTTagList) at).setTag(value); // one more; this also sets the type of an empty list
       else
-        items.set(index, value);
+        DirectHeld.set(items, index, value);
     } else if (value == null) {
       ClientstepScript.require(names((NBTTagCompound) at).remove(name) != null, "no such tag: " + name);
     } else {
@@ -164,10 +163,10 @@ final class ClientstepStored {
       ByteArrayOutputStream bytes = new ByteArrayOutputStream();
       CompressedStreamTools.func_1139_a(tag, new DataOutputStream(bytes));
       StringBuilder hex = new StringBuilder();
-      for (byte value : MessageDigest.getInstance("SHA-256").digest(bytes.toByteArray()))
+      for (byte value : ClientstepReflect.sha256().digest(bytes.toByteArray()))
         hex.append(Character.forDigit(value >> 4 & 15, 16)).append(Character.forDigit(value & 15, 16));
       return hex.substring(0, 16);
-    } catch (IOException | java.security.NoSuchAlgorithmException error) {
+    } catch (IOException error) {
       throw new IllegalStateException(error);
     }
   }

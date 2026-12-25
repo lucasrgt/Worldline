@@ -103,7 +103,7 @@ final class ClientstepPartGame extends net.minecraft.client.Minecraft {
   /** The page's applet, made without a desktop: only its answers to the game are used. */
   static final class Applet extends MinecraftApplet {
     private static final long serialVersionUID = 1L;
-    private java.util.Map<String, String> parameters;
+    private java.util.HashMap<String, String> parameters;
     private boolean active;
     private int port;
 

@@ -127,11 +127,11 @@ public final class ServerLockstep {
       require(failures.isEmpty(), String.join("; ", failures));
       String proofs = confirmed.isEmpty() ? "" : " (" + (checked.size() - confirmed.size()) + " run 4/4, "
           + confirmed.size() + " confirmed against their 4/4 run)";
-      if (twin.recordsEvidence())
-        VerifyReceipt.write(root, entry, selector, "4/4 MATCH" + proofs, checked, confirmed);
-      if (ServerLockstepCoverage.enabled())
+      if (ServerLockstepCoverage.enabled()) // before the receipt, whose hash takes in the coverage table
         ServerLockstepCoverage.aggregate(root, out, scripts.stream().map(ServerLockstep::stem).toList(),
             game, game.evidence(root).resolve("coverage.tsv"));
+      if (twin.recordsEvidence())
+        VerifyReceipt.write(root, entry, selector, "4/4 MATCH" + proofs, checked, confirmed);
       return;
     }
     if (selector.startsWith("suite-")) {
@@ -270,10 +270,7 @@ public final class ServerLockstep {
             + " (first line " + ServerLockstepProcesses.firstDifference(traces.get(0), traces.get(index)) + ")");
       }
     if (ServerLockstepCoverage.enabled())
-      synchronized (ServerLockstep.class) {
-        if (variant == null) ServerLockstepCoverage.report(root, out, name, game);
-        else ServerLockstepModCoverage.report(root, out, name, game, variant);
-      }
+      ServerLockstepModCoverage.either(root, out, name, game, variant);
     // keep one agreed copy for local consumers (a fast reference already is one); drop the other runs
     if (!reference)
       Files.move(traces.get(0), kept, StandardCopyOption.REPLACE_EXISTING);

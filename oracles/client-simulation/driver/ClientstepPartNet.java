@@ -12,6 +12,7 @@ import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import worldline.direct.DirectHeld;
 
 /**
  * {@code @ TICK fault part NAME} for the network code whose branch depends on which thread is first.
@@ -131,11 +132,10 @@ final class ClientstepPartNet {
     manager.addToSendQueue(new Packet0KeepAlive());
     StringBuilder out = new StringBuilder();
     out.append("queued=").append(size(manager, "@f:net/minecraft/src/NetworkManager:dataPackets"));
-    @SuppressWarnings("unchecked")
-    List<Object> read = (List<Object>) ClientstepReflect.get(manager, NetworkManager.class,
+    List<?> read = (List<?>) ClientstepReflect.get(manager, NetworkManager.class,
         "@f:net/minecraft/src/NetworkManager:readPackets");
     for (int i = 0; i < 150; i++) {
-      read.add(new Packet0KeepAlive());
+      DirectHeld.add(read, new Packet0KeepAlive());
     }
     manager.networkShutdown("first");
     manager.networkShutdown("second");

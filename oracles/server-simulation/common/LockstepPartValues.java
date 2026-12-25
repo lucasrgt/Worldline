@@ -1,6 +1,7 @@
 import java.io.ByteArrayOutputStream;
 import java.io.DataOutputStream;
 import java.io.IOException;
+import worldline.direct.DirectHeld;
 
 /**
  * {@code @ TICK part NAME} (Beta 1.7.3) for values that are lost further on. {@code walk-length}: steps
@@ -56,17 +57,15 @@ final class LockstepPartValues {
     return out.toString();
   }
 
-  @SuppressWarnings("unchecked")
   private String oddTags() {
     Class<?> compound = names.type("NBTTagCompound"), chunk = names.type("Chunk"), at = names.type("World");
     Object level = names.create("NBTTagCompound");
     Object first = names.call(world, "World", "getChunkFromChunkCoords", new Class<?>[] {int.class, int.class}, 0, 0);
     names.call(null, "ChunkLoader", "storeChunkInCompound", new Class<?>[] {chunk, at, compound}, first, world,
         level);
-    java.util.Map<String, Object> inside =
-        (java.util.Map<String, Object>) names.get(level, "NBTTagCompound", "tagMap");
-    inside.put("Entities", null);
-    inside.put("TileEntities", null);
+    java.util.Map<?, ?> inside = (java.util.Map<?, ?>) names.get(level, "NBTTagCompound", "tagMap");
+    DirectHeld.put(inside, "Entities", null);
+    DirectHeld.put(inside, "TileEntities", null);
     Object read = names.call(null, "ChunkLoader", "loadChunkIntoWorldFromCompound", new Class<?>[] {at, compound},
         world, level);
     return "chunk=" + names.get(read, "Chunk", "xPosition") + "," + names.get(read, "Chunk", "zPosition") + " held="

@@ -14,6 +14,7 @@ import java.nio.file.Files;
 import java.util.HashSet;
 import java.util.Map;
 import java.util.Set;
+import worldline.direct.DirectHeld;
 
 /**
  * {@code @ TICK fault part iso-window}: the isometric map window of the game's JAR, a canvas with its own keys,
@@ -173,17 +174,16 @@ final class ClientstepPartIso {
   }
 
   /** Changes this process's copy of the environment, which {@code System.getenv(NAME)} answers from. */
-  @SuppressWarnings("unchecked")
   private static void environment(String name, String value) {
     try {
       Map<String, String> shown = System.getenv();
       Field inner = shown.getClass().getDeclaredField("m");
       inner.setAccessible(true);
-      Map<String, String> kept = (Map<String, String>) inner.get(shown);
+      Map<?, ?> kept = (Map<?, ?>) inner.get(shown);
       if (value == null)
         kept.remove(name);
       else
-        kept.put(name, value);
+        DirectHeld.put(kept, name, value);
     } catch (ReflectiveOperationException error) {
       throw new IllegalStateException("the environment is unwritable", error);
     }

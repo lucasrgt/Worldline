@@ -14,7 +14,7 @@ import java.util.Random;
  * Calls one method of the game with a receiver and arguments that no play of the world leads to. Both
  * twins build the same values from the same seed: the values come from {@link DirectValues}, which walks
  * the running game in the order the fields are declared, so no name is needed beyond the method's own.
- * A seed is found once by {@link DirectSearch} and frozen in a script.
+ * A seed was found once, by trying many on the official JAR, and is frozen in a script.
  */
 public final class DirectCalls {
   private final ClassLoader game;

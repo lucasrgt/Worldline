@@ -147,7 +147,7 @@ final class ClientstepPartLoop {
       ClientstepPartGame game = new ClientstepPartGame(null, null, 854, 480, false).share(mc);
       String end = game.play(frame -> {
         if (frame == 2)
-          throw ClientstepPartLoop.<RuntimeException>sneak(one);
+          throw unchecked(one);
         if (frame == 5)
           game.running = false;
       });
@@ -175,9 +175,10 @@ final class ClientstepPartLoop {
         : game.currentScreen instanceof GuiErrorScreen ? "memory" : game.currentScreen == null ? "-" : "other";
   }
 
-  @SuppressWarnings("unchecked")
-  private static <T extends Throwable> T sneak(Throwable error) throws T {
-    throw (T) error;
+  private static RuntimeException unchecked(Throwable error) {
+    if (error instanceof Error)
+      throw (Error) error;
+    throw (RuntimeException) error;
   }
 
   /** A canvas whose size the part sets, as the user does with the window. */

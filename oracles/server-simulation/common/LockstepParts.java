@@ -14,7 +14,7 @@ import java.util.List;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.locks.LockSupport;
 import worldline.direct.DirectCalls;
-import worldline.direct.DirectSearch;
+import worldline.direct.DirectHeld;
 
 /**
  * {@code @ TICK part NAME} (Beta 1.7.3) for the server's network code whose branch depends on which
@@ -39,7 +39,6 @@ final class LockstepParts {
       String[] words = name.split(" ");
       direct = direct == null ? new DirectCalls(server.getClass().getClassLoader(), server, world) : direct;
       return words[0].equals("craft") ? direct.craft(words[1])
-          : words[1].equals("search") ? DirectSearch.run(direct, words[2], Integer.parseInt(words[3]))
           : direct.line(words[1], words[2], words[3]);
     }
     LockstepPartNames names = new LockstepPartNames(official);
@@ -115,9 +114,8 @@ final class LockstepParts {
     return names.call(manager, "NetworkManager", member, NONE);
   }
 
-  @SuppressWarnings("unchecked")
-  private List<Object> list(Object manager, String member) {
-    return (List<Object>) names.get(manager, "NetworkManager", member);
+  private List<?> list(Object manager, String member) {
+    return (List<?>) names.get(manager, "NetworkManager", member);
   }
 
   private void send(Object manager) {
@@ -155,7 +153,7 @@ final class LockstepParts {
     send(manager);
     out.append(" queued=").append(list(manager, "dataPackets").size());
     for (int i = 0; i < 150; i++)
-      list(manager, "readPackets").add(names.create("Packet0KeepAlive"));
+      DirectHeld.add(list(manager, "readPackets"), names.create("Packet0KeepAlive"));
     shutdown(manager, "first");
     shutdown(manager, "second");
     for (int turn = 0; turn < 2; turn++) {
@@ -210,7 +208,6 @@ final class LockstepParts {
   }
 
   /** The two timers of a closed connection: threads that ended, and threads that hang on an open line. */
-  @SuppressWarnings("InfiniteLoopStatement")
   private String timers() {
     StringBuilder out = new StringBuilder();
     for (int hang = 0; hang < 2; hang++) {

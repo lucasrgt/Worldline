@@ -121,7 +121,8 @@ final class ContractJava {
             if (field.literal() != null) continue;
             String name = unique(identifier(field.name()), used);
             boolean many = field.repeat() == ContractSchema.Repeat.STAR || field.repeat() == ContractSchema.Repeat.PLUS;
-            out.append("        /** ").append(field.keyed() ? field.name() + "=" : "").append(field.type())
+            out.append("        /** ").append(field.keyed() ? field.name() + "=" : "")
+                    .append(field.type().toString().replace("*/", "*&#47;")) // the pattern may end the comment
                     .append(field.repeat() == ContractSchema.Repeat.ONE && field.versions().all(schema.versions)
                             && !field.rest() ? "" : " (may be absent)").append(" */\n");
             out.append("        public final ").append(many ? "List<String> " : "String ").append(name).append(";\n");
