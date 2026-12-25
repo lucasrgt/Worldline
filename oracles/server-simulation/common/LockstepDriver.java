@@ -232,13 +232,22 @@ final class LockstepDriver {
     game.select(0);
   }
 
+  private String part(String name) {
+    try {
+      return game.part(name);
+    } catch (java.io.IOException error) {
+      throw new java.io.UncheckedIOException(error);
+    }
+  }
+
   /** Properties other than the values every earlier script has end the config2 line. */
   private String propertiesSuffix() {
     return (script.maxPlayers != 20 ? " max-players=" + script.maxPlayers : "")
         + (script.whiteList ? " white-list=1" : "")
         + (script.viewDistance != 10 ? " view-distance=" + script.viewDistance : "")
         + (script.onlineMode ? " online-mode=1" : "") + (script.ownStart ? " start=server" : "")
-        + (script.priorRun ? " prior-run=1" : "") + (script.noSeed ? " level-seed=none" : "");
+        + (script.priorRun ? " prior-run=1" : "") + (script.noSeed ? " level-seed=none" : "")
+        + (script.lowMemory ? " low-memory=1" : "");
   }
 
   private String serverProperties(boolean v4) {
@@ -272,6 +281,8 @@ final class LockstepDriver {
       game.console(command);
       return "i console " + command + " 1";
     }
+    if (script.version == 2 && input[0].equals("part"))
+      return "i part " + input[1] + " " + part(String.join(" ", Arrays.copyOfRange(input, 1, input.length)));
     if (script.version >= 2 && LockstepPlayerInputs.OPS.contains(input[0]))
       return players.apply(input);
     return worlds.apply(input);

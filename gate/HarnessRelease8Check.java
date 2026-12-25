@@ -203,11 +203,12 @@ final class HarnessRelease8Check {
     String cs = "oracles/client-simulation/", sn = "oracles/harness/sensitivity/", cd = cs + "driver/";
     List<String> none = List.of(), sh = List.of("shared"), rb = List.of("render-bridge");
     List<String> rc = List.of("shared", "render-bridge", "render-gl", "render-common");
-    List<String> ls = List.of("shared", "wire-sync", "lockstep-common");
+    List<String> ls = List.of("shared", "wire-sync", "direct", "lockstep-common");
     List<String> ws = List.of("shared", "wire-sync"), wc = List.of("shared", "wire-sync", "wire-headless");
     List<String> tc = List.of("shared", "terrain-common"), sc = List.of("shared", "saves-common");
     return List.of(
         u("shared", none, none, "oracles/harness/HexDigest.java", "oracles/harness/BoundedSleep.java"),
+        u("direct", none, none, "oracles/harness/direct"),
         u("wire-sync", sh, none, "oracles/wire/sync"),
         u("wire-headless", none, none, "games/b1.7.3/adapters/client/headless-src/org/lwjgl/input",
             "games/b1.7.3/adapters/client/headless-src/org/lwjgl/opengl", "oracles/wire/headless"),
@@ -232,7 +233,7 @@ final class HarnessRelease8Check {
         u("clientstep-scripts", none, none, cs + "launcher/ClientstepBlockEpisodes.java",
             cs + "launcher/ClientstepPlayerEpisodes.java", cs + "launcher/ClientstepScriptCatalog.java",
             cs + "launcher/ClientstepScripts.java", cs + "launcher/ClientstepTimeline.java"),
-        u("clientstep-driver", List.of("shared", "clientstep-headless", "wire-sync", "wire-client"),
+        u("clientstep-driver", List.of("shared", "direct", "clientstep-headless", "wire-sync", "wire-client"),
             List.of(bMapC), cs + "driver"),
         u("clientstep-driver125", List.of("shared", "clientstep-headless"), List.of(mMapC), cs + "driver125",
             cd + "ClientstepAwt.java", cd + "ClientstepAwtArea.java", cd + "ClientstepClock.java",
@@ -254,7 +255,7 @@ final class HarnessRelease8Check {
         u("saves-official125", sc, List.of(mSrv), "oracles/saves/official125"),
         u("lockstep-launcher", none, none, "oracles/server-simulation/launcher"),
         u("lockstep-generator", none, none, "oracles/server-simulation/generator"),
-        u("lockstep-common", List.of("shared", "wire-sync", "lockstep-generator"), none,
+        u("lockstep-common", List.of("shared", "direct", "wire-sync", "lockstep-generator"), none,
             "oracles/server-simulation/common"),
         new Unit("lockstep-agent", none, List.of("oracles/server-simulation/agent"), none, true),
         u("lockstep-mapped", ls, List.of(bMapS), "oracles/server-simulation/mapped"),
