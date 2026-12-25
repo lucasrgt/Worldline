@@ -8,11 +8,11 @@ FallDistance TAG_Float
 Fire TAG_Short
 Health TAG_Short
 HurtTime TAG_Short
-Inventory TAG_List<TAG_Compound>
-Inventory[].Count TAG_Byte
-Inventory[].Damage TAG_Short
-Inventory[].Slot TAG_Byte
-Inventory[].id TAG_Short
+Inventory TAG_List<TAG_Compound> (empty:TAG_Byte)
+Inventory[].Count TAG_Byte (optional)
+Inventory[].Damage TAG_Short (optional)
+Inventory[].Slot TAG_Byte (optional)
+Inventory[].id TAG_Short (optional)
 Motion TAG_List<TAG_Double>
 OnGround TAG_Byte
 Pos TAG_List<TAG_Double>

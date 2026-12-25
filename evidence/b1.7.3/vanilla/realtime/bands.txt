@@ -1,84 +1,84 @@
 realtime-bands 1
-machine host=wl-rt cpus=8 cpu=AMD_EPYC_7B13 os=Linux-6.1.0-57-cloud-amd64 java=21.0.13+9-LTS
-run official-1 load1=0.50 load5=0.26 psi10=0.00 after1=0.20 started=2026-12-05T17:02:26Z
-run official-2 load1=0.20 load5=0.22 psi10=0.00 after1=0.24 started=2026-12-05T17:03:32Z
-run official-3 load1=0.24 load5=0.25 psi10=0.00 after1=0.19 started=2026-12-05T17:04:37Z
-run official-4 load1=0.19 load5=0.24 psi10=0.00 after1=0.19 started=2026-12-05T17:05:42Z
-run official-5 load1=0.19 load5=0.23 psi10=0.00 after1=0.12 started=2026-12-05T17:06:47Z
-run official-6 load1=0.12 load5=0.21 psi10=0.00 after1=0.16 started=2026-12-05T17:07:52Z
-run official-7 load1=0.16 load5=0.21 psi10=0.00 after1=0.11 started=2026-12-05T17:08:57Z
-run official-8 load1=0.11 load5=0.20 psi10=0.00 after1=0.13 started=2026-12-05T17:10:02Z
-run official-9 load1=0.13 load5=0.20 psi10=0.00 after1=0.10 started=2026-12-05T17:11:08Z
-run official-10 load1=0.10 load5=0.18 psi10=0.00 after1=0.16 started=2026-12-05T17:12:13Z
-run ablation-tick-55ms load1=0.16 load5=0.20 psi10=0.00 after1=0.25 started=2026-12-05T17:13:18Z
-run ablation-loop-sleep-20ms load1=0.25 load5=0.24 psi10=0.00 after1=0.21 started=2026-12-05T17:14:23Z
-run ablation-time-update-every-40 load1=0.21 load5=0.26 psi10=0.00 after1=0.18 started=2026-12-05T17:15:29Z
-run ablation-keepalive-every-tick load1=0.18 load5=0.24 psi10=0.00 after1=0.14 started=2026-12-05T17:16:34Z
-run ablation-catch-up-cap-100ms load1=0.14 load5=0.20 psi10=0.00 after1=0.28 started=2026-12-05T17:17:39Z
-run ablation-catch-up-uncapped load1=0.28 load5=0.21 psi10=0.00 after1=0.24 started=2026-12-05T17:18:45Z
-run ablation-login-timeout-300 load1=0.24 load5=0.21 psi10=0.00 after1=0.33 started=2026-12-05T17:19:50Z
-run ablation-read-timeout-20s load1=0.33 load5=0.24 psi10=0.00 after1=0.18 started=2026-12-05T17:20:55Z
-run ablation-close-timer-500ms load1=0.18 load5=0.22 psi10=0.00 after1=0.06 started=2026-12-05T17:22:00Z
-run ablation-chunk-warm-up-1000 load1=0.06 load5=0.18 psi10=0.00 after1=0.08 started=2026-12-05T17:23:05Z
-run ablation-chunk-queue-16 load1=0.08 load5=0.17 psi10=0.00 after1=0.08 started=2026-12-05T17:24:10Z
-run ablation-player-tracking-every-4 load1=0.08 load5=0.16 psi10=0.00 after1=0.09 started=2026-12-05T17:25:16Z
-run ablation-teleport-resync-100 load1=0.09 load5=0.15 psi10=0.00 after1=0.13 started=2026-12-05T17:26:21Z
-run ablation-relative-move-range-1024 load1=0.13 load5=0.16 psi10=0.00 after1=0.21 started=2026-12-05T17:27:27Z
-run ablation-one-packet-per-tick load1=0.21 load5=0.20 psi10=0.00 after1=0.10 started=2026-12-05T17:28:32Z
-run ablation-correct-every-move load1=0.10 load5=0.17 psi10=0.00 after1=0.20 started=2026-12-05T17:29:37Z
-run ablation-client-read-timeout-20s load1=0.20 load5=0.19 psi10=0.00 after1=0.14 started=2026-12-05T17:30:42Z
-run ablation-client-close-500ms load1=0.14 load5=0.18 psi10=0.00 after1=0.08 started=2026-12-05T17:31:02Z
-property tick.interval.mean-ms side=server center=49.997 tolerance=0.612 spread=0.306 runs=10 ablation=tick-55ms ablated=54.993 signal=8.163
-property tick.interval.stdev-ms side=server center=5.635 tolerance=2.404 spread=1.202 runs=10 ablation=loop-sleep-20ms ablated=11.826 signal=2.575
-property time-update.interval.mean-ms side=server center=999.931 tolerance=5.000 spread=0.029 runs=10 ablation=time-update-every-40 ablated=1999.763 signal=199.966
-property keepalive.count side=server center=0.000 tolerance=0.500 spread=0.000 runs=10 ablation=keepalive-every-tick ablated=1201.000 signal=2402.000
-property stall.500.debt-ticks side=server center=0.001 tolerance=1.000 spread=0.010 runs=10 ablation=catch-up-cap-100ms ablated=8.066 signal=8.065
-property stall.3000.debt-ticks side=server center=20.051 tolerance=1.000 spread=0.026 runs=10 ablation=catch-up-uncapped ablated=0.001 signal=20.050
-property login.timeout-ms side=server center=30037.237 tolerance=100.000 spread=38.265 runs=10 ablation=login-timeout-300 ablated=15000.189 signal=150.370
-property read-timeout-ms side=server center=30010.137 tolerance=100.000 spread=20.974 runs=10 ablation=read-timeout-20s ablated=20008.210 signal=100.019
-property kick.close-ms side=server center=2000.730 tolerance=100.000 spread=0.134 runs=10 ablation=close-timer-500ms ablated=500.795 signal=14.999
-property chunks.flood.initial-ms side=server center=1198.859 tolerance=1499.664 spread=749.832 runs=10 ablation=chunk-warm-up-1000 ablated=27347.452 signal=17.436
-property chunks.flood.burst-max side=server center=6.000 tolerance=4.000 spread=2.000 runs=10 ablation=chunk-queue-16 ablated=15.000 signal=2.250
-property peer.move.interval-ms side=server center=109.754 tolerance=5.000 spread=0.294 runs=10 ablation=player-tracking-every-4 ablated=219.022 signal=21.854
-property peer.teleport.first-ms side=server center=20048.110 tolerance=250.000 spread=50.057 runs=10 ablation=teleport-resync-100 ablated=5099.491 signal=59.794
+machine host=LUCAS-PC cpus=16 cpu=AMD_Ryzen_7_7700_8-Core_Processor os=Linux-6.18.58.1-microsoft-standard-WSL2 java=1.8.0_514-b01
+run official-1 load1=0.20 load5=0.18 psi10=0.00 after1=0.12 started=2026-12-25T05:28:39Z
+run official-2 load1=0.12 load5=0.17 psi10=0.00 after1=0.98 started=2026-12-25T05:29:43Z
+run official-3 load1=0.98 load5=0.34 psi10=0.00 after1=0.46 started=2026-12-25T05:30:46Z
+run official-4 load1=0.46 load5=0.31 psi10=0.00 after1=0.24 started=2026-12-25T05:31:50Z
+run official-5 load1=0.24 load5=0.29 psi10=0.00 after1=0.23 started=2026-12-25T05:32:54Z
+run official-6 load1=0.23 load5=0.29 psi10=0.00 after1=0.14 started=2026-12-25T05:33:57Z
+run official-7 load1=0.14 load5=0.26 psi10=0.00 after1=0.05 started=2026-12-25T05:35:01Z
+run official-8 load1=0.05 load5=0.21 psi10=0.00 after1=0.04 started=2026-12-25T05:36:04Z
+run official-9 load1=0.04 load5=0.18 psi10=0.00 after1=0.10 started=2026-12-25T05:37:08Z
+run official-10 load1=0.10 load5=0.17 psi10=0.00 after1=0.08 started=2026-12-25T05:38:12Z
+run ablation-tick-55ms load1=0.08 load5=0.15 psi10=0.00 after1=0.31 started=2026-12-25T05:39:15Z
+run ablation-loop-sleep-20ms load1=0.31 load5=0.22 psi10=0.00 after1=0.23 started=2026-12-25T05:40:19Z
+run ablation-time-update-every-40 load1=0.23 load5=0.21 psi10=0.00 after1=0.08 started=2026-12-25T05:41:23Z
+run ablation-keepalive-every-tick load1=0.08 load5=0.16 psi10=0.00 after1=0.25 started=2026-12-25T05:42:26Z
+run ablation-catch-up-cap-100ms load1=0.25 load5=0.22 psi10=0.00 after1=0.54 started=2026-12-25T05:43:30Z
+run ablation-catch-up-uncapped load1=0.54 load5=0.38 psi10=0.00 after1=0.25 started=2026-12-25T05:44:33Z
+run ablation-login-timeout-300 load1=0.25 load5=0.32 psi10=0.00 after1=0.09 started=2026-12-25T05:45:37Z
+run ablation-read-timeout-20s load1=0.09 load5=0.26 psi10=0.00 after1=0.06 started=2026-12-25T05:46:41Z
+run ablation-close-timer-500ms load1=0.06 load5=0.22 psi10=0.00 after1=0.22 started=2026-12-25T05:47:44Z
+run ablation-chunk-warm-up-1000 load1=0.22 load5=0.23 psi10=0.00 after1=0.21 started=2026-12-25T05:48:48Z
+run ablation-chunk-queue-16 load1=0.21 load5=0.23 psi10=0.00 after1=0.08 started=2026-12-25T05:49:52Z
+run ablation-player-tracking-every-4 load1=0.08 load5=0.19 psi10=0.00 after1=0.11 started=2026-12-25T05:50:55Z
+run ablation-teleport-resync-100 load1=0.11 load5=0.18 psi10=0.00 after1=0.14 started=2026-12-25T05:51:59Z
+run ablation-relative-move-range-1024 load1=0.14 load5=0.18 psi10=0.00 after1=0.05 started=2026-12-25T05:53:03Z
+run ablation-one-packet-per-tick load1=0.05 load5=0.15 psi10=0.00 after1=0.09 started=2026-12-25T05:54:07Z
+run ablation-correct-every-move load1=0.09 load5=0.14 psi10=0.00 after1=0.09 started=2026-12-25T05:55:10Z
+run ablation-client-read-timeout-20s load1=0.09 load5=0.14 psi10=0.00 after1=0.07 started=2026-12-25T05:56:14Z
+run ablation-client-close-500ms load1=0.07 load5=0.13 psi10=0.00 after1=0.04 started=2026-12-25T05:56:34Z
+property tick.interval.mean-ms side=server center=49.997 tolerance=0.250 spread=0.061 runs=10 ablation=tick-55ms ablated=54.999 signal=20.008
+property tick.interval.stdev-ms side=server center=4.104 tolerance=1.000 spread=0.270 runs=10 ablation=loop-sleep-20ms ablated=10.964 signal=6.860
+property time-update.interval.mean-ms side=server center=999.925 tolerance=5.000 spread=0.031 runs=10 ablation=time-update-every-40 ablated=1999.782 signal=199.971
+property keepalive.count side=server center=0.000 tolerance=0.500 spread=0.000 runs=10 ablation=keepalive-every-tick ablated=1200.000 signal=2400.000
+property stall.500.debt-ticks side=server center=0.001 tolerance=1.000 spread=0.008 runs=10 ablation=catch-up-cap-100ms ablated=8.042 signal=8.041
+property stall.3000.debt-ticks side=server center=20.060 tolerance=1.000 spread=0.024 runs=10 ablation=catch-up-uncapped ablated=-0.002 signal=20.062
+property login.timeout-ms side=server center=30040.418 tolerance=188.080 spread=94.040 runs=10 ablation=login-timeout-300 ablated=15036.310 signal=79.775
+property read-timeout-ms side=server center=30083.530 tolerance=139.862 spread=69.931 runs=10 ablation=read-timeout-20s ablated=20059.906 signal=71.668
+property kick.close-ms side=server center=2000.883 tolerance=100.000 spread=0.200 runs=10 ablation=close-timer-500ms ablated=501.109 signal=14.998
+property chunks.flood.initial-ms side=server center=1251.632 tolerance=2192.972 spread=1096.486 runs=10 ablation=chunk-warm-up-1000 ablated=21197.571 signal=9.095
+property chunks.flood.burst-max side=server center=5.000 tolerance=2.000 spread=1.000 runs=10 ablation=chunk-queue-16 ablated=16.000 signal=5.500
+property peer.move.interval-ms side=server center=99.883 tolerance=5.000 spread=0.113 runs=10 ablation=player-tracking-every-4 ablated=199.993 signal=20.022
+property peer.teleport.first-ms side=server center=20049.094 tolerance=250.000 spread=49.734 runs=10 ablation=teleport-resync-100 ablated=5101.652 signal=59.790
 property stall.3000.peer-teleports side=server center=1.000 tolerance=0.500 spread=0.000 runs=10 ablation=relative-move-range-1024 ablated=0.000 signal=2.000
-property stall.3000.drain-ms side=server center=10.226 tolerance=100.000 spread=5.216 runs=10 ablation=one-packet-per-tick ablated=3440.285 signal=34.301
+property stall.3000.drain-ms side=server center=11.793 tolerance=100.000 spread=2.154 runs=10 ablation=one-packet-per-tick ablated=3395.768 signal=33.840
 property lag.corrections side=server center=0.000 tolerance=0.500 spread=0.000 runs=10 ablation=correct-every-move ablated=1.000 signal=2.000
-property client.read-timeout-ms side=client center=30040.264 tolerance=100.000 spread=12.790 runs=10 ablation=client-read-timeout-20s ablated=20047.880 signal=99.924
-property client.close-ms side=client center=2001.526 tolerance=100.000 spread=1.110 runs=10 ablation=client-close-500ms ablated=509.674 signal=14.919
-value tick.interval.mean-ms official-1 49.995
-value tick.interval.mean-ms official-2 50.057
-value tick.interval.mean-ms official-3 49.998
-value tick.interval.mean-ms official-4 49.997
+property client.read-timeout-ms side=client center=30047.307 tolerance=133.294 spread=66.647 runs=10 ablation=client-read-timeout-20s ablated=20019.250 signal=75.233
+property client.close-ms side=client center=2001.343 tolerance=100.000 spread=0.300 runs=10 ablation=client-close-500ms ablated=501.572 signal=14.998
+value tick.interval.mean-ms official-1 49.997
+value tick.interval.mean-ms official-2 49.997
+value tick.interval.mean-ms official-3 49.996
+value tick.interval.mean-ms official-4 50.058
 value tick.interval.mean-ms official-5 49.996
-value tick.interval.mean-ms official-6 49.997
-value tick.interval.mean-ms official-7 49.997
-value tick.interval.mean-ms official-8 50.057
-value tick.interval.mean-ms official-9 49.997
-value tick.interval.mean-ms official-10 50.303
-value tick.interval.mean-ms ablation-tick-55ms 54.993
-value tick.interval.stdev-ms official-1 5.539
-value tick.interval.stdev-ms official-2 6.119
-value tick.interval.stdev-ms official-3 5.540
-value tick.interval.stdev-ms official-4 5.729
-value tick.interval.stdev-ms official-5 5.566
-value tick.interval.stdev-ms official-6 5.520
-value tick.interval.stdev-ms official-7 5.662
-value tick.interval.stdev-ms official-8 5.825
-value tick.interval.stdev-ms official-9 5.608
-value tick.interval.stdev-ms official-10 6.837
-value tick.interval.stdev-ms ablation-loop-sleep-20ms 11.826
-value time-update.interval.mean-ms official-1 999.903
-value time-update.interval.mean-ms official-2 999.910
-value time-update.interval.mean-ms official-3 999.960
-value time-update.interval.mean-ms official-4 999.939
-value time-update.interval.mean-ms official-5 999.930
-value time-update.interval.mean-ms official-6 999.935
-value time-update.interval.mean-ms official-7 999.939
-value time-update.interval.mean-ms official-8 999.918
-value time-update.interval.mean-ms official-9 999.933
-value time-update.interval.mean-ms official-10 999.930
-value time-update.interval.mean-ms ablation-time-update-every-40 1999.763
+value tick.interval.mean-ms official-6 50.058
+value tick.interval.mean-ms official-7 49.996
+value tick.interval.mean-ms official-8 49.996
+value tick.interval.mean-ms official-9 49.998
+value tick.interval.mean-ms official-10 49.995
+value tick.interval.mean-ms ablation-tick-55ms 54.999
+value tick.interval.stdev-ms official-1 4.257
+value tick.interval.stdev-ms official-2 4.305
+value tick.interval.stdev-ms official-3 3.834
+value tick.interval.stdev-ms official-4 4.148
+value tick.interval.stdev-ms official-5 4.302
+value tick.interval.stdev-ms official-6 4.059
+value tick.interval.stdev-ms official-7 3.867
+value tick.interval.stdev-ms official-8 3.839
+value tick.interval.stdev-ms official-9 4.352
+value tick.interval.stdev-ms official-10 3.848
+value tick.interval.stdev-ms ablation-loop-sleep-20ms 10.964
+value time-update.interval.mean-ms official-1 999.936
+value time-update.interval.mean-ms official-2 999.948
+value time-update.interval.mean-ms official-3 999.923
+value time-update.interval.mean-ms official-4 999.942
+value time-update.interval.mean-ms official-5 999.926
+value time-update.interval.mean-ms official-6 999.909
+value time-update.interval.mean-ms official-7 999.923
+value time-update.interval.mean-ms official-8 999.923
+value time-update.interval.mean-ms official-9 999.956
+value time-update.interval.mean-ms official-10 999.896
+value time-update.interval.mean-ms ablation-time-update-every-40 1999.782
 value keepalive.count official-1 0.000
 value keepalive.count official-2 0.000
 value keepalive.count official-3 0.000
@@ -89,106 +89,106 @@ value keepalive.count official-7 0.000
 value keepalive.count official-8 0.000
 value keepalive.count official-9 0.000
 value keepalive.count official-10 0.000
-value keepalive.count ablation-keepalive-every-tick 1201.000
-value stall.500.debt-ticks official-1 0.001
-value stall.500.debt-ticks official-2 0.011
-value stall.500.debt-ticks official-3 -0.005
-value stall.500.debt-ticks official-4 0.000
-value stall.500.debt-ticks official-5 -0.002
-value stall.500.debt-ticks official-6 -0.001
-value stall.500.debt-ticks official-7 0.002
-value stall.500.debt-ticks official-8 0.001
-value stall.500.debt-ticks official-9 0.003
-value stall.500.debt-ticks official-10 -0.001
-value stall.500.debt-ticks ablation-catch-up-cap-100ms 8.066
-value stall.3000.debt-ticks official-1 20.034
-value stall.3000.debt-ticks official-2 20.056
+value keepalive.count ablation-keepalive-every-tick 1200.000
+value stall.500.debt-ticks official-1 -0.001
+value stall.500.debt-ticks official-2 -0.003
+value stall.500.debt-ticks official-3 -0.002
+value stall.500.debt-ticks official-4 0.004
+value stall.500.debt-ticks official-5 0.009
+value stall.500.debt-ticks official-6 0.002
+value stall.500.debt-ticks official-7 0.001
+value stall.500.debt-ticks official-8 -0.001
+value stall.500.debt-ticks official-9 0.007
+value stall.500.debt-ticks official-10 -0.000
+value stall.500.debt-ticks ablation-catch-up-cap-100ms 8.042
+value stall.3000.debt-ticks official-1 20.053
+value stall.3000.debt-ticks official-2 20.055
 value stall.3000.debt-ticks official-3 20.061
-value stall.3000.debt-ticks official-4 20.045
-value stall.3000.debt-ticks official-5 20.077
-value stall.3000.debt-ticks official-6 20.041
-value stall.3000.debt-ticks official-7 20.043
-value stall.3000.debt-ticks official-8 20.056
-value stall.3000.debt-ticks official-9 20.033
-value stall.3000.debt-ticks official-10 20.060
-value stall.3000.debt-ticks ablation-catch-up-uncapped 0.001
-value login.timeout-ms official-1 30035.652
-value login.timeout-ms official-2 30032.945
-value login.timeout-ms official-3 29998.972
-value login.timeout-ms official-4 30045.847
-value login.timeout-ms official-5 30038.151
-value login.timeout-ms official-6 30036.693
-value login.timeout-ms official-7 30037.781
-value login.timeout-ms official-8 30045.818
-value login.timeout-ms official-9 29999.506
-value login.timeout-ms official-10 30048.043
-value login.timeout-ms ablation-login-timeout-300 15000.189
-value read-timeout-ms official-1 30002.087
-value read-timeout-ms official-2 30031.070
-value read-timeout-ms official-3 30012.722
-value read-timeout-ms official-4 30031.111
-value read-timeout-ms official-5 30001.576
-value read-timeout-ms official-6 30002.897
-value read-timeout-ms official-7 30001.639
-value read-timeout-ms official-8 30007.552
-value read-timeout-ms official-9 30028.978
-value read-timeout-ms official-10 30031.092
-value read-timeout-ms ablation-read-timeout-20s 20008.210
-value kick.close-ms official-1 2000.864
-value kick.close-ms official-2 2000.695
-value kick.close-ms official-3 2000.745
-value kick.close-ms official-4 2000.829
-value kick.close-ms official-5 2000.646
-value kick.close-ms official-6 2000.858
-value kick.close-ms official-7 2000.699
-value kick.close-ms official-8 2000.730
-value kick.close-ms official-9 2000.729
-value kick.close-ms official-10 2000.678
-value kick.close-ms ablation-close-timer-500ms 500.795
-value chunks.flood.initial-ms official-1 1047.595
-value chunks.flood.initial-ms official-2 1601.563
-value chunks.flood.initial-ms official-3 1198.820
-value chunks.flood.initial-ms official-4 1198.898
-value chunks.flood.initial-ms official-5 1055.869
-value chunks.flood.initial-ms official-6 1948.691
-value chunks.flood.initial-ms official-7 955.671
-value chunks.flood.initial-ms official-8 1606.031
-value chunks.flood.initial-ms official-9 956.067
-value chunks.flood.initial-ms official-10 1649.942
-value chunks.flood.initial-ms ablation-chunk-warm-up-1000 27347.452
-value chunks.flood.burst-max official-1 6.000
-value chunks.flood.burst-max official-2 4.000
-value chunks.flood.burst-max official-3 4.000
+value stall.3000.debt-ticks official-4 20.062
+value stall.3000.debt-ticks official-5 20.036
+value stall.3000.debt-ticks official-6 20.076
+value stall.3000.debt-ticks official-7 20.041
+value stall.3000.debt-ticks official-8 20.061
+value stall.3000.debt-ticks official-9 20.060
+value stall.3000.debt-ticks official-10 20.062
+value stall.3000.debt-ticks ablation-catch-up-uncapped -0.002
+value login.timeout-ms official-1 30047.037
+value login.timeout-ms official-2 30040.138
+value login.timeout-ms official-3 30040.698
+value login.timeout-ms official-4 30041.628
+value login.timeout-ms official-5 30033.262
+value login.timeout-ms official-6 29999.703
+value login.timeout-ms official-7 30038.116
+value login.timeout-ms official-8 30039.122
+value login.timeout-ms official-9 30134.458
+value login.timeout-ms official-10 30041.710
+value login.timeout-ms ablation-login-timeout-300 15036.310
+value read-timeout-ms official-1 30100.847
+value read-timeout-ms official-2 30098.408
+value read-timeout-ms official-3 30099.166
+value read-timeout-ms official-4 30063.573
+value read-timeout-ms official-5 30054.972
+value read-timeout-ms official-6 30053.809
+value read-timeout-ms official-7 30068.652
+value read-timeout-ms official-8 30013.599
+value read-timeout-ms official-9 30100.946
+value read-timeout-ms official-10 30098.794
+value read-timeout-ms ablation-read-timeout-20s 20059.906
+value kick.close-ms official-1 2000.928
+value kick.close-ms official-2 2000.804
+value kick.close-ms official-3 2000.826
+value kick.close-ms official-4 2001.083
+value kick.close-ms official-5 2000.847
+value kick.close-ms official-6 2000.898
+value kick.close-ms official-7 2000.868
+value kick.close-ms official-8 2000.927
+value kick.close-ms official-9 2000.973
+value kick.close-ms official-10 2000.820
+value kick.close-ms ablation-close-timer-500ms 501.109
+value chunks.flood.initial-ms official-1 2348.118
+value chunks.flood.initial-ms official-2 901.664
+value chunks.flood.initial-ms official-3 855.684
+value chunks.flood.initial-ms official-4 2151.469
+value chunks.flood.initial-ms official-5 1002.641
+value chunks.flood.initial-ms official-6 2000.250
+value chunks.flood.initial-ms official-7 1001.483
+value chunks.flood.initial-ms official-8 1648.591
+value chunks.flood.initial-ms official-9 1500.623
+value chunks.flood.initial-ms official-10 1000.506
+value chunks.flood.initial-ms ablation-chunk-warm-up-1000 21197.571
+value chunks.flood.burst-max official-1 4.000
+value chunks.flood.burst-max official-2 5.000
+value chunks.flood.burst-max official-3 6.000
 value chunks.flood.burst-max official-4 4.000
 value chunks.flood.burst-max official-5 4.000
-value chunks.flood.burst-max official-6 6.000
+value chunks.flood.burst-max official-6 5.000
 value chunks.flood.burst-max official-7 6.000
 value chunks.flood.burst-max official-8 6.000
-value chunks.flood.burst-max official-9 6.000
+value chunks.flood.burst-max official-9 4.000
 value chunks.flood.burst-max official-10 6.000
-value chunks.flood.burst-max ablation-chunk-queue-16 15.000
-value peer.move.interval-ms official-1 109.892
-value peer.move.interval-ms official-2 109.743
-value peer.move.interval-ms official-3 109.742
-value peer.move.interval-ms official-4 109.765
-value peer.move.interval-ms official-5 109.741
-value peer.move.interval-ms official-6 109.740
-value peer.move.interval-ms official-7 109.743
-value peer.move.interval-ms official-8 109.869
-value peer.move.interval-ms official-9 109.994
-value peer.move.interval-ms official-10 110.048
-value peer.move.interval-ms ablation-player-tracking-every-4 219.022
-value peer.teleport.first-ms official-1 20047.430
-value peer.teleport.first-ms official-2 20047.917
-value peer.teleport.first-ms official-3 20048.117
-value peer.teleport.first-ms official-4 20046.927
-value peer.teleport.first-ms official-5 20048.764
-value peer.teleport.first-ms official-6 20098.083
-value peer.teleport.first-ms official-7 20047.711
-value peer.teleport.first-ms official-8 20097.471
-value peer.teleport.first-ms official-9 20048.103
-value peer.teleport.first-ms official-10 20098.167
-value peer.teleport.first-ms ablation-teleport-resync-100 5099.491
+value chunks.flood.burst-max ablation-chunk-queue-16 16.000
+value peer.move.interval-ms official-1 99.880
+value peer.move.interval-ms official-2 99.883
+value peer.move.interval-ms official-3 99.883
+value peer.move.interval-ms official-4 99.882
+value peer.move.interval-ms official-5 99.880
+value peer.move.interval-ms official-6 99.880
+value peer.move.interval-ms official-7 99.883
+value peer.move.interval-ms official-8 99.881
+value peer.move.interval-ms official-9 99.996
+value peer.move.interval-ms official-10 99.883
+value peer.move.interval-ms ablation-player-tracking-every-4 199.993
+value peer.teleport.first-ms official-1 20048.892
+value peer.teleport.first-ms official-2 20049.253
+value peer.teleport.first-ms official-3 20048.983
+value peer.teleport.first-ms official-4 20098.020
+value peer.teleport.first-ms official-5 20098.828
+value peer.teleport.first-ms official-6 20098.249
+value peer.teleport.first-ms official-7 20048.496
+value peer.teleport.first-ms official-8 20048.568
+value peer.teleport.first-ms official-9 20048.004
+value peer.teleport.first-ms official-10 20049.204
+value peer.teleport.first-ms ablation-teleport-resync-100 5101.652
 value stall.3000.peer-teleports official-1 1.000
 value stall.3000.peer-teleports official-2 1.000
 value stall.3000.peer-teleports official-3 1.000
@@ -200,17 +200,17 @@ value stall.3000.peer-teleports official-8 1.000
 value stall.3000.peer-teleports official-9 1.000
 value stall.3000.peer-teleports official-10 1.000
 value stall.3000.peer-teleports ablation-relative-move-range-1024 0.000
-value stall.3000.drain-ms official-1 8.931
-value stall.3000.drain-ms official-2 10.272
-value stall.3000.drain-ms official-3 9.277
-value stall.3000.drain-ms official-4 12.807
-value stall.3000.drain-ms official-5 10.756
-value stall.3000.drain-ms official-6 8.909
-value stall.3000.drain-ms official-7 10.366
-value stall.3000.drain-ms official-8 5.010
-value stall.3000.drain-ms official-9 10.179
-value stall.3000.drain-ms official-10 10.458
-value stall.3000.drain-ms ablation-one-packet-per-tick 3440.285
+value stall.3000.drain-ms official-1 12.881
+value stall.3000.drain-ms official-2 13.947
+value stall.3000.drain-ms official-3 12.883
+value stall.3000.drain-ms official-4 10.185
+value stall.3000.drain-ms official-5 10.616
+value stall.3000.drain-ms official-6 11.219
+value stall.3000.drain-ms official-7 11.916
+value stall.3000.drain-ms official-8 11.669
+value stall.3000.drain-ms official-9 11.092
+value stall.3000.drain-ms official-10 12.667
+value stall.3000.drain-ms ablation-one-packet-per-tick 3395.768
 value lag.corrections official-1 0.000
 value lag.corrections official-2 0.000
 value lag.corrections official-3 0.000
@@ -222,25 +222,25 @@ value lag.corrections official-8 0.000
 value lag.corrections official-9 0.000
 value lag.corrections official-10 0.000
 value lag.corrections ablation-correct-every-move 1.000
-value client.read-timeout-ms official-1 30035.417
-value client.read-timeout-ms official-2 30041.237
-value client.read-timeout-ms official-3 30039.891
-value client.read-timeout-ms official-4 30032.238
-value client.read-timeout-ms official-5 30043.034
-value client.read-timeout-ms official-6 30046.573
-value client.read-timeout-ms official-7 30027.474
-value client.read-timeout-ms official-8 30040.638
-value client.read-timeout-ms official-9 30036.023
-value client.read-timeout-ms official-10 30046.440
-value client.read-timeout-ms ablation-client-read-timeout-20s 20047.880
-value client.close-ms official-1 2001.417
-value client.close-ms official-2 2001.369
-value client.close-ms official-3 2002.636
-value client.close-ms official-4 2001.615
-value client.close-ms official-5 2001.335
-value client.close-ms official-6 2001.593
-value client.close-ms official-7 2001.451
-value client.close-ms official-8 2001.582
-value client.close-ms official-9 2001.651
-value client.close-ms official-10 2001.470
-value client.close-ms ablation-client-close-500ms 509.674
+value client.read-timeout-ms official-1 30031.948
+value client.read-timeout-ms official-2 30025.095
+value client.read-timeout-ms official-3 30113.228
+value client.read-timeout-ms official-4 30113.954
+value client.read-timeout-ms official-5 30022.692
+value client.read-timeout-ms official-6 30046.961
+value client.read-timeout-ms official-7 30112.777
+value client.read-timeout-ms official-8 30032.774
+value client.read-timeout-ms official-9 30047.652
+value client.read-timeout-ms official-10 30057.527
+value client.read-timeout-ms ablation-client-read-timeout-20s 20019.250
+value client.close-ms official-1 2001.489
+value client.close-ms official-2 2001.319
+value client.close-ms official-3 2001.369
+value client.close-ms official-4 2001.323
+value client.close-ms official-5 2001.319
+value client.close-ms official-6 2001.328
+value client.close-ms official-7 2001.643
+value client.close-ms official-8 2001.338
+value client.close-ms official-9 2001.466
+value client.close-ms official-10 2001.348
+value client.close-ms ablation-client-close-500ms 501.572
