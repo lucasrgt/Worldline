@@ -17,6 +17,7 @@ pickaxe, spawn a pig. Each action runs the same game code as the real event, so 
 | --- | --- |
 | `ctx.useBlock(block)` | Right-clicks the block with an empty hand |
 | `ctx.useBlock(block, item)` | Right-clicks the block holding `item` |
+| `ctx.useBlock(block, item, BlockFace.WEST)` | The same on one face, such as the wall to put a torch on |
 | `ctx.pushButton(button)` | Presses the button |
 | `ctx.toggleLever(lever)` | Flips the lever |
 | `ctx.pulseRedstone(block, ticks)` | Powers the block for `ticks` ticks |
@@ -29,7 +30,7 @@ pickaxe, spawn a pig. Each action runs the same game code as the real event, so 
 | `ctx.player().moveTo(x, y, z)` | Puts the player's feet in that block |
 
 Each action takes a block handle, such as the one `ctx.place(block).at(x, y, z)` returns, or a plain `Pos`. Actions
-run as `ctx.player()`, without moving it.
+run as `ctx.player()`, without moving it, wherever it stands.
 
 > [!WARNING]
 > No action ticks the game: what the action schedules happens on your next `ctx.tick`. Check right after the action
@@ -48,12 +49,16 @@ test("a bucket takes water from the pump", game().run(ctx -> {
 ```
 
 `useBlock(block, item)` puts `item` in the selected hotbar slot for the click, and the result of the click stays there.
-The other hotbar slots are left alone.
+The other hotbar slots are left alone. The click with an empty hand gives back what the hand held before.
+
+The face is the one the player sees, or the top one. A bucket reaches as far as in the game, 5 blocks from the eyes,
+so put the player near the water first with `ctx.player().moveTo`.
 
 ## Drive redstone
 
 `pushButton` and `toggleLever` act on a block that must be a button or a lever. A button stays pressed
-for 20 ticks, as in the game. `pulseRedstone` powers any block, like a redstone torch placed and removed:
+for 20 ticks, as in the game. `pulseRedstone` powers one place: an empty one holds a redstone torch for that many
+ticks, and a solid block holds a lever on a free side. Then the torch or the lever is gone:
 
 ```java
 test("a pulse opens the gate", game().run(ctx -> {
@@ -69,10 +74,9 @@ test("a pulse opens the gate", game().run(ctx -> {
 An action on the wrong block fails at the action, not at a later assertion. Here `pushButton` hit stone:
 
 ```playtest-output
- FAIL GateSpec > the button opens the gate
- pushButton at (7, 65, 8): expected a button, found b1.7.3:stone [1:0]
-
- ❯ GateSpec.java:6
+ × the button opens the gate
+   java.lang.IllegalStateException: pushButton at (7, 65, 8): expected a button, found b1.7.3:stone [1:0]
+   Source  GateSpec.java:6
 ```
 
 ## Break a block with a tool
@@ -98,15 +102,19 @@ Some blocks act only on a random tick, which can take thousands of ticks to come
 that block only:
 
 ```java
-test("crops grow one stage per random tick", game().run(ctx -> {
-    ctx.place(Blocks.FARMLAND).meta(7).at(8, 64, 8);
-    BlockAt wheat = ctx.place(Blocks.CROPS).at(8, 65, 8);
+test("a cactus ages one step per random tick", game().run(ctx -> {
+    ctx.place(Blocks.SAND).at(8, 64, 8);
+    BlockAt cactus = ctx.place(Blocks.CACTUS).at(8, 65, 8);
 
-    ctx.forceRandomTick(wheat);
+    ctx.forceRandomTick(cactus);
 
-    expect(wheat).toBe(Blocks.CROPS.meta(1));
+    expect(cactus).toBe(Blocks.CACTUS.meta(1));
 }));
 ```
+
+Many blocks leave a random tick to chance: wheat grows on some of them and a sapling on 1 in 30. Force ticks in a loop
+until the block changes, with a limit. A block that never gets random ticks, such as stone, fails with
+`forceRandomTick at (8, 64, 8): expected a block with random ticks, found b1.7.3:stone [1:0]`.
 
 `forceScheduledTick` runs a tick the block already asked for, such as a repeater's delay or flowing water, and
 removes it from the queue. A block with no pending tick fails with
@@ -118,20 +126,22 @@ removes it from the queue. A block with no pending tick fails with
 ## Spawn mobs and items
 
 ```java
-test("a creeper near the shield block does nothing", game().run(ctx -> {
+test("the shield block hurts no animal", game().run(ctx -> {
     BlockAt shield = ctx.place(block("examplemod:shield_block")).at(8, 65, 8);
-    Entity creeper = ctx.spawn(Entities.CREEPER, shield.offset(2, 0, 0));
+    Entity pig = ctx.spawn(Entities.PIG, shield.offset(2, 0, 0));
 
     ctx.tick(100);
 
-    expect(creeper).isAlive();
-    expect(shield).toBe(block("examplemod:shield_block"));
+    expect(pig).isAlive().hasHealth(10);
 }));
 ```
 
 `ctx.spawnItem(Items.COAL).count(3).at(chest.above())` drops a stack of three coal on top of the `chest` handle, as
 an item entity the player can pick up. Spawned entities count as entities of the world: `ctx.entities(type)` finds
-them.
+them. A mod's own mob goes by the name the mod registered it with: `Entities.saved("RubyGolem")`.
+
+> [!NOTE]
+> A test world is peaceful, and there the game removes zombies, creepers and other monsters on their first tick.
 
 ## Next
 

@@ -158,7 +158,12 @@ first divergence.
 | Method | Returns |
 | --- | --- |
 | `expect(T actual)` | `Expectation<T>` |
-| `expect(CheckedValue<T> sample)` | `ChangeExpectation<T>` |
+| `expect(Collection<E> actual)` | `ListExpectation<E>`, which adds `toAllMatch(test)` and `extracting(function)` |
+| `expect(() -> value)` | `LiveExpectation<T>`, which reads the value again for each check |
+| `expect` of a block, region, player, inventory, entity, dropped items, sounds or chunk | The assertions of [game assertions](../../../guides/playtest/learn/game-assertions.md) |
+| `given(handle)` | The same assertions as a precondition: a miss fails with `Setup failed: ...` |
+| `expectAtEnd(handle)`, `expectAtEnd(() -> value)` | The same assertions, run once when the test body returns |
+| `softly(s -> { s.expect(...)...; })` | `void`; runs every assertion, then fails once with all that failed |
 | `expect(WorldlineEvidence actual)` | `BehaviorExpectation` |
 | `expectThrown(Class<? extends RuntimeException> type, Runnable action)` | `void` |
 
@@ -170,7 +175,10 @@ first divergence.
 | `notToEqual(T expected)` | not deep-equal |
 | `toBeTrue()`, `toBeFalse()` | `Boolean.TRUE` or `Boolean.FALSE` |
 | `toBeNull()`, `notToBeNull()` | null or not null |
-| `toContain(String part)`, `notToContain(String part)` | the actual string holds or lacks `part` |
+| `toBe(ItemType item)` | a `Stack` of that item |
+| `toBeCloseTo(double expected, double delta)` | a `Number` at most `delta` away |
+| `toContain(Object part)`, `notToContain(Object part)` | a string holds or lacks a text, or a collection an element |
+| `toContainExactly(Object... elements)` | a collection or array of those elements in that order |
 | `toStartWith(String prefix)`, `toEndWith(String suffix)` | string prefix or suffix |
 | `toBeGreaterThan(long)`, `toBeGreaterThanOrEqual(long)` | a `Number` compared as `long` |
 | `toBeLessThan(long)`, `toBeLessThanOrEqual(long)` | a `Number` compared as `long` |
@@ -180,15 +188,24 @@ first divergence.
 
 A failure throws `WorldlineAssertionError` with `expected()`, `received()` and `divergence()`.
 
-### ChangeExpectation
+Every matcher returns its subject, so matchers chain, and `because(reason)` before one adds the reason to its failure.
 
-| Method | Passes when |
+### LiveExpectation
+
+`expect(() -> value)` has the matchers above, and so do the handles of a game test have their own. These follow a
+matcher:
+
+| Method | Description |
 | --- | --- |
-| `toChange(CheckedStep action)` | the sampled value differs after `action` |
-| `toChangeFromTo(T before, T after, CheckedStep action)` | the value is `before`, then `after` |
+| `within(int ticks)` | Ticks until the checks pass, at most `ticks` times |
+| `throughout(int ticks)` | Checks now and after each of `ticks` ticks |
+| `now()` | Checks at once, also under auto-tick |
+| `toChange()` | On a block or a lambda: `from(a)` and `to(b)`, both optional, then `when(action)` |
+| `toChange(CheckedStep action)` | the value differs after `action` |
+| `toChangeFromTo(T before, T after, CheckedStep action)` | the same as `toChange().from(before).to(after).when(action)` |
 
-In Playtest 1.0, `toChangeFromTo(before, after, action)` becomes a deprecated alias of
-`toChange().from(before).to(after).when(action)`.
+`notTo` matchers check once and take `throughout`, not `within`. `expect(block).toPassThrough(a, b, c).within(n)` checks
+the states a block goes through.
 
 ### BehaviorExpectation
 
@@ -255,6 +272,16 @@ test("a stick burns for 100 ticks", game().run(ctx -> {
 | `container(BlockPosition)` | `Container` | Same as `block(position).container()` |
 | `player()` | `Player` | The local player: `moveTo(x, y, z)` puts its feet in that block; `look(yaw, pitch)`, `lookAt(block)`, `give(item, count)`, `selectSlot(n)`, `heldItem()`, `inventory()`, `health()`, `position()` |
 | `input()` | `Input` | The keyboard and mouse; see [client input](../../../guides/playtest/learn/client-input.md) |
+| `region(from, to)` | `Region` | The box between two corners, both included: `count(block)`, `fill(block)`, `size()` |
+| `useBlock(block)`, `useBlock(block, item)`, `useBlock(block, item, BlockFace)` | `void` | A right click; see [world actions](../../../guides/playtest/learn/world-actions.md) |
+| `pushButton(button)`, `toggleLever(lever)`, `pulseRedstone(block, ticks)` | `void` | Redstone |
+| `forceRandomTick(block)`, `forceScheduledTick(block)` | `void` | One tick of one block |
+| `spawn(EntityType, at)` | `Entity` | A mob or another entity with its feet on the floor of that block |
+| `entity(EntityType)`, `entities(EntityType)` | `Entity`, `List<Entity>` | The only one, or every one, that is in the world now |
+| `onEachTick(check)` | `void` | Runs the check after every tick until the test ends |
+| `settle()`, `settle(max)` | `int` | Ticks until no block is due to change; returns the ticks it took |
+| `sequence()` | `Sequence` | `run`, `idle`, `waitUntil` and `thenExpect`; a failure names its step |
+| `autoTick(part)`, `autoTick(max, part)` | `void` | Every check in the part waits to pass |
 | `spawnItem(ItemType item)` | `ItemSpawn` | An item entity to spawn; `count(n)`, then `at(x, y, z)` or `at(Pos)` spawns it at the block's centre |
 | `droppedItems()` | `DroppedItems` | The item entities lying in the world now |
 | `breakBlock(BlockPosition)`, `breakBlock(BlockPosition, ItemType tool)` | `void` | Same as `block(position).breakByHand()` or `breakWith(tool)` |
@@ -266,7 +293,8 @@ test("a stick burns for 100 ticks", game().run(ctx -> {
 | `ticks()` | `int` | Ticks this test has run; 0 when the body starts |
 
 `game()` also has `seed(String)`, which reads text as the Create World screen does, `timeout(ms)`, the limit of one
-attempt, and `worldgen()`, which starts in generated terrain in place of flat stone.
+attempt, `worldgen()`, which starts in generated terrain in place of flat stone, and `autoTick()`, `autoTick(max)` and
+`manualTick()`; see [waiting for the game](../../../guides/playtest/learn/ticking-the-game.md#choose-where-auto-tick-applies).
 
 `game()` runs the game with the local player ticked (runtime option `player=ticked`): it falls,
 walks and picks up items as in a playing client. A test that sets `runtimeOption("player", ...)`
@@ -292,12 +320,15 @@ A slot is a typed constant such as `Furnace.FUEL` or a plain index. Errors name 
 | `put(Furnace.FUEL, ...)` on a chest | `Furnace.FUEL belongs to b1.7.3:furnace, not b1.7.3:chest at (8, 65, 8)` |
 | `put(3, ...)` on a furnace | `slot 3 is outside b1.7.3:furnace at (8, 65, 8), which has 3 slots` |
 
-`expect(BlockAt).toBe(BlockType)` checks the block at the current tick, at the next `ctx` call or
-when the body returns. Assertions don't move time: tick in the act step. `atTick(t)` after `toBe`
-still ticks to `t` first, but is deprecated in favour of `tickTo`. A block type without `.meta(n)`
+`expect(BlockAt).toBe(BlockType)` checks the block at the current tick. Only `within` and `throughout` move time.
+`atTick(t)` after `toBe` still ticks to `t` first, but is deprecated in favour of `tickTo`. A block type without `.meta(n)`
 matches every metadata value. A failure reads
 `block at (8, 65, 8) is not b1.7.3:furnace at tick 101`, and the reporter prints the spec line.
 `given(BlockAt).is(BlockType)` fails with `Setup failed: ...` instead.
+
+`Entity` reads the entity as it is now: `type()`, `id()`, `position()`, `pos()`, `alive()`, `burning()`, `onGround()`,
+`health()`, `nbt()`, `nbt(path)` and `remove()`. `Entities` holds the vanilla kinds, and `Entities.saved(name)` is an
+entity of a mod, by the name it was registered with.
 
 `expect(ctx.droppedItems()).toContainItem(item)` and `expect(ctx.player().inventory()).contains(item)`
 pass when at least one of the item is there; both take an optional count.

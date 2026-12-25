@@ -16,7 +16,7 @@ import java.util.stream.Stream;
  *
  * <p>The client case runs input/InputSpec.java, which plays with the keyboard and mouse,
  * saves/SaveSpec.java, which saves worlds and opens them again, and world/WorldSpec.java, which checks sounds,
- * particles and generated terrain.
+ * particles and generated terrain, and actions/ActionSpec.java, which clicks, ticks and spawns.
  *
  * <p>The ruby case runs ruby/RubyBlockSpec.java with the examplemod probe built from
  * loaders/probes/examplemod and requires its three tests to pass.
@@ -26,8 +26,9 @@ public final class PlaytestAcceptance {
   static final String SPEC = "playtest/acceptance/furnace/FurnaceSpec.java";
   static final String RUBY = "playtest/acceptance/ruby/RubyBlockSpec.java";
   static final List<String> CLIENT = List.of("playtest/acceptance/input/InputSpec.java",
-      "playtest/acceptance/saves/SaveSpec.java", "playtest/acceptance/world/WorldSpec.java");
-  static final int CLIENT_TESTS = 22;
+      "playtest/acceptance/saves/SaveSpec.java", "playtest/acceptance/world/WorldSpec.java",
+      "playtest/acceptance/actions/ActionSpec.java");
+  static final int CLIENT_TESTS = 44;
   final Path root = Path.of("").toAbsolutePath().normalize();
   final Path build = root.resolve(".worldline/acceptance");
   final Path classes = root.resolve(".worldline/build/classes");

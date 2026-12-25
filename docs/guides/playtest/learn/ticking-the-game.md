@@ -97,8 +97,9 @@ Only these calls run ticks. Everything else, every other assertion included, rea
 ## Let Playtest tick for you
 
 In auto mode, a game assertion ticks until it passes, as if it ended in `.within(n)`, so a test can say what should
-happen without counting ticks. Auto-tick is planned for 2.0. It is off by default, and `playtestInit` turns it on for
-new projects with `auto_tick = 200`.
+happen without counting ticks. It is off by default. The settings for a test, a block, an action and one assertion
+work today; the ones for a project and a group are planned for 2.0, when `playtestInit` turns auto-tick on for new
+projects with `auto_tick = 200`.
 
 ### Choose where auto-tick applies
 
@@ -108,7 +109,7 @@ The innermost setting wins:
 | --- | --- | --- |
 | Project | `auto_tick = 200` | In `playtest.toml`: the default bound, in ticks, for every assertion |
 | Group | `describe("…", game().autoTick(), …)` | One whole feature in auto mode |
-| Test | `game().autoTick()` | One test; `autoTick(n)` sets its bound, `manualTick()` turns it off |
+| Test | `game().autoTick()` | One test, up to 200 ticks; `autoTick(n)` sets its bound, `manualTick()` turns it off |
 | Block | `ctx.autoTick(() -> { … })` | Only part of a test |
 | Action | `ctx.settle()` | Ticks until the world stops changing |
 | Assertion | `.now()` | One line checks at once; `.within(n)` sets its own wait |
@@ -121,12 +122,6 @@ test("a sapling grows", game().seed(173).autoTick(2400).run(ctx -> {
 }));
 ```
 
-A test that waited says how long in the output:
-
-```playtest-output
- ✓ SaplingSpec > a sapling grows 1.9s  passed after 1903 ticks
-```
-
 The ticks are the same on every run, so the test stays deterministic. An assertion that never passes fails after the
 bound, with the same failure as `within`.
 
@@ -136,13 +131,13 @@ For "this never happens", use [`throughout`](#check-every-tick-with-throughout).
 ### Settle the world
 
 `ctx.settle()` ticks until the world stops changing: no scheduled block ticks pending, fluids still, no piston
-moving and no block falling. Random ticks, such as crops growing or fire spreading, don't count, or nothing would
+moving and no block falling. It returns the number of ticks it took. Random ticks, such as crops growing or fire spreading, don't count, or nothing would
 ever settle:
 
 ```java
 test("the lever opens the door", game().run(ctx -> {
     BlockAt door = ctx.place(Blocks.IRON_DOOR).at(8, 65, 8);
-    BlockAt lever = ctx.place(Blocks.LEVER).meta(1).at(7, 65, 8);
+    BlockAt lever = ctx.place(Blocks.LEVER).meta(5).at(7, 65, 8);
 
     ctx.toggleLever(lever);
     ctx.settle();
@@ -152,7 +147,8 @@ test("the lever opens the door", game().run(ctx -> {
 ```
 
 `settle` waits up to the auto-tick bound, or 200 ticks; `settle(n)` sets it. A world still moving after the bound
-fails the test and names what was moving. The verbose output shows how many ticks each settle took.
+fails the test and names what was moving. A machine that works in its tile entity, such as a furnace, doesn't count as
+moving: wait for its result with `within`.
 
 ## Wait for a condition
 
@@ -174,15 +170,13 @@ The check runs before the first tick and after each one, and the test goes on fr
 it never passes, the failure shows the last value:
 
 ```playtest-output
- FAIL SaplingSpec > a sapling grows into a tree
- did not pass within 2400 ticks
-
- - Expected  b1.7.3:log [17:0]
- + Received  b1.7.3:sapling [6:8] at tick 2400
-
- ❯ SaplingSpec.java:7
-
- Seed  173    Tick  2400
+ × a sapling grows into a tree
+   org.lazuria.playtest.WorldlineAssertionError: did not pass within 2400 ticks: block at (8, 65, 8) is not
+   b1.7.3:log at tick 2400
+   Expected  b1.7.3:log
+   Received  b1.7.3:sapling [6:8]
+   Source  SaplingSpec.java:7
+   Seed  173
 ```
 
 ### Wait on a handle or a lambda
@@ -191,15 +185,16 @@ it never passes, the failure shows the last value:
 value is read once, so wrap it in a lambda:
 
 ```java
-// Read once, never changes
-expect(ctx.entities(Entities.ITEM)).toBeEmpty().within(100);
-
-// Read after every tick
-expect(() -> ctx.entities(Entities.ITEM)).toBeEmpty().within(100);
+expect(ctx.entities(Entities.ITEM)).toBeEmpty();                     // read once: within does not compile here
+expect(() -> ctx.entities(Entities.ITEM)).toBeEmpty().within(100);   // read after every tick
 ```
 
+Blocks, regions, the player, the inventory, entities, `ctx.droppedItems()`, `ctx.sounds()` and `ctx.chunk(x, z)` are
+handles.
+
 > [!TIP]
-> `notTo…` matchers can't take `within`. For "this never happens", use `throughout`.
+> `notTo…` matchers can't take `within`: they fail with `a check that something is not there cannot wait: use
+> throughout(100)`.
 
 ### Check every tick with throughout
 
@@ -215,15 +210,13 @@ test("the reactor never melts its casing", game().run(ctx -> {
 ```
 
 ```playtest-output
- FAIL ReactorSpec > the reactor never melts its casing
- broke at tick 731 of 1200
-
- - Expected  examplemod:casing
- + Received  b1.7.3:lava [10:0]
-
- ❯ ReactorSpec.java:7
-
- Seed  173    Tick  731
+ × the reactor never melts its casing
+   org.lazuria.playtest.WorldlineAssertionError: broke at tick 731 of 1200: block at (8, 66, 8) is not
+   examplemod:casing at tick 731
+   Expected  examplemod:casing
+   Received  b1.7.3:lava [10:0]
+   Source  ReactorSpec.java:7
+   Seed  173
 ```
 
 ### Check a sequence of states
@@ -241,21 +234,19 @@ test("peat burns out", game().run(ctx -> {
 }));
 ```
 
-A state may last any number of ticks, and the check passes on the tick the last state appears. A block that is none
+The first state is the one the block is in now. A state may last any number of ticks, and the check passes on the tick
+the last state appears. A block that is none
 of the listed states in between fails at once. When the block gets stuck, the failure lists the tick each state was
 reached:
 
 ```playtest-output
- FAIL FurnaceSpec > peat burns out
- did not pass through every state within 400 ticks
-
-   b1.7.3:furnace [61:0]      tick 0
-   b1.7.3:lit_furnace [62:0]  tick 1
-   b1.7.3:furnace [61:0]      not reached (lit_furnace from tick 1 to 400)
-
- ❯ FurnaceSpec.java:10
-
- Seed  173    Tick  400
+ × peat burns out
+   org.lazuria.playtest.WorldlineAssertionError: did not pass within 400 ticks: block at (8, 65, 8) did not pass
+   through every state
+   Expected  b1.7.3:furnace at tick 0, b1.7.3:lit_furnace at tick 1, b1.7.3:furnace
+   Received  b1.7.3:furnace at tick 0, b1.7.3:lit_furnace at tick 1, then not b1.7.3:furnace
+   Source  FurnaceSpec.java:10
+   Seed  173
 ```
 
 ## Check across the whole test
@@ -285,15 +276,12 @@ ctx.tick(300);
 ```
 
 ```playtest-output
- FAIL PlayerSpec > the player takes no damage
- onEachTick broke at tick 212
-
- - Expected  health 20
- + Received  health 17
-
- ❯ PlayerSpec.java:5
-
- Seed  173    Tick  212
+ × the player takes no damage
+   org.lazuria.playtest.WorldlineAssertionError: onEachTick broke at tick 212: player has another health
+   Expected  health 20
+   Received  health 17
+   Source  PlayerSpec.java:5
+   Seed  173
 ```
 
 ## Chain waits with a sequence
@@ -304,14 +292,14 @@ and `within` calls are enough:
 ```java
 test("the door opens and closes", game().run(ctx -> {
     BlockAt door = ctx.place(Blocks.IRON_DOOR).at(8, 65, 8);
-    BlockAt lever = ctx.place(Blocks.LEVER).meta(1).at(7, 65, 8);
+    BlockAt lever = ctx.place(Blocks.LEVER).meta(5).at(7, 65, 8);
 
     ctx.sequence()
         .run(() -> ctx.toggleLever(lever))
         .waitUntil(() -> expect(door).toBe(Blocks.IRON_DOOR.meta(4)), 5)
         .idle(20)
         .run(() -> ctx.toggleLever(lever))
-        .waitUntil(() -> expect(door).toBe(Blocks.IRON_DOOR), 5);
+        .waitUntil(() -> expect(door).toBe(Blocks.IRON_DOOR.meta(0)), 5);
 }));
 ```
 
@@ -325,13 +313,12 @@ test("the door opens and closes", game().run(ctx -> {
 Each step runs as soon as you chain it. When one fails, the failure names it:
 
 ```playtest-output
- FAIL DoorSpec > the door opens and closes
- step 5 of 5 (waitUntil) did not pass within 5 ticks
-
- - Expected  b1.7.3:iron_door [71:0]
- + Received  b1.7.3:iron_door [71:4] at tick 27
-
- ❯ DoorSpec.java:16
+ × the door opens and closes
+   org.lazuria.playtest.WorldlineAssertionError: step 5 (waitUntil) did not pass within 5 ticks: block at
+   (8, 65, 8) is not b1.7.3:iron_door [71:0] at tick 25
+   Expected  b1.7.3:iron_door [71:0]
+   Received  b1.7.3:iron_door [71:4]
+   Source  DoorSpec.java:16
 ```
 
 ## Long waits and timeouts

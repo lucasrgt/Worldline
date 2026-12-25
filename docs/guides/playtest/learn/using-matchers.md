@@ -41,7 +41,7 @@ Negative checks start with `notTo`: `notToEqual`, `notToBeNull`, `notToContain`.
 
 | Matcher | Passes when the value |
 | --- | --- |
-| `toContainItem(item)` | is a list of items or a container that holds that item |
+| `toContainItem(item)` | is the items on the ground, and that item is among them |
 | `toPassThrough(a, b, …)` | is a block that shows those states in order; see [waiting for the game](ticking-the-game.md#check-a-sequence-of-states) |
 | `toMatchVanilla()` | is a `ctx.replay(behaviour)` that behaves like the official game; see [snapshots and vanilla](snapshots-and-vanilla.md#check-that-vanilla-is-untouched) |
 | `hasHealth(n)` | is a player with `n` health |
@@ -62,7 +62,6 @@ test("mining a ruby block keeps the player safe", game().run(ctx -> {
     expect(ctx.droppedItems()).toContainItem(item("examplemod:ruby"));
     expect(ctx.player()).hasHealth(20);
     expect(furnace).toBe(Blocks.LIT_FURNACE).within(20);
-    expect(ctx.replay(Behaviors.CREEPER_FUSE)).toMatchVanilla();
 }));
 ```
 
@@ -86,16 +85,14 @@ test("glass can be placed", game().run(ctx -> {
 }));
 ```
 
-A block compares by id and metadata, so `Blocks.WOOL` and `Blocks.WOOL.meta(14)` are different values:
+`Blocks.WOOL` is wool of any colour, and `Blocks.WOOL.meta(14)` only the red one:
 
 ```playtest-output
- FAIL WoolSpec > dyes wool red
- values are not equal
-
- - Expected  b1.7.3:wool [35:14]
- + Received  b1.7.3:wool [35:0]
-
- ❯ WoolSpec.java:12
+ × dyes wool red
+   org.lazuria.playtest.WorldlineAssertionError: block at (8, 65, 8) is not b1.7.3:wool [35:14] at tick 0
+   Expected  b1.7.3:wool [35:14]
+   Received  b1.7.3:wool [35:0]
+   Source  WoolSpec.java:12
 ```
 
 ## Check true, false and null
@@ -115,7 +112,7 @@ Bounds compare whole numbers. Use them when the exact value is not the point:
 
 ```java
 test("the player survives the fall", game().run(ctx -> {
-    ctx.player().teleport(pos(8, 75, 8));
+    ctx.player().moveTo(8, 75, 8);
     ctx.tick(40);
     expect(ctx.player().health()).toBeGreaterThan(0);
 }));
@@ -128,13 +125,11 @@ expect(ctx.player().position().y()).toBeCloseTo(65.62, 0.01);
 ```
 
 ```playtest-output
- FAIL PlayerSpec > lands on the slab
- numbers are not close
-
- - Expected  65.62 ± 0.01
- + Received  66.12 (off by 0.50)
-
- ❯ PlayerSpec.java:18
+ × lands on the slab
+   org.lazuria.playtest.WorldlineAssertionError: numbers are not close
+   Expected  65.62 ± 0.01
+   Received  66.12 (off by 0.5)
+   Source  PlayerSpec.java:18
 ```
 
 ## Check strings
@@ -158,20 +153,20 @@ test("breaking a ruby block drops rubies only", game().run(ctx -> {
     BlockAt ruby = ctx.place(block("examplemod:ruby_block")).at(8, 65, 8);
     ruby.breakWith(Items.IRON_PICKAXE);
     expect(ctx.droppedItems())
-        .extracting(stack -> stack.item())
-        .toAllMatch(drop -> drop.equals(item("examplemod:ruby")));
+        .toAllMatch(stack -> stack.is(item("examplemod:ruby")))
+        .extracting(stack -> stack.count())
+        .toContainExactly(1);
 }));
 ```
 
 A failure names the first element that broke the rule:
 
 ```playtest-output
- FAIL RubySpec > breaking a ruby block drops rubies only
- not every element matches
-
-   element 1 of 2: b1.7.3:cobblestone
-
- ❯ RubySpec.java:22
+ × breaking a ruby block drops rubies only
+   org.lazuria.playtest.WorldlineAssertionError: not every element matches
+   Expected  a match
+   Received  element 1 of 2: 1 b1.7.3:cobblestone
+   Source  RubySpec.java:22
 ```
 
 ## Check that an action changes a value
@@ -182,7 +177,7 @@ A failure names the first element that broke the rule:
 test("using a wooden door opens it", game().run(ctx -> {
     BlockAt door = ctx.place(Blocks.WOODEN_DOOR).at(8, 65, 8);
     expect(door).toChange()
-        .from(Blocks.WOODEN_DOOR)
+        .from(Blocks.WOODEN_DOOR.meta(0))
         .to(Blocks.WOODEN_DOOR.meta(4))
         .when(() -> ctx.useBlock(door));
 }));
@@ -217,8 +212,8 @@ A test stops at its first failed assertion. To check several things and see all 
 test("a fresh player", game().run(ctx -> {
     softly(s -> {
         s.expect(ctx.player().health()).toBe(20);
-        s.expect(ctx.player().selectedHotbarSlot()).toBe(0);
-        s.expect(ctx.player().inventory()).toBeEmpty();
+        s.expect(ctx.player().selectedSlot()).toBe(0);
+        s.expect(ctx.player().inventory()).isEmpty();
     });
 }));
 ```
@@ -226,18 +221,16 @@ test("a fresh player", game().run(ctx -> {
 Every assertion runs, and the test fails once, at the end, with the whole list:
 
 ```playtest-output
- FAIL PlayerSpec > a fresh player
- 2 of 3 soft assertions failed
-
- 1) values are not equal
-    - Expected  20
-    + Received  10
-    ❯ PlayerSpec.java:8
-
- 2) expected an empty inventory
-    - Expected  no items
-    + Received  1 b1.7.3:torch
-    ❯ PlayerSpec.java:10
+ × a fresh player
+   org.lazuria.playtest.WorldlineAssertionError: 2 of 3 soft assertions failed
+   1) values are not equal
+      Expected  20
+      Received  10
+      Source  PlayerSpec.java:8
+   2) the inventory is not empty
+      Expected  no items
+      Received  1 b1.7.3:torch
+      Source  PlayerSpec.java:10
 ```
 
 ## Say why with because
@@ -252,13 +245,12 @@ expect(pump.below())
 ```
 
 ```playtest-output
- FAIL PumpSpec > keeps its floor
- values are not equal, because the pump must never remove the block under it
-
- - Expected  b1.7.3:stone [1:0]
- + Received  b1.7.3:air [0:0]
-
- ❯ PumpSpec.java:15
+ × keeps its floor
+   org.lazuria.playtest.WorldlineAssertionError: block at (8, 64, 8) is not b1.7.3:stone at tick 0, because the
+   pump must never remove the block under it
+   Expected  b1.7.3:stone
+   Received  b1.7.3:air [0:0]
+   Source  PumpSpec.java:15
 ```
 
 ## Write your own matcher
