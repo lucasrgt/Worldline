@@ -33,9 +33,10 @@ variants (`ModLoaderMP`, `Forge`, `StationAPI`, `Ornithe`),
 | `realtime` | Wall-clock timing of the server and client, frozen as tolerance bands | [18 properties](evidence/b1.7.3/vanilla/realtime/PIN) ([real-time](docs/reference/realtime.md)) | none |
 | `rendering` | Headless client frame pixels and `options.txt` round-trip | [recorded, not pinned](docs/reference/rendering.md) (<!-- worldline:value render.b173.scenes -->244<!-- /worldline:value --> scenes, <!-- worldline:value render.b173.total_frames -->1,430<!-- /worldline:value --> frames) | none |
 
-Frozen cases run <!-- worldline:value account.b173.server.tested_pct -->96.8%<!-- /worldline:value --> of the reachable branches of the Beta 1.7.3 server and <!-- worldline:value account.b173.client.tested_pct -->92.2%<!-- /worldline:value --> of the
-client's game code. Every other branch is proved dead or listed with a reason in the
-[branch account](docs/reference/unreachable-code.md#branch-account-tested-dead-or-listed-beta-173), known gaps included.
+Frozen cases run <!-- worldline:value account.b173.server.tested_pct -->0<!-- /worldline:value --> of the reachable branches of the Beta 1.7.3 server and <!-- worldline:value account.b173.client.tested_pct -->0<!-- /worldline:value --> of the
+client's game code. Every other branch is proved dead. The
+[branch account](docs/reference/unreachable-code.md#branch-account-tested-dead-or-listed-beta-173) says how many
+of them only a [forced state](docs/reference/forced-states.md) reaches. It also lists the bundled libraries, which have no tests of their own.
 
 See [evidence domains](docs/reference/domains.md) and [status](docs/STATUS.md) for coverage, mod
 variants (`modloadermp`, `forge-1.0.6`, `forge-1.2.5`, `stationapi`, `ornithe`, `+probe`), and open items.

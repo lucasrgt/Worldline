@@ -301,6 +301,32 @@ official `.class` files:
       `EntitySquid`, whose `dropFewItems` overrides never call it, and
       `EmptyChunk.generateHeightMap`.
 
+20. **What one method does with its own numbers (`dead-branch:int-range:whole-method`, `asked-before`, `scanned-before`):**
+    - `UnreachableSlotRanges` runs one method over ranges of its `int` slots until nothing changes, and a
+      comparison side that no state can take is dead. States that differ in a flag that only holds 0
+      or 1 stay apart. What the method does not compute itself (a parameter, a field, a call) may be
+      any number. A method that needs too many states or steps is left without a proof. `from-start` marks a proof whose
+      ranges count from a start value that the method reads once, as `TerrainTextureManager` does with a
+      chunk's place. Such a proof assumes that the start plus the size of a chunk does not pass the
+      largest `int`. The two starts of a chunk that do pass it are at chunk 2^27. The client case
+      with `fault part odd-terrain` draws them on the official game.
+    - `UnreachableRepeatProofs` proves the second of two equal questions. `asked-before` covers a constant that a
+      chain of `if` asked before (the log formatters ask twice for one level). `scanned-before`
+      covers a loop that looks at the same pixels as the loop before it, with nothing written between.
+
+21. **The same question on one path (`dead-branch:one-path`):**
+    - `UnreachablePathProofs` walks every path of one method and keeps what the path already knows: the
+      range of a number, whether a reference is null, and the text of a constant string. A local or a
+      field read twice has one value when nothing between the two reads can change it. A side that no
+      path can take is dead.
+    - The walk enters a call only when one method can answer it (static, private or final), and only when
+      that method is short and has no handler. Any other call makes it forget every field that is
+      not final. A loop with many different states is widened until it stops changing. A method that
+      needs too many steps is left without a proof.
+    - The proof assumes two things. One thread runs the method and changes the fields it reads. And
+      the set-up code of a class that loads for the first time inside the method changes no object
+      of the running game.
+
 `UnreachableLedgerCheck` fails closed if any row in `unreachable.tsv` cannot be re-proved against
 the official JAR bytecode, if any row's dead method/branch counts disagree with the bytecode, or
 if the ledger drifts from the analyzer output.
@@ -549,28 +575,37 @@ runs it), **dead** (a row of `unreachable.tsv` proves that nothing can run it), 
 gate and fails when the three parts do not add up to the JAR's total. So no branch can go missing
 from the account in silence.
 
-A listed branch is **not** tested. So the table keeps "tested" and "explained" in separate columns. Only
-"tested" says that the behaviour was compared with the official game.
+A listed branch is **not** tested. Only "tested" says that the behaviour was compared with the
+official game.
 
-| Part | Branches | Tested | Dead | Listed | Tested, of reachable | Settled | Explained |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| Dedicated server | <!-- worldline:value account.b173.server.total -->12,653<!-- /worldline:value --> | <!-- worldline:value account.b173.server.tested -->11,301<!-- /worldline:value --> | <!-- worldline:value account.b173.server.dead -->983<!-- /worldline:value --> | <!-- worldline:value account.b173.server.listed -->369<!-- /worldline:value --> | **<!-- worldline:value account.b173.server.tested_pct -->96.8%<!-- /worldline:value -->** | <!-- worldline:value account.b173.server.settled_pct -->100.0%<!-- /worldline:value --> | <!-- worldline:value account.b173.server.accounted_pct -->100.0%<!-- /worldline:value --> |
-| Client, game code | <!-- worldline:value account.b173.client.total -->18,030<!-- /worldline:value --> | <!-- worldline:value account.b173.client.tested -->15,931<!-- /worldline:value --> | <!-- worldline:value account.b173.client.dead -->748<!-- /worldline:value --> | <!-- worldline:value account.b173.client.listed -->1,346<!-- /worldline:value --> | **<!-- worldline:value account.b173.client.tested_pct -->92.2%<!-- /worldline:value -->** | <!-- worldline:value account.b173.client.settled_pct -->100.0%<!-- /worldline:value --> | <!-- worldline:value account.b173.client.accounted_pct -->100.0%<!-- /worldline:value --> |
-| Client, bundled libraries | <!-- worldline:value account.b173.library.total -->3,469<!-- /worldline:value --> | <!-- worldline:value account.b173.library.tested -->126<!-- /worldline:value --> | <!-- worldline:value account.b173.library.dead -->5<!-- /worldline:value --> | <!-- worldline:value account.b173.library.listed -->3,338<!-- /worldline:value --> | <!-- worldline:value account.b173.library.tested_pct -->3.6%<!-- /worldline:value --> | <!-- worldline:value account.b173.library.settled_pct -->100.0%<!-- /worldline:value --> | <!-- worldline:value account.b173.library.accounted_pct -->100.0%<!-- /worldline:value --> |
+| Part | Branches | Tested | Of these, only by a direct call | Dead | Listed | Tested, of reachable |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Dedicated server | <!-- worldline:value account.b173.server.total -->0<!-- /worldline:value --> | <!-- worldline:value account.b173.server.tested -->0<!-- /worldline:value --> | <!-- worldline:value account.b173.server.called -->0<!-- /worldline:value --> | <!-- worldline:value account.b173.server.dead -->0<!-- /worldline:value --> | <!-- worldline:value account.b173.server.listed -->0<!-- /worldline:value --> | **<!-- worldline:value account.b173.server.tested_pct -->0<!-- /worldline:value -->** |
+| Client, game code | <!-- worldline:value account.b173.client.total -->0<!-- /worldline:value --> | <!-- worldline:value account.b173.client.tested -->0<!-- /worldline:value --> | <!-- worldline:value account.b173.client.called -->0<!-- /worldline:value --> | <!-- worldline:value account.b173.client.dead -->0<!-- /worldline:value --> | <!-- worldline:value account.b173.client.listed -->0<!-- /worldline:value --> | **<!-- worldline:value account.b173.client.tested_pct -->0<!-- /worldline:value -->** |
+| Client, bundled libraries | <!-- worldline:value account.b173.library.total -->0<!-- /worldline:value --> | <!-- worldline:value account.b173.library.tested -->0<!-- /worldline:value --> | <!-- worldline:value account.b173.library.called -->0<!-- /worldline:value --> | <!-- worldline:value account.b173.library.dead -->0<!-- /worldline:value --> | <!-- worldline:value account.b173.library.listed -->0<!-- /worldline:value --> | **<!-- worldline:value account.b173.library.tested_pct -->0<!-- /worldline:value -->** |
 
-*Explained* is tested, dead or listed. *Settled* leaves out only the `rare-state` rows: those are the known gaps. The client game code has
-<!-- worldline:value account.b173.client.copies -->5<!-- /worldline:value --> more branches in repeated `finally` blocks, which JaCoCo counts once.
+The client game code has <!-- worldline:value account.b173.client.copies -->0<!-- /worldline:value --> more branches in repeated `finally` blocks, which JaCoCo
+counts once. In the server and in the client's game code no branch is left without a test or a proof. The one
+listed server branch does run, as its row says.
+
+**What "only by a direct call" means.** Some branches check again what every caller already ensures,
+or belong to the other program. No play, save or network fault reaches them, and no rule proves them dead.
+For <!-- worldline:value account.b173.server.called -->0<!-- /worldline:value --> branches of the server and <!-- worldline:value account.b173.client.called -->0<!-- /worldline:value --> of the client, a case
+calls the game's own method over a state made for that branch. The official and the mapped game must give
+the same results and leave the same state. Such a test says what the method does. It does not say that
+a player can get there. [Forced states](forced-states.md#calls-over-made-up-states) tells how.
 
 | Category | Server | Client | Meaning |
 | --- | ---: | ---: | --- |
-| `guard` | <!-- worldline:value account.b173.server.guard -->237<!-- /worldline:value --> | <!-- worldline:value account.b173.client.guard -->670<!-- /worldline:value --> | The code checks again what its callers already ensure, or what the game's fixed tables ensure |
-| `border` | <!-- worldline:value account.b173.server.border -->23<!-- /worldline:value --> | <!-- worldline:value account.b173.client.border -->27<!-- /worldline:value --> | Only past x or z 32,000,000, or outside layers 0 to 127 |
-| `other-side` | <!-- worldline:value account.b173.server.other_side -->33<!-- /worldline:value --> | <!-- worldline:value account.b173.client.other_side -->97<!-- /worldline:value --> | Shared code that only the other program runs, such as reading a packet it sends |
-| `crafted-save` | <!-- worldline:value account.b173.server.crafted_save -->5<!-- /worldline:value --> | <!-- worldline:value account.b173.client.crafted_save -->103<!-- /worldline:value --> | Needs a save file that the game does not write |
-| `host-fault` | <!-- worldline:value account.b173.server.host_fault -->33<!-- /worldline:value --> | <!-- worldline:value account.b173.client.host_fault -->55<!-- /worldline:value --> | Needs a disk, network, clock or memory fault, or a thread that runs at one moment |
-| `real-window` | <!-- worldline:value account.b173.server.real_window -->38<!-- /worldline:value --> | <!-- worldline:value account.b173.client.real_window -->394<!-- /worldline:value --> | Needs a real display, graphics driver, sound device, launcher or login server |
-| `library` | 0 | <!-- worldline:value account.b173.library.library -->3,338<!-- /worldline:value --> | Sound, Ogg Vorbis and JSON libraries inside the client JAR |
+| `library` | 0 | <!-- worldline:value account.b173.library.library -->0<!-- /worldline:value --> | Sound, Ogg Vorbis and JSON libraries inside the client JAR. They are not Minecraft's own code, and no test aims at them |
+| `witnessed` | <!-- worldline:value account.b173.server.witnessed -->0<!-- /worldline:value --> | <!-- worldline:value account.b173.client.witnessed -->0<!-- /worldline:value --> | A frozen case runs it and its trace shows it. JaCoCo cannot record it: the block ends in an exception or in the exit of the program before the next probe |
 | `rare-state` | <!-- worldline:value account.b173.server.rare_state -->0<!-- /worldline:value --> | <!-- worldline:value account.b173.client.rare_state -->0<!-- /worldline:value --> | **Known gap**: no proof and no case. A player may reach it |
+
+The categories `guard`, `border`, `other-side`, `crafted-save`, `host-fault` and `real-window` have no rows now. A
+new case set or game version may need them again: `guard` is a second check of what the callers ensure, `border`
+lies past x or z 32,000,000 or outside layers 0 to 127, `other-side` is shared code that only the other
+program runs, `crafted-save` needs a save the game does not write, `host-fault` needs a disk,
+network, clock or memory fault, and `real-window` needs a display, a sound device or the login server.
 
 Rules for `untested.tsv`:
 
@@ -579,10 +614,8 @@ Rules for `untested.tsv`:
 - When in doubt, the row is `rare-state`.
 - A row names a method and its branches as `pc:index`. Index 0 falls through (a switch: its default).
   Index 1 and up jumps. A bundled library has one row per class, with `*`.
-- "Tested" joins the coverage of the server lockstep, save and external-server protocol cases, or of the
-  headless client, connect and render cases. Each ran on the official JAR under JaCoCo 0.8.12.
-- The 13 real-window cases run some of the `real-window` branches. This account does not measure
-  them, so the client's tested number is a lower bound.
+- "Tested" joins the coverage of the server lockstep, save and external-server protocol cases, and of the
+  headless client, connect, render and `window/parts-*` cases. Each ran on the official JAR under JaCoCo 0.8.12.
 - A harness can force a branch that `unreachable.tsv` proves dead in the game. It counts as dead.
 
 A new case that runs a listed branch does not break the gate. Lower the row's count and raise `tested`

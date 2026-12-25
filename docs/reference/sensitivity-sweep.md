@@ -130,6 +130,22 @@ defect and 3 under another name (`census-sound-pitch`, `srv-b173-nbt-key-order` 
 | `cli-b173-lz-identity-hash`, `render-lz-identity-hash` | 2 | The order commutes or is rewritten |
 | `save-b173-last-played`, `wire-b173-mob-rot` | 2 | Normalized by design |
 
+### Two defects with a proof of no effect
+
+`cli-b173-lz-identity-hash` and `render-lz-identity-hash` reverse the order of maps whose keys use the
+identity hash. No test can detect them, because the order has no visible effect in the game:
+
+- **Renderers.** The constructor of `RenderManager` walks `entityRenderMap.values()` and calls only
+  `Render.setRenderManager`. No class overrides that method, and it only stores its argument in a field
+  of the renderer it is called on. Calls on different renderers commute, and a second call on the same
+  renderer stores the same value.
+- **Statistics, in memory.** `StatFileWriter` walks a map of statistics to add or store one number per
+  key. Each step reads and writes only its own key, so the steps commute.
+- **Statistics, on disk.** `StatFileWriter.func_27185_a` writes the entries and computes the checksum in
+  one walk, so both follow the same order. `func_27177_a` computes the checksum again in the order of
+  the file and puts the entries in a map, so it reads the same statistics from any order. The order in
+  the file itself follows `Object.hashCode`, which differs between two runs of the official game.
+
 ## Blind-spot closures
 
 | Defect | Closure | Result |

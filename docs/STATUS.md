@@ -24,13 +24,17 @@ variants, and two Ornithe variants have both `server-simulation` and `client-sim
 and Forge 1.0.6 has `client-simulation` evidence.
 
 Every branch of the two official JARs is tested, proved dead, or listed with a reason in the
-[branch account](reference/unreachable-code.md#branch-account-tested-dead-or-listed-beta-173). "Explained"
-is not "tested": only a tested branch was compared with the official game.
+[branch account](reference/unreachable-code.md#branch-account-tested-dead-or-listed-beta-173). In the
+server and in the client's own code none is left without a test or a proof. "By a call" counts the
+tested branches that no play reaches: a case calls the method over a [made-up state](reference/forced-states.md).
 
-| Official JAR | Tested, of reachable branches | Without the known gaps | Explained | Known gaps |
-| --- | ---: | ---: | ---: | ---: |
-| Dedicated server | <!-- worldline:value account.b173.server.tested_pct -->96.8%<!-- /worldline:value --> | <!-- worldline:value account.b173.server.settled_pct -->100.0%<!-- /worldline:value --> | <!-- worldline:value account.b173.server.accounted_pct -->100.0%<!-- /worldline:value --> | <!-- worldline:value account.b173.server.rare_state -->0<!-- /worldline:value --> |
-| Client, game code | <!-- worldline:value account.b173.client.tested_pct -->92.2%<!-- /worldline:value --> | <!-- worldline:value account.b173.client.settled_pct -->100.0%<!-- /worldline:value --> | <!-- worldline:value account.b173.client.accounted_pct -->100.0%<!-- /worldline:value --> | <!-- worldline:value account.b173.client.rare_state -->0<!-- /worldline:value --> |
+| Official JAR | Branches | Tested | Of these, only by a call | Proved dead | Neither |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Dedicated server | <!-- worldline:value account.b173.server.total -->0<!-- /worldline:value --> | <!-- worldline:value account.b173.server.tested -->0<!-- /worldline:value --> | <!-- worldline:value account.b173.server.called -->0<!-- /worldline:value --> | <!-- worldline:value account.b173.server.dead -->0<!-- /worldline:value --> | <!-- worldline:value account.b173.server.rare_state -->0<!-- /worldline:value --> |
+| Client, game code | <!-- worldline:value account.b173.client.total -->0<!-- /worldline:value --> | <!-- worldline:value account.b173.client.tested -->0<!-- /worldline:value --> | <!-- worldline:value account.b173.client.called -->0<!-- /worldline:value --> | <!-- worldline:value account.b173.client.dead -->0<!-- /worldline:value --> | <!-- worldline:value account.b173.client.rare_state -->0<!-- /worldline:value --> |
+
+The client JAR also holds sound, Ogg Vorbis and JSON libraries. Their <!-- worldline:value account.b173.library.listed -->0<!-- /worldline:value --> branches without a test are
+listed, and no case aims at them.
 
 | Domain | Covered | Coverage | Twins | Missing | Consumers |
 | --- | --- | --- | --- | --- | --- |
