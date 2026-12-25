@@ -42,9 +42,10 @@ final class ClientstepTwins {
   }
 
   /** Rewrites the class trees a release 8 twin launches from; a modular twin rewrites as it loads. */
-  void prepare(Path script) throws Exception {
+  Path prepare(Path script) throws Exception {
     if (!w.twin.isModular())
       ensurePre(ClientstepConnectRun.connect(script), new ClientstepConnectRun(w, classes));
+    return script;
   }
 
   /**
