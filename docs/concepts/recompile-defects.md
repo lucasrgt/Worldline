@@ -301,7 +301,8 @@ end.
   JAR and -7 on the twin of the old decompiler.
 - **State.** Fixed by the third patch below. The Beta 1.7.3 twins are built with it, and the case now requires a
   count of exactly 0 from both twins. The 1.2.5 twins are not built again yet. A new twin voids every 4/4 proof
-  that ran on the old one, so those proofs are repeated before the next seal.
+  that ran on the old one. The proofs of the game without mods were repeated on 2026-12-26, with no case
+  different. Those with a mod loader are not repeated yet.
 
 ## Automated gate check
 
